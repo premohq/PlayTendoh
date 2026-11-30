@@ -18,7 +18,7 @@ msgid_plural "{0} seconds left, or nothing changes. Touchpad click can be chosen
 msgstr[0] "Encore {0} seconde; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 msgstr[1] "Encore {0} secondes; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 
-#: port/app/emulator.cpp:533 port/frontend/shell/settings.cpp:3456 port/frontend/shell/shell.cpp:2453
+#: port/app/emulator.cpp:533 port/frontend/shell/settings.cpp:3496 port/frontend/shell/shell.cpp:2453
 msgid "Playtendoh cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendoh ne peut pas écrire dans {0}. Le HEN est-il chargé?"
 
@@ -258,11 +258,11 @@ msgid "Animations become short fades, and the background stays still."
 msgstr "Les ressorts deviennent de courts fondus; rien ne flotte, ne respire ou ne monte derrière les menus."
 
 #. {0} is the folder they are kept in
-#: port/frontend/shell/settings.cpp:1763
+#: port/frontend/shell/settings.cpp:1783
 msgid "Deletes unpacked copies of archived games in {0}. They unpack again next time. Old copies are removed automatically when space runs low."
 msgstr "Supprime les copies des jeux décompressés de leurs archives, gardées dans {0}. Chacun est décompressé à nouveau à son prochain lancement; quand il faut de la place, les copies utilisées il y a le plus longtemps partent d’elles-mêmes."
 
-#: port/frontend/shell/settings.cpp:1817
+#: port/frontend/shell/settings.cpp:1837
 msgid ""
 "Shows {0} in a browser on a phone, tablet or computer on your network, with touch. Scan the code or open the address. Buttons and sound stay on the PS5.\n"
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
@@ -272,11 +272,11 @@ msgstr ""
 "Tant qu’un navigateur l’affiche, la PS5 copie cet écran jusqu’à 30 fois par seconde, ce qui peut ralentir un peu un jeu; sans navigateur, cela ne coûte rien. Tout appareil de votre réseau peut ouvrir la page : désactivez-le sur un réseau partagé.\n"
 "Un seul interrupteur pour tous les côtés (l’écran du GamePad est celui du joueur 1), aussi dans le menu d’un jeu (clic du pavé tactile + OPTIONS). D’après l’idée et le prototype de dolphin78 (#38)."
 
-#: port/frontend/shell/settings.cpp:2350
+#: port/frontend/shell/settings.cpp:2370
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Activé, un QR code ici ouvre le second écran du jeu dans le navigateur d’un téléphone. Rien à installer; le téléphone doit être sur le réseau de la PS5."
 
-#: port/frontend/shell/settings.cpp:3505
+#: port/frontend/shell/settings.cpp:3545
 msgid "{0} deleted. Its saves are kept."
 msgstr "{0} est supprimé; ses sauvegardes restent"
 
@@ -324,19 +324,19 @@ msgstr "Impossible d’enregistrer la collection"
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Vous avez {0}. Télécharger et installer la nouvelle version maintenant? Vos jeux, sauvegardes et paramètres restent tels quels."
 
-#: port/main_ps5.cpp:784
+#: port/main_ps5.cpp:785
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "Cette session : Azahar (3DS); la Wii U émulée de Cemu n’est pas démarrée"
 
-#: port/main_ps5.cpp:809
+#: port/main_ps5.cpp:810
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "Cette session : melonDS (DS); la Wii U émulée de Cemu n’est pas démarrée"
 
-#: port/main_ps5.cpp:816
+#: port/main_ps5.cpp:817
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "Cette session : Cemu (Wii U); le cœur d’Azahar n’est pas démarré"
 
-#: port/main_ps5.cpp:826
+#: port/main_ps5.cpp:827
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "Pas de mémoire JIT : les jeux Wii U tournent sur l’interpréteur, bien plus lent. PPSA99360 est-il dans la liste de jailbreak d’applis de votre HEN?"
 

@@ -22,7 +22,8 @@ next.
 | **High contrast** | Solid panels instead of glass, all text at full strength and a thicker focus ring. |
 | **Reduce motion** | Short fades instead of movement, and a background that keeps still. |
 
-Cross turns the selected one on or off and you see it at once. **Continue**, below them, is selected when the
+Cross turns the selected one on or off and you see it at once. Larger text and High contrast reach the
+in-game menu and the loading screen too (all but the GameCube's and the Wii's, whose menu is Porpoise's own). **Continue**, below them, is selected when the
 screen opens, so one press goes on. **Settings > Accessibility** changes them later, with **Hold to
 confirm** (how long Cross is held for actions that can't be undone).
 
@@ -82,8 +83,10 @@ and when you plug in a drive (a sign beside the clock shows while it looks).
 
 ![Settings > Finding games: Find games by itself, Look now, Copy found files, Where games were found and the drop folder.](img/finding-games.jpg)
 
-**Settings > Finding games** turns that off, looks again whenever you ask (**Look now**), lists where each
-system's games were found, and copies what it found (**Copy found files**). The Setup check's **Find games
+**Settings > Finding games** turns that off, looks again whenever you ask (**Look now**), copies what it
+found (**Copy found files**), and lists where each system's games were found: hold Cross on a place to stop
+using it (its games leave the Library, and it isn't added again), and **Places you stopped using** brings
+them all back. The Setup check's **Find games
 and files** row looks again too.
 
 ## 7. Copy your keys and BIOS into place? {#files-to-copy}

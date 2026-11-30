@@ -98,7 +98,8 @@ In any game, **touchpad click + Options** opens Playtendoh's in-game menu, on ev
 - **Music and menu sounds:** **Settings > Launcher**: the original theme, or your own MP3 or WAV files from
   `/data/ps5cemu/music`.
 - **Larger text, High contrast, Reduce motion** and **Hold to confirm** have a page of their own:
-  **Settings > Accessibility**. The first start offers the first three, and Triangle makes the text larger on
+  **Settings > Accessibility**. Larger text and High contrast are the in-game menu's and the loading
+  screen's too. The first start offers the first three, and Triangle makes the text larger on
   its first screens.
 - **Home screen tiles:** **Add to home screen** in a game's Options menu makes it a tile on the PS5's home
   screen that starts the game straight away (it needs elfldr on port 9021).
