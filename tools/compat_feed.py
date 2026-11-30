@@ -6,7 +6,7 @@
 
 From the owner's statuses (tools/compat-list.json: a game the owner played, and how it runs) and, when given, the report
 intake's table (GET /v1/compatibility.json: what players' consoles reported, site/build.py has it). The
-site puts it at premohq.github.io/PlayTendoh/status.json every hour; tools/package.sh bundles the list's
+site puts it at premohq.github.io/Playtendeux/status.json every hour; tools/package.sh bundles the list's
 own (no reports) as assets/compatibility.json for a console that never got the site's. The site
 (compatibility.html) is where players see how games run.
 

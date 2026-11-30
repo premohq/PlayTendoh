@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the launcher's side of finding the player's games and files (app/discovery.h). A look runs on
+// Playtendeux: the launcher's side of finding the player's games and files (app/discovery.h). A look runs on
 // the first start while its questions are answered, at each fresh start once the side's own games are
 // listed, whenever a drive is plugged in, and from the Setup check's Look now; never while a game runs (the
 // launch stops it). What it finds:
@@ -46,7 +46,7 @@ namespace ps5shell
 
 	std::string Shell::DropFolder()
 	{
-		return ConsoleRoot() + "/data/playtendoh";
+		return ConsoleRoot() + "/data/playtendeux";
 	}
 
 	std::vector<ps5discover::Root> Shell::DiscoverRoots() const
@@ -108,7 +108,7 @@ namespace ps5shell
 
 	std::string Shell::DiscoverStatus() const
 	{
-		// tr: the Setup check and the first start while Playtendoh looks for games: {0} is where ("USB drive 1")
+		// tr: the Setup check and the first start while Playtendeux looks for games: {0} is where ("USB drive 1")
 		const std::string where = PlaceName(ps5discover::Where());
 		return TrF("Looking in {0}…", where.empty() ? std::string("/data") : where);
 	}
@@ -249,7 +249,7 @@ namespace ps5shell
 						where = PlaceName(place.folder);
 						break;
 					}
-				// tr: a toast after Playtendoh found games by itself: {1} is a console, {2} where ("USB drive 1 / roms")
+				// tr: a toast after Playtendeux found games by itself: {1} is a console, {2} where ("USB drive 1 / roms")
 				Toast(TrP(news[i].second, "Found {0} {1} game in {2}", "Found {0} {1} games in {2}", SystemName(news[i].first), ShortPath(where, 40)));
 			}
 			if (!found.files.empty())
@@ -274,7 +274,7 @@ namespace ps5shell
 		using Kind = ps5discover::File::Kind;
 		switch (file.kind)
 		{
-		// tr: what Playtendoh found to copy into place, as the first start and the Setup check list it
+		// tr: what Playtendeux found to copy into place, as the first start and the Setup check list it
 		case Kind::Keys: return file.name == "title.keys" ? Tr("Switch title keys") : Tr("Switch keys");
 		case Kind::Firmware: return TrP(file.files, "Switch firmware ({0} file)", "Switch firmware ({0} files)");
 		case Kind::DiscKeys: return Tr("Wii U disc keys");
@@ -319,18 +319,18 @@ namespace ps5shell
 
 	void Shell::FoundFolderRow(Row& row) const
 	{
-		// a side whose folder is still its own, and that Playtendoh found games of elsewhere: where, on the row
+		// a side whose folder is still its own, and that Playtendeux found games of elsewhere: where, on the row
 		const std::vector<std::string> found = ps5found::Of(ps5launcher::SideName(m_side));
 		if (found.empty())
 			return;
 		std::string where = ShortPath(PlaceName(found.front()), 26);
 		if (found.size() > 1)
-			// tr: Settings > Game files: where Playtendoh found a system's games, and how many places besides
+			// tr: Settings > Game files: where Playtendeux found a system's games, and how many places besides
 			where += " " + TrP((long long)found.size() - 1, "and {0} more", "and {0} more");
-		// tr: Settings > Game files' folder row, when Playtendoh found the system's games by itself: {0} is where
+		// tr: Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 		row.value = TrF("Found in {0}", where);
 		// tr: {0} is the system's own games folder
-		row.description = TrF("Its own folder, {0}, and where Playtendoh found its games. Cross picks one folder of your own instead.",
+		row.description = TrF("Its own folder, {0}, and where Playtendeux found its games. Cross picks one folder of your own instead.",
 			ShortPath(PlaceName(GamesFolder(m_side)), 40));
 	}
 
@@ -361,7 +361,7 @@ namespace ps5shell
 			else
 				LookForGames();
 		}
-		// tr: a toast after the player asked Playtendoh to stop using a place: {0} is a console, {1} where
+		// tr: a toast after the player asked Playtendeux to stop using a place: {0} is a console, {1} where
 		Toast(TrF("{0}: not looking in {1} any more", SystemName(which), ShortPath(PlaceName(folder), 40)));
 	}
 

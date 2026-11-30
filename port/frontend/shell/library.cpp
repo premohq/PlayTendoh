@@ -188,15 +188,15 @@ namespace ps5shell
 		}
 		kicker = Tr("Welcome");
 		title = Tr("Your games go here");
-		// the side's folder still its own: anywhere is fine, Playtendoh finds them
+		// the side's folder still its own: anywhere is fine, Playtendeux finds them
 		if (!ps5settings::ChoseGamesFolder(m_settings, SideName(m_side)))
 		{
-			// tr: the Library of a system with no games yet; {0} is the drop folder, /data/playtendoh
-			text = TrF("Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendoh finds them each time it starts and when you plug in a drive. Or choose a folder of your own.",
-				"/data/playtendoh");
+			// tr: the Library of a system with no games yet; {0} is the drop folder, /data/playtendeux
+			text = TrF("Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendeux finds them each time it starts and when you plug in a drive. Or choose a folder of your own.",
+				"/data/playtendeux");
 			if (IsSwitch() && !IsSwitch2())
 				text += " " + TrF("You also need your Switch's keys in {0}/keys and firmware in {0}/firmware.", ps5eden::GameFilesFolder());
-			// tr: the empty Library's button: Playtendoh looks on the drives and in /data now
+			// tr: the empty Library's button: Playtendeux looks on the drives and in /data now
 			buttons = {Tr("Look for games"), Tr("Choose a folder"), Tr("Setup check")};
 			if (Is3ds())
 				buttons.insert(buttons.begin() + 2, Tr("Play from your 3DS")); // Artic Base needs no games here
@@ -209,8 +209,8 @@ namespace ps5shell
 							 folder) :
 			// the Switch 2 side's are Lichii's, with its own keys and firmware: the Setup page's words
 			IsSwitch2() ? TrF("Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder.", ps5eden::ScanFolder(folder)) + " " +
-							  TrF("Put your own prod.keys in {0}/keys. Playtendoh and Lichii do not include keys.", ps5eglantine::DataFolder()) + " " +
-							  TrF("Put your own Switch firmware files in {0}/firmware. Playtendoh and Lichii do not include firmware.", ps5eglantine::DataFolder()) :
+							  TrF("Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys.", ps5eglantine::DataFolder()) + " " +
+							  TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", ps5eglantine::DataFolder()) :
 			// tr: {1} is Eden's game files folder, which has keys/ and firmware/ in it
 			IsSwitch2() ? TrF("Put this system's games in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too.", folder) :
 			IsSwitch() ? TrF("Put your Switch games (.nsp or .xci, each alone or in a folder with its update and DLC) in {0}. You also need your Switch's keys in {1}/keys and firmware in {1}/firmware.",

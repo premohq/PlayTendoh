@@ -21,7 +21,7 @@ mkdir -p "$work/reports" "$work/data"
 REFUSE_LSTAT_UNDER="$work/data" LD_PRELOAD="$work/refuse-lstat.so" "$work/test-reports-plain" "$work/data" | grep -v '^PASS' || true
 [[ ${PIPESTATUS[0]} -eq 0 ]]
 # again as a nightly with an intake (Prerelease, Available), for the answers' rules (Answers)
-"$compiler" -std=c++20 -O1 -DPLAYTENDOH_PRERELEASE=1 '-DPLAYTENDOH_REPORT_URL="https://reports.example.invalid/v1/report"' -I"$root/port" \
+"$compiler" -std=c++20 -O1 -DPLAYTENDEUX_PRERELEASE=1 '-DPLAYTENDEUX_REPORT_URL="https://reports.example.invalid/v1/report"' -I"$root/port" \
     -I"$root/.deps/rapidjson/include" "$root/tools/tests/test-reports.cpp" "$root/port/app/reports.cpp" -o "$work/test-reports-nightly"
 mkdir -p "$work/nightly"
 "$work/test-reports-nightly" "$work/nightly" | grep -E '^FAIL|before the answer|asked again|not asked again' || true

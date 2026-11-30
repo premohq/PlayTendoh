@@ -41,7 +41,7 @@ namespace ps5update
 		// the repository by its name, then by its name before 5.0.0 (GitHub sends a renamed repository's
 		// old address on to the new one): the first that answers is asked for the rest
 		// its name now, then its names before (GitHub redirects them)
-		constexpr const char* kRepositories[] = {"premohq/PlayTendoh", "premohq/PS5-ECAM", "premohq/PS5CEMU-HAR"};
+		constexpr const char* kRepositories[] = {"premohq/Playtendeux", "premohq/PS5-ECAM", "premohq/PS5CEMU-HAR"};
 		std::string s_repository = kRepositories[0]; // under s_mutex: the one that answered
 		// the releases branch: each release's ZIP (PS5-ECAM-<tag>.zip, the PPSA99360 folder) and
 		// SHA256SUMS for all of them
@@ -319,7 +319,7 @@ namespace ps5update
 			s_status.latest = version;
 			s_status.installing = true; // the sheet shows it
 			// tr: at a start after an update: {0} the release installed, {1} the folder, {2} this release
-			s_status.message = ps5lang::TrF("{0} was installed in {1}, but {2} started again. Close Playtendoh and start it from the home screen. If it is still {2}, copy the release's PPSA99360 folder over yourself.",
+			s_status.message = ps5lang::TrF("{0} was installed in {1}, but {2} started again. Close Playtendeux and start it from the home screen. If it is still {2}, copy the release's PPSA99360 folder over yourself.",
 				Readable(version), folder, Readable(PS5CEMU_VERSION));
 			return false;
 		}
@@ -540,7 +540,7 @@ namespace ps5update
 			if (app.empty())
 			{
 				fs::remove(archive, ec);
-				Fail(ps5lang::Tr("Playtendoh runs from an image that can't be changed. Install the new release yourself."));
+				Fail(ps5lang::Tr("Playtendeux runs from an image that can't be changed. Install the new release yourself."));
 				return;
 			}
 			ps5log::Line("[update] installing in {}", app.string());
@@ -786,12 +786,12 @@ namespace ps5update
 		// as the library's own restart: /app0 first, then each folder the app can start from, those that
 		// once took it to the home screen left out (#48, #68). The single folder this used to ask did that
 		// on some setups, and its "Restart now" did nothing again at each press (#72)
-		ps5log::Line("[update] starting Playtendoh again for the release installed");
+		ps5log::Line("[update] starting Playtendeux again for the release installed");
 		ps5emu::LoadExecApp("eboot.bin", {}, false);
 		std::lock_guard lock(s_mutex);
 		s_restartFailed = true;
 		// tr: an update is installed, but the app could not start itself again to run it
-		s_status.message = ps5lang::Tr("The PS5 did not start Playtendoh again. Close it and start it from the home screen to finish the update.");
+		s_status.message = ps5lang::Tr("The PS5 did not start Playtendeux again. Close it and start it from the home screen to finish the update.");
 	}
 
 	void Stop()

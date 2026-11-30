@@ -392,7 +392,7 @@ namespace ps5cheats
 
 		// -- codes.rc24.xyz (GameCube, Wii) ------------------------------------------------------------------
 
-		constexpr const char* kGeckoMark = ": Gecko codes downloaded from codes.rc24.xyz by Playtendoh";
+		constexpr const char* kGeckoMark = ": Gecko codes downloaded from codes.rc24.xyz by Playtendeux";
 
 		Result FromGeckoCodes(CURL* curl, const Game& game)
 		{

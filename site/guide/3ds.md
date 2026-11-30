@@ -15,7 +15,7 @@ The 3DS side plays on [Azahar](https://github.com/azahar-emu/azahar) with dynarm
 Put them in **`/data/azahar/games`**, or choose any folder in the 3DS side's **Settings > Game files**
 (its first row), on the PS5, a drive or a [network share](files.md#network-shares).
 
-**Or anywhere:** a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any folders. Playtendoh finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
+**Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
 
 | Format | How it plays |
 |---|---|
@@ -37,7 +37,7 @@ The 3DS Home Menu and a few games need your 3DS's system files. Copy them from y
 network, with **Artic Setup**:
 
 1. On your 3DS, start the **Artic Setup Tool**.
-2. In Playtendoh, on the 3DS side, open **Settings > Online > Artic Base** (the Setup check's **3DS system
+2. In Playtendeux, on the 3DS side, open **Settings > Online > Artic Base** (the Setup check's **3DS system
    files** row takes you there too) and run the setup, entering the address the 3DS shows.
 3. Let it finish. The row then says the Home Menu can start.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: what Settings > Accessibility asks of the in-game menus and the loading screen, as of the
+// Playtendeux: what Settings > Accessibility asks of the in-game menus and the loading screen, as of the
 // launcher: Larger text (every word one step larger, the launcher's 15 %), High contrast (solid panels, text at
 // full strength, a thicker focus ring) and Reduce motion (the ring keeps still). Set by main as a game starts,
 // and in Eden's program from its session file (port/eden/ingame.cpp); app/menu_canvas.h reads it.

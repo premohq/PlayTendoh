@@ -10,7 +10,7 @@
 
 A map is build/triage/symbols/<build>-<program>.map.gz: the ELF's code symbols, sorted, and where its crash
 handlers are. The eboot is not loaded at the ELF's addresses: a crash report gives its handler's address
-(Cemu's handlerDumpingSignal, or Playtendoh's own when Cemu did not run), so the load offset is that less
+(Cemu's handlerDumpingSignal, or Playtendeux's own when Cemu did not run), so the load offset is that less
 the handler's place in the ELF, as tools/symbolize-crash.py finds it. An address outside the map's code is
 not named: it is another program's, or another build's. The program is the eboot (ps5cemu: Cemu, Azahar,
 melonDS and the libretro cores); the Switch's and Switch 2's programs crash in their own reports.
@@ -101,7 +101,7 @@ class Map:
 
     def offset(self, handler, kind):
         """How far above the ELF's addresses the eboot was loaded, from a report's handler address: Cemu's
-        ("cemu"), Playtendoh's own ("port") or the hang dump's ("hang")."""
+        ("cemu"), Playtendeux's own ("port") or the hang dump's ("hang")."""
         place = self.header["handlers"].get(kind)
         return None if place is None or handler is None else handler - place
 
@@ -152,7 +152,7 @@ def main(argv=None):
     n.add_argument("build")
     n.add_argument("address")
     n.add_argument("--handler", required=True, help="the handler's address the report gives")
-    n.add_argument("--own", action="store_true", help="Playtendoh's own handler, not Cemu's")
+    n.add_argument("--own", action="store_true", help="Playtendeux's own handler, not Cemu's")
     parser.add_argument("--folder", default=DEFAULT_FOLDER)
     args = parser.parse_args(argv)
 

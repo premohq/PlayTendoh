@@ -3,7 +3,7 @@
 
 #include "gfx.h"
 #include "shaders.h"
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 #include "../devloop/grab.h"
 #endif
 
@@ -200,8 +200,8 @@ namespace ui
 		if (!vk::LoadGlobal(gipa))
 			return Fail(error, "no vkCreateInstance");
 		VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-		app.pApplicationName = "Playtendoh";
-		app.pEngineName = "Playtendoh UI";
+		app.pApplicationName = "Playtendeux";
+		app.pEngineName = "Playtendeux UI";
 		app.apiVersion = VK_API_VERSION_1_1;
 		VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
 		instanceInfo.pApplicationInfo = &app;
@@ -343,7 +343,7 @@ namespace ui
 			info.imageExtent = {m_width, m_height};
 			info.imageArrayLayers = 1;
 			info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			// a debug build copies a frame out when PS5_DevLoop asks (devloop/grab.h), where the surface lets it
 			info.imageUsage = devloop::SwapchainUsage(info.imageUsage, caps.supportedUsageFlags);
 #endif
@@ -361,7 +361,7 @@ namespace ui
 			vk::vkGetSwapchainImagesKHR(m_device, m_swapchain, &images, m_images.data());
 			Log("[ui] gfx: swapchain " + std::to_string(m_width) + "x" + std::to_string(m_height) + ", " + std::to_string(images) +
 				" images, format " + std::to_string((int)m_format));
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			if (!m_target.grabFolder.empty())
 			{
 				auto grab = std::make_shared<devloop::Grab>();
@@ -1216,7 +1216,7 @@ namespace ui
 			present.swapchainCount = 1;
 			present.pSwapchains = &m_swapchain;
 			present.pImageIndices = &image;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			if (m_grab)
 				result = static_cast<devloop::Grab*>(m_grab.get())->QueuePresent(m_queue, present, vk::vkQueuePresentKHR);
 			else

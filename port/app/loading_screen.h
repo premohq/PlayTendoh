@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the loading screen a game starts behind on every side whose emulator makes its shaders
+// Playtendeux: the loading screen a game starts behind on every side whose emulator makes its shaders
 // ready first, the Switch's first: the game's cover on its own colours blurred, the system, the
 // game's name, GameTDB's publisher and year, then what the emulator is doing, with a bar for the
 // shaders, and a short fade into the game's first frames. Drawn with ImGui on the menus' 1920x1080
@@ -181,7 +181,7 @@ namespace ps5menu
 		}
 		// the app's name, small, in the corner
 		if (fonts.caption)
-			canvas.TextRight(fonts.caption, kCaption, 1920 - 64, 1080 - 64, colours.copy, "Playtendoh");
+			canvas.TextRight(fonts.caption, kCaption, 1920 - 64, 1080 - 64, colours.copy, "Playtendeux");
 		// fading into the game: everything just drawn, its alpha scaled
 		if (alpha < 1.0f)
 			for (int i = firstVertex; i < draw->VtxBuffer.Size; i++)

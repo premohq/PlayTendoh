@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Orbit's pictures (shots.h).
+// Playtendeux: Orbit's pictures (shots.h).
 #include "shots.h"
 
 #include "paths.h"
@@ -139,7 +139,7 @@ namespace ps5shots
 			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 4L);
 			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
-			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendoh/" PS5CEMU_VERSION);
+			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
 			curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, &Progress);
 			if (curl_easy_perform(curl) != CURLE_OK)

@@ -28,17 +28,17 @@ REPO_ROOT = os.path.dirname(SITE)
 SOURCE = os.path.join(SITE, "guide")
 SETUP = os.path.join(REPO_ROOT, "port/frontend/shell/setup.cpp")
 DISCORD = "https://discord.gg/grrqkv4xWw"
-REPO = "https://github.com/premohq/PlayTendoh"
+REPO = "https://github.com/premohq/Playtendeux"
 
 # (page, its name in the sidebar, its group); the first group's pages are the numbered steps
 PAGES = [
     ("index", "Start here", "Set up"),
     ("get-started", "Get started", "Set up"),
     ("jailbreak", "Jailbreak and HEN", "Set up"),
-    ("install", "Install Playtendoh", "Set up"),
+    ("install", "Install Playtendeux", "Set up"),
     ("setup-check", "The first start", "Set up"),
     ("files", "Where your files go", "Set up"),
-    ("using", "Using Playtendoh", "Playing"),
+    ("using", "Using Playtendeux", "Playing"),
     ("wii-u", "Wii U", "Playing"),
     ("3ds", "Nintendo 3DS", "Playing"),
     ("ds", "Nintendo DS", "Playing"),
@@ -253,7 +253,7 @@ def template(page, title, body, description):
     name, group = PAGES[index][1], PAGES[index][2]
     steps = [p[0] for p in PAGES if p[2] == PAGES[0][2]]
     kicker = f"Step {steps.index(page)} of {len(steps) - 1}" if page in steps and page != "index" else (
-        "The Playtendoh guide" if page == "index" else group)
+        "The Playtendeux guide" if page == "index" else group)
     previous = PAGES[index - 1] if index > 0 else None
     following = PAGES[index + 1] if index + 1 < len(PAGES) else None
     pager = '<nav class="guide-pager" aria-label="Previous and next">'
@@ -268,16 +268,16 @@ def template(page, title, body, description):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · The Playtendoh guide</title>
+<title>{html.escape(title)} · The Playtendeux guide</title>
 <meta name="description" content="{html.escape(description)}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Playtendoh">
-<meta property="og:title" content="{html.escape(title)} · The Playtendoh guide">
+<meta property="og:site_name" content="Playtendeux">
+<meta property="og:title" content="{html.escape(title)} · The Playtendeux guide">
 <meta property="og:description" content="{html.escape(description)}">
-<meta property="og:image" content="https://premohq.github.io/PlayTendoh/banner.png">
+<meta property="og:image" content="https://premohq.github.io/Playtendeux/banner.png">
 <link rel="icon" href="../mark.svg" type="image/svg+xml">
 <link rel="icon" href="../icon.png" type="image/png" sizes="512x512">
 <link rel="stylesheet" href="../style.css">
@@ -288,7 +288,7 @@ def template(page, title, body, description):
 <a class="skip" href="#content">Skip to the content</a>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="brand" href="../"><img class="brand-mark" src="../mark.svg" alt=""><span>Playtendoh</span></a>
+    <a class="brand" href="../"><img class="brand-mark" src="../mark.svg" alt=""><span>Playtendeux</span></a>
     <nav class="guide-links" aria-label="Site">
       <a href="index.html"{' aria-current="page"' if page == "index" else ""}>Guide</a>
       <a href="troubleshooting.html">Troubleshooting</a>
@@ -306,12 +306,12 @@ def template(page, title, body, description):
     <h1>{html.escape(title)}</h1>
 {body}
     {pager}
-    <p class="guide-foot">Something on this page wrong, out of date or unclear? <a href="{REPO}/edit/Playtendoh/site/guide/{page}.md">Fix it on GitHub</a>, or tell us on the <a href="{DISCORD}">Discord</a>.</p>
+    <p class="guide-foot">Something on this page wrong, out of date or unclear? <a href="{REPO}/edit/Playtendeux/site/guide/{page}.md">Fix it on GitHub</a>, or tell us on the <a href="{DISCORD}">Discord</a>.</p>
   </main>
 </div>
 <footer class="footer">
   <div class="wrap">
-    <p>Playtendoh is an independent homebrew project, not affiliated with or endorsed by Sony Interactive Entertainment or Nintendo. No firmware, keys, games or BIOS files are included, and this guide never links to them: dump your own, from consoles and games you own.</p>
+    <p>Playtendeux is an independent homebrew project, not affiliated with or endorsed by Sony Interactive Entertainment or Nintendo. No firmware, keys, games or BIOS files are included, and this guide never links to them: dump your own, from consoles and games you own.</p>
   </div>
 </footer>
 </body>

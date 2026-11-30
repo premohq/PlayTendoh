@@ -31,23 +31,23 @@ fi
 bash "$PS5CEMU_ROOT/tools/cemu-patches.sh" apply
 bash "$PS5CEMU_ROOT/tools/reshade-patches.sh" apply # its effect compiler (port/cemu/ReShadeEffects.cpp)
 
-# The reports' intake (docs/REPORTS.md, tools/log-intake): the project's, unless PLAYTENDOH_REPORT_URL
+# The reports' intake (docs/REPORTS.md, tools/log-intake): the project's, unless PLAYTENDEUX_REPORT_URL
 # names another or is set empty (no reports: the app asks nothing and sends nothing)
-report_url=${PLAYTENDOH_REPORT_URL-https://playtendoh-reports.pixelnet321.workers.dev/v1/report}
+report_url=${PLAYTENDEUX_REPORT_URL-https://playtendoh-reports.pixelnet321.workers.dev/v1/report}
 
 options=(
     -DCMAKE_TOOLCHAIN_FILE="$PS5CEMU_TOOLCHAIN" -DCMAKE_BUILD_TYPE=Release
     -DCEMU_PS5=ON -DCEMU_PS5_PORT_DIR="$PS5CEMU_ROOT/port"
     -DPS5ECAM_STEAMGRIDDB_KEY="${PS5ECAM_STEAMGRIDDB_KEY:-}"
     # here, so a new address configures again rather than the one the cache kept
-    -DPLAYTENDOH_REPORT_URL="$report_url"
+    -DPLAYTENDEUX_REPORT_URL="$report_url"
     # a debug build (make DEBUG=1, port/CMakeLists.txt): here too, so a change of it configures again
-    -DPLAYTENDOH_DEBUG="${PLAYTENDOH_DEBUG:-OFF}"
-    # a nightly (make's CHANNEL, the default for anything not made from a release's tag or Playtendoh): reports
+    -DPLAYTENDEUX_DEBUG="${PLAYTENDEUX_DEBUG:-OFF}"
+    # a nightly (make's CHANNEL, the default for anything not made from a release's tag or Playtendeux): reports
     # from the first start, until the player says no in one
-    -DPLAYTENDOH_PRERELEASE="$([[ ${PLAYTENDOH_CHANNEL:-nightly} == release ]] && echo OFF || echo ON)"
+    -DPLAYTENDEUX_PRERELEASE="$([[ ${PLAYTENDEUX_CHANNEL:-nightly} == release ]] && echo OFF || echo ON)"
     # and its letter, on its watermark (make's PRERELEASE)
-    -DPLAYTENDOH_PRERELEASE_LETTER="${PLAYTENDOH_PRERELEASE_LETTER:-}"
+    -DPLAYTENDEUX_PRERELEASE_LETTER="${PLAYTENDEUX_PRERELEASE_LETTER:-}"
     -DENABLE_VCPKG=OFF -DENABLE_WXWIDGETS=OFF -DENABLE_OPENGL=OFF -DENABLE_METAL=OFF -DENABLE_VULKAN=ON
     -DENABLE_DISCORD_RPC=OFF -DENABLE_HIDAPI=OFF -DENABLE_SDL=OFF -DENABLE_LIBUSB=OFF -DENABLE_CUBEB=OFF
     -DALLOW_PORTABLE=OFF -DBoost_USE_STATIC_LIBS=ON -DBoost_ROOT="$PS5CEMU_SYSROOT"
@@ -71,7 +71,7 @@ options+=(
     -DPS5CEMU_LIBRETRO_OBJECTS="$(taken "$PS5CEMU_BUILD/libretro/objects.txt" mesen mesens mgba paralleln64 beetlevb pokemini gw)"
 )
 if [[ -z $report_url ]]; then
-    echo "note: PLAYTENDOH_REPORT_URL is empty: this build asks for no reports and sends none (tools/log-intake/README.md)"
+    echo "note: PLAYTENDEUX_REPORT_URL is empty: this build asks for no reports and sends none (tools/log-intake/README.md)"
 elif [[ ${PS5CEMU_RELEASE:-0} == 1 ]]; then
     echo "reports go to $report_url"
 fi

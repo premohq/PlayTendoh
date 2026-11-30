@@ -1,6 +1,6 @@
-# Contributing to Playtendoh
+# Contributing to Playtendeux
 
-Thank you for helping. Playtendoh has grown fast because people sent code, fixes and console test
+Thank you for helping. Playtendeux has grown fast because people sent code, fixes and console test
 reports, and every one of them is welcome. This page is the project's direction and the few habits
 that let many people's work fit together as one app. It is written for people and for the AI
 assistants they work with alike ([AGENTS.md](AGENTS.md) points assistants here).
@@ -10,7 +10,7 @@ If something here does not fit what you want to build, open an issue or ask the 
 
 ## The vision: one app, every Nintendo system, one way of working
 
-Playtendoh is **one app** that plays every Nintendo system there is an emulator for, the obscure ones
+Playtendeux is **one app** that plays every Nintendo system there is an emulator for, the obscure ones
 and the arcade boards too ([ROADMAP.md, Every Nintendo system](docs/ROADMAP.md#every-nintendo-system)).
 What makes it worth using over a folder of separate homebrew apps is that **every system looks and
 works the same**:
@@ -18,14 +18,14 @@ works the same**:
 - its side in the carousel, its library with box art, its game menu;
 - the same in-game menu (Touchpad click + Options): its screens, picture, volume, controls, save
   states, back to the library;
-- its settings in Playtendoh's Settings, with the same few pages as the other sides;
+- its settings in Playtendeux's Settings, with the same few pages as the other sides;
 - its saves where Settings > Saves finds them, its strings in every language.
 
 So the question for any change is: **does this make the systems feel more like one app?**
 
-### How new systems come in: libretro cores behind Playtendoh's own UI
+### How new systems come in: libretro cores behind Playtendeux's own UI
 
-- New systems run on **libretro cores linked into the app**, through Playtendoh's own libretro
+- New systems run on **libretro cores linked into the app**, through Playtendeux's own libretro
   frontend (`port/libretro`, built by `tools/build-libretro.py`). The core does the emulation; the
   app does everything the player sees.
 - A system is **a row in `ps5retro::kSystems`** (`port/retro/registry.h`), its `ps5launcher::System`
@@ -53,7 +53,7 @@ they work. They are **transitional**:
 - the N64, NES, GB, GBC and GBA move onto the libretro frontend one at a time, as their best core
   runs there; the program it replaces stays a choice until then;
 - please **don't add more standalone programs**, and don't build new features around one (its own
-  folder layouts, title IDs or settings files): build them in Playtendoh's frontend, where every
+  folder layouts, title IDs or settings files): build them in Playtendeux's frontend, where every
   system gets them;
 - **Porpoise stays** for the GameCube and Wii. Changes to Porpoise itself go to
   [premohq/Porpoise-X](https://github.com/premohq/Porpoise-X), not as patches kept in this repository.
@@ -65,12 +65,12 @@ stay as they are.
 
 The app can open on EmulationStation (ES-DE, `port/esde`) instead of its launcher, for people who like
 its menus and themes. It is **a frontend, not another set of emulators**: it lists the launcher's
-libraries and every game it starts plays in Playtendoh (`port/esde/handoff.h`). A system or a feature is
+libraries and every game it starts plays in Playtendeux (`port/esde/handoff.h`). A system or a feature is
 added to the app, and EmulationStation shows it; nothing is added to EmulationStation alone.
 
 ## The look: one app, drawn one way
 
-Playtendoh has one look, the owner's, and every screen keeps to it. A change that looks like another
+Playtendeux has one look, the owner's, and every screen keeps to it. A change that looks like another
 app inside this one will be sent back, however well it works.
 
 - **The design tokens are the only colours, sizes, radii, type and motion there are**
@@ -88,7 +88,7 @@ app inside this one will be sent back, however well it works.
   `port/app/menu_canvas.h`): quick tiles, then categories that open in place. A side's new options are
   rows or a category there (as `port/app/buttons_menu.h` adds Buttons to every side), never a menu of its
   own. Porpoise's in-game menu follows the same sheet.
-- **The name, the mark and the wordmark are fixed:** Playtendoh, written exactly so; the mark of every
+- **The name, the mark and the wordmark are fixed:** Playtendeux, written exactly so; the mark of every
   console's controller in a ring; the wordmark drawn by `tools/render-presentation.py`. Don't redraw them.
 - **Show it.** A pull request that changes anything on screen comes with pictures from the PC preview
   (`tools/preview-shell.sh`, which needs no console), in the default language and in a long one
@@ -114,7 +114,7 @@ before writing one.
 - **Start from the newest `nightly`, and rebase before you open a pull request.** All pre-release work
   goes there every day; work on an old base re-does or undoes what changed since. If your pull request has
   been open a while, rebase it before pushing more to it.
-- **Work in your own fork.** This repository has three branches, the owner's: `Playtendoh`, the main branch (what is released, the
+- **Work in your own fork.** This repository has three branches, the owner's: `Playtendeux`, the main branch (what is released, the
   docs and the site), `releases` (the release ZIPs) and `nightly` (the work before a release). Open your pull
   request against `nightly`, from a branch of your fork named for what it does (`switch2-nup-games`), not
   for the tool that wrote it.

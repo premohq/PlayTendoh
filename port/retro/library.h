@@ -14,7 +14,7 @@ namespace ps5retro
 	int DiscSystem(const std::string& path);
 	std::string CoverPath(int side, const ps5emu::Game& game);
 	bool ValidateRom(int side, const std::string& path, std::string& error, int backend = 0);
-	// the side's folder, and those Playtendoh found its games in (app/found_folders.h); a folder asked for
+	// the side's folder, and those Playtendeux found its games in (app/found_folders.h); a folder asked for
 	// while one is scanned is scanned next
 	void StartScan(int side, const std::string& folder);
 	bool Scanning(int side);

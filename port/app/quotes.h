@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: words from the people who made Nintendo's games, for the loading screens while a game's
+// Playtendeux: words from the people who made Nintendo's games, for the loading screens while a game's
 // shaders are made ready (loading_screen.h, every side's, and Porpoise X's, handed them in its session file:
 // retro/porpoise_settings.h). One after another, from a different one each start. Each as it was said in
 // English, or as it was translated into English, with who said it and where where that is known. One is

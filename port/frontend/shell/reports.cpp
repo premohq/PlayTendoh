@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Make it yours' second step, once, on a first start or the first start of 6.0: whether to
+// Playtendeux: Make it yours' second step, once, on a first start or the first start of 6.0: whether to
 // send reports to the project (app/reports.h). Off until the player answers; Yes has the focus (the
 // owner's choice, 6.0), so Cross answers yes, and Circle is Not now. Settings > Online changes it later.
 // Asked only by a build with an intake to send to (ps5reports::Available).
@@ -85,9 +85,9 @@ namespace ps5shell
 		DrawWordmark(canvas, 160, 70, 28, kInk);
 		canvas.Text(Style(kOverlineStyle), left, 136, Tr("Make it yours"), kInk3, width, 1);
 		// tr: the first start's question: whether the app may send reports of how games run to the project
-		canvas.Text(Style({54, ui::Weight::SemiBold, 1.1f}), left, 164, Tr("Help Playtendoh get better?"), kInk, width, 1);
+		canvas.Text(Style({54, ui::Weight::SemiBold, 1.1f}), left, 164, Tr("Help Playtendeux get better?"), kInk, width, 1);
 		canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), left, 240,
-			Tr("When a game ends, Playtendoh can send a short report on how it ran, to help fix problems and grow the list of working games. It has nothing about you, and nothing is sent while you play."),
+			Tr("When a game ends, Playtendeux can send a short report on how it ran, to help fix problems and grow the list of working games. It has nothing about you, and nothing is sent while you play."),
 			kInk2, 1200, 2);
 		canvas.PopAlpha();
 
@@ -100,7 +100,7 @@ namespace ps5shell
 		const Column columns[2] = {
 			{Tr("What a report has"),
 				{Tr("The game and its console, how it ended, and for how long"), Tr("The settings it ran with, and the PS5's firmware and model"),
-					Tr("The last lines of Playtendoh's log, with addresses and folder names removed")}},
+					Tr("The last lines of Playtendeux's log, with addresses and folder names removed")}},
 			{Tr("What it never has"),
 				{Tr("Your PSN name or ID, your console's serial, its IP or MAC address"),
 					Tr("Your RetroAchievements and SteamGridDB accounts, room names, nicknames and Wi-Fi names"), Tr("Your folders, your saves and your game list")}},
@@ -134,7 +134,7 @@ namespace ps5shell
 		canvas.Rect({aside.x + 36, aside.y + 36, qr + 24, qr + 24}, 16, 0xffffffff);
 		ui::DrawQr(canvas, code->second, {aside.x + 48, aside.y + 48, qr, qr}, 12);
 		canvas.Text(Style({21, ui::Weight::SemiBold, 1.3f}), aside.x + 36, aside.y + 330, Tr("Every field a report has"), kInk, aside.w - 72, 1);
-		canvas.Text(Style({18, ui::Weight::Regular, 1.4f}), aside.x + 36, aside.y + 364, "github.com/premohq/PlayTendoh docs/REPORTS.md", kInk3, aside.w - 72, 2);
+		canvas.Text(Style({18, ui::Weight::Regular, 1.4f}), aside.x + 36, aside.y + 364, "github.com/premohq/Playtendeux docs/REPORTS.md", kInk3, aside.w - 72, 2);
 		canvas.PopAlpha();
 
 		// the two answers: Not now, then Yes, in focus to begin with

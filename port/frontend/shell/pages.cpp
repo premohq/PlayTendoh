@@ -1223,7 +1223,7 @@ namespace ps5shell
 			else
 				m_rescan[SideIndex(m_filesSide)] = true;
 			m_filesMessage = !saved ? Tr("The folder could not be saved. Please try again.") :
-				here			   ? Tr("Saved. Playtendoh is looking for games there.") :
+				here			   ? Tr("Saved. Playtendeux is looking for games there.") :
 									 Tr("Saved. Games will be found there when this system opens.");
 			m_feedback.Play(saved ? ui::Cue::Select : ui::Cue::Denied);
 			if (saved && here)

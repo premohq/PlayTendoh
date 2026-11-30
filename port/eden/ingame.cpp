@@ -489,7 +489,7 @@ namespace ps5ingamenx
 			}
 		}
 
-		// Playtendoh's loading screen (app/loading_screen.h), as every side draws it; alpha falls as it
+		// Playtendeux's loading screen (app/loading_screen.h), as every side draws it; alpha falls as it
 		// fades into the game
 		void DrawLoading(float scale, float time, float alpha)
 		{
@@ -637,7 +637,7 @@ namespace ps5ingamenx
 			// a home screen tile's game closes the app instead, as the row says (#48)
 			Row leave = exitAfterGame ?
 				Row{"leave", Tr("Quit to the home screen"), "", false,
-					Tr("Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross.")} :
+					Tr("Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross.")} :
 				Row{"leave", Tr("Quit to the library"), "", false,
 					Tr("Closes the game and goes to the library. Unsaved progress is lost. Hold Cross.")};
 			leave.apart = true;
@@ -907,7 +907,7 @@ namespace ps5ingamenx
 			s_loading = session;
 		}
 		ps5log::Line("[ingamenx] {}: {}", session ? title : std::string("no session file"),
-			session ? "Playtendoh's loading screen and menu" : "Eden's own loading screen, no menu");
+			session ? "Playtendeux's loading screen and menu" : "Eden's own loading screen, no menu");
 		// from here until Eden's program says otherwise, a session that never ends was a crash
 		if (session)
 			WriteResult("running");

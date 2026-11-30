@@ -1,4 +1,4 @@
--- Playtendoh's reports (README.md): npx wrangler d1 execute playtendoh-reports --remote --file schema.sql
+-- Playtendeux's reports (README.md): npx wrangler d1 execute playtendoh-reports --remote --file schema.sql
 CREATE TABLE IF NOT EXISTS reports (
 	id INTEGER PRIMARY KEY,
 	received INTEGER NOT NULL,   -- seconds since 1970, the intake's clock

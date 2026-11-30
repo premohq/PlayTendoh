@@ -26,7 +26,7 @@ import sys
 
 SITE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SITE)
-REPO = "premohq/PlayTendoh"
+REPO = "premohq/Playtendeux"
 ART = {  # the repository's own files the page uses, and their names in it
     "port/ui/fonts/Lexend-Regular.ttf": "fonts/Lexend-Regular.ttf",
     "port/ui/fonts/Lexend-Medium.ttf": "fonts/Lexend-Medium.ttf",
@@ -78,7 +78,7 @@ def facts(release):
         published_text = f"Published {int(m.group(3))} {months[int(m.group(2)) - 1]} {m.group(1)}"
     return {
         "VERSION": version or "the latest",
-        "RELEASE_NAME": release.get("name") or (f"Playtendoh {version}" if version else "The latest release"),
+        "RELEASE_NAME": release.get("name") or (f"Playtendeux {version}" if version else "The latest release"),
         "ZIP_URL": url,
         "ZIP_NAME": url.rsplit("/", 1)[-1] if tag else "Download",
         "SIZE": size,

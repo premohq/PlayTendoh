@@ -25,7 +25,7 @@ DEFAULT_CACHE = os.path.join(REPO_ROOT, "build", "triage", "facts.json")
 
 # a report's result, as the guide names outcomes: left from its menu, did not start, crashed, closed under it
 OUTCOMES = {"ended": "ok", "failed": "no-start", "crashed": "crash", "closed": "killed"}
-# a line that says something went wrong, in Playtendoh's log or an emulator's (its first, as the place to look)
+# a line that says something went wrong, in Playtendeux's log or an emulator's (its first, as the place to look)
 FATAL = re.compile(r"\b(fatal|panic|assert(ion)?( failed)?|abort(ed)?|unreachable|unhandled|out of memory|device lost|"
                    r"exception|segmentation fault|guest write waited|could not|cannot|failed)\b", re.I)
 CRASH = re.compile(r"^\[crash\]\s*(.*)$")
@@ -36,7 +36,7 @@ LOADER = re.compile(r"\bLoader status (\d+)\b")
 # the crash handlers' lines without the [crash] mark: Cemu's, in its own log (patches/cemu/0006)
 CONTEXT = re.compile(r"^PS5: (fault address|rip|machine context|code addresses on the stack)")
 HANDLER = re.compile(r"\bhandler at (0x[0-9a-f]+)", re.I)
-OWN = re.compile(r"(Playtendoh|PS5-ECAM|PS5CEMU-HAR)'s own handler")
+OWN = re.compile(r"(Playtendeux|PS5-ECAM|PS5CEMU-HAR)'s own handler")
 STACK = re.compile(r"code addresses on the stack \([^)]*\):((?: [0-9a-f]+)*)")
 WORDS = re.compile(r"machine context:((?: [0-9a-f]+)+)")
 THREAD = re.compile(r"^\[hang\]\s*([^:]{1,60}): rip (0x[0-9a-f]+)")
@@ -53,7 +53,7 @@ def shape_text(text):
 
 
 def log_lines(report):
-    """(file, line) for Playtendoh's own log, then each emulator log the report carries."""
+    """(file, line) for Playtendeux's own log, then each emulator log the report carries."""
     for line in (report.get("log") or "").splitlines():
         yield "boot.log", line
     for log in report.get("logs") or []:
@@ -102,7 +102,7 @@ def extract(report):
         if len(fatal) < 3 and FATAL.search(line):
             fatal.append(f"{file}: {line.strip()[:200]}")
     if kind == "cemu" and own:
-        kind = "port"  # Playtendoh's own handler wrote the report (its first line says so)
+        kind = "port"  # Playtendeux's own handler wrote the report (its first line says so)
     loader = LOADER.search(error) or LOADER.search(" ".join(fatal))
     telling = ([f"[crash] {c}" for c in crash[:3]] or hangs[:3] or fatal[:3] or ([error] if error else []))[:3]
     outcome = OUTCOMES.get(report.get("result"), report.get("result") or "unknown")

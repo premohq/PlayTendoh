@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the Library's second layout, Orbit, and the question that picks it. The mark, every
+// Playtendeux: the Library's second layout, Orbit, and the question that picks it. The mark, every
 // console's controller in a ring, is a dial as tall as the screen (DrawDial, consoles.cpp) that L1 and R1
 // turn; the side at its pointer is open beside it, its games in a row under the one in focus, whose
 // picture fills the screen under a dark shade. R3 goes to the NES pad in its middle, Home: the games
@@ -385,9 +385,9 @@ namespace ps5shell
 			const bool looking = ps5discover::Busy();
 			const ui::TextBlock text = canvas.Text(Style(kBodyStyle), x, 410,
 				looking ? DiscoverStatus() :
-						  // tr: Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendoh
-						  TrF("Put your games anywhere on a USB drive or in {0}, in any folders. Playtendoh finds them each time it starts and when you plug in a drive.",
-							  "/data/playtendoh"),
+						  // tr: Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendeux
+						  TrF("Put your games anywhere on a USB drive or in {0}, in any folders. Playtendeux finds them each time it starts and when you plug in a drive.",
+							  "/data/playtendeux"),
 				Secondary(), width, 4);
 			if (!looking)
 				PillButton(canvas, x, 410 + text.height + 32, Tr("Look for games"), true, !m_onBar, Icon::Search, true, 64);
@@ -591,13 +591,13 @@ namespace ps5shell
 					m_settings.ui.layout = m_layoutFocus;
 				else if (ps5esde::Available())
 					// tr: after EmulationStation is picked as the launcher on the first start or in Settings
-					Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
+					Toast(Tr("EmulationStation opens next time Playtendeux starts. Hold L1 while it starts to use this launcher instead."));
 				else
 				{
 					// a download of its own (app/esde_get.h), the player having said yes to its size: this
 					// launcher until it is in
 					ps5esdeget::Start();
-					Toast(Tr("Downloading EmulationStation. It opens next time Playtendoh starts."));
+					Toast(Tr("Downloading EmulationStation. It opens next time Playtendeux starts."));
 				}
 			}
 			m_settings.ui.layoutChosen = true;
@@ -834,8 +834,8 @@ namespace ps5shell
 		}
 		canvas.Text(Style({19, ui::Weight::Regular, 1.3f}), left, 926,
 			download && m_layoutAskEsde
-				? TrF("ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendoh's own launcher opens until it's in.", ps5esdeget::kAboutBytes >> 20)
-			: m_layoutFocus == 2 ? std::string(Tr("Hold L1 while Playtendoh starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."))
+				? TrF("ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendeux's own launcher opens until it's in.", ps5esdeget::kAboutBytes >> 20)
+			: m_layoutFocus == 2 ? std::string(Tr("Hold L1 while Playtendeux starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."))
 							   : std::string(Tr("Both have the Timeline, every console's games on one shelf, after the last console.")),
 			kInk2, (m_layoutFocus < 2 ? boxesChip.x : button.x) - 24 - left, 2);
 		canvas.Rect(button, 34, kInk);

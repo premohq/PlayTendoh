@@ -317,7 +317,7 @@ namespace ps5cheats
 		for (const std::string& line : lines)
 			versions += Trim(line).rfind("Version ", 0) == 0;
 		// a block: lines between blank ones; a "Version" heading names the codes after it
-		std::string out = "# " + id + ": Gecko codes downloaded from codes.rc24.xyz by Playtendoh, off until turned on\n";
+		std::string out = "# " + id + ": Gecko codes downloaded from codes.rc24.xyz by Playtendeux, off until turned on\n";
 		std::string version;
 		std::vector<std::string> block;
 		size_t codes = 0;

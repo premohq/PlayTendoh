@@ -533,7 +533,7 @@ namespace ps5eden
 		for (const char* sub : {"keys", "firmware", "roms", "updates", "dlc"})
 			fs::create_directories(fs::path(files) / sub, ec);
 		const std::string scanned = ScanFolder(folder, switch2Side);
-		// the side's folder, then those Playtendoh found its games in (app/found_folders.h)
+		// the side's folder, then those Playtendeux found its games in (app/found_folders.h)
 		std::vector<std::string> folders;
 		for (const std::string& each : ps5found::With(switch2Side ? "switch2" : "switch", scanned))
 			if (each == scanned || fs::is_directory(each, ec))

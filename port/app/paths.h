@@ -158,7 +158,7 @@ namespace ps5paths
 			else
 				add(folder); // custom local, USB and network paths remain explicit choices
 		}
-		// and where Playtendoh found Wii U games by itself (app/found_folders.h: only while the folder is the
+		// and where Playtendeux found Wii U games by itself (app/found_folders.h: only while the folder is the
 		// side's own), the games played where they are
 		for (const std::string& found : ps5found::Of("wiiu"))
 		{

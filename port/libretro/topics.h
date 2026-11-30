@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: what a libretro core's option is about, so Settings and the in-game menu can put a core's
+// Playtendeux: what a libretro core's option is about, so Settings and the in-game menu can put a core's
 // picture options with the picture's and its sound options with the sound's, and leave under Emulator only
 // what is the emulated console's. Cores name their options as they like and few group them, so this goes
 // by the words in an option's key, label and group (the core's own category), sound before picture: an

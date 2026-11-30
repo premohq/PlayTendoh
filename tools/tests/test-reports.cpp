@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the reports (port/app/reports.cpp) on a PC, run by test-reports.sh: what the scrubber takes
+// Playtendeux: the reports (port/app/reports.cpp) on a PC, run by test-reports.sh: what the scrubber takes
 // out and what it leaves, a report made from a log full of made-up personal data with none of it in the
 // result, the session's four endings, the player's no deleting everything at once, the outbox's limits,
 // and the emulator's own logs a session changed. The folder is argv[1], a folder of the test's.

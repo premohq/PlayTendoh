@@ -1,12 +1,12 @@
 # The classics
 
-The older Nintendo systems play on libretro cores built into Playtendoh, each on a side of its own with
+The older Nintendo systems play on libretro cores built into Playtendeux, each on a side of its own with
 the same Library, settings and in-game menu as the others, plus CRT filters, the cores' own options,
 RetroAchievements and cheats.
 
 ## In the bar {#turn-on}
 
-Each classic system shows up in the bar as soon as Playtendoh finds its games. Before that, or if you hid
+Each classic system shows up in the bar as soon as Playtendeux finds its games. Before that, or if you hid
 one, **Settings > Launcher > Systems** has a switch for each (N64, NES, GB, GBC, GBA, SNES and the rest).
 
 ![Settings > Launcher > Systems: GameCube, Wii and every classic, each with a switch.](img/systems.jpg)
@@ -55,7 +55,7 @@ Each goes in the **`system`** folder beside that system's `games` folder, dumped
 The optional ones have a built-in stand-in that most games are fine with. The Setup check has a row for
 each.
 
-**Or anywhere Playtendoh looks** (a USB drive, `/data/playtendoh`, `/data/homebrew`): it finds a BIOS file by its name and size and copies it into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
+**Or anywhere Playtendeux looks** (a USB drive, `/data/playtendeux`, `/data/homebrew`): it finds a BIOS file by its name and size and copies it into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
 
 ## Settings {#settings}
 

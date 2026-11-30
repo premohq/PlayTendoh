@@ -26,7 +26,7 @@ namespace ps5esdeget
 	namespace
 	{
 		// the repository by its names, newest first (GitHub sends an old name on to the new one)
-		constexpr const char* kRepositories[] = {"premohq/PlayTendoh", "premohq/PS5-ECAM"};
+		constexpr const char* kRepositories[] = {"premohq/Playtendeux", "premohq/PS5-ECAM"};
 		// the API, then where a release's asset is served from (GitHub sends it on, from one of the others)
 		constexpr const char* kHosts[] = {"api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"};
 		constexpr uint64_t kMostBytes = 2048ull << 20;
@@ -73,7 +73,7 @@ namespace ps5esdeget
 			curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
 			if (resolve)
 				curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve);
-			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendoh/" PS5CEMU_VERSION);
+			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
 			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
@@ -194,13 +194,13 @@ namespace ps5esdeget
 			const fs::path app = AppFolder();
 			if (app.empty())
 			{
-				Fail(ps5lang::Tr("Playtendoh runs from an image that can't be changed. Copy the es-de folder into it yourself."));
+				Fail(ps5lang::Tr("Playtendeux runs from an image that can't be changed. Copy the es-de folder into it yourself."));
 				return;
 			}
 			std::error_code ec;
 			if (const fs::space_info space = fs::space(app, ec); !ec && size > 0 && space.available < size * 2 + (256ull << 20))
 			{
-				Fail(ps5lang::TrF("EmulationStation needs {0} MB free on the drive Playtendoh is on", (size * 2 + (256ull << 20)) >> 20));
+				Fail(ps5lang::TrF("EmulationStation needs {0} MB free on the drive Playtendeux is on", (size * 2 + (256ull << 20)) >> 20));
 				return;
 			}
 			ps5log::Line("[es-de] downloading {} ({} MB)", url, size >> 20);
@@ -352,7 +352,7 @@ namespace ps5esdeget
 		const fs::path app = AppFolder();
 		if (app.empty())
 		{
-			error = ps5lang::Tr("Playtendoh runs from an image that can't be changed");
+			error = ps5lang::Tr("Playtendeux runs from an image that can't be changed");
 			return false;
 		}
 		ps5update::RemoveAll(app / "es-de");

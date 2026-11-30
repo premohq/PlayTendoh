@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: whether this build is a pre-release, and its watermark's words (prerelease.h).
+// Playtendeux: whether this build is a pre-release, and its watermark's words (prerelease.h).
 
 #include "prerelease.h"
 #include "lang.h"
@@ -13,9 +13,9 @@ namespace ps5prerelease
 
 	char Letter()
 	{
-#if defined(PLAYTENDOH_PRERELEASE) && defined(PLAYTENDOH_PRERELEASE_LETTER)
-		constexpr char letter = PLAYTENDOH_PRERELEASE_LETTER[0];
-		static_assert(letter >= 'A' && letter <= 'Z' && PLAYTENDOH_PRERELEASE_LETTER[1] == 0, "a pre-release's letter is one of A to Z");
+#if defined(PLAYTENDEUX_PRERELEASE) && defined(PLAYTENDEUX_PRERELEASE_LETTER)
+		constexpr char letter = PLAYTENDEUX_PRERELEASE_LETTER[0];
+		static_assert(letter >= 'A' && letter <= 'Z' && PLAYTENDEUX_PRERELEASE_LETTER[1] == 0, "a pre-release's letter is one of A to Z");
 		return letter;
 #else
 		return 0;

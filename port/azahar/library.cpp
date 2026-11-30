@@ -854,7 +854,7 @@ namespace ps5azahar
 			const auto started = std::chrono::steady_clock::now();
 			std::vector<ps5emu::Game> games;
 			ps5archive::Probes probes(Root() + "/archives.bin");
-			// the side's folder, then those Playtendoh found its games in (app/found_folders.h)
+			// the side's folder, then those Playtendeux found its games in (app/found_folders.h)
 			for (const std::string& scanned : ps5found::With("3ds", folder))
 			{
 				std::error_code missing;

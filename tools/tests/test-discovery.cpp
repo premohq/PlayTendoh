@@ -68,7 +68,7 @@ int main(int argc, char** argv)
 	std::ofstream(data + "/eden/keys/prod.keys") << "header_key = 00\n";
 	fs::create_directories(data + "/eglantineps5/keys");
 	std::ofstream(data + "/eglantineps5/keys/prod.keys").close();
-	const std::vector<ps5discover::Root> roots{{data + "/playtendoh", 6}, {usb, 6}, {data + "/homebrew", 5}, {data, 3}};
+	const std::vector<ps5discover::Root> roots{{data + "/playtendeux", 6}, {usb, 6}, {data + "/homebrew", 5}, {data, 3}};
 	std::atomic<bool> stop{false};
 	const ps5discover::Found found = ps5discover::Look(roots, targets, stop);
 
@@ -80,7 +80,7 @@ int main(int argc, char** argv)
 	Check(Games(found, "switch", usb + "/switch") == 2, "Switch games found, the update beside them left out");
 	Check(Games(found, "3ds") == 1, "a 3DS game by its NCSD, a 3D Studio model named .3ds left out");
 	Check(Games(found, "n64", data + "/homebrew/roms") == 1, "an N64 game in /data/homebrew");
-	Check(Games(found, "ds", data + "/playtendoh") == 2, "DS games in the drop folder");
+	Check(Games(found, "ds", data + "/playtendeux") == 2, "DS games in the drop folder");
 	Check(!found.cut, "the look finished within its bounds");
 	Check(found.read > 0 && fs::exists(targets.cache), "the files that may be games read, and what they were kept");
 

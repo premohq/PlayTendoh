@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: a debug build's answer to PS5_DevLoop's grab (github.com/griches/PS5_DevLoop, AGENTS.md:
+// Playtendeux: a debug build's answer to PS5_DevLoop's grab (github.com/griches/PS5_DevLoop, AGENTS.md:
 // "Giving a title grab"), for any program that shows its frames through Vulkan: the launcher (ui/gfx.cpp),
 // the DS's and the libretro cores' screens (melonds/screens.cpp), and the programs of their own, which
 // take this file from port/ (Eden and EglantinePS5 through PS5ECAM_PORT, as port/eden/ingame.h; the retro
-// runtimes through tools/retro/prepare.py, as ecam_bridge.h). Only a debug build (PLAYTENDOH_DEBUG)
+// runtimes through tools/retro/prepare.py, as ecam_bridge.h). Only a debug build (PLAYTENDEUX_DEBUG)
 // includes it.
 //
 // It sits where a frame is shown, so a grab is what the screen shows: the game with whatever was drawn

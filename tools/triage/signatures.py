@@ -30,7 +30,7 @@ FIELDS = {
     "emulator": "cemu, azahar, melonds, eden, eglantine, porpoise, a libretro core...",
     "game": "the title ID, 16 hex digits in small letters",
     "name": "the game's name, as the library has it",
-    "app": "Playtendoh's version (6.0.0)",
+    "app": "Playtendeux's version (6.0.0)",
     "commit": "the commit the build was made from",
     "error": "why it failed or crashed, as the app says it",
     "loader": "N of a Switch game's \"Loader status N\" (port/eden/load_status.h)",

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the pictures Orbit puts behind the game in focus. First a game's own moment, the picture
+// Playtendeux: the pictures Orbit puts behind the game in focus. First a game's own moment, the picture
 // each save state leaves beside its file (<state file>.png: what you were doing when you saved); then a
 // screenshot of the game from libretro's thumbnails (thumbnails.libretro.com), which have the Wii U, the
 // 3DS, the DS, the GameCube, the Wii and the classics, though not the Switch. GameTDB has none: only

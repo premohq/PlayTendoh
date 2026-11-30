@@ -37,18 +37,18 @@ export PS5CEMU_CORES := $(CORES_LIST)
 core = $(filter $(1),$(CORES_LIST))
 
 # A debug build (make release DEBUG=1): what helps develop and test the app on a console, kept out of a
-# release (port/CMakeLists.txt's PLAYTENDOH_DEBUG). Its ZIP and ELF are named -debug.
+# release (port/CMakeLists.txt's PLAYTENDEUX_DEBUG). Its ZIP and ELF are named -debug.
 DEBUG ?= 0
-export PLAYTENDOH_DEBUG := $(if $(filter 1 on ON yes,$(DEBUG)),ON,OFF)
-# Which build this is (docs/REPORTS.md): a release, made from a release's tag (v6.0.0) or the main branch (Playtendoh), or a
+export PLAYTENDEUX_DEBUG := $(if $(filter 1 on ON yes,$(DEBUG)),ON,OFF)
+# Which build this is (docs/REPORTS.md): a release, made from a release's tag (v6.0.0) or the main branch (Playtendeux), or a
 # nightly, made from anything else (the nightly branch's work). A nightly sends reports from its first start
 # until the player says no in one; a release asks first. make release CHANNEL=release (or nightly) says so.
-CHANNEL ?= $(if $(or $(shell git describe --exact-match --tags --match 'v[0-9]*' HEAD 2>/dev/null),$(filter Playtendoh,$(shell git rev-parse --abbrev-ref HEAD 2>/dev/null))),release,nightly)
+CHANNEL ?= $(if $(or $(shell git describe --exact-match --tags --match 'v[0-9]*' HEAD 2>/dev/null),$(filter Playtendeux,$(shell git rev-parse --abbrev-ref HEAD 2>/dev/null))),release,nightly)
 $(if $(filter-out release nightly,$(CHANNEL)),$(error CHANNEL: release or nightly, not $(CHANNEL)))
 $(if $(and $(filter nightly,$(CHANNEL)),$(filter-out A B C D E F G H I J K L M N O P Q R S T U V W X Y Z,$(PRERELEASE))),$(error PRERELEASE: one letter, A to Z, not '$(PRERELEASE)'))
-export PLAYTENDOH_CHANNEL := $(CHANNEL)
-export PLAYTENDOH_PRERELEASE_LETTER := $(if $(filter nightly,$(CHANNEL)),$(PRERELEASE))
-DIST_NAME := v$(VERSION)$(if $(filter nightly,$(CHANNEL)),-pre-$(PRERELEASE))$(if $(filter ON,$(PLAYTENDOH_DEBUG)),-debug)
+export PLAYTENDEUX_CHANNEL := $(CHANNEL)
+export PLAYTENDEUX_PRERELEASE_LETTER := $(if $(filter nightly,$(CHANNEL)),$(PRERELEASE))
+DIST_NAME := v$(VERSION)$(if $(filter nightly,$(CHANNEL)),-pre-$(PRERELEASE))$(if $(filter ON,$(PLAYTENDEUX_DEBUG)),-debug)
 
 .PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip
 
@@ -152,7 +152,7 @@ retro-upgrades: ## Build optional N64/NES alternative runtimes (prepared toolcha
 mupen64plus fceumm: deps
 	@pin=$$(python3 -c 'import json,sys; print(next(s["commit"] for s in json.load(open("tools/retro/sources.json"))["sources"] if s["name"] == sys.argv[1]))' $@); \
 	staged=$$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("commit", ""))' build/retro/$@/ECAM-SOURCE.json 2>/dev/null || true); \
-	mode=$${PLAYTENDOH_DEBUG:-OFF}; \
+	mode=$${PLAYTENDEUX_DEBUG:-OFF}; \
 	if [[ $$staged == "$$pin" && $$(cat build/retro/$@.debug 2>/dev/null || echo OFF) == "$$mode" ]]; then \
 		echo "==> [$@] build/retro/$@ is at $${pin:0:12}"; \
 	else rm -rf build/retro/$@ build/retro/$@.debug build/retro-source/$@/ps5/build && \

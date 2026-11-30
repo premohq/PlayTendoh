@@ -1,4 +1,4 @@
-// Playtendoh's site: how games run. The owner's games (list.json beside this page, from
+// Playtendeux's site: how games run. The owner's games (list.json beside this page, from
 // tools/compat-list.json: site/build.py) keep the owner's status; the reports' table, read live from the report
 // intake (tools/log-intake), which rebuilds it at most once an hour, gives every game its counts, and the games the list
 // does not have a status of their own, as the console reads them (tools/compat_feed.py). compatibility.json beside this

@@ -161,7 +161,7 @@ namespace ps5shell
 	{
 		std::string id, title, subtitle;
 		Icon icon;
-		bool app = false; // Playtendoh's own, the same on every side: under the side's, past a line
+		bool app = false; // Playtendeux's own, the same on every side: under the side's, past a line
 	};
 
 	class Shell
@@ -550,7 +550,7 @@ namespace ps5shell
 		void SettingsUpdate(const ui::Press& press, const ui::Actions& actions);
 		void SettingsDraw(Canvas& canvas);
 		Box SettingsDialog() const { return {200, 136, 1520, 820}; } // over the Library, on every side and theme (6.5)
-		std::vector<SettingsPage> SettingsPages() const; // the side's then Playtendoh's (or the game's, in game settings)
+		std::vector<SettingsPage> SettingsPages() const; // the side's then Playtendeux's (or the game's, in game settings)
 		std::vector<SettingsPage> SidePages() const;	 // the side's own: its emulator's, its files, its accounts, its box art
 		std::vector<SettingsPage> GamePages() const;	 // a game's: what it can have its own of
 		// a libretro side whose games its core in the app plays (not its second emulator, a program of its own)
@@ -1039,7 +1039,7 @@ namespace ps5shell
 		NewsThen m_newsThen = NewsThen::Side; // what follows What's new
 
 		// Finding games and files (discover.cpp, app/discovery.h)
-		static std::string DropFolder(); // /data/playtendoh: a player's games, BIOS and keys put anywhere in it are found
+		static std::string DropFolder(); // /data/playtendeux: a player's games, BIOS and keys put anywhere in it are found
 		std::vector<ps5discover::Root> DiscoverRoots() const;
 		ps5discover::Targets DiscoverTargets() const;
 		void DiscoverStart(); // a look, in the background (none while one goes on)

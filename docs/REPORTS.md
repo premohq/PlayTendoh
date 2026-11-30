@@ -1,13 +1,13 @@
 # Reports to the project
 
-Playtendoh can send a short report to the project each time a game ends, so the owner can see which
+Playtendeux can send a short report to the project each time a game ends, so the owner can see which
 games run, on which PS5 models and firmware, and what fails, without anyone uploading logs by hand.
 This page lists everything a report holds. The app's code is `port/app/reports.cpp` (what is kept and
 scrubbed), `port/app/report_send.cpp` (sending) and `tools/log-intake` (where it goes).
 
 ## When
 
-- **In a release, only with your yes.** Playtendoh asks once, on its first start (or the first start of
+- **In a release, only with your yes.** Playtendeux asks once, on its first start (or the first start of
   6.0), and Settings > Accounts and updates > *Send reports* changes it at any time. Turning it off deletes the reports
   waiting to be sent and the install ID at once.
 - **In a pre-release** (a nightly: a test build of what comes next, made from the `nightly` branch, `make`'s
@@ -19,7 +19,7 @@ scrubbed), `port/app/report_send.cpp` (sending) and `tools/log-intake` (where it
   becomes a report in the data folder's `reports/outbox/`, and the outbox is sent a few seconds later,
   on its own, while the launcher is idle. Starting a game stops a send.
 - A report that cannot be sent waits: at most 20 reports, 512 KB and 14 days, the oldest dropped first.
-- A build from this repository sends to the project's intake. One built with `PLAYTENDOH_REPORT_URL` set
+- A build from this repository sends to the project's intake. One built with `PLAYTENDEUX_REPORT_URL` set
   empty asks nothing and sends nothing.
 
 ## What a report holds (schema 1)
@@ -28,7 +28,7 @@ scrubbed), `port/app/report_send.cpp` (sending) and `tools/log-intake` (where it
 |---|---|---|
 | `schema` | `1` | this table's version |
 | `install` | `3f9c…` (32 hex digits) | a random number the app makes when you say yes, to count consoles. It is not your console's ID, and a new one is made if you turn reports off and on again |
-| `app`, `commit` | `6.0.0`, `76f7fd0` | Playtendoh's version and the commit it was built from (which pins every emulator's revision) |
+| `app`, `commit` | `6.0.0`, `76f7fd0` | Playtendeux's version and the commit it was built from (which pins every emulator's revision) |
 | `side`, `emulator` | `switch`, `eden` | the system and the emulator that ran the game: `cemu`, `azahar`, `melonds`, `eden`, `eglantine`, `porpoise`, a libretro core (`mgba`, `mesen`...) or a system's own program (`n64`, `mupen64plus`...) |
 | `titleId`, `name` | `0100f2c0115b6000`, `The Legend of Zelda: Tears of the Kingdom` | the game, as the library names it (80 characters at most) |
 | `started` | `1762700000` | when it started, in seconds |
@@ -38,7 +38,7 @@ scrubbed), `port/app/report_send.cpp` (sending) and `tools/log-intake` (where it
 | `settings` | `{"nxResolution": 2, "nxFrameGeneration": 1}` | the game's settings that change how it runs, as numbers. Not volume, language, region or controls |
 | `firmware`, `model` | `11.60`, `pro` | the PS5's firmware, and `base`, `slim`, `pro` or `unknown` |
 | `jit`, `hen` | `true`, `true` | whether the app got JIT memory and reached `/data` |
-| `log` | | the last 120 lines (16 KB at most) of Playtendoh's own boot log for that session, scrubbed |
+| `log` | | the last 120 lines (16 KB at most) of Playtendeux's own boot log for that session, scrubbed |
 | `logs` | `[{"file": "core.log", "text": "…"}]` | the emulator's own logs of that session, for those that keep logs of their own (Cemu, Azahar, Eden, Lichii, Porpoise and the systems' own programs): at most three, a crash's or a hang's first, each its last lines (8 KB at most), scrubbed as the boot log. Eden's and Lichii's are their `logs/` (stderr, crash, hang, thread and stop reports) and their core's `eden_log.txt`. Only files the emulator wrote while the game ran, and only their names, never their folders |
 
 ## What a report never holds
@@ -62,7 +62,7 @@ To the project's intake, a small service the owner runs (`tools/log-intake`). It
 in a private database for 180 days, keeps nothing about the sender (its network address is used only
 to limit how many reports it takes), and publishes one thing: a table with one row a game (how many
 consoles and sessions, how they ended, the firmware and models seen), with no install ID and no log.
-That table is on the project's site, [premohq.github.io/PlayTendoh/compatibility.html](https://premohq.github.io/PlayTendoh/compatibility.html),
+That table is on the project's site, [premohq.github.io/Playtendeux/compatibility.html](https://premohq.github.io/Playtendeux/compatibility.html),
 rebuilt every hour. With the owner's own statuses (`tools/compat-list.json`) it also makes `status.json` there
 (`tools/compat_feed.py`): Playable, Issues or Not playable for each game, which the app fetches as it
 starts and shows on each game (Settings > Launcher > How games run turns the badges off). A game only the

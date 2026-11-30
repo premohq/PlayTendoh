@@ -12,6 +12,6 @@ namespace ps5eglantine
 	std::string DataFolder();
 	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& settings, std::string& error);
 	// A game's shader cache (Lichii's lichii-cache.v2.bin and vulkan.bin, with their locks), built again as it
-	// plays: what deleting it did, as its row says it. Lichii isn't running while Playtendoh is.
+	// plays: what deleting it did, as its row says it. Lichii isn't running while Playtendeux is.
 	std::string ClearShaderCache(uint64_t titleId);
 }

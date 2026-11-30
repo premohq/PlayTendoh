@@ -1,4 +1,4 @@
-// Playtendoh's site: the latest release from GitHub, the theme button, and sections appearing.
+// Playtendeux's site: the latest release from GitHub, the theme button, and sections appearing.
 //
 // The release in the page (#release-data) is the one that was latest when the site was built
 // (site/build.py); the page shows it at once, then asks GitHub's API for the latest, which is what a
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var REPO = 'premohq/PlayTendoh';
+  var REPO = 'premohq/Playtendeux';
   var API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
@@ -29,7 +29,7 @@
     var version = tag.replace(/^v/i, '');
     var parts = splitDownload(rel.body);
     var section = parts.download;
-    var zip = 'Playtendoh-' + tag + '.zip';
+    var zip = 'Playtendeux-' + tag + '.zip';
     var assets = Array.isArray(rel.assets) ? rel.assets : [];
     var asset = assets.filter(function (a) { return a.name === zip; })[0] ||
       assets.filter(function (a) { return /\.zip$/i.test(a.name || ''); })[0];
@@ -47,7 +47,7 @@
     return {
       tag: tag,
       version: version,
-      name: rel.name || 'Playtendoh ' + version,
+      name: rel.name || 'Playtendeux ' + version,
       url: url,
       file: decodeURIComponent(url.split('/').pop()),
       size: size,

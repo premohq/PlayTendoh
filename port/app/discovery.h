@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: finding a player's games and files wherever they put them (6.0). A look goes through the
+// Playtendeux: finding a player's games and files wherever they put them (6.0). A look goes through the
 // folders it is given (the USB drives and extended storage, /data/homebrew, /data and its folders, the drop
 // folder), a bounded number of entries and folders deep, on a thread of its own, and says:
 //  - where each system's games are, a folder a place (by their extensions, and their headers where that is
@@ -88,7 +88,7 @@ namespace ps5discover
 	Found Look(const std::vector<Root>& roots, const Targets& targets, const std::atomic<bool>& stop, std::atomic<int>* looked = nullptr);
 
 	// The system a game's file is for, by its name and, where that is cheap, its header: its name in
-	// ps5cemu.json, empty when it is no game (or one Playtendoh cannot tell: a .7z, a .rar)
+	// ps5cemu.json, empty when it is no game (or one Playtendeux cannot tell: a .7z, a .rar)
 	std::string GameSide(const std::string& path);
 
 	// -- in the background -----------------------------------------------------------------------------

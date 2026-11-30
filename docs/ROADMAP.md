@@ -1,16 +1,16 @@
 # Roadmap
 
-What is left for Playtendoh to do, and nothing that is done: first what stands between **6.0** and its
+What is left for Playtendeux to do, and nothing that is done: first what stands between **6.0** and its
 release, then the console checks and stability work still open from the October rebuild, a release that
 gives each emulator a folder of its own, and the longer list of ideas to pick from. Written 23 October
 2026; on 9 November 2026 brought up to 6.0, and what was done taken out; on 24 November 2026 the
 problems players still report added, and on 25 November all of them, with what 6.0 waits on
 ([Players' reports still open](#players-reports-still-open)).
 
-## 6.0: Playtendoh
+## 6.0: Playtendeux
 
-The app's first release under its new name (Playtendoh), on `nightly`, where all pre-release work goes;
-`Playtendoh`, the main branch, takes it once a build of it has been played on a console. Its code is written; nothing of it
+The app's first release under its new name (Playtendeux), on `nightly`, where all pre-release work goes;
+`Playtendeux`, the main branch, takes it once a build of it has been played on a console. Its code is written; nothing of it
 has run on a PS5 yet.
 
 ### Before it ships, in order
@@ -35,12 +35,12 @@ has run on a PS5 yet.
 5. **On a console:** the launchers and the first start's question, the Buttons on each side, the
    GameCube and Wii pages, the reports' question, a Switch 2 game (a NUP one too), and the list under
    *To check on a console* below.
-6. **Then** `Playtendoh` takes `nightly`, and the release is tagged there (`v6.0.0`: a build from the tag is a release, not a nightly).
+6. **Then** `Playtendeux` takes `nightly`, and the release is tagged there (`v6.0.0`: a build from the tag is a release, not a nightly).
 
 ### After it, as the owner set out
 
 - **Builds for PC, Mac, Linux and Android** with this release, once a 6.0 build has been confirmed good
-  on a console (the owner, 9 November): see *Later: Playtendoh beyond the PS5*.
+  on a console (the owner, 9 November): see *Later: Playtendeux beyond the PS5*.
 - **The systems and features still missing** (the owner, 9 November: "add support for any console or
   feature named we don't support"): the Nintendo 64DD, the Sufami Turbo, DSi-only games ([D2](#d2)),
   e-Reader cards, and a look at the Color TV-Game (dedicated consoles with no game files: only if an
@@ -114,13 +114,13 @@ checked by reading and compiling. Before a release:
   game) and #298 (ExecuteProgram, for Metal Gear Solid: Master Collection's launcher). Check each on a
   console. Not taken yet: #285 (NSZ and XCZ games), #290 (a forwarded game moved into a game folder);
   take each once it is merged or tested on a console.
-- **Switch games on 8.60** ([#72](https://github.com/premohq/PlayTendoh/issues/72)): one report that
+- **Switch games on 8.60** ([#72](https://github.com/premohq/Playtendeux/issues/72)): one report that
   they did not start on an earlier version; no log yet.
 
 ### Players' reports still open
 
 Every bug players report on the Discord server and GitHub that no commit on GitHub fixes yet: a sweep of
-the server (20 October to 24 November 2026, 146 people) and the open issues, checked against `Playtendoh`
+the server (20 October to 24 November 2026, 146 people) and the open issues, checked against `Playtendeux`
 at `f896fc1` on 24 November and brought up to date on 25 November. About sixty reports, fifty-three bugs;
 below them, the features players asked for.
 Players are counted, never named ([CRASH-TRIAGE.md](CRASH-TRIAGE.md)). Versions are the build each report
@@ -163,7 +163,7 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
      from the black screen, and the launcher's `[privilege]` line for the drive.
    - Mario Kart 8 Deluxe goes back to its loading screen right after the title's voice line, again and
      again (2 players, 5.0.1 and 5.1.0: #77's fix was the mods folder, not this); with CTGP-DX v1.1.1 it
-     does not start at all (1). Nothing in Playtendoh starts a Switch game again once Eden has it: the
+     does not start at all (1). Nothing in Playtendeux starts a Switch game again once Eden has it: the
      loop is Eden's. Wanted: Eden's log right after a loop.
    - With Switch firmware 23 and its keys, the NCAs and keys are found and the games counted, and none
      is listed (5.1.0; older firmware works). Not what the code does: a file the keys cannot read is
@@ -173,13 +173,13 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    `manuals` or `videos` folders beside the games was looked through forever and froze the app; a share
    could be added only on the Wii U, DS and 3DS pages; the list of shares stopped at seven, with no
    scrolling and no L1/R1. Left: the Switch and the Switch 2 cannot read a share at all
-   ([#101](https://github.com/premohq/PlayTendoh/issues/101), [N0](#n0)), and shares move to the
+   ([#101](https://github.com/premohq/Playtendeux/issues/101), [N0](#n0)), and shares move to the
    system-wide settings.
 5. **Breath of the Wild closes on entering a Champions' Ballad shrine** (Kamia Omuna; 2 players, 5.1.0;
    one got past it with a save backup). Wanted: `cemu.log` from it.
 6. **Games that stop, with their logs already posted:**
    - 3DS: A Link Between Worlds closes after 40 seconds to 16 minutes
-     ([#119](https://github.com/premohq/PlayTendoh/issues/119), logs in the issue). Its addresses need
+     ([#119](https://github.com/premohq/Playtendeux/issues/119), logs in the issue). Its addresses need
      5.1.0's unstripped program to name. Its cheats file held a web page, which is not the app's: 5.1.0
      downloads no cheats, and 6.0's download writes only an answer of 200.
    - 3DS: Inazuma Eleven 3 loads forever (`.3ds` and `.cci`), and Yo-kai Watch loops from a
@@ -189,7 +189,7 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    - Wii U: Hyrule Warriors loads forever (crash logs in the Discord's #logs, 19 November).
    - Switch: OpenBOR goes back to the library at once (5.0.1, logs in the Discord post).
    - 3DS: Metroid: Samus Returns and Dragon Quest VII stop on "Permission denied" under `/data/azahar`
-     ([#90](https://github.com/premohq/PlayTendoh/issues/90)). **Fix written** (`patches/azahar` 0038):
+     ([#90](https://github.com/premohq/Playtendeux/issues/90)). **Fix written** (`patches/azahar` 0038):
      Azahar's folders and files anyone's to write again, as 0028 meant, whatever the console's umask.
 7. **The 6.0 test build's smaller ones:**
    - Breath of the Wild has no resolution, FPS or graphic pack choices and stays at 720p and 30 fps; most
@@ -219,7 +219,7 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
 One report each and no log yet: ask for one before anything else.
 
 9. **Stops and freezes:** on the Switch, Tears of the Kingdom in the Depths
-   ([#92](https://github.com/premohq/PlayTendoh/issues/92), waiting on its Eden logs), a Final Fantasy
+   ([#92](https://github.com/premohq/Playtendeux/issues/92), waiting on its Eden logs), a Final Fantasy
    game that freezes every time where the PC plays it, and This War of Mine: Complete Edition's scavenger
    screen (the background blurs, nothing to pick, only Back works); on the Wii U, Mario & Sonic at the
    Rio 2016 Olympic Games, whose campaign stops with an error where single events play, and whose Mii has
@@ -229,7 +229,7 @@ One report each and no log yet: ask for one before anything else.
     on the Switch, Silver Pines (its background flashes); on the 3DS, Pokémon Ultra Sun and Ultra Moon
     (blur, wrong models, and a custom texture pack closes it).
 11. **Speed:** on the Wii U, Super Smash Bros. for Wii U (choppy) and Batman: Arkham Origins
-    ([#15](https://github.com/premohq/PlayTendoh/issues/15)); on the Switch, Mario & Luigi: Brothership
+    ([#15](https://github.com/premohq/Playtendeux/issues/15)); on the Switch, Mario & Luigi: Brothership
     (a minute of low frames at a time), Monster Hunter Generations Ultimate (under 30 fps), Metroid Prime
     Remastered (48 to 54 fps at area changes) and Yo-kai Watch (crackle and judder); on the 3DS,
     Majora's Mask 3D (17 to 20 fps in cutscenes).
@@ -267,10 +267,10 @@ it, the link.
 - **GBA link through Porpoise's own mGBA** (the team: Phononenom has a patch): for Porpoise X.
 - **The Persona-style launcher back** (1): 5.1.0 made themes skins of one layout; as a theme,
   [L12](#l12).
-- **Every system's files under one folder, `/data/playtendoh/<system>`** (1): [Next: a folder for each
+- **Every system's files under one folder, `/data/playtendeux/<system>`** (1): [Next: a folder for each
   emulator](#next-a-folder-for-each-emulator).
 
-Declined: other companies' systems (PlayStation, Genesis, Dreamcast, Neo Geo, MAME; 2 asked): Playtendoh
+Declined: other companies' systems (PlayStation, Genesis, Dreamcast, Neo Geo, MAME; 2 asked): Playtendeux
 plays Nintendo's.
 
 **Fixed in code, in no public build yet:** the Wii U installs stuck at 0% (#96; six players hit it on the
@@ -285,7 +285,7 @@ with them answers those players.
 where each file goes (18 players), an app that won't start or isn't on the home screen (5), an old
 version back after a restart, from two copies (3), Switch error 59 or Loader status 28 (2), Breath of the
 Wild asking for a system update (2), Wii games on the Wii U side (1). Seven players asked for 6.0's
-download ([#117](https://github.com/premohq/PlayTendoh/issues/117)): it comes with the release.
+download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes with the release.
 
 ### On GitHub
 
@@ -348,14 +348,14 @@ wins: a row they changed stays theirs, and each game can go back to its picks.
 
 ### Every Nintendo system
 
-The owner, 29 October 2026: **Playtendoh's scope is every Nintendo system there is an emulator for,
+The owner, 29 October 2026: **Playtendeux's scope is every Nintendo system there is an emulator for,
 the obscure ones too, and Nintendo's arcade hardware.** The side switch is a carousel now, so the bar
 takes any number of systems.
 
-**How: libretro cores behind Playtendoh's own UI.** One libretro frontend of the app's runs every
+**How: libretro cores behind Playtendeux's own UI.** One libretro frontend of the app's runs every
 core, and each system looks and works as the others do: its side in the carousel, its library with
 box art, the game menu, the in-game menu (its screens, picture, volume, controls, save states, back
-to the library) and its settings, all Playtendoh's. Adding a system is then mostly a core and a
+to the library) and its settings, all Playtendeux's. Adding a system is then mostly a core and a
 library entry (its file types, its box art's source, its default folder), so more or less every
 emulator libretro has comes in the same way. What the frontend has to do once, for all of them:
 
@@ -430,25 +430,25 @@ library, a piece of work of its own.
 ### GameCube and Wii: Porpoise X as Eden is
 
 The owner, 31 October 2026: Porpoise X (premohq/Porpoise-X) goes the way ProsperoEdenX went for the
-Switch side: its UI taken out, Playtendoh's in its place, every one of its settings and features kept.
+Switch side: its UI taken out, Playtendeux's in its place, every one of its settings and features kept.
 Its work is on its `ps5-ecam` branch (as ProsperoEdenX's `ps5`), which `tools/retro/sources.json` pins;
 its `main` stays upstream's (4.0 now).
 
-2. **None of its own screens** when Playtendoh starts it: no library, settings, memory cards, setup or
+2. **None of its own screens** when Playtendeux starts it: no library, settings, memory cards, setup or
    update check; its UI's assets (fonts, images, sounds, themes) neither loaded nor packaged, only what
    the emulation reads (Dolphin's `Sys`, `recommended.ini`, the per-game profiles). **Started:** `3b36a08`
    (no menu music, sounds, jingle or cover downloads), `3a4b194` (no updates, home screen tiles or first
    start of its own, its folder kept in `/data/porpoise`), and at `196e291` the GBA link (#1), real Wii
    Remotes through a DolphinBar, the Switch 2's GameCube controller and a Swedish interface (Porpoise's
    #36, #37, #34), and at `8f42dd3` all of it on Porpoise 4.5, the owner's new base (the new look, PlayStation
-   Move, the Controller Hub, Triforce, VRR). At `528557b`, Phononenom's in-game menu as Playtendoh's sheet (quick tiles, one list of
+   Move, the Controller Hub, Triforce, VRR). At `528557b`, Phononenom's in-game menu as Playtendeux's sheet (quick tiles, one list of
    categories, Controls with the button layouts, Customize Buttons and the live controller test), its loading
    screen, any player in any GameCube port and each GBA's own screen and button mode. Its fonts and theme stay until step 4's menu replaces its in-game one, which draws with them.
-3. **Its settings in Playtendoh's Settings**, the GameCube and Wii sides' and a game's own: every row of
+3. **Its settings in Playtendeux's Settings**, the GameCube and Wii sides' and a game's own: every row of
    its `add_game_rows` (Video, Enhancements, Graphics, Audio, Controls, System, Wii Remote), with its
    controller layouts and Wii Remote setup, written to its own files by `port/retro/porpoise_settings.cpp`
    (**done:** the files), in every language. Its menus' own (themes, library views, menu music) are
-   Playtendoh's launcher's. **Started:** the two sides' Graphics, Controls and System pages and a game's
+   Playtendeux's launcher's. **Started:** the two sides' Graphics, Controls and System pages and a game's
    (`port/frontend/shell/porpoise_rows.cpp`, a table of Porpoise's keys), with the rows Porpoise's own
    Settings shows before Show All Settings: internal resolution, anti-aliasing, widescreen, screen filter
    and its strength, frame generation and steady 30 fps, the frame rate counter, output resolution; button
@@ -456,21 +456,21 @@ its `main` stays upstream's (4.0 now).
    language. Next: the rest of `add_game_rows` behind › rows (Enhancements' advanced options, Graphics,
    Audio, Controls, Wii Remote, Emulation, Console), then your layouts and the Wii Remote's setup; until
    then Emulator settings > Open emulator settings and saves has them in Porpoise's own menus.
-4. **Playtendoh's loading screen and in-game menu** drawn by Porpoise's program over its frames, as Eden's
+4. **Playtendeux's loading screen and in-game menu** drawn by Porpoise's program over its frames, as Eden's
    (`port/eden/ingame.cpp` built into it): a `port/porpoise/ingame.cpp` with the session file the
    launcher writes (`ps5eden::WriteSession`'s), recording into Porpoise's present pass
    (`src/porpoise_vk.cpp`), its rows Porpoise's in-game actions (save states, the game's settings,
    controllers and the Wii Remote's pointer, fast forward, screenshot, cheats, back to the library).
 5. **To check on a console** at each step: a GameCube and a Wii game started, played, quit back to the
-   library; a setting changed in Playtendoh seen in the game.
+   library; a setting changed in Playtendeux seen in the game.
 
 ### EmulationStation, the other frontend
 
 **Started, 30 October 2026, not built yet.** ES-DE as a choice beside the launcher (Settings > Launcher >
 Start in EmulationStation, when the app has it): Mihawk's PS5 port of ES-DE 3.5.0 (`esde-port` in
-`tools/deps.json`: his patches/0001 and his PS5 glue), with Playtendoh's glue in place of his
-(`port/esde/ps5`), only what Playtendoh's ES-DE uses linked into the program, and `patches/esde` (ES-DE's
-scraper in its menu, its notes and log lines saying what Playtendoh does). The
+`tools/deps.json`: his patches/0001 and his PS5 glue), with Playtendeux's glue in place of his
+(`port/esde/ps5`), only what Playtendeux's ES-DE uses linked into the program, and `patches/esde` (ES-DE's
+scraper in its menu, its notes and log lines saying what Playtendeux does). The
 launcher writes ES-DE's systems and game lists from its library before each start (`port/esde/esde.cpp`),
 and every game ES-DE starts plays here and goes back to it (`port/esde/handoff.h`). Checked on the host:
 the files ES-DE reads (`tools/tests/test-esde.sh`, and against ES-DE's own systems file), the handoff,
@@ -490,7 +490,7 @@ both patches applying to ES-DE 3.5.0, the glue compiling. Next:
 **The core is Lichii, as its PS5 port runs it (9 November 2026):** EglantinePS5 at its main of 10 November
 (`972abeb`, past v1.000.110), whose core is zortos293/Lichii at `3140648a` with the port's 71 core patches over it (its
 `tools/eglantine-patches`): NUP containers, Ocarina of Time, Mario Kart World's memory work on a PS5 without
-Pro memory, and the JIT's code cache in pieces. Playtendoh adds one more from upstream Lichii until the port
+Pro memory, and the JIT's code cache in pieces. Playtendeux adds one more from upstream Lichii until the port
 has it (`patches/eglantine` 0015, its core patch 0076): Ocarina of Time's helper calls, whose rejected compute
 programs stopped the GPU as the game entered a scene (10 November). The owner asked on 5 November for Lichii's all-in-one
 (`9b1a32dbb1`, 956 commits on); that move was written (patches/eglantine 0010, in the history at 04c38d3) and
@@ -509,7 +509,7 @@ their own side and launch through the pinned EglantinePS5 child runtime. The gam
 upstream commit is pinned in `tools/deps.json` and built by `make eglantine` in `.deps/eglantine`, with
 `patches/eglantine` (`tools/eglantine-patches.sh`). Source work now adds a separate Switch 2 side and
 catalogue, key/firmware setup checks, a child-runtime build/package step, staged game launch and
-return to Playtendoh, separate settings and launch-time forwarding of the supported video, audio, control
+return to Playtendeux, separate settings and launch-time forwarding of the supported video, audio, control
 and performance values. EmulationStation also receives the side and aliases existing Switch art.
 None of this has been built or run on the console yet.
 
@@ -517,14 +517,14 @@ Still to do:
 
 - **Keep the Lichii-derived core working as a PS5 child runtime:** the pinned EglantinePS5 revision's
   Eglantine submodule is [Lichii](https://github.com/zortos293/Lichii) source commit
-  `3140648a668aaebf87bae2dea17512fdca125ba0`. Playtendoh
+  `3140648a668aaebf87bae2dea17512fdca125ba0`. Playtendeux
   packages the PS5-targeted EglantinePS5 port, not Lichii's desktop Linux binary. Port upstream changes
-  only through the PS5 toolchain and preserve Playtendoh's launch, settings, shared in-game menu, and
+  only through the PS5 toolchain and preserve Playtendeux's launch, settings, shared in-game menu, and
   return path. Keep the core and PS5-port revisions pinned; recheck compatibility when either pin moves.
-- **Build and review the child runtime:** run the pinned EglantinePS5 build and Playtendoh packaging;
+- **Build and review the child runtime:** run the pinned EglantinePS5 build and Playtendeux packaging;
   fix any upstream integration or toolchain failures. Do not describe this source work as a verified
   build until the build is actually run.
-- **Shared in-game menu source path:** the child build now compiles Playtendoh's existing Switch menu
+- **Shared in-game menu source path:** the child build now compiles Playtendeux's existing Switch menu
   into EglantinePS5, draws it in the Vulkan window pass, routes the DualSense menu controls, applies
   supported runtime settings (including controller style), and returns to the library from the menu.
   The session-file path is forwarded so apps using an external data root can find the same menu
@@ -561,15 +561,15 @@ drive.
 ### Where it stands
 
 The paths are in the code now, on this branch, with a layout that differs from the plan below: the
-four folders sit beside `/data/ps5cemu` rather than inside a new `/data/Playtendoh`, and the
+four folders sit beside `/data/ps5cemu` rather than inside a new `/data/Playtendeux`, and the
 launcher's own files stay in `/data/ps5cemu`.
 
 - **Also there:** `tools/separate-systems.py`, which copies instead, on a computer, with a full backup
   checked by hashes first; the app takes its copies by the same markers.
-- **Still to do:** the `Playtendoh` names below (the data folder, `PS5CEMU-HAR-data`, `ps5cemu.json`,
+- **Still to do:** the `Playtendeux` names below (the data folder, `PS5CEMU-HAR-data`, `ps5cemu.json`,
   the macros). **Go back** is held back after Reorganize even to a version that has the folders too:
   once one is out, compare versions there. Whether the folders stay beside `ps5cemu` or move inside a
-  `/data/Playtendoh` is still the owner's choice.
+  `/data/Playtendeux` is still the owner's choice.
 - **Checked on a PC only:** host tests (`test-reorganize.sh`, `test-paths.sh`, `test-saves-paths.sh`,
   `test-eden-paths.sh`, `test-separate-systems.py`), the launcher preview's prompt and row, and a
   compile of every port source and Eden's changed files with the PS5 build's flags. To check on a
@@ -597,7 +597,7 @@ in the code the `PS5CEMU_` macros and the `ps5cemu` names.
 
 **What stays:** the app's title ID, `PPSA99360`. Every home screen tile starts the app by it, so a new
 one would break them all, and a title ID can only be four letters and five digits anyway. The name on
-the home screen is already Playtendoh. With the same app, an update needs no new install and leaves no
+the home screen is already Playtendeux. With the same app, an update needs no new install and leaves no
 old app to delete: the in-app update replaces the files in place as it does now.
 
 ### How it goes
@@ -634,7 +634,7 @@ old app to delete: the in-app update replaces the files in place as it does now.
   before; Go back after reorganizing; Not now, then Reorganize from Settings; an update from the
   release before straight to this one.
 
-## Later: Playtendoh beyond the PS5
+## Later: Playtendeux beyond the PS5
 
 The owner, 4 November 2026: **builds of the app for other platforms, down the road**: the PS4, Xbox
 (UWP), PC (Windows), Linux, macOS, iOS and Android, and the Switch and Switch 2 themselves. The same
@@ -654,7 +654,7 @@ started yet. What it needs, to look at when it starts:
 
 ## Ideas
 
-A list of things Playtendoh could do next: fixes, quality of life, new features and a few long shots.
+A list of things Playtendeux could do next: fixes, quality of life, new features and a few long shots.
 Written 22 October 2026, against the code at `184f41f` (5.0.1 in progress). Nothing here is planned or
 promised; it is a list to pick from.
 
@@ -678,7 +678,7 @@ this: #15 (Batman's 60 FPS pack), #20 (3DS cheats), #24 (a graphic pack with `co
 write a `[bench]` summary from the `[perf]` lines, so Discord testers can send numbers. Then settle the
 defaults and delete the paths that lost.
 
-<a id="s8"></a>**S8. Updates you can undo** (M) · **Done:** [`39c2657`](https://github.com/premohq/PlayTendoh/commit/39c2657), all but the release notes before installing
+<a id="s8"></a>**S8. Updates you can undo** (M) · **Done:** [`39c2657`](https://github.com/premohq/Playtendeux/commit/39c2657), all but the release notes before installing
 `port/app/updates.cpp` moves the new files over the old ones. Keep what it replaces in a `previous/`
 folder and offer **Settings > Online > Go back to 5.0.0**. While there: **Skip this version**, and the
 release notes shown before **Update now** (What's new only shows after). Dolphin has update tracks for
@@ -721,7 +721,7 @@ The game menu has no delete. An installed 3DS CIA (and its update and DLC), or a
 `mlc01`, can only be removed by FTP today (#58 was about that). Hold Cross to delete, with the saves kept
 unless asked.
 
-<a id="l8"></a>**L8. The time and the DualSense's battery in a corner** (S) · **Half done:** the time is in the bar's corner; for the battery, [`821a6e3`](https://github.com/premohq/PlayTendoh/commit/821a6e3) logs the pad state's undescribed bytes, to find it on a console
+<a id="l8"></a>**L8. The time and the DualSense's battery in a corner** (S) · **Half done:** the time is in the bar's corner; for the battery, [`821a6e3`](https://github.com/premohq/Playtendeux/commit/821a6e3) logs the pad state's undescribed bytes, to find it on a console
 As the PS5's home screen and Daijishou show them.
 
 <a id="l10"></a>**L10. Saves for each PS5 user on the 3DS, DS and Switch** (M)
@@ -778,7 +778,7 @@ The other sides play from an SMB or NFS share because their emulators run in the
 calls go through `port/ps5/netfs_files.cpp`. Eden is a program of its own, so a `/net/...` game is out
 of its reach: the Switch side's folder picker no longer offers shares, and starting such a game says
 to copy it to the PS5 or a USB drive. To play from a share: link the same netfs layer into Eden's
-program (`headless/ecam.cmake` already builds Playtendoh sources into it), or have the launcher copy the
+program (`headless/ecam.cmake` already builds Playtendeux sources into it), or have the launcher copy the
 game to the PS5 before Eden starts, with its progress shown. Either needs a console to try on.
 
 <a id="n3"></a>**N3. Updates and DLC, shown** (S to M) · **Done** for the Switch (`port/eden/addons.h`): the update's version as the game shows it and the DLC count, on its page and in Recently played

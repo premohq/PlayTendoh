@@ -357,7 +357,7 @@ namespace ps5shell
 
 	float Shell::DrawWordmark(Canvas& canvas, float x, float centreY, float height, uint32_t colour)
 	{
-		// Playtendoh's name in the approved lettering: Play as the PlayStation logo has it, tendoh in Nu Hanafudaya
+		// Playtendeux's name in the approved lettering: Play as the PlayStation logo has it, tendeux in Nu Hanafudaya
 		const float width = height * 966 / 226;
 		const ui::Picture& picture = m_images->Get(m_wordmark);
 		if (picture.texture)

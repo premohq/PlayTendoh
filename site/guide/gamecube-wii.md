@@ -1,11 +1,11 @@
 # GameCube and Wii
 
 The GameCube and the Wii play on Dolphin, in [Porpoise X](https://github.com/premohq/Porpoise-X), each a
-side of its own with Playtendoh's in-game menu, loading screen and settings. Phononenom brought them in.
+side of its own with Playtendeux's in-game menu, loading screen and settings. Phononenom brought them in.
 
 ## In the bar {#turn-on}
 
-The GameCube and Wii sides show up in the bar as soon as Playtendoh finds their games. Before that, or if
+The GameCube and Wii sides show up in the bar as soon as Playtendeux finds their games. Before that, or if
 you hid one, **Settings > Launcher > Systems** turns on **GameCube** and **Wii**.
 
 ## What you need {#what-you-need}
@@ -20,7 +20,7 @@ you hid one, **Settings > Launcher > Systems** turns on **GameCube** and **Wii**
 | GameCube | **`/data/porpoise/games/GameCube`** | `.iso`, `.gcm`, `.rvz`, `.ciso`, `.gcz`, `.wia` |
 | Wii | **`/data/porpoise/games/Wii`** | the same, and `.wbfs`, `.wad`, `.dol`, `.elf` |
 
-**Or anywhere:** a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any folders. Playtendoh finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
+**Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
 
 Or choose any folder on each side's **Settings > Game files**. Each side reads a disc's header and lists
 only its own console's games, so a Wii disc never shows on the GameCube side. `.rvz` keeps a disc small and

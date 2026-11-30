@@ -177,7 +177,7 @@ namespace
 	std::vector<std::string> Diagnostics(const ps5privilege::Result& privileges)
 	{
 		return {
-			fmt::format("Playtendoh {}: Cemu at {}, Azahar at {}, melonDS at {}, Eden at {}", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
+			fmt::format("Playtendeux {}: Cemu at {}, Azahar at {}, melonDS at {}, Eden at {}", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
 				PS5CEMU_AZAHAR_COMMIT, PS5CEMU_MELONDS_COMMIT, PS5CEMU_EDEN_COMMIT),
 			ps5lang::TrF("Firmware {0}", Firmware()),
 			privileges.summary,
@@ -337,7 +337,7 @@ int main(int argc, char* argv[])
 	// for it), which the console answers by ending the app before anything is shown (CE-108255-1). What
 	// the app makes is opened to every user by the files' walk at each start instead (app/file_modes.h,
 	// #55, #58).
-	ps5log::Line("[main] Playtendoh {} starting (Cemu at {}, Azahar at {}, melonDS at {}, Eden at {})", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
+	ps5log::Line("[main] Playtendeux {} starting (Cemu at {}, Azahar at {}, melonDS at {}, Eden at {})", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
 		PS5CEMU_AZAHAR_COMMIT, PS5CEMU_MELONDS_COMMIT, PS5CEMU_EDEN_COMMIT);
 	// before any thread starts: the HEN jailbreaks the process as it is. The game folders are read
 	// first, so a HEN is asked only when something the app needs is out of reach without one
@@ -386,7 +386,7 @@ int main(int argc, char* argv[])
 	ps5threads::Initialize(); // before any thread starts: they inherit the main thread's CPUs
 
 	ps5settings::Launcher settings = ps5settings::Load();
-	// where Playtendoh found each side's games (app/found_folders.h), before any library looks
+	// where Playtendeux found each side's games (app/found_folders.h), before any library looks
 	ps5settings::ApplyFound(settings);
 	// the update notice, on a fresh start only (not each time a game hands back to the library)
 	const bool freshStart = settings.side.empty();
@@ -397,7 +397,7 @@ int main(int argc, char* argv[])
 	{
 		const std::string model = HwModel();
 		ps5log::Line("[main] model {}", model.empty() ? "not said" : model);
-		ps5reports::SetConsole({PS5CEMU_VERSION, PLAYTENDOH_COMMIT, Firmware(), ps5reports::ModelClass(model), privileges.jit, privileges.filesystem});
+		ps5reports::SetConsole({PS5CEMU_VERSION, PLAYTENDEUX_COMMIT, Firmware(), ps5reports::ModelClass(model), privileges.jit, privileges.filesystem});
 		std::vector<std::string> secrets;
 		for (int player = 0; player < 4; player++)
 			secrets.push_back(ps5pad::UserName(player));
@@ -601,9 +601,9 @@ int main(int argc, char* argv[])
 			{"switch2-updates", std::string(ps5lang::Tr("Switch 2 games")) + " / " + ps5lang::Tr("Update"), {}, eglantine + "/updates"},
 			{"switch2-dlc", std::string(ps5lang::Tr("Switch 2 games")) + " / " + ps5lang::Tr("DLC"), {}, eglantine + "/dlc"},
 			{"switch2-keys", ps5lang::Tr("Switch 2 keys"),
-				ps5lang::TrF("Put your own prod.keys in {0}/keys. Playtendoh and Lichii do not include keys.", eglantine), eglantine + "/keys"},
+				ps5lang::TrF("Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys.", eglantine), eglantine + "/keys"},
 			{"switch2-firmware", ps5lang::Tr("Switch 2 firmware"),
-				ps5lang::TrF("Put your own Switch firmware files in {0}/firmware. Playtendoh and Lichii do not include firmware.", eglantine), eglantine + "/firmware"},
+				ps5lang::TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", eglantine), eglantine + "/firmware"},
 			{"amiibo", "Amiibo", "Your amiibo dumps (.bin), for the Wii U and the 3DS.", ps5paths::Root() + "/amiibo"},
 			{"3ds-camera", "3DS camera",
 				"A picture (PNG or JPEG) the 3DS's cameras see, the newest sent: a QR code for a game to scan.",
@@ -662,7 +662,7 @@ int main(int argc, char* argv[])
 	if (!privileges.filesystem)
 	{
 		status.notice = status.notice3ds = status.noticeDs = status.noticeSwitch = status.noticeSwitch2 =
-			ps5lang::Tr("Playtendoh cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendoh.");
+			ps5lang::Tr("Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux.");
 		ps5log::Line("[main] {}", status.notice);
 		ps5notify::Send(status.notice);
 	}
@@ -775,7 +775,7 @@ int main(int argc, char* argv[])
 		if (ps5retro::IsRetro((int)system))
 		{
 			const int index = (int)system;
-			status.noticeRetro[ps5retro::Slot(index)] = ps5retro::Available(index, settings.retro[ps5retro::Slot(index)].retroBackend) ? std::string() : ps5lang::Tr("This system's emulator is not in this copy of Playtendoh.");
+			status.noticeRetro[ps5retro::Slot(index)] = ps5retro::Available(index, settings.retro[ps5retro::Slot(index)].retroBackend) ? std::string() : ps5lang::Tr("This system's emulator is not in this copy of Playtendeux.");
 			if (!keepList(system, settings.retro[ps5retro::Slot(index)].gamesFolder)) ps5retro::StartScan(index, settings.retro[ps5retro::Slot(index)].gamesFolder);
 			return;
 		}
@@ -875,7 +875,7 @@ int main(int argc, char* argv[])
 		{
 			// after a game in this process the launcher could not draw again: from a fresh process, as
 			// before it came back in place
-			ps5log::Line("[main] the launcher could not start again after the game: starting Playtendoh over");
+			ps5log::Line("[main] the launcher could not start again after the game: starting Playtendeux over");
 			RememberSide(ps5launcher::SideName(*gameRan));
 			ps5emu::RestartToLibrary();
 		}
@@ -911,14 +911,14 @@ int main(int argc, char* argv[])
 		if (gameRan && choice->system != *gameRan && choice->system != ps5launcher::System::Switch && !ps5retro::IsRetro((int)choice->system) &&
 			!ps5azahar::IsArtic(game.path.string()))
 		{
-			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendoh over for it", game.name,
+			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendeux over for it", game.name,
 				ps5launcher::SideTitle(choice->system), ps5launcher::SideTitle(*gameRan));
 			RememberSide(side);
 			std::vector<std::string> args = {"--rom", game.path.string()};
 			if (choice->resume)
 				args.push_back("--resume");
 			ps5emu::LoadExecApp("eboot.bin", args, false);
-			ps5log::Line("[main] Playtendoh did not start again: {} starts in this process", game.name);
+			ps5log::Line("[main] Playtendeux did not start again: {} starts in this process", game.name);
 		}
 		// a tile's game that closes the app after it: its in-game menu says so instead of the library (#48)
 		ps5emu::SetExitAfterGame(tile.exitAfterGame && IsTileGame(tile, game));

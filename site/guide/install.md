@@ -1,12 +1,12 @@
-# Install Playtendoh
+# Install Playtendeux
 
-Playtendoh is one folder, `PPSA99360`, that goes in the PS5's homebrew folder. ShadowMountPlus then puts
+Playtendeux is one folder, `PPSA99360`, that goes in the PS5's homebrew folder. ShadowMountPlus then puts
 it on the home screen like any other app.
 
 ## 1. Download it {#download}
 
 Get the ZIP (`PS5-ECAM-v….zip`) from the [download button on the home page](../#release) or from
-[GitHub's releases](https://github.com/premohq/PlayTendoh/releases/latest). It is also in the
+[GitHub's releases](https://github.com/premohq/Playtendeux/releases/latest). It is also in the
 [Prospero Store](https://prosperostore.net)'s homebrew catalog, which tells your console when there's a
 new version.
 
@@ -58,22 +58,22 @@ When it's right, this file exists:
 
 The app can live at the top of a drive instead: in a `homebrew/PPSA99360` folder on it (the PS5 sees that
 as `/mnt/usb0/homebrew/PPSA99360`, or `/mnt/ext0/homebrew/PPSA99360` for the extended storage).
-Playtendoh then keeps its own files on that drive too, in a `PS5CEMU-HAR-data` folder beside it, with each
+Playtendeux then keeps its own files on that drive too, in a `PS5CEMU-HAR-data` folder beside it, with each
 system's folder beside that ([Where your files go](files.md#app-on-a-drive)). Use this when the PS5's own
 storage is full; otherwise `/data/homebrew` is simpler.
 
 ## 3. Keep one copy {#one-copy}
 
 > [!CAUTION]
-> **Have one Playtendoh on the console, never two.** A copy left in `/data/homebrew` beside one on a drive,
+> **Have one Playtendeux on the console, never two.** A copy left in `/data/homebrew` beside one on a drive,
 > or an old one you never deleted, is why "an old version comes back" after a restart: the home screen
-> can start that copy instead of the one you updated. Delete every copy but the one you use. Playtendoh's
+> can start that copy instead of the one you updated. Delete every copy but the one you use. Playtendeux's
 > Setup check warns you when it sees another, and says where it is.
 
 ## 4. Put it on the home screen {#home-screen}
 
 With your HEN loaded, ShadowMountPlus adds the folders in `/data/homebrew` (and a drive's `homebrew`
-folder) to the home screen. Playtendoh shows up with its own icon: every console's controller in a ring.
+folder) to the home screen. Playtendeux shows up with its own icon: every console's controller in a ring.
 
 Not there? In this order:
 
@@ -84,7 +84,7 @@ Not there? In this order:
 
 ## 5. Start it {#start}
 
-Start Playtendoh from the home screen. The first time, it asks five questions, one a screen, and the
+Start Playtendeux from the home screen. The first time, it asks five questions, one a screen, and the
 [next page](setup-check.md) goes through them.
 
 > [!TIP]

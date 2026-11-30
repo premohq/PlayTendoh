@@ -100,7 +100,7 @@ for save in 80000001:4100000 80000002:3800000 common:12000; do
 done
 
 # PREVIEW_CONSOLE=1: a folder standing for the console's / (a USB drive and /data with games, BIOS files and
-# keys put where a newcomer might), every side's games folder its own, for Playtendoh to find them
+# keys put where a newcomer might), every side's games folder its own, for Playtendeux to find them
 # (PREVIEW_CONSOLE=empty: with nothing on them)
 if [[ ${PREVIEW_CONSOLE:-} == 1 || ${PREVIEW_CONSOLE:-} == empty ]]; then
     rm -rf "$out/console"
@@ -129,13 +129,13 @@ done
 
 version=$(sed -n 's/^VERSION := *\([^ ]*\).*/\1/p' Makefile)
 flags=(-std=c++20 -O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DFMT_HEADER_ONLY
-    -DPS5CEMU_LAUNCHER_PREVIEW "-DPS5CEMU_VERSION=\"$version\"" "-DPS5CEMU_DATA=\"$out/data\"" "-DPLAYTENDOH_REPORT_URL=\"https://reports.example.invalid/v1/report\""
+    -DPS5CEMU_LAUNCHER_PREVIEW "-DPS5CEMU_VERSION=\"$version\"" "-DPS5CEMU_DATA=\"$out/data\"" "-DPLAYTENDEUX_REPORT_URL=\"https://reports.example.invalid/v1/report\""
     -I "$out/include" -I "$PS5CEMU_SYSROOT/include" -I port -I port/app -I tools/launcher-preview
     -I "$PS5CEMU_ROOT/.deps/reshade/deps/stb" $(pkg-config --cflags freetype2))
 # as a pre-release (PREVIEW_PRERELEASE=C): its watermark in the corner (app/prerelease.h); every object again,
 # as the flags changed
 if [[ -n ${PREVIEW_PRERELEASE:-} ]]; then
-    flags+=(-DPLAYTENDOH_PRERELEASE=1 "-DPLAYTENDOH_PRERELEASE_LETTER=\"$PREVIEW_PRERELEASE\"")
+    flags+=(-DPLAYTENDEUX_PRERELEASE=1 "-DPLAYTENDEUX_PRERELEASE_LETTER=\"$PREVIEW_PRERELEASE\"")
 fi
 if [[ $(cat "$out/obj/flags" 2>/dev/null) != "${flags[*]}" ]]; then
     rm -f "$out"/obj/*.o

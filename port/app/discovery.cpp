@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: finding a player's games and files wherever they put them (discovery.h).
+// Playtendeux: finding a player's games and files wherever they put them (discovery.h).
 
 #include "discovery.h"
 #include "media_folders.h"

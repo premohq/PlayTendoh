@@ -1,6 +1,6 @@
 # The report intake
 
-Where Playtendoh's reports go (`docs/REPORTS.md` says what a report holds). A Cloudflare Worker with a
+Where Playtendeux's reports go (`docs/REPORTS.md` says what a report holds). A Cloudflare Worker with a
 D1 database:
 
 - `POST /v1/report`: one report from the app (64 KB at most). Checked against schema 1 (`src/report.js`), limited to
@@ -15,7 +15,7 @@ D1 database:
   what came since, oldest first), `before` (the page after the newest), `since`, `side`, `emulator`, `title`, `app`,
   `commit` (its first characters), `result` (a comma between), `limit` (200 at most) and `logs=0`.
 - Once a day, reports older than 180 days are deleted.
-- Every hour, the site is built again (the Pages workflow started on `Playtendoh`, the main branch), so the console's
+- Every hour, the site is built again (the Pages workflow started on `Playtendeux`, the main branch), so the console's
   `status.json` and the table baked into the site are never more than an hour old. GitHub's own hourly
   schedule in `pages.yml` stays, but GitHub runs it only every few hours.
 
@@ -46,13 +46,13 @@ Then:
 
 1. **The app:** `tools/build-cemu.sh` builds this intake's address in
    (`https://playtendoh-reports.pixelnet321.workers.dev/v1/report`). Another intake: `make release
-   PLAYTENDOH_REPORT_URL=https://.../v1/report`; none: `PLAYTENDOH_REPORT_URL=` (empty), and the app
+   PLAYTENDEUX_REPORT_URL=https://.../v1/report`; none: `PLAYTENDEUX_REPORT_URL=` (empty), and the app
    asks nothing and sends nothing.
 2. **The site:** on GitHub, Settings > Secrets and variables > Actions > Variables, add `REPORTS_URL`
    = `https://playtendoh-reports.<account>.workers.dev` (no path). The Pages workflow then fetches the
    table every hour, or at once from Actions > Pages > Run workflow.
 3. **Every hour, for sure:** on GitHub, Settings > Developer settings > Fine-grained tokens, make one for
-   `premohq/PlayTendoh` alone with Actions: Read and write, then `npx wrangler secret put PAGES_TOKEN`
+   `premohq/Playtendeux` alone with Actions: Read and write, then `npx wrangler secret put PAGES_TOKEN`
    (paste it) and `npx wrangler deploy`. Without it the intake starts nothing, and the site waits for
    GitHub's schedule.
 
@@ -66,7 +66,7 @@ Then:
 how to triage them):
 
 ```bash
-export PLAYTENDOH_REPORTS_TOKEN=...   # READ_TOKEN's value
+export PLAYTENDEUX_REPORTS_TOKEN=...   # READ_TOKEN's value
 python3 -B tools/triage/fetch_reports.py --new                       # what came since the last fetch
 python3 -B tools/triage/fetch_reports.py --since 2d --side switch2 --result crashed,failed
 python3 -B tools/triage/fetch_reports.py --since 2026-11-20 --match 6.0.0 --index-only

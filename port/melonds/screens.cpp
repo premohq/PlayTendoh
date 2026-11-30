@@ -11,7 +11,7 @@
 #include "../ps5/display.h"
 #include "../ps5/log.h"
 #include "../ps5/vulkan_display.h"
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 #include "../app/paths.h"
 #include "../devloop/grab.h"
 #endif
@@ -221,7 +221,7 @@ namespace ps5melonds::screens
 			uint64_t frames = 0;
 		};
 		State s;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 		// a debug build's PS5_DevLoop grab (devloop/grab.h): the frame shown, the DS's or a libretro core's,
 		// with whatever was drawn over it
 		devloop::Grab s_grab;
@@ -392,7 +392,7 @@ namespace ps5melonds::screens
 			info.imageExtent = {s.width, s.height};
 			info.imageArrayLayers = 1;
 			info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			info.imageUsage = devloop::SwapchainUsage(info.imageUsage, caps.supportedUsageFlags);
 #endif
 			info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -408,7 +408,7 @@ namespace ps5melonds::screens
 			s.images.resize(images);
 			vk.GetSwapchainImagesKHR(s.device, s.swapchain, &images, s.images.data());
 			ps5log::Line("[{}] screens: swapchain {}x{}, {} images, format {}", s_who, s.width, s.height, images, (int)s.format);
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			if (s_grab.Init(s.device, vk.GetDeviceProcAddr, s.memory, s.queueFamily, ps5paths::AppDir(),
 					[](const std::string& line) { ps5log::Line("[{}] screens: {}", s_who, line); }))
 				s_grab.SetSwapchain(s.swapchain, s.images, s.format, {s.width, s.height}, info.imageUsage);
@@ -732,8 +732,8 @@ namespace ps5melonds::screens
 		if (!vk.CreateInstance)
 			return Fail(error, "the driver has no vkCreateInstance");
 		VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-		app.pApplicationName = "Playtendoh";
-		app.pEngineName = "Playtendoh DS";
+		app.pApplicationName = "Playtendeux";
+		app.pEngineName = "Playtendeux DS";
 		app.apiVersion = VK_API_VERSION_1_1;
 		VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
 		instanceInfo.pApplicationInfo = &app;
@@ -926,7 +926,7 @@ namespace ps5melonds::screens
 		present.swapchainCount = 1;
 		present.pSwapchains = &s.swapchain;
 		present.pImageIndices = &image;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 		result = s_grab.QueuePresent(s.queue, present, vk.QueuePresentKHR);
 #else
 		result = vk.QueuePresentKHR(s.queue, &present);
@@ -986,7 +986,7 @@ namespace ps5melonds::screens
 				vk.DestroySwapchainKHR(s.device, s.swapchain, nullptr);
 			if (s.pool)
 				vk.DestroyCommandPool(s.device, s.pool, nullptr);
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			s_grab.Destroy();
 #endif
 			vk.DestroyDevice(s.device, nullptr);

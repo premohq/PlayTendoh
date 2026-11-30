@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Playtendoh's reports, from the intake (tools/log-intake, GET /v1/reports), into a local folder for triage
+"""Playtendeux's reports, from the intake (tools/log-intake, GET /v1/reports), into a local folder for triage
 (docs/CRASH-TRIAGE.md): the first of its tools, standard library only.
 
     python3 -B tools/triage/fetch_reports.py --new                 what came since the last fetch
     python3 -B tools/triage/fetch_reports.py --since 2d --result crashed,failed --side switch2
     python3 -B tools/triage/fetch_reports.py --since 2026-11-20 --match 6.0.0 --index-only
 
-The intake answers only with its READ_TOKEN: PLAYTENDOH_REPORTS_TOKEN in the environment, or, in a cloud
+The intake answers only with its READ_TOKEN: PLAYTENDEUX_REPORTS_TOKEN in the environment, or, in a cloud
 session, the network secret the session's proxy puts on requests to the intake's host (then none is needed
-here). PLAYTENDOH_REPORTS_URL names another intake.
+here). PLAYTENDEUX_REPORTS_URL names another intake.
 
 Each report goes into --out (build/triage/reports, which git ignores) as <id>.json, or .json.gz with
 --store-gz, and its fields without the logs into index.jsonl; --new goes on after the last id there
@@ -56,7 +56,7 @@ def parse_since(text):
 
 def request(base, params, token, timeout=30):
     url = base.rstrip("/") + "/v1/reports?" + urllib.parse.urlencode(params)
-    headers = {"accept": "application/json", "user-agent": "playtendoh-triage"}
+    headers = {"accept": "application/json", "user-agent": "playtendeux-triage"}
     if token:
         headers["authorization"] = "Bearer " + token
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as answer:
@@ -139,7 +139,7 @@ def main(argv=None):
     parser.add_argument("--sample-closed", type=int, default=1, metavar="N", help="keep only every Nth closed report (1: all)")
     parser.add_argument("--min-free-gb", type=float, default=1.0, help="refuse to run with less free disk (1)")
     parser.add_argument("--out", default=DEFAULT_OUT, help="the folder the reports go in (build/triage/reports)")
-    parser.add_argument("--url", default=os.environ.get("PLAYTENDOH_REPORTS_URL", DEFAULT_URL), help="the intake (no path)")
+    parser.add_argument("--url", default=os.environ.get("PLAYTENDEUX_REPORTS_URL", DEFAULT_URL), help="the intake (no path)")
     args = parser.parse_args(argv)
 
     if args.game and not re.fullmatch(r"[0-9a-fA-F]{16}", args.game):
@@ -148,7 +148,7 @@ def main(argv=None):
     if free_gb(args.out) < args.min_free_gb:
         print(f"fetch_reports: less than {args.min_free_gb} GB free in {args.out}: nothing fetched", file=sys.stderr)
         return 1
-    token = os.environ.get("PLAYTENDOH_REPORTS_TOKEN", "")
+    token = os.environ.get("PLAYTENDEUX_REPORTS_TOKEN", "")
     state = load_state(args.out)
 
     params = {"limit": str(PAGE)}
@@ -173,7 +173,7 @@ def main(argv=None):
         try:
             page = request(args.url, params, token)
         except urllib.error.HTTPError as error:
-            why = {401: "the intake wants its read token (PLAYTENDOH_REPORTS_TOKEN, or the session's network secret)",
+            why = {401: "the intake wants its read token (PLAYTENDEUX_REPORTS_TOKEN, or the session's network secret)",
                    404: "the intake has no READ_TOKEN set, or this is not its address (tools/log-intake/README.md)",
                    429: "too many requests: try again in a minute"}.get(error.code, f"HTTP {error.code}")
             print(f"fetch_reports: {why}", file=sys.stderr)

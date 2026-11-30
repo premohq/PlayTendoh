@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw Playtendoh's art: its logo with its name, as the home screen's background (sce_sys/pic0.dds),
+"""Draw Playtendeux's art: its logo with its name, as the home screen's background (sce_sys/pic0.dds),
 its tile (sce_sys/icon0.png) and the README's banner (docs/banner.png).
 
     render-presentation.py [--title-font FONT] [--tail-font FONT] [--banner PNG] [--wordmark PNG]
@@ -9,9 +9,9 @@ its tile (sce_sys/icon0.png) and the README's banner (docs/banner.png).
 The logo is the launcher's mark at its top left (port/frontend/shell/consoles.cpp, the owner's, 4
 November 2026): a dark disc with every console's controller in a ring, in the bar's order from the
 top, and the NES pad larger in the middle (where the launcher shows the open side's). The
-name, Playtendoh, is beside it on the banner and the background, over the tagline centred under it,
+name, Playtendeux, is beside it on the banner and the background, over the tagline centred under it,
 and under it on the square tile; all of it on the launcher's ink. The name is one word in two faces
-(the owner's, 3 November 2026): "Play" in the PlayStation logo's lettering (--title-font), "tendoh"
+(the owner's, 3 November 2026): "Play" in the PlayStation logo's lettering (--title-font), "tendeux"
 in a Nintendo-like face (--tail-font) at three quarters of the size at which its d would stand as tall
 as Play's l and 85 % as wide, on one baseline, every letter a little closer than its face sets it. --mark-svg writes the mark as an SVG drawing, for the site.
 
@@ -27,7 +27,7 @@ This needs Pillow and numpy, and the fonts: the name's is Typodermic's Zrnic, wh
 the developer use for fixed artwork like these images but not share, so it is not in this
 repository: --title-font names the developer's own copy (--wordmark: the name alone, white on clear, which the site's page masks;
 zrnic rg.otf; without it, Segoe UI Black
-from Windows, or DejaVu Sans Bold, stand in), and --tail-font the owner's copy of tendoh's (Sayunu's
+from Windows, or DejaVu Sans Bold, stand in), and --tail-font the owner's copy of tendeux's (Sayunu's
 Nu Hanafudaya, whose terms allow images made with it but not sharing the font; without one, the
 title's font draws the whole name); the tagline's is Segoe UI Semibold (the launcher's
 Lexend SemiBold, tools/fonts, elsewhere). The output is committed, so the build needs none of them.
@@ -49,13 +49,13 @@ HEAVY = [os.path.join(d, "seguibl.ttf") for d in FONT_DIRS] + ["/usr/share/fonts
 # the tagline: Segoe UI Semibold from Windows, else the launcher's own Lexend at its semibold weight
 LEXEND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Lexend[wght].ttf")
 SEMIBOLD = [os.path.join(d, "seguisb.ttf") for d in FONT_DIRS] + [LEXEND, "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-NAME = "Playtendoh"
-HEAD, TAIL = "Play", "tendoh"  # the name's two faces' parts
+NAME = "Playtendeux"
+HEAD, TAIL = "Play", "tendeux"  # the name's two faces' parts
 TAIL_FONTS = []  # --tail-font
 TAGLINE = "An all-in-one emulator for PS5"
-TAIL_SCALE, TAIL_WIDTH = 0.75, 0.85  # tendoh beside Play (the owner's): its size and its width
+TAIL_SCALE, TAIL_WIDTH = 0.75, 0.85  # tendeux beside Play (the owner's): its size and its width
 TRACKING = 0.025  # each letter this much of the name's size closer to the last than its face sets it
-JOIN = 0.09  # and tendoh's t this much further from Play's y, which would otherwise touch it
+JOIN = 0.09  # and tendeux's t this much further from Play's y, which would otherwise touch it
 TAGLINE_COLOUR = (0xc9, 0xd3, 0xe0)
 SUPERSAMPLE = 4
 

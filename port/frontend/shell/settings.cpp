@@ -52,7 +52,7 @@ namespace ps5shell
 	{
 		// tr: the 3DS borders' names (artwork around the screens)
 		constexpr const char* kBorderThemes[] = {TrMarkC("border", "None"), TrMarkC("border", "Midnight"), TrMarkC("border", "Waves"),
-			TrMarkC("border", "Aurora"), TrMarkC("border", "Shell"), "Playtendoh"};
+			TrMarkC("border", "Aurora"), TrMarkC("border", "Shell"), "Playtendeux"};
 		constexpr const char* kRegions[] = {TrMark("Automatic"), TrMark("Japan"), TrMark("USA"), TrMark("Europe"), TrMark("Australia"),
 			TrMark("China"), TrMark("Korea"), TrMark("Taiwan")};
 		// tr: the languages the emulated 3DS can be set to
@@ -208,8 +208,8 @@ namespace ps5shell
 		// a game's settings: only the pages with something a game can have its own of
 		if (InGameSettings())
 			return GamePages();
-		// the side's own pages first, its emulator's and its files; then, under a line, Playtendoh's, the same on
-		// every side (the owner's, 2026-11-11: "a separate cut-off Playtendoh settings that stays consistent")
+		// the side's own pages first, its emulator's and its files; then, under a line, Playtendeux's, the same on
+		// every side (the owner's, 2026-11-11: "a separate cut-off Playtendeux settings that stays consistent")
 		std::vector<SettingsPage> pages = SidePages();
 		// the menus' language first, with a globe, which reads in any language
 		pages.push_back({"ui-language", Tr("Language"), Tr("The menu language. Uses the PS5's unless you choose another."), Icon::Globe, true});
@@ -220,7 +220,7 @@ namespace ps5shell
 		pages.push_back({"finding", Tr("Finding games"), Tr("Games, BIOS and keys put anywhere on your drives or the PS5."), Icon::Search, true});
 		// RetroAchievements, reports and the app's updates: one account and one app for every side (and the
 		// cheats' downloads, when the app has them)
-		pages.push_back({"accounts", Tr("Accounts and updates"), Tr("RetroAchievements, reports and Playtendoh's updates."), Icon::Download, true});
+		pages.push_back({"accounts", Tr("Accounts and updates"), Tr("RetroAchievements, reports and Playtendeux's updates."), Icon::Download, true});
 		pages.push_back({"backups", Tr("Backups"), Tr("Every system's saves, to a USB drive and back."), Icon::Save, true});
 		pages.push_back({"playtime", Tr("Play time"), Tr("Time played per system, and your most played games."), Icon::Play, true});
 		pages.push_back({"diagnostics", Tr("Diagnostics"), Tr("Setup check, logs, caches and session details."), Icon::Pulse, true});
@@ -301,7 +301,7 @@ namespace ps5shell
 													   Tr("Where your DS games are, and where their saves go."),
 			Icon::Folder});
 		// the Wii U's accounts and the Switch's players (Eden's), each with their own saves; every side's backups
-		// are Playtendoh's, below
+		// are Playtendeux's, below
 		if (IsWiiU())
 			pages.push_back({"saves", Tr("Wii U accounts"), Tr("Each account has its own saves."), Icon::Save});
 		else if (IsSwitch())
@@ -698,7 +698,7 @@ namespace ps5shell
 			// Cross, Left or Right opens the list
 			int index = 0;
 			choice("ui-language", Tr("Language"), LanguageOptions(index), index, Tr("The menu language, and game names where available."),
-				Tr("Playtendoh uses the PS5's language unless you choose another. Game names follow it where the game has one in that language, otherwise they are in English. Descriptions from GameTDB are in English."));
+				Tr("Playtendeux uses the PS5's language unless you choose another. Game names follow it where the game has one in that language, otherwise they are in English. Descriptions from GameTDB are in English."));
 		}
 		else if (page == "graphics" && IsWiiU())
 		{
@@ -972,7 +972,7 @@ namespace ps5shell
 					Row* row = action(Kind::Link, "player", TrF("Player {0}", player + 1), m_status.coreReady ? TypeName(controls.type) : "",
 						controls.connected ? Tr("Cross sets this player's controller, motion and buttons.") :
 							ps5emu::IsRealWiiRemote(controls.type) ? Tr("Set to a real Wii Remote, but none found. Cross to change it.") : Tr("No DualSense for this player yet."),
-						Tr("This player's controller, motion, vibration, deadzones and buttons. Player 1 is the user who started Playtendoh; other signed-in users are players 2 to 4."));
+						Tr("This player's controller, motion, vibration, deadzones and buttons. Player 1 is the user who started Playtendeux; other signed-in users are players 2 to 4."));
 					row->index = player;
 					// a real Wii Remote not found yet still opens: its page is where it's changed back
 					row->dimmed = m_status.coreReady && !controls.connected && !ps5emu::IsRealWiiRemote(controls.type);
@@ -1210,7 +1210,7 @@ namespace ps5shell
 					action(Kind::Action, "nxkeys", Tr("Keys and firmware"), found,
 						!keys ? Tr("prod.keys is missing: Lichii needs your own Switch keys") :
 						!firmware ? Tr("Firmware is missing: some games need it") : Tr("Lichii found keys and firmware."),
-						TrF("Put your own prod.keys in {0}/keys. Neither Playtendoh nor Lichii includes keys.", ps5eglantine::DataFolder()) +
+						TrF("Put your own prod.keys in {0}/keys. Neither Playtendeux nor Lichii includes keys.", ps5eglantine::DataFolder()) +
 						"\n\n" + TrF("Put your own Switch firmware files in {0}/firmware. Neither app includes firmware.", ps5eglantine::DataFolder()));
 				}
 				else
@@ -1228,10 +1228,10 @@ namespace ps5shell
 					!keys			? Tr("prod.keys is missing: Switch games need it") :
 						!firmware	? Tr("No firmware yet: many games need it to start") :
 									  Tr("Your keys are ready."),
-					TrF("Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendoh does not include keys.",
+					TrF("Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendeux does not include keys.",
 						files) +
 						"\n\n" +
-						TrF("Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendoh does not include firmware.",
+						TrF("Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendeux does not include firmware.",
 							files));
 				}
 			}
@@ -1286,7 +1286,7 @@ namespace ps5shell
 				// tr: Settings > Game files: a row opening the list of every system's folder; {0} how many have a folder of their own, {1} how many systems
 				sub("systemfolders", Tr("A folder for each system"), TrF("{0} of {1} on their own", own, (int)places.size()),
 					Tr("Keep a system's files together with the rest, or in a folder of its own."),
-					TrF("Saves, BIOS files and settings for every system are kept together in {0}, unless you give a system its own folder. Moving is quick and nothing is deleted. Playtendoh restarts to do it. Some emulators always use their own folder.",
+					TrF("Saves, BIOS files and settings for every system are kept together in {0}, unless you give a system its own folder. Moving is quick and nothing is deleted. Playtendeux restarts to do it. Some emulators always use their own folder.",
 						root));
 				for (const Place& place : places)
 				{
@@ -1300,7 +1300,7 @@ namespace ps5shell
 					const bool on = std::find(m_layout.separated.begin(), m_layout.separated.end(), place.system) != m_layout.separated.end();
 					const bool moving = asked != ps5reorganize::Request::None && std::find(pending.begin(), pending.end(), place.system) != pending.end();
 					Row* row = toggle((std::string("ownfolder-") + place.system).c_str(), place.name, on,
-						moving ? std::string(Tr("Moves the next time Playtendoh starts.")) : place.folder,
+						moving ? std::string(Tr("Moves the next time Playtendeux starts.")) : place.folder,
 						Tr("On: this system's files get their own folder. Off: kept with the rest."));
 					row->value = on ? Tr("Own folder") : Tr("Together");
 				}
@@ -1340,7 +1340,7 @@ namespace ps5shell
 				if (settings.accountPerUser)
 					account->dimmed = true;
 				cemu(toggle("accountperuser", Tr("One account for each PS5 user"), settings.accountPerUser,
-					Tr("Whoever starts Playtendoh plays on their own saves."),
+					Tr("Whoever starts Playtendeux plays on their own saves."),
 					Tr("Each PS5 user gets their own Wii U account, named after them, so everyone keeps their own saves.")));
 				// tr: Settings > Accounts and saves: a row that opens New account, Rename and Delete an account
 				sub("accounts", Tr("Manage accounts"), TrF("{0} of 12", (int)accounts.size()), Tr("Add, rename or delete accounts."),
@@ -1367,7 +1367,7 @@ namespace ps5shell
 					remove->dimmed = true;
 				endSub();
 			}
-			// every side's saves, to a USB drive and back (Playtendoh's Backups)
+			// every side's saves, to a USB drive and back (Playtendeux's Backups)
 			if (page == "backups")
 			{
 				if (m_now - m_backupsAt > 3)
@@ -1419,7 +1419,7 @@ namespace ps5shell
 				Row* restore = action(Kind::Hold, "restore", Tr("Restore from USB"), restoreValue,
 					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Left and Right choose which backup, the newest first."),
 					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-					TrF("Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendoh then restarts.",
+					TrF("Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts.",
 						ps5paths::Root()));
 				restore->options = backups;
 				restore->index = chosen;
@@ -1551,15 +1551,15 @@ namespace ps5shell
 					Tr("Wide art shown as a game starts. Your own key from steamgriddb.com is used first; leave it empty to remove it."),
 					Tr("Wide art shown as a game starts. Your own key from steamgriddb.com is used first; leave it empty to remove it."));
 				// (the cheats session: downloading cheats for every system's games goes here, a row of its own)
-				action(Kind::Action, "appupdate", Tr("Playtendoh updates"), AppUpdateStatus(), Tr("Cross checks GitHub for a newer version."),
-					Tr("Playtendoh checks for updates each time it starts. Cross checks again or installs the new version, then restarts. Your games, saves and settings are kept."));
+				action(Kind::Action, "appupdate", Tr("Playtendeux updates"), AppUpdateStatus(), Tr("Cross checks GitHub for a newer version."),
+					Tr("Playtendeux checks for updates each time it starts. Cross checks again or installs the new version, then restarts. Your games, saves and settings are kept."));
 				// the release the last update replaced, kept until the next (ps5update::PreviousVersion)
 				if (const std::string previous = ps5update::PreviousVersion(); !previous.empty())
 				{
 					// tr: {0} is the version the last update replaced, as in 5.0.0
 					Row* goback = action(Kind::Hold, "goback", TrF("Go back to {0}", ps5update::Readable(previous)), m_message.empty() ? Tr("Hold Cross") : m_message,
 						Tr("The version before the last update."),
-						Tr("Hold Cross to go back to the version before the last update. Playtendoh restarts. Your games, saves and settings are kept."));
+						Tr("Hold Cross to go back to the version before the last update. Playtendeux restarts. Your games, saves and settings are kept."));
 					// a version from before a folder for each system looks for the files where they were (app/reorganize.h)
 					if (!m_layout.separated.empty())
 					{
@@ -1601,7 +1601,7 @@ namespace ps5shell
 				// ES-DE in the app or not: its download, how it goes, and taking it out again
 				using State = ps5esdeget::Status::State;
 				const ps5esdeget::Status status = ps5esdeget::GetStatus();
-				const std::string about = TrF("EmulationStation (ES-DE) shows the same games with its own themes. It's a separate download of about {0} MB and stays through updates. Games still play here with the same settings, saves and in-game menu. Hold L1 while Playtendoh starts to use this launcher instead.", ps5esdeget::kAboutBytes >> 20);
+				const std::string about = TrF("EmulationStation (ES-DE) shows the same games with its own themes. It's a separate download of about {0} MB and stays through updates. Games still play here with the same settings, saves and in-game menu. Hold L1 while Playtendeux starts to use this launcher instead.", ps5esdeget::kAboutBytes >> 20);
 				std::string value;
 				switch (status.state)
 				{
@@ -1692,11 +1692,11 @@ namespace ps5shell
 		else if (page == "finding")
 		{
 			// the look for games, BIOS and keys everywhere (discover.cpp): on or off, now, what it found to copy, and where
-			// tr: Settings > Finding games: Playtendoh looks for games, BIOS and keys on the drives and in /data by itself
+			// tr: Settings > Finding games: Playtendeux looks for games, BIOS and keys on the drives and in /data by itself
 			toggle("discover", Tr("Find games by itself"), settings.ui.discover, Tr("On your drives and the PS5, at each start and when a drive is plugged in."),
-				// tr: {0} is the drop folder, /data/playtendoh
-				TrF("Playtendoh looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now.",
-					"/data/playtendoh"));
+				// tr: {0} is the drop folder, /data/playtendeux
+				TrF("Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now.",
+					"/data/playtendeux"));
 			int found = 0;
 			for (const ps5discover::Place& place : m_discovery.found.places)
 				found += place.games;
@@ -1722,7 +1722,7 @@ namespace ps5shell
 			// tr: Settings > Finding games: a row that opens where each system's games were found
 			sub("foundplaces", Tr("Where games were found"), places ? TrP(places, "{0} place", "{0} places") : std::string(),
 				Tr("Each system's games, and the folders they are in."),
-				Tr("The folders each system's library looks in besides its own. Hold Cross on one to stop using it: its games leave the library and Playtendoh won't add it again. A system whose games folder you chose in its Settings > Game files uses that folder only."));
+				Tr("The folders each system's library looks in besides its own. Hold Cross on one to stop using it: its games leave the library and Playtendeux won't add it again. A system whose games folder you chose in its Settings > Game files uses that folder only."));
 			for (System bar : kBarOrder)
 			{
 				const std::string side = ps5launcher::SideName(bar);
@@ -1756,8 +1756,8 @@ namespace ps5shell
 					Tr("Hold Cross to look in them again."), "");
 			endSub();
 			// tr: Settings > Finding games: the folder made for the player's games, BIOS and keys
-			action(Kind::Action, "dropfolder", Tr("Drop folder"), "/data/playtendoh", Tr("Put games, BIOS and keys here, in any folders."),
-				Tr("A folder Playtendoh makes for you: copy anything into it with FTP or a file manager, in any folders, each console's or all together. It is looked through as Playtendoh starts. USB drives are looked through too, whatever their folders are called."));
+			action(Kind::Action, "dropfolder", Tr("Drop folder"), "/data/playtendeux", Tr("Put games, BIOS and keys here, in any folders."),
+				Tr("A folder Playtendeux makes for you: copy anything into it with FTP or a file manager, in any folders, each console's or all together. It is looked through as Playtendeux starts. USB drives are looked through too, whatever their folders are called."));
 		}
 		else if (page == "diagnostics")
 		{
@@ -1797,7 +1797,7 @@ namespace ps5shell
 				toggle("gamepadspeaker", Tr("GamePad speaker"), settings.gamePadSpeaker, Tr("GamePad sound from the DualSense speaker."),
 					Tr("Plays GamePad speaker sounds from player 1's DualSense. Many games send all their sound there too, so it's off by default. Applies to the next game."));
 		}
-		// the shader caches, the Wii U's and the 3DS's emulators' own (Diagnostics is Playtendoh's)
+		// the shader caches, the Wii U's and the 3DS's emulators' own (Diagnostics is Playtendeux's)
 		if (page == "files")
 		{
 			endSub();
@@ -2352,9 +2352,9 @@ namespace ps5shell
 			return text;
 		}
 		if (page == "finding")
-			// tr: {0} is the drop folder, /data/playtendoh
-			return TrF("Where Playtendoh looks: every USB drive and the extended storage, {0}, /data/homebrew and the rest of /data, in any folders, and never inside another app's folder. What it finds: every system's games by their file types (a .zip by the file in it), BIOS files by their names and sizes, prod.keys, title.keys, a folder of firmware .nca files, and keys.txt with Wii U disc keys. It looks at each start, once the Library is up, and when a drive is plugged in, and stops whenever a game starts.",
-				"/data/playtendoh");
+			// tr: {0} is the drop folder, /data/playtendeux
+			return TrF("Where Playtendeux looks: every USB drive and the extended storage, {0}, /data/homebrew and the rest of /data, in any folders, and never inside another app's folder. What it finds: every system's games by their file types (a .zip by the file in it), BIOS files by their names and sizes, prod.keys, title.keys, a folder of firmware .nca files, and keys.txt with Wii U disc keys. It looks at each start, once the Library is up, and when a drive is plugged in, and stops whenever a game starts.",
+				"/data/playtendeux");
 		if (page == "launcher")
 			return TrF("Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\nbase: a theme to start from (light, link-jack, classic, midnight, eden). colours: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden.",
 				ps5paths::Root());
@@ -2374,7 +2374,7 @@ namespace ps5shell
 				ps5paths::Root());
 		if (page == "about")
 			// tr: premohq, JMUtechnologies and Phononenom are GitHub names: keep them as they are
-			return std::string(Tr("Playtendoh is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
+			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
 				   // tr: RetroArch, libretro and XMB Monochrome are names: keep them as they are
 				   Tr("The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0).") + "\n" +
 				   // tr: {0} is the app's version; {1} its data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
@@ -2525,7 +2525,7 @@ namespace ps5shell
 			if (index < 2)
 				settings.ui.layout = std::clamp(index, 0, 1);
 			else if (settings.ui.emulationStation)
-				Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
+				Toast(Tr("EmulationStation opens next time Playtendeux starts. Hold L1 while it starts to use this launcher instead."));
 			settings.ui.layoutChosen = true;
 		}
 		else if (id == "abeverywhere")
@@ -2585,11 +2585,11 @@ namespace ps5shell
 				const std::string system = id.substr(10);
 				if (!ps5reorganize::Ask(ps5paths::Root(), on ? ps5reorganize::Request::Separate : ps5reorganize::Request::PutBack, {system}))
 				{
-					Toast(TrF("Playtendoh cannot write to {0}", ps5paths::Root()));
+					Toast(TrF("Playtendeux cannot write to {0}", ps5paths::Root()));
 					return false;
 				}
 				ps5log::Line("[reorganize] {} {} asked for in Settings", system, on ? "into its own folder" : "back with the rest");
-				Toast(Tr("Playtendoh restarts to move the files"));
+				Toast(Tr("Playtendeux restarts to move the files"));
 				m_reorganize.restartAt = m_now;
 				return true;
 			}
@@ -2604,7 +2604,7 @@ namespace ps5shell
 					return false;
 				}
 				settings.ui.sides = sides;
-				// hidden by the player: Playtendoh never shows it again by itself, whatever games it finds for it
+				// hidden by the player: Playtendeux never shows it again by itself, whatever games it finds for it
 				settings.ui.sidesHidden = on ? settings.ui.sidesHidden & ~bit : settings.ui.sidesHidden | bit;
 			}
 			else if (id == "discover")
@@ -3391,7 +3391,7 @@ namespace ps5shell
 			OpenTextKeyboard(Tr("Your SteamGridDB key"), ps5boxart::PlayerSteamGridKeyText(), 64, true, [this](const std::string& key) {
 				ps5boxart::SetSteamGridKey(key);
 				m_porpoise.read = false;
-				Toast(key.empty() ? Tr("Your SteamGridDB key is removed") : Tr("Used next time Playtendoh starts"));
+				Toast(key.empty() ? Tr("Your SteamGridDB key is removed") : Tr("Used next time Playtendeux starts"));
 			});
 		else if (id == "makeityours")
 			StartOpen(true);
@@ -3493,14 +3493,14 @@ namespace ps5shell
 			const auto request = id == "separate" ? ps5reorganize::Request::Separate : ps5reorganize::Request::PutBack;
 			if (!ps5reorganize::Ask(ps5paths::Root(), request))
 			{
-				m_message = TrF("Playtendoh cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
+				m_message = TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
 				return;
 			}
 			ps5log::Line("[reorganize] {} asked for in Settings: as the app starts again", id == "separate" ? "a folder for each system" : "putting back");
 			ps5update::Restart();
 			m_message = ps5update::GetStatus().message; // back only when the PS5 did not start it again
 			if (m_message.empty())
-				m_message = Tr("Close Playtendoh and start it again from the home screen to move the folders.");
+				m_message = Tr("Close Playtendeux and start it again from the home screen to move the folders.");
 		}
 		else if (id == "goback")
 		{
@@ -3870,7 +3870,7 @@ namespace ps5shell
 		Glass(canvas, card, kRadiusCard, Surface());
 		const float pad = 32, qr = std::min(card.w - 2 * pad, 260.0f);
 		float y = card.y + pad;
-		canvas.Text(Style(kOverlineStyle), card.x + pad, y, Tr("Support Playtendoh"), Accent(), card.w - 2 * pad, 1);
+		canvas.Text(Style(kOverlineStyle), card.x + pad, y, Tr("Support Playtendeux"), Accent(), card.w - 2 * pad, 1);
 		y += 40;
 		auto code = m_qrCodes.find(kSupport);
 		if (code == m_qrCodes.end())
@@ -3881,7 +3881,7 @@ namespace ps5shell
 			ui::Align::Centre);
 		y += address.height + 14;
 		canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), card.x + pad, y,
-			Tr("Playtendoh is free. If you enjoy it, you can support its work here."), Secondary(), card.w - 2 * pad, 4,
+			Tr("Playtendeux is free. If you enjoy it, you can support its work here."), Secondary(), card.w - 2 * pad, 4,
 			ui::Align::Centre);
 	}
 
@@ -3944,7 +3944,7 @@ namespace ps5shell
 		const std::string head = InGameSettings() ? m_gameName : TrF("{0} settings", SystemName(m_side));
 		canvas.Text(Style(kOverlineStyle), rail.x + 30, rail.y + 28, head, Tertiary(), railW - 60, 1);
 		const float railTop = rail.y + 66, railBottom = rail.Bottom() - 18, step = 58;
-		// Playtendoh's pages, the same on every side, under the side's past a line and their heading
+		// Playtendeux's pages, the same on every side, under the side's past a line and their heading
 		int firstApp = -1;
 		for (int i = 0; i < (int)pages.size() && firstApp < 0; i++)
 			if (pages[i].app)
@@ -3978,7 +3978,7 @@ namespace ps5shell
 			// the pages the same on every system (Language, Launcher, Backups...): the app's own
 			const float cy = railTop + firstApp * step - m_railScroll.value;
 			canvas.Rect({rail.x + 30, cy + 8, railW - 60, 1}, 0, ui::SetAlpha(kText, light ? 0.14f : 0.12f));
-			canvas.Text(Style(kOverlineStyle), rail.x + 30, cy + 22, TrF("{0} settings", "Playtendoh"), Tertiary(), railW - 60, 1);
+			canvas.Text(Style(kOverlineStyle), rail.x + 30, cy + 22, TrF("{0} settings", "Playtendeux"), Tertiary(), railW - 60, 1);
 		}
 		for (int i = 0; i < (int)pages.size(); i++)
 		{

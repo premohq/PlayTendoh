@@ -1,8 +1,8 @@
 # Nintendo Switch
 
 The Switch side plays on [Eden](https://github.com/eden-emu/mirror), in Sword's PS5 port,
-[ProsperoEden](https://github.com/Swordpdf/ProsperoEden). It's a program of its own inside Playtendoh, but
-you never see its screens: Playtendoh's loading screen, in-game menu and Library are the same as every
+[ProsperoEden](https://github.com/Swordpdf/ProsperoEden). It's a program of its own inside Playtendeux, but
+you never see its screens: Playtendeux's loading screen, in-game menu and Library are the same as every
 other system's.
 
 ## What you need {#what-you-need}
@@ -11,7 +11,7 @@ other system's.
 - **Your Switch's keys:** `prod.keys`, and `title.keys`.
 - **Your Switch's firmware:** its `.nca` files.
 
-All three come from **your own Switch**. Playtendoh includes none, and the Switch side reads no game
+All three come from **your own Switch**. Playtendeux includes none, and the Switch side reads no game
 without the keys.
 
 ## Your games {#games}
@@ -19,7 +19,7 @@ without the keys.
 Put them in **`/data/eden/roms`**, or choose any folder in the Switch side's **Settings > Game files** (its
 first row), on the PS5 or a drive. Switch games can't play from a network share.
 
-**Or anywhere:** a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any folders. Playtendoh finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
+**Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
 
 ```text
 /data/eden/roms/
@@ -50,7 +50,7 @@ icon from its file.
 > [!IMPORTANT]
 > **Keys and firmware must be from the same Switch, at the same system version.** Keys from an older version
 > than the firmware cause **error 59** and **"Loader status 28"**: dump both again from your Switch, at the
-> same time. Playtendoh says so when a game can't start for want of newer keys.
+> same time. Playtendeux says so when a game can't start for want of newer keys.
 
 **Settings > Game files > Keys and firmware**, and the Setup check's **Switch keys** and **Switch
 firmware** rows, say what's found. "prod.keys is empty" means the file is there with nothing in it: copy
@@ -58,7 +58,7 @@ yours again. You can also send keys and firmware from a phone ([how](files.md#fr
 
 A standalone ProsperoEden's files in `/data/prosperoeden` are used while `/data/eden` has no keys.
 
-**Or anywhere Playtendoh looks** (a USB drive, `/data/playtendoh`, `/data/homebrew`): it finds your `prod.keys`, `title.keys` and a firmware folder (`.nca` files) and copies them into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
+**Or anywhere Playtendeux looks** (a USB drive, `/data/playtendeux`, `/data/homebrew`): it finds your `prod.keys`, `title.keys` and a firmware folder (`.nca` files) and copies them into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
 
 ## Updates and DLC {#updates}
 
@@ -93,11 +93,11 @@ them. Choices apply from the game's next start; the files are never moved.
 
 ## In a game {#in-game}
 
-- **Touchpad click + Options** opens Playtendoh's in-game menu: graphics, speed limit, volume, controls,
+- **Touchpad click + Options** opens Playtendeux's in-game menu: graphics, speed limit, volume, controls,
   **amiibo** (from `/data/ps5cemu/amiibo`), the multiplayer room, and Quit to the library. The game keeps
   running behind it.
 - **A game that stops answering**, its menu too: hold **L1** and click the touchpad's left side. That
-  leaves the game, and if it won't stop, Playtendoh starts again by itself within half a minute.
+  leaves the game, and if it won't stop, Playtendeux starts again by itself within half a minute.
 - A game that won't start, stops with an error or crashes comes back to the Library, which says why.
 
 ## Multiplayer {#multiplayer}
@@ -127,5 +127,5 @@ These are being worked on. Until then:
   fix yet; logs from it help ([Getting help](help.md)).
 - **Games on a USB drive or a folder of your own go to a black screen** on some consoles, where the same
   file plays from the internal storage. Play from `/data/eden/roms` for now.
-- **After rest mode, no game starts.** Close Playtendoh and start it again.
+- **After rest mode, no game starts.** Close Playtendeux and start it again.
 - **With firmware 23 and its keys, games are counted but not listed.** Being looked at.

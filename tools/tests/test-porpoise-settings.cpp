@@ -110,7 +110,7 @@ int main(int argc, char** argv)
 	Check(ps5porpoise::LastCrash({trace, sandbox}, std::time(nullptr) + 60).empty(), "none from a start before the launcher's last");
 	std::ofstream(trace) << "Porpoise: main() entered\nterminate: exception type=std::bad_alloc\n";
 	Check(ps5porpoise::LastCrash({trace}, 0) == "Porpoise: terminate: exception type=std::bad_alloc", "an uncaught exception");
-	std::ofstream(trace) << "Porpoise: main() entered\nmain: back to Playtendoh\n";
+	std::ofstream(trace) << "Porpoise: main() entered\nmain: back to Playtendeux\n";
 	Check(ps5porpoise::LastCrash({trace}, 0).empty(), "none when it ended well");
 	fs::remove(trace);
 	std::ofstream(sandbox) << "crash: signal 10 fault=0x10\n";

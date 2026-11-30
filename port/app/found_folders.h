@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the folders Playtendoh found a system's games in by itself (app/discovery.h), which its
+// Playtendeux: the folders Playtendeux found a system's games in by itself (app/discovery.h), which its
 // library looks through beside its own games folder: games are played where they are, nothing is moved.
 // Set by the launcher (ps5settings::ApplyFound) only for a side whose games folder is still its own one: a
 // folder the player chose in Settings > Game files is the side's only folder, as before. By the side's name
@@ -72,7 +72,7 @@ namespace ps5found
 		return folders;
 	}
 
-	// Whether a folder is one Playtendoh found rather than the side's own: there a game in an archive whose
+	// Whether a folder is one Playtendeux found rather than the side's own: there a game in an archive whose
 	// first file is not the side's is left to the side it is for (a mixed folder of every console's .zip files)
 	inline bool IsFound(const std::string& side, const std::string& folder)
 	{

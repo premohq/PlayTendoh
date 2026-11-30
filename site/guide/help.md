@@ -9,7 +9,7 @@ answer fast; one without them gets asked for them first.
 
 Open **Settings > Diagnostics**. Its lines under the rows give what almost every question needs:
 
-- Playtendoh's **version** (also on **Settings > About**)
+- Playtendeux's **version** (also on **Settings > About**)
 - your PS5's **firmware**
 - what your **HEN** gave the app: the `HEN`, `JIT` and `/data` lines ([reading them](jailbreak.md#check))
 
@@ -27,7 +27,7 @@ once, so you know to copy them.
 
 - **On the [Discord](https://discord.gg/grrqkv4xWw)**, in the support channel: what you did, what happened,
   your details from step 1, and the logs from step 2.
-- **On GitHub**, with the [bug report form](https://github.com/premohq/PlayTendoh/issues/new/choose): it
+- **On GitHub**, with the [bug report form](https://github.com/premohq/Playtendeux/issues/new/choose): it
   asks for the same things.
 
 Check the [compatibility list](../compatibility.html) first for a game that doesn't run: it shows how each
@@ -35,10 +35,10 @@ game runs on other people's consoles.
 
 ## Reports help too {#reports}
 
-With **Settings > Accounts and updates > Send reports** on, Playtendoh sends a short report each time a
+With **Settings > Accounts and updates > Send reports** on, Playtendeux sends a short report each time a
 game ends: the game, how it ended, its settings, the PS5's firmware and model, and the last lines of the
 logs, with nothing about you. That's how problems get found and fixed without anyone having to ask.
-[Every field a report has](https://github.com/premohq/PlayTendoh/blob/Playtendoh/docs/REPORTS.md).
+[Every field a report has](https://github.com/premohq/Playtendeux/blob/Playtendeux/docs/REPORTS.md).
 
 > [!CAUTION]
 > **Never post keys, firmware, BIOS files or games**, in the Discord or on GitHub, and never ask for them.

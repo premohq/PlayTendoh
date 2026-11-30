@@ -3,10 +3,10 @@
 How the project turns players' reports into a short, checked answer: what breaks and how often, what is
 new in a build, whether the fixes shipped worked, and what is on the player's side. The method is
 **Sword**'s ([Swordpdf](https://github.com/Swordpdf)), who shared it with the project. The guide is below
-as Sword wrote it, after a section on how it maps onto Playtendoh. Coding assistants doing triage follow
+as Sword wrote it, after a section on how it maps onto Playtendeux. Coding assistants doing triage follow
 both (AGENTS.md).
 
-## In Playtendoh
+## In Playtendeux
 
 ### Where the reports come from
 
@@ -18,7 +18,7 @@ both (AGENTS.md).
 
 ### The guide's fields in a report
 
-| The guide | A Playtendoh report | Note |
+| The guide | A Playtendeux report | Note |
 |---|---|---|
 | Build ID | `app` and `commit` | The commit pins every emulator's revision, so "is the fix in this build" is exact: `git merge-base --is-ancestor <fix> <report's commit>`. |
 | Outcome | `result` | `ended` is ok, `failed` a no-start, `crashed` a crash, `closed` killed (the app or console was closed under the game). Schema 1 has no `hang` or `stall`: a game that froze and was closed is `closed`. |
@@ -27,7 +27,7 @@ both (AGENTS.md).
 | Emulator | `side`, `emulator` | Triage each emulator apart: each is its own code with its own symbols. |
 | Settings | `settings` | The game's settings that change how it runs, as numbers. |
 | Host | `firmware`, `model`, `jit`, `hen` | `jit` or `hen` false explains many no-starts. |
-| Session log | `log`, `logs`, `error` | Playtendoh's boot log (its crash reports and `[hang]` dumps), the emulator's own logs (a crash's first) and the reason, all scrubbed. |
+| Session log | `log`, `logs`, `error` | Playtendeux's boot log (its crash reports and `[hang]` dumps), the emulator's own logs (a crash's first) and the reason, all scrubbed. |
 | Game starts | one report each | A report is one start, so a rate per 100 starts is a rate per 100 reports. |
 
 ### Symbols
@@ -52,7 +52,7 @@ Sword's tools, in `tools/triage/`, standard library only, reading the intake's r
 
 | Tool | Job |
 |---|---|
-| `fetch_reports.py` | The intake's reports, logs and all, into `build/triage/reports`: `--new` for what came since the last fetch, `--since`, `--match` (a version or commit), `--game`, `--side`, `--result`, `--index-only`, `--store-gz`, `--sample-closed`, `--min-free-gb`. It needs the intake's `READ_TOKEN` in `PLAYTENDOH_REPORTS_TOKEN` (`tools/log-intake/README.md`). |
+| `fetch_reports.py` | The intake's reports, logs and all, into `build/triage/reports`: `--new` for what came since the last fetch, `--since`, `--match` (a version or commit), `--game`, `--side`, `--result`, `--index-only`, `--store-gz`, `--sample-closed`, `--min-free-gb`. It needs the intake's `READ_TOKEN` in `PLAYTENDEUX_REPORTS_TOKEN` (`tools/log-intake/README.md`). |
 | `extract.py` | Each report's facts, read once and cached in `build/triage/facts.json` by `FACTS_VERSION` (bump it when what it reads changes): the outcome (`ok`, `no-start`, `crash`, `killed`, and `hang` for a game closed after `[hang]` dumps), a crash's signal, fault address and `rip`, a Switch game's `Loader status`, the first lines that say something went wrong, and the line's shape with its numbers and paths taken out. |
 | `signatures.json` | The catalog of known causes, the first match winning, in the guide's schema. It opens with the Switch loader's key problems (each with the words to give players) and ends with the generic shapes (`C-SIGNAL`, `C-CRASH`, `H-HANG`, `N-NO-START`). |
 | `signatures.py` | `--check` (the schema, the regexes, unique ids, tester-side words) and `--fields` (what a match can name). |
@@ -65,7 +65,7 @@ build's version is the fix's or newer. `tools/tests/test-triage.py` checks the t
 **A new build, in six commands:**
 
 ```sh
-export PLAYTENDOH_REPORTS_TOKEN=...                                  # the intake's READ_TOKEN
+export PLAYTENDEUX_REPORTS_TOKEN=...                                  # the intake's READ_TOKEN
 python3 -B tools/triage/fetch_reports.py --since 2d --match 6.0.0 --index-only    # a first look
 python3 -B tools/triage/fetch_reports.py --new --store-gz --sample-closed 3       # the reports themselves
 python3 -B tools/triage/symbols.py make 6.0.0 dist/ps5cemu-v6.0.0.elf             # once a build: functions named

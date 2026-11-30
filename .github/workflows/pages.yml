@@ -1,4 +1,4 @@
-# Playtendoh's site on GitHub Pages (Settings > Pages > Source: GitHub Actions), from site/.
+# Playtendeux's site on GitHub Pages (Settings > Pages > Source: GitHub Actions), from site/.
 #
 # It is built again when site/ changes, by hand, when a release is published, with the latest
 # release's notes in the page (site/build.py) for readers GitHub's API turns away, and every hour, with
@@ -9,7 +9,7 @@ name: Pages
 
 on:
   push:
-    branches: [Playtendoh] # the main branch: the released app's site; the github-pages environment allows it (Settings > Environments)
+    branches: [Playtendeux] # the main branch: the released app's site; the github-pages environment allows it (Settings > Environments)
     paths:
       - 'site/**'
       - 'tools/compat-list.json' # status.json, the console's (tools/compat_feed.py)

@@ -119,7 +119,7 @@ namespace ps5shell
 		m_fonts.SetFallbackFolders(host.fontFolders);
 		ApplyTheme();
 		ui::Target target = host.target();
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 		// a debug build answers PS5_DevLoop's grab from the app's own folder (devloop/grab.h)
 		target.grabFolder = ps5paths::AppDir();
 #endif
@@ -266,9 +266,9 @@ namespace ps5shell
 		// the session before this one ended in a crash (main_ps5.cpp): said once, with where its log is
 		else if (!m_status.lastCrash.empty())
 		{
-			OpenHelp(Tr("Playtendoh closed after a crash"),
+			OpenHelp(Tr("Playtendeux closed after a crash"),
 				// tr: {0} is the crash report's first line in the log, as it is: "signal 11 at 0x7f3a..."
-				TrF("Last time, Playtendoh crashed: {0}. To report it on GitHub, use Settings > Diagnostics > Copy logs to USB.",
+				TrF("Last time, Playtendeux crashed: {0}. To report it on GitHub, use Settings > Diagnostics > Copy logs to USB.",
 					m_status.lastCrash));
 			m_status.lastCrash.clear();
 		}
@@ -528,7 +528,7 @@ namespace ps5shell
 			m_reorganize.restartAt = -1;
 			ps5update::Restart();
 			// back here only when the PS5 did not start the app again
-			m_reorganize.message = Tr("Close Playtendoh and start it again from the home screen to move the folders.");
+			m_reorganize.message = Tr("Close Playtendeux and start it again from the home screen to move the folders.");
 			m_reorganize.open = true; // said in its sheet, whichever screen asked
 			m_reorganize.at = m_now;
 		}
@@ -574,7 +574,7 @@ namespace ps5shell
 			using State = ps5esdeget::Status::State;
 			m_esdeState = (int)esde.state;
 			if (esde.state == State::Done)
-				Toast(m_settings.ui.emulationStation ? Tr("EmulationStation is in. It opens next time Playtendoh starts.")
+				Toast(m_settings.ui.emulationStation ? Tr("EmulationStation is in. It opens next time Playtendeux starts.")
 													 : Tr("EmulationStation is in. Choose it in Settings > Launcher > Layout."));
 			else if (esde.state == State::Failed)
 				Toast(esde.message);
@@ -927,7 +927,7 @@ namespace ps5shell
 
 	void Shell::LoadGames()
 	{
-		if (IsRetro()) m_status.noticeRetro[ps5retro::Slot(SideIndex())] = ps5retro::Available(SideIndex(), m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend) ? ps5retro::ScanError(SideIndex()) : Tr("This system's emulator is not in this copy of Playtendoh.");
+		if (IsRetro()) m_status.noticeRetro[ps5retro::Slot(SideIndex())] = ps5retro::Available(SideIndex(), m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend) ? ps5retro::ScanError(SideIndex()) : Tr("This system's emulator is not in this copy of Playtendeux.");
 		m_scanning = CoreReady() && SystemScanning();
 		// a side not looked through this session (a network share's folder, #75) keeps the list of its last look
 		if (CoreReady() && !m_scanning && !m_status.lastLook[SideIndex()])
@@ -1457,7 +1457,7 @@ namespace ps5shell
 		}
 		// tr: {0} is the tile's folder, /data/homebrew/PPSA99xxx
 		OpenHelp(status.replaced ? Tr("Tile updated") : Tr("Tile added"),
-			TrF("Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendoh.",
+			TrF("Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendeux.",
 				status.folder));
 	}
 
@@ -2454,7 +2454,7 @@ namespace ps5shell
 					m_reorganize.restartAt = m_now; // once a frame has said so (Frame)
 				}
 				else
-					m_reorganize.message = TrF("Playtendoh cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
+					m_reorganize.message = TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
 				m_feedback.Play(ui::Cue::Select);
 			}
 			return true;
@@ -3033,7 +3033,7 @@ namespace ps5shell
 			switch (status.state)
 			{
 			case State::Available:
-				title = TrF("Playtendoh {0} is out", next);
+				title = TrF("Playtendeux {0} is out", next);
 				text = TrF("You have {0}. Download and install it now? Your games, saves and settings are kept.", mine);
 				choices = {Tr("Update now"), Tr("Later"), Tr("Skip this version")};
 				break;
@@ -3055,7 +3055,7 @@ namespace ps5shell
 			case State::Ready:
 				title = TrF("{0} is installed", next);
 				if (m_update.restartAt >= 0)
-					text = Tr("Restarting Playtendoh…");
+					text = Tr("Restarting Playtendeux…");
 				else if (!status.message.empty())
 				{
 					text = status.message; // the PS5 did not start it again
@@ -3063,13 +3063,13 @@ namespace ps5shell
 				}
 				else
 				{
-					text = Tr("Playtendoh will restart to finish the update.");
+					text = Tr("Playtendeux will restart to finish the update.");
 					choices = {Tr("Restart now")};
 				}
 				break;
 			case State::Failed:
 				title = Tr("The update did not finish");
-				text = status.message + "\n" + TrF("Playtendoh is still {0}.", mine);
+				text = status.message + "\n" + TrF("Playtendeux is still {0}.", mine);
 				choices = {Tr("OK")};
 				break;
 			default: title = Tr("Checking for updates"); break;
@@ -3078,7 +3078,7 @@ namespace ps5shell
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
-			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Playtendoh update"), Secondary(), sheet.w - 96, 1);
+			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Playtendeux update"), Secondary(), sheet.w - 96, 1);
 			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, title, kText, sheet.w - 96, 1);
 			ui::TextStyle body = Style(kBodyStyle);
 			body.tabular = true;
@@ -3112,10 +3112,10 @@ namespace ps5shell
 			const float a = appear(m_reorganize.at);
 			Scrim(canvas, 0.8f * a);
 			const bool restarting = m_reorganize.restartAt >= 0;
-			const std::string text = restarting					 ? std::string(Tr("Restarting Playtendoh…")) :
+			const std::string text = restarting					 ? std::string(Tr("Restarting Playtendeux…")) :
 				!m_reorganize.message.empty() ? m_reorganize.message :
 												// tr: {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-												TrF("Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendoh restarts to do it.",
+												TrF("Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendeux restarts to do it.",
 													SystemFolders());
 			std::vector<std::string> choices;
 			if (!restarting)

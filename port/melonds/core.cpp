@@ -932,7 +932,7 @@ namespace ps5melonds
 		if (!title.readable)
 		{
 			// tr: why a DS game did not start
-			error = ps5lang::Tr("This is not a DS game Playtendoh can read.");
+			error = ps5lang::Tr("This is not a DS game Playtendeux can read.");
 			return false;
 		}
 		if (title.dsiOnly)
@@ -971,7 +971,7 @@ namespace ps5melonds
 		auto cart = melonDS::NDSCart::ParseROM(std::move(rom), romLength, nullptr, std::move(cartArgs));
 		if (!cart)
 		{
-			error = ps5lang::Tr("This is not a DS game Playtendoh can read.");
+			error = ps5lang::Tr("This is not a DS game Playtendeux can read.");
 			return false;
 		}
 

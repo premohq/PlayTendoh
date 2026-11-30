@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: where every emulator in the app keeps logs of its own, in one table, for both places logs
+// Playtendeux: where every emulator in the app keeps logs of its own, in one table, for both places logs
 // are gathered: Settings > Diagnostics > Copy logs to USB (frontend/actions.cpp) and a game's report
 // (app/reports.h, its Session::logs). Each had a list of its own, and each missed some: Lichii's logs on
 // the Switch 2, Eden's core log, Porpoise's debug folder, EmulationStation's, the N64's and the NES's own

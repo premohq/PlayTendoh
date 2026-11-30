@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the first start's setup, one question a screen (6.0). The language, what makes it easier to
+// Playtendeux: the first start's setup, one question a screen (6.0). The language, what makes it easier to
 // see, the layout, where A is and the reports, each its own step with a few cards to choose from; meanwhile
-// Playtendoh looks for the player's games and files everywhere they might be (discover.cpp). Then, while the
+// Playtendeux looks for the player's games and files everywhere they might be (discover.cpp). Then, while the
 // look goes on, a screen that waits for it (Cross goes on without waiting); the files it found to copy into
 // place, asked once; and a summary that asks nothing: the games found and where, and only what stands in
 // the way of playing them. Cross chooses and goes on, Circle goes back a step; the bar at the top right says
@@ -154,11 +154,11 @@ namespace ps5shell
 		if (m_settings.ui.emulationStation)
 		{
 			if (ps5esde::Available())
-				Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
+				Toast(Tr("EmulationStation opens next time Playtendeux starts. Hold L1 while it starts to use this launcher instead."));
 			else if (!ps5esdeget::Busy())
 			{
 				ps5esdeget::Start();
-				Toast(Tr("Downloading EmulationStation. It opens next time Playtendoh starts."));
+				Toast(Tr("Downloading EmulationStation. It opens next time Playtendeux starts."));
 			}
 		}
 		// a look still going on says what it finds as it ends
@@ -479,7 +479,7 @@ namespace ps5shell
 		case StartStep::Language:
 		{
 			// tr: the first start's first question
-			StartHeader(canvas, Tr("Which language?"), Tr("Playtendoh speaks your PS5's language. Pick another if you like."));
+			StartHeader(canvas, Tr("Which language?"), Tr("Playtendeux speaks your PS5's language. Pick another if you like."));
 			const std::vector<std::string> codes = StartLanguages();
 			constexpr int kColumns = 6;
 			constexpr float kGap = 16, kHeight = 72;
@@ -565,7 +565,7 @@ namespace ps5shell
 		case StartStep::Buttons:
 		{
 			// tr: the first start's question: which of the PS5's buttons is a Nintendo controller's A
-			StartHeader(canvas, Tr("Which button is A?"), Tr("For every game. In Playtendoh's menus, Cross always chooses."));
+			StartHeader(canvas, Tr("Which button is A?"), Tr("For every game. In Playtendeux's menus, Cross always chooses."));
 			const float width = 760, gap = 48, left = (1920 - 2 * width - gap) * 0.5f;
 			const int chosen = ps5azahar::MappedInput(m_settings.n3ds, ps5azahar::Button::A) == ps5emu::PadInput::Circle ? 0 : 1;
 			body(2);
@@ -610,8 +610,8 @@ namespace ps5shell
 		}
 		case StartStep::Reports:
 		{
-			StartHeader(canvas, Tr("Help Playtendoh get better?"),
-				Tr("When a game ends, Playtendoh can send a short report on how it ran. Nothing is sent while you play."));
+			StartHeader(canvas, Tr("Help Playtendeux get better?"),
+				Tr("When a game ends, Playtendeux can send a short report on how it ran. Nothing is sent while you play."));
 			const float width = 760, gap = 48, left = (1920 - 2 * width - gap) * 0.5f;
 			body(2);
 			for (int i = 0; i < 2; i++)
@@ -661,7 +661,7 @@ namespace ps5shell
 	{
 		const int focus = m_startFocus[(int)StartStep::Easier];
 		// tr: the first start's question: larger text, high contrast, less motion
-		StartHeader(canvas, Tr("Make Playtendoh easier to see?"),
+		StartHeader(canvas, Tr("Make Playtendeux easier to see?"),
 			Tr("Turn on whatever helps, or go on. Triangle makes the text larger on any of these screens."));
 		const float slide = (m_startForward ? 1 : -1) * 60.0f;
 		canvas.PushAlpha(Enter(2));
@@ -731,7 +731,7 @@ namespace ps5shell
 
 	void Shell::StartFindingDraw(Canvas& canvas)
 	{
-		// tr: the first start, while Playtendoh looks for games on the drives and in /data
+		// tr: the first start, while Playtendeux looks for games on the drives and in /data
 		StartHeader(canvas, Tr("Looking for your games"),
 			Tr("On your USB drives and the PS5's storage, in any folder. It takes a moment the first time."));
 		const float slide = (m_startForward ? 1 : -1) * 60.0f;
@@ -870,7 +870,7 @@ namespace ps5shell
 		StartHeader(canvas, !needs.empty() ? Tr("Almost ready") : total > 0 ? Tr("You're ready to play") : Tr("Now add your games"),
 			!needs.empty() ? TrP((long long)needs.size(), "One thing to sort out before some games will play.", "{0} things to sort out before some games will play.") :
 			total > 0	   ? TrP(total, "Found {0} game. Every system with games is in the bar.", "Found {0} games. Every system with games is in the bar.") :
-							 Tr("Everything else Playtendoh needs is here."));
+							 Tr("Everything else Playtendeux needs is here."));
 		const float slide = (m_startForward ? 1 : -1) * 60.0f;
 		canvas.PushAlpha(Enter(2));
 		canvas.PushOffset((1 - Enter(2)) * slide, 0);
@@ -885,9 +885,9 @@ namespace ps5shell
 			canvas.Draw(looking ? Icon::Search : Icon::Folder, icon.Inset(18), Secondary());
 			canvas.Text(nameStyle, games.x + 36, games.y + 190, looking ? Tr("Still looking…") : Tr("No games found yet"), kText, games.w - 72, 1);
 			canvas.Text(aboutStyle, games.x + 36, games.y + 238,
-				// tr: {0} is the drop folder, /data/playtendoh
-				TrF("Put your games anywhere on a USB drive or in {0}, in any folders: each console's in one, or all together. Playtendoh finds them each time it starts, and when you plug in a drive.",
-					"/data/playtendoh"),
+				// tr: {0} is the drop folder, /data/playtendeux
+				TrF("Put your games anywhere on a USB drive or in {0}, in any folders: each console's in one, or all together. Playtendeux finds them each time it starts, and when you plug in a drive.",
+					"/data/playtendeux"),
 				Secondary(), games.w - 72, 5);
 		}
 		else
@@ -955,7 +955,7 @@ namespace ps5shell
 			y += 8;
 			canvas.Draw(Icon::Download, {side.x + 36, y + 2, 28, 28}, Secondary());
 			canvas.Text(Style({19, ui::Weight::Regular, 1.35f}), side.x + 76, y,
-				Tr("EmulationStation downloads when you start (about 850 MB). It opens next time Playtendoh starts."), Secondary(), side.w - 112, 3);
+				Tr("EmulationStation downloads when you start (about 850 MB). It opens next time Playtendeux starts."), Secondary(), side.w - 112, 3);
 		}
 		// the focused one's guide, on a phone
 		if (!needs.empty())

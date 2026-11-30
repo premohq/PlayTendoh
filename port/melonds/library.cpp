@@ -542,7 +542,7 @@ namespace ps5melonds
 			std::vector<ps5emu::Game> games;
 			Probes probes;
 			LoadProbes(probes);
-			// the side's folder, then those Playtendoh found its games in (app/found_folders.h)
+			// the side's folder, then those Playtendeux found its games in (app/found_folders.h)
 			for (const std::string& scanned : ps5found::With("ds", folder))
 			{
 				std::error_code missing;

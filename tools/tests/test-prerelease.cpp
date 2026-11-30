@@ -27,7 +27,7 @@ int main()
 		std::printf("%s  %s\n", ok ? "PASS" : "FAIL", what);
 		failures += ok ? 0 : 1;
 	};
-#ifdef PLAYTENDOH_PRERELEASE
+#ifdef PLAYTENDEUX_PRERELEASE
 	check(ps5prerelease::Is() && ps5prerelease::Letter() == 'C', "pre-release C: it is one, its letter C");
 	check(ps5prerelease::Words() == "Pre-release 6.0.0 C", "its watermark: its version and letter");
 #else

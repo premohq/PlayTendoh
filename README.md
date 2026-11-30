@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Playtendoh: an all-in-one emulator for PS5, every console's controller in a ring around the NES pad" width="100%">
+  <img src="docs/banner.png" alt="Playtendeux: an all-in-one emulator for PS5, every console's controller in a ring around the NES pad" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/premohq/PlayTendoh/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/premohq/PlayTendoh?label=release&color=3b8cff"></a>
+  <a href="https://github.com/premohq/Playtendeux/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/premohq/Playtendeux?label=release&color=3b8cff"></a>
   <a href="https://discord.gg/grrqkv4xWw"><img alt="Discord: join the server" src="https://img.shields.io/badge/discord-join%20the%20server-5865F2?logo=discord&logoColor=white"></a>
-  <a href="https://ko-fi.com/premohq"><img alt="Ko-fi: support Playtendoh" src="https://img.shields.io/badge/ko--fi-support%20Playtendoh-FF5E5B?logo=kofi&logoColor=white"></a>
+  <a href="https://ko-fi.com/premohq"><img alt="Ko-fi: support Playtendeux" src="https://img.shields.io/badge/ko--fi-support%20Playtendeux-FF5E5B?logo=kofi&logoColor=white"></a>
   <img alt="Platform: PS5 homebrew" src="https://img.shields.io/badge/platform-PS5%20homebrew-1f5fd6">
   <img alt="Emulation: Cemu, Azahar, melonDS, Eden, Eglantine, Dolphin and libretro cores" src="https://img.shields.io/badge/emulation-Cemu%20%C2%B7%20Azahar%20%C2%B7%20melonDS%20%C2%B7%20Eden%20%C2%B7%20Eglantine%20%C2%B7%20Dolphin%20%C2%B7%20libretro-5cd3ff">
   <img alt="Systems: 21" src="https://img.shields.io/badge/systems-21-f2434f">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <b>Playtendoh</b> is an all-in-one emulator for the PS5: your Nintendo games, from the Game &amp; Watch to the
+  <b>Playtendeux</b> is an all-in-one emulator for the PS5: your Nintendo games, from the Game &amp; Watch to the
   Switch 2, on a jailbroken PS5, in one launcher made for the TV and the DualSense.<br>
   Wii U on <a href="https://github.com/cemu-project/Cemu">Cemu</a>, 3DS on <a href="https://github.com/azahar-emu/azahar">Azahar</a>,
   DS on <a href="https://github.com/melonDS-emu/melonDS">melonDS</a>, Switch on <a href="https://github.com/eden-emu/mirror">Eden</a>,
@@ -27,11 +27,11 @@
 
 <p align="center">
   <a href="https://github.com/premohq/PS5-ECAM/raw/releases/PS5-ECAM-v6.0.0.zip"><b>Download 6.0.0</b></a> (ZIP) ·
-  <a href="https://github.com/premohq/PlayTendoh/releases/tag/v6.0.0">Release notes</a> ·
-  <a href="https://premohq.github.io/PlayTendoh/">Website</a> ·
+  <a href="https://github.com/premohq/Playtendeux/releases/tag/v6.0.0">Release notes</a> ·
+  <a href="https://premohq.github.io/Playtendeux/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/GUIDE.md">Guide</a> ·
-  <a href="https://premohq.github.io/PlayTendoh/compatibility.html">Compatibility</a> ·
+  <a href="https://premohq.github.io/Playtendeux/compatibility.html">Compatibility</a> ·
   <a href="#credits">Credits</a> ·
   <a href="#support">Support</a>
 </p>
@@ -40,14 +40,14 @@
 
 ## What's new in 6.0
 
-- **Put your games anywhere:** on a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`,
-  in any folders. Playtendoh finds every system's games as it starts and when a drive is plugged in, plays
+- **Put your games anywhere:** on a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`,
+  in any folders. Playtendeux finds every system's games as it starts and when a drive is plugged in, plays
   them where they are, and shows each system it finds games for. BIOS files, Switch keys and firmware and
   the Wii U's `keys.txt` are found too, and copied where their emulators read them once you say yes, never
   over a file that's there. A folder you choose in **Settings > Game files** still wins.
 - **Easier to see:** the first start offers larger text, high contrast and reduced motion (Triangle makes
   the text larger from its first screen), and they have a Settings page of their own, **Accessibility**.
-- **A new name and a new look:** Playtendoh, with a mark of every console's controller in a ring, on the
+- **A new name and a new look:** Playtendeux, with a mark of every console's controller in a ring, on the
   PS5's home screen and at the launcher's top left. The consoles' marks are RetroArch's XMB Monochrome icons;
   the Switch 2's is the Switch's with a raised 2.
 - **Twenty-one systems** (below): the GameCube and the Wii on Dolphin (Porpoise X), the iQue Player, and
@@ -56,15 +56,15 @@
   its own with its colour, its controller and its backdrop.
 - **Switch 2 (experimental), Phononenom's:** a side of its own on [EglantinePS5](https://github.com/heydemoura/EglantinePS5)
   with [Lichii](https://github.com/zortos293/Lichii)'s newest core, which [Phononenom](https://github.com/Phononenom)
-  brought to the PS5 for Playtendoh: Lichii nx2 with its Vulkan port, the game's memory packed and read back
+  brought to the PS5 for Playtendeux: Lichii nx2 with its Vulkan port, the game's memory packed and read back
   when the console runs short, the host heap and the JIT's tables giving memory back, the RADV driver with
   memory compaction, sound for the games that play through the Switch 2's sysmix, fuller crash and thread
-  reports, and every one of the side's settings working, Performance > Memory among them. With Playtendoh's
+  reports, and every one of the side's settings working, Performance > Memory among them. With Playtendeux's
   in-game menu and loading screen, NUP games, and folders of its own for games, updates, DLC, keys and
-  firmware ([#109](https://github.com/premohq/PlayTendoh/pull/109), [#112](https://github.com/premohq/PlayTendoh/pull/112)).
-- **GameCube and Wii, Phononenom's** ([#114](https://github.com/premohq/PlayTendoh/pull/114)): Porpoise,
-  Dolphin on the PS5, ported into Playtendoh as Porpoise X by [Phononenom](https://github.com/Phononenom), with its
-  in-game menu as Playtendoh's, with its Buttons page and loading screen; controls by player, any player in
+  firmware ([#109](https://github.com/premohq/Playtendeux/pull/109), [#112](https://github.com/premohq/Playtendeux/pull/112)).
+- **GameCube and Wii, Phononenom's** ([#114](https://github.com/premohq/Playtendeux/pull/114)): Porpoise,
+  Dolphin on the PS5, ported into Playtendeux as Porpoise X by [Phononenom](https://github.com/Phononenom), with its
+  in-game menu as Playtendeux's, with its Buttons page and loading screen; controls by player, any player in
   any port and each GBA's own page; memory cards and saves per game, a game's setups, cheats and patches, Auto
   Boost; a Wii game's banner and title screen in the launcher; GameTDB's titles and descriptions, a WBFS
   game's too; and its logs in reports and *Copy logs to USB*.
@@ -81,7 +81,7 @@
 - **Quicker to get around:** L2 and R2 for the Library and Settings, a touchpad click for the next console.
 - **A shorter first start:** one question a screen (language, layout, covers, which button is A, reports),
   then a summary of what's ready that asks nothing.
-- **Settings alike on every console:** each console's own pages, then the same Playtendoh settings
+- **Settings alike on every console:** each console's own pages, then the same Playtendeux settings
   (Language, Launcher, Accounts and updates, Backups, Play time, Diagnostics, About); settings for one game
   on every console, the libretro sides too; and each console's own USB drive and folder menus.
 - **Buttons in every in-game menu:** which DualSense button presses each of the console's buttons, changed
@@ -91,34 +91,34 @@
   and Super Scope, and tilt for the Game Boy games that read it, each plugged in for the games that use it.
 - **Cheats on every console that has them**, downloaded for one game or the whole library; **Fetch cheats
   automatically** keeps them coming.
-- **How games run, on every game:** a badge from the [compatibility list](https://premohq.github.io/PlayTendoh/compatibility.html), fetched as
+- **How games run, on every game:** a badge from the [compatibility list](https://premohq.github.io/Playtendeux/compatibility.html), fetched as
   the app starts and made every hour from the list and the players' reports.
-- **Reports, if you say yes:** asked once, Playtendoh sends a short report when a game ends (the game, how it
+- **Reports, if you say yes:** asked once, Playtendeux sends a short report when a game ends (the game, how it
   ran, the settings and the PS5's firmware and model, nothing about you), so what fails gets fixed. Never
   while you play; **Settings > Accounts and updates** turns it off ([what a report holds](docs/REPORTS.md)).
 - **Picture and play:** the Switch's loading screen on the Wii U, 3DS and Switch 2 while shaders load; box
   art in 3D with each box's own spine; CRT filters, core options, NES HD packs and RetroAchievements on the
   classics; collections in the Library; and real Wii Remotes on the Wii U side through a Mayflash DolphinBar
   (mode 4), on Project Porpoise's USB layer by CroCop86.
-- **Fixes:** Switch games no longer end after 6 to 10 minutes ([#97](https://github.com/premohq/PlayTendoh/issues/97));
-  Wii U installs no longer stop at 0 % ([#96](https://github.com/premohq/PlayTendoh/issues/96)); the touchpad's
-  shortcuts with a Pro Controller on the Wii U ([#93](https://github.com/premohq/PlayTendoh/issues/93)); 120 Hz
-  kept while the display settles ([#103](https://github.com/premohq/PlayTendoh/issues/103)); a Switch save taken
-  from standalone ProsperoEden ([#104](https://github.com/premohq/PlayTendoh/issues/104)); leaving a Switch game
-  keeps its shaders ([#105](https://github.com/premohq/PlayTendoh/issues/105)); a Switch game's update and DLC
-  from any folder ([#106](https://github.com/premohq/PlayTendoh/issues/106)); the DS's RetroAchievements
-  ([#107](https://github.com/premohq/PlayTendoh/issues/107)); and a Switch game that cannot start for want of
-  newer keys says so ([#108](https://github.com/premohq/PlayTendoh/issues/108)).
+- **Fixes:** Switch games no longer end after 6 to 10 minutes ([#97](https://github.com/premohq/Playtendeux/issues/97));
+  Wii U installs no longer stop at 0 % ([#96](https://github.com/premohq/Playtendeux/issues/96)); the touchpad's
+  shortcuts with a Pro Controller on the Wii U ([#93](https://github.com/premohq/Playtendeux/issues/93)); 120 Hz
+  kept while the display settles ([#103](https://github.com/premohq/Playtendeux/issues/103)); a Switch save taken
+  from standalone ProsperoEden ([#104](https://github.com/premohq/Playtendeux/issues/104)); leaving a Switch game
+  keeps its shaders ([#105](https://github.com/premohq/Playtendeux/issues/105)); a Switch game's update and DLC
+  from any folder ([#106](https://github.com/premohq/Playtendeux/issues/106)); the DS's RetroAchievements
+  ([#107](https://github.com/premohq/Playtendeux/issues/107)); and a Switch game that cannot start for want of
+  newer keys says so ([#108](https://github.com/premohq/Playtendeux/issues/108)).
 
-Changes in earlier versions are in their [release notes](https://github.com/premohq/PlayTendoh/releases).
+Changes in earlier versions are in their [release notes](https://github.com/premohq/Playtendeux/releases).
 
 ## Support
 
-Playtendoh is free. If it brings your games back, you can support it:
+Playtendeux is free. If it brings your games back, you can support it:
 
 - **Ko-fi:** [ko-fi.com/premohq](https://ko-fi.com/premohq), for a one-off tip or the
   [$3 a month Early Access tier](https://ko-fi.com/premohq/tiers): highly experimental builds, builds of
-  Playtendoh for other platforms, and new features before anyone else.
+  Playtendeux for other platforms, and new features before anyone else.
 - **PayPal:** [paypal.me/empthe](https://www.paypal.com/paypalme/empthe), or scan the code (the same one
   as in the app's **Settings > About**):
 
@@ -145,7 +145,7 @@ Playtendoh is free. If it brings your games back, you can support it:
 
 - **One launcher for all of them:** a side for each system, with box art, search, sorting, favourites, play
   time, a page and settings for each game, two layouts (Classic and Orbit) and the Timeline, and
-  Playtendoh's own in-game menu on every system, the GameCube and Wii included.
+  Playtendeux's own in-game menu on every system, the GameCube and Wii included.
 - **Made for the DualSense:** every button remappable, in Settings or in a game's menu without leaving it,
   motion controls, rumble, the touchpad as the touch screen, up to four players.
 - **Saves you can carry:** save states with undo and Resume where you left off, backups to a USB drive,
@@ -156,17 +156,17 @@ Playtendoh is free. If it brings your games back, you can support it:
 
 ## Install
 
-**New to this? Follow the [step-by-step setup guide](https://premohq.github.io/PlayTendoh/guide/)**: every PS5 and HEN, where each file goes,
+**New to this? Follow the [step-by-step setup guide](https://premohq.github.io/Playtendeux/guide/)**: every PS5 and HEN, where each file goes,
 and the fixes for what people run into most. In short:
 
 1. **A PS5 that runs homebrew.** Any firmware up to 13.60, with etaHEN, OnionHEN, or an ELF loader on
-   port 9021. [Check yours](https://premohq.github.io/PlayTendoh/guide/get-started.html).
-2. **Copy the app.** Download the [6.0.0 ZIP](https://github.com/premohq/PS5-ECAM/raw/releases/PS5-ECAM-v6.0.0.zip) ([release notes](https://github.com/premohq/PlayTendoh/releases/tag/v6.0.0)),
+   port 9021. [Check yours](https://premohq.github.io/Playtendeux/guide/get-started.html).
+2. **Copy the app.** Download the [6.0.0 ZIP](https://github.com/premohq/PS5-ECAM/raw/releases/PS5-ECAM-v6.0.0.zip) ([release notes](https://github.com/premohq/Playtendeux/releases/tag/v6.0.0)),
    extract it and copy the `PPSA99360` folder to `/data/homebrew/PPSA99360`.
 3. **Let your HEN in.** etaHEN: add `PPSA99360` to its app jailbreak list. OnionHEN: add `PPSA99360`
    at the end of `exact_title_ids` in `config.ini`, with no comma after it. Any other: have an ELF
    loader on port 9021.
-4. **Add your games** (below), and start Playtendoh from the home screen. The Setup check shows
+4. **Add your games** (below), and start Playtendeux from the home screen. The Setup check shows
    what's ready and what to do about the rest.
 
 Each system keeps its files in a folder of its own (`/data/cemu`, `/data/azahar`, `/data/melonds`,
@@ -187,8 +187,8 @@ they are there already).
 
 ## Your games
 
-**Put them anywhere** on a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any
-folders: Playtendoh finds them and plays them where they are ([how](https://premohq.github.io/PlayTendoh/guide/files.html#anywhere)).
+**Put them anywhere** on a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any
+folders: Playtendeux finds them and plays them where they are ([how](https://premohq.github.io/Playtendeux/guide/files.html#anywhere)).
 Keys, firmware and BIOS files can go anywhere too: it copies them into each emulator's folder below, with
 your OK. Each system's own folders, for those who like to put things in place themselves:
 
@@ -230,12 +230,12 @@ Every shortcut, the in-game menu and the rest are in the [guide](docs/GUIDE.md).
 
 ## Documentation
 
-- [Setup guide](https://premohq.github.io/PlayTendoh/guide/): step by step, from a PS5 to playing, with troubleshooting ([its pages](site/guide))
+- [Setup guide](https://premohq.github.io/Playtendeux/guide/): step by step, from a PS5 to playing, with troubleshooting ([its pages](site/guide))
 - [Guide](docs/GUIDE.md): the launcher, each system, controls, saves, mods, the remote touch screen and where files are kept
-- [Firmware and setup](docs/HEN-SETUP.md) · [Mods](docs/GUIDE.md#mods) · [Compatibility](https://premohq.github.io/PlayTendoh/compatibility.html)
+- [Firmware and setup](docs/HEN-SETUP.md) · [Mods](docs/GUIDE.md#mods) · [Compatibility](https://premohq.github.io/Playtendeux/compatibility.html)
 - [Building from source](docs/BUILDING.md) · [Driver performance](docs/DRIVER-PERFORMANCE.md) · [Roadmap](docs/ROADMAP.md) · [Reports](docs/REPORTS.md)
 - [Contributing](CONTRIBUTING.md): where the app is going, its look and voice, and how to send a change
-- Problems: [Troubleshooting](https://premohq.github.io/PlayTendoh/guide/troubleshooting.html) first, then **Settings > Diagnostics > Copy logs to USB** and [open an issue](https://github.com/premohq/PlayTendoh/issues/new/choose)
+- Problems: [Troubleshooting](https://premohq.github.io/Playtendeux/guide/troubleshooting.html) first, then **Settings > Diagnostics > Copy logs to USB** and [open an issue](https://github.com/premohq/Playtendeux/issues/new/choose)
 
 ## Building
 
@@ -246,7 +246,7 @@ builds the emulators, the libretro cores and the launcher (Eden and EglantinePS5
 
 ## Join the Discord
 
-<a href="https://discord.gg/grrqkv4xWw"><img alt="Join the Playtendoh Discord server" src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+<a href="https://discord.gg/grrqkv4xWw"><img alt="Join the Playtendeux Discord server" src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
 
 The server at [discord.gg/grrqkv4xWw](https://discord.gg/grrqkv4xWw) is the quickest way to get help and to hear about new versions:
 
@@ -255,7 +255,7 @@ The server at [discord.gg/grrqkv4xWw](https://discord.gg/grrqkv4xWw) is the quic
 - **New versions first:** every release is posted in announcements the moment it's published.
 - **The developer and other players:** suggest features, share your setup and hear what's coming.
 
-Bugs still go in [GitHub issues](https://github.com/premohq/PlayTendoh/issues/new/choose), with the log from *Copy logs to USB*.
+Bugs still go in [GitHub issues](https://github.com/premohq/Playtendeux/issues/new/choose), with the log from *Copy logs to USB*.
 
 ## Credits
 
@@ -263,14 +263,14 @@ Bugs still go in [GitHub issues](https://github.com/premohq/PlayTendoh/issues/ne
 
 - **[premohq](https://github.com/premohq)**, creator, who started the app as PS5CEMU-HAR
 - **[Phononenom](https://github.com/Phononenom)**, co-founder, behind two of 6.0's biggest sides:
-  - **The Switch 2**, on Lichii's newest core, brought to the PS5 for Playtendoh (`patches/eglantine` 0032 to
+  - **The Switch 2**, on Lichii's newest core, brought to the PS5 for Playtendeux (`patches/eglantine` 0032 to
     0041): Lichii nx2 with its Vulkan port, the game's memory packed and read back when the console runs
     short, the host heap and the JIT's tables giving memory back, the RADV driver on mihawk's PS5_Mesa with
     memory compaction, sound for the games that play through the Switch 2's sysmix, fuller crash and thread
-    reports, the session taking Playtendoh's settings, and every Switch 2 setting working (Performance >
+    reports, the session taking Playtendeux's settings, and every Switch 2 setting working (Performance >
     Memory among them), its words in every language
-  - **The GameCube and Wii**: Porpoise ported into Playtendoh as Porpoise X
-    ([#114](https://github.com/premohq/PlayTendoh/pull/114)), with its in-game menu as Playtendoh's, its settings,
+  - **The GameCube and Wii**: Porpoise ported into Playtendeux as Porpoise X
+    ([#114](https://github.com/premohq/Playtendeux/pull/114)), with its in-game menu as Playtendeux's, its settings,
     memory cards and saves per game, a game's setups, cheats and patches, Wii banners and title screens in the
     launcher; and the Game Boy Advance on the link cable
   - **And across the app:** the build's choice of emulators (`CORES`) and its debug build with PS5_DevLoop's
@@ -280,28 +280,28 @@ Bugs still go in [GitHub issues](https://github.com/premohq/PlayTendoh/issues/ne
   DS's and Switch's files in folders of their own, an install from before still found, and the PC tool that
   separates one); the Switch side's mods, cheats, ReShade presets and players, and its saves to and from a
   USB drive, Ryujinx's too; the DS's GBA cartridge in Slot-2, its recorded microphone and touch screen
-  calibration; the tools that compare performance captures ([#86](https://github.com/premohq/PlayTendoh/pull/86),
-  [#84](https://github.com/premohq/PlayTendoh/pull/84)); the Switch 2 side's first hookup to EglantinePS5, its
-  NUP games and folders and a game's own performance switches ([#109](https://github.com/premohq/PlayTendoh/pull/109),
-  [#112](https://github.com/premohq/PlayTendoh/pull/112)); and the first launches of the N64, NES and Game Boy
-  programs ([#87](https://github.com/premohq/PlayTendoh/pull/87), [#91](https://github.com/premohq/PlayTendoh/pull/91))
+  calibration; the tools that compare performance captures ([#86](https://github.com/premohq/Playtendeux/pull/86),
+  [#84](https://github.com/premohq/Playtendeux/pull/84)); the Switch 2 side's first hookup to EglantinePS5, its
+  NUP games and folders and a game's own performance switches ([#109](https://github.com/premohq/Playtendeux/pull/109),
+  [#112](https://github.com/premohq/Playtendeux/pull/112)); and the first launches of the N64, NES and Game Boy
+  programs ([#87](https://github.com/premohq/Playtendeux/pull/87), [#91](https://github.com/premohq/Playtendeux/pull/91))
 
 ### Contributors
 
-Big thanks to the people who sent code and fixes to Playtendoh itself. Want to join them? [CONTRIBUTING.md](CONTRIBUTING.md)
+Big thanks to the people who sent code and fixes to Playtendeux itself. Want to join them? [CONTRIBUTING.md](CONTRIBUTING.md)
 says where the app is going and how to fit in.
 
 
 - **[dolphin78](https://github.com/dolphin78)**, with a massive shoutout: Artic Setup works on the PS5
-  because of him ([#70](https://github.com/premohq/PlayTendoh/pull/70)). He found and fixed why the 3DS's system update failed and why a
+  because of him ([#70](https://github.com/premohq/Playtendeux/pull/70)). He found and fixed why the 3DS's system update failed and why a
   New 3DS's setup crashed, and tested it all on his own PS5 with a New 3DS XL. He also made crash
-  reports survive a crash on the 3DS side ([#70](https://github.com/premohq/PlayTendoh/pull/70)), fixed Artic Base's connections ([#45](https://github.com/premohq/PlayTendoh/issues/45)), and
-  came up with the remote touch screen and its first prototype ([#38](https://github.com/premohq/PlayTendoh/issues/38))
+  reports survive a crash on the 3DS side ([#70](https://github.com/premohq/Playtendeux/pull/70)), fixed Artic Base's connections ([#45](https://github.com/premohq/Playtendeux/issues/45)), and
+  came up with the remote touch screen and its first prototype ([#38](https://github.com/premohq/Playtendeux/issues/38))
 - **[Mafiacoding](https://github.com/Mafiacoding)** for archived games: the ZIP support for the Wii U,
-  3DS and DS sides that 5.0.0's archives build on ([#53](https://github.com/premohq/PlayTendoh/pull/53), [#50](https://github.com/premohq/PlayTendoh/issues/50))
-- **[3lmerx503](https://github.com/3lmerx503)** for finding and testing the rumble fix ([#41](https://github.com/premohq/PlayTendoh/issues/41))
+  3DS and DS sides that 5.0.0's archives build on ([#53](https://github.com/premohq/Playtendeux/pull/53), [#50](https://github.com/premohq/Playtendeux/issues/50))
+- **[3lmerx503](https://github.com/3lmerx503)** for finding and testing the rumble fix ([#41](https://github.com/premohq/Playtendeux/issues/41))
 - **[yeager](https://github.com/yeager)** (Daniel Nylander) for his review of the Swedish translation
-  ([#85](https://github.com/premohq/PlayTendoh/pull/85))
+  ([#85](https://github.com/premohq/Playtendeux/pull/85))
 
 ### Built on
 
@@ -328,10 +328,10 @@ says where the app is going and how to fit in.
   its contributors, the Switch 2 side's core (GPL-3.0-or-later), in [EglantinePS5](https://github.com/heydemoura/EglantinePS5), its
   PS5 port by **heydemoura** (**Heyde Moura**) with **darkxex** and **swizard** (GPL-3.0-or-later): the
   Switch 2 side's own program (`patches/eglantine`), on Lichii's newest core by **[Phononenom](https://github.com/Phononenom)**
-  (0032 to 0041), first brought in with the shared in-game menu by JMUtechnologies ([#109](https://github.com/premohq/PlayTendoh/pull/109))
+  (0032 to 0041), first brought in with the shared in-game menu by JMUtechnologies ([#109](https://github.com/premohq/Playtendeux/pull/109))
 - [Dolphin](https://github.com/dolphin-emu/dolphin) by the Dolphin team (GPL-2.0-or-later), in
   [Porpoise](https://github.com/elripalda/Porpoise-Dolphin-Emulator-for-PS5), its PS5 port by **elripalda**,
-  as [Porpoise X](https://github.com/premohq/Porpoise-X), ported into Playtendoh by **[Phononenom](https://github.com/Phononenom)**:
+  as [Porpoise X](https://github.com/premohq/Porpoise-X), ported into Playtendeux by **[Phononenom](https://github.com/Phononenom)**:
   the GameCube and the Wii, with the Game Boy Advance on the link cable; its USB layer for real Wii Remotes through a
   DolphinBar, by **CroCop86** (GPL-3.0-or-later), on the Wii U side too (`port/ps5/porpoise_usbhid.cpp`)
 - Orbit's screenshots: [libretro's thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) and,
@@ -385,7 +385,7 @@ licence (above), and the app that
 includes them is distributed under GPL-3.0-or-later. Other third-party components keep their own
 licenses.
 
-Playtendoh is an independent homebrew project, not affiliated with or endorsed by Sony Interactive
+Playtendeux is an independent homebrew project, not affiliated with or endorsed by Sony Interactive
 Entertainment, Nintendo, or the Cemu, Azahar, melonDS, Eden, ProsperoEden, Eglantine, Dolphin, Porpoise or libretro projects. "PlayStation"
 and "PS5" are trademarks of Sony Interactive Entertainment Inc.; "Nintendo", "Wii U", "Nintendo 3DS",
 "Nintendo DS", "Nintendo Switch" and the names of Nintendo's other systems are trademarks of Nintendo. No firmware, keys, games or SDK material is included. It is provided as is,

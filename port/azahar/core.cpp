@@ -618,7 +618,7 @@ namespace ps5azahar
 			switch (status)
 			{
 			// tr: why a 3DS game did not start
-			case Status::ErrorGetLoader: return ps5lang::Tr("This is not a 3DS game Playtendoh can start.");
+			case Status::ErrorGetLoader: return ps5lang::Tr("This is not a 3DS game Playtendeux can start.");
 			case Status::ErrorLoader: return ps5lang::Tr("The game could not be loaded.");
 			case Status::ErrorLoader_ErrorEncrypted:
 				// Azahar plays no encrypted game, whatever keys it has (NCCHContainer, "Encrypted NCCH are not
@@ -668,7 +668,7 @@ namespace ps5azahar
 				target.inside_render_pass, target.generation});
 		}
 
-		// Azahar's shader cache made ready before the game's first step, behind Playtendoh's loading screen
+		// Azahar's shader cache made ready before the game's first step, behind Playtendeux's loading screen
 		// (app/loading_screen.h, drawn in the frames presented meanwhile: ingame3ds.cpp): a frame at most
 		// 30 times a second, saying how far into each of the cache's parts Azahar is (its vertex,
 		// fragment and geometry shaders, then its pipelines). Only this thread presents until Emulate's
@@ -1227,7 +1227,7 @@ namespace ps5azahar
 				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
 				s_install.message = ps5lang::TrF("The install stopped part-way. See {0}/azahar/log/azahar_log.txt", ecam_layout::Parent(ps5paths::Azahar()));
 				break;
-			default: s_install.message = ps5lang::Tr("it is not a CIA file Playtendoh can install"); break;
+			default: s_install.message = ps5lang::Tr("it is not a CIA file Playtendeux can install"); break;
 			}
 			if (result != Result::Success && result != Result::Cancelled)
 				s_install.state = ps5emu::InstallStatus::State::Failed;

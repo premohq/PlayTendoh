@@ -578,8 +578,8 @@ namespace ps5reports
 
 	const char* Url()
 	{
-#ifdef PLAYTENDOH_REPORT_URL
-		return PLAYTENDOH_REPORT_URL;
+#ifdef PLAYTENDEUX_REPORT_URL
+		return PLAYTENDEUX_REPORT_URL;
 #else
 		return "";
 #endif
@@ -592,7 +592,7 @@ namespace ps5reports
 
 	bool Prerelease()
 	{
-#ifdef PLAYTENDOH_PRERELEASE
+#ifdef PLAYTENDEUX_PRERELEASE
 		return true;
 #else
 		return false;

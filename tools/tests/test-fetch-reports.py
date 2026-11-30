@@ -90,11 +90,11 @@ def main():
     url = f"http://127.0.0.1:{server.server_port}"
     with tempfile.TemporaryDirectory() as work:
         out = os.path.join(work, "reports")
-        os.environ["PLAYTENDOH_REPORTS_TOKEN"] = "wrong"
+        os.environ["PLAYTENDEUX_REPORTS_TOKEN"] = "wrong"
         code, text = run("--url", url, "--out", out, "--min-free-gb", "0")
         check(code == 1 and "read token" in text, "a wrong token: said in words, nothing fetched")
 
-        os.environ["PLAYTENDOH_REPORTS_TOKEN"] = TOKEN
+        os.environ["PLAYTENDEUX_REPORTS_TOKEN"] = TOKEN
         code, text = run("--url", url, "--out", out, "--most", "300", "--min-free-gb", "0", "--store-gz")
         kept = sorted(f for f in os.listdir(out) if f.endswith(".json.gz"))
         check(code == 0 and len(kept) == 300 and kept[-1] == "00000450.json.gz" and kept[0] == "00000151.json.gz",

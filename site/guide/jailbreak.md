@@ -1,8 +1,8 @@
 # Jailbreak and HEN
 
-Playtendoh doesn't jailbreak your PS5: it runs on top of the jailbreak and the HEN you load, and it works
+Playtendeux doesn't jailbreak your PS5: it runs on top of the jailbreak and the HEN you load, and it works
 with **any** of them, even with no HEN at all as long as an ELF loader is running. This page gets you to
-a running HEN, then has you let Playtendoh in, then shows how to check it worked.
+a running HEN, then has you let Playtendeux in, then shows how to check it worked.
 
 ## 1. Run the exploit {#exploit}
 
@@ -26,18 +26,18 @@ The exploit then loads a HEN, which runs homebrew apps:
 
 | HEN | Firmware | App jailbreak list | ELF loader on 9021 |
 |---|---|---|---|
-| **etaHEN** | up to 12.70 | Yes (most tested with Playtendoh) | Included |
+| **etaHEN** | up to 12.70 | Yes (most tested with Playtendeux) | Included |
 | **OnionHEN** | see its own notes | Yes, in `config.ini` | Included |
-| **Kstuff Lite** | up to 13.60 | No: Playtendoh helps itself | Load `elfldr.elf` with it |
+| **Kstuff Lite** | up to 13.60 | No: Playtendeux helps itself | Load `elfldr.elf` with it |
 | Any other exploit host | any | Usually not | Load `elfldr.elf` |
 
-Whatever you use, make sure an **ELF loader (elfldr) is listening on port 9021**. Playtendoh uses it to
+Whatever you use, make sure an **ELF loader (elfldr) is listening on port 9021**. Playtendeux uses it to
 open `/data` when no HEN does, to open USB drives, and to put home screen tiles in place.
 
-## 3. Let Playtendoh in {#app-jailbreak}
+## 3. Let Playtendeux in {#app-jailbreak}
 
-Playtendoh needs `/data`, where it keeps its settings, saves and your games. Your HEN opens it for apps on
-its **app jailbreak list**, and Playtendoh's title ID is **`PPSA99360`**. Do the steps for your HEN.
+Playtendeux needs `/data`, where it keeps its settings, saves and your games. Your HEN opens it for apps on
+its **app jailbreak list**, and Playtendeux's title ID is **`PPSA99360`**. Do the steps for your HEN.
 
 ### etaHEN
 
@@ -68,13 +68,13 @@ its **app jailbreak list**, and Playtendoh's title ID is **`PPSA99360`**. Do the
 
 ### Kstuff, or any HEN without an app jailbreak list
 
-Nothing to add. Make sure an **ELF loader is listening on port 9021**: Playtendoh then runs its own
+Nothing to add. Make sure an **ELF loader is listening on port 9021**: Playtendeux then runs its own
 helper through it to open `/data`, and makes the memory its emulators need itself. If your loader
 listens on another port, run the standard `elfldr` beside it.
 
 ## 4. Check it worked {#check}
 
-Once Playtendoh is installed ([next page](install.md)), open **Settings > Diagnostics**. Its first lines
+Once Playtendeux is installed ([next page](install.md)), open **Settings > Diagnostics**. Its first lines
 say what the app got:
 
 | Diagnostics says | What it means |
@@ -90,7 +90,7 @@ The Setup check's **Storage** and **Game speed** rows say the same in plain word
 ## Game speed {#game-speed}
 
 Wii U and 3DS games run fast because their emulators turn the game's code into the PS5's own as they go,
-which needs memory that code can run from. Playtendoh takes it from your HEN when the HEN gives it
+which needs memory that code can run from. Playtendeux takes it from your HEN when the HEN gives it
 (**JIT**), and otherwise makes it itself, which needs no HEN. Either way games run at full speed.
 
 | Diagnostics says | What it means |
@@ -106,6 +106,6 @@ The jailbreak doesn't survive a full power-off. Each time you turn the PS5 on:
 
 1. Run the exploit again.
 2. Load your HEN again (and `elfldr` if it isn't part of it).
-3. Then start Playtendoh.
+3. Then start Playtendeux.
 
 Rest mode keeps everything, so putting the PS5 in rest mode instead of turning it off saves you this.

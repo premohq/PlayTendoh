@@ -1,4 +1,4 @@
-# Playtendoh guide
+# Playtendeux guide
 
 Everything the [README](../README.md) leaves out: the launcher, each system, where games and files go,
 the controls and in-game menus, the remote touch screen, saves, mods and what to do when something goes
@@ -32,7 +32,7 @@ work stops before a game starts.
 - **Library:** your recently played games' box art from [GameTDB](https://www.gametdb.com/) in a row
   (its icon until the cover arrives), then every game as a list, with sorting and search
 - **Game pages:** a game's description, developer, publisher, release date, genre, players and
-  rating from GameTDB, and how it runs from the [compatibility list](https://premohq.github.io/PlayTendoh/compatibility.html); a Wii U
+  rating from GameTDB, and how it runs from the [compatibility list](https://premohq.github.io/Playtendeux/compatibility.html); a Wii U
   game's graphic packs
 - **Settings:** opens over the Library, for the side you're on and nothing else: one short list of
   pages with icons, twelve at most so the list never scrolls (Language, Graphics, Controls, System,
@@ -83,15 +83,15 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
 
 - Its themes, in its UI Settings: Alekfull NX (the default), Art Book Next, Artflix Revisited, Colorful
   Revisited, Colorful Simplified, PlayStation X and RetroFix Revisited, each with art for every one of
-  Playtendoh's systems (the build checks it).
+  Playtendeux's systems (the build checks it).
 - It shows the sides the bar shows, as ES-DE's own systems (so its themes have their art), with the
-  games each side's library lists: open a side once in Playtendoh, or **Look for games now**, for its
+  games each side's library lists: open a side once in Playtendeux, or **Look for games now**, for its
   games to be there. Favourites follow whichever of the two you changed last; hidden games stay hidden.
-- Every game plays in Playtendoh, with its side's emulator, settings, saves and in-game menu. When it
+- Every game plays in Playtendeux, with its side's emulator, settings, saves and in-game menu. When it
   ends, EmulationStation opens again on that game, its play count and time added. A game that cannot
   start says why there.
-- **Hold L1** as Playtendoh starts for this launcher instead, or quit EmulationStation (its menu's
-  **Quit**): Playtendoh's own launcher opens, with its Settings.
+- **Hold L1** as Playtendeux starts for this launcher instead, or quit EmulationStation (its menu's
+  **Quit**): Playtendeux's own launcher opens, with its Settings.
 - ES-DE's settings, game lists and scraped media are in `/data/ps5cemu/es-de` (on the app's drive, with
   the rest of its data, when it is there); its interface is in English.
 
@@ -142,7 +142,7 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
   glasses, with the 3D slider all the way up.
 - Screen layouts: a large top screen with the bottom one beside it, the top screen only, side by
   side, or stacked; either screen can take the main spot.
-- **Borders:** Midnight, Waves, Aurora, Shell or Playtendoh artwork around the screens in every layout, from
+- **Borders:** Midnight, Waves, Aurora, Shell or Playtendeux artwork around the screens in every layout, from
   **Settings > Screens** or the in-game menu.
 - **Screen rotation** (**Settings > Screens** or the in-game menu's Screens and border), as on the DS
   side: upright, 90° right, upside down or 90° left, for the games held on their side like a book,
@@ -222,7 +222,7 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
 - [Eden](https://github.com/eden-emu/mirror), the Switch emulator, in Sword's PS5 port,
   [ProsperoEden](https://github.com/Swordpdf/ProsperoEden) (with this repository's `patches/eden`). It
   is a program of its own in the app's `eden/` folder: Play starts it with the game, and when the
-  game ends it starts Playtendoh again, on the Switch side. A game's home screen tile closes the app
+  game ends it starts Playtendeux again, on the Switch side. A game's home screen tile closes the app
   instead, as on the other sides.
 - **Settings** on the Switch side: the internal resolution (0.5x to 4x of the game's own 720p
   handheld or 1080p docked), upscaling to 4K (FSR 1 among them), ASTC textures (compressed, or full
@@ -235,7 +235,7 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
   Joy-Con pair or a single Joy-Con) and the **speed limit** (100% to 300%, or none: a game held to 30
   fps can reach 60 where the PS5 has the time to spare). A game can have its own of each (**Game
   settings**), as on the other sides.
-- **The loading screen and the in-game menu are Playtendoh's**: a Switch game starts with the app's
+- **The loading screen and the in-game menu are Playtendeux's**: a Switch game starts with the app's
   loading screen from its first moment (its cover, its name, what is loading), and **touchpad click
   + Options** opens the same in-game menu as on the other sides: graphics (the upscaling filter, FSR
   sharpening, anti-aliasing, frame generation when the game started with it on, the performance
@@ -250,12 +250,12 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
   choose Local Wireless (or local play) in the game to play with the others in it. A room that
   cannot be joined brings you back to the library with why.
 - **ProsperoEden's own screens never show**: its launcher is not opened from the app. A game that
-  does not start, stops with an error or crashes comes back to Playtendoh's library, which says why,
+  does not start, stops with an error or crashes comes back to Playtendeux's library, which says why,
   a home screen tile's game too.
 - **Covers**: GameTDB's box art, or each game's own icon (**Settings > Online > Box art > Switch covers**).
 - Your Switch's **keys** and **firmware** are needed, dumped from your own console: see
   [Game files](#nintendo-switch).
-- Eden reaches `/data` as Playtendoh does: through etaHEN with `PPSA99360` in its app jailbreak list
+- Eden reaches `/data` as Playtendeux does: through etaHEN with `PPSA99360` in its app jailbreak list
   (or OnionHEN's `exact_title_ids`), else through its own helper and the console's ELF loader on port
   9021. Without it Eden reads no keys or games, and its launcher says so.
 - **Mods and cheats**, each on or off (a game's **Game settings > Mods** and **Cheats**): the ones in
@@ -378,15 +378,15 @@ the extended storage, `eden` is at the top of that drive instead (see
 
 Switch 2 has its own side and uses [EglantinePS5](https://github.com/heydemoura/EglantinePS5), pinned
 and built as a child runtime in the app. **This path is experimental and has not been verified on a
-PS5.** The Switch 2 side hands a game folder to EglantinePS5 and returns to the same Playtendoh side
-when the game exits. Playtendoh passes supported per-game resolution, upscaling, output, refresh,
+PS5.** The Switch 2 side hands a game folder to EglantinePS5 and returns to the same Playtendeux side
+when the game exits. Playtendeux passes supported per-game resolution, upscaling, output, refresh,
 frame-generation, audio, HUD, vibration, controller, language and performance settings at launch.
-The child runtime is wired to Playtendoh's shared Switch in-game menu, including its loading view,
+The child runtime is wired to Playtendeux's shared Switch in-game menu, including its loading view,
 Touchpad click + Options controls, supported graphics/audio/controller settings, and return to the
 library. This source integration has not yet been built or verified on a PS5; menu behavior is
 experimental until a console report confirms it. **Touchpad click + Options** opens or closes the
 menu; choose **Quit to library** there to leave the game. **Touchpad click + L1** remains an immediate
-return to Playtendoh; unsaved progress is lost. Touchpad click + R1 toggles EglantinePS5's performance HUD.
+return to Playtendeux; unsaved progress is lost. Touchpad click + R1 toggles EglantinePS5's performance HUD.
 
 - ExeFS and RomFS game dumps are folders, not `.nsp` or `.xci` files. Put each dump in a separate
   folder under the Switch 2 games folder (by default `/data/eglantineps5/roms`):
@@ -402,7 +402,7 @@ return to Playtendoh; unsaved progress is lost. Touchpad click + R1 toggles Egla
   title ID. `cover.png` or `.jpg` in the game folder, or a named picture beside it, can provide cover
   art.
 - Supply your own `prod.keys` under `/data/eglantineps5/keys` and firmware under
-  `/data/eglantineps5/firmware`. Neither Playtendoh nor EglantinePS5 includes them. Keep updates and
+  `/data/eglantineps5/firmware`. Neither Playtendeux nor EglantinePS5 includes them. Keep updates and
   DLC with the game folder as EglantinePS5 expects.
 - Switch 2 games show an **Experimental** marker on their game page. Do not assume compatibility or
   performance from a successful build; add a console report with the game, firmware, logs, controls,
@@ -534,7 +534,7 @@ WUD or WUX files, or an unpacked game in an archive; a 3DS CIA sent this way is 
 - **Resume where you left off (3DS and DS).** **Quit to the library** saves a state of its own first
   (a moment longer), and the game's Options menu then has **Resume where you left off**, which starts
   the game and goes on from there. **Play** starts it as before. Not for Artic Base games.
-  States made by earlier Playtendoh builds load too. Keep saving in the game as well.
+  States made by earlier Playtendeux builds load too. Keep saving in the game as well.
 - **Cheats (3DS).** Put a game's cheats in `/data/azahar/cheats/<title ID>.txt` (16 hex
   digits, shown in the in-game menu), in the Gateway format desktop Azahar uses, and turn them on and
   off from the menu.
@@ -573,7 +573,7 @@ plugins) don't: look for the Cemu version of a mod.
                    └── content/...
    ```
 
-3. Plug the drive into the PS5 and start Playtendoh on the Wii U side.
+3. Plug the drive into the PS5 and start Playtendeux on the Wii U side.
 4. Either:
    - press **Options** on the game and choose **Add mods from USB**: a mod without a `rules.txt`
      and outside a title ID folder is given that game; or
@@ -659,11 +659,11 @@ With the data on the app's drive, these folders are in the `azahar` folder besid
   later; a cover GameTDB doesn't have is asked for again after two weeks. **Settings > Online > Box art**
   turns the downloads off, and has *Download missing box art* and *Download all box art again*.
 - **Updates:** when the app starts fresh, it asks GitHub for the latest release. When a newer
-  Playtendoh is out, it asks whether to install it: **Update now** downloads the release, checks it
+  Playtendeux is out, it asks whether to install it: **Update now** downloads the release, checks it
   against the release's SHA-256, puts its files in place of the old ones and starts the app again.
   Your games, saves and settings in `/data/ps5cemu` stay as they are. Circle stops a download, and
   one that stalls for 30 seconds stops by itself. If the PS5 doesn't start the app again, the app says
-  so: close it and start it from the home screen. **Settings > Online > Playtendoh updates** checks
+  so: close it and start it from the home screen. **Settings > Online > Playtendeux updates** checks
   again. **Skip this version** stops the start from asking about that release (Settings > Online
   still finds it).
 - **Graphic packs (Wii U):** the Cemu community graphic packs come from GitHub
@@ -745,7 +745,7 @@ drive: [below](#everything-on-the-apps-drive)). Your game files are wherever you
 its top, the 3DS's, DS's and Switch's in its `azahar`, `melonds` and `eden` folders. The app finds
 them there and moves nothing; `boot.log`'s `[paths]` line says which folder each system uses. At a
 start it offers to give each system its folder (**Reorganize** or **Later**), and **Settings > Game
-files > A folder for each system** does the same at any time (hold Cross): Playtendoh starts again and
+files > A folder for each system** does the same at any time (hold Cross): Playtendeux starts again and
 renames the files into the folders as it starts, so it takes a moment, copies nothing and deletes
 nothing. The same row puts them back, which **Go back** to a version from before needs first.
 [System folders](SYSTEM-FOLDERS.md) has the details, and a way to copy them on a computer instead,
@@ -792,7 +792,7 @@ states, the Wii U's accounts and the Switch's user profiles (never the games) to
 `PS5CEMU-HAR-saves/<date and time>` on the first USB drive plugged in, with the settings:
 `ps5cemu.json` (every side's and each game's own), Cemu's `settings.xml`, the controller profiles and
 your themes. **Restore from USB** puts a backup back, moving what is there now to
-the owning system's `saves-before` folder first; when the backup has settings, Playtendoh then starts again to use
+the owning system's `saves-before` folder first; when the backup has settings, Playtendeux then starts again to use
 them. A game's own backup (its **Saves** page) holds its saves alone.
 
 **Wii U saves from Cemu on PC:** with the game closed, copy
@@ -806,8 +806,8 @@ them. A game's own backup (its **Saves** page) holds its saves alone.
 
 ## Reporting problems
 
-Check the [compatibility list](https://premohq.github.io/PlayTendoh/compatibility.html) first, then
-[open an issue with the bug report form](https://github.com/premohq/PlayTendoh/issues/new/choose).
+Check the [compatibility list](https://premohq.github.io/Playtendeux/compatibility.html) first, then
+[open an issue with the bug report form](https://github.com/premohq/Playtendeux/issues/new/choose).
 It asks for your firmware, HEN, app version and logs, which almost every problem needs.
 
 **Settings > Diagnostics** has what a report needs:
@@ -830,7 +830,7 @@ every 10 seconds with the frame rate, and `[crash]` lines if an emulator crashes
 - Going back to the library from a Wii U game restarts the app (Cemu keeps the screen), and a Wii U
   game keeps running behind the in-game menu.
 - Batman: Arkham Origins needs its 60 FPS graphic pack turned off; with it on, it glitches and
-  crashes once gameplay loads ([#15](https://github.com/premohq/PlayTendoh/issues/15)).
+  crashes once gameplay loads ([#15](https://github.com/premohq/Playtendeux/issues/15)).
 - The 3DS's microphone, local wireless and online play aren't supported, and its cameras see a
   picture, not the room ([3DS camera](#nintendo-3ds-azahar)).
 - 3DS texture filters are expensive at high internal resolutions; if a game stutters, try Texture

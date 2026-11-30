@@ -42,15 +42,15 @@ def report(i, result, side="wiiu", app="6.0.0", console=0, error=None, log="", l
 
 
 def reports():
-    crash_log = "[main] Playtendoh 6.0.0\n[crash] signal 11 at 0x1c8 (Cemu's handler)\n[crash] PS5: rip 0x8c40ab12, rsp 0x7ffd10, handler at 0x8c000000\n"
-    hang_log = "[main] Playtendoh 6.0.0\n[hang] the GPU thread did not answer for 10 s\n"
+    crash_log = "[main] Playtendeux 6.0.0\n[crash] signal 11 at 0x1c8 (Cemu's handler)\n[crash] PS5: rip 0x8c40ab12, rsp 0x7ffd10, handler at 0x8c000000\n"
+    hang_log = "[main] Playtendeux 6.0.0\n[hang] the GPU thread did not answer for 10 s\n"
     loader = "Loader status 28. Check this ROM, its keys and firmware; see stderr.log."
     rs = []
     # 6.0.0: three crashes on two consoles, one in a game a fix covers; a Switch game whose keys are too old on two
     # consoles; a hang; a no-start nothing catalogues; and games that ended
     rs.append(report(1, "crashed", console=0, error="Cemu crashed", log=crash_log))
     rs.append(report(2, "crashed", console=1, error="Cemu crashed", log=crash_log))
-    rs.append(report(3, "crashed", console=2, error="Cemu crashed", log="[main] Playtendoh 6.0.0\n", title="0005000010199900", name="Fixed Game",
+    rs.append(report(3, "crashed", console=2, error="Cemu crashed", log="[main] Playtendeux 6.0.0\n", title="0005000010199900", name="Fixed Game",
                      logs=[("log.txt", "Error: assertion failed in GX2 0x1234")]))
     rs.append(report(4, "failed", side="switch", console=1, error=loader, title="010015100b514000", name="A Switch Game"))
     rs.append(report(5, "failed", side="switch", console=3, error=loader, title="010015100b514000", name="A Switch Game"))
@@ -188,7 +188,7 @@ def main():
               "an address named through the handler's offset; past the code, or past a function's end, not named")
         named_reports = os.path.join(work, "named")
         os.makedirs(named_reports)
-        port_crash = ("[crash] signal 11 at 0x10 (Playtendoh's own handler: Cemu does not run in this session)\n"
+        port_crash = ("[crash] signal 11 at 0x10 (Playtendeux's own handler: Cemu does not run in this session)\n"
                       "[crash] PS5: rip 0x80005010, rsp 0x7ff0, handler at 0x80002000\n"
                       "[crash] PS5: code addresses on the stack (64 bytes): 80006010 80005020 80009999\n")
         hang = ("[hang] the picture stopped: where Cemu's GPU thread and emulated CPU cores are; handler at 0xa0004000\n"
@@ -208,7 +208,7 @@ def main():
               "extract: each handler and its kind, Cemu's lines from its own log, the stack and the hung threads")
         n40, n41, n42, n43 = (triage.name(nby[i], maps) for i in (40, 41, 42, 43))
         check(n40["func"] == "Latte::DrawIndexed" and n40["stack_funcs"] == "GX2::SetShader < Latte::DrawIndexed" and
-              n40["shape"] == "in Latte::DrawIndexed", "a crash in Playtendoh's handler: its function, its stack's, its shape")
+              n40["shape"] == "in Latte::DrawIndexed", "a crash in Playtendeux's handler: its function, its stack's, its shape")
         check(n41["func"] == "GX2::SetShader", "a crash in Cemu's handler, from Cemu's own log")
         check(n42["func"] == "Latte::DrawIndexed" and n42["threads_named"] == "LatteThread: Latte::DrawIndexed; OSSched[core=1]: OSSched::Run",
               "a hang: each thread's function")

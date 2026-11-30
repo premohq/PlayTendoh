@@ -853,7 +853,7 @@ namespace ps5ingame3ds
 			// a home screen tile's game closes the app instead, as the row says (#48)
 			Row library = ps5emu::ExitAfterGame() ?
 				Row{"library", Tr("Quit to the home screen"), "", false,
-					Tr("Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross.")} :
+					Tr("Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross.")} :
 				Row{"library", Tr("Quit to the library"), "", false,
 					Tr("Closes the game and goes to the library. Unsaved progress is lost. Hold Cross.")};
 			library.apart = true;
@@ -1183,7 +1183,7 @@ namespace ps5ingame3ds
 			ask.maxLength = maxLength > 0 ? maxLength : -1;
 			ask.counted = maxLength > 0;
 			const int button =
-				s_sheet.Draw("Playtendoh##Keyboard3ds", scale, {g.head, g.body, g.row, g.small, g.chip}, Colours(), ask, s_pressed, s_buttons);
+				s_sheet.Draw("Playtendeux##Keyboard3ds", scale, {g.head, g.body, g.row, g.small, g.chip}, Colours(), ask, s_pressed, s_buttons);
 			if (button >= 0)
 				FinishKeyboard(button);
 		}

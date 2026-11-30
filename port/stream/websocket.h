@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the remote touch screen's WebSockets (stream.h), from dolphin78's prototype (#38).
+// Playtendeux: the remote touch screen's WebSockets (stream.h), from dolphin78's prototype (#38).
 #pragma once
 #include <chrono>
 #include <cstdint>

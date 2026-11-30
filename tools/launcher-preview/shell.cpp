@@ -32,7 +32,7 @@
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
 // PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows. PREVIEW_CONSOLE names a folder that
-// stands for the console's / (mnt/usb0..., data/), every side's folder its own, for Playtendoh to find games
+// stands for the console's / (mnt/usb0..., data/), every side's folder its own, for Playtendeux to find games
 // and files in (app/discovery.h): tools/launcher-preview/make-console.py makes one.
 
 #include "console.h"
@@ -106,7 +106,7 @@ int main(int argc, char* argv[])
 
 	ps5settings::Launcher settings;
 	// PREVIEW_CONSOLE: a folder standing for the console's / (its mnt/usb0... and data/), every side's games
-	// folder its own, as on a new install, for Playtendoh to find what is put there (app/discovery.h)
+	// folder its own, as on a new install, for Playtendeux to find what is put there (app/discovery.h)
 	if (!std::getenv("PREVIEW_CONSOLE"))
 	{
 		settings.gamesFolder = argv[3];
@@ -168,13 +168,13 @@ int main(int argc, char* argv[])
 	ps5lang::SetFolder("port/lang");
 	ps5lang::Load(settings.ui.language);
 	ps5launcher::Status status;
-	status.diagnostics = {"Playtendoh preview: Cemu at 32e6628, Azahar at 4aef900", "Jailbroken by the HEN: /data reachable, executable memory",
+	status.diagnostics = {"Playtendeux preview: Cemu at 32e6628, Azahar at 4aef900", "Jailbroken by the HEN: /data reachable, executable memory",
 		"Boot log: /data/ps5cemu/logs/boot.log", "Cemu's log: " + ps5paths::CemuRoot() + "/log.txt"};
 	if (std::getenv("PREVIEW_NO_DATA"))
 		status.notice = status.notice3ds = status.noticeDs = status.noticeSwitch =
-			"Playtendoh cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendoh.";
+			"Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux.";
 	else if (std::getenv("PREVIEW_LAUNCH_ERROR"))
-		status.launchError = ps5lang::Tr("This is not a Wii U game Playtendoh can start.") + std::string(" ") +
+		status.launchError = ps5lang::Tr("This is not a Wii U game Playtendeux can start.") + std::string(" ") +
 			ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::CemuRoot());
 
 	// as main_ps5.cpp's: a side opens when the launcher opens it (the preview's Cemu starts at once)

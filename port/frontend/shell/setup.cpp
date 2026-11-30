@@ -32,13 +32,13 @@ namespace ps5shell
 	{
 		constexpr float kListTop = 300, kListWidth = 1000, kRowHeight = 82, kRowGap = 8;
 		constexpr float kAsideX = 1196, kAsideWidth = 628, kAsidePad = 36;
-		constexpr const char* kSite = "premohq.github.io/PlayTendoh";
+		constexpr const char* kSite = "premohq.github.io/Playtendeux";
 
 		// a page of the step-by-step guide on the project's site (site/guide), as the QR code beside a check
 		// opens it: "wii-u#disc-keys"
 		std::string Guide(const char* page)
 		{
-			return std::string("https://premohq.github.io/PlayTendoh/guide/") + page;
+			return std::string("https://premohq.github.io/Playtendeux/guide/") + page;
 		}
 
 		// how many disc keys a keys.txt holds: the lines that start with 32 hex digits, as Cemu reads them
@@ -196,17 +196,17 @@ namespace ps5shell
 			// where the data is when it is on the app's drive (#52); in /data, that /data is open
 			storage.detail = Join({ps5paths::Root() == ps5paths::kDefaultRoot ? std::string(Tr("/data is reachable")) : ps5paths::Root(), free}, " · ");
 			storage.aboutTitle = Tr("Where everything is kept");
-			storage.about = TrF("Settings, saves, caches and logs are kept in {0}, which your HEN unlocks for Playtendoh.",
+			storage.about = TrF("Settings, saves, caches and logs are kept in {0}, which your HEN unlocks for Playtendeux.",
 				ps5paths::Root());
 		}
 		else
 		{
 			storage.state = 1;
 			storage.detail = Tr("/data can't be reached: nothing can be saved");
-			storage.aboutTitle = Tr("Give Playtendoh access to /data");
+			storage.aboutTitle = Tr("Give Playtendeux access to /data");
 			storage.about = Tr("Add PPSA99360 to your HEN's app jailbreak list (etaHEN: its app jailbreak list; OnionHEN: the end of "
 							   "exact_title_ids in config.ini, with no comma after it), or have elfldr listening on port 9021. Then start "
-							   "Playtendoh again.");
+							   "Playtendeux again.");
 		}
 		m_checks.push_back(storage);
 
@@ -220,13 +220,13 @@ namespace ps5shell
 			recompilers.state = 0;
 			recompilers.detail = privileges.jit ? Tr("JIT memory from your HEN: games run at full speed") :
 												  Tr("Executable memory: games run at full speed, no HEN grant needed");
-			recompilers.about = Tr("Wii U and 3DS games need special memory from your HEN, or that Playtendoh makes itself, to run at full speed.");
+			recompilers.about = Tr("Wii U and 3DS games need special memory from your HEN, or that Playtendeux makes itself, to run at full speed.");
 		}
 		else
 		{
 			recompilers.state = 1;
 			recompilers.detail = Tr("No JIT memory: Wii U games will run much slower");
-			recompilers.about = Tr("Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendoh again. Settings > Diagnostics shows what it got.");
+			recompilers.about = Tr("Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got.");
 		}
 		m_checks.push_back(recompilers);
 
@@ -251,7 +251,7 @@ namespace ps5shell
 				const bool runtime = ps5retro::Available(index, Handheld(side).retroBackend);
 				Check games{std::string(ps5launcher::SideName(side)) + "-games", TrF("{0} games", SystemName(side))};
 				games.action = Tr("Choose a folder");
-				// and where Playtendoh found more of them (discover.cpp); its own folder not made yet reads as none
+				// and where Playtendeux found more of them (discover.cpp); its own folder not made yet reads as none
 				count = std::max(count, FoundGames(side));
 				readable = readable || !ps5settings::ChoseGamesFolder(m_settings, ps5launcher::SideName(side));
 				// no games yet is no problem (the player may have none for it); an emulator missing or a folder
@@ -259,7 +259,7 @@ namespace ps5shell
 				games.state = !runtime || !readable ? 1 : count > 0 ? 0 : 2;
 				// where they are: the place they were found, when all of them were found there
 				const std::string where = ShortPath(FoundGames(side) >= count && !FoundWhere(side).empty() ? FoundWhere(side) : PlaceName(folder), 44);
-				games.detail = !runtime ? Tr("This system's emulator is not in this copy of Playtendoh.") :
+				games.detail = !runtime ? Tr("This system's emulator is not in this copy of Playtendeux.") :
 					count > 0			? TrP(count, "{0} game in {1}", "{0} games in {1}", where) :
 					readable			? TrF("None in {0} yet", where) :
 										  TrF("{0} cannot be read", where);
@@ -267,8 +267,8 @@ namespace ps5shell
 				games.aboutTitle = TrF("{0} games", SystemName(side));
 				games.about = ps5settings::ChoseGamesFolder(m_settings, ps5launcher::SideName(side)) ?
 					TrF("This system's games are in {0}, the folder you chose. Subfolders are searched too.", folder) :
-					// tr: {0} is the drop folder, /data/playtendoh
-					TrF("Put this system's games anywhere on a USB drive or in {0}: Playtendoh finds them. Or choose a folder of your own.", "/data/playtendoh");
+					// tr: {0} is the drop folder, /data/playtendeux
+					TrF("Put this system's games anywhere on a USB drive or in {0}: Playtendeux finds them. Or choose a folder of your own.", "/data/playtendeux");
 				const bool porpoise = ps5retro::Is(index, "gamecube") || ps5retro::Is(index, "wii");
 				games.guide = Guide(porpoise ? "gamecube-wii#games" : "classics#games");
 				// tr: what the QR code opens: "Scan it for the GameCube and Wii page"
@@ -286,7 +286,7 @@ namespace ps5shell
 				count = n3ds ? Count3dsGames(folder) : nds ? CountDsGames(folder) : nx ? ps5eden::CountGames(folder) : nx2 ? ps5eden::CountGames(folder, true) : CountGames(folder);
 				readable = count >= 0;
 			}
-			// and where Playtendoh found more of them (discover.cpp)
+			// and where Playtendeux found more of them (discover.cpp)
 			count = std::max(count, FoundGames(side));
 			// the side's own words, so each keeps its translation
 			const char* gamesTitle = n3ds ? Tr("3DS games") : nds ? Tr("DS games") : nx ? Tr("Switch games") : nx2 ? Tr("Switch 2 games") : Tr("Wii U games");
@@ -380,7 +380,7 @@ namespace ps5shell
 		nds.detail = dsBios ? Tr("Your DS BIOS was found and is used") : Tr("Using the built-in BIOS. Your own DS BIOS is optional");
 		nds.action = dsBios ? "" : Tr("How to");
 		nds.aboutTitle = Tr("Your DS's own BIOS and firmware");
-		nds.about = TrF("DS games run on a built-in BIOS and firmware, which most games are fine with. For the few that aren't, put bios7.bin, bios9.bin and firmware.bin from your own DS in {0}/bios. Playtendoh does not include a BIOS.",
+		nds.about = TrF("DS games run on a built-in BIOS and firmware, which most games are fine with. For the few that aren't, put bios7.bin, bios9.bin and firmware.bin from your own DS in {0}/bios. Playtendeux does not include a BIOS.",
 			ps5melonds::Root());
 		nds.guide = Guide("ds#bios");
 		nds.guideTitle = Tr("the DS page");
@@ -430,8 +430,8 @@ namespace ps5shell
 			check.aboutTitle = Tr("The console's own BIOS");
 			// tr: {0} is a console, {1} its BIOS file's name, {2} the folder it goes in
 			check.about = bios.needed ?
-				TrF("{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendoh does not include a BIOS.", name, bios.file, folder.string()) :
-				TrF("{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendoh does not include a BIOS.",
+				TrF("{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendeux does not include a BIOS.", name, bios.file, folder.string()) :
+				TrF("{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendeux does not include a BIOS.",
 					name, bios.file, folder.string());
 			check.guide = Guide("classics#bios");
 			check.guideTitle = Tr("the classic consoles page");
@@ -452,7 +452,7 @@ namespace ps5shell
 									 Tr("prod.keys is missing: Switch games need it");
 		switchKeys.action = nxKeys ? "" : Tr("How to");
 		switchKeys.aboutTitle = Tr("Your Switch's keys");
-		switchKeys.about = TrF("Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendoh does not include keys.",
+		switchKeys.about = TrF("Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendeux does not include keys.",
 			edenFiles);
 		switchKeys.guide = Guide("switch#keys-and-firmware");
 		switchKeys.guideTitle = Tr("the Switch page");
@@ -462,7 +462,7 @@ namespace ps5shell
 											 Tr("No firmware yet: many games need it to start");
 		switchFirmware.action = nxFirmware ? "" : Tr("How to");
 		switchFirmware.aboutTitle = Tr("Your Switch's firmware");
-		switchFirmware.about = TrF("Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendoh does not include firmware.",
+		switchFirmware.about = TrF("Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendeux does not include firmware.",
 			edenFiles);
 		switchFirmware.guide = switchKeys.guide;
 		switchFirmware.guideTitle = switchKeys.guideTitle;
@@ -476,7 +476,7 @@ namespace ps5shell
 		switch2Keys.detail = ps5eglantine::KeysFound() ? Tr("prod.keys found for Lichii") : Tr("prod.keys is missing: Lichii needs your own Switch keys");
 		switch2Keys.action = ps5eglantine::KeysFound() ? "" : Tr("How to");
 		switch2Keys.aboutTitle = Tr("Your Switch 2 keys");
-		switch2Keys.about = TrF("Put your own prod.keys in {0}/keys. Playtendoh and Lichii do not include keys.", ps5eglantine::DataFolder());
+		switch2Keys.about = TrF("Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys.", ps5eglantine::DataFolder());
 		switch2Keys.guide = Guide("switch-2#keys-and-firmware");
 		switch2Keys.guideTitle = Tr("the Switch 2 page");
 		Check switch2Firmware{"switch2-firmware", Tr("Switch 2 firmware")};
@@ -484,7 +484,7 @@ namespace ps5shell
 		switch2Firmware.detail = ps5eglantine::FirmwareFound() ? Tr("Firmware found for Lichii") : Tr("Firmware is missing: some games need it");
 		switch2Firmware.action = ps5eglantine::FirmwareFound() ? "" : Tr("How to");
 		switch2Firmware.aboutTitle = Tr("Your Switch 2 firmware");
-		switch2Firmware.about = TrF("Put your own Switch firmware files in {0}/firmware. Playtendoh and Lichii do not include firmware.", ps5eglantine::DataFolder());
+		switch2Firmware.about = TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", ps5eglantine::DataFolder());
 		switch2Firmware.guide = switch2Keys.guide;
 		switch2Firmware.guideTitle = switch2Keys.guideTitle;
 		if (SideShown(System::Switch2))
@@ -496,9 +496,9 @@ namespace ps5shell
 		// covers
 		Check boxArt{"boxart", Tr("Box art")};
 		boxArt.guide = Guide("setup-check#box-art");
-		boxArt.guideTitle = Tr("what Playtendoh fetches online");
+		boxArt.guideTitle = Tr("what Playtendeux fetches online");
 		boxArt.aboutTitle = Tr("Covers from GameTDB");
-		boxArt.about = Tr("Covers for new games come from GameTDB. Offline, game icons are shown and Playtendoh tries again next time.");
+		boxArt.about = Tr("Covers for new games come from GameTDB. Offline, game icons are shown and Playtendeux tries again next time.");
 		const int covers = Covers();
 		if (!m_settings.boxArt)
 		{
@@ -536,14 +536,14 @@ namespace ps5shell
 					places += (places.empty() ? "" : ", ") + PlaceName(folder);
 				const std::string version = CopyVersion(others.front());
 				const std::string where = ShortPath(PlaceName(others.front()), 40);
-				Check copies{"copies", Tr("Another copy of Playtendoh")};
+				Check copies{"copies", Tr("Another copy of Playtendeux")};
 				copies.state = 1;
 				// tr: the Setup check, another copy of the app: {0} is its version, {1} where it is
 				copies.detail = version.empty() ? TrF("In {0}: the home screen may start it instead", where) :
 												  TrF("{0} in {1}: the home screen may start it instead", version, where);
 				copies.aboutTitle = Tr("Why an old version comes back");
 				// tr: {0} is where the other copies are
-				copies.about = TrF("Playtendoh is also in {0}. The PS5's home screen can start that copy instead of this one, so an older "
+				copies.about = TrF("Playtendeux is also in {0}. The PS5's home screen can start that copy instead of this one, so an older "
 								   "version seems to come back after a restart. Keep one: delete the copy you don't use, with FTP or a file manager.",
 					places);
 				copies.guide = Guide("troubleshooting#old-version");
@@ -564,9 +564,9 @@ namespace ps5shell
 				m_discovery.ran				 ? TrP(found, "Found {0} game on your drives and the PS5", "Found {0} games on your drives and the PS5") :
 											   std::string(Tr("Looks on your USB drives and in /data for games, BIOS and keys"));
 			look.aboutTitle = Tr("Put your games anywhere");
-			// tr: {0} is the drop folder, /data/playtendoh
-			look.about = TrF("Playtendoh looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is.",
-				"/data/playtendoh");
+			// tr: {0} is the drop folder, /data/playtendeux
+			look.about = TrF("Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is.",
+				"/data/playtendeux");
 			look.guide = Guide("setup-check#finding-games");
 			// tr: what the QR code opens: "Scan it for the Setup check page"
 			look.guideTitle = Tr("the Setup check page");
@@ -700,7 +700,7 @@ namespace ps5shell
 
 		// what this is, and in one line whether anything needs you (6.0: no bar, no count of every check)
 		canvas.PushAlpha(Enter(0));
-		canvas.Text(Style(kOverlineStyle), kSafeX, 92, m_setupFirst ? Tr("Welcome to Playtendoh") : Tr("Help"), Secondary(), 1100, 1);
+		canvas.Text(Style(kOverlineStyle), kSafeX, 92, m_setupFirst ? Tr("Welcome to Playtendeux") : Tr("Help"), Secondary(), 1100, 1);
 		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("Let’s check your setup"), kText, 1100, 1);
 		const int needs = (int)std::count_if(m_checks.begin(), m_checks.end(), [](const Check& check) { return check.state == 1; });
 		{

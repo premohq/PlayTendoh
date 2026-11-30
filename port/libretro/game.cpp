@@ -1075,7 +1075,7 @@ namespace ps5libretro
 		const Core* core = Plays(side) ? Find(ps5retro::Of(side).core) : nullptr;
 		if (!core)
 		{
-			error = ps5lang::Tr("This system's emulator is not in this copy of Playtendoh.");
+			error = ps5lang::Tr("This system's emulator is not in this copy of Playtendeux.");
 			return false;
 		}
 		const ps5retro::System& system = ps5retro::Of(side);

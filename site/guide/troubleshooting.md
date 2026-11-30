@@ -11,15 +11,15 @@ nothing here helps, [ask for help](help.md) with your logs.
 1. The path must be exactly `/data/homebrew/PPSA99360/eboot.bin`: no folder inside a folder
    ([Install](install.md#copy)).
 2. Your HEN must be loaded, with `PPSA99360` on its app jailbreak list, or an ELF loader on port 9021
-   ([Let Playtendoh in](jailbreak.md#app-jailbreak)).
+   ([Let Playtendeux in](jailbreak.md#app-jailbreak)).
 3. Update ShadowMountPlus, restart the PS5, run the exploit and load the HEN again.
 4. Still nothing: send `boot.log` from `/data/ps5cemu/logs` ([Getting help](help.md)).
 
 ### "/data can't be reached" {#cannot-reach-data}
 
 No HEN opened `/data` for the app, and no ELF loader was there to do it. Put `PPSA99360` on your HEN's
-list, or start an ELF loader on port 9021, then start Playtendoh again
-([Let Playtendoh in](jailbreak.md#app-jailbreak)). **Settings > Diagnostics** shows what it got
+list, or start an ELF loader on port 9021, then start Playtendeux again
+([Let Playtendeux in](jailbreak.md#app-jailbreak)). **Settings > Diagnostics** shows what it got
 ([reading it](jailbreak.md#check)).
 
 ### OnionHEN never jailbreaks the app {#onionhen}
@@ -34,27 +34,27 @@ power-off ([After every restart](jailbreak.md#after-restart)).
 
 ### An old version comes back {#old-version}
 
-There are two copies of Playtendoh on the console: say one in `/data/homebrew` and one on a USB drive, or
+There are two copies of Playtendeux on the console: say one in `/data/homebrew` and one on a USB drive, or
 an old one you never deleted. The home screen can start the old copy, even after you updated the other.
-**Delete every copy but the one you use.** The Setup check's **Another copy of Playtendoh** row says
+**Delete every copy but the one you use.** The Setup check's **Another copy of Playtendeux** row says
 where the other one is, and its version.
 
-### It opens EmulationStation, not Playtendoh's launcher {#esde}
+### It opens EmulationStation, not Playtendeux's launcher {#esde}
 
-You picked EmulationStation as the layout. Hold **L1** while Playtendoh starts to get its own launcher,
+You picked EmulationStation as the layout. Hold **L1** while Playtendeux starts to get its own launcher,
 then **Settings > Launcher > Layout** to switch back for good.
 
 ## Games not found
 
 ### I can't find the GameCube, Wii, NES, N64... {#hidden-systems}
 
-They appear in the bar as soon as Playtendoh finds their games. Before that, or if you hid one, turn it on
+They appear in the bar as soon as Playtendeux finds their games. Before that, or if you hid one, turn it on
 in **Settings > Launcher > Systems** ([how](setup-check.md#systems)).
 
 ### A system's Library is empty {#library-empty}
 
 - Its empty Library's **Look for games** looks on your drives and in `/data` now. Games can be anywhere on a
-  USB drive or in `/data/playtendoh`, in any folders ([Where your files go](files.md#anywhere)).
+  USB drive or in `/data/playtendeux`, in any folders ([Where your files go](files.md#anywhere)).
 - Check their format is one the system plays (each system's page lists them): a game in a `.7z` or `.rar`
   is only found in the system's own folder or one you chose, as which console it is for can't be told from
   outside.
@@ -64,7 +64,7 @@ in **Settings > Launcher > Systems** ([how](setup-check.md#systems)).
 
 ### A game on a USB drive is gone {#drive-games-gone}
 
-Its drive was taken out, or the PS5 gave it another number. Put it back: Playtendoh looks again as the
+Its drive was taken out, or the PS5 gave it another number. Put it back: Playtendeux looks again as the
 drive comes in, and the games return. Nothing about them was forgotten.
 
 ### Wii U: an unpacked game is found but not listed {#wii-u-not-listed}
@@ -90,7 +90,7 @@ known problem being looked at.
 ### Switch: error 59, or "Loader status 28" {#switch-error-59}
 
 Your keys and firmware don't match: keys from an older system version than the firmware. Dump **both**
-again from your own Switch, at the same time ([keys and firmware](switch.md#keys-and-firmware)). Playtendoh
+again from your own Switch, at the same time ([keys and firmware](switch.md#keys-and-firmware)). Playtendeux
 copies keys and firmware it finds only where none are yet, so it never replaces a pair that doesn't match:
 take the old ones out of `/data/eden/keys` and `/data/eden/firmware`, put the new dump anywhere, and the
 Setup check's **Find games and files**, then **Files to copy**, puts it in place.
@@ -112,7 +112,7 @@ same file plays from `/data/eden/roms`. Play from there for now.
 
 ### Nothing starts after rest mode {#rest-mode}
 
-Close Playtendoh and start it again.
+Close Playtendeux and start it again.
 
 ### A Famicom Disk System or Satellaview game won't start {#bios}
 
@@ -134,9 +134,9 @@ next starts are quick. A Switch 2 game can sit on a black screen for a long time
 ### A game froze {#frozen}
 
 - **A Switch or Switch 2 game, its menu too:** hold **L1** and click the touchpad's left side (any of the
-  touchpad, on the Switch 2). That leaves the game, and if it won't stop, Playtendoh starts again by itself
+  touchpad, on the Switch 2). That leaves the game, and if it won't stop, Playtendeux starts again by itself
   within half a minute.
-- **On the other systems:** close Playtendoh from the PS button's menu.
+- **On the other systems:** close Playtendeux from the PS button's menu.
 
 ### One game crashes or misbehaves {#one-game}
 

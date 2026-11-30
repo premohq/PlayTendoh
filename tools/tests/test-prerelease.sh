@@ -15,5 +15,5 @@ flags=(-std=c++20 -O1 -DFMT_HEADER_ONLY -DPS5CEMU_LAUNCHER_PREVIEW '-DPS5CEMU_VE
 sources=("$PS5CEMU_ROOT/tools/tests/test-prerelease.cpp" "$PS5CEMU_ROOT/port/app/prerelease.cpp" "$PS5CEMU_ROOT/port/app/lang.cpp")
 "$compiler" "${flags[@]}" "${sources[@]}" -o "$work/release"
 "$work/release"
-"$compiler" "${flags[@]}" -DPLAYTENDOH_PRERELEASE=1 '-DPLAYTENDOH_PRERELEASE_LETTER="C"' "${sources[@]}" -o "$work/prerelease"
+"$compiler" "${flags[@]}" -DPLAYTENDEUX_PRERELEASE=1 '-DPLAYTENDEUX_PRERELEASE_LETTER="C"' "${sources[@]}" -o "$work/prerelease"
 "$work/prerelease"

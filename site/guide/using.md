@@ -1,6 +1,6 @@
-# Using Playtendoh
+# Using Playtendeux
 
-Every system in Playtendoh works the same way: the same Library, the same Settings, the same in-game menu.
+Every system in Playtendeux works the same way: the same Library, the same Settings, the same in-game menu.
 This page is how. Each system's own page has what's special about it.
 
 ## Getting around {#buttons}
@@ -26,7 +26,7 @@ last selected.
 - **Orbit:** the logo is a dial L1 and R1 turn; its middle is what you played last on every system, and
   the game you're on fills the background.
 - **EmulationStation (ES-DE):** its own menus, themes and scraper, downloaded only if you pick it. Its
-  games still play in Playtendoh, with the same emulators, settings and saves. Hold **L1** as Playtendoh
+  games still play in Playtendeux, with the same emulators, settings and saves. Hold **L1** as Playtendeux
   starts to get its own launcher instead.
 - **The Timeline,** a stop after the last system in Classic and Orbit: every system's games on one shelf,
   oldest to newest, each as the disc or cartridge it came on. A game whose manual Nintendo keeps online
@@ -55,7 +55,7 @@ Changes you make in the in-game menu are kept as that game's.
 
 ## The in-game menu {#in-game-menu}
 
-In any game, **touchpad click + Options** opens Playtendoh's in-game menu, on every system:
+In any game, **touchpad click + Options** opens Playtendeux's in-game menu, on every system:
 
 - **Quick actions** along the top (Resume, save and load state, screens, graphic packs, amiibo... as the
   system has them).
@@ -66,8 +66,8 @@ In any game, **touchpad click + Options** opens Playtendoh's in-game menu, on ev
 
 > [!TIP]
 > **A Switch or Switch 2 game that froze, its menu too:** hold **L1** and click the touchpad (its left side,
-> on the Switch). That leaves the game, and if it won't stop, Playtendoh starts again by itself within half
-> a minute. On the other systems, close Playtendoh from the PS button's menu.
+> on the Switch). That leaves the game, and if it won't stop, Playtendeux starts again by itself within half
+> a minute. On the other systems, close Playtendeux from the PS button's menu.
 
 ## Saves, save states and backups {#saves}
 
@@ -105,15 +105,15 @@ In any game, **touchpad click + Options** opens Playtendoh's in-game menu, on ev
   screen that starts the game straight away (it needs elfldr on port 9021).
 - **Play time:** **Settings > Play time**: each system's hours and your ten most played games.
 
-![Settings > Launcher, one of Playtendoh's own pages: below the line on the left, the same on every system, with Accessibility and Finding games beside it.](img/launcher.jpg)
+![Settings > Launcher, one of Playtendeux's own pages: below the line on the left, the same on every system, with Accessibility and Finding games beside it.](img/launcher.jpg)
 
 ## Where Settings are {#settings}
 
 **R2** opens Settings. Down the left are the system's own pages first (Graphics, Controls, System, Game
-files, Online, and what that system has besides), then **Playtendoh's settings**, the same on every
+files, Online, and what that system has besides), then **Playtendeux's settings**, the same on every
 system:
 
-![Settings on the Wii U side: its own pages first, then Playtendoh's settings below the line.](img/settings.jpg)
+![Settings on the Wii U side: its own pages first, then Playtendeux's settings below the line.](img/settings.jpg)
 
 | Page | What's there |
 |---|---|
@@ -121,7 +121,7 @@ system:
 | **Accessibility** | Larger text, High contrast, Reduce motion and Hold to confirm |
 | **Launcher** | Theme, layout, which systems the bar shows, covers, filters, badges, music, Make it yours |
 | **Finding games** | Find games by itself, Look now, Copy found files, where each system's games were found, and the drop folder ([how it looks](setup-check.md#finding-games)) |
-| **Accounts and updates** | RetroAchievements, reports, a SteamGridDB key, and Playtendoh's updates |
+| **Accounts and updates** | RetroAchievements, reports, a SteamGridDB key, and Playtendeux's updates |
 | **Backups** | Every system's saves, to a USB drive and back |
 | **Play time** | Time played per system, and your most played games |
 | **Diagnostics** | The Setup check, Copy logs to USB, unpacked games, and what the app got from your HEN |

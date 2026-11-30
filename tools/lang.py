@@ -243,7 +243,7 @@ def quote(text):
 def header(code):
     rule = PLURALS[LANGUAGES[code]] if code in LANGUAGES else PLURALS["two"]
     return (
-        "Project-Id-Version: Playtendoh\n"
+        "Project-Id-Version: Playtendeux\n"
         f"Language: {code}\n"
         "MIME-Version: 1.0\n"
         "Content-Type: text/plain; charset=UTF-8\n"

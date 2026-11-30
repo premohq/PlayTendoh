@@ -33,7 +33,7 @@ namespace ps5porpoise
 
 	void ClearAchievementsAccount(); // signed out: Porpoise's copy goes too
 	// What Porpoise's loading screen (the Switch side's, in Porpoise X) says of the game about to start:
-	// <data>/playtendoh-session.txt, a line each; banner: a full-screen picture of the game (ps5boxart's title
+	// <data>/playtendeux-session.txt, a line each; banner: a full-screen picture of the game (ps5boxart's title
 	// art) for its ground, in place of its cover's colours. Then quotes: what every side's loading screen shows
 	// while it waits (app/quotes.h), the one to show first first, each its words and who said it: a quote= line
 	// each and a quote_by= after it (a reader that knows neither skips them). And a pre-release's watermark

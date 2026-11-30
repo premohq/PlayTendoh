@@ -396,7 +396,7 @@ int main(int argc, char* argv[])
 		ps5menu::Loading loading;
 		loading.system = shot.system;
 		loading.title = "The Legend of the Stand-in Cover: A Long Name Over Two Lines";
-		loading.details = "Playtendoh  /  2026";
+		loading.details = "Playtendeux  /  2026";
 		loading.step = shot.step;
 		loading.progress = shot.progress;
 		loading.cover = {(ImTextureID)cover.data(), coverW, coverH};

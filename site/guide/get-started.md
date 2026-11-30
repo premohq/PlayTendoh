@@ -14,10 +14,10 @@ example `11.60`.
 > Software > System Software Update and Settings**, and don't accept an update a game or a disc offers.
 > A PS5 can't go back to an older firmware, and an update can take the jailbreak away for good.
 
-## 2. Can it run Playtendoh? {#can-it}
+## 2. Can it run Playtendeux? {#can-it}
 
 Every firmware from **1.00 to 13.60** has at least one public way to run homebrew, on every model, with
-a disc drive or without. **14.00 and newer has none yet**, and nothing Playtendoh could do would change
+a disc drive or without. **14.00 and newer has none yet**, and nothing Playtendeux could do would change
 that: wait, and don't update.
 
 | Your firmware | The way in | What you need |
@@ -51,7 +51,7 @@ start.
 | **ELF loader (elfldr)** | A small server, usually on port **9021**, that runs programs sent to it. Most HENs include one. |
 | **Payload** | A program you send to the PS5 to run, such as a HEN or `elfldr.elf`. |
 | **ShadowMountPlus** | What puts homebrew app folders on the PS5's home screen. |
-| **Title ID** | An app's ID. Playtendoh's is always **`PPSA99360`**. |
+| **Title ID** | An app's ID. Playtendeux's is always **`PPSA99360`**. |
 | **Dump** | A copy of a game, key or file taken from a console or game you own, with homebrew on that console. |
 | **Keys, firmware, BIOS** | A console's own files that some emulators need. Each system's page says which. |
 
@@ -63,7 +63,7 @@ start.
 - **A computer** to unzip the app and copy files, and **a way to copy them to the PS5**:
   - an FTP client such as FileZilla or WinSCP, with your HEN's FTP server (etaHEN has one); or
   - a USB drive and a file manager on the PS5.
-  Once Playtendoh runs, your phone or computer can also send games straight to it in a browser
+  Once Playtendeux runs, your phone or computer can also send games straight to it in a browser
   ([how](files.md#from-a-phone)).
 - **Room for your games**, on the PS5's own storage, an extended storage drive or a USB drive.
 - **Your own dumps** of each system you want to play: its games, and for some systems keys, firmware or
@@ -81,5 +81,5 @@ start.
 
 > [!NOTE]
 > **The jailbreak is tethered.** It doesn't survive turning the PS5 off. After every full power-off you run
-> the exploit and load the HEN again, *then* start Playtendoh. Rest mode keeps it, so you can usually put
+> the exploit and load the HEN again, *then* start Playtendeux. Rest mode keeps it, so you can usually put
 > the PS5 in rest mode instead.

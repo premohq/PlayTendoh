@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh's report intake: what a report may hold (schema 1, docs/REPORTS.md), the second scrub of
+// Playtendeux's report intake: what a report may hold (schema 1, docs/REPORTS.md), the second scrub of
 // its text, and the compatibility table made from many reports. No Worker API in here, so test.mjs runs
 // it with node alone.
 

@@ -121,7 +121,7 @@ namespace
 	ImTextureID s_cover = nullptr;
 	ImTextureID s_pad = nullptr; // the Buttons page's DualSense (assets/ui/dualsense.tga), made with the cover
 	int s_coverWidth = 0, s_coverHeight = 0;
-	// Playtendoh's loading screen (loading_screen.h) in place of Cemu's shader cache screen, while
+	// Playtendeux's loading screen (loading_screen.h) in place of Cemu's shader cache screen, while
 	// Cemu reads the game's cached shaders and pipelines (PS5Cemu_DrawLoading), then fading over the
 	// game's first frames (PS5Cemu_RenderOverlay): the cover's small copy for its ground, and when it
 	// first showed, when Cemu was done with it and when the game first drew (sceKernelGetProcessTime)
@@ -380,7 +380,7 @@ namespace
 		// a home screen tile's game closes the app instead, as the row says (#48)
 		Row library = ps5emu::ExitAfterGame() ?
 			Row{"library", Tr("Quit to the home screen"), "", false,
-				Tr("Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross.")} :
+				Tr("Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross.")} :
 			Row{"library", Tr("Quit to the library"), "", false,
 				Tr("Closes the game and goes to the library. Unsaved progress is lost. Hold Cross.")};
 		library.apart = true;
@@ -942,7 +942,7 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 	if (!s_loadingFrom)
 	{
 		s_loadingFrom = sceKernelGetProcessTime();
-		ps5log::Line("[ingame] Playtendoh's loading screen in place of Cemu's shader cache screen");
+		ps5log::Line("[ingame] Playtendeux's loading screen in place of Cemu's shader cache screen");
 	}
 	std::string step;
 	float progress = -1;
@@ -994,7 +994,7 @@ bool PS5Cemu_DrawKeyboard(std::u16string& text, sint32 maxLength, bool counted, 
 	ps5menu::KeyboardAsk ask;
 	ask.maxLength = std::max(maxLength, 0);
 	ask.counted = counted;
-	const int button = s_keyboard.Draw("Playtendoh##KeyboardWiiU", scale, fonts, ps5menu::kBlue, ask, s_pressed, s_buttons);
+	const int button = s_keyboard.Draw("Playtendeux##KeyboardWiiU", scale, fonts, ps5menu::kBlue, ask, s_pressed, s_buttons);
 	text = ps5keyboard::ToUtf16(s_keyboard.typed);
 	s_keyboardText = text;
 	return button >= 0;

@@ -1,21 +1,21 @@
 # Where your files go
 
-**Put your games anywhere.** On a USB drive, the extended storage, in `/data/playtendoh` (a folder made for
-you) or `/data/homebrew`, in any folders: one per console, or all together. Playtendoh finds them as it
+**Put your games anywhere.** On a USB drive, the extended storage, in `/data/playtendeux` (a folder made for
+you) or `/data/homebrew`, in any folders: one per console, or all together. Playtendeux finds them as it
 starts and when you plug in a drive, and plays them where they are ([how it looks](setup-check.md#finding-games)).
-BIOS files, Switch keys and firmware, and the Wii U's `keys.txt` can go anywhere too: Playtendoh finds them
+BIOS files, Switch keys and firmware, and the Wii U's `keys.txt` can go anywhere too: Playtendeux finds them
 and, when you say so, copies each into its emulator's own folder ([copying](setup-check.md#files-to-copy)).
 
 Each system still has a folder of its own in `/data`, the one its emulator reads its BIOS, keys and saves
-from, and Playtendoh's launcher keeps its own in `/data/ps5cemu`. The app makes every folder itself the first
+from, and Playtendeux's launcher keeps its own in `/data/ps5cemu`. The app makes every folder itself the first
 time it starts. This page is the whole map; each system's page has the detail.
 
 ## Anywhere, and the drop folder {#anywhere}
 
-| Put it in... | And Playtendoh... |
+| Put it in... | And Playtendeux... |
 |---|---|
 | any folder on a **USB drive** or the **extended storage** | finds it at the next start, or as soon as you plug the drive in |
-| **`/data/playtendoh`**, in any folders | finds it at the next start |
+| **`/data/playtendeux`**, in any folders | finds it at the next start |
 | `/data/homebrew`, or a folder of your own in `/data` | finds it at the next start (another app's own folder is never looked into) |
 | a system's own folder (below) | lists it as always |
 
@@ -84,11 +84,11 @@ backup back.
 - **FTP:** an FTP client on your computer (FileZilla, WinSCP...) and your HEN's FTP server.
 - **A USB drive:** copy the files onto it on your computer, then into place with a file manager on the
   PS5.
-- **Your phone or computer, through Playtendoh,** once it runs: below.
+- **Your phone or computer, through Playtendeux,** once it runs: below.
 
 ### From a phone or computer {#from-a-phone}
 
-Playtendoh has a page any browser on your network can open, to send it files with no FTP and no USB
+Playtendeux has a page any browser on your network can open, to send it files with no FTP and no USB
 drive:
 
 1. Turn on the **remote touch screen**: on the 3DS or DS side, **Settings > Controls > Remote touch
@@ -103,7 +103,7 @@ again. Anyone on your network can open the page while it's on: turn it off on a 
 
 ## The app on a USB drive or the extended storage {#app-on-a-drive}
 
-When Playtendoh itself is installed on a drive ([Install](install.md#on-a-drive)), its files are kept there
+When Playtendeux itself is installed on a drive ([Install](install.md#on-a-drive)), its files are kept there
 instead: a **`PS5CEMU-HAR-data`** folder at the top of the drive in place of `/data/ps5cemu`, and `cemu`,
 `azahar`, `melonds` and `eden` folders beside it in place of `/data`'s. The one exception: Switch keys and
 saves already in `/data/eden` stay there, so nothing is left behind. The Setup check's **Storage** row

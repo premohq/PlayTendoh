@@ -396,7 +396,7 @@ namespace ps5retro
 
 	namespace
 	{
-	// found: a folder Playtendoh found the side's games in, where an archive goes by its first file
+	// found: a folder Playtendeux found the side's games in, where an archive goes by its first file
 	std::vector<ps5emu::Game> ScanFolder(const std::string& side, const std::string& folder, std::string& error, bool found)
 	{
 		std::vector<ps5emu::Game> result;

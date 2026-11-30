@@ -125,7 +125,7 @@ namespace ps5porpoise
 		const std::string file = Data() + "/retroachievements.ini", staged = file + ".new";
 		{
 			std::ofstream out(staged, std::ios::trunc);
-			out << "# RetroAchievements: the account, from Playtendoh (a token, not the password)\nuser=" << user << "\ntoken=" << token << "\npoints=" << points << '\n';
+			out << "# RetroAchievements: the account, from Playtendeux (a token, not the password)\nuser=" << user << "\ntoken=" << token << "\npoints=" << points << '\n';
 			if (!out)
 				return;
 		}
@@ -141,7 +141,7 @@ namespace ps5porpoise
 	void WriteSession(const std::string& side, const std::string& title, const std::string& details, const std::string& cover, const std::string& banner,
 		const std::vector<std::pair<std::string, std::string>>& quotes, const std::string& watermark)
 	{
-		const std::string file = Data() + "/playtendoh-session.txt", staged = file + ".new";
+		const std::string file = Data() + "/playtendeux-session.txt", staged = file + ".new";
 		{
 			std::ofstream out(staged, std::ios::trunc);
 			const auto line = [&](const char* key, std::string value) {
@@ -199,12 +199,12 @@ namespace ps5porpoise
 	{
 		std::vector<std::string> lines = Lines(file);
 		if (lines.empty() && file.find("/game-settings/") != std::string::npos)
-			lines.push_back("# This game's own settings (Playtendoh, as Porpoise > Details > Game settings)");
+			lines.push_back("# This game's own settings (Playtendeux, as Porpoise > Details > Game settings)");
 		else if (lines.empty())
 		{
 			// with the version of the settings Porpoise writes: a settings.ini without one is an older
 			// Porpoise's, whose values it moves (an output resolution up one, the shaders' mode)
-			lines.push_back("# Porpoise settings (written by Playtendoh's Settings)");
+			lines.push_back("# Porpoise settings (written by Playtendeux's Settings)");
 			lines.push_back(std::string("settings_version = ") + kSettingsVersion);
 		}
 		std::map<std::string, std::string> left = values;

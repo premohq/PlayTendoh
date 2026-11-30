@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh's report intake, a Cloudflare Worker (README.md):
+// Playtendeux's report intake, a Cloudflare Worker (README.md):
 //   POST /v1/report               one report from the app (application/json, 64 KB at most): checked,
 //                                 rate-limited, scrubbed again and kept in D1. 201, or 400 (dropped by the
 //                                 app), 413, 415 or 429 (kept by the app and sent later).
@@ -164,7 +164,7 @@ const DAILY = '17 3 * * *';
 // alone, Actions: read and write; `npx wrangler secret put PAGES_TOKEN`). None: nothing is started.
 export async function rebuildSite(env, fetcher = fetch) {
 	if (!env.PAGES_TOKEN) return false;
-	const repository = env.PAGES_REPOSITORY || 'premohq/PlayTendoh';
+	const repository = env.PAGES_REPOSITORY || 'premohq/Playtendeux';
 	const response = await fetcher(`https://api.github.com/repos/${repository}/actions/workflows/pages.yml/dispatches`, {
 		method: 'POST',
 		headers: {
@@ -173,7 +173,7 @@ export async function rebuildSite(env, fetcher = fetch) {
 			'user-agent': 'playtendoh-reports',
 			'x-github-api-version': '2022-11-28',
 		},
-		body: JSON.stringify({ ref: env.PAGES_BRANCH || 'Playtendoh' }),
+		body: JSON.stringify({ ref: env.PAGES_BRANCH || 'Playtendeux' }),
 	});
 	if (response.status !== 204) console.log('pages dispatch', response.status);
 	return response.status === 204;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the reports' sender (reports.h). A few seconds after the launcher is up, the outbox is
+// Playtendeux: the reports' sender (reports.h). A few seconds after the launcher is up, the outbox is
 // posted to the intake (ps5reports::Url()), one report at a time, on a thread of its own; a game stops it
 // first (StopSending, beside ps5update::Stop), so nothing is sent while one runs. Answers: 2xx sent, and
 // deleted; 400 or 413 turned away for good, and deleted; anything else (no network, 429, 5xx) kept for
@@ -56,7 +56,7 @@ namespace ps5reports
 			curl_easy_setopt(curl, CURLOPT_URL, Url());
 			if (resolve)
 				curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve);
-			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendoh/" PS5CEMU_VERSION);
+			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
 			curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
 			curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);

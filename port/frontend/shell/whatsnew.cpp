@@ -31,7 +31,7 @@ namespace ps5shell
 			// tr: What's new in 6.0: Switch 2 games; Lichii is the emulator's name, left as it is
 			{Icon::Play, TrMark("Switch 2"), TrMark("Switch 2 games on Lichii, with your own keys and firmware.")},
 			// tr: What's new in 6.0: GameCube and Wii games; Porpoise X is the emulator's name, left as it is
-			{Icon::Pad, TrMark("GameCube and Wii"), TrMark("Played by Porpoise X, with menus in Playtendoh's style.")},
+			{Icon::Pad, TrMark("GameCube and Wii"), TrMark("Played by Porpoise X, with menus in Playtendeux's style.")},
 			// tr: What's new in 6.0: Settings > Emulator lists every option of a console's emulator
 			{Icon::Chip, TrMark("Every emulator option"), TrMark("Settings > Emulator has every option for each console's emulator.")},
 			// tr: What's new in 6.0: EmulationStation (ES-DE) as a launcher, downloaded when chosen
@@ -80,7 +80,7 @@ namespace ps5shell
 	{
 		// what this is
 		canvas.PushAlpha(Enter(0));
-		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendoh {0}", ps5update::Readable(PS5CEMU_VERSION)), Secondary(), 1100, 1);
+		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendeux {0}", ps5update::Readable(PS5CEMU_VERSION)), Secondary(), 1100, 1);
 		// tr: the heading of the screen a new version opens on, once: what it brings
 		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("What's new"), kText, 1100, 1);
 		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 206,
