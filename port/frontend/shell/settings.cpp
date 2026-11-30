@@ -1712,28 +1712,48 @@ namespace ps5shell
 				Tr("BIOS files, keys and firmware, into their emulators' folders."),
 				Tr("Each emulator reads its BIOS, keys and firmware from a folder of its own. Cross copies what was found there: your files stay where they are, and a file already there is never replaced. Settings > Diagnostics > Setup check lists each one, from where and to where."));
 			copy->dimmed = files.empty() || m_discovery.copying;
-			// each system's places, behind a › row
-			std::vector<std::string> systems;
-			for (const ps5discover::Place& place : m_discovery.found.places)
-				if (std::find(systems.begin(), systems.end(), place.side) == systems.end())
-					systems.push_back(place.side);
+			// each system's places its library looks in (ui.found), behind a › row: held, one is no longer used
+			int places = 0;
+			for (const auto& [side, folders] : settings.ui.found)
+				places += (int)folders.size();
+			int forgotten = 0;
+			for (const auto& [side, folders] : settings.ui.forgotten)
+				forgotten += (int)folders.size();
 			// tr: Settings > Finding games: a row that opens where each system's games were found
-			sub("foundplaces", Tr("Where games were found"), systems.empty() ? std::string() : TrP((long long)systems.size(), "{0} system", "{0} systems"),
+			sub("foundplaces", Tr("Where games were found"), places ? TrP(places, "{0} place", "{0} places") : std::string(),
 				Tr("Each system's games, and the folders they are in."),
-				Tr("Where the last look found each system's games. A system whose games folder you chose in its Settings > Game files uses that folder only."));
-			for (size_t i = 0; i < m_discovery.found.places.size(); i++)
+				Tr("The folders each system's library looks in besides its own. Hold Cross on one to stop using it: its games leave the library and Playtendoh won't add it again. A system whose games folder you chose in its Settings > Game files uses that folder only."));
+			for (System bar : kBarOrder)
 			{
-				const ps5discover::Place& place = m_discovery.found.places[i];
-				Row* row = action(Kind::Action, "foundplace", SystemName(ps5launcher::SideNamed(place.side)),
-					TrP(place.games, "{0} game", "{0} games") + " · " + ShortPath(PlaceName(place.folder), 40),
-					ps5settings::ChoseGamesFolder(settings, place.side) ? Tr("Not used: you chose this system's folder in its Game files.") : std::string(), "");
-				row->dimmed = ps5settings::ChoseGamesFolder(settings, place.side);
+				const std::string side = ps5launcher::SideName(bar);
+				const auto it = settings.ui.found.find(side);
+				if (it == settings.ui.found.end())
+					continue;
+				for (size_t i = 0; i < it->second.size(); i++)
+				{
+					const std::string& folder = it->second[i];
+					int games = 0;
+					for (const ps5discover::Place& place : m_discovery.found.places)
+						if (place.side == side && place.folder == folder)
+							games = place.games;
+					const bool chose = ps5settings::ChoseGamesFolder(settings, side);
+					Row* row = action(Kind::Hold, "", SystemName(bar),
+						(games ? TrP(games, "{0} game", "{0} games") + " · " : std::string()) + ShortPath(PlaceName(folder), 40),
+						// tr: Settings > Finding games > Where games were found: what holding Cross on a place does
+						chose ? Tr("Not used: you chose this system's folder in its Game files.") : Tr("Hold Cross to stop using this place."), "");
+					row->id = "forget:" + side + ":" + std::to_string(i); // which (HoldDone)
+					row->dimmed = chose;
+				}
 			}
-			if (m_discovery.found.places.empty())
+			if (places == 0)
 			{
 				Row* none = action(Kind::Action, "foundplace", m_discovery.ran ? Tr("No games found yet") : Tr("Not looked yet"), "", "", "");
 				none->dimmed = true;
 			}
+			// tr: Settings > Finding games: the places the player stopped using, held to use them again
+			if (forgotten > 0)
+				action(Kind::Hold, "unforget", Tr("Places you stopped using"), TrP(forgotten, "{0} place", "{0} places"),
+					Tr("Hold Cross to look in them again."), "");
 			endSub();
 			// tr: Settings > Finding games: the folder made for the player's games, BIOS and keys
 			action(Kind::Action, "dropfolder", Tr("Drop folder"), "/data/playtendoh", Tr("Put games, BIOS and keys here, in any folders."),
@@ -3383,6 +3403,26 @@ namespace ps5shell
 
 	void Shell::HoldDone(const std::string& id)
 	{
+		// Settings > Finding games: a found place no longer used ("forget:<side>:<its place>"), or all of them again
+		if (id.rfind("forget:", 0) == 0)
+		{
+			const size_t colon = id.find(':', 7);
+			const std::string side = id.substr(7, colon == std::string::npos ? std::string::npos : colon - 7);
+			const size_t index = colon == std::string::npos ? 0 : (size_t)std::atoi(id.c_str() + colon + 1);
+			const auto it = m_settings.ui.found.find(side);
+			if (it != m_settings.ui.found.end() && index < it->second.size())
+				ForgetPlace(side, std::string(it->second[index]));
+			return;
+		}
+		if (id == "unforget")
+		{
+			m_settings.ui.forgotten.clear();
+			SaveSettings();
+			m_discovery.announce = true;
+			DiscoverStart();
+			Toast(Tr("Looking in every place again"));
+			return;
+		}
 		if (id == "esde-get" && !ps5esde::Available())
 		{
 			// the download, held to say yes: the size was on the row
@@ -3683,6 +3723,35 @@ namespace ps5shell
 			return;
 		}
 		const Row& row = rows[m_settingRow];
+		// Where games were found: a grid of cards (FoundPlacesDraw), Left and Right along a line, Up and Down
+		// between lines
+		if (m_subPage == "foundplaces" && (b == Button::Up || b == Button::Down || b == Button::Left || b == Button::Right))
+		{
+			const int count = (int)rows.size(), columns = FoundGridColumns(count), at = m_settingRow;
+			int next = at;
+			if (b == Button::Left && at % columns == 0)
+			{
+				CloseSubPage(); // its first column: back, as Left on a row is
+				return;
+			}
+			if (b == Button::Left)
+				next = at - 1;
+			else if (b == Button::Right)
+				next = at % columns == columns - 1 ? -1 : at + 1;
+			else if (b == Button::Up)
+				next = at - columns;
+			else
+				// down a line: the card under, or the last one when the line under is shorter
+				next = at / columns < (count - 1) / columns ? std::min(at + columns, count - 1) : -1;
+			if (next < 0 || next >= count)
+				m_feedback.Play(ui::Cue::Edge, press.repeat);
+			else
+			{
+				m_settingRow = next;
+				m_feedback.Play(ui::Cue::Focus);
+			}
+			return;
+		}
 		switch (b)
 		{
 		case Button::Circle:
@@ -3954,6 +4023,14 @@ namespace ps5shell
 		m_rowsScroll.Update(m_dt);
 		const float scroll = m_rowsScroll.value;
 		const Box sheet{px, ry, pw, std::min(available, std::max(rowH, content + 8))};
+		// Where games were found: every place at once, a card each in a grid (discover.cpp)
+		if (sub && m_subPage == "foundplaces")
+		{
+			FoundPlacesDraw(canvas, rows, {px, ry, pw, available});
+			canvas.PopOffset();
+			canvas.PopAlpha();
+			return;
+		}
 		if (!rows.empty())
 		{
 			// the rows' sheet on a stack: a second pane peeking out under its foot, where there is room

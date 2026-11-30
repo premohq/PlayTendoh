@@ -1053,6 +1053,10 @@ namespace ps5shell
 		int FoundGames(System side) const;		   // and how many, everywhere
 		void FoundFolderRow(Row& row) const;	   // Settings > Game files' folder row, with where its games were found
 		bool AnyGames() const;					   // a console shown has games (Orbit's Home: else where they can go)
+		void ForgetPlace(const std::string& side, const std::string& folder); // Settings > Finding games: stop using a found place
+		// Settings > Finding games > Where games were found: its rows as a grid of cards, all of them in sight
+		static int FoundGridColumns(int count) { return count > 21 ? 4 : 3; }
+		void FoundPlacesDraw(Canvas& canvas, const std::vector<Row>& rows, const Box& area);
 		struct Discovery
 		{
 			bool ran = false;	   // a look finished this session

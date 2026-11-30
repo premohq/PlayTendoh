@@ -47,6 +47,14 @@ for name in ("Super Mario Bros. (World).nes", "Metroid (USA).nes"):
 for name in ("Metroid Fusion (USA).gba", "Advance Wars (USA).gba"):
     write(f"mnt/usb0/roms/gba/{name}", gba)
 write("mnt/usb0/roms/gb/Tetris (World).gb", gb)
+write("mnt/usb0/roms/gbc/Pokemon Crystal (USA).gbc", gb)
+write("mnt/usb0/roms/vb/Mario's Tennis (Japan, USA).vb", bytes(0x200))
+write("mnt/usb0/roms/pokemini/Pokemon Puzzle Collection (Europe).min", bytes(0x200))
+write("mnt/usb0/roms/gw/Donkey Kong (Game & Watch).mgw", bytes(0x200))
+# GameCube and Wii discs, told apart by their magic words, and a Switch 2 game
+write("mnt/usb0/gamecube/Wind Waker.iso", at(0x1c, bytes.fromhex("c2339f3d"), 0x400))
+write("mnt/usb0/wii/Mario Kart Wii [RMCE01].wbfs", b"WBFS" + bytes(0x1fc) + b"RMCE01" + bytes(0x12) + bytes.fromhex("5d1c9ea3") + bytes(0x200))
+write("mnt/usb0/switch2/Mario Kart World.nup", bytes(0x200))
 # a NES game in a .zip, among the SNES games: its first file says which it is
 inner = b"Kirby's Adventure (USA).nes"
 write("mnt/usb0/roms/snes/Kirby's Adventure (USA).zip", b"PK\x03\x04" + bytes(22) + struct.pack("<HH", len(inner), 0) + inner)

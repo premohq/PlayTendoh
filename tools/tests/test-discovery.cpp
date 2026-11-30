@@ -62,6 +62,7 @@ int main(int argc, char** argv)
 	targets.keys = {data + "/eden/keys", data + "/eglantineps5/keys"};
 	targets.firmware = {data + "/eden/firmware", data + "/eglantineps5/firmware"};
 	targets.discKeys = data + "/cemu/keys.txt";
+	targets.cache = data + "/ps5cemu/cache/discovery.txt";
 	// the Switch's keys there already, the Switch 2's an empty file (5.1.0's emptied keys look so)
 	fs::create_directories(data + "/eden/keys");
 	std::ofstream(data + "/eden/keys/prod.keys") << "header_key = 00\n";
@@ -81,6 +82,7 @@ int main(int argc, char** argv)
 	Check(Games(found, "n64", data + "/homebrew/roms") == 1, "an N64 game in /data/homebrew");
 	Check(Games(found, "ds", data + "/playtendoh") == 2, "DS games in the drop folder");
 	Check(!found.cut, "the look finished within its bounds");
+	Check(found.read > 0 && fs::exists(targets.cache), "the files that may be games read, and what they were kept");
 
 	const ps5discover::File* gbaBios = FileNamed(found, "gba_bios.bin");
 	Check(gbaBios && gbaBios->to == std::vector<std::string>{data + "/PS5GBA/system/gba_bios.bin"}, "the GBA BIOS, to its system folder");
@@ -107,6 +109,11 @@ int main(int argc, char** argv)
 	Check(ncas == 64 && !fs::exists(data + "/eden/firmware.copying"), "the firmware's files moved in, the folder they were copied to gone");
 	const ps5discover::Found again = ps5discover::Look(roots, targets, stop);
 	Check(again.files.empty(), "a second look has nothing left to copy");
+	Check(again.read == 0 && Games(again, "snes") == 3 && Games(again, "nes") == 3 && Games(again, "3ds") == 1,
+		"a second look reads no game file again, and finds the same games");
+	std::ofstream(usb + "/roms/nes/Metroid (USA).nes", std::ios::app) << "more";
+	const ps5discover::Found changed = ps5discover::Look(roots, targets, stop);
+	Check(changed.read == 1 && Games(changed, "nes") == 3, "a file that changed is read again, the rest not");
 
 	// the Wii U's keys.txt: the start makes one with only a comment (port/main_ps5.cpp), and Cemu its own with
 	// its example key; a player's keys found on a drive go in place of either, never of one with keys
@@ -153,11 +160,13 @@ int main(int argc, char** argv)
 	ps5settings::ApplyFound(settings);
 	Check(ps5found::Of("snes").empty(), "and the library is given none");
 	settings.ui.sidesHidden = 1 << 11;
+	settings.ui.forgotten["switch"] = {usb + "/switch"};
 	fs::create_directories(ps5paths::Root());
 	Check(ps5settings::Save(settings), "saved");
 	const ps5settings::Launcher loaded = ps5settings::Load();
-	Check(loaded.ui.found.count("snes") && loaded.ui.found.at("snes").size() == 1 && loaded.ui.sidesHidden == 1 << 11 && loaded.ui.discover,
-		"the found folders, the hidden sides and the look's switch read back");
+	Check(loaded.ui.found.count("snes") && loaded.ui.found.at("snes").size() == 1 && loaded.ui.sidesHidden == 1 << 11 && loaded.ui.discover &&
+			  loaded.ui.forgotten.count("switch") && loaded.ui.forgotten.at("switch").front() == usb + "/switch",
+		"the found folders, the places stopped, the hidden sides and the look's switch read back");
 	// a ps5cemu.json from before 6.0: a side shown by default and hidden there was hidden by the player
 	{
 		std::ofstream(ps5paths::LauncherSettings()) << "{\"ui\": {\"sides\": 1, \"switchOffered\": true, \"switch2Offered\": true}}";

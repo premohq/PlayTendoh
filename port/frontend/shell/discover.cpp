@@ -25,6 +25,7 @@
 namespace ps5shell
 {
 	using namespace ps5actions;
+	using namespace ui::tokens;
 
 	namespace
 	{
@@ -83,6 +84,8 @@ namespace ps5shell
 		targets.keys = {ps5eden::GameFilesFolder() + "/keys", OnConsole(ps5eglantine::DataFolder()) + "/keys"};
 		targets.firmware = {ps5eden::GameFilesFolder() + "/firmware", OnConsole(ps5eglantine::DataFolder()) + "/firmware"};
 		targets.discKeys = ps5paths::DiscKeys();
+		// what each game file was at the last look, so this one opens only those that changed
+		targets.cache = ps5paths::Cache() + "/discovery.txt";
 		// the launcher's own: its caches, covers and logs
 		for (const char* own : {"/cache", "/covers", "/logs", "/reports", "/themes", "/music"})
 			targets.skip.push_back(ps5paths::Root() + own);
@@ -172,8 +175,11 @@ namespace ps5shell
 			const System side = ps5launcher::SideNamed(place.side);
 			if (ps5launcher::SideName(side) != place.side)
 				continue; // a name the launcher does not know
-			// a folder the player chose stays the side's only one
+			// a folder the player chose stays the side's only one, and a place they asked to stop using is left alone
 			if (ps5settings::ChoseGamesFolder(m_settings, place.side))
+				continue;
+			const std::vector<std::string>& forgotten = m_settings.ui.forgotten[place.side];
+			if (std::any_of(forgotten.begin(), forgotten.end(), [&](const std::string& folder) { return ps5found::detail::Inside(place.folder, folder); }))
 				continue;
 			// already looked through: the side's own folder (the Wii U's from before too; the Switch's as Eden has
 			// it), or one found before
@@ -334,5 +340,78 @@ namespace ps5shell
 			if (SideShown((System)i) && !ps5catalog::Games((ps5catalog::System)i).empty())
 				return true;
 		return false;
+	}
+
+	void Shell::ForgetPlace(const std::string& side, const std::string& folder)
+	{
+		// the side's library stops looking there, and later looks leave it alone (ui.forgotten)
+		std::erase(m_settings.ui.found[side], folder);
+		m_settings.ui.forgotten[side].push_back(folder);
+		ps5settings::ApplyFound(m_settings);
+		SaveSettings();
+		ps5log::Line("[discover] the {} side no longer looks in {}", side, folder);
+		const System which = ps5launcher::SideNamed(side);
+		if (which == m_side)
+		{
+			if (IsWiiU())
+			{
+				if (m_status.coreReady)
+					ApplyCemuOptions();
+			}
+			else
+				LookForGames();
+		}
+		// tr: a toast after the player asked Playtendoh to stop using a place: {0} is a console, {1} where
+		Toast(TrF("{0}: not looking in {1} any more", SystemName(which), ShortPath(PlaceName(folder), 40)));
+	}
+
+	void Shell::FoundPlacesDraw(Canvas& canvas, const std::vector<Row>& rows, const Box& area)
+	{
+		// every place at once: three cards a line (four past 21), each line as tall as the room allows, at most
+		// the first start's summary cells' and never less than two lines of text need; the focused card's line
+		// under them
+		const int count = (int)rows.size(), columns = FoundGridColumns(count), lines = std::max(1, (count + columns - 1) / columns);
+		constexpr float kGap = 14, kTallest = 96, kLeast = 70, kUnder = 44;
+		const float cardW = (area.w - (columns - 1) * kGap) / columns;
+		const float cardH = std::clamp((area.h - kUnder - (lines - 1) * kGap) / lines, kLeast, kTallest);
+		// past what fits even so (more than 28 places): the line with the focus kept in sight
+		const int fit = std::max(1, (int)((area.h - kUnder + kGap) / (cardH + kGap)));
+		const int first = std::clamp(m_settingRow / columns - fit + 1, 0, std::max(0, lines - fit));
+		const ui::TextStyle nameStyle = Style({22, ui::Weight::SemiBold, 1.0f});
+		const ui::TextStyle detailStyle = Style({18, ui::Weight::Regular, 1.0f});
+		for (int i = first * columns; i < count && i < (first + fit) * columns; i++)
+		{
+			const Row& row = rows[i];
+			const bool focused = m_onRows && i == m_settingRow;
+			const Box card{area.x + (i % columns) * (cardW + kGap), area.y + (i / columns - first) * (cardH + kGap), cardW, cardH};
+			const Box drawn = card.Scaled(1.0f + 0.02f * FocusMix(FocusKey(row.id + row.value), focused));
+			canvas.PushAlpha(row.dimmed ? 0.5f : 1.0f);
+			Glass(canvas, drawn, 22, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
+			if (focused && !m_settings.ui.highContrast)
+				canvas.Rect(drawn, 22, ui::SetAlpha(Accent(), LightGround() ? 0.08f : 0.12f));
+			// its console's controller, by the side in its id ("forget:snes:0"); a folder for the others
+			const float icon = std::min(56.0f, cardH - 28);
+			const Box mark{drawn.x + 16, drawn.CentreY() - icon * 0.5f, icon, icon};
+			if (row.id.rfind("forget:", 0) == 0)
+				DrawBareConsole(canvas, ps5launcher::SideNamed(row.id.substr(7, row.id.find(':', 7) - 7)), mark, true);
+			else
+				canvas.Draw(row.id == "unforget" ? Icon::Dash : Icon::Folder, mark.Inset(icon * 0.2f), Secondary());
+			const float tx = mark.Right() + 16, tw = drawn.Right() - 16 - tx;
+			canvas.Text(nameStyle, tx, drawn.CentreY() - nameStyle.size - 3, row.label, kText, tw, 1);
+			canvas.Text(detailStyle, tx, drawn.CentreY() + 5, row.value, Secondary(), tw, 1);
+			if (focused)
+			{
+				Focus(drawn, 22);
+				if (row.kind == Row::Kind::Hold)
+					HoldRing(canvas, drawn, m_holdProgress);
+			}
+			canvas.PopAlpha();
+		}
+		// what Cross held does on the focused one
+		if (m_onRows && m_settingRow < count && !rows[m_settingRow].description.empty())
+		{
+			const float y = area.y + std::min(lines, fit) * (cardH + kGap) + 4;
+			canvas.Text(Style({21, ui::Weight::Regular, 1.3f}), area.x + 8, y, rows[m_settingRow].description, Secondary(), area.w - 16, 1);
+		}
 	}
 }

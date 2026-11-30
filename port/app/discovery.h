@@ -43,6 +43,9 @@ namespace ps5discover
 		std::vector<std::string> firmware; // the folders a firmware's .nca files go in, while they hold none
 		std::string discKeys;			   // the Wii U's keys.txt, while it has no keys
 		std::vector<std::string> skip;	   // folders never looked into (the app's own data, its caches)
+		// what each game file was at the last look (its size, time and system), so the next reads no header
+		// again; empty: none kept
+		std::string cache;
 	};
 
 	// A system's games in a folder
@@ -76,6 +79,7 @@ namespace ps5discover
 		std::vector<Place> places;
 		std::vector<File> files; // missing where they go, found elsewhere
 		int looked = 0;			 // entries looked at
+		int read = 0;			 // game files whose header was read (the others the cache knew)
 		bool cut = false;		 // stopped at a bound, or asked to
 		double seconds = 0;
 	};

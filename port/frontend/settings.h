@@ -198,6 +198,9 @@ namespace ps5settings
 		// where it found each side's games, by the side's name ("snes": its folders), looked through beside the
 		// side's own folder while that is still the side's own (FoundFolders)
 		std::map<std::string, std::vector<std::string>> found;
+		// the places the player asked Playtendoh to stop using (Settings > Finding games > Where games were found),
+		// by the side's name: never added again, until they ask it to look in them again
+		std::map<std::string, std::vector<std::string>> forgotten;
 		std::string lastVersion;	 // the version that ran last: a newer one says what it brings, once (Make it yours)
 		// a release the start does not offer (the update's Skip this version, or one gone back from), as
 		// ps5update::Readable writes it; Settings > Online still finds it

@@ -196,6 +196,16 @@ namespace ps5discover
 			return false;
 		}
 
+		// a file whose system SideOfName tells by reading it (its header, a .zip's first name): what the cache keeps
+		bool HeaderChecked(const std::string& lower)
+		{
+			for (const char* extension : {".wux", ".wud", ".3ds", ".cci", ".cxi", ".3dsx", ".cia", ".z3ds", ".zcci", ".zcxi", ".z3dsx", ".zcia", ".nds",
+					 ".srl", ".dsi", ".nsp", ".xci", ".nes", ".n64", ".z64", ".v64", ".gb", ".gbc", ".gba", ".iso", ".gcm", ".rvz", ".wia", ".ciso", ".zip"})
+				if (EndsWith(lower, extension))
+					return true;
+			return false;
+		}
+
 		// how many disc keys a keys.txt holds: lines that start with 32 hex digits, as Cemu reads them, but the
 		// example key Cemu writes in one it makes (KeyCache.cpp), which opens no game
 		int DiscKeyCount(const std::string& file)
@@ -293,9 +303,45 @@ namespace ps5discover
 			std::atomic<int>* progress;
 			std::set<std::string> roots;
 			std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
-			int looked = 0;
+			int looked = 0, read = 0;
 			bool cut = false;
 			std::map<std::pair<std::string, std::string>, int> games; // (side, folder): games
+			// what each game file was at the last look, and at this one (Targets::cache)
+			struct Cached
+			{
+				uint64_t size = 0;
+				int64_t time = 0;
+				std::string side;
+			};
+			std::map<std::string, Cached> known, seen;
+
+			// the side of a file that may be a game: by its header, unless the cache has it as it is now
+			std::string Identify(const std::string& path, const std::string& name, const std::string& lower)
+			{
+				auto compute = [&] {
+					if (EndsWith(lower, ".zip"))
+					{
+						const std::string first = FirstZipName(path);
+						return first.empty() ? std::string() : SideOfName(path, first, true);
+					}
+					return SideOfName(path, name, false);
+				};
+				if (!HeaderChecked(lower))
+					return compute(); // its name says all: nothing read
+				struct stat info{};
+				if (targets.cache.empty() || path.find_first_of("\t\n") != std::string::npos || stat(path.c_str(), &info) != 0)
+				{
+					read++;
+					return compute();
+				}
+				const Cached now{(uint64_t)info.st_size, (int64_t)info.st_mtime, {}};
+				if (const auto it = known.find(path); it != known.end() && it->second.size == now.size && it->second.time == now.time)
+					return (seen[path] = it->second).side;
+				read++;
+				Cached& kept = seen[path] = now;
+				kept.side = compute();
+				return kept.side;
+			}
 			std::vector<Candidate> prodKeys, titleKeys, discKeys, firmware;
 			std::map<size_t, Candidate> bios; // Targets::bios' index: the first good one
 
@@ -431,14 +477,7 @@ namespace ps5discover
 					}
 					if (named)
 						continue;
-					std::string side;
-					if (EndsWith(lower, ".zip"))
-					{
-						const std::string first = FirstZipName(path);
-						side = first.empty() ? std::string() : SideOfName(path, first, true);
-					}
-					else
-						side = SideOfName(path, name, false);
+					std::string side = Identify(path, name, lower);
 					if ((side == "switch") && SwitchAddOn(name))
 						side.clear();
 					Game(side, folder);
@@ -613,6 +652,22 @@ namespace ps5discover
 			Walk walk(targets, stop, looked);
 			for (const Root& root : roots)
 				walk.roots.insert(root.folder);
+			// the last look's: "size<tab>time<tab>side<tab>path" a line
+			if (!targets.cache.empty())
+			{
+				std::ifstream in(targets.cache);
+				for (std::string line; std::getline(in, line);)
+				{
+					const size_t a = line.find('\t'), b = a == std::string::npos ? a : line.find('\t', a + 1),
+								 c = b == std::string::npos ? b : line.find('\t', b + 1);
+					if (c == std::string::npos)
+						continue;
+					Walk::Cached& kept = walk.known[line.substr(c + 1)];
+					kept.size = std::strtoull(line.c_str(), nullptr, 10);
+					kept.time = std::strtoll(line.c_str() + a + 1, nullptr, 10);
+					kept.side = line.substr(b + 1, c - b - 1);
+				}
+			}
 			for (const Root& root : roots)
 			{
 				std::error_code ec;
@@ -625,10 +680,27 @@ namespace ps5discover
 				}
 				walk.Visit(root.folder, 0, root.depth);
 			}
+			// what this look saw, kept for the next (a look cut short keeps the last one's for what it did not reach)
+			if (!targets.cache.empty())
+			{
+				if (walk.cut)
+					walk.seen.insert(walk.known.begin(), walk.known.end());
+				std::error_code ec;
+				fs::create_directories(fs::path(targets.cache).parent_path(), ec);
+				const std::string staged = targets.cache + ".tmp";
+				{
+					std::ofstream out(staged, std::ios::trunc);
+					for (const auto& [path, kept] : walk.seen)
+						out << kept.size << '\t' << kept.time << '\t' << kept.side << '\t' << path << '\n';
+				}
+				if (std::rename(staged.c_str(), targets.cache.c_str()) != 0)
+					std::remove(staged.c_str());
+			}
 			Found found;
 			found.places = Gather(walk.games, walk.roots);
 			found.files = Files(walk, targets);
 			found.looked = walk.looked;
+			found.read = walk.read;
 			found.cut = walk.cut;
 			found.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - walk.started).count();
 			return found;
@@ -671,8 +743,8 @@ namespace ps5discover
 			int games = 0;
 			for (const Place& place : all.places)
 				games += place.games;
-			ps5log::Line("[discover] {} games in {} places, {} files to copy; {} entries in {:.1f} s{}", games, all.places.size(), all.files.size(),
-				all.looked, all.seconds, all.cut ? " (stopped at a bound)" : "");
+			ps5log::Line("[discover] {} games in {} places, {} files to copy; {} entries, {} headers read, in {:.1f} s{}", games, all.places.size(),
+				all.files.size(), all.looked, all.read, all.seconds, all.cut ? " (stopped at a bound)" : "");
 			for (const Place& place : all.places)
 				ps5log::Line("[discover]   {}: {} in {}", place.side, place.games, place.folder);
 			for (const File& file : all.files)

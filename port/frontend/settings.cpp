@@ -516,16 +516,17 @@ namespace ps5settings
 			else
 				out.sidesHidden = Ui{}.sides & ~out.sides;
 			ReadBool(ui, "discover", out.discover);
-			if (ui.HasMember("found") && ui["found"].IsObject())
-				for (const auto& side : ui["found"].GetObject())
-				{
-					if (!side.value.IsArray())
-						continue;
-					std::vector<std::string>& folders = out.found[side.name.GetString()];
-					for (const auto& folder : side.value.GetArray())
-						if (folder.IsString() && folder.GetStringLength() > 1 && folder.GetString()[0] == '/' && folders.size() < 16)
-							folders.push_back(folder.GetString());
-				}
+			for (auto [key, places] : {std::pair{"found", &out.found}, std::pair{"forgotten", &out.forgotten}})
+				if (ui.HasMember(key) && ui[key].IsObject())
+					for (const auto& side : ui[key].GetObject())
+					{
+						if (!side.value.IsArray())
+							continue;
+						std::vector<std::string>& folders = (*places)[side.name.GetString()];
+						for (const auto& folder : side.value.GetArray())
+							if (folder.IsString() && folder.GetStringLength() > 1 && folder.GetString()[0] == '/' && folders.size() < 16)
+								folders.push_back(folder.GetString());
+					}
 			ReadString(ui, "lastVersion", out.lastVersion);
 			ReadString(ui, "skipVersion", out.skipVersion);
 			ReadInt(ui, "reorganizeAsked", out.reorganizeAsked, 0, 10000000);
@@ -752,19 +753,22 @@ namespace ps5settings
 		writer.Int(settings.ui.sidesHidden);
 		writer.Key("discover");
 		writer.Bool(settings.ui.discover);
-		writer.Key("found");
-		writer.StartObject();
-		for (const auto& [side, folders] : settings.ui.found)
+		for (auto [key, places] : {std::pair{"found", &settings.ui.found}, std::pair{"forgotten", &settings.ui.forgotten}})
 		{
-			if (folders.empty())
-				continue;
-			writer.Key(side.c_str());
-			writer.StartArray();
-			for (const std::string& folder : folders)
-				writer.String(folder.c_str());
-			writer.EndArray();
+			writer.Key(key);
+			writer.StartObject();
+			for (const auto& [side, folders] : *places)
+			{
+				if (folders.empty())
+					continue;
+				writer.Key(side.c_str());
+				writer.StartArray();
+				for (const std::string& folder : folders)
+					writer.String(folder.c_str());
+				writer.EndArray();
+			}
+			writer.EndObject();
 		}
-		writer.EndObject();
 		writer.Key("lastVersion");
 		writer.String(settings.ui.lastVersion.c_str());
 		writer.Key("skipVersion");
