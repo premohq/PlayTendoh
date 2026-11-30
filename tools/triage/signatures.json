@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "about": "The known causes, for triage.py (docs/CRASH-TRIAGE.md, section 3). Ordered: the first that matches a report wins, so the specific ones come first and the generic shapes last. Each match is a list of alternatives; in one, every field's regex must match the report's facts (tools/triage/signatures.py --fields). Check with tools/triage/signatures.py --check.",
+  "signatures": [
+    {
+      "id": "N-NX-KEYS-TOO-OLD",
+      "title": "Switch: prod.keys older than the game or its update needs (Loader status 26 or 28)",
+      "match": [
+        {"outcome": "^no-start$", "side": "^switch2?$", "loader": "^(26|28)$"},
+        {"outcome": "^no-start$", "side": "^switch2?$", "error": "(?i)keys .*(too old|older)"}
+      ],
+      "status": "tester-side",
+      "first_seen": "5.1.0",
+      "fixes": [],
+      "tell_testers": "Your Switch keys are older than this game (or its update) needs. Dump your prod.keys and your firmware again from your own Switch, at the same time, and put both on the PS5.",
+      "upstream": ["https://github.com/premohq/PlayTendoh/issues/108"],
+      "notes": "Eden's ErrorMissingKeyAreaKey (21) and ErrorMissingTitlekek (19), plus ErrorLoader (7): port/eden/load_status.h. Since 6.0 the launch says so in words (#108), which is no fix: the cause is the player's keys."
+    },
+    {
+      "id": "N-NX-NO-KEYS",
+      "title": "Switch: no prod.keys at all (Loader status 20)",
+      "match": [
+        {"outcome": "^no-start$", "side": "^switch2?$", "loader": "^20$"},
+        {"outcome": "^no-start$", "side": "^switch2?$", "error": "(?i)(no prod\\.keys|prod\\.keys is missing|keys are missing)"}
+      ],
+      "status": "tester-side",
+      "first_seen": "5.0.0",
+      "fixes": [],
+      "tell_testers": "Playtendoh can't find your Switch keys. Put the prod.keys and title.keys from your own Switch in /data/eden/keys (the Switch 2's in /data/eglantineps5/keys); the Setup check says when they're found.",
+      "upstream": [],
+      "notes": "Eden's ErrorMissingProductionKeyFile (13)."
+    },
+    {
+      "id": "N-NX-KEYS-WRONG",
+      "title": "Switch: keys missing from prod.keys, wrong, or a damaged file (Loader status 21, 22, 27, 29 or 30)",
+      "match": [
+        {"outcome": "^no-start$", "side": "^switch2?$", "loader": "^(21|22|27|29|30)$"}
+      ],
+      "status": "tester-side",
+      "first_seen": "5.0.0",
+      "fixes": [],
+      "tell_testers": "Your Switch keys don't match this game or are damaged. Dump prod.keys and title.keys again from your own Switch, with its firmware at the same time, and copy them over the old ones.",
+      "upstream": [],
+      "notes": "Eden's ErrorMissingHeaderKey (14), ErrorIncorrectHeaderKey (15), ErrorInvalidRightsID (20), ErrorIncorrectKeyAreaKey (22) and ErrorIncorrectTitlekeyOrTitlekek (23), plus 7."
+    },
+    {
+      "id": "N-NX-NO-TICKET",
+      "title": "Switch: the game's title key is missing: a dump without its ticket (Loader status 25)",
+      "match": [
+        {"outcome": "^no-start$", "side": "^switch2?$", "loader": "^25$"}
+      ],
+      "status": "tester-side",
+      "first_seen": "5.0.0",
+      "fixes": [],
+      "tell_testers": "This game's dump came without its ticket. Put the title.keys from your own Switch in /data/eden/keys, or dump the game again with its ticket.",
+      "upstream": [],
+      "notes": "Eden's ErrorMissingTitlekey (18), plus 7."
+    },
+    {
+      "id": "C-SIGNAL",
+      "title": "A crash with a signal and a fault address: name it with tools/symbolize-crash.py and the release's ELF",
+      "match": [
+        {"outcome": "^crash$", "signal": "."}
+      ],
+      "status": "shape",
+      "first_seen": null,
+      "fixes": [],
+      "tell_testers": null,
+      "upstream": [],
+      "notes": "A shape, not a cause: split it by game and fault in triage.py's unmatched clusters, and give each cause found a signature of its own above this one."
+    },
+    {
+      "id": "C-CRASH",
+      "title": "A crash with no signal line in the logs the report carries",
+      "match": [
+        {"outcome": "^crash$"}
+      ],
+      "status": "shape",
+      "first_seen": null,
+      "fixes": [],
+      "tell_testers": null,
+      "upstream": [],
+      "notes": "The emulator's own crash report, when it has one, is in the report's logs."
+    },
+    {
+      "id": "H-HANG",
+      "title": "Closed after the picture stopped: the boot log has [hang] dumps",
+      "match": [
+        {"outcome": "^hang$"}
+      ],
+      "status": "shape",
+      "first_seen": null,
+      "fixes": [],
+      "tell_testers": null,
+      "upstream": [],
+      "notes": "Symbolize the [hang] lines with tools/symbolize-crash.py: which thread stopped, and where."
+    },
+    {
+      "id": "N-NO-START",
+      "title": "A game that did not start, for a reason not catalogued above",
+      "match": [
+        {"outcome": "^no-start$"}
+      ],
+      "status": "shape",
+      "first_seen": null,
+      "fixes": [],
+      "tell_testers": null,
+      "upstream": [],
+      "notes": "Most no-starts are the player's files: read the error, and catalogue each reason that repeats."
+    }
+  ]
+}

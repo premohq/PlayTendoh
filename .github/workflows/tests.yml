@@ -33,6 +33,13 @@ jobs:
       - name: The setup guide's pages
         run: python3 -B site/guide.py --out "$RUNNER_TEMP/guide"
 
+      # crash triage (docs/CRASH-TRIAGE.md): each report's facts, the catalog well formed, the groups, the
+      # regressions and nothing that names a console in what it writes
+      - name: Crash triage
+        run: |
+          python3 -B tools/triage/signatures.py --check
+          python3 -B tools/tests/test-triage.py
+
       - name: String tables
         run: |
           python3 -B tools/tests/test-lang.py
