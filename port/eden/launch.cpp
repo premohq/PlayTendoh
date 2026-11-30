@@ -3,6 +3,7 @@
 #include "ingame.h"
 #include "library.h"
 #include "load_status.h"
+#include "../app/menu_access.h"
 #include "../app/lang.h"
 #include "../app/netfs.h"
 #include "../app/prerelease.h"
@@ -187,6 +188,9 @@ namespace ps5eden
 			line(out, "game", fmt::format("{:016x}", session.titleId)); // what the menu changes is kept under it (TakeResult)
 			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
 			line(out, "watermark", ps5prerelease::Words());			 // a pre-release's, drawn at all times; none in a release
+			// Settings > Accessibility, for its menu (app/menu_access.h): larger text, high contrast, reduce motion
+			const ps5menu::Access& access = ps5menu::CurrentAccess();
+			line(out, "access", std::string(access.larger ? "1" : "0") + (access.contrast ? "1" : "0") + (access.still ? "1" : "0"));
 			if (!out)
 			{
 				ps5log::Line("[switch] {} could not be written: Eden shows its own loading screen", staged);

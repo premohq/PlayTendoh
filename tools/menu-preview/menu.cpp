@@ -20,6 +20,7 @@
 #include <stb_image_write.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -279,6 +280,8 @@ int main(int argc, char* argv[])
 		return 2;
 	}
 	const std::string out = argv[1], fonts = argv[2], backdrop = argc > 3 ? argv[3] : "";
+	// Settings > Accessibility, as a game gets it (app/menu_access.h): PREVIEW_LARGER_TEXT, PREVIEW_HIGH_CONTRAST
+	ps5menu::CurrentAccess() = {std::getenv("PREVIEW_LARGER_TEXT") != nullptr, std::getenv("PREVIEW_HIGH_CONTRAST") != nullptr, false};
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	io.DisplaySize = {(float)kW, (float)kH};
@@ -289,7 +292,7 @@ int main(int argc, char* argv[])
 	config.FontDataOwnedByAtlas = false;
 	auto font = [&](std::vector<unsigned char>& file, float size) {
 		// the characters the console's menus build theirs with (quotation marks, the ellipsis...)
-		return io.Fonts->AddFontFromMemoryTTF(file.data(), (int)file.size(), size, &config, ps5menu::GlyphRanges(""));
+		return io.Fonts->AddFontFromMemoryTTF(file.data(), (int)file.size(), ps5menu::Grown(size), &config, ps5menu::GlyphRanges(""));
 	};
 	const ps5menu::Fonts set{font(semi, ps5menu::kHeading), font(medium, ps5menu::kBody), font(regular, ps5menu::kLabel),
 		font(regular, ps5menu::kCaption), font(semi, ps5menu::kChip)};
@@ -345,7 +348,7 @@ int main(int argc, char* argv[])
 			const std::vector<ps5menu::Row>& shown = shot.retro ? retroRows : rows;
 			menu.Update(shown, tiles, frames[f], now, close);
 			ImGui::NewFrame();
-			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), 1.0f, {0, 0}, ps5menu::kGold};
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), 1.0f, {0, 0}, ps5menu::Shown(ps5menu::kGold)};
 			ps5menu::Header top = header;
 			if (shot.retro)
 			{

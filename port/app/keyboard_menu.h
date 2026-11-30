@@ -71,7 +71,7 @@ namespace ps5menu
 			if (ImGui::Begin(window, nullptr, kFlags))
 			{
 				const bool appearing = ImGui::IsWindowAppearing();
-				const Canvas canvas{ImGui::GetWindowDrawList(), scale, origin, colours};
+				const Canvas canvas{ImGui::GetWindowDrawList(), scale, origin, ps5menu::Shown(colours)};
 				canvas.draw->AddRectFilled({0, 0}, io.DisplaySize, colours.dim);
 				canvas.Panel(260, 110, 1400, 860);
 				// tr: over the in-game keyboard: what the game asks to have typed

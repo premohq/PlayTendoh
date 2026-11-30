@@ -11,6 +11,7 @@
 //     RestartToLibrary), as Cemu cannot let VideoOut go. A Switch game runs in Eden's own program
 //     instead (eden/eboot.bin, port/eden), which starts PS5-ECAM again on the Switch side when it ends.
 
+#include "app/menu_access.h"
 #include "app/achievements.h"
 #include "app/catalog.h"
 #include "app/compatibility.h"
@@ -858,6 +859,8 @@ int main(int argc, char* argv[])
 		ps5compat::StartFetch();
 		std::optional<ps5launcher::Choice> choice;
 		const ps5shell::Outcome outcome = ps5shell::Run(settings, status, prepare, choice);
+		// Settings > Accessibility for the in-game menus and the loading screen, as the launcher left it
+		ps5menu::CurrentAccess() = {settings.ui.largerText, settings.ui.highContrast, settings.ui.reduceMotion};
 		const uint64_t stopping = sceKernelGetProcessTime();
 		ps5emu::FinishCoreStart(); // a 3DS or DS game chosen while Cemu's library was still loading waits for it
 		ps5update::Stop(); // nothing of the launcher's runs beside a game

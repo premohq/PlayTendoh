@@ -419,7 +419,7 @@ namespace ps5ingamenx
 					fonts = false;
 					return nullptr;
 				}
-				ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), size * scale, &config, ranges);
+				ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), ps5menu::Grown(size) * scale, &config, ranges);
 				if (!merge.empty())
 				{
 					ImFontConfig second{};
@@ -427,7 +427,7 @@ namespace ps5ingamenx
 					second.MergeMode = true;
 					second.FontNo = mergeFace;
 					second.OversampleH = 2;
-					g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), size * scale, &second, ranges);
+					g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), ps5menu::Grown(size) * scale, &second, ranges);
 				}
 				return font;
 			};
@@ -818,7 +818,7 @@ namespace ps5ingamenx
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::kRed};
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::Shown(ps5menu::kRed)};
 			ps5menu::Header header;
 			header.system = "Switch";
 			header.status = Tr("Running"); // the game runs on behind the menu, as Cemu's does (ingame.h)
@@ -884,6 +884,8 @@ namespace ps5ingamenx
 				root = value;
 			else if (key == "watermark")
 				watermark = value; // a pre-release's (app/prerelease.h), in the menus' language; none in a release
+			else if (key == "access" && value.size() == 3)
+				ps5menu::CurrentAccess() = {value[0] == '1', value[1] == '1', value[2] == '1'}; // Settings > Accessibility (app/menu_access.h)
 		}
 		const bool session = in.is_open() && !title.empty();
 		in.close();

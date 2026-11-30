@@ -489,7 +489,7 @@ namespace ps5ingame3ds
 				if (!file.empty())
 				{
 					config.OversampleH = 2;
-					ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), size * scale, &config, ranges);
+					ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), ps5menu::Grown(size) * scale, &config, ranges);
 					if (!merge.empty())
 					{
 						ImFontConfig second{};
@@ -497,13 +497,13 @@ namespace ps5ingame3ds
 						second.MergeMode = true;
 						second.FontNo = mergeFace;
 						second.OversampleH = 2;
-						g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), size * scale, &second, ranges);
+						g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), ps5menu::Grown(size) * scale, &second, ranges);
 					}
 					return font;
 				}
 				static sint32 fallbackSize = 0;
 				static uint8* fallback = extractCafeDefaultFont(&fallbackSize);
-				return g.atlas->AddFontFromMemoryTTF(fallback, fallbackSize, size * scale, &config);
+				return g.atlas->AddFontFromMemoryTTF(fallback, fallbackSize, ps5menu::Grown(size) * scale, &config);
 			};
 			using ps5menu::Weight;
 			g.head = add(Weight::SemiBold, ps5menu::kHeading);
@@ -1133,7 +1133,7 @@ namespace ps5ingame3ds
 
 			ImGuiIO& io = ImGui::GetIO();
 			const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-			const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
+			const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::Shown(Colours())};
 			ps5menu::Header header;
 			header.system = s_console == Console::Nds ? "DS" : s_console == Console::Retro ? s_system : "3DS";
 			// tr: the in-game menu's badge: the game waits behind the menu

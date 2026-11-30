@@ -608,9 +608,11 @@ namespace
 	bool MenuFonts(float scale, ps5menu::Fonts& fonts)
 	{
 		using ps5menu::Weight;
-		fonts = {ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kHeading * scale), ImGui_GetFontFace((int)Weight::Medium, ps5menu::kBody * scale),
-			ImGui_GetFontFace((int)Weight::Regular, ps5menu::kLabel * scale), ImGui_GetFontFace((int)Weight::Regular, ps5menu::kCaption * scale),
-			ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kChip * scale)};
+		// at the sizes drawn, Larger text's included (app/menu_access.h), so the letters stay sharp
+		using ps5menu::Grown;
+		fonts = {ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kHeading) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
+			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale),
+			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale)};
 		return fonts.heading && fonts.body && fonts.label && fonts.caption && fonts.chip;
 	}
 
@@ -627,9 +629,10 @@ namespace
 	{
 		const float scale = UiScale();
 		using ps5menu::Weight;
-		const ps5menu::LoadingFonts fonts{ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kLoadingTitle * scale),
-			ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kChip * scale), ImGui_GetFontFace((int)Weight::Medium, ps5menu::kBody * scale),
-			ImGui_GetFontFace((int)Weight::Regular, ps5menu::kLabel * scale), ImGui_GetFontFace((int)Weight::Regular, ps5menu::kCaption * scale)};
+		using ps5menu::Grown;
+		const ps5menu::LoadingFonts fonts{ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kLoadingTitle) * scale),
+			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
+			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale)};
 		ps5menu::Loading loading;
 		loading.system = "Wii U";
 		{
@@ -701,7 +704,7 @@ namespace
 			Act(action);
 		ImGuiIO& io = ImGui::GetIO();
 		const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-		const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::kBlue};
+		const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::Shown(ps5menu::kBlue)};
 		ps5menu::Header header;
 		header.system = "Wii U";
 		// tr: the in-game menu's badge: the game goes on behind the menu (Cemu cannot pause it)

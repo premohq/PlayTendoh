@@ -8,6 +8,7 @@
 #pragma once
 
 #include "keyboard.h"
+#include "menu_access.h"
 #include "lang.h"
 #include "paths.h"
 #include "prerelease.h"
@@ -137,6 +138,45 @@ namespace ps5menu
 	constexpr Palette kGreen = Side(0x7ed957, 0x0c2606); // the DS side's melon green
 	constexpr Palette kRed = Side(0xf2434f, 0x2e0508);   // the Switch side's (port/eden/ingame.h)
 
+	// A palette as High contrast has it (Settings > Accessibility, app/menu_access.h): panels solid, text
+	// and edges at full strength, the scrim behind a sheet darker
+	inline Palette Contrasted(Palette p)
+	{
+		auto alpha = [](ImU32 colour, unsigned a) { return (colour & ~IM_COL32_A_MASK) | ((ImU32)a << IM_COL32_A_SHIFT); };
+		p.copy = alpha(p.copy, 0xff);
+		p.faint = alpha(p.faint, 0xd0);
+		p.line = alpha(p.line, 0x55);
+		p.panel = alpha(p.panel, 0xff);
+		p.panelEdge = alpha(p.panelEdge, 0x70);
+		p.row = alpha(p.row, 0x24);
+		p.rowEdge = alpha(p.rowEdge, 0x70);
+		p.focus = alpha(p.focus, 0x30);
+		p.dim = alpha(p.dim, 0xe0);
+		return p;
+	}
+
+	// The palette a menu is drawn with: the side's, or its high contrast one, kept (a Canvas holds it by
+	// reference); the side's palettes are the ones above, so few
+	inline const Palette& Shown(const Palette& palette)
+	{
+		if (!CurrentAccess().contrast)
+			return palette;
+		static const Palette* sides[8] = {};
+		static Palette contrasted[8];
+		for (int i = 0; i < 8; i++)
+		{
+			if (sides[i] == &palette)
+				return contrasted[i];
+			if (!sides[i])
+			{
+				sides[i] = &palette;
+				contrasted[i] = Contrasted(palette);
+				return contrasted[i];
+			}
+		}
+		return palette;
+	}
+
 	// The type styles the menus use, each a font made at its size
 	// A pre-release's watermark (app/prerelease.h), every frame, over everything: its words in capitals, in the
 	// badges' type (18 SemiBold, the launcher's overline) and text-2, on the scrim with a chip's corners, in the
@@ -238,12 +278,12 @@ namespace ps5menu
 			static std::unordered_map<Key, Lines, Hash> kept;
 			if (kept.size() > 512)
 				kept.clear();
-			auto [at, added] = kept.try_emplace(Key{font, size, width, text});
+			auto [at, added] = kept.try_emplace(Key{font, Grown(size), width, text});
 			Lines& lines = at->second;
 			if (added)
 			{
 				const std::u32string shaped = Shaped(font, ui::Decode(text));
-				const float unit = size / font->FontSize;
+				const float unit = Grown(size) / font->FontSize;
 				lines.rtl = ui::RightToLeftParagraph(shaped, ps5lang::RightToLeft());
 				lines.logical = ui::BreakLines(shaped, width, [&](char32_t c) { return c == 0x200b ? 0.0f : font->GetCharAdvance((ImWchar)c) * unit; });
 				for (const std::u32string& line : lines.logical)
@@ -254,7 +294,7 @@ namespace ps5menu
 
 		float Measure(ImFont* font, float size, const std::string& drawn) const
 		{
-			return font->CalcTextSizeA(size * scale, FLT_MAX, 0.0f, drawn.c_str()).x / scale;
+			return font->CalcTextSizeA(Grown(size) * scale, FLT_MAX, 0.0f, drawn.c_str()).x / scale;
 		}
 
 		float Width(ImFont* font, float size, const std::string& text) const
@@ -291,7 +331,7 @@ namespace ps5menu
 			for (size_t i = 0; i < drawn.size(); i++)
 			{
 				const float at = rtl && wrap > 0 ? x + wrap - Measure(font, size, drawn[i]) : x;
-				draw->AddText(font, size * scale, At(at, y + size * (float)i), colour, drawn[i].c_str());
+				draw->AddText(font, Grown(size) * scale, At(at, y + Grown(size) * (float)i), colour, drawn[i].c_str());
 			}
 		}
 
@@ -306,16 +346,19 @@ namespace ps5menu
 		// breathing a little (±6 % over 2.4 s) and glowing in the side's colour
 		void Ring(float x, float y, float width, float height, float radius, float time) const
 		{
-			const float breath = 0.94f + 0.06f * std::sin(time * 6.2831853f / 2.4f);
+			// still with Reduce motion, thicker with High contrast (app/menu_access.h)
+			const Access& access = CurrentAccess();
+			const float breath = access.still ? 1.0f : 0.94f + 0.06f * std::sin(time * 6.2831853f / 2.4f);
+			const float thick = access.contrast ? 1.6f : 1.0f;
 			for (int glow = 3; glow >= 1; glow--)
 			{
 				const float out = 4.0f + 5.0f * glow;
 				draw->AddRect(At(x - out, y - out), At(x + width + out, y + height + out), Fade(colours.accent, 0.06f * breath),
 					(radius + out) * scale, 0, 5 * scale);
 			}
-			draw->AddRect(At(x - 2, y - 2), At(x + width + 2, y + height + 2), Fade(colours.ink, 0.9f), (radius + 2) * scale, 0, 4 * scale);
-			draw->AddRect(At(x - 5.5f, y - 5.5f), At(x + width + 5.5f, y + height + 5.5f), Fade(colours.focusEdge, breath),
-				(radius + 5.5f) * scale, 0, 3.5f * scale);
+			draw->AddRect(At(x - 2, y - 2), At(x + width + 2, y + height + 2), Fade(colours.ink, 0.9f), (radius + 2) * scale, 0, 4 * thick * scale);
+			draw->AddRect(At(x - 5.5f * thick, y - 5.5f * thick), At(x + width + 5.5f * thick, y + height + 5.5f * thick), Fade(colours.focusEdge, breath),
+				(radius + 5.5f * thick) * scale, 0, 3.5f * thick * scale);
 		}
 
 		// A card: glass at rest; brighter glass in the ring when focused
@@ -332,7 +375,7 @@ namespace ps5menu
 		{
 			if (wrap <= 0 && Plain(text))
 			{
-				draw->AddText(font, size * scale, At(x, y), colour, text.c_str());
+				draw->AddText(font, Grown(size) * scale, At(x, y), colour, text.c_str());
 				return;
 			}
 			const Lines lines = Break(font, size, text, std::max(0.0f, wrap));
@@ -447,8 +490,8 @@ namespace ps5menu
 				return x + Width(font, size, text);
 			}
 			Letters(text, [&](const std::string& letter) {
-				draw->AddText(font, size * scale, At(x, y), colour, letter.c_str());
-				x += font->CalcTextSizeA(size * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + tracking;
+				draw->AddText(font, Grown(size) * scale, At(x, y), colour, letter.c_str());
+				x += font->CalcTextSizeA(Grown(size) * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + tracking;
 			});
 			return x - tracking;
 		}
@@ -460,7 +503,7 @@ namespace ps5menu
 			const std::string text = ui::Upper(words, ps5lang::Current() == "tr");
 			float width = 24 + (dot ? 22 : 0);
 			if (Spaced(text))
-				Letters(text, [&](const std::string& letter) { width += font->CalcTextSizeA(kChip * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + 1.5f; });
+				Letters(text, [&](const std::string& letter) { width += font->CalcTextSizeA(Grown(kChip) * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + 1.5f; });
 			else
 				width += Width(font, kChip, text) + 1.5f;
 			draw->AddRectFilled(At(x, y), At(x + width, y + 34), fill, 10 * scale);
