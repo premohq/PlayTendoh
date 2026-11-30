@@ -19,6 +19,8 @@ without the keys.
 Put them in **`/data/eden/roms`**, or choose any folder in the Switch side's **Settings > Game files** (its
 first row), on the PS5 or a drive. Switch games can't play from a network share.
 
+**Or anywhere:** a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any folders. Playtendoh finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
+
 ```text
 /data/eden/roms/
 ├── Game [0100000000010000].nsp        a game on its own
@@ -55,6 +57,8 @@ firmware** rows, say what's found. "prod.keys is empty" means the file is there 
 yours again. You can also send keys and firmware from a phone ([how](files.md#from-a-phone)).
 
 A standalone ProsperoEden's files in `/data/prosperoeden` are used while `/data/eden` has no keys.
+
+**Or anywhere Playtendoh looks** (a USB drive, `/data/playtendoh`, `/data/homebrew`): it finds your `prod.keys`, `title.keys` and a firmware folder (`.nca` files) and copies them into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
 
 ## Updates and DLC {#updates}
 

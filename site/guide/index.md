@@ -45,7 +45,7 @@ and this guide never links to any.
    you'll need.
 2. [**Jailbreak and HEN**](jailbreak.md): get the PS5 running homebrew, and let Playtendoh in.
 3. [**Install Playtendoh**](install.md): copy the app to the console and put it on the home screen.
-4. [**The first start**](setup-check.md): the app's five questions, turning on the systems you want,
+4. [**The first start**](setup-check.md): the app's questions, the games and files it finds for you,
    and the Setup check that says what's left.
 5. [**Where your files go**](files.md): every system's folders, and the ways to copy files over.
 

@@ -15,6 +15,8 @@ The 3DS side plays on [Azahar](https://github.com/azahar-emu/azahar) with dynarm
 Put them in **`/data/azahar/games`**, or choose any folder in the 3DS side's **Settings > Game files**
 (its first row), on the PS5, a drive or a [network share](files.md#network-shares).
 
+**Or anywhere:** a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any folders. Playtendoh finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
+
 | Format | How it plays |
 |---|---|
 | `.3ds`, `.cci`, `.cxi`, `.app` | Straight from the folder |

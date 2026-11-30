@@ -14,6 +14,8 @@ Put them in **`/data/melonds/games`**, or choose any folder in the DS side's **S
 (its first row), on the PS5, a drive or a [network share](files.md#network-shares). A game can stay in its
 `.zip`, `.7z`, `.rar` or `.tar`: it's read into memory as it starts, and nothing is unpacked.
 
+**Or anywhere:** a USB drive, the extended storage, `/data/playtendoh` or `/data/homebrew`, in any folders. Playtendoh finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
+
 **Saves:** a `.sav` beside a game is taken the first time the game starts. From then on, its saves are in
 `/data/melonds/saves`.
 
@@ -28,6 +30,8 @@ from your own DS, in **`/data/melonds/bios`**:
 
 **Settings > System** uses them when they're there, and the Setup check's **DS BIOS** row says when
 they're found. Playtendoh includes no BIOS.
+
+**Or anywhere Playtendoh looks** (a USB drive, `/data/playtendoh`, `/data/homebrew`): it finds these files and copies them into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
 
 ## Settings {#settings}
 
