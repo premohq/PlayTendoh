@@ -108,6 +108,32 @@ int main(int argc, char** argv)
 	const ps5discover::Found again = ps5discover::Look(roots, targets, stop);
 	Check(again.files.empty(), "a second look has nothing left to copy");
 
+	// the Wii U's keys.txt: the start makes one with only a comment (port/main_ps5.cpp), and Cemu its own with
+	// its example key; a player's keys found on a drive go in place of either, never of one with keys
+	const std::string drive = usb + "/wiiu keys/keys.txt", key = "d7b00402659ba2abd2cb0db27fa2b656 # a disc of the player's\n";
+	fs::create_directories(usb + "/wiiu keys");
+	std::ofstream(drive) << "# my keys\n" << key;
+	for (const char* there : {"# Add your Wii U disc keys here, one per line.\n", "541b9889519b27d363cd21604b97c67a # example key (can be deleted)\n"})
+	{
+		std::ofstream(targets.discKeys) << there;
+		const ps5discover::Found withKeys = ps5discover::Look(roots, targets, stop);
+		const ps5discover::File* discKeys = FileNamed(withKeys, "keys.txt");
+		Check(discKeys && discKeys->to == std::vector<std::string>{targets.discKeys} && discKeys->from == drive,
+			std::string("a player's keys.txt offered in place of one with ") + (there[0] == '#' ? "only the start's comment" : "Cemu's example key"));
+		std::string copyError;
+		Check(discKeys && ps5discover::Copy(*discKeys, copyError, stop) && Text(targets.discKeys) == Text(drive), "and copied in its place");
+	}
+	std::ofstream(targets.discKeys) << "1234567890abcdef1234567890abcdef # the console's own\n";
+	Check(!FileNamed(ps5discover::Look(roots, targets, stop), "keys.txt"), "one with keys of its own: nothing offered");
+	{
+		std::string copyError;
+		const ps5discover::File over{ps5discover::File::Kind::DiscKeys, "wiiu", "keys.txt", drive, {targets.discKeys}, 0};
+		ps5discover::Copy(over, copyError, stop);
+		Check(Text(targets.discKeys) == "1234567890abcdef1234567890abcdef # the console's own\n", "and never written over");
+	}
+	fs::remove_all(usb + "/wiiu keys");
+	fs::remove(targets.discKeys);
+
 	// a classic console's library looks through a found folder too: there a .zip goes by its first file
 	ps5found::Set("snes", {usb + "/roms/snes"});
 	fs::create_directories(data + "/PS5SNES/games");

@@ -14,6 +14,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <strings.h>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -84,12 +85,6 @@ namespace ps5discover
 		{
 			struct stat info{};
 			return stat(path.c_str(), &info) == 0 && S_ISREG(info.st_mode) ? (uint64_t)info.st_size : 0;
-		}
-
-		bool IsFile(const std::string& path)
-		{
-			struct stat info{};
-			return stat(path.c_str(), &info) == 0 && S_ISREG(info.st_mode);
 		}
 
 		// a file that is there with something in it: what Copy never writes over
@@ -201,7 +196,8 @@ namespace ps5discover
 			return false;
 		}
 
-		// how many disc keys a keys.txt holds: lines that start with 32 hex digits, as Cemu reads them
+		// how many disc keys a keys.txt holds: lines that start with 32 hex digits, as Cemu reads them, but the
+		// example key Cemu writes in one it makes (KeyCache.cpp), which opens no game
 		int DiscKeyCount(const std::string& file)
 		{
 			if (SizeOf(file) > (4u << 20))
@@ -219,7 +215,7 @@ namespace ps5discover
 				int hex = 0;
 				while (hex < 32 && std::isxdigit((unsigned char)p[hex]))
 					hex++;
-				keys += hex == 32;
+				keys += hex == 32 && strncasecmp(p, "541b9889519b27d363cd21604b97c67a", 32) != 0;
 			}
 			std::fclose(f);
 			return keys;
@@ -590,7 +586,7 @@ namespace ps5discover
 					files.push_back(file);
 			}
 			if (const Candidate* keys = Best(walk.discKeys); keys && !targets.discKeys.empty() && keys->path != targets.discKeys &&
-				(!IsFile(targets.discKeys) || DiscKeyCount(targets.discKeys) == 0) && !HasFile(targets.discKeys))
+				DiscKeyCount(targets.discKeys) == 0)
 				files.push_back({File::Kind::DiscKeys, "wiiu", "keys.txt", keys->path, {targets.discKeys}, keys->bytes});
 			return files;
 		}
@@ -722,9 +718,17 @@ namespace ps5discover
 	{
 		// from into to, through to.copying, which is renamed only once all of it is written and synced, and
 		// only while to is still missing or empty
-		bool CopyOne(const std::string& from, const std::string& to, std::string& error, const std::atomic<bool>& stop, std::atomic<uint64_t>* done)
+		// what Copy never writes over: a file with something in it, or for the Wii U's keys.txt, with disc keys in
+		// it (the start makes one with only a comment, app/new_file.h's way, which a player's keys then replace)
+		bool Kept(const std::string& to, bool discKeys)
 		{
-			if (HasFile(to))
+			return discKeys ? DiscKeyCount(to) > 0 : HasFile(to);
+		}
+
+		bool CopyOne(const std::string& from, const std::string& to, std::string& error, const std::atomic<bool>& stop, std::atomic<uint64_t>* done,
+			bool discKeys = false)
+		{
+			if (Kept(to, discKeys))
 				return true; // there already: never written over
 			std::error_code ec;
 			fs::create_directories(Parent(to), ec);
@@ -754,14 +758,14 @@ namespace ps5discover
 			}
 			ok = ok && !stop && !in.bad() && ::fsync(out) == 0;
 			ok = ::close(out) == 0 && ok;
-			if (ok && HasFile(to))
+			if (ok && Kept(to, discKeys))
 				ok = false; // made meanwhile: left as it is
 			if (!ok || ::rename(part.c_str(), to.c_str()) != 0)
 			{
 				::unlink(part.c_str());
 				if (!stop && error.empty())
 					error = to + ": " + std::strerror(errno);
-				return stop ? false : HasFile(to);
+				return stop ? false : Kept(to, discKeys);
 			}
 			::chmod(to.c_str(), 0666);
 			return true;
@@ -774,7 +778,7 @@ namespace ps5discover
 		if (file.kind != File::Kind::Firmware)
 		{
 			for (const std::string& to : file.to)
-				ok = CopyOne(file.from, to, error, stop, done) && ok;
+				ok = CopyOne(file.from, to, error, stop, done, file.kind == File::Kind::DiscKeys) && ok;
 			return ok;
 		}
 		// a firmware: every .nca into a folder beside the one it fills, then each moved in, so a firmware
