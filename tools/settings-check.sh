@@ -28,13 +28,18 @@ PY
 version=$(sed -n 's/^VERSION := *\([^ ]*\).*/\1/p' Makefile)
 flags=(-std=c++20 -O1 -w -DFMT_HEADER_ONLY -DPS5CEMU_LAUNCHER_PREVIEW "-DPS5CEMU_VERSION=\"$version\"" "-DPS5CEMU_DATA=\"$out/data\""
     "-DPLAYTENDOH_REPORT_URL=\"https://reports.example.invalid/v1/report\"" -I "$out/include" -I "$PS5CEMU_SYSROOT/include" -I port -I port/app
-    -I tools/launcher-preview -I "$PS5CEMU_ROOT/.deps/reshade/deps/stb" $(pkg-config --cflags freetype2))
+    -I tools/launcher-preview -I "$PS5CEMU_ROOT/.deps/reshade/deps/stb" $(pkg-config --cflags freetype2 2>/dev/null || true))
+# each file compiled again when it, or a header of the port's, is newer than its object (as the preview's):
+# a header changed under an old object would leave the two disagreeing about a struct
+newest_header=$(find port tools/launcher-preview -name '*.h' -printf '%T@\n' | sort -n | tail -1)
 objects=()
 stale=()
 for source in "${sources[@]}" tools/launcher-preview/settings_check.cpp; do
     object=$out/obj/$(echo "${source%.cpp}" | tr / _).o
     objects+=("$object")
-    [[ -f $object && $object -nt $source ]] || stale+=("$source:$object")
+    if [[ ! -f $object || $source -nt $object ]] || awk -v h="$newest_header" -v o="$(stat -c %Y "$object")" 'BEGIN { exit !(h > o) }'; then
+        stale+=("$source:$object")
+    fi
 done
 if ((${#stale[@]})); then
     printf '%s\n' "${stale[@]}" | xargs -P "$JOBS" -I{} bash -c 'source=${1%%:*}; object=${1#*:}; shift
