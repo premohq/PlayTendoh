@@ -153,7 +153,8 @@ make -s -C "$PS5CEMU_ROOT/port/payloads" PS5_PAYLOAD_SDK="$PS5_PAYLOAD_SDK" OUTP
 # (tools/render-sounds.py, committed), and the sides' tiles the bar shows (tools/render-icons.py)
 ui=$app/assets/ui
 mkdir -p "$ui/fonts" "$ui/sounds" "$ui/icons"
-cp "$PS5CEMU_ROOT/port/ui/wordmark.png" "$ui/"
+# the logo's name: Play's edge, to tint, and its letters in their colours (tools/render-presentation.py)
+cp "$PS5CEMU_ROOT/port/ui/wordmark.png" "$PS5CEMU_ROOT/port/ui/wordmark-colour.png" "$ui/"
 # the in-game menus' DualSense on their Buttons page: Zacksly's drawing (CC BY 3.0, its licence beside it)
 python3 -B "$PS5CEMU_ROOT/tools/render-pad-art.py" "$PS5CEMU_ROOT/port/ui/dualsense.png" "$ui/dualsense.tga"
 cp "$PS5CEMU_ROOT/port/ui/CC-BY-3.0-Zacksly.txt" "$ui/"
