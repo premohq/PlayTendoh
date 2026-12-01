@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools", "triage"))
 import extract  # noqa: E402
 import signatures  # noqa: E402
+import symbols  # noqa: E402
 import triage  # noqa: E402
 
 failures = 0
@@ -163,6 +164,68 @@ def main():
         with quiet() as said:
             code = triage.main(["--build", "9.9.9", "--no-extract", "--cache", cache, "--out", out])
         check(code == 1 and "no reports for 9.9.9" in said.getvalue(), "a build with no reports says so")
+
+        # symbols: a build's map from an nm listing, and the crashes and hangs named from it
+        listing = os.path.join(work, "nm.txt")
+        with open(listing, "w") as f:
+            f.write("0000000000001000 0000000000000100 T main\n"
+                    "0000000000002000 0000000000000200 t (anonymous namespace)::Handler(int, __siginfo*, void*) [clone .llvm.123]\n"
+                    "0000000000003000 0000000000000300 t handlerDumpingSignal(int, __siginfo*, void*)\n"
+                    "0000000000003800 0000000000000010 b a_variable\n"
+                    "0000000000004000 0000000000000100 t PS5Cemu_HangSignal\n"
+                    "0000000000005000 0000000000000400 T Latte::DrawIndexed(unsigned int)\n"
+                    "0000000000006000 0000000000000200 T GX2::SetShader(void*)\n"
+                    "0000000000007000 0000000000000100 T OSSched::Run()\n")
+        maps = os.path.join(work, "symbols")
+        with quiet() as said:
+            code = symbols.main(["--folder", maps, "make", "6.0.0", "--nm", listing])
+        found = symbols.load("6.0.0", folder=maps)
+        check(code == 0 and found and sorted(found.header["handlers"]) == ["cemu", "hang", "port"] and found.header["symbols"] == 7,
+              "symbols: a map from an nm listing, its code only, every handler found (GNU nm's [clone] suffix too)")
+        check(found.name(0x80005010, found.offset(0x80002000, "port")) == "Latte::DrawIndexed(unsigned int)" and
+              found.name(0x80009999, found.offset(0x80002000, "port")) is None and
+              found.name(0x80006300, found.offset(0x80002000, "port")) is None,
+              "an address named through the handler's offset; past the code, or past a function's end, not named")
+        named_reports = os.path.join(work, "named")
+        os.makedirs(named_reports)
+        port_crash = ("[crash] signal 11 at 0x10 (Playtendoh's own handler: Cemu does not run in this session)\n"
+                      "[crash] PS5: rip 0x80005010, rsp 0x7ff0, handler at 0x80002000\n"
+                      "[crash] PS5: code addresses on the stack (64 bytes): 80006010 80005020 80009999\n")
+        hang = ("[hang] the picture stopped: where Cemu's GPU thread and emulated CPU cores are; handler at 0xa0004000\n"
+                "[hang] LatteThread: rip 0xa0005100, code on the stack: a0005100\n"
+                "[hang] OSSched[core=1]: rip 0xa0007010, code on the stack: a0007010\n")
+        for r in [report(40, "crashed", console=0, error="Cemu crashed", log=port_crash),
+                  report(41, "crashed", console=1, error="Cemu crashed", logs=[("log.txt", "PS5: fault address 0x0, handler at 0x90003000\nPS5: rip 0x90006050, rsp 0x1")]),
+                  report(42, "closed", console=2, log=hang),
+                  report(43, "crashed", side="switch", console=3, error="Eden crashed", log=port_crash)]:
+            with open(os.path.join(named_reports, f"{r['id']:08d}.json"), "w") as f:
+                json.dump(r, f)
+        nfacts, _ = extract.update(named_reports, os.path.join(work, "named.json"))
+        nby = {f["id"]: f for f in nfacts}
+        check(nby[40]["handler"] == "0x80002000" and nby[40]["handler_kind"] == "port" and nby[40]["stack"][0] == "0x80006010" and
+              nby[41]["handler_kind"] == "cemu" and nby[41]["rip"] == "0x90006050" and
+              nby[42]["handler_kind"] == "hang" and nby[42]["threads"] == [["LatteThread", "0xa0005100"], ["OSSched[core=1]", "0xa0007010"]],
+              "extract: each handler and its kind, Cemu's lines from its own log, the stack and the hung threads")
+        n40, n41, n42, n43 = (triage.name(nby[i], maps) for i in (40, 41, 42, 43))
+        check(n40["func"] == "Latte::DrawIndexed" and n40["stack_funcs"] == "GX2::SetShader < Latte::DrawIndexed" and
+              n40["shape"] == "in Latte::DrawIndexed", "a crash in Playtendoh's handler: its function, its stack's, its shape")
+        check(n41["func"] == "GX2::SetShader", "a crash in Cemu's handler, from Cemu's own log")
+        check(n42["func"] == "Latte::DrawIndexed" and n42["threads_named"] == "LatteThread: Latte::DrawIndexed; OSSched[core=1]: OSSched::Run",
+              "a hang: each thread's function")
+        check(not n43.get("func"), "a Switch game's crash is its own program's: not named from the eboot's map")
+        sig_func = os.path.join(work, "func.json")
+        with open(sig_func, "w") as f:
+            json.dump({"signatures": [{"id": "C-GX2-SHADER", "title": "In GX2::SetShader", "match": [{"func": "^GX2::SetShader$"}],
+                                       "status": "open", "fixes": []}] + real}, f)
+        nout = os.path.join(work, "named-out")
+        with quiet() as said:
+            code = triage.main(["--build", "6.0.0", "--csv", "--reports", named_reports, "--cache", os.path.join(work, "named.json"),
+                                "--catalog", sig_func, "--symbols", maps, "--out", nout])
+        nmd = open(os.path.join(nout, "6.0.0.md")).read()
+        ncsv = open(os.path.join(nout, "6.0.0.csv")).read()
+        check(code == 0 and "Symbols: 3 of 4 crashes and hangs named" in nmd and "C-GX2-SHADER" in nmd and "`in Latte::DrawIndexed`" in nmd,
+              "triage: crashes named, a signature on a function, the shapes split by function")
+        check("Latte::DrawIndexed" in ncsv.splitlines()[1] and ",function," in ncsv.splitlines()[0], "the CSV's function column")
 
     print("triage: all passed" if not failures else "triage: FAILED")
     return 1 if failures else 0

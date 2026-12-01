@@ -56,17 +56,19 @@ Sword's tools, in `tools/triage/`, standard library only, reading the intake's r
 | `extract.py` | Each report's facts, read once and cached in `build/triage/facts.json` by `FACTS_VERSION` (bump it when what it reads changes): the outcome (`ok`, `no-start`, `crash`, `killed`, and `hang` for a game closed after `[hang]` dumps), a crash's signal, fault address and `rip`, a Switch game's `Loader status`, the first lines that say something went wrong, and the line's shape with its numbers and paths taken out. |
 | `signatures.json` | The catalog of known causes, the first match winning, in the guide's schema. It opens with the Switch loader's key problems (each with the words to give players) and ends with the generic shapes (`C-SIGNAL`, `C-CRASH`, `H-HANG`, `N-NO-START`). |
 | `signatures.py` | `--check` (the schema, the regexes, unique ids, tester-side words) and `--fields` (what a match can name). |
+| `symbols.py` | `make 6.0.0 dist/ps5cemu-v6.0.0.elf`, once a build: the release ELF's functions and crash handlers as a small map (`build/triage/symbols`, about 1.6 MB), with llvm-nm or nm, or `--nm` with a listing saved before. With a map, `triage.py` names the function each crash was in, its stack's and each hung thread's, from the handler's address the report gives; a signature can then match on `func`. The Switch's and Switch 2's crashes are their own programs', named with their own `tools/symbolize-crash.py`. |
 | `triage.py` | One build's summary: `--build 6.0.0` (or a commit), `--compare 5.1.0`, `--csv`, `--game`, `--no-extract`, `--privacy`. It writes `build/triage/out/<build>[-vs-<other>].md` (and `.csv`): totals with consoles and rates per 100 starts, the groups with their computed status, possible regressions, the players' side with its words, the shapes split by game and line, and what matched nothing. |
 
 A fix is in a report's build when its commit is in the build's history (`git merge-base`), else when the
 build's version is the fix's or newer. `tools/tests/test-triage.py` checks the tools on reports it makes.
 
-**A new build, in five commands:**
+**A new build, in six commands:**
 
 ```sh
 export PLAYTENDOH_REPORTS_TOKEN=...                                  # the intake's READ_TOKEN
 python3 -B tools/triage/fetch_reports.py --since 2d --match 6.0.0 --index-only    # a first look
 python3 -B tools/triage/fetch_reports.py --new --store-gz --sample-closed 3       # the reports themselves
+python3 -B tools/triage/symbols.py make 6.0.0 dist/ps5cemu-v6.0.0.elf             # once a build: functions named
 python3 -B tools/triage/triage.py --build 6.0.0 --compare 5.1.0 --csv             # the summary
 python3 -B tools/triage/triage.py --build 6.0.0 --game <title ID or name>         # one game in detail
 ```

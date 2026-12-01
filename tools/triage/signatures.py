@@ -45,7 +45,10 @@ FIELDS = {
     "jit": "True when the app got JIT memory",
     "hen": "True when a HEN jailbroke the app",
     "settings": "the game's settings, as JSON",
-    "shape": "the first telling line with its numbers, addresses and paths taken out",
+    "shape": "the first telling line with its numbers, addresses and paths taken out (in FUNCTION, with a map)",
+    "func": "the function the crash was in, or the first hung thread's, when symbols.py has a map of the build",
+    "stack_funcs": "the stack's first functions, innermost first, joined by <",
+    "threads_named": "each hung thread and the function it is in, NAME: FUNCTION joined by ;",
 }
 
 

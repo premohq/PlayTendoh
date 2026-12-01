@@ -18,7 +18,7 @@ import os
 import re
 import sys
 
-FACTS_VERSION = 1
+FACTS_VERSION = 2  # 2: a crash's handler, stack and hung threads, for symbols.py
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_REPORTS = os.path.join(REPO_ROOT, "build", "triage", "reports")
 DEFAULT_CACHE = os.path.join(REPO_ROOT, "build", "triage", "facts.json")
@@ -33,6 +33,13 @@ SIGNAL = re.compile(r"\bsignal (\d+) at (0x[0-9a-f]+)", re.I)
 RIP = re.compile(r"\brip (0x[0-9a-f]+)", re.I)
 HANG = re.compile(r"^\[hang\]", re.M)
 LOADER = re.compile(r"\bLoader status (\d+)\b")
+# the crash handlers' lines without the [crash] mark: Cemu's, in its own log (patches/cemu/0006)
+CONTEXT = re.compile(r"^PS5: (fault address|rip|machine context|code addresses on the stack)")
+HANDLER = re.compile(r"\bhandler at (0x[0-9a-f]+)", re.I)
+OWN = re.compile(r"(Playtendoh|PS5-ECAM|PS5CEMU-HAR)'s own handler")
+STACK = re.compile(r"code addresses on the stack \([^)]*\):((?: [0-9a-f]+)*)")
+WORDS = re.compile(r"machine context:((?: [0-9a-f]+)+)")
+THREAD = re.compile(r"^\[hang\]\s*([^:]{1,60}): rip (0x[0-9a-f]+)")
 
 
 def shape_text(text):
@@ -59,15 +66,25 @@ def extract(report):
     """The facts of one report: what the signatures match on, and the lines worth reading."""
     error = (report.get("error") or "").strip()
     crash, hangs, fatal = [], [], []
-    signal = fault = rip = ""
-    hang = False
+    signal = fault = rip = handler = kind = ""
+    stack, threads = [], []
+    hang = own = False
     for file, line in log_lines(report):
         line = line.rstrip()
         if not line:
             continue
         m = CRASH.match(line)
-        if m:
-            crash.append(m.group(1))
+        if m or CONTEXT.match(line.strip()):
+            text = m.group(1) if m else line.strip()
+            crash.append(text)
+            if not handler and (h := HANDLER.search(text)):
+                handler, kind = h.group(1), "cemu"
+            if OWN.search(text):
+                own = True
+            if not stack and (st := STACK.search(text)):
+                stack = [f"0x{w}" for w in st.group(1).split()[:8]]
+            if not rip and (w := WORDS.search(text)) and len(w.group(1).split()) > 26:
+                rip = "0x" + w.group(1).split()[26]  # the machine context's word 26 (port/ps5/crash.cpp)
             if not signal and (s := SIGNAL.search(line)):
                 signal, fault = s.group(1), s.group(2)
             if not rip and (r := RIP.search(line)):
@@ -77,9 +94,15 @@ def extract(report):
             hang = True
             if len(hangs) < 3:
                 hangs.append(line.strip()[:200])
+            if not handler and (h := HANDLER.search(line)):
+                handler, kind = h.group(1), "hang"
+            if len(threads) < 6 and (t := THREAD.match(line.strip())):
+                threads.append([t.group(1).strip(), t.group(2)])
             continue
         if len(fatal) < 3 and FATAL.search(line):
             fatal.append(f"{file}: {line.strip()[:200]}")
+    if kind == "cemu" and own:
+        kind = "port"  # Playtendoh's own handler wrote the report (its first line says so)
     loader = LOADER.search(error) or LOADER.search(" ".join(fatal))
     telling = ([f"[crash] {c}" for c in crash[:3]] or hangs[:3] or fatal[:3] or ([error] if error else []))[:3]
     outcome = OUTCOMES.get(report.get("result"), report.get("result") or "unknown")
@@ -95,6 +118,9 @@ def extract(report):
         "result": report.get("result") or "", "outcome": outcome, "seconds": report.get("seconds"),
         "error": error[:300], "loader": loader.group(1) if loader else "",
         "signal": signal, "fault": fault, "rip": rip, "hang": hang,
+        # where the crash handler (or the hang's) was, which of them, the stack's code addresses and the hung threads:
+        # symbols.py names them from a build's map
+        "handler": handler, "handler_kind": kind if handler else "", "stack": stack, "threads": threads,
         "crash": " | ".join(crash[:3])[:400], "fatal": " | ".join(fatal)[:600],
         "firmware": report.get("firmware") or "", "model": report.get("model") or "",
         "jit": bool(report.get("jit")), "hen": bool(report.get("hen")),

@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import extract  # noqa: E402 (tools/triage)
 import signatures as catalog  # noqa: E402
+import symbols  # noqa: E402
 
 REPO_ROOT = extract.REPO_ROOT
 DEFAULT_OUT = os.path.join(REPO_ROOT, "build", "triage", "out")
@@ -136,6 +137,47 @@ def group_status(sig, reports):
     return "; ".join(parts) or sig.get("status", "open")
 
 
+# -- names, from a build's map ---------------------------------------------------------------------------
+
+# the emulators whose games crash in programs of their own, with their own crash reports: no eboot map for them
+OWN_PROGRAMS = ("eden", "eglantine", "porpoise")
+
+
+def name(facts, folder):
+    """The facts with the functions a crash or hang was in, when symbols.py has a map of the report's build:
+    func, stack_funcs and threads_named, and the shape "in FUNCTION". Unchanged otherwise."""
+    if facts.get("emulator") in OWN_PROGRAMS or not facts.get("handler"):
+        return facts
+    found = symbols.load(facts.get("app") or "", folder=folder) if facts.get("app") else None
+    for size in (40, 12, 9, 7):
+        if found or not facts.get("commit"):
+            break
+        found = symbols.load(facts["commit"][:size], folder=folder)
+    if not found:
+        return facts
+    offset = found.offset(int(facts["handler"], 16), facts.get("handler_kind") or "cemu")
+    look = lambda a: found.name(int(a, 16), offset) if a else None
+    named = dict(facts)
+    func = look(facts.get("rip"))
+    stack = []
+    for address in facts.get("stack") or []:
+        f = look(address)
+        if f and symbols.short(f) not in stack:
+            stack.append(symbols.short(f))
+    threads = [(t, look(rip)) for t, rip in facts.get("threads") or []]
+    if not func and threads:
+        func = next((f for _, f in threads if f), None)
+    named["func"] = symbols.short(func) if func else ""
+    named["stack_funcs"] = " < ".join(stack[:3])
+    named["threads_named"] = "; ".join(f"{t}: {symbols.short(f) if f else 'not in the eboot'}" for t, f in threads)
+    named["symbols"] = True
+    if func:
+        named["shape"] = f"in {named['func']}"
+        where = f"in {named['func']}" + (f" < {named['stack_funcs']}" if named["stack_funcs"] else "")
+        named["telling"] = [where] + [line for line in facts.get("telling", []) if line != where][:2]
+    return named
+
+
 # -- the summary ------------------------------------------------------------------------------------------
 
 def consoles(reports):
@@ -166,9 +208,12 @@ def summarize(build, reports, signatures, compare=None, other=None):
     lines += [f"# {title}", ""]
     starts = len(reports)
     received = [r.get("received") or 0 for r in reports]
+    troubles = [r for r in reports if r.get("outcome") in ("crash", "hang")]
+    named = sum(1 for r in troubles if r.get("func"))
     lines.append(f"{starts} reports (game starts) from {consoles(reports)} consoles, received "
                  f"{when(min(received)) if received else '?'} to {when(max(received)) if received else '?'}. "
-                 "No symbols here: name a crash's addresses with tools/symbolize-crash.py and the release's ELF.")
+                 + (f"Symbols: {named} of {len(troubles)} crashes and hangs named from the build's map (symbols.py)."
+                    if named else "No symbols: symbols.py make BUILD ELF names the crashes, or tools/symbolize-crash.py one at a time."))
     lines.append("")
 
     # (a) totals
@@ -280,14 +325,14 @@ def write_csv(path, reports, signatures):
     with open(path, "w", encoding="utf-8", newline="") as file:
         out = csv.writer(file)
         out.writerow(["key", "received", "app", "commit", "side", "emulator", "game", "name", "outcome", "signature", "status",
-                      "firmware", "model", "jit", "hen", "shape"])
+                      "function", "firmware", "model", "jit", "hen", "shape"])
         for r in sorted(reports, key=lambda r: r.get("id") or 0):
             if r.get("outcome") not in PROBLEMS:
                 continue
             sig = catalog.match(signatures, r)
             status = "unmatched" if sig is None else (fix_state(sig, r)[0] or sig.get("status"))
             out.writerow([r["key"], when(r.get("received")), r.get("app"), (r.get("commit") or "")[:9], r.get("side"), r.get("emulator"),
-                          r.get("game"), r.get("name"), r.get("outcome"), sig["id"] if sig else "", status,
+                          r.get("game"), r.get("name"), r.get("outcome"), sig["id"] if sig else "", status, r.get("func", ""),
                           r.get("firmware"), r.get("model"), r.get("jit"), r.get("hen"), r.get("shape")])
 
 
@@ -320,6 +365,7 @@ def main(argv=None):
     parser.add_argument("--reports", default=extract.DEFAULT_REPORTS)
     parser.add_argument("--cache", default=extract.DEFAULT_CACHE)
     parser.add_argument("--catalog", default=catalog.DEFAULT_CATALOG)
+    parser.add_argument("--symbols", default=symbols.DEFAULT_FOLDER, help="where symbols.py keeps the builds' maps")
     parser.add_argument("--out", default=DEFAULT_OUT)
     args = parser.parse_args(argv)
     if not args.build and not args.privacy:
@@ -337,6 +383,7 @@ def main(argv=None):
         facts, _ = extract.update(args.reports, args.cache)
     if args.privacy and not args.build:
         return privacy(args.out, facts)
+    facts = [name(f, args.symbols) for f in facts]
 
     signatures = catalog.load(args.catalog)
     problems = catalog.check(signatures)
