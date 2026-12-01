@@ -904,12 +904,12 @@ void PS5Cemu_ImguiUploads()
 		if (VulkanRenderer* vulkan = VulkanRenderer::GetInstance();
 			vulkan && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 			s_pad = vulkan->GenerateTextureRGBA(rgba, {width, height});
-		// Playtendeux's name, its edge and its letters, keeping their transparency too
+		// Playtendeux's name, Play and tendeux, keeping their transparency too
 		if (VulkanRenderer* vulkan = VulkanRenderer::GetInstance())
 			for (int part = 0; part < 2; part++)
 				if (ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
 						ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
-					(part ? s_wordmark.letters : s_wordmark.edge) = vulkan->GenerateTextureRGBA(rgba, {width, height});
+					(part ? s_wordmark.letters : s_wordmark.play) = vulkan->GenerateTextureRGBA(rgba, {width, height});
 	}
 	std::string path;
 	{

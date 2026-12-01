@@ -176,8 +176,8 @@ namespace ps5eden
 			else
 				ps5log::Line("[switch] the cover {} could not be read for the in-game menu", cover);
 		}
-		// and Playtendeux's name for its menu and loading screen, its edge and its letters (assets/ui/wordmark*.png), as
-		// TGAs beside it too, made again when the app's pictures are newer (538 by 124: ps5menu::kWordmarkWidth)
+		// and Playtendeux's name for its menu and loading screen, Play and tendeux (assets/ui/wordmark*.png), as
+		// TGAs beside it too, made again when the app's pictures are newer (533 by 113: ps5menu::kWordmarkWidth)
 		std::string wordmark[2];
 		for (int part = 0; part < 2; part++)
 		{
@@ -186,7 +186,7 @@ namespace ps5eden
 			const std::string tga = (fs::path(file).parent_path() / (part ? "ecam-wordmark-colour.tga" : "ecam-wordmark.tga")).string();
 			std::error_code ec, older;
 			const bool kept = fs::exists(tga, ec) && fs::last_write_time(tga, ec) >= fs::last_write_time(png, older) && !older;
-			if (kept || (ps5tga::Load(png, 538, 124, rgba, width, height, ui::DecodeFile) && ps5tga::Save(tga, rgba, width, height)))
+			if (kept || (ps5tga::Load(png, 533, 113, rgba, width, height, ui::DecodeFile) && ps5tga::Save(tga, rgba, width, height)))
 				wordmark[part] = tga;
 		}
 		{

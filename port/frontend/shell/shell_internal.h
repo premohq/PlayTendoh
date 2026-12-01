@@ -875,8 +875,8 @@ namespace ps5shell
 
 		// the hub
 		int m_hubGame = -1;
-		std::string m_wordmark; // the logo's name: Play's edge, a white shape to tint (port/ui/wordmark.png)
-		std::string m_wordmarkColour; // and its letters in their own colours, drawn over it (wordmark-colour.png)
+		std::string m_wordmark; // the logo's name: Play, a white shape to tint (port/ui/wordmark.png)
+		std::string m_wordmarkColour; // and tendeux in its own colours, drawn beside it (wordmark-colour.png)
 		std::string m_consoleIcons; // the consoles' icons' folder (port/ui/consoles)
 		// the layout's question, and Orbit
 		std::function<void()> m_layoutThen;

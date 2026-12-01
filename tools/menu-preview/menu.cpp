@@ -309,7 +309,7 @@ int main(int argc, char* argv[])
 	int padW = 0, padH = 0, padN = 0;
 	unsigned char* padPixels = stbi_load((fonts + "/../dualsense.png").c_str(), &padW, &padH, &padN, 4);
 	const Texture pad{padPixels, padW, padH};
-	// Playtendeux's name: its edge and its letters (port/ui/wordmark*.png)
+	// Playtendeux's name: Play and tendeux (port/ui/wordmark*.png)
 	int markW = 0, markH = 0, markN = 0, lettersW = 0, lettersH = 0;
 	unsigned char* markPixels = stbi_load((fonts + "/../wordmark.png").c_str(), &markW, &markH, &markN, 4);
 	unsigned char* lettersPixels = stbi_load((fonts + "/../wordmark-colour.png").c_str(), &lettersW, &lettersH, &markN, 4);

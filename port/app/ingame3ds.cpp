@@ -1629,10 +1629,10 @@ namespace ps5ingame3ds
 				if (!g.pad && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 					g.pad = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
 				for (int part = 0; part < 2; part++)
-					if (!(part ? g.wordmark.letters : g.wordmark.edge) &&
+					if (!(part ? g.wordmark.letters : g.wordmark.play) &&
 						ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
 							ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
-						(part ? g.wordmark.letters : g.wordmark.edge) = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+						(part ? g.wordmark.letters : g.wordmark.play) = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};

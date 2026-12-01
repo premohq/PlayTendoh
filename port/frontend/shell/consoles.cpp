@@ -358,14 +358,14 @@ namespace ps5shell
 	float Shell::DrawWordmark(Canvas& canvas, float x, float centreY, float height, uint32_t colour)
 	{
 		// Playtendeux's name in the approved lettering: Play as the PlayStation logo has it, tendeux in Nu
-		// Hanafudaya. Its look (the owner's, 30 November 2026): Play black inside an edge of colour (the text's:
-		// white on the dark looks, ink on the light ones), tendeux in the consoles' colours, drawn as they are
+		// Hanafudaya. Its look (the owner's, 1 December 2026): Play solid in the text's colour, as it always was
+		// (white on the dark looks, ink on the light ones), tendeux in the consoles' colours, drawn as they are
 		// (tools/render-presentation.py makes both pictures, the same size)
-		const float width = height * 1076 / 248;
+		const float width = height * 1065 / 226;
 		const Box box{x, centreY - height / 2, width, height};
-		const ui::Picture& edge = m_images->Get(m_wordmark);
-		if (edge.texture)
-			canvas.Image(edge.texture, box, 0, colour);
+		const ui::Picture& play = m_images->Get(m_wordmark);
+		if (play.texture)
+			canvas.Image(play.texture, box, 0, colour);
 		const ui::Picture& letters = m_images->Get(m_wordmarkColour);
 		if (letters.texture)
 			canvas.Image(letters.texture, box, 0, 0xffffffff);

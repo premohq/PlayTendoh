@@ -56,8 +56,6 @@ TAGLINE = "An all-in-one emulator for PS5"
 TAIL_SCALE, TAIL_WIDTH = 0.75, 0.85  # tendeux beside Play (the owner's): its size and its width
 TRACKING = 0.025  # each letter this much of the name's size closer to the last than its face sets it
 JOIN = 0.09  # and tendeux's t this much further from Play's y, which would otherwise touch it
-EDGE = 0.045  # Play's edge, this much of the name's size wide (the owner's: Play black with an edge, 30 Nov)
-PLAY_FILL = (0x0b, 0x0d, 0x12)  # Play's letters: black
 TAIL_COLOURS = [(0x5a, 0xa9, 0xff), (0xf4, 0xb6, 0x3f), (0x7e, 0xd9, 0x57), (0xf2, 0x43, 0x4f)]  # Wii U, 3DS, DS, Switch
 TAGLINE_COLOUR = (0xc9, 0xd3, 0xe0)
 SUPERSAMPLE = 4
@@ -106,11 +104,11 @@ def letters(face, text, track):
 def wordmark_layers(size):
     """The name's two parts as one word on one baseline: HEAD in the title's face at size, TAIL in the
     tail's at TAIL_SCALE of the size at which its d would stand as tall as HEAD's l, TAIL_WIDTH as wide,
-    every letter TRACKING closer than the faces set them. Its look (the owner's, 30 November 2026): HEAD
-    filled PLAY_FILL inside an EDGE of the text's colour, TAIL in the consoles' colours (TAIL_COLOURS, left
-    to right). Returns (edge, colour, ascent): the edge white on clear, for the one drawing it to tint (the
-    launcher's text colour: white on its dark looks, ink on its light ones), and the letters in their own
-    colours, to draw over it untinted; both the same size, ascent the baseline's y in them."""
+    every letter TRACKING closer than the faces set them. Its look (the owner's, 1 December 2026): HEAD as it
+    always was, solid in the text's colour, and TAIL in the consoles' colours (TAIL_COLOURS, left to right).
+    Returns (play, colour, ascent): Play white on clear, for the one drawing it to tint (the launcher's text
+    colour: white on its dark looks, ink on its light ones), and tendeux in its colours, to draw over it
+    untinted; both the same size, ascent the baseline's y in them."""
     head = font(HEAVY, size)
     if not TAIL_FONTS:
         parts = [(letters(head, NAME, size * TRACKING), 1.0)]
@@ -119,8 +117,7 @@ def wordmark_layers(size):
         tail = font(TAIL_FONTS, max(8, round(matched * TAIL_SCALE)))
         parts = [(letters(head, HEAD, size * TRACKING), 1.0), (letters(tail, TAIL, tail.size * TRACKING), TAIL_WIDTH)]
     base = max(part[2] for part, _ in parts)
-    edge = max(1, round(size * EDGE))
-    shape = (sum(part[0].width for part, _ in parts) + 4 * edge, max(part[0].height for part, _ in parts) + round(base) + 4 * edge)
+    shape = (sum(part[0].width for part, _ in parts), max(part[0].height for part, _ in parts) + round(base))
     masks = []
     pen = parts[0][0][1]  # where the next part's origin goes: after the last letter, TRACKING closer
     for (image, origin, baseline, advance), width in parts:
@@ -128,16 +125,14 @@ def wordmark_layers(size):
             image = image.resize((max(1, round(image.width * width)), image.height), Image.LANCZOS)
             origin, advance = origin * width, advance * width
         mask = Image.new("L", shape, 0)
-        mask.paste(image.getchannel("A"), (2 * edge + max(0, round(pen - origin)), 2 * edge + round(base - baseline)))
+        mask.paste(image.getchannel("A"), (max(0, round(pen - origin)), round(base - baseline)))
         masks.append(mask)
         pen += advance - size * TRACKING + size * JOIN
     head_mask = masks[0]
     tail_mask = masks[1] if len(masks) > 1 else Image.new("L", shape, 0)
-    outline = head_mask.filter(ImageFilter.MaxFilter(2 * edge + 1))
-    edge_layer = Image.new("RGBA", shape, WHITE[:3] + (0,))
-    edge_layer.putalpha(outline)
-    colour = Image.new("RGBA", shape, PLAY_FILL + (0,))
-    colour.putalpha(head_mask)
+    play = Image.new("RGBA", shape, WHITE[:3] + (0,))
+    play.putalpha(head_mask)
+    colour = Image.new("RGBA", shape, (0, 0, 0, 0))
     box = tail_mask.getbbox()
     if box:
         ramp = Image.new("RGB", (box[2] - box[0], 1))
@@ -149,16 +144,16 @@ def wordmark_layers(size):
         fill.paste(ramp.resize((box[2] - box[0], shape[1])).convert("RGBA"), (box[0], 0))
         fill.putalpha(tail_mask)
         colour.alpha_composite(fill)
-    union = ImageChops.lighter(outline, tail_mask).getbbox()  # the edge and both parts' letters
-    return edge_layer.crop(union), colour.crop(union), 2 * edge + base - union[1]
+    union = ImageChops.lighter(head_mask, tail_mask).getbbox()  # both parts' letters
+    return play.crop(union), colour.crop(union), base - union[1]
 
 
 def wordmark(size):
-    """The name as the art shows it, on the launcher's dark ink: wordmark_layers' edge in white under its
-    letters. Returns (width, ascent, descent, draw), draw(image, x, baseline) putting it there, its letters'
+    """The name as the art shows it, on the launcher's dark ink: wordmark_layers' Play in white, tendeux in its
+    colours. Returns (width, ascent, descent, draw), draw(image, x, baseline) putting it there, its letters'
     left edge at x."""
-    edge, colour, ascent = wordmark_layers(size)
-    word = edge.copy()
+    play, colour, ascent = wordmark_layers(size)
+    word = play.copy()
     word.alpha_composite(colour)
     return word.width, ascent, word.height - ascent, lambda target, x, y: target.alpha_composite(word, (round(x), round(y - ascent)))
 
@@ -387,8 +382,8 @@ def tile():
 
 def name_alone():
     """The name alone, cut to its letters, as the launcher (port/ui/wordmark.png and wordmark-colour.png) and the
-    site (site/style.css) draw it: its edge white on clear, which each tints to its text's colour, and its
-    letters in their colours, drawn over the edge as they are."""
+    site (site/style.css) draw it: Play white on clear, which each tints to its text's colour, and tendeux in its
+    colours, drawn over it as it is."""
     return wordmark_layers(240)[:2]
 
 
@@ -513,11 +508,11 @@ def main():
         banner().save(banner_path)
         print(f"{banner_path}: 2560x640")
     if wordmark_path:
-        edge, colour = name_alone()
-        edge.save(wordmark_path)
+        play, colour = name_alone()
+        play.save(wordmark_path)
         colour_path = os.path.splitext(wordmark_path)[0] + "-colour.png"
         colour.save(colour_path)
-        print(f"{wordmark_path} and {colour_path}: {edge.width}x{edge.height}")
+        print(f"{wordmark_path} and {colour_path}: {play.width}x{play.height}")
     if svg_path:
         with open(svg_path, "w") as out:
             out.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 218">' + mark_svg() + "</svg>\n")

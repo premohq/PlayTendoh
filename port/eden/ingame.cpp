@@ -37,7 +37,7 @@ namespace ps5ingamenx
 		// the game, from the session file (Start)
 		std::mutex s_mutex;
 		std::string s_title, s_details, s_coverPath;
-		std::string s_wordmarkPath[2]; // Playtendeux's name: its edge, its letters (TGAs: port/eden/launch.cpp)
+		std::string s_wordmarkPath[2]; // Playtendeux's name: Play, tendeux (TGAs: port/eden/launch.cpp)
 		std::string s_root;		// the app's data folder (its amiibo/)
 		std::string s_game;		// the title ID the launcher keeps the game's settings under
 		bool s_session = false; // a session file was there: this side's screens are drawn
@@ -160,7 +160,7 @@ namespace ps5ingamenx
 			bool pending = false; // a frame's draw data waits for the render pass
 			bool picturesTried = false;
 			Texture cover, blur, pad; // pad: the Buttons page's DualSense (assets/ui/dualsense.tga)
-			Texture wordmarkEdge, wordmarkLetters; // Playtendeux's name, as TGAs the launcher left beside the session
+			Texture wordmarkPlay, wordmarkLetters; // Playtendeux's name, as TGAs the launcher left beside the session
 		};
 		Gpu g;
 		ps5menu::SideMenu s_side;
@@ -358,7 +358,7 @@ namespace ps5ingamenx
 					file = s_wordmarkPath[part];
 				}
 				if (!file.empty() && ps5tga::Load(file, ps5menu::kWordmarkWidth, ps5menu::kWordmarkHeight, rgba, width, height))
-					(part ? g.wordmarkLetters : g.wordmarkEdge) = MakeTexture(cmd, rgba, width, height);
+					(part ? g.wordmarkLetters : g.wordmarkPlay) = MakeTexture(cmd, rgba, width, height);
 			}
 			if (path.empty() || !ps5tga::Load(path, ps5menu::kLoadingCoverWidth, ps5menu::kLoadingCoverHeight, rgba, width, height))
 			{
@@ -517,7 +517,7 @@ namespace ps5ingamenx
 				loading.progress = (float)s_shadersDone / of;
 			loading.cover = {g.cover.id, g.cover.width, g.cover.height};
 			loading.blur = {g.blur.id, g.blur.width, g.blur.height};
-			loading.wordmark = {g.wordmarkEdge.id, g.wordmarkLetters.id};
+			loading.wordmark = {g.wordmarkPlay.id, g.wordmarkLetters.id};
 			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kRed,
 				{g.big, g.chip, g.body, g.row, g.small}, loading, time, alpha);
 		}
@@ -841,7 +841,7 @@ namespace ps5ingamenx
 			header.coverWidth = (float)g.cover.width;
 			header.coverHeight = (float)g.cover.height;
 			header.pad = g.pad.id;
-			header.wordmark = {g.wordmarkEdge.id, g.wordmarkLetters.id};
+			header.wordmark = {g.wordmarkPlay.id, g.wordmarkLetters.id};
 			s_side.Draw(canvas, {g.head, g.body, g.row, g.small, g.chip}, header, MenuRows(settings, s_exitAfterGame), Tiles(settings),
 				{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
 		}
