@@ -884,8 +884,8 @@ namespace ps5ingamenx
 				root = value;
 			else if (key == "watermark")
 				watermark = value; // a pre-release's (app/prerelease.h), in the menus' language; none in a release
-			else if (key == "access" && value.size() == 3)
-				ps5menu::CurrentAccess() = {value[0] == '1', value[1] == '1', value[2] == '1'}; // Settings > Accessibility (app/menu_access.h)
+			else if (key == "access" && value.size() >= 3) // Settings > Accessibility and the theme's light (app/menu_access.h)
+				ps5menu::CurrentAccess() = {value[0] == '1', value[1] == '1', value[2] == '1', value.size() > 3 && value[3] == '1'};
 		}
 		const bool session = in.is_open() && !title.empty();
 		in.close();

@@ -280,8 +280,10 @@ int main(int argc, char* argv[])
 		return 2;
 	}
 	const std::string out = argv[1], fonts = argv[2], backdrop = argc > 3 ? argv[3] : "";
-	// Settings > Accessibility, as a game gets it (app/menu_access.h): PREVIEW_LARGER_TEXT, PREVIEW_HIGH_CONTRAST
-	ps5menu::CurrentAccess() = {std::getenv("PREVIEW_LARGER_TEXT") != nullptr, std::getenv("PREVIEW_HIGH_CONTRAST") != nullptr, false};
+	// Settings > Accessibility, as a game gets it (app/menu_access.h): PREVIEW_LARGER_TEXT, PREVIEW_HIGH_CONTRAST; PREVIEW_LIGHT
+	// as after a light launcher theme
+	ps5menu::CurrentAccess() = {std::getenv("PREVIEW_LARGER_TEXT") != nullptr, std::getenv("PREVIEW_HIGH_CONTRAST") != nullptr, false,
+		std::getenv("PREVIEW_LIGHT") != nullptr};
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	io.DisplaySize = {(float)kW, (float)kH};

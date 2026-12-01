@@ -72,28 +72,28 @@ namespace ps5menu
 			{
 				const bool appearing = ImGui::IsWindowAppearing();
 				const Canvas canvas{ImGui::GetWindowDrawList(), scale, origin, ps5menu::Shown(colours)};
-				canvas.draw->AddRectFilled({0, 0}, io.DisplaySize, colours.dim);
+				canvas.draw->AddRectFilled({0, 0}, io.DisplaySize, canvas.colours.dim);
 				canvas.Panel(260, 110, 1400, 860);
 				// tr: over the in-game keyboard: what the game asks to have typed
-				canvas.Text(fonts.caption, 20, 300, 136, colours.kicker, ui::Upper(Tr("The game asks for"), ps5lang::Current() == "tr"));
-				canvas.Text(fonts.heading, 32, 300, 170, colours.title, ask.hint.empty() ? Tr("Some text") : ask.hint, 1320);
+				canvas.Text(fonts.caption, 20, 300, 136, canvas.colours.kicker, ui::Upper(Tr("The game asks for"), ps5lang::Current() == "tr"));
+				canvas.Text(fonts.heading, 32, 300, 170, canvas.colours.title, ask.hint.empty() ? Tr("Some text") : ask.hint, 1320);
 				canvas.Row(300, 236, 1320, 72, false);
 				float textRight = 1590;
 				if (ask.counted && ask.maxLength >= 0)
 				{
 					const std::string count = fmt::format("{} / {}", ps5keyboard::Utf16Length(typed), ask.maxLength);
-					canvas.TextRight(fonts.caption, 20, 1590, 262, colours.accent, count);
+					canvas.TextRight(fonts.caption, 20, 1590, 262, canvas.colours.accent, count);
 					textRight -= canvas.Width(fonts.caption, 20, count) + 24;
 				}
-				canvas.Text(fonts.label, 24, 330, 258, colours.text, Tail(canvas, fonts.label, typed + "_", textRight - 330));
+				canvas.Text(fonts.label, 24, 330, 258, canvas.colours.text, Tail(canvas, fonts.label, typed + "_", textRight - 330));
 				if (!ask.error.empty())
-					canvas.Text(fonts.caption, 20, 300, 320, colours.accent, ask.error, 1320);
+					canvas.Text(fonts.caption, 20, 300, 320, canvas.colours.accent, ask.error, 1320);
 
 				const std::vector<ps5keyboard::Page>& pages = ps5keyboard::Pages(ps5lang::Current(), true);
 				m_page = std::clamp(m_page, 0, (int)pages.size() - 1);
 				const ps5keyboard::Page& page = pages[m_page];
 				// the page L1 and R1 go to next, by the letters it has ("abc", "äöü", "абв", "#+=")
-				canvas.TextRight(fonts.caption, 20, 1620, 136, colours.kicker, ps5lang::TrF("L1 R1: {0}", pages[(m_page + 1) % pages.size()].label));
+				canvas.TextRight(fonts.caption, 20, 1620, 136, canvas.colours.kicker, ps5lang::TrF("L1 R1: {0}", pages[(m_page + 1) % pages.size()].label));
 
 				// a key: true when chosen (Cross, or a touch of the touchpad's click). Its ID is its place's,
 				// so the focus stays where it was when Shift changes the keys
@@ -111,7 +111,7 @@ namespace ps5menu
 					first = false;
 					canvas.Row(x, y, width, height, ImGui::IsItemFocused());
 					// as the launcher's keys have them; a longer language's word a little smaller, never out of its key
-					canvas.TextFit(fonts.body, 26, x + width / 2, y + (height - 30) / 2, colours.text, label, width - 16, Canvas::Align::Centre);
+					canvas.TextFit(fonts.body, 26, x + width / 2, y + (height - 30) / 2, canvas.colours.text, label, width - 16, Canvas::Align::Centre);
 					return chosen;
 				};
 				// as many rows as the language's tallest page has, five lower than four; the keys as wide as
@@ -166,7 +166,7 @@ namespace ps5menu
 						chosen = button;
 				}
 
-				canvas.draw->AddLine(canvas.At(300, 900), canvas.At(1620, 900), colours.line, scale);
+				canvas.draw->AddLine(canvas.At(300, 900), canvas.At(1620, 900), canvas.colours.line, scale);
 				float x = 300;
 				const std::vector<std::pair<const char*, std::string>> hints = {
 					// tr: the in-game keyboard's hints: Cross types the focused key

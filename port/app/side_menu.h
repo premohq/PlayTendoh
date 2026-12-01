@@ -11,9 +11,11 @@
 // from the list's ends onto the quick actions; Left and Right move along the quick actions or change
 // a setting; Cross chooses, or opens and closes a category (Right opens it, Left closes it); Circle
 // closes the open category, else the menu. What cannot be undone (leaving the game, loading a state)
-// is held: a ring fills over 600 ms. The focus is a tint of the side's colour with a bar at its left,
-// gliding between rows; on the quick actions, the focused one is filled in that colour. An open
-// category's rows hang off a thin guide line. tools/preview-menu.sh draws it on the PC.
+// is held: a ring fills over 600 ms. It looks as the launcher's Settings: the rows on a card (leaving the
+// game on one of its own), a hairline between them, the focus a tint of the side's colour inside an edge
+// of it, gliding between rows, and an on or off setting a switch; on the quick actions, the focused one
+// is filled in that colour. An open category's rows hang off a thin guide line. With a light launcher
+// theme the sheet is light (app/menu_access.h). tools/preview-menu.sh draws it on the PC.
 
 #pragma once
 
@@ -254,9 +256,11 @@ namespace ps5menu
 			// the sheet: glass, darker at its foot, the side's colour a glow in its top corner; its edge a
 			// hairline with a soft shadow beyond it
 			const ImVec2 sheetA = canvas.At(kX, kY), sheetB = canvas.At(kX + kWidth, kY + kHeight);
-			draw->AddRectFilledMultiColor({0, sheetA.y}, sheetB, Colour(0x0c1120, 0xee), Colour(0x0c1120, 0xee), Colour(0x06080f, 0xf6),
-				Colour(0x06080f, 0xf6));
-			draw->AddRectFilledMultiColor({0, sheetA.y}, canvas.At(kX + kWidth, kY + 420), Fade(c.accent, 0.11f), Fade(c.accent, 0.11f),
+			// (a light launcher theme's: frosted white, as its Settings, app/menu_access.h)
+			const bool lit = LightSheet();
+			const ImU32 sheetFoot = lit ? c.panel : Colour(0x06080f, CurrentAccess().contrast ? 0xff : 0xf6);
+			draw->AddRectFilledMultiColor({0, sheetA.y}, sheetB, c.panel, c.panel, sheetFoot, sheetFoot);
+			draw->AddRectFilledMultiColor({0, sheetA.y}, canvas.At(kX + kWidth, kY + 420), Fade(c.accent, lit ? 0.06f : 0.11f), Fade(c.accent, lit ? 0.06f : 0.11f),
 				Fade(c.accent, 0.0f), Fade(c.accent, 0.0f));
 			draw->AddRectFilledMultiColor({sheetB.x, sheetA.y}, {sheetB.x + 36 * s, sheetB.y}, Colour(0x000000, 0x50), Colour(0x000000, 0),
 				Colour(0x000000, 0), Colour(0x000000, 0x50));
@@ -275,19 +279,19 @@ namespace ps5menu
 					draw->AddRectFilled({a.x - shadow * 2 * s, a.y + (4 + shadow * 3) * s}, {b.x + shadow * 2 * s, b.y + (8 + shadow * 4) * s},
 						IM_COL32(0, 0, 0, 34), (12 + shadow * 4) * s);
 				draw->AddImageRounded(header.cover, a, b, {0, 0}, {1, 1}, IM_COL32_WHITE, 12 * s);
-				draw->AddRect(a, b, Colour(0xffffff, 0x26), 12 * s, 0, line);
+				draw->AddRect(a, b, c.rowEdge, 12 * s, 0, line);
 			}
 			else
 			{
-				box(kCoverX, kCoverY, coverWidth, coverHeight, Colour(0xffffff, 0x0c), 12);
-				canvas.Icon("resume", kCoverX + coverWidth / 2, kCoverY + coverHeight / 2, Colour(0xffffff, 0x30));
+				box(kCoverX, kCoverY, coverWidth, coverHeight, c.row, 12);
+				canvas.Icon("resume", kCoverX + coverWidth / 2, kCoverY + coverHeight / 2, c.faint);
 			}
 			const float textX = kCoverX + coverWidth + 26, textWidth = kX + kWidth - 40 - textX;
 			float chipX = textX;
 			if (!header.system.empty())
-				chipX = canvas.Chip(fonts.chip, chipX, kCoverY + 4, header.system, c.accent, Fade(c.accent, 0.16f), true);
+				chipX = canvas.Chip(fonts.chip, chipX, kCoverY + 4, header.system, c.kicker, Fade(c.accent, 0.16f), true);
 			if (!header.status.empty())
-				chipX = canvas.Chip(fonts.chip, chipX, kCoverY + 4, header.status, c.copy, Colour(0xffffff, 0x10));
+				chipX = canvas.Chip(fonts.chip, chipX, kCoverY + 4, header.status, c.copy, c.row);
 			canvas.TextFit(fonts.heading, kHeading, textX, kCoverY + 46, c.title, header.title, textWidth);
 			canvas.TextFit(fonts.caption, kCaption, textX, kCoverY + 92, c.faint, header.details, textWidth);
 
@@ -309,15 +313,15 @@ namespace ps5menu
 					}
 					else
 					{
-						draw->AddCircleFilled(canvas.At(cx, cy), radius * s, Colour(0xffffff, 0x10), 48);
-						draw->AddCircle(canvas.At(cx, cy), radius * s, Colour(0xffffff, 0x14), 48, line);
+						draw->AddCircleFilled(canvas.At(cx, cy), radius * s, c.row, 48);
+						draw->AddCircle(canvas.At(cx, cy), radius * s, c.rowEdge, 48, line);
 					}
 					canvas.Icon(tile.icon, cx, cy, focused ? c.accentInk : c.text);
 					if (focused && tile.hold && m_holdProgress > 0)
 						canvas.HoldRing(cx, cy, radius + 6, m_holdProgress, c.title);
 					canvas.TextFit(fonts.caption, kCaption, cx, kTilesTop + 84, focused ? c.title : c.copy, tile.label, width - 8, Canvas::Align::Centre);
 					if (!tile.caption.empty())
-						canvas.TextFit(fonts.caption, kCaption - 3, cx, kTilesTop + 108, focused ? c.accent : c.faint, tile.caption, width - 8,
+						canvas.TextFit(fonts.caption, kCaption - 3, cx, kTilesTop + 108, focused ? c.kicker : c.faint, tile.caption, width - 8,
 							Canvas::Align::Centre);
 				}
 			}
@@ -329,7 +333,26 @@ namespace ps5menu
 			m_scrollShown += (m_scroll - m_scrollShown) * (m_ringValid ? 1.0f - std::exp(-16.0f * dt) : 1.0f);
 			draw->PushClipRect(canvas.At(kX, listTop - 8), canvas.At(kX + kWidth, kListBottom + 8), true);
 
-			// the focus: a tint of the side's colour with a bar at its left, gliding to the focused row
+			// the rows on cards, as the launcher's Settings has them: one for the list, another for what is set apart
+			// (leaving the game), a hairline between two rows of the list
+			for (int first = 0; first < (int)shown.size();)
+			{
+				int last = first;
+				while (last + 1 < (int)shown.size() && !shown[last + 1].row->apart)
+					last++;
+				const float top = listTop + shown[first].y - m_scrollShown - 6, bottom = listTop + shown[last].y - m_scrollShown + kRowHeight + 6;
+				box(kInsetX - 22, top, kInnerWidth + 28, bottom - top, c.row, 20);
+				draw->AddRect(canvas.At(kInsetX - 22, top), canvas.At(kInsetX + kInnerWidth + 6, bottom), c.rowEdge, 20 * s, 0, line);
+				for (int i = first; i < last; i++)
+					if (shown[i].depth == 0 && shown[i + 1].depth == 0 && (m_onTiles || (i != at && i + 1 != at)))
+					{
+						const float between = listTop + (shown[i].y + kRowHeight + shown[i + 1].y) / 2 - m_scrollShown;
+						draw->AddLine(canvas.At(kInsetX + 4, between), canvas.At(kInsetX + kInnerWidth - 10, between), c.line, line);
+					}
+				first = last + 1;
+			}
+
+			// the focus: a tint of the side's colour inside an edge of it, as the launcher's, gliding to the focused row
 			if (!m_onTiles && !shown.empty())
 			{
 				const float indent = shown[at].depth > 0 ? 28.0f : 0.0f;
@@ -342,10 +365,10 @@ namespace ps5menu
 				m_ring[3] = kRowHeight;
 				m_ringValid = true;
 				const ImU32 tint = shown[at].row->apart ? c.bad : c.accent;
-				box(m_ring[0], m_ring[1], m_ring[2], m_ring[3], Fade(tint, 0.17f), 14);
-				draw->AddRect(canvas.At(m_ring[0], m_ring[1]), canvas.At(m_ring[0] + m_ring[2], m_ring[1] + m_ring[3]), Fade(tint, 0.38f), 14 * s,
-					0, line);
-				box(m_ring[0] + 6, m_ring[1] + 14, 4, m_ring[3] - 28, tint, 2);
+				const float edge = (CurrentAccess().contrast ? 3.0f : 2.0f) * line;
+				box(m_ring[0], m_ring[1], m_ring[2], m_ring[3], Fade(tint, lit ? 0.12f : 0.17f), 14);
+				draw->AddRect(canvas.At(m_ring[0], m_ring[1]), canvas.At(m_ring[0] + m_ring[2], m_ring[1] + m_ring[3]), Fade(tint, 0.9f), 14 * s, 0,
+					edge);
 			}
 			else
 				m_ringValid = false;
@@ -367,8 +390,6 @@ namespace ps5menu
 				const float y = listTop + shown[i].y - m_scrollShown;
 				if (y + kRowHeight < listTop - 8 || y > kListBottom + 8)
 					continue;
-				if (row.apart)
-					draw->AddLine(canvas.At(kInsetX, y - kApart / 2), canvas.At(kInsetX + kInnerWidth, y - kApart / 2), Colour(0xffffff, 0x14), line);
 				const bool focused = !m_onTiles && i == at;
 				const bool child = shown[i].depth > 0;
 				const float indent = child ? 28.0f : 0.0f;
@@ -380,7 +401,7 @@ namespace ps5menu
 				float right = x + width - 14;
 				if (category)
 				{
-					canvas.Chevron(right - 4, y + kRowHeight / 2, focused ? c.text : c.faint, m_open == row.id ? Canvas::Point::Down : Canvas::Point::Right);
+					canvas.Chevron(right - 4, y + kRowHeight / 2, focused ? c.kicker : c.faint, m_open == row.id ? Canvas::Point::Down : Canvas::Point::Right);
 					right -= 28;
 				}
 				// what goes right of the label: a hold's ring, a slider, the value
@@ -396,33 +417,49 @@ namespace ps5menu
 					const char* hold = ps5lang::Tr("Hold");
 					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, c.copy, hold, 140, Canvas::Align::Right);
 				}
+				else if (row.setting && (row.value == ps5lang::Tr("On") || row.value == ps5lang::Tr("Off")))
+				{
+					// an on or off setting: a switch, as the launcher's
+					const bool on = row.value == ps5lang::Tr("On");
+					const float w = 54, h = 30, left = right - w, top = y + (kRowHeight - h) / 2;
+					box(left, top, w, h, on ? c.accent : lit ? Colour(0x0b1220, 0x22) : Colour(0xffffff, 0x24), h / 2);
+					if (focused || CurrentAccess().contrast)
+						draw->AddRect(canvas.At(left, top), canvas.At(left + w, top + h), on ? Fade(c.accent, 0.9f) : c.focusEdge, h / 2 * s, 0, line);
+					const float knobX = on ? left + w - h / 2 : left + h / 2;
+					draw->AddCircleFilled(canvas.At(knobX, top + h / 2), (h / 2 - 4) * s, Colour(0xffffff), 24);
+					if (lit && !on)
+						draw->AddCircle(canvas.At(knobX, top + h / 2), (h / 2 - 4) * s, c.rowEdge, 24, line);
+					valueLeft = left - 12;
+				}
 				else if (!row.value.empty())
 				{
 					const bool arrows = focused && row.setting;
 					if (arrows)
 					{
-						canvas.Chevron(right - 4, y + kRowHeight / 2, c.accent);
+						canvas.Chevron(right - 4, y + kRowHeight / 2, c.kicker);
 						right -= 22;
 					}
 					const float labelRoom = canvas.Width(labelFont, labelSize, row.label) + 36;
 					const float sliderWidth = row.slider >= 0 ? 150 : 0;
 					// the value has what the label leaves it, and at least a third of the row
 					const float valueRoom = std::max(width * 0.34f, right - x - 20 - labelRoom - sliderWidth);
-					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, focused ? c.text : c.faint, row.value, valueRoom,
+					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, focused ? c.text : c.copy, row.value, valueRoom,
 											Canvas::Align::Right);
 					if (row.slider >= 0)
 					{
 						// the slider: a thin track, filled in the side's colour to a small knob
 						const float trackRight = valueLeft - 18, trackLeft = trackRight - 128, middle = y + kRowHeight / 2;
 						const float knob = trackLeft + (trackRight - trackLeft) * std::clamp(row.slider, 0.0f, 1.0f);
-						box(trackLeft, middle - 2, trackRight - trackLeft, 4, Colour(0xffffff, 0x1c), 2);
+						box(trackLeft, middle - 2, trackRight - trackLeft, 4, lit ? Colour(0x0b1220, 0x1c) : Colour(0xffffff, 0x1c), 2);
 						box(trackLeft, middle - 2, knob - trackLeft, 4, focused ? c.accent : Fade(c.accent, 0.7f), 2);
-						draw->AddCircleFilled(canvas.At(knob, middle), (focused ? 8 : 6) * s, c.title, 24);
+						draw->AddCircleFilled(canvas.At(knob, middle), (focused ? 9 : 7) * s, Colour(0xffffff), 24);
+						if (lit)
+							draw->AddCircle(canvas.At(knob, middle), (focused ? 9 : 7) * s, c.focusEdge, 24, line);
 						valueLeft = trackLeft - 12;
 					}
 					if (arrows)
 					{
-						canvas.Chevron(valueLeft - 14, y + kRowHeight / 2, c.accent, Canvas::Point::Left);
+						canvas.Chevron(valueLeft - 14, y + kRowHeight / 2, c.kicker, Canvas::Point::Left);
 						valueLeft -= 26;
 					}
 				}
@@ -434,7 +471,7 @@ namespace ps5menu
 			if (total > room)
 			{
 				const float barTop = listTop + room * m_scrollShown / total, barHeight = room * room / total;
-				box(kX + kWidth - 18, barTop, 3, barHeight, Colour(0xffffff, 0x40), 1.5f);
+				box(kX + kWidth - 12, barTop, 3, barHeight, c.faint, 1.5f);
 			}
 
 			// the focused row's help: its first paragraph, on two lines at most
@@ -463,7 +500,7 @@ namespace ps5menu
 				canvas.TextLines(fonts.caption, kCaption, kInsetX, kListBottom + 14, c.faint, first, kInnerWidth, 2);
 			}
 			// the hints, under a hairline
-			draw->AddLine(canvas.At(kInsetX, kFooter), canvas.At(kInsetX + kInnerWidth, kFooter), Colour(0xffffff, 0x14), line);
+			draw->AddLine(canvas.At(kInsetX, kFooter), canvas.At(kInsetX + kInnerWidth, kFooter), c.line, line);
 			float x = kInsetX;
 			const float hintSize = canvas.HintsSize(fonts.label, hints, kInnerWidth);
 			for (const auto& [button, label] : hints)
@@ -479,7 +516,8 @@ namespace ps5menu
 		// has it), each set control with a chip of the console's button it presses, in a column beside it
 		void DrawPad(const Canvas& canvas, const Fonts& fonts, const Header& header, const Row& category, const std::string& focus) const
 		{
-			const Palette& c = canvas.colours;
+			// on the game's side of the screen, dark whatever the sheet is
+			const Palette c = LightSheet() ? SideOf(canvas.colours.accent, canvas.colours.accentInk) : canvas.colours;
 			ImDrawList* draw = canvas.draw;
 			const float s = canvas.scale;
 			const float line = std::max(1.5f, 2.2f * s);

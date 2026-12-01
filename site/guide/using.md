@@ -64,6 +64,11 @@ In any game, **touchpad click + Options** opens Playtendeux's in-game menu, on e
   press the one you want for it; a live controller test above the list shows each press.
 - **Quit to the library:** hold Cross until the ring fills. Unsaved progress is lost.
 
+It looks like Settings: its rows on a card, the focused one outlined in the system's colour, and each on or
+off setting a switch. With a light theme (**Settings > Launcher**) the menu is light too, and **Settings >
+Accessibility** reaches it (larger text, high contrast, less motion). The GameCube and Wii keep Porpoise X's
+own menu.
+
 > [!TIP]
 > **A Switch or Switch 2 game that froze, its menu too:** hold **L1** and click the touchpad (its left side,
 > on the Switch). That leaves the game, and if it won't stop, Playtendeux starts again by itself within half

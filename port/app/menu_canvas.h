@@ -133,6 +133,14 @@ namespace ps5menu
 			Colour(0xffffff), Colour(0x03050a, 0x9e), Colour(0x05070d), Colour(0xf5f7fb, 0x75), Colour(accentInk), Colour(0xff7272),
 			Colour(0x3dd6a3)};
 	}
+	// A side's dark palette from its colours as they are drawn (a light sheet's Buttons page, on the game)
+	inline Palette SideOf(ImU32 accent, ImU32 accentInk)
+	{
+		Palette p = Side(0, 0);
+		p.accent = p.kicker = accent;
+		p.accentInk = accentInk;
+		return p;
+	}
 	constexpr Palette kBlue = Side(0x5aa9ff, 0x071a33);
 	constexpr Palette kGold = Side(0xf4b63f, 0x2a1a02);
 	constexpr Palette kGreen = Side(0x7ed957, 0x0c2606); // the DS side's melon green
@@ -142,7 +150,11 @@ namespace ps5menu
 	// and edges at full strength, the scrim behind a sheet darker
 	inline Palette Contrasted(Palette p)
 	{
-		auto alpha = [](ImU32 colour, unsigned a) { return (colour & ~IM_COL32_A_MASK) | ((ImU32)a << IM_COL32_A_SHIFT); };
+		// each only made stronger (a light sheet's rows are near solid already)
+		auto alpha = [](ImU32 colour, unsigned a) {
+			a = std::max(a, (unsigned)((colour >> IM_COL32_A_SHIFT) & 255));
+			return (colour & ~IM_COL32_A_MASK) | ((ImU32)a << IM_COL32_A_SHIFT);
+		};
 		p.copy = alpha(p.copy, 0xff);
 		p.faint = alpha(p.faint, 0xd0);
 		p.line = alpha(p.line, 0x55);
@@ -155,23 +167,62 @@ namespace ps5menu
 		return p;
 	}
 
-	// The palette a menu is drawn with: the side's, or its high contrast one, kept (a Canvas holds it by
-	// reference); the side's palettes are the ones above, so few
-	inline const Palette& Shown(const Palette& palette)
+	// A palette as a light launcher theme has it (app/menu_access.h): the sheet frosted white as the launcher's
+	// Settings cards are, dark ink, the side's colour kept for fills and deepened where it is text (kicker)
+	inline Palette Lit(Palette p)
 	{
-		if (!CurrentAccess().contrast)
+		const ImU32 accent = p.accent;
+		auto deepen = [](ImU32 colour) {
+			auto part = [&](int shift) { return (ImU32)(((colour >> shift) & 255) * 0.62f) << shift; };
+			return part(IM_COL32_R_SHIFT) | part(IM_COL32_G_SHIFT) | part(IM_COL32_B_SHIFT) | (colour & IM_COL32_A_MASK);
+		};
+		p.title = Colour(0x0b1220);
+		p.text = Colour(0x121b2d);
+		p.copy = Colour(0x1c2638, 0xc0);
+		p.faint = Colour(0x1c2638, 0x88);
+		p.kicker = deepen(accent);
+		p.line = Colour(0x0b1220, 0x16);
+		p.panel = Colour(0xf2f5fb, 0xf4);
+		p.panelEdge = Colour(0x0b1220, 0x18);
+		p.row = Colour(0xffffff, 0xe6);
+		p.rowEdge = Colour(0x0b1220, 0x14);
+		p.focus = Colour(0x0b1220, 0x0a);
+		p.focusEdge = Colour(0x0b1220, 0x30);
+		p.bad = Colour(0xd0303c);
+		p.good = Colour(0x128a5f);
+		return p;
+	}
+
+	// Whether the menus are drawn light (CurrentAccess().light)
+	inline bool LightSheet()
+	{
+		return CurrentAccess().light;
+	}
+
+	// The palette a menu is drawn with: the side's, lit for a light launcher theme, at high contrast, kept (a
+	// Canvas holds it by reference); the side's palettes are the ones above, so few. themed false: never lit (the
+	// loading screen, drawn on the game's dark colours)
+	inline const Palette& Shown(const Palette& palette, bool themed = true)
+	{
+		const int mode = (themed && CurrentAccess().light ? 1 : 0) | (CurrentAccess().contrast ? 2 : 0);
+		if (mode == 0)
 			return palette;
-		static const Palette* sides[8] = {};
-		static Palette contrasted[8];
+		static const Palette* sides[8][4] = {};
+		static Palette shown[8][4];
 		for (int i = 0; i < 8; i++)
 		{
-			if (sides[i] == &palette)
-				return contrasted[i];
-			if (!sides[i])
+			if (sides[i][mode] == &palette)
+				return shown[i][mode];
+			if (!sides[i][mode])
 			{
-				sides[i] = &palette;
-				contrasted[i] = Contrasted(palette);
-				return contrasted[i];
+				sides[i][mode] = &palette;
+				Palette p = palette;
+				if (mode & 1)
+					p = Lit(p);
+				if (mode & 2)
+					p = Contrasted(p);
+				shown[i][mode] = p;
+				return shown[i][mode];
 			}
 		}
 		return palette;

@@ -188,9 +188,11 @@ namespace ps5eden
 			line(out, "game", fmt::format("{:016x}", session.titleId)); // what the menu changes is kept under it (TakeResult)
 			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
 			line(out, "watermark", ps5prerelease::Words());			 // a pre-release's, drawn at all times; none in a release
-			// Settings > Accessibility, for its menu (app/menu_access.h): larger text, high contrast, reduce motion
+			// Settings > Accessibility, for its menu (app/menu_access.h): larger text, high contrast, reduce motion; and
+			// whether the launcher's theme is light, which its sheet follows
 			const ps5menu::Access& access = ps5menu::CurrentAccess();
-			line(out, "access", std::string(access.larger ? "1" : "0") + (access.contrast ? "1" : "0") + (access.still ? "1" : "0"));
+			line(out, "access", std::string(access.larger ? "1" : "0") + (access.contrast ? "1" : "0") + (access.still ? "1" : "0") +
+				(access.light ? "1" : "0"));
 			if (!out)
 			{
 				ps5log::Line("[switch] {} could not be written: Eden shows its own loading screen", staged);

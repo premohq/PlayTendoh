@@ -107,7 +107,7 @@ namespace ps5menu
 		draw->AddRectFilledMultiColor({0, 0}, size, IM_COL32(5, 7, 13, 236), IM_COL32(5, 7, 13, 150), IM_COL32(5, 7, 13, 170),
 			IM_COL32(5, 7, 13, 240));
 		const ImVec2 origin{(size.x - 1920.0f * scale) * 0.5f, (size.y - 1080.0f * scale) * 0.5f};
-		const Canvas canvas{draw, scale, origin, Shown(colours)};
+		const Canvas canvas{draw, scale, origin, Shown(colours, false)};
 		// the cover, as the launcher's tile showed it, with a soft shadow
 		const LoadingPicture& cover = loading.cover;
 		const bool hasCover = cover.id && cover.width > 0 && cover.height > 0;
