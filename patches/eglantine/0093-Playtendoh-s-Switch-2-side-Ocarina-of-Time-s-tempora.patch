@@ -1,0 +1,156 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 01:58:52 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: Ocarina of Time's temporal
+ upscaler at a resolution scale (core 0191)
+
+At Playtendoh's 0.75x (the side's memory lever) Lichii's Ocarina temporal upscaler never ran: first it refused any rescaled image, then the pair it needs did not match, as only the scene's depth was rescaled (its E5B9G9R9 colour and the upscale's 1920x1080 target are not). The game's own upscale stretched its 1440x810 scene instead: pixelated from 22 Nov on (at 1x it ran).
+- Below 1x Ocarina's D32 depth images stay at their own size, as its scene colour does (ImageCanRescale; a scene-sized D32 depth is a few MB). EDEN_OOT_RESCALE_DEPTH=1 scales them as before.
+- The upscaler also takes a rescaled colour and depth (alike) and runs at their host sizes, with the target at its own scale; the camera jitter works for a rescaled depth too (it goes onto the viewport after its scale). The 4K picture stays at the game's size only.
+- A refused upscale logs the scene, colour and target sizes, formats and scales.
+---
+ ...arina-upscaler-at-a-resolution-scale.patch | 135 ++++++++++++++++++
+ 1 file changed, 135 insertions(+)
+ create mode 100644 tools/eglantine-patches/0191-ps5-ocarina-upscaler-at-a-resolution-scale.patch
+
+diff --git a/tools/eglantine-patches/0191-ps5-ocarina-upscaler-at-a-resolution-scale.patch b/tools/eglantine-patches/0191-ps5-ocarina-upscaler-at-a-resolution-scale.patch
+new file mode 100644
+index 0000000..8c97e83
+--- /dev/null
++++ b/tools/eglantine-patches/0191-ps5-ocarina-upscaler-at-a-resolution-scale.patch
+@@ -0,0 +1,135 @@
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index f1d2e83..5997b27 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -5374,8 +5374,10 @@ void RasterizerVulkan::UpdateOcarinaJitter() {
++         const auto& targets = texture_cache.GetRenderTargets();
++         if (targets.depth_buffer_id) {
++             const auto& depth = texture_cache.GetImageView(targets.depth_buffer_id);
+++            // A rescaled depth too: the offset goes onto the viewport after its scale, in the host
+++            // pixels the upscaler gets its sizes in.
++             if (depth.size.width == oot_motion.extent.width &&
++-                depth.size.height == oot_motion.extent.height && !depth.IsRescaled()) {
+++                depth.size.height == oot_motion.extent.height) {
++                 // AMD's phase count for the last FSR frame's scale.
++                 const u32 index = static_cast<u32>(render_trace_frame % oot_jitter_phases) + 1;
++                 const auto driver = device.GetDriverID();
++@@ -5616,10 +5618,18 @@ bool RasterizerVulkan::TryOcarinaUpscale(const ComputePipeline& pipeline, u64 na
++     }
++     auto& depth = texture_cache.GetImageView(images[0].id);
++     const auto* backing = depth.BackingImage();
++-    if (!backing || depth.IsRescaled() || depth.format != VideoCore::Surface::PixelFormat::D32_FLOAT ||
+++    if (!backing || depth.format != VideoCore::Surface::PixelFormat::D32_FLOAT ||
++         depth.range != VideoCommon::SubresourceRange{} || backing->info.num_samples != 1) {
++         return fail("unsupported scene depth");
++     }
+++    // At a resolution scale (Playtendoh's 0.75x, its memory lever) the scene's colour and depth are
+++    // rescaled, and the upscale's target may be or not: the upscaler runs at each one's host size.
+++    // The guest sizes still decide which pass this is.
+++    const bool rescaled = depth.IsRescaled();
+++    const auto host_size = [](bool scaled, u32 value) {
+++        return scaled ? Settings::values.resolution_info.ScaleUp(value) : value;
+++    };
+++    const auto host = [&](u32 value) { return host_size(rescaled, value); };
++ 
++     const auto sampled = pipeline.SampledImages();
++     const auto written = pipeline.WrittenImages();
++@@ -5643,7 +5653,9 @@ bool RasterizerVulkan::TryOcarinaUpscale(const ComputePipeline& pipeline, u64 na
++     if (native_size && oot_backend != VideoCommon::OcarinaUpscaleBackend::Fsr) {
++         return fail("the full-size pass is replaced only by FSR");
++     }
++-    const bool upscale_4k = pass_1440p && !native_resolution;
+++    // (Not at a resolution scale: the 4K picture is made at the game's size.)
+++    const bool target_rescaled = target.IsRescaled();
+++    const bool upscale_4k = pass_1440p && !native_resolution && !rescaled && !target_rescaled;
++     // The 1440p and scaled passes take any 16:9 scene up to their target: the DLSS render scales
++     // shrink it docked, and the game's dynamic resolution handheld (854x480 at its floor).
++     const bool scaled_scene = extent.width <= target.size.width &&
++@@ -5656,13 +5668,20 @@ bool RasterizerVulkan::TryOcarinaUpscale(const ComputePipeline& pipeline, u64 na
++                       : target.size.width == extent.width * 4 / 3 &&
++                             target.size.height == extent.height * 4 / 3;
++     if (!valid_extents || !color.BackingImage() || !target.BackingImage() ||
++-        color.IsRescaled() || target.IsRescaled() ||
+++        color.IsRescaled() != rescaled ||
++         color.Samples() != VK_SAMPLE_COUNT_1_BIT || target.Samples() != VK_SAMPLE_COUNT_1_BIT ||
++         color.range != VideoCommon::SubresourceRange{} || target.range != VideoCommon::SubresourceRange{} ||
++         color.format != PixelFormat::E5B9G9R9_FLOAT || target.format != PixelFormat::B10G11R11_FLOAT ||
++         !oot_motion.SceneSized(color.size.width, color.size.height) ||
++         color.ImageHandle() == target.ImageHandle() || depth.ImageHandle() == target.ImageHandle()) {
++-        return fail("unexpected upscale images");
+++        return fail("unexpected upscale images",
+++                    fmt::format(": scene {}x{}, colour {}x{} {}{}, target {}x{} {}{}, depth {}, pass {}, "
+++                                "extents {}",
+++                                extent.width, extent.height, color.size.width, color.size.height,
+++                                static_cast<u32>(color.format), color.IsRescaled() ? " rescaled" : "",
+++                                target.size.width, target.size.height, static_cast<u32>(target.format),
+++                                target_rescaled ? " rescaled" : "", rescaled ? "rescaled" : "native",
+++                                static_cast<int>(pass), valid_extents ? "ok" : "refused"));
++     }
++ 
++     constexpr VkFormat output_format = VK_FORMAT_B10G11R11_UFLOAT_PACK32;
++@@ -5689,20 +5708,22 @@ bool RasterizerVulkan::TryOcarinaUpscale(const ComputePipeline& pipeline, u64 na
++                 device, scheduler, descriptor_pool, compute_pass_descriptor_queue, memory_allocator,
++                 staging_pool, *oot_backend);
++         }
++-        const VkExtent2D target_extent{target.size.width, target.size.height};
+++        const VkExtent2D target_extent{host_size(target_rescaled, target.size.width),
+++                                       host_size(target_rescaled, target.size.height)};
+++        const VkExtent2D render_extent{host(extent.width), host(extent.height)};
++         // The offset this frame's scene was drawn with (none when no scene draw was offset).
++         std::array<f32, 2> jitter{};
++         if (oot_jitter_frame == render_trace_frame) {
++             jitter = oot_jitter_offset;
++         }
++-        const VkExtent2D output_extent = native_resolution ? extent
+++        const VkExtent2D output_extent = native_resolution ? render_extent
++                                          : upscale_4k      ? VkExtent2D{3840, 2160}
++                                                            : target_extent;
++         const bool recorded = oot_live_dlss->Record(color_view, depth.DepthView(), target_view,
++-                                                   extent, output_extent, target_extent, oot_motion.current,
++-                                                   oot_motion.previous, mesh, depth.ImageHandle(),
++-                                                   render_trace_frame, jitter,
++-                                                   {depth.size.width, depth.size.height});
+++                                                   render_extent, output_extent, target_extent,
+++                                                   oot_motion.current, oot_motion.previous, mesh,
+++                                                   depth.ImageHandle(), render_trace_frame, jitter,
+++                                                   {host(depth.size.width), host(depth.size.height)});
++         if (!recorded) {
++             return fail("temporal upscaler declined the frame");
++         }
++@@ -5714,7 +5735,7 @@ bool RasterizerVulkan::TryOcarinaUpscale(const ComputePipeline& pipeline, u64 na
++         oot_dlss_frame = render_trace_frame;
++         // AMD's jitter phase count for FSR: 8 * (output / render width)^2, so 18 for 1440p -> 4K
++         // and 8 for native AA.
++-        const f32 ratio = static_cast<f32>(output_extent.width) / static_cast<f32>(extent.width);
+++        const f32 ratio = static_cast<f32>(output_extent.width) / static_cast<f32>(render_extent.width);
++         oot_jitter_phases = std::max(1U, static_cast<u32>(8.0f * ratio * ratio));
++         oot_fallback_reason = nullptr;
++         return true;
++diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
++index 91de038..03fa628 100644
++--- a/src/video_core/texture_cache/texture_cache.h
+++++ b/src/video_core/texture_cache/texture_cache.h
++@@ -4698,6 +4698,22 @@ bool TextureCache<P>::ImageCanRescale(ImageBase& image) {
++             return false;
++         }
++     }
+++    // EglantinePS5: below 1x Ocarina of Time's D32 depth images (its scene depth) stay at their own
+++    // size, as its scene colour (E5B9G9R9) does. Rescaled alone, the depth no longer matched the
+++    // colour, Lichii's temporal upscaler refused the pair on every frame, and the game's plain
+++    // upscale drew the picture: pixelated at Playtendoh's 0.75x (1 Dec). A scene-sized D32 depth is
+++    // a few MB (1440x810: 4.5 MiB). EDEN_OOT_RESCALE_DEPTH=1: scaled as before.
+++    if (Settings::values.resolution_info.downscale &&
+++        Settings::GetCurrentProgramID() == 0x0400486024DEC000ULL &&
+++        image.info.format == VideoCore::Surface::PixelFormat::D32_FLOAT) {
+++        static const bool scale_oot_depth = [] {
+++            const char* value = std::getenv("EDEN_OOT_RESCALE_DEPTH");
+++            return value != nullptr && value[0] == '1';
+++        }();
+++        if (!scale_oot_depth) {
+++            return false;
+++        }
+++    }
++     if (Settings::values.resolution_info.downscale) {
++         const auto& info = image.info;
++         const auto& resolution = Settings::values.resolution_info;
