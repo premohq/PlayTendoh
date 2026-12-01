@@ -287,7 +287,7 @@ namespace ps5shell
 		// the emulated console and the sound, one page (the owner's, 2026-10-27: fewer pages down the left); the
 		// Wii U's has its USB portals and the remote touch screen behind rows
 		pages.push_back({"system", Tr("System"), IsWiiU() ? Tr("Language, sound, USB portals and the remote touch screen.") :
-													Is3ds() ? Tr("Region, language, speed and sound.") :
+													Is3ds() ? Tr("Region, language, model, speed and sound.") :
 													IsSwitch() ? Tr("Docked or handheld, speed, language and sound.") :
 																 Tr("Language, BIOS, microphone, Slot-2 and sound."),
 			Icon::Chip});
@@ -818,6 +818,9 @@ namespace ps5shell
 			own(toggle("outlinefix", Tr("Outline fix"), hand.invariantPosition, Tr("Fixes moving black dots on outlined 3D models."),
 					Tr("Fixes moving black dots on outlined 3D models with hardware shaders on. For the Pokémon games, turn Hardware shaders off instead. Applies to the next game.")),
 				"invariantPosition");
+			own(toggle("accuratemul", Tr("Accurate multiplication"), hand.accurateMul, Tr("Off can be faster; some games draw wrong."),
+					Tr("Multiplies in the GPU's shaders exactly as the 3DS does. Off can raise the frame rate, but some games show wrong lighting or missing details. Applies to the next game.")),
+				"accurateMul");
 			// off by default, as desktop Azahar: on, a draw whose shader is still building is skipped (Alpha
 			// Sapphire's first cutscene drew its Pokemon as their dark outlines alone)
 			own(toggle("async-3ds", Tr("Async shader compile"), hand.asyncShaders, Tr("No stutter while new shaders build."),
@@ -1087,6 +1090,11 @@ namespace ps5shell
 			own(choice("cpuclock", Tr("CPU clock"), clocks, ClockIndex(hand.cpuClock), Tr("The emulated 3DS's CPU speed."),
 					Tr("Higher can smooth a game that slows down, but needs more power. Lower can speed up some games. 100% is a real 3DS. Also in the in-game menu.")),
 				"cpuClock");
+			// tr: Settings > System on the 3DS side: the emulated console's model
+			own(choice("n3dsmodel", Tr("3DS model"), {Tr("New 3DS"), Tr("Original 3DS")}, hand.newModel ? 0 : 1, Tr("The emulated 3DS's model."),
+					Tr("New 3DS has more memory and speed, which a few games need (Xenoblade Chronicles 3D) and others use. Original 3DS is for a game that runs right only on one. Applies to the next game."),
+					Kind::Segmented),
+				"newModel");
 			Row* row = action(Kind::Action, "homemenu", Tr("Home Menu"), homeMenu ? Tr("Start") : Tr("Run Artic Setup first"),
 				Tr("The 3DS Home Menu, from your console's files."),
 				Tr("Starts the 3DS Home Menu. Needs your console's system files, copied with Artic Setup."));
@@ -1849,6 +1857,21 @@ namespace ps5shell
 			own(slider("volume", IsWiiU() ? Tr("Wii U games' volume") : Is3ds() ? Tr("3DS games' volume") : IsSwitch2() ? Tr("Switch 2 games' volume") : IsSwitch() ? Tr("Switch games' volume") : Tr("DS games' volume"),
 					IsWiiU() ? settings.volume : hand.volume, 100, Tr("The games' sound."), Tr("Game volume for this system. Left and Right change it by 10%.")),
 				"volume");
+			if (Is3ds())
+			{
+				own(toggle("audiostretch", Tr("Sound stretching"), hand.audioStretching, Tr("Smooth sound when a game slows down."),
+						Tr("Stretches the sound while a game runs below full speed, so it slows with the game instead of crackling. Off keeps the sound a little closer to the picture. Applies to the next game.")),
+					"audioStretching");
+				own(toggle("accuratesound", Tr("Accurate sound"), hand.accurateSound, Tr("Fixes a few games' sound. Much slower."),
+						Tr("Runs the 3DS's own sound chip instead of imitating it. That fixes missing or wrong sound in a few games, but takes much more of the CPU, so most games slow down. Applies to the next game.")),
+					"accurateSound");
+			}
+			if (IsDs())
+				// tr: Settings > System on the DS side: how the DS's sound is smoothed between its samples
+				own(choice("dsinterp", Tr("Sound interpolation"), {Tr("None"), Tr("Linear"), Tr("Cosine"), Tr("Cubic")}, hand.dsInterpolation,
+						Tr("How the DS's sound is smoothed."),
+						Tr("None is the DS's own sound, a little grainy. Linear, Cosine and Cubic smooth it more each, Cubic the most. Applies to the next game.")),
+					"dsInterpolation");
 			if (IsWiiU())
 			{
 				toggle("gamepadspeaker", Tr("GamePad speaker"), settings.gamePadSpeaker, Tr("GamePad sound from the DualSense speaker."),
@@ -2525,6 +2548,10 @@ namespace ps5shell
 			settings.upscaleFilter = std::clamp(index, 0, 4);
 		else if (id == "overlaycorner")
 			settings.overlayCorner = std::clamp(index, 0, 3);
+		else if (id == "n3dsmodel")
+			hand.newModel = index == 0;
+		else if (id == "dsinterp")
+			hand.dsInterpolation = std::clamp(index, 0, 3);
 		else if (id == "framepacing")
 			settings.framePacing = std::clamp(index + 1, 1, 3);
 		else if (id == "resolution")
@@ -2742,6 +2769,12 @@ namespace ps5shell
 				hand.invariantPosition = on;
 			else if (id == "hwshaders")
 				hand.hwShaders = on;
+			else if (id == "accuratemul")
+				hand.accurateMul = on;
+			else if (id == "audiostretch")
+				hand.audioStretching = on;
+			else if (id == "accuratesound")
+				hand.accurateSound = on;
 			else if (id == "anaglyph")
 				hand.anaglyph = on;
 			else if (id == "motion")

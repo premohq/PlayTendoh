@@ -457,7 +457,10 @@ namespace ps5azahar
 			Pica::Shader::Generator::GLSL::g_ps5InvariantPosition = settings.invariantPosition;
 			if (settings.invariantPosition)
 				ps5log::Line("[azahar] vertex positions invariant (the Outline fix)");
-			values.is_new_3ds = true;
+			// a New 3DS unless Settings > System says the original (a game that runs on only one)
+			values.is_new_3ds = settings.newModel;
+			// exact multiplication in the GPU's shaders, as Azahar has it; off is faster (Settings > Graphics > Shaders)
+			values.shaders_accurate_mul = settings.accurateMul;
 			// automatic (-1) takes the game's own region; a game made for another one may refuse to
 			// start or show other languages (#17)
 			values.region_value = std::clamp(settings.region, -1, 6);
@@ -466,8 +469,12 @@ namespace ps5azahar
 			values.preload_textures = false;
 			values.async_custom_loading = true;
 			values.output_type = AudioCore::SinkType::PS5;
-			values.audio_emulation = Settings::AudioEmulation::HLE;
-			values.enable_audio_stretching = true;
+			// the DSP imitated (HLE), or run itself on its own thread (Teakra), which a few games' sound needs (Settings > System)
+			values.audio_emulation = settings.accurateSound ? Settings::AudioEmulation::LLEMultithreaded : Settings::AudioEmulation::HLE;
+			values.enable_audio_stretching = settings.audioStretching;
+			if (!settings.newModel || !settings.accurateMul || settings.accurateSound || !settings.audioStretching)
+				ps5log::Line("[azahar] {} 3DS, accurate multiplication {}, {} sound, stretching {}", settings.newModel ? "New" : "original",
+					settings.accurateMul ? "on" : "off", settings.accurateSound ? "LLE" : "HLE", settings.audioStretching ? "on" : "off");
 			values.volume = std::clamp(settings.volume, 0, 100) / 100.0f;
 			values.input_type = AudioCore::InputType::Null;
 			// the 3DS's cameras see a picture from azahar/camera, the newest (camera.h): the PS5 has no camera to lend

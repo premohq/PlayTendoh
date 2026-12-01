@@ -59,6 +59,11 @@ namespace ps5settings
 		// the 3DS's 3D, as red and cyan for anaglyph glasses (Azahar's render_3d, the 3D slider all the way
 		// up): Settings > Graphics, and a game's own. Off, the 3DS's 3D screen shows one eye, as before
 		bool anaglyph = false;
+		bool newModel = true;		  // the emulated 3DS a New 3DS (Azahar's is_new_3ds), else the original one
+		bool accurateMul = true;	  // Azahar's shaders_accurate_mul: off is faster, some games draw wrong
+		bool audioStretching = true;  // Azahar's enable_audio_stretching: the sound stretched through a slowdown
+		bool accurateSound = false;	  // Azahar's LLE sound (the 3DS's DSP itself, Teakra): a few games' sound fixed, much slower
+		int dsInterpolation = 0;	  // melonDS's sound interpolation: none, linear, cosine, cubic (its AudioInterpolation)
 		// the DS's games (melonDS: port/melonds)
 		int dsFilter = 0;			  // how the DS's screens are scaled to the TV: sharp, smooth, square pixels (ps5melonds::screens::Filter)
 		int pictureSize = 0;		  // a libretro side's picture on the TV: fit, whole pixels, fill (ps5ingame3ds::kPictureSizes)

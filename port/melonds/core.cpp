@@ -1058,6 +1058,8 @@ namespace ps5melonds
 		s_bootName = game.path.filename().string();
 		s_nds->SetupDirectBoot(s_bootName);
 		static_cast<melonDS::SoftRenderer&>(s_nds->GetRenderer3D()).SetThreaded(true, s_nds->GPU);
+		// the sound's interpolation, Settings > System's (none, as melonDS has it, to cubic)
+		s_nds->SPU.SetInterpolation((melonDS::AudioInterpolation)std::clamp(settings.dsInterpolation, 0, 3));
 		s_cheats = std::make_unique<melonDS::ARCodeFile>(CheatPath());
 		s_nds->AREngine.Cheats = s_cheats->GetCodes();
 		s_nds->Start();

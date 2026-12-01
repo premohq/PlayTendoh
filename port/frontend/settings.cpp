@@ -87,6 +87,11 @@ namespace ps5settings
 			ReadInt(json, "cpuClock", n3ds.cpuClock, 25, 400);
 			ReadBool(json, "tscClock", n3ds.tscClock);
 			ReadBool(json, "invariantPosition", n3ds.invariantPosition);
+			ReadBool(json, "newModel", n3ds.newModel);
+			ReadBool(json, "accurateMul", n3ds.accurateMul);
+			ReadBool(json, "audioStretching", n3ds.audioStretching);
+			ReadBool(json, "accurateSound", n3ds.accurateSound);
+			ReadInt(json, "dsInterpolation", n3ds.dsInterpolation, 0, 3);
 			ReadBool(json, "hwShaders", n3ds.hwShaders);
 			ReadBool(json, "anaglyph", n3ds.anaglyph);
 			ReadString(json, "turbo", n3ds.turbo);
@@ -182,6 +187,16 @@ namespace ps5settings
 			writer.Bool(n3ds.tscClock);
 			writer.Key("invariantPosition");
 			writer.Bool(n3ds.invariantPosition);
+			writer.Key("newModel");
+			writer.Bool(n3ds.newModel);
+			writer.Key("accurateMul");
+			writer.Bool(n3ds.accurateMul);
+			writer.Key("audioStretching");
+			writer.Bool(n3ds.audioStretching);
+			writer.Key("accurateSound");
+			writer.Bool(n3ds.accurateSound);
+			writer.Key("dsInterpolation");
+			writer.Int(n3ds.dsInterpolation);
 			writer.Key("hwShaders");
 			writer.Bool(n3ds.hwShaders);
 			writer.Key("anaglyph");
@@ -926,6 +941,11 @@ namespace ps5settings
 				{"dsTouchY", nullptr, nullptr, &N3ds::dsTouchY, nullptr, -20, 20},
 				{"dsTouchScale", nullptr, nullptr, &N3ds::dsTouchScale, nullptr, 50, 150},
 				{"invariantPosition", nullptr, nullptr, nullptr, &N3ds::invariantPosition},
+				{"newModel", nullptr, nullptr, nullptr, &N3ds::newModel},
+				{"accurateMul", nullptr, nullptr, nullptr, &N3ds::accurateMul},
+				{"audioStretching", nullptr, nullptr, nullptr, &N3ds::audioStretching},
+				{"accurateSound", nullptr, nullptr, nullptr, &N3ds::accurateSound},
+				{"dsInterpolation", nullptr, nullptr, &N3ds::dsInterpolation, nullptr, 0, 3},
 				{"hwShaders", nullptr, nullptr, nullptr, &N3ds::hwShaders},
 				{"anaglyph", nullptr, nullptr, nullptr, &N3ds::anaglyph},
 				{"nxResolution", nullptr, nullptr, &N3ds::nxResolution, nullptr, 0, 6},
@@ -997,9 +1017,10 @@ namespace ps5settings
 		static const std::vector<std::string> wiiu = {"upscaleFilter", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
 			"volume"};
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
-			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph"};
+			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",
+			"audioStretching", "accurateSound"};
 		static const std::vector<std::string> nds = {"dsFilter", "dsRotation", "screenGap", "hiddenTouch", "dsJit", "layout", "border", "volume", "language", "dsOwnBios",
-			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus"};
+			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus", "dsInterpolation"};
 		static const std::vector<std::string> nx = {"nxResolution", "nxFilter", "nxAstc", "nxFrameGeneration", "nxDocked", "nxSpeedLimit", "volume",
 			"nxAntiAliasing", "nxSharpening", "nxController", "nxDeadzone", "performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxMemory", "nxAsyncShaders", "nxFastGpu",
 			"nxUnsafeCpu", "nxUnsafeDma", "nxReactiveFlushing", "nxSkipInvalidation", "nxBlockList", "nxCompactMemory"};

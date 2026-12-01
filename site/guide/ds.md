@@ -40,7 +40,7 @@ they're found. Playtendeux includes no BIOS.
 | **Graphics** | A **Sharp**, **Smooth** or **Square pixels** filter |
 | **Screens** | Layouts and borders, rotation for book-style games (Hotel Dusk), the gap between the screens, touch without the bottom screen, and **Touch**: calibration and the right stick as the stylus |
 | **Controls** | The DualSense as the DS, every button remapped, and the **remote touch screen** |
-| **System** | Language, BIOS, the **microphone**, **Slot-2** and sound |
+| **System** | Language, BIOS, the **microphone**, **Slot-2** and sound: volume and **Sound interpolation** (none, as on a DS, to cubic, the smoothest) |
 | **Game files** | The games folder, Look for games now, network shares |
 | **Online** | Box art |
 
