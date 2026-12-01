@@ -1,0 +1,116 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 22:10:09 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the walls measured: what waiting
+ writes wrote, and what the pool's gaps could hold
+
+A measure only, to decide whether the game's memory should be backed in pieces smaller than a
+2 MiB slot. EDEN_CRAM_WAITS (with each EDEN_CRAM status line): the writes that found no block at
+once and waited, counted by the state of the slot they wrote (untouched, fine, shared, packed,
+own), with the seconds they waited. EDEN_POOL_FREE adds what the free pieces could hold as whole
+aligned 2 MiB blocks, 64 KiB units and 16 KiB pages. Nothing is handled differently.
+---
+ headless/performance.cpp     | 20 ++++++++++++++++++--
+ src/guest_memory_service.inc | 28 +++++++++++++++++++++++++++-
+ 2 files changed, 45 insertions(+), 3 deletions(-)
+
+diff --git a/headless/performance.cpp b/headless/performance.cpp
+index f673fd4..50835cc 100644
+--- a/headless/performance.cpp
++++ b/headless/performance.cpp
+@@ -624,12 +624,24 @@ static void RefreshFreeMemory() {
+         // guest slot, heap piece or graphics block can take). Log only.
+         {
+             std::uint64_t pieces = 0, under_2 = 0, to_32 = 0, over_32 = 0, biggest = 0;
++            // And what the free pieces could hold as whole aligned units of each size: 2 MiB blocks
++            // (what a guest slot takes now), 64 KiB units and 16 KiB pages (what smaller pieces of
++            // a slot could take). A measure only.
++            std::uint64_t as_blocks = 0, as_units = 0, as_pages = 0;
++            const auto fits = [](std::int64_t from, std::int64_t to, std::uint64_t size) {
++                const auto first = (static_cast<std::uint64_t>(from) + size - 1) / size * size;
++                const auto end = static_cast<std::uint64_t>(to);
++                return end > first ? (end - first) / size * size : 0;
++            };
+             const auto gap = [&](std::int64_t from, std::int64_t to) {
+                 if (to <= from) return;
+                 const auto bytes = static_cast<std::uint64_t>(to - from);
+                 ++pieces;
+                 (bytes < (2u << 20) ? under_2 : bytes < (32u << 20) ? to_32 : over_32) += bytes;
+                 biggest = std::max(biggest, bytes);
++                as_blocks += fits(from, to, std::uint64_t{2} << 20);
++                as_units += fits(from, to, std::uint64_t{64} << 10);
++                as_pages += fits(from, to, std::uint64_t{16} << 10);
+             };
+             std::int64_t at = 0, last_end = 0;
+             DirectMemoryRegion range{};
+@@ -642,11 +654,15 @@ static void RefreshFreeMemory() {
+             }
+             gap(last_end, total);
+             std::fprintf(stderr, "EDEN_POOL_FREE t=%lld free_mib=%llu in %llu pieces: under 2 MiB %llu MiB, 2 to 32 "
+-                                 "MiB %llu MiB, 32 MiB and up %llu MiB; largest %llu MiB\n",
++                                 "MiB %llu MiB, 32 MiB and up %llu MiB; largest %llu MiB; usable as 2 MiB blocks "
++                                 "%llu MiB, as 64 KiB units %llu MiB, as 16 KiB pages %llu MiB\n",
+                          now / 1'000'000'000, static_cast<unsigned long long>((under_2 + to_32 + over_32) >> 20),
+                          static_cast<unsigned long long>(pieces), static_cast<unsigned long long>(under_2 >> 20),
+                          static_cast<unsigned long long>(to_32 >> 20), static_cast<unsigned long long>(over_32 >> 20),
+-                         static_cast<unsigned long long>(biggest >> 20));
++                         static_cast<unsigned long long>(biggest >> 20),
++                         static_cast<unsigned long long>(as_blocks >> 20),
++                         static_cast<unsigned long long>(as_units >> 20),
++                         static_cast<unsigned long long>(as_pages >> 20));
+         }
+         // What the flexible pool holds and could give up (param.json flexibleMemorySize): its free
+         // part beside the direct pool's size, the fiber stacks in it (and
+diff --git a/src/guest_memory_service.inc b/src/guest_memory_service.inc
+index a60b4e2..a5168de 100644
+--- a/src/guest_memory_service.inc
++++ b/src/guest_memory_service.inc
+@@ -49,6 +49,10 @@ struct Counters {
+     std::atomic<std::uint64_t> graphics_waits{0}; // writes of a graphics thread that waited for a block (WaitForBlock)
+     std::atomic<std::uint64_t> read_through{0}, read_through_unpacks{0}; // reads of packed slots, slots decompressed
+     std::atomic<std::uint64_t> read_through_open_ms{0}; // how long the read-through window was open
++    // Writes that found no block at once and waited (WaitForBlock), by the state of the slot they
++    // wrote (SlotZero..SlotPacked), and how long they waited: what the walls are made of, to decide
++    // whether slots backed in smaller pieces would help (a measure only).
++    std::atomic<std::uint64_t> waited_by_state[5]{}, waited_ms_by_state[5]{};
+ };
+ Counters counters;
+ 
+@@ -1306,7 +1310,16 @@ bool HandleGuestWriteFault(void* fault, bool write) noexcept {
+         return done;
+     };
+     bool ok = promote();
+-    if (!ok) ok = WaitForBlock(promote);
++    if (!ok) {
++        const auto waited_from = std::chrono::steady_clock::now();
++        ok = WaitForBlock(promote);
++        if (state < 5) {
++            const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(
++                std::chrono::steady_clock::now() - waited_from).count();
++            counters.waited_by_state[state].fetch_add(1, std::memory_order_relaxed);
++            counters.waited_ms_by_state[state].fetch_add(static_cast<std::uint64_t>(waited), std::memory_order_relaxed);
++        }
++    }
+     UnlockSlot(*range, slot, ok ? SlotOwn : state);
+     if (!ok) {
+         counters.failures.fetch_add(1, std::memory_order_relaxed);
+@@ -2074,6 +2087,19 @@ void ServiceReport(SparseRange& range, const char* when) noexcept {
+         (unsigned long long)counters.read_through_unpacks.load(),
+         (unsigned long long)(counters.read_through_open_ms.load() / 1000));
+     if (length > 0) Report(line);
++    {
++        const auto waited = [](int state) { return (unsigned long long)counters.waited_by_state[state].load(); };
++        const auto waited_s = [](int state) {
++            return (unsigned long long)(counters.waited_ms_by_state[state].load() / 1000);
++        };
++        char waits_line[256];
++        const int waits_length = std::snprintf(waits_line, sizeof(waits_line),
++            "EDEN_CRAM_WAITS %s writes that waited for a block, by what they wrote: untouched %llu (%llu s), "
++            "fine %llu (%llu s), shared %llu (%llu s), packed %llu (%llu s), own %llu (%llu s)\n",
++            when, waited(SlotZero), waited_s(SlotZero), waited(SlotFine), waited_s(SlotFine), waited(SlotShared),
++            waited_s(SlotShared), waited(SlotPacked), waited_s(SlotPacked), waited(SlotOwn), waited_s(SlotOwn));
++        if (waits_length > 0) Report(waits_line);
++    }
+     // Who wrote the slots that were promoted: the largest places (offsets in the app's image).
+     struct Top { const WriterSite* site; std::uint64_t count; } top[10]{};
+     for (const WriterSite& site : writer_sites) {

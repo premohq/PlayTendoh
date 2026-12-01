@@ -1,0 +1,180 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 00:04:06 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: speculative blocks the GPU left
+ stay the guest's (core 0172)
+
+A download of a speculative GPU-written block that still matches the hash it had when the buffer took it from the guest (or gave it back) was not written by the GPU and now leaves guest memory alone, so shader code and data the game wrote there unseen are no longer overwritten (EDEN_NX2_SPECULATIVE_SNAPSHOTS=0 downloads every block).
+---
+ ...-blocks-the-gpu-left-stay-the-guests.patch | 162 ++++++++++++++++++
+ 1 file changed, 162 insertions(+)
+ create mode 100644 tools/eglantine-patches/0172-ps5-speculative-blocks-the-gpu-left-stay-the-guests.patch
+
+diff --git a/tools/eglantine-patches/0172-ps5-speculative-blocks-the-gpu-left-stay-the-guests.patch b/tools/eglantine-patches/0172-ps5-speculative-blocks-the-gpu-left-stay-the-guests.patch
+new file mode 100644
+index 0000000..b5df645
+--- /dev/null
++++ b/tools/eglantine-patches/0172-ps5-speculative-blocks-the-gpu-left-stay-the-guests.patch
+@@ -0,0 +1,162 @@
++Speculative GPU-written bytes (a native compute binding whose write extent is unknown marks its whole binding, over the game's own data and shader code) were still downloaded over guest memory whenever their state said GPU-written, and some of the game's CPU writes there reach no cache (29 Nov, core 0171 run: pages left without GPU-written bytes by a read download's landing, written by the game as plain memory, then marked and downloaded again: zeros over shader code). The buffer now keeps a hash of each 256-byte speculative block as it took it from the guest before the mark (UploadGuestBytesBeforeMark) or gave it to the guest (a download); a download of a block that still matches was not written by the GPU and leaves guest memory alone there, however the guest changed it meanwhile. Blocks the GPU changed are downloaded as before. EDEN_NX2_SPECULATIVE_SNAPSHOTS=0 downloads every block, as before.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 0719023..0b6a3b5 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -21,6 +21,7 @@
++ #include <vector>
++ #include <fmt/ranges.h>
++ 
+++#include "common/cityhash.h"
++ #include "common/nx2_page_history.h"
++ #include "common/range_sets.inc"
++ #include "video_core/buffer_cache/buffer_cache_base.h"
++@@ -2569,9 +2570,14 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++         ForgetEarlyLanded(device_addr, size);
++     }
++     // Speculative GPU-written bytes on a page the CPU has written since it was uploaded are the
++-    // guest's (speculative_gpu_ranges): the buffer's older bytes stay out of guest memory.
+++    // guest's (speculative_gpu_ranges): the buffer's older bytes stay out of guest memory. So are
+++    // speculative blocks the buffer still holds as it took them from the guest (their snapshot):
+++    // the dispatch did not write them, and guest memory may have newer bytes there that no cache
+++    // saw (Yoshi and the Mysterious Book's shader code, 29 Nov). EDEN_NX2_SPECULATIVE_SNAPSHOTS=0
+++    // downloads those blocks as before.
++     if (speculative_gpu_ranges.Intersects(device_addr, size)) {
++         Common::RangeSet<DAddr> guest_wins;
+++        Common::RangeSet<DAddr> unchanged;
++         speculative_gpu_ranges.ForEachInRange(device_addr, size, [&](DAddr lower, DAddr upper) {
++             for (DAddr page = Common::AlignDown(lower, DEVICE_PAGESIZE); page < upper;
++                  page += DEVICE_PAGESIZE) {
++@@ -2581,8 +2587,25 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++                     guest_wins.Add(begin, end - begin);
++                 }
++             }
+++            if (!SpeculativeSnapshotsUsed() || speculative_snapshots.empty()) {
+++                return;
+++            }
+++            for (DAddr block = Common::AlignUp(lower, SPECULATIVE_BLOCK);
+++                 block + SPECULATIVE_BLOCK <= upper; block += SPECULATIVE_BLOCK) {
+++                const auto it = speculative_snapshots.find(block);
+++                if (it == speculative_snapshots.end()) {
+++                    continue;
+++                }
+++                const u64 hash = Common::CityHash64(
+++                    reinterpret_cast<const char*>(data + (block - device_addr)), SPECULATIVE_BLOCK);
+++                if (hash == it->second) {
+++                    unchanged.Add(block, SPECULATIVE_BLOCK);
+++                } else {
+++                    it->second = hash; // guest memory gets these bytes now
+++                }
+++            }
++         });
++-        if (!guest_wins.Empty()) {
+++        if (!guest_wins.Empty() || !unchanged.Empty()) {
++             Common::RangeSet<DAddr> kept_out;
++             cpu_written.ForEachInRange(device_addr, size, [&kept_out](DAddr start, DAddr end) {
++                 kept_out.Add(start, end - start);
++@@ -2595,6 +2618,12 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++                 gpu_modified_ranges.Subtract(lower, upper - lower);
++                 speculative_gpu_ranges.Subtract(lower, upper - lower);
++             });
+++            unchanged.ForEach([&](DAddr lower, DAddr upper) {
+++                Common::Nx2PageHistory::Note(
+++                    nullptr, lower, Common::Nx2PageHistory::Space::Device, upper - lower,
+++                    "download kept off speculative bytes the GPU did not change");
+++                kept_out.Add(lower, upper - lower);
+++            });
++             Common::RangeSet<DAddr> parts;
++             parts.Add(device_addr, size);
++             kept_out.ForEachInRange(device_addr, size, [&parts](DAddr start, DAddr end) {
++@@ -3348,7 +3377,7 @@ bool BufferCache<P>::BindMultiRangeStorage(const Binding& binding, bool is_writt
++                 const u32 mark = static_cast<u32>(std::min<u64>(segment.size, write_mark_limit));
++                 if (write_mark_limit != ~u64{0}) {
++                     // A native compute binding's segment (BindHostComputeStorageBuffers).
++-                    UploadGuestBytesBeforeMark(buffer, segment.device_addr, mark);
+++                    UploadGuestBytesBeforeMark(buffer, segment.device_addr, mark, speculative_mark);
++                 }
++                 MarkWrittenBuffer(segment.buffer_id, segment.device_addr, mark);
++                 if (speculative_mark && SpeculativeMarksYield()) {
++@@ -3549,7 +3578,7 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
++         const u32 mark =
++             is_written ? static_cast<u32>(std::min<u64>(size, write_mark_limit)) : 0;
++         if (mark != 0 && native) {
++-            UploadGuestBytesBeforeMark(buffer, binding.device_addr, mark);
+++            UploadGuestBytesBeforeMark(buffer, binding.device_addr, mark, speculative);
++         }
++         if (mark != 0) {
++             MarkWrittenBuffer(binding.buffer_id, binding.device_addr, mark, true,
++@@ -4924,7 +4953,24 @@ bool BufferCache<P>::InlineMemory(DAddr dest_address, size_t copy_size,
++ // upload; ones still GPU-written from an earlier dispatch are left. EDEN_NX2_MARK_UPLOADS_GUEST=0
++ // marks without it, as before.
++ template <class P>
++-void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size) {
+++void BufferCache<P>::NoteSpeculativeSnapshot(DAddr device_addr, const u8* bytes, u64 size) {
+++    if (!SpeculativeSnapshotsUsed()) {
+++        return;
+++    }
+++    if (speculative_snapshots.size() > (u64{1} << 20)) {
+++        speculative_snapshots.clear();
+++    }
+++    const DAddr first = Common::AlignUp(device_addr, SPECULATIVE_BLOCK);
+++    const DAddr end = Common::AlignDown(device_addr + size, SPECULATIVE_BLOCK);
+++    for (DAddr block = first; block < end; block += SPECULATIVE_BLOCK) {
+++        speculative_snapshots[block] = Common::CityHash64(
+++            reinterpret_cast<const char*>(bytes + (block - device_addr)), SPECULATIVE_BLOCK);
+++    }
+++}
+++
+++template <class P>
+++void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size,
+++                                                bool speculative) {
++     static const bool enabled = [] {
++         const char* const value = std::getenv("EDEN_NX2_MARK_UPLOADS_GUEST");
++         return value == nullptr || value[0] != '0';
++@@ -4949,6 +4995,9 @@ void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_add
++         fresh.ForEach([&](DAddr lower, DAddr upper) {
++             const u64 length = upper - lower;
++             device_memory.ReadBlockUnsafe(lower, staging.mapped_span.data() + offset, length);
+++            if (speculative) {
+++                NoteSpeculativeSnapshot(lower, staging.mapped_span.data() + offset, length);
+++            }
++             copies.push_back(BufferCopy{
++                 .src_offset = staging.offset + offset,
++                 .dst_offset = buffer.Offset(lower),
++@@ -4966,6 +5015,9 @@ void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_add
++             const u64 length = upper - lower;
++             tmp_buffer.resize_destructive(length);
++             device_memory.ReadBlockUnsafe(lower, tmp_buffer.data(), length);
+++            if (speculative) {
+++                NoteSpeculativeSnapshot(lower, tmp_buffer.data(), length);
+++            }
++             buffer.ImmediateUpload(buffer.Offset(lower),
++                                    std::span<const u8>(tmp_buffer.data(), length));
++         });
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 924d4cf..8010be4 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -939,7 +939,22 @@ private:
++ 
++     /// Before a native compute binding marks [device_addr, +size) of `buffer` GPU-written: the
++     /// guest's bytes of the part not GPU-written yet go into the buffer first.
++-    void UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size);
+++    void UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size,
+++                                    bool speculative = false);
+++
+++    /// EglantinePS5: hashes of speculative GPU-written blocks as the buffer last took them from the
+++    /// guest (UploadGuestBytesBeforeMark) or gave them to it (a download): a download of such a
+++    /// block that still matches was not written by the GPU, and leaves guest memory alone there.
+++    static constexpr u64 SPECULATIVE_BLOCK = 256;
+++    std::unordered_map<DAddr, u64> speculative_snapshots;
+++    void NoteSpeculativeSnapshot(DAddr device_addr, const u8* bytes, u64 size);
+++    static bool SpeculativeSnapshotsUsed() {
+++        static const bool used = [] {
+++            const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_SNAPSHOTS");
+++            return value == nullptr || value[0] != '0';
+++        }();
+++        return used;
+++    }
++ 
++     void InlineMemoryImplementation(DAddr dest_address, size_t copy_size,
++                                     std::span<const u8> inlined_buffer);

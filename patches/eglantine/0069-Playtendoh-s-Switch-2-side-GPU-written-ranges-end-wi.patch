@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 20:21:11 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: GPU-written ranges end with their
+ buffer (core 0169)
+
+A buffer deleted other than by a join left its undownloaded GPU-written ranges marked with no GPU copy behind them; a later buffer over that memory starts zeroed and a download wrote the zeros over guest memory (Yoshi and the Mysterious Book's shader code). Such ranges are now dropped on deletion, outside the buffers a new one joins, and under a CPU write with no buffer there (EDEN_NX2_DROP_ORPHANED_GPU_WRITES=0 keeps them).
+---
+ ...written-ranges-end-with-their-buffer.patch | 97 +++++++++++++++++++
+ 1 file changed, 97 insertions(+)
+ create mode 100644 tools/eglantine-patches/0169-ps5-gpu-written-ranges-end-with-their-buffer.patch
+
+diff --git a/tools/eglantine-patches/0169-ps5-gpu-written-ranges-end-with-their-buffer.patch b/tools/eglantine-patches/0169-ps5-gpu-written-ranges-end-with-their-buffer.patch
+new file mode 100644
+index 0000000..d1fe972
+--- /dev/null
++++ b/tools/eglantine-patches/0169-ps5-gpu-written-ranges-end-with-their-buffer.patch
+@@ -0,0 +1,97 @@
++GPU-written ranges outlived the buffer that held the GPU's bytes: a buffer deleted other than by a join (the collector, a cut) downloaded only what the tracker still counted GPU-written, and the rest stayed marked with no GPU copy behind it. A later buffer over the same memory starts zeroed, and a download then wrote those zeros over guest memory; meanwhile the game's trapped writes there were ignored, as no buffer was registered. Yoshi and the Mysterious Book's shader code (29 Nov page history, core 0168: pages watched with count 1 and counted clean, the game's code writes trapped but not collected, zeros downloaded a millisecond later). Now a deletion that is not a join drops the buffer's GPU-written ranges and the fence downloads queued over them; a new buffer drops those outside the buffers it joins; and a trapped CPU write where no buffer is registered drops those it lands on. EDEN_NX2_DROP_ORPHANED_GPU_WRITES=0 keeps them, as before.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 17cd9c1..b229dcb 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -416,6 +416,8 @@ template <class P>
++ bool BufferCache<P>::OnCPUWrite(DAddr device_addr, u64 size) {
++     const bool is_dirty = IsRegionRegistered(device_addr, size);
++     if (!is_dirty) {
+++        // No buffer holds these bytes: a GPU-written mark over them has no GPU copy behind it.
+++        DropOrphanedGpuWrites(device_addr, size, "written by the CPU with no buffer there");
++         return false;
++     }
++     if (memory_tracker.IsRegionGpuModified(device_addr, size)) {
++@@ -2501,6 +2503,32 @@ Common::RangeSet<DAddr> BufferCache<P>::PendingCpuWriteRanges() {
++     return ranges;
++ }
++ 
+++template <class P>
+++void BufferCache<P>::DropOrphanedGpuWrites(DAddr device_addr, u64 size, const char* why) {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_DROP_ORPHANED_GPU_WRITES");
+++        return value == nullptr || value[0] != '0';
+++    }();
+++    if (!enabled || size == 0) {
+++        return;
+++    }
+++    if (gpu_modified_ranges.Intersects(device_addr, size)) {
+++        if (Common::Nx2PageHistory::Enabled()) {
+++            gpu_modified_ranges.ForEachInRange(device_addr, size, [&](DAddr lower, DAddr upper) {
+++                Common::Nx2PageHistory::Note(nullptr, lower, Common::Nx2PageHistory::Space::Device,
+++                                             upper - lower, why[0] == 'd'
+++                                                 ? "GPU-written bytes dropped: buffer deleted"
+++                                                 : why[0] == 'm'
+++                                                       ? "GPU-written bytes dropped: no GPU copy under a new buffer"
+++                                                       : "GPU-written bytes dropped: CPU write with no buffer");
+++            });
+++        }
+++        ClearFenceDownloads(device_addr, size);
+++        gpu_modified_ranges.Subtract(device_addr, size);
+++    }
+++    speculative_gpu_ranges.Subtract(device_addr, size);
+++}
+++
++ template <class P>
++ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_written,
++                                            DAddr device_addr, const u8* data, u64 size,
++@@ -4429,6 +4457,22 @@ BufferId BufferCache<P>::CreateBuffer(DAddr device_addr, u32 wanted_size, bool s
++     const size_t size_bytes = new_buffer.SizeBytes();
++     runtime.ClearBuffer(new_buffer, 0, size_bytes, 0);
++     new_buffer.MarkUsage(0, size_bytes);
+++    // EglantinePS5: the new buffer starts zeroed and takes the GPU's bytes only from the buffers it
+++    // joins. GPU-written ranges outside those have no GPU copy any more (their buffer is gone):
+++    // left marked, a download wrote the new buffer's zeros over guest memory there (Yoshi and the
+++    // Mysterious Book's shader code, 29 Nov: pages watched and counted clean, the game's trapped
+++    // writes ignored with no buffer there, zeros downloaded a millisecond later).
+++    {
+++        Common::RangeSet<DAddr> orphaned;
+++        orphaned.Add(overlap.begin, size);
+++        for (const BufferId overlap_id : overlap.ids) {
+++            const Buffer& joined = slot_buffers[overlap_id];
+++            orphaned.Subtract(joined.CpuAddr(), joined.SizeBytes());
+++        }
+++        orphaned.ForEach([&](DAddr lower, DAddr upper) {
+++            DropOrphanedGpuWrites(lower, upper - lower, "made over them");
+++        });
+++    }
++     for (const BufferId overlap_id : overlap.ids) {
++         JoinOverlap(new_buffer_id, overlap_id, !overlap.has_stream_leap);
++     }
++@@ -5184,6 +5228,9 @@ void BufferCache<P>::DeleteBuffer(BufferId buffer_id, bool do_not_mark) {
++     if (!do_not_mark) {
++         Buffer& buffer = slot_buffers[buffer_id];
++         memory_tracker.MarkRegionAsCpuModified(buffer.CpuAddr(), buffer.SizeBytes());
+++        // EglantinePS5: not a join (which copies the buffer into its successor): what it held of
+++        // the GPU's and did not download is gone with it.
+++        DropOrphanedGpuWrites(buffer.CpuAddr(), buffer.SizeBytes(), "deleted");
++     }
++ 
++     Unregister(buffer_id);
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index e9999c3..33fe47d 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -303,6 +303,11 @@ public:
++     void WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_written, DAddr device_addr,
++                                const u8* data, u64 size,
++                                std::source_location caller = std::source_location::current());
+++    /// GPU-written ranges over [device_addr, +size) with no GPU copy behind them (their buffer was
+++    /// deleted, or none holds them) are dropped, with the fence downloads queued over them.
+++    /// EDEN_NX2_DROP_ORPHANED_GPU_WRITES=0 keeps them, as before.
+++    void DropOrphanedGpuWrites(DAddr device_addr, u64 size, const char* why);
+++
++     /// EDEN_NX2_PAGE_HISTORY: a download about to replace guest bytes that look like shader code,
++     /// or non-zero bytes with zeros, is logged with the page's history.
++     void NoteDownloadOverGuest(DAddr device_addr, const u8* data, u64 size,

@@ -1,0 +1,207 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 01:36:06 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: occlusion counts carried, Yoshi's
+ movies submitted in order (core 0161-0162)
+
+Core 0161 adapts Lichii bda09fbc77 (zortos293): a samples query past 1,024 slots carries its count into a new query instead of dropping it (Yoshi's flashing objects; 8-10 drops a session). Core 0162 adapts Eglantine-Community 0e46e498a8 (MythosOfs): while Yoshi plays a movie its GPU submissions run in order (the red title movie).
+---
+ ...-occlusion-count-carried-not-dropped.patch | 93 +++++++++++++++++++
+ ...mmunity-yoshi-movies-submit-in-order.patch | 88 ++++++++++++++++++
+ 2 files changed, 181 insertions(+)
+ create mode 100644 tools/eglantine-patches/0161-lichii-occlusion-count-carried-not-dropped.patch
+ create mode 100644 tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch
+
+diff --git a/tools/eglantine-patches/0161-lichii-occlusion-count-carried-not-dropped.patch b/tools/eglantine-patches/0161-lichii-occlusion-count-carried-not-dropped.patch
+new file mode 100644
+index 0000000..c777b16
+--- /dev/null
++++ b/tools/eglantine-patches/0161-lichii-occlusion-count-carried-not-dropped.patch
+@@ -0,0 +1,93 @@
++From Lichii (github.com/zortos293/Lichii) bda09fbc77 (branch capy/nx2-samples-carry, 10 Nov 2026, zortos293), adapted to our tree (its SkipsHostSync is our IsTilerQueryDriver): a samples query that outgrows 4 banks (1,024 slots) without a reset or report is synced as a report would sync it and its count carries into a new query, instead of being dropped as a reset would. Dropped, a report in that window read too low: Yoshi and the Mysterious Book's objects flashed on a base PS5 (28-29 Nov: "Samples query ran 1029 slots with no reset or report, dropped its count" 8-10 times a session), and Lichii found Ocarina of Time's white light the same way.
++
++diff --git a/src/video_core/renderer_vulkan/vk_query_cache.cpp b/src/video_core/renderer_vulkan/vk_query_cache.cpp
++index 3977696..5d97fbd 100644
++--- a/src/video_core/renderer_vulkan/vk_query_cache.cpp
+++++ b/src/video_core/renderer_vulkan/vk_query_cache.cpp
++@@ -257,23 +257,51 @@ public:
++     void CloseCounter() override {
++         PauseCounter();
++         // A title that counts without resetting or reporting grows the query by a slot at every
++-        // submission and render pass, and the query keeps every bank it touches alive. Ocarina of
++-        // Time's title screen and file select reached 16,384 slots over 64 banks, while gameplay
++-        // windows in Hyrule Field, Kakariko Village, and the Shooting Gallery reach up to 346
++-        // slots across two banks. Past 4 banks (1,024 slots), drop the count as a reset would.
+++        // submission and render pass, and the query keeps every bank it touches alive (Ocarina of
+++        // Time's title screen and file select reached 16,384 slots over 64 banks). Past 4 banks
+++        // (1,024 slots) the query is synced as a report would sync it, and its count carries into
+++        // the next query. Dropping the count instead made a report in that window read too low:
+++        // Ocarina's gameplay windows pass 1,024 slots, and Yoshi and the Mysterious Book's objects
+++        // flashed (from Lichii bda09fbc77, capy/nx2-samples-carry).
++         static constexpr size_t MaxRunningQuerySlots = 4 * SamplesQueryBank::BANK_SIZE;
++-        if (current_query && current_query->size_slots > MaxRunningQuerySlots) {
++-            // It drops a real count. Logged on the 1st, 2nd, 4th, 8th... drop, so a window this
++-            // long during gameplay doesn't go unnoticed and a title screen doesn't flood the log.
++-            ++bank_bound_resets;
++-            if ((bank_bound_resets & (bank_bound_resets - 1)) == 0) {
++-                LOG_WARNING(Render_Vulkan,
++-                            "Samples query ran {} slots with no reset or report, dropped its "
++-                            "count (drop {})",
++-                            current_query->size_slots, bank_bound_resets);
++-            }
++-            ResetCounter();
+++        // With a report pending, its sync carries the query; its guest writes aren't made here,
+++        // in the middle of a submission.
+++        if (!current_query || current_query->size_slots <= MaxRunningQuerySlots ||
+++            !pending_sync.empty()) {
+++            return;
+++        }
+++        // Logged on the 1st, 2nd, 4th, 8th... carry, so a title screen doesn't flood the log.
+++        ++carried_queries;
+++        if ((carried_queries & (carried_queries - 1)) == 0) {
+++            LOG_INFO(Render_Vulkan,
+++                     "Samples query ran {} slots with no reset or report, carried its count into "
+++                     "a new query (carry {})",
+++                     current_query->size_slots, carried_queries);
+++        }
+++        const size_t carry = BuildQuery();
+++        auto* query = GetQuery(carry);
+++        query->guest_address = 0;
+++        query->value = 0;
+++        query->flags &= ~VideoCommon::QueryFlagBits::IsOrphan;
+++        query->start_bank_id = current_query->start_bank_id;
+++        query->size_banks = current_query->size_banks;
+++        query->start_slot = current_query->start_slot;
+++        query->size_slots = current_query->size_slots;
+++        ApplyBankOp(query, [](SamplesQueryBank* bank, size_t start, size_t amount) {
+++            bank->AddReference(amount);
+++        });
+++        pending_sync.push_back(carry);
+++        if (IsTilerQueryDriver(device.GetDriverID())) {
+++            ReplicateCurrentQueryIfNeeded();
+++            rasterizer->SyncOperation([this] { amend_value = accumulation_value; });
+++            AbandonCurrentQuery();
+++            pending_sync.clear();
+++        } else {
+++            // Resolves the count into the accumulation buffer and amend value; with no report
+++            // pending, nothing is written to guest memory.
+++            PresyncWrites();
++         }
+++        Free(carry);
++     }
++ 
++     bool HasPendingSync() const override {
++@@ -396,6 +424,10 @@ public:
++                 sync_value_slot = 1;
++             }
++             query->flags |= VideoCommon::QueryFlagBits::IsHostSynced;
+++            if (query->guest_address == 0) {
+++                // A carry (CloseCounter) syncs only the accumulated count.
+++                continue;
+++            }
++             auto loc_data = offsets[query->start_bank_id];
++             sync_values_stash[sync_value_slot].emplace_back(HostSyncValues{
++                 .address = query->guest_address,
++@@ -742,7 +774,7 @@ private:
++     bool accumulation_since_last_sync{};
++     VideoCommon::HostQueryBase* current_query;
++     bool has_started{};
++-    u64 bank_bound_resets{}; ///< Counts CloseCounter dropped once a query outgrew the bank bound.
+++    u64 carried_queries{}; ///< Queries CloseCounter carried once they outgrew the bank bound.
++     std::mutex flush_guard;
++     std::optional<QueriesPrefixScanPass> queries_prefix_scan_pass;
++ };
+diff --git a/tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch b/tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch
+new file mode 100644
+index 0000000..2fde6c3
+--- /dev/null
++++ b/tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch
+@@ -0,0 +1,88 @@
++From Eglantine-Community (github.com/Eglantine-Community/Eglantine) 0e46e498a8 by MythosOfs (22 Nov 2026), adapted to our tree (no g_nx2_video_last_frame_ns here: the video session records each decoded frame on the GPU): while Yoshi and the Mysterious Book plays a movie (a video frame decoded in the last 500 ms), its GPU submissions run in order instead of ahead, so the movie's draws read the texture bindings set for them. Ahead, the title movie drew from bindings not set yet: a red screen on most boots on a base PS5 (25-28 Nov).
++
++diff --git a/src/core/hle/service/nx2_gsv.h b/src/core/hle/service/nx2_gsv.h
++index 3dc0482..54f28c5 100644
++--- a/src/core/hle/service/nx2_gsv.h
+++++ b/src/core/hle/service/nx2_gsv.h
++@@ -4071,6 +4071,9 @@ private:
++             const auto decode_us = std::chrono::duration_cast<std::chrono::microseconds>(
++                                        std::chrono::steady_clock::now() - decode_start)
++                                        .count();
+++            if (!pictures.empty()) {
+++                system.GPU().RecordNx2VideoFrame(); // a movie plays (GPU::IsNx2VideoPlaying)
+++            }
++             lk.lock();
++             m_decoded_frames += pictures.size();
++             if (Nx2VideoTraceEnabled()) {
++diff --git a/src/video_core/gpu.cpp b/src/video_core/gpu.cpp
++index 0e19c4b..b04f13d 100644
++--- a/src/video_core/gpu.cpp
+++++ b/src/video_core/gpu.cpp
++@@ -342,8 +342,28 @@ struct GPU::Impl {
++     }
++ 
++     /// Push GPU command entries to be processed
+++    void RecordNx2VideoFrame() {
+++        last_video_frame.store(std::chrono::steady_clock::now().time_since_epoch().count(),
+++                               std::memory_order_relaxed);
+++    }
+++
+++    bool IsNx2VideoPlaying() const {
+++        const auto last_frame = last_video_frame.load(std::memory_order_relaxed);
+++        return last_frame != 0 &&
+++               std::chrono::steady_clock::now().time_since_epoch() -
+++                       std::chrono::steady_clock::duration{last_frame} <
+++                   std::chrono::milliseconds{500};
+++    }
+++
++     void PushGPUEntries(s32 channel, Tegra::CommandList&& entries) {
++-        gpu_thread.SubmitList(channel, std::move(entries), is_async);
+++        // EglantinePS5: Yoshi and the Mysterious Book's movies drew from texture bindings not set
+++        // yet when submissions ran ahead (a red screen): while one plays, its submissions wait.
+++        // From Eglantine-Community 0e46e498a8 (MythosOfs).
+++        constexpr u64 YoshiProgramId = 0x0400245021D2C000;
+++        const bool sync_movie = is_async &&
+++                                system.GetApplicationProcessProgramID() == YoshiProgramId &&
+++                                IsNx2VideoPlaying();
+++        gpu_thread.SubmitList(channel, std::move(entries), is_async && !sync_movie);
++     }
++ 
++     // Queued without waiting, also with synchronous GPU: callers hold the nx2:gpu region, GPU
++@@ -558,6 +578,7 @@ struct GPU::Impl {
++     std::atomic<u64> requested_sync_fence{}; ///< last_sync_fence, for TickWork without the mutex
++     std::atomic<AmpereAnchor> ampere_anchor{};
++     mutable std::atomic<s8> legacy_timestamps{-1};
+++    std::atomic<std::chrono::steady_clock::rep> last_video_frame{};
++     u64 last_sync_fence{};
++ 
++     VideoCommon::PendingMaps pending_maps;
++@@ -764,6 +785,14 @@ void GPU::RendererFrameEndNotify() {
++     impl->RendererFrameEndNotify();
++ }
++ 
+++void GPU::RecordNx2VideoFrame() {
+++    impl->RecordNx2VideoFrame();
+++}
+++
+++bool GPU::IsNx2VideoPlaying() const {
+++    return impl->IsNx2VideoPlaying();
+++}
+++
++ void GPU::Start() {
++     impl->Start();
++ }
++diff --git a/src/video_core/gpu.h b/src/video_core/gpu.h
++index 63886ba..49a2677 100644
++--- a/src/video_core/gpu.h
+++++ b/src/video_core/gpu.h
++@@ -236,6 +236,10 @@ public:
++ 
++     void RendererFrameEndNotify();
++ 
+++    /// A video frame was decoded now; a movie plays while one was in the last 500 ms.
+++    void RecordNx2VideoFrame();
+++    [[nodiscard]] bool IsNx2VideoPlaying() const;
+++
++     /// `on_composited` runs on the GPU thread once the renderer has composited these layers.
++     void RequestComposite(std::vector<Tegra::FramebufferConfig>&& layers,
++                           std::vector<Service::Nvidia::NvFence>&& fences,

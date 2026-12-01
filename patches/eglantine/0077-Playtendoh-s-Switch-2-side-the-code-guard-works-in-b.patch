@@ -1,0 +1,309 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 02:29:39 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the code guard works in blocks
+ and yields to GPU data (core 0177)
+
+Code is recorded in 256-byte blocks, exactly the bytes a program was read from, so data sharing a page with a program's end still takes GPU results; a block kept off a second time within 2 s is the GPU writing there, and its download lands.
+---
+ ...e-guard-in-blocks-yields-to-gpu-data.patch | 291 ++++++++++++++++++
+ 1 file changed, 291 insertions(+)
+ create mode 100644 tools/eglantine-patches/0177-ps5-code-guard-in-blocks-yields-to-gpu-data.patch
+
+diff --git a/tools/eglantine-patches/0177-ps5-code-guard-in-blocks-yields-to-gpu-data.patch b/tools/eglantine-patches/0177-ps5-code-guard-in-blocks-yields-to-gpu-data.patch
+new file mode 100644
+index 0000000..3eb16f2
+--- /dev/null
++++ b/tools/eglantine-patches/0177-ps5-code-guard-in-blocks-yields-to-gpu-data.patch
+@@ -0,0 +1,291 @@
++Core 0176 recorded code by 4 KiB page and kept every speculative download off code-like guest bytes. A page can hold the end of a program and the start of a data buffer, and memory that once held code can become a buffer the GPU writes: Yoshi and the Mysterious Book (30 Nov) had one block kept off eight times in two seconds, the GPU's data refused while the game read the stale bytes (a 2162-0001 panic followed, cause not proven). Code is now recorded in 256-byte blocks, exactly the bytes a program was read from, and a block whose download is kept off a second time within 2 s is the GPU's: the download lands and the block leaves the code blocks (frame watch code_yielded, first 16 logged). A stale one-off download over code, the lost-code pattern, is still kept off: after it the buffer takes the guest's bytes and later downloads match.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 18856ca..3ef57de 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -2658,13 +2658,12 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++                     continue;
++                 }
++                 // EglantinePS5: shader code under a speculative mark is the guest's: the dispatch
++-                // was never seen writing there (VideoCommon::Nx2CodePages). On a page a program
++-                // was read from, all of it; elsewhere each 256-byte block whose guest bytes look
++-                // like code and differ from the download.
++-                if (VideoCommon::Nx2CodePages::Holds(page)) {
++-                    code_wins.Add(begin, end - begin);
++-                    continue;
++-                }
+++                // was never seen writing there (VideoCommon::Nx2CodePages). Each 256-byte block a
+++                // program was read from, or whose guest bytes look like code, and that the
+++                // download would change. The same block again within 2 s is the GPU writing
+++                // there: its data lands.
+++                const bool page_has_code = VideoCommon::Nx2CodePages::PageHasCode(page);
+++                static_assert(SPECULATIVE_BLOCK == VideoCommon::Nx2CodePages::BlockSize);
++                 for (DAddr block = Common::AlignDown(begin, SPECULATIVE_BLOCK); block < end;
++                      block += SPECULATIVE_BLOCK) {
++                     const DAddr part_begin = (std::max)(begin, block);
++@@ -2675,9 +2674,29 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++                                     part_end - part_begin) == 0) {
++                         continue;
++                     }
++-                    if (VideoCommon::Nx2CodePages::LooksLikeCode(guest_block.data(),
++-                                                                 SPECULATIVE_BLOCK)) {
+++                    const bool code =
+++                        (page_has_code && VideoCommon::Nx2CodePages::HoldsBlock(block)) ||
+++                        VideoCommon::Nx2CodePages::LooksLikeCode(guest_block.data(),
+++                                                                 SPECULATIVE_BLOCK);
+++                    if (!code) {
+++                        continue;
+++                    }
+++                    if (VideoCommon::Nx2CodePages::KeepGuestBytes(block)) {
++                         code_wins.Add(part_begin, part_end - part_begin);
+++                        continue;
+++                    }
+++                    VideoCommon::Nx2FrameWatch::Add(
+++                        VideoCommon::Nx2FrameWatch::Counter::CodeYielded, part_end - part_begin);
+++                    Common::Nx2PageHistory::Note(
+++                        nullptr, part_begin, Common::Nx2PageHistory::Space::Device,
+++                        part_end - part_begin,
+++                        "download landed over code-like bytes the GPU writes again");
+++                    static std::atomic<u32> yielded{};
+++                    if (yielded.fetch_add(1, std::memory_order_relaxed) < 16) {
+++                        LOG_INFO(HW_GPU,
+++                                 "Download landed over {:#x} code-like bytes at {:#x}: the GPU "
+++                                 "writes there again",
+++                                 part_end - part_begin, part_begin);
++                     }
++                 }
++             }
++diff --git a/src/video_core/nx2_code_pages.h b/src/video_core/nx2_code_pages.h
++index 2ae8d6c..3a83b77 100644
++--- a/src/video_core/nx2_code_pages.h
+++++ b/src/video_core/nx2_code_pages.h
++@@ -5,29 +5,36 @@
++ 
++ #include <algorithm>
++ #include <atomic>
+++#include <chrono>
++ #include <cstdlib>
++ #include <cstring>
++ #include <mutex>
++ #include <shared_mutex>
++-#include <unordered_set>
+++#include <unordered_map>
++ #include <utility>
++ #include <vector>
++ 
++ #include "common/common_types.h"
++ 
++-// EglantinePS5: the device pages the shader cache has read native programs from. Yoshi and the
++-// Mysterious Book keeps its GPU data buffers and its shader code in one mapping; a native compute
++-// binding has no size, and where the dispatch's write extent is unknown its mark runs to the
++-// mapping's end, over the code after the data (~1 MiB marks, every frame). The game's code writes
++-// and the buffer cache's downloads then met over those pages, and programs lost parts of their
++-// code (30 Nov: the book's page art, the depth-of-field compute). Speculative (unknown-extent) marks
++-// leave these pages out, and their downloads keep the guest's bytes there.
+++// EglantinePS5: the device memory the shader cache has read native programs from, in 256-byte
+++// blocks. Yoshi and the Mysterious Book keeps its GPU data buffers and its shader code in one
+++// mapping; a native compute binding has no size, and where the dispatch's write extent is unknown
+++// its mark runs to the mapping's end, over the code after the data (~1 MiB marks, every frame).
+++// The game's code writes and the buffer cache's downloads then met over that memory, and programs
+++// lost parts of their code (30 Nov: the book's page art, the depth-of-field compute). Speculative
+++// (unknown-extent) marks leave these blocks out, and their downloads keep the guest's bytes there.
+++// Blocks, not pages: a page can hold the end of a program and the start of a data buffer.
++ namespace VideoCommon::Nx2CodePages {
++ 
++ constexpr u64 PageBits = 12;
++ constexpr u64 PageSize = u64{1} << PageBits;
+++constexpr u64 BlockBits = 8;
+++constexpr u64 BlockSize = u64{1} << BlockBits;
+++constexpr u64 BlocksPerPage = PageSize / BlockSize;
+++/// A second download over the same code-like block within this time is the GPU writing there.
+++constexpr u64 StrikeWindowMs = 2000;
++ 
++-/// EDEN_NX2_SPECULATIVE_SKIP_CODE=0: speculative marks cover code pages as before.
+++/// EDEN_NX2_SPECULATIVE_SKIP_CODE=0: speculative marks cover code as before.
++ inline bool SkipEnabled() {
++     static const bool enabled = [] {
++         const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_SKIP_CODE");
++@@ -48,7 +55,8 @@ inline bool GuardEnabled() {
++ 
++ struct State {
++     std::shared_mutex mutex;
++-    std::unordered_set<u64> pages; ///< Device page numbers.
+++    std::unordered_map<u64, u16> pages;   ///< Device page number -> its code blocks (bit per block).
+++    std::unordered_map<u64, u64> strikes; ///< Block address -> when a download was first kept off it.
++     std::atomic<bool> any{false};
++ };
++ 
++@@ -57,12 +65,27 @@ inline State& Get() {
++     return state;
++ }
++ 
++-/// Records the device page holding `device_addr` as one a program was read from.
++-inline void Add(u64 device_addr) {
+++inline u64 NowMs() {
+++    return static_cast<u64>(std::chrono::duration_cast<std::chrono::milliseconds>(
+++                                std::chrono::steady_clock::now().time_since_epoch())
+++                                .count());
+++}
+++
+++/// Records [device_addr, +size) (within one page) as code: the blocks it touches.
+++inline void Add(u64 device_addr, u64 size) {
+++    if (size == 0) {
+++        return;
+++    }
++     auto& state = Get();
++     {
++         std::unique_lock lock{state.mutex};
++-        state.pages.insert(device_addr >> PageBits);
+++        const u64 first = device_addr >> BlockBits;
+++        const u64 last = (device_addr + size - 1) >> BlockBits;
+++        for (u64 block = first; block <= last; ++block) {
+++            const u64 page = block / BlocksPerPage;
+++            state.pages[page] |= static_cast<u16>(1U << (block % BlocksPerPage));
+++            state.strikes.erase(block << BlockBits);
+++        }
++     }
++     state.any.store(true, std::memory_order_release);
++ }
++@@ -71,8 +94,8 @@ inline bool Any() {
++     return Get().any.load(std::memory_order_acquire);
++ }
++ 
++-/// Whether the device page holding `device_addr` holds code.
++-inline bool Holds(u64 device_addr) {
+++/// Whether the page holding `device_addr` holds any code.
+++inline bool PageHasCode(u64 device_addr) {
++     if (!Any()) {
++         return false;
++     }
++@@ -81,7 +104,45 @@ inline bool Holds(u64 device_addr) {
++     return state.pages.contains(device_addr >> PageBits);
++ }
++ 
++-/// Calls func(begin, size) for each part of [device_addr, +size) off code pages, in order (after
+++/// Whether the 256-byte block holding `device_addr` holds code.
+++inline bool HoldsBlock(u64 device_addr) {
+++    if (!Any()) {
+++        return false;
+++    }
+++    auto& state = Get();
+++    std::shared_lock lock{state.mutex};
+++    const auto it = state.pages.find(device_addr >> PageBits);
+++    return it != state.pages.end() &&
+++           ((it->second >> ((device_addr >> BlockBits) % BlocksPerPage)) & 1) != 0;
+++}
+++
+++/// A download would replace code-like guest bytes in the block at `block` (256-byte aligned) with
+++/// other bytes. Returns true to keep the guest's bytes: the first time, or the first time in
+++/// StrikeWindowMs. A second time within it, the GPU writes there and the bytes are its data:
+++/// returns false, and the block leaves the code blocks.
+++inline bool KeepGuestBytes(u64 block) {
+++    auto& state = Get();
+++    std::unique_lock lock{state.mutex};
+++    const u64 now = NowMs();
+++    if (state.strikes.size() > 65536) {
+++        state.strikes.clear();
+++    }
+++    const auto [it, inserted] = state.strikes.try_emplace(block, now);
+++    if (inserted || now - it->second > StrikeWindowMs) {
+++        it->second = now;
+++        return true;
+++    }
+++    state.strikes.erase(it);
+++    if (const auto page = state.pages.find(block >> PageBits); page != state.pages.end()) {
+++        page->second &= static_cast<u16>(~(1U << ((block >> BlockBits) % BlocksPerPage)));
+++        if (page->second == 0) {
+++            state.pages.erase(page);
+++        }
+++    }
+++    return false;
+++}
+++
+++/// Calls func(begin, size) for each part of [device_addr, +size) off code blocks, in order (after
++ /// the registry's lock is dropped).
++ template <typename Func>
++ void ForEachOutside(u64 device_addr, u64 size, Func&& func) {
++@@ -99,15 +160,25 @@ void ForEachOutside(u64 device_addr, u64 size, Func&& func) {
++         const u64 end = device_addr + size;
++         u64 run = device_addr;
++         for (u64 page = device_addr >> PageBits; (page << PageBits) < end; ++page) {
++-            if (!state.pages.contains(page)) {
+++            const auto it = state.pages.find(page);
+++            if (it == state.pages.end()) {
++                 continue;
++             }
++-            const u64 page_begin = (std::max)(device_addr, page << PageBits);
++-            const u64 page_end = (std::min)(end, (page + 1) << PageBits);
++-            if (page_begin > run) {
++-                parts.emplace_back(run, page_begin - run);
+++            for (u64 index = 0; index < BlocksPerPage; ++index) {
+++                if (((it->second >> index) & 1) == 0) {
+++                    continue;
+++                }
+++                const u64 block = (page << PageBits) + (index << BlockBits);
+++                const u64 block_begin = (std::max)(device_addr, block);
+++                const u64 block_end = (std::min)(end, block + BlockSize);
+++                if (block_begin >= block_end) {
+++                    continue;
+++                }
+++                if (block_begin > run) {
+++                    parts.emplace_back(run, block_begin - run);
+++                }
+++                run = (std::max)(run, block_end);
++             }
++-            run = page_end;
++         }
++         if (run < end) {
++             parts.emplace_back(run, end - run);
++diff --git a/src/video_core/nx2_frame_watch.h b/src/video_core/nx2_frame_watch.h
++index bb09c43..e4d641f 100644
++--- a/src/video_core/nx2_frame_watch.h
+++++ b/src/video_core/nx2_frame_watch.h
++@@ -53,6 +53,7 @@ enum class Counter : u32 {
++     CpuClaimed,      ///< Held-back guest CPU writes applied over GPU-written bytes.
++     CodeLeftOut,     ///< Bytes of speculative compute marks left off code pages.
++     CodeKeptOff,     ///< Bytes of speculative downloads kept off guest code.
+++    CodeYielded,     ///< Bytes landed over code-like blocks the GPU writes again (its data).
++     Count,
++ };
++ 
++@@ -61,7 +62,7 @@ inline constexpr std::array<const char*, static_cast<size_t>(Counter::Count)> Na
++     "disp",   "disp_run", "cond_host", "cond_on",  "cond_off",   "static_off", "carries",
++     "img_new", "img_join", "img_del",  "cpu_reads", "rd_land",  "rd_bytes",   "rd_kept_off",
++     "fence_land", "fence_bytes", "sync_dl", "upload_bytes", "cpu_inline", "cpu_claimed",
++-    "code_left_out", "code_kept_off",
+++    "code_left_out", "code_kept_off", "code_yielded",
++ };
++ 
++ inline bool Enabled() {
++diff --git a/src/video_core/shader_environment.cpp b/src/video_core/shader_environment.cpp
++index 3260c58..1405c44 100644
++--- a/src/video_core/shader_environment.cpp
+++++ b/src/video_core/shader_environment.cpp
++@@ -628,18 +628,20 @@ std::shared_ptr<const LoweredNativeCode> GenericEnvironment::LowerNativeCode(
++     std::vector<Instruction> native;
++     Shader::Ampere::ProgramCaptureState capture;
++     NativeInstructionReader reader{*gpu_memory};
++-    // EglantinePS5: the device pages this program was read from hold code
++-    // (VideoCommon::Nx2CodePages): speculative compute marks leave them out.
+++    // EglantinePS5: the device memory this program was read from holds code
+++    // (VideoCommon::Nx2CodePages): speculative compute marks leave it out.
++     const auto note_code_pages = [&](size_t instructions) {
++         if (!VideoCommon::Nx2CodePages::SkipEnabled() &&
++             !VideoCommon::Nx2CodePages::GuardEnabled()) {
++             return;
++         }
+++        constexpr GPUVAddr PageSize = VideoCommon::Nx2CodePages::PageSize;
++         const GPUVAddr end = program_base + native_header_size + instructions * sizeof(Instruction);
++-        for (GPUVAddr page = program_base & ~GPUVAddr{VideoCommon::Nx2CodePages::PageSize - 1};
++-             page < end; page += VideoCommon::Nx2CodePages::PageSize) {
++-            if (const auto device = gpu_memory->GpuToCpuAddress(page)) {
++-                VideoCommon::Nx2CodePages::Add(*device);
+++        for (GPUVAddr page = program_base & ~(PageSize - 1); page < end; page += PageSize) {
+++            const GPUVAddr begin = (std::max)(page, program_base);
+++            const GPUVAddr stop = (std::min)(page + PageSize, end);
+++            if (const auto device = gpu_memory->GpuToCpuAddress(begin)) {
+++                VideoCommon::Nx2CodePages::Add(*device, stop - begin);
++             }
++         }
++     };

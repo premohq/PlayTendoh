@@ -1,0 +1,417 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 20:44:07 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: SMAA and FSR 3 present images
+ shared across frames (core 0150, Lichii #2464)
+
+Upstream Lichii 437c35bfb4 merged with our core 0124: one set of SMAA and FSR 3 intermediate images
+serves all frames in flight instead of a set each (Mario Kart World at 2560x1440: 211 MiB of SMAA
+images, 70 MiB a frame), and SMAA's edge pass writes zero instead of discarding. The present layer's
+raw images stay 0124's (made on the first frame that needs them, let go after 600 that don't).
+---
+ ...-smaa-and-fsr3-present-images-shared.patch | 396 ++++++++++++++++++
+ 1 file changed, 396 insertions(+)
+ create mode 100644 tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch
+
+diff --git a/tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch b/tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch
+new file mode 100644
+index 0000000..f231c72
+--- /dev/null
++++ b/tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch
+@@ -0,0 +1,396 @@
++Upstream Lichii 437c35bfb4, "Share Vulkan SMAA and FSR 3 present images" (zortos293/Lichii nx2, #2464, 22 Nov), merged with our core 0124: one set of SMAA and FSR 3 intermediate images serves every frame in flight instead of one set each (Mario Kart World at 2560x1440: 211 MiB of SMAA images, 70 MiB a frame), and SMAA's edge pass writes zero where there is no edge instead of discarding. The present layer's raw images stay ours (0124: made for the first frame the rasterizer cannot give, let go after 600 frames it could), so upstream's per-frame CreateRawImage, unused then, is left out.
++
++diff --git a/src/video_core/host_shaders/CMakeLists.txt b/src/video_core/host_shaders/CMakeLists.txt
++index 8b81ad9..7404acf 100644
++--- a/src/video_core/host_shaders/CMakeLists.txt
+++++ b/src/video_core/host_shaders/CMakeLists.txt
++@@ -177,7 +177,9 @@ foreach(SOURCE_FILE IN ITEMS ${SHADER_FILES})
++     # Skip compiling to SPIR-V OpenGL exclusive files
++     if (NOT ${FILENAME} MATCHES "opengl.*")
++         set(SPIRV_DEPENDENCIES)
++-        if (FILENAME STREQUAL "convert_abgr8_to_x8d24.frag" OR
+++        if (FILENAME MATCHES "^smaa_")
+++            list(APPEND SPIRV_DEPENDENCIES ${CMAKE_CURRENT_SOURCE_DIR}/opengl_smaa.glsl)
+++        elseif (FILENAME STREQUAL "convert_abgr8_to_x8d24.frag" OR
++             FILENAME STREQUAL "convert_x8d24_to_abgr8.frag")
++             list(APPEND SPIRV_DEPENDENCIES ${CMAKE_CURRENT_SOURCE_DIR}/x8d24_conversion.glsl)
++         endif()
++diff --git a/src/video_core/host_shaders/opengl_smaa.glsl b/src/video_core/host_shaders/opengl_smaa.glsl
++index 419f89b..5631ad1 100644
++--- a/src/video_core/host_shaders/opengl_smaa.glsl
+++++ b/src/video_core/host_shaders/opengl_smaa.glsl
++@@ -752,9 +752,10 @@ float2 SMAAColorEdgeDetectionPS(float2 texcoord,
++     // We do the usual threshold:
++     float2 edges = step(threshold, delta.xy);
++ 
++-    // Then discard if there is no edge:
+++    // Then write no edge if there is none (upstream SMAA discards here, for a target cleared
+++    // every frame; the Vulkan renderer loads its edges image instead):
++     if (dot(edges, float2(1.0, 1.0)) == 0.0)
++-        discard;
+++        return float2(0.0, 0.0);
++ 
++     // Calculate right and bottom deltas:
++     float3 Cright = SMAASamplePoint(colorTex, offset[1].xy).rgb;
++diff --git a/src/video_core/renderer_vulkan/present/fsr3.cpp b/src/video_core/renderer_vulkan/present/fsr3.cpp
++index ad1cd6c..cc82072 100644
++--- a/src/video_core/renderer_vulkan/present/fsr3.cpp
+++++ b/src/video_core/renderer_vulkan/present/fsr3.cpp
++@@ -39,17 +39,15 @@ FSR3::FSR3(const Device& device, MemoryAllocator& memory_allocator, size_t image
++ FSR3::~FSR3() = default;
++ 
++ void FSR3::CreateImages(const Device& device) {
++-    m_dynamic_images.resize(m_image_count);
++-    for (auto& images : m_dynamic_images) {
++-        images.images[Easu] =
++-            CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
++-        images.images[Rcas] =
++-            CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
++-        images.image_views[Easu] =
++-            CreateWrappedImageView(device, images.images[Easu], VK_FORMAT_R16G16B16A16_SFLOAT);
++-        images.image_views[Rcas] =
++-            CreateWrappedImageView(device, images.images[Rcas], VK_FORMAT_R16G16B16A16_SFLOAT);
++-    }
+++    m_frames.resize(m_image_count);
+++    m_dynamic_images[Easu] =
+++        CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+++    m_dynamic_images[Rcas] =
+++        CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+++    m_dynamic_image_views[Easu] =
+++        CreateWrappedImageView(device, m_dynamic_images[Easu], VK_FORMAT_R16G16B16A16_SFLOAT);
+++    m_dynamic_image_views[Rcas] =
+++        CreateWrappedImageView(device, m_dynamic_images[Rcas], VK_FORMAT_R16G16B16A16_SFLOAT);
++ 
++     // Allocate a history image for temporal accumulation feedback.
++     m_prev_frame_image =
++@@ -60,11 +58,11 @@ void FSR3::CreateImages(const Device& device) {
++ 
++ void FSR3::CreateRenderPasses(const Device& device) {
++     m_renderpass = CreateWrappedRenderPass(device, VK_FORMAT_R16G16B16A16_SFLOAT);
++-    for (auto& images : m_dynamic_images) {
++-        images.framebuffers[Easu] = CreateWrappedFramebuffer(device, m_renderpass,
++-                                                             images.image_views[Easu], m_extent);
++-        images.framebuffers[Rcas] = CreateWrappedFramebuffer(device, m_renderpass,
++-                                                             images.image_views[Rcas], m_extent);
+++    for (Frame& frame : m_frames) {
+++        frame.framebuffers[Easu] = CreateWrappedFramebuffer(device, m_renderpass,
+++                                                            m_dynamic_image_views[Easu], m_extent);
+++        frame.framebuffers[Rcas] = CreateWrappedFramebuffer(device, m_renderpass,
+++                                                            m_dynamic_image_views[Rcas], m_extent);
++     }
++ }
++ 
++@@ -96,8 +94,8 @@ void FSR3::CreateDescriptorSetLayout(const Device& device) {
++ 
++ void FSR3::CreateDescriptorSets(const Device& device) {
++     std::vector<VkDescriptorSetLayout> layouts(MaxStage, *m_descriptor_set_layout);
++-    for (auto& images : m_dynamic_images) {
++-        images.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
+++    for (Frame& frame : m_frames) {
+++        frame.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
++     }
++ }
++ 
++@@ -129,14 +127,14 @@ void FSR3::CreatePipelines(const Device& device) {
++ 
++ void FSR3::UpdateDescriptorSets(const Device& device, VkImageView image_view,
++                                 size_t image_index) {
++-    Images& images = m_dynamic_images[image_index];
+++    Frame& frame = m_frames[image_index];
++     std::vector<VkDescriptorImageInfo> image_infos;
++     image_infos.reserve(2);
++     std::vector<VkWriteDescriptorSet> updates{
++         CreateWriteDescriptorSet(image_infos, *m_sampler, image_view,
++-                                 images.descriptor_sets[Easu], 0),
++-        CreateWriteDescriptorSet(image_infos, *m_sampler, *images.image_views[Easu],
++-                                 images.descriptor_sets[Rcas], 0),
+++                                 frame.descriptor_sets[Easu], 0),
+++        CreateWriteDescriptorSet(image_infos, *m_sampler, *m_dynamic_image_views[Easu],
+++                                 frame.descriptor_sets[Rcas], 0),
++     };
++     device.GetLogical().UpdateDescriptorSets(updates, {});
++ }
++@@ -145,10 +143,8 @@ void FSR3::UploadImages(const Device& device, Scheduler& scheduler) {
++     if (!m_images_ready) {
++         m_images_ready = true;
++         scheduler.Record([&](vk::CommandBuffer cmdbuf) {
++-            for (auto& image : m_dynamic_images) {
++-                ClearColorImage(cmdbuf, *image.images[Easu]);
++-                ClearColorImage(cmdbuf, *image.images[Rcas]);
++-            }
+++            ClearColorImage(cmdbuf, *m_dynamic_images[Easu]);
+++            ClearColorImage(cmdbuf, *m_dynamic_images[Rcas]);
++             ClearColorImage(cmdbuf, *m_prev_frame_image);
++         });
++         scheduler.Finish();
++@@ -159,14 +155,14 @@ VkImageView FSR3::Draw(const Device& device, Scheduler& scheduler, size_t image_
++                        VkImage source_image, VkImageView source_image_view,
++                        VkExtent2D input_image_extent,
++                        const Common::Rectangle<f32>& crop_rect) {
++-    Images& images = m_dynamic_images[image_index];
++-
++-    VkImage easu_image = *images.images[Easu];
++-    VkImage rcas_image = *images.images[Rcas];
++-    VkDescriptorSet easu_descriptor_set = images.descriptor_sets[Easu];
++-    VkDescriptorSet rcas_descriptor_set = images.descriptor_sets[Rcas];
++-    VkFramebuffer easu_framebuffer = *images.framebuffers[Easu];
++-    VkFramebuffer rcas_framebuffer = *images.framebuffers[Rcas];
+++    Frame& frame = m_frames[image_index];
+++
+++    VkImage easu_image = *m_dynamic_images[Easu];
+++    VkImage rcas_image = *m_dynamic_images[Rcas];
+++    VkDescriptorSet easu_descriptor_set = frame.descriptor_sets[Easu];
+++    VkDescriptorSet rcas_descriptor_set = frame.descriptor_sets[Rcas];
+++    VkFramebuffer easu_framebuffer = *frame.framebuffers[Easu];
+++    VkFramebuffer rcas_framebuffer = *frame.framebuffers[Rcas];
++     VkPipeline easu_pipeline = *m_easu_pipeline;
++     VkPipeline rcas_pipeline = *m_rcas_pipeline;
++     VkPipelineLayout pipeline_layout = *m_pipeline_layout;
++@@ -226,7 +222,7 @@ VkImageView FSR3::Draw(const Device& device, Scheduler& scheduler, size_t image_
++     });
++ 
++     ++m_frame_counter;
++-    return *images.image_views[Rcas];
+++    return *m_dynamic_image_views[Rcas];
++ }
++ 
++ } // namespace Vulkan
++diff --git a/src/video_core/renderer_vulkan/present/fsr3.h b/src/video_core/renderer_vulkan/present/fsr3.h
++index 033440e..4126974 100644
++--- a/src/video_core/renderer_vulkan/present/fsr3.h
+++++ b/src/video_core/renderer_vulkan/present/fsr3.h
++@@ -78,13 +78,14 @@ private:
++     vk::RenderPass m_renderpass;
++     vk::Sampler m_sampler;
++ 
++-    struct Images {
+++    // One pair of intermediate images shared by every frame in flight, as in SMAA.
+++    std::array<vk::Image, MaxStage> m_dynamic_images;
+++    std::array<vk::ImageView, MaxStage> m_dynamic_image_views;
+++    struct Frame {
++         vk::DescriptorSets descriptor_sets;
++-        std::array<vk::Image, MaxStage> images;
++-        std::array<vk::ImageView, MaxStage> image_views;
++         std::array<vk::Framebuffer, MaxStage> framebuffers;
++     };
++-    std::vector<Images> m_dynamic_images;
+++    std::vector<Frame> m_frames;
++ 
++     // Previous-frame history for temporal accumulation
++     vk::Image m_prev_frame_image;
++diff --git a/src/video_core/renderer_vulkan/present/layer.cpp b/src/video_core/renderer_vulkan/present/layer.cpp
++index 9a6d830..44eb157 100644
++--- a/src/video_core/renderer_vulkan/present/layer.cpp
+++++ b/src/video_core/renderer_vulkan/present/layer.cpp
++@@ -226,12 +226,6 @@ void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig
++     const auto format = GetFormat(framebuffer);
++     raw_images.resize(image_count);
++     raw_image_views.resize(image_count);
++-
++-    for (size_t i = 0; i < image_count; ++i) {
++-        raw_images[i] =
++-            CreateWrappedImage(memory_allocator, {framebuffer.width, framebuffer.height}, format);
++-        raw_image_views[i] = CreateWrappedImageView(device, raw_images[i], format);
++-    }
++ }
++ 
++ // EglantinePS5: the raw images (one a frame, at the framebuffer's size) and their staging buffer (as
++diff --git a/src/video_core/renderer_vulkan/present/smaa.cpp b/src/video_core/renderer_vulkan/present/smaa.cpp
++index b9419a5..5c7a1fa 100644
++--- a/src/video_core/renderer_vulkan/present/smaa.cpp
+++++ b/src/video_core/renderer_vulkan/present/smaa.cpp
++@@ -55,22 +55,19 @@ void SMAA::CreateImages(const Device& device) {
++     m_static_image_views[Search] =
++         CreateWrappedImageView(device, m_static_images[Search], VK_FORMAT_R8_UNORM);
++ 
++-    for (u32 i = 0; i < m_image_count; i++) {
++-        Images& images = m_dynamic_images.emplace_back();
++-
++-        images.images[Blend] =
++-            CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
++-        images.images[Edges] = CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16_SFLOAT);
++-        images.images[Output] =
++-            CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
++-
++-        images.image_views[Blend] =
++-            CreateWrappedImageView(device, images.images[Blend], VK_FORMAT_R16G16B16A16_SFLOAT);
++-        images.image_views[Edges] =
++-            CreateWrappedImageView(device, images.images[Edges], VK_FORMAT_R16G16_SFLOAT);
++-        images.image_views[Output] =
++-            CreateWrappedImageView(device, images.images[Output], VK_FORMAT_R16G16B16A16_SFLOAT);
++-    }
+++    m_dynamic_images[Blend] =
+++        CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+++    m_dynamic_images[Edges] = CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16_SFLOAT);
+++    m_dynamic_images[Output] =
+++        CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+++
+++    m_dynamic_image_views[Blend] =
+++        CreateWrappedImageView(device, m_dynamic_images[Blend], VK_FORMAT_R16G16B16A16_SFLOAT);
+++    m_dynamic_image_views[Edges] =
+++        CreateWrappedImageView(device, m_dynamic_images[Edges], VK_FORMAT_R16G16_SFLOAT);
+++    m_dynamic_image_views[Output] =
+++        CreateWrappedImageView(device, m_dynamic_images[Output], VK_FORMAT_R16G16B16A16_SFLOAT);
+++    m_frames.resize(m_image_count);
++ }
++ 
++ void SMAA::CreateRenderPasses(const Device& device) {
++@@ -80,16 +77,16 @@ void SMAA::CreateRenderPasses(const Device& device) {
++     m_renderpasses[NeighborhoodBlending] =
++         CreateWrappedRenderPass(device, VK_FORMAT_R16G16B16A16_SFLOAT);
++ 
++-    for (auto& images : m_dynamic_images) {
++-        images.framebuffers[EdgeDetection] = CreateWrappedFramebuffer(
++-            device, m_renderpasses[EdgeDetection], images.image_views[Edges], m_extent);
+++    for (Frame& frame : m_frames) {
+++        frame.framebuffers[EdgeDetection] = CreateWrappedFramebuffer(
+++            device, m_renderpasses[EdgeDetection], m_dynamic_image_views[Edges], m_extent);
++ 
++-        images.framebuffers[BlendingWeightCalculation] =
+++        frame.framebuffers[BlendingWeightCalculation] =
++             CreateWrappedFramebuffer(device, m_renderpasses[BlendingWeightCalculation],
++-                                     images.image_views[Blend], m_extent);
+++                                     m_dynamic_image_views[Blend], m_extent);
++ 
++-        images.framebuffers[NeighborhoodBlending] = CreateWrappedFramebuffer(
++-            device, m_renderpasses[NeighborhoodBlending], images.image_views[Output], m_extent);
+++        frame.framebuffers[NeighborhoodBlending] = CreateWrappedFramebuffer(
+++            device, m_renderpasses[NeighborhoodBlending], m_dynamic_image_views[Output], m_extent);
++     }
++ }
++ 
++@@ -142,8 +139,8 @@ void SMAA::CreateDescriptorSets(const Device& device) {
++     std::ranges::transform(m_descriptor_set_layouts, layouts.begin(),
++                            [](auto& layout) { return *layout; });
++ 
++-    for (auto& images : m_dynamic_images) {
++-        images.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
+++    for (Frame& frame : m_frames) {
+++        frame.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
++     }
++ }
++ 
++@@ -162,28 +159,29 @@ void SMAA::CreatePipelines(const Device& device) {
++ }
++ 
++ void SMAA::UpdateDescriptorSets(const Device& device, VkImageView image_view, size_t image_index) {
++-    Images& images = m_dynamic_images[image_index];
+++    Frame& frame = m_frames[image_index];
++     std::vector<VkDescriptorImageInfo> image_infos;
++     std::vector<VkWriteDescriptorSet> updates;
++     image_infos.reserve(6);
++ 
++     updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, image_view,
++-                                               images.descriptor_sets[EdgeDetection], 0));
+++                                               frame.descriptor_sets[EdgeDetection], 0));
++ 
++-    updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, *images.image_views[Edges],
++-                                               images.descriptor_sets[BlendingWeightCalculation],
++-                                               0));
+++    updates.push_back(
+++        CreateWriteDescriptorSet(image_infos, *m_sampler, *m_dynamic_image_views[Edges],
+++                                 frame.descriptor_sets[BlendingWeightCalculation], 0));
++     updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, *m_static_image_views[Area],
++-                                               images.descriptor_sets[BlendingWeightCalculation],
+++                                               frame.descriptor_sets[BlendingWeightCalculation],
++                                                1));
++     updates.push_back(
++         CreateWriteDescriptorSet(image_infos, *m_sampler, *m_static_image_views[Search],
++-                                 images.descriptor_sets[BlendingWeightCalculation], 2));
+++                                 frame.descriptor_sets[BlendingWeightCalculation], 2));
++ 
++     updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, image_view,
++-                                               images.descriptor_sets[NeighborhoodBlending], 0));
++-    updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, *images.image_views[Blend],
++-                                               images.descriptor_sets[NeighborhoodBlending], 1));
+++                                               frame.descriptor_sets[NeighborhoodBlending], 0));
+++    updates.push_back(
+++        CreateWriteDescriptorSet(image_infos, *m_sampler, *m_dynamic_image_views[Blend],
+++                                 frame.descriptor_sets[NeighborhoodBlending], 1));
++ 
++     device.GetLogical().UpdateDescriptorSets(updates, {});
++ }
++@@ -202,10 +200,8 @@ void SMAA::UploadImages(const Device& device, Scheduler& scheduler) {
++                 VK_FORMAT_R8_UNORM, ARRAY_TO_SPAN(searchTexBytes));
++ 
++     scheduler.Record([&](vk::CommandBuffer cmdbuf) {
++-        for (auto& images : m_dynamic_images) {
++-            for (size_t i = 0; i < MaxDynamicImage; i++) {
++-                ClearColorImage(cmdbuf, *images.images[i]);
++-            }
+++        for (size_t i = 0; i < MaxDynamicImage; i++) {
+++            ClearColorImage(cmdbuf, *m_dynamic_images[i]);
++         }
++     });
++     scheduler.Finish();
++@@ -214,23 +210,23 @@ void SMAA::UploadImages(const Device& device, Scheduler& scheduler) {
++ }
++ 
++ void SMAA::Draw(const Device& device, Scheduler& scheduler, size_t image_index, VkImage* inout_image, VkImageView* inout_image_view) {
++-    Images& images = m_dynamic_images[image_index];
+++    Frame& frame = m_frames[image_index];
++ 
++     VkImage input_image = *inout_image;
++-    VkImage output_image = *images.images[Output];
++-    VkImage edges_image = *images.images[Edges];
++-    VkImage blend_image = *images.images[Blend];
+++    VkImage output_image = *m_dynamic_images[Output];
+++    VkImage edges_image = *m_dynamic_images[Edges];
+++    VkImage blend_image = *m_dynamic_images[Blend];
++ 
++-    VkDescriptorSet edge_detection_descriptor_set = images.descriptor_sets[EdgeDetection];
+++    VkDescriptorSet edge_detection_descriptor_set = frame.descriptor_sets[EdgeDetection];
++     VkDescriptorSet blending_weight_calculation_descriptor_set =
++-        images.descriptor_sets[BlendingWeightCalculation];
+++        frame.descriptor_sets[BlendingWeightCalculation];
++     VkDescriptorSet neighborhood_blending_descriptor_set =
++-        images.descriptor_sets[NeighborhoodBlending];
+++        frame.descriptor_sets[NeighborhoodBlending];
++ 
++-    VkFramebuffer edge_detection_framebuffer = *images.framebuffers[EdgeDetection];
+++    VkFramebuffer edge_detection_framebuffer = *frame.framebuffers[EdgeDetection];
++     VkFramebuffer blending_weight_calculation_framebuffer =
++-        *images.framebuffers[BlendingWeightCalculation];
++-    VkFramebuffer neighborhood_blending_framebuffer = *images.framebuffers[NeighborhoodBlending];
+++        *frame.framebuffers[BlendingWeightCalculation];
+++    VkFramebuffer neighborhood_blending_framebuffer = *frame.framebuffers[NeighborhoodBlending];
++ 
++     UploadImages(device, scheduler);
++     UpdateDescriptorSets(device, *inout_image_view, image_index);
++@@ -273,8 +269,8 @@ void SMAA::Draw(const Device& device, Scheduler& scheduler, size_t image_index,
++         TransitionImageLayout(cmdbuf, output_image, VK_IMAGE_LAYOUT_GENERAL);
++     });
++ 
++-    *inout_image = *images.images[Output];
++-    *inout_image_view = *images.image_views[Output];
+++    *inout_image = *m_dynamic_images[Output];
+++    *inout_image_view = *m_dynamic_image_views[Output];
++ }
++ 
++ } // namespace Vulkan
++diff --git a/src/video_core/renderer_vulkan/present/smaa.h b/src/video_core/renderer_vulkan/present/smaa.h
++index ad03094..aaedaaf 100644
++--- a/src/video_core/renderer_vulkan/present/smaa.h
+++++ b/src/video_core/renderer_vulkan/present/smaa.h
++@@ -72,13 +72,17 @@ private:
++     std::array<vk::Image, MaxStaticImage> m_static_images{};
++     std::array<vk::ImageView, MaxStaticImage> m_static_image_views{};
++ 
++-    struct Images {
+++    // One set of intermediate images shared by every frame in flight: each pass's layout
+++    // transitions order it after earlier uses of them on the queue, and every frame rewrites them
+++    // whole. Descriptor sets and framebuffers stay per frame, as Layer waits only for its own
+++    // frame's work before updating them.
+++    std::array<vk::Image, MaxDynamicImage> m_dynamic_images{};
+++    std::array<vk::ImageView, MaxDynamicImage> m_dynamic_image_views{};
+++    struct Frame {
++         vk::DescriptorSets descriptor_sets{};
++-        std::array<vk::Image, MaxDynamicImage> images{};
++-        std::array<vk::ImageView, MaxDynamicImage> image_views{};
++         std::array<vk::Framebuffer, MaxSMAAStage> framebuffers{};
++     };
++-    std::vector<Images> m_dynamic_images{};
+++    std::vector<Frame> m_frames{};
++     bool m_images_ready{};
++ 
++     vk::Sampler m_sampler{};

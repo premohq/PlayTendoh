@@ -1,0 +1,763 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 12:02:11 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a clear drops only the targets it
+ writes (core 0185, Lichii #2719)
+
+Lichii e2659b6b6c (#2719, nx2 30 Nov), taken as it is: a clear that bound the render targets skipped the upload, the alias synchronisation and the write-back landing of every bound target the clear covered by area, whether it wrote that target or not, so a newer alias's contents were lost. Yoshi and the Mysterious Book (30 Nov) lost its ground's texture to black and drew untextured shapes as images joined over memory it reuses; this is upstream's fix for that class.
+---
+ ...9-clear-drops-only-targets-it-writes.patch | 745 ++++++++++++++++++
+ 1 file changed, 745 insertions(+)
+ create mode 100644 tools/eglantine-patches/0185-lichii-2719-clear-drops-only-targets-it-writes.patch
+
+diff --git a/tools/eglantine-patches/0185-lichii-2719-clear-drops-only-targets-it-writes.patch b/tools/eglantine-patches/0185-lichii-2719-clear-drops-only-targets-it-writes.patch
+new file mode 100644
+index 0000000..c023358
+--- /dev/null
++++ b/tools/eglantine-patches/0185-lichii-2719-clear-drops-only-targets-it-writes.patch
+@@ -0,0 +1,745 @@
++diff --git a/src/tests/CMakeLists.txt b/src/tests/CMakeLists.txt
++index 2f95302..ed348aa 100644
++--- a/src/tests/CMakeLists.txt
+++++ b/src/tests/CMakeLists.txt
++@@ -13,6 +13,7 @@ add_executable(tests
++     video_core/aftermath_dump.cpp
++     video_core/cdma_pusher_teardown.cpp
++     video_core/cdma_pusher_wait_stop.cpp
+++    video_core/clear_targets.cpp
++     video_core/host1x_test_process.h
++     video_core/vic_geometry.cpp
++     video_core/frame_dump_schedule.cpp
++diff --git a/src/tests/video_core/clear_targets.cpp b/src/tests/video_core/clear_targets.cpp
++new file mode 100644
++index 0000000..43b30c5
++--- /dev/null
+++++ b/src/tests/video_core/clear_targets.cpp
++@@ -0,0 +1,153 @@
+++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+++// SPDX-License-Identifier: GPL-3.0-or-later
+++
+++#include <memory>
+++
+++#include <catch2/catch_test_macros.hpp>
+++
+++#include "video_core/texture_cache/clear_targets.h"
+++
+++namespace {
+++
+++using Tegra::Engines::Maxwell3D;
+++using VideoCommon::ClearAnySlot;
+++using VideoCommon::ClearDepthSlot;
+++using VideoCommon::ClearWritesFirstLayer;
+++using VideoCommon::ClearWritesTarget;
+++using VideoCore::Surface::PixelFormat;
+++
+++constexpr GPUVAddr ColorAddress = 0x100000;
+++constexpr GPUVAddr OtherColorAddress = 0x200000;
+++constexpr GPUVAddr DepthAddress = 0x300000;
+++constexpr PixelFormat Color = PixelFormat::A8B8G8R8_UNORM;
+++constexpr PixelFormat Depth = PixelFormat::D32_FLOAT;
+++constexpr PixelFormat DepthStencil = PixelFormat::D24_UNORM_S8_UINT;
+++constexpr PixelFormat Stencil = PixelFormat::S8_UINT;
+++
+++// Two colour targets mapped to themselves and a depth-stencil target, no clear set up yet.
+++std::unique_ptr<Maxwell3D::Regs> BoundTargets() {
+++    auto regs = std::make_unique<Maxwell3D::Regs>();
+++    regs->rt_control.count.Assign(2);
+++    regs->rt_control.target0.Assign(0);
+++    regs->rt_control.target1.Assign(1);
+++    regs->rt[0].address_low = static_cast<u32>(ColorAddress);
+++    regs->rt[1].address_low = static_cast<u32>(OtherColorAddress);
+++    regs->zeta_enable = 1;
+++    regs->zeta.address_low = static_cast<u32>(DepthAddress);
+++    regs->stencil_front_mask = 0xFF;
+++    return regs;
+++}
+++
+++void ClearColor(Maxwell3D::Regs& regs, u32 target) {
+++    regs.clear_surface.R.Assign(1);
+++    regs.clear_surface.G.Assign(1);
+++    regs.clear_surface.B.Assign(1);
+++    regs.clear_surface.A.Assign(1);
+++    regs.clear_surface.RT.Assign(target);
+++}
+++
+++} // Anonymous namespace
+++
+++TEST_CASE("A colour clear writes only the target it names", "[video_core][texture_cache]") {
+++    const auto regs = BoundTargets();
+++    ClearColor(*regs, 0);
+++    CHECK(ClearWritesTarget(*regs, Color, ColorAddress, 0));
+++    CHECK(ClearWritesTarget(*regs, Color, ColorAddress, ClearAnySlot));
+++    // The other colour target and the depth target are bound, but not written.
+++    CHECK_FALSE(ClearWritesTarget(*regs, Color, OtherColorAddress, 1));
+++    CHECK_FALSE(ClearWritesTarget(*regs, DepthStencil, DepthAddress, ClearDepthSlot));
+++    // The named target's address, seen at another slot, is not the named target.
+++    CHECK_FALSE(ClearWritesTarget(*regs, Color, ColorAddress, 1));
+++    ClearColor(*regs, 1);
+++    CHECK(ClearWritesTarget(*regs, Color, OtherColorAddress, 1));
+++    CHECK_FALSE(ClearWritesTarget(*regs, Color, ColorAddress, 0));
+++}
+++
+++TEST_CASE("A colour clear writes nothing through a remapped or unbound target",
+++          "[video_core][texture_cache]") {
+++    auto regs = BoundTargets();
+++    ClearColor(*regs, 0);
+++    regs->rt_control.target0.Assign(1);
+++    CHECK_FALSE(ClearWritesTarget(*regs, Color, ColorAddress, 0));
+++    regs = BoundTargets();
+++    ClearColor(*regs, 1);
+++    regs->rt_control.count.Assign(1);
+++    CHECK_FALSE(ClearWritesTarget(*regs, Color, OtherColorAddress, 1));
+++}
+++
+++TEST_CASE("A colour clear with a channel masked does not write the target whole",
+++          "[video_core][texture_cache]") {
+++    for (int channel = 0; channel < 4; ++channel) {
+++        const auto regs = BoundTargets();
+++        ClearColor(*regs, 0);
+++        auto& surface = regs->clear_surface;
+++        switch (channel) {
+++        case 0:
+++            surface.R.Assign(0);
+++            break;
+++        case 1:
+++            surface.G.Assign(0);
+++            break;
+++        case 2:
+++            surface.B.Assign(0);
+++            break;
+++        default:
+++            surface.A.Assign(0);
+++            break;
+++        }
+++        CHECK_FALSE(ClearWritesTarget(*regs, Color, ColorAddress, 0));
+++    }
+++}
+++
+++TEST_CASE("A depth or stencil clear writes the depth target by its aspects",
+++          "[video_core][texture_cache]") {
+++    const auto regs = BoundTargets();
+++    regs->clear_surface.Z.Assign(1);
+++    CHECK(ClearWritesTarget(*regs, Depth, DepthAddress, ClearDepthSlot));
+++    // Not at another address, nor at a colour slot.
+++    CHECK_FALSE(ClearWritesTarget(*regs, Depth, ColorAddress, ClearDepthSlot));
+++    CHECK_FALSE(ClearWritesTarget(*regs, Depth, DepthAddress, 0));
+++    // A combined target needs its stencil written too, and a stencil one needs nothing else.
+++    CHECK_FALSE(ClearWritesTarget(*regs, DepthStencil, DepthAddress, ClearDepthSlot));
+++    CHECK_FALSE(ClearWritesTarget(*regs, Stencil, DepthAddress, ClearDepthSlot));
+++    regs->clear_surface.S.Assign(1);
+++    CHECK(ClearWritesTarget(*regs, DepthStencil, DepthAddress, ClearDepthSlot));
+++    CHECK(ClearWritesTarget(*regs, Stencil, DepthAddress, ClearDepthSlot));
+++    // S without Z writes a stencil target, not a depth or a combined one.
+++    regs->clear_surface.Z.Assign(0);
+++    CHECK(ClearWritesTarget(*regs, Stencil, DepthAddress, ClearDepthSlot));
+++    CHECK_FALSE(ClearWritesTarget(*regs, Depth, DepthAddress, ClearDepthSlot));
+++    CHECK_FALSE(ClearWritesTarget(*regs, DepthStencil, DepthAddress, ClearDepthSlot));
+++    // A depth clear writes no colour target.
+++    CHECK_FALSE(ClearWritesTarget(*regs, Color, ColorAddress, 0));
+++    // Without a depth target bound, nothing at its address is one.
+++    regs->clear_surface.Z.Assign(1);
+++    regs->zeta_enable = 0;
+++    CHECK_FALSE(ClearWritesTarget(*regs, DepthStencil, DepthAddress, ClearDepthSlot));
+++}
+++
+++TEST_CASE("A stencil clear writes the whole stencil only with the mask's eight bits set",
+++          "[video_core][texture_cache]") {
+++    const auto regs = BoundTargets();
+++    regs->clear_surface.S.Assign(1);
+++    const auto writes = [&](u32 mask) {
+++        regs->stencil_front_mask = mask;
+++        return ClearWritesTarget(*regs, Stencil, DepthAddress, ClearDepthSlot);
+++    };
+++    CHECK(writes(0xFF));
+++    CHECK(writes(0x1FF));
+++    // OpenGL's clear writes no stencil bits through a mask of 0.
+++    CHECK_FALSE(writes(0));
+++    CHECK_FALSE(writes(0x0F));
+++    CHECK_FALSE(writes(0x7F));
+++    CHECK_FALSE(writes(0x100));
+++}
+++
+++TEST_CASE("A clear writes a target's first layer only from layer 0 and with a layer to write",
+++          "[video_core][texture_cache]") {
+++    const auto regs = BoundTargets();
+++    CHECK(ClearWritesFirstLayer(*regs, 1));
+++    CHECK_FALSE(ClearWritesFirstLayer(*regs, 0));
+++    regs->clear_surface.layer.Assign(1);
+++    CHECK_FALSE(ClearWritesFirstLayer(*regs, 1));
+++}
++diff --git a/src/tests/video_core/texture_cache_gob_layout.cpp b/src/tests/video_core/texture_cache_gob_layout.cpp
++index 2223dac..1df45ec 100644
++--- a/src/tests/video_core/texture_cache_gob_layout.cpp
+++++ b/src/tests/video_core/texture_cache_gob_layout.cpp
++@@ -42,13 +42,18 @@ struct TestRuntime {
++         freed_staging_tick = CurrentTick();
++     }
++     TestAsyncBuffer UploadStagingBuffer(size_t size, bool deferred = false) {
++-        REQUIRE(deferred);
+++        // An ordinary upload's staging is not deferred; only the tests that allow uploads make
+++        // one.
+++        if (!allow_cpu_uploads) {
+++            REQUIRE(deferred);
+++        }
++         staging.resize(size);
++         return {staging};
++     }
++-    void AccelerateImageUpload(auto&, const TestAsyncBuffer&,
+++    void AccelerateImageUpload(auto& image, const TestAsyncBuffer&,
++                                std::span<const VideoCommon::SwizzleParameters>, u32, u32) {
++         ++unswizzle_uploads;
+++        uploaded.push_back(image.gpu_addr);
++     }
++     void InsertUploadMemoryBarrier() {}
++     bool CanReportMemoryUsage() const { return true; }
++@@ -65,18 +70,42 @@ struct TestRuntime {
++     bool HasNativeBgr() const {
++         return false;
++     }
+++    // Reached by UpdateRenderTargets' paths; none of these tests copies or converts images.
+++    void TransitionImageLayout(auto&) {}
+++    bool CanUploadMSAA() const noexcept {
+++        return false;
+++    }
+++    void CopyImage(auto&, auto&, auto) {
+++        FAIL("Unexpected image copy");
+++    }
+++    void CopyImageMSAA(auto&, auto&, auto) {
+++        FAIL("Unexpected multisampled image copy");
+++    }
+++    bool ShouldReinterpret(auto&, auto&) {
+++        return false;
+++    }
+++    void ReinterpretImage(auto&, auto&, auto) {
+++        FAIL("Unexpected image reinterpretation");
+++    }
+++    void ConvertImage(auto*, auto&, auto&) {
+++        FAIL("Unexpected image conversion");
+++    }
++     std::vector<u8> staging;
++     u64 current_tick{1};
++     u64 completed_tick{};
++     u64 freed_staging_tick{};
++     u32 downloads{};
++     u32 unswizzle_uploads{};
+++    /// Every image uploaded, by address. A CPU decode upload fails the test unless
+++    /// allow_cpu_uploads is set.
+++    std::vector<GPUVAddr> uploaded;
+++    bool allow_cpu_uploads{};
++ };
++ 
++ struct TestImage : VideoCommon::ImageBase {
++-    TestImage(TestRuntime&, const VideoCommon::ImageInfo& image_info, GPUVAddr gpu_address,
+++    TestImage(TestRuntime& runtime_, const VideoCommon::ImageInfo& image_info, GPUVAddr gpu_address,
++               DAddr cpu_address)
++-        : ImageBase{image_info, gpu_address, cpu_address} {}
+++        : ImageBase{image_info, gpu_address, cpu_address}, runtime{&runtime_} {}
++     explicit TestImage(const VideoCommon::NullImageParams& params) : ImageBase{params} {}
++     TestImage(TestImage&&) = default;
++     TestImage& operator=(TestImage&&) = default;
++@@ -87,8 +116,19 @@ struct TestImage : VideoCommon::ImageBase {
++         std::ranges::copy(gpu_bytes, dest.begin());
++     }
++     void UploadMemory(const TestAsyncBuffer&, std::span<const VideoCommon::BufferImageCopy>) {
++-        FAIL("Unexpected CPU decode upload");
+++        if (runtime == nullptr || !runtime->allow_cpu_uploads) {
+++            FAIL("Unexpected CPU decode upload");
+++        }
+++        runtime->uploaded.push_back(gpu_addr);
+++    }
+++    bool ScaleUp(bool = false) {
+++        return false;
++     }
+++    bool ScaleDown(bool = false) {
+++        return false;
+++    }
+++    TestRuntime* runtime{};
+++    u64 allocation_tick{};
++     std::vector<u8> gpu_bytes;
++     std::shared_ptr<int> lifetime;
++ };
++@@ -117,7 +157,12 @@ struct TestImageAlloc {
++     std::vector<VideoCommon::ImageId> images;
++ };
++ 
++-struct TestFramebuffer {};
+++struct TestFramebuffer {
+++    TestFramebuffer() = default;
+++    TestFramebuffer(TestRuntime&, auto, auto, auto) {
+++        FAIL("Unexpected framebuffer");
+++    }
+++};
++ struct TestBufferType {};
++ 
++ struct Policy {
++@@ -220,6 +265,25 @@ struct TextureCacheTestAccess {
++         return cache.slot_images[id];
++     }
++     template <class C>
+++    static ImageViewId View(C& cache, ImageId id, ImageViewType type = ImageViewType::e2D) {
+++        const auto& info = cache.slot_images[id].info;
+++        return cache.FindOrEmplaceImageView(id, ImageViewInfo{type, info.format});
+++    }
+++    template <class C>
+++    static auto& Regs(C& cache) {
+++        return cache.maxwell3d->regs;
+++    }
+++    /// Binds these targets as they are (no lookup from the registers), then runs a clear's
+++    /// UpdateRenderTargets.
+++    template <class C>
+++    static void ClearBound(C& cache, const std::array<ImageViewId, NUM_RT>& colors,
+++                           ImageViewId depth) {
+++        cache.render_targets.color_buffer_ids = colors;
+++        cache.render_targets.depth_buffer_id = depth;
+++        cache.maxwell3d->dirty.flags[Dirty::RenderTargets] = false;
+++        cache.UpdateRenderTargets(true, 1);
+++    }
+++    template <class C>
++     static void QueueDownload(C& cache, ImageId id) {
++         cache.uncommitted_downloads.push_back({.is_swizzle = true, .object_id = id});
++     }
++@@ -618,3 +682,128 @@ TEST_CASE("Cached XC2 LUT layout is invalidated by a conflicting write",
++         CHECK(Access::DescriptorRevision(cache) > maxwell_revision);
++     }
++ }
+++
+++TEST_CASE("A clear drops only the uploads of the bound targets it writes whole",
+++          "[video_core][texture_cache]") {
+++    Fixture f;
+++    auto& cache = *f.cache;
+++    f.runtime.allow_cpu_uploads = true;
+++    using VideoCore::Surface::PixelFormat;
+++    constexpr GPUVAddr color0_addr = 0x100000;
+++    constexpr GPUVAddr color1_addr = 0x104000;
+++    constexpr GPUVAddr depth_addr = 0x108000;
+++    auto color_info = MakeInfo();
+++    auto depth_info = MakeInfo();
+++    depth_info.format = PixelFormat::D32_FLOAT;
+++    const auto color0 = Access::Insert(cache, color_info, color0_addr, 0x10000);
+++    const auto color1 = Access::Insert(cache, color_info, color1_addr, 0x14000);
+++    const auto depth = Access::Insert(cache, depth_info, depth_addr, 0x18000);
+++    std::array<VideoCommon::ImageViewId, VideoCommon::NUM_RT> colors{};
+++    colors[0] = Access::View(cache, color0);
+++    colors[1] = Access::View(cache, color1);
+++    const auto depth_view = Access::View(cache, depth);
+++
+++    auto& regs = Access::Regs(cache);
+++    regs.rt_control.count.Assign(2);
+++    regs.rt_control.target0.Assign(0);
+++    regs.rt_control.target1.Assign(1);
+++    regs.rt[0].address_low = static_cast<u32>(color0_addr);
+++    regs.rt[1].address_low = static_cast<u32>(color1_addr);
+++    regs.zeta_enable = 1;
+++    regs.zeta.address_low = static_cast<u32>(depth_addr);
+++    regs.surface_clip.width.Assign(64);
+++    regs.surface_clip.height.Assign(64);
+++    regs.clear_control.use_scissor.Assign(0);
+++
+++    // Every target holds guest data the game wrote; which uploads does a clear keep?
+++    const auto clear = [&](auto&& set_clear) {
+++        for (const auto id : {color0, color1, depth}) {
+++            Access::Image(cache, id).flags |= VideoCommon::ImageFlagBits::CpuModified;
+++        }
+++        regs.clear_surface.raw = 0;
+++        set_clear();
+++        f.runtime.uploaded.clear();
+++        Access::ClearBound(cache, colors, depth_view);
+++        auto uploaded = f.runtime.uploaded;
+++        std::ranges::sort(uploaded);
+++        return uploaded;
+++    };
+++    const auto all_channels = [&](u32 target) {
+++        regs.clear_surface.R.Assign(1);
+++        regs.clear_surface.G.Assign(1);
+++        regs.clear_surface.B.Assign(1);
+++        regs.clear_surface.A.Assign(1);
+++        regs.clear_surface.RT.Assign(target);
+++    };
+++    // A clear of colour target 0 writes it alone: the others keep their guest data.
+++    CHECK(clear([&] { all_channels(0); }) == std::vector<GPUVAddr>{color1_addr, depth_addr});
+++    CHECK(clear([&] { all_channels(1); }) == std::vector<GPUVAddr>{color0_addr, depth_addr});
+++    // With a channel masked, nothing is written whole.
+++    CHECK(clear([&] {
+++              all_channels(0);
+++              regs.clear_surface.A.Assign(0);
+++          }) == std::vector<GPUVAddr>{color0_addr, color1_addr, depth_addr});
+++    // A depth clear writes the depth target alone.
+++    CHECK(clear([&] { regs.clear_surface.Z.Assign(1); }) ==
+++          std::vector<GPUVAddr>{color0_addr, color1_addr});
+++    // From another layer, it writes nothing of a single-layer target.
+++    CHECK(clear([&] {
+++              all_channels(0);
+++              regs.clear_surface.layer.Assign(1);
+++          }) == std::vector<GPUVAddr>{color0_addr, color1_addr, depth_addr});
+++}
+++
+++TEST_CASE("A clear refreshes a target bound at a slot it does not name and a 3D target",
+++          "[video_core][texture_cache]") {
+++    Fixture f;
+++    auto& cache = *f.cache;
+++    f.runtime.allow_cpu_uploads = true;
+++    constexpr GPUVAddr color_addr = 0x100000;
+++    constexpr GPUVAddr volume_addr = 0x10c000;
+++    const auto color = Access::Insert(cache, MakeInfo(), color_addr, 0x10000);
+++    auto volume_info = MakeInfo();
+++    volume_info.type = VideoCommon::ImageType::e3D;
+++    volume_info.size = {16, 16, 2};
+++    const auto volume = Access::Insert(cache, volume_info, volume_addr, 0x1c000);
+++
+++    auto& regs = Access::Regs(cache);
+++    regs.surface_clip.width.Assign(64);
+++    regs.surface_clip.height.Assign(64);
+++    regs.clear_control.use_scissor.Assign(0);
+++    regs.rt_control.target0.Assign(0);
+++    regs.rt_control.target1.Assign(1);
+++    const auto clear = [&](const std::array<VideoCommon::ImageViewId, VideoCommon::NUM_RT>& colors,
+++                           u32 named) {
+++        for (const auto id : {color, volume}) {
+++            Access::Image(cache, id).flags |= VideoCommon::ImageFlagBits::CpuModified;
+++        }
+++        regs.clear_surface.raw = 0;
+++        regs.clear_surface.R.Assign(1);
+++        regs.clear_surface.G.Assign(1);
+++        regs.clear_surface.B.Assign(1);
+++        regs.clear_surface.A.Assign(1);
+++        regs.clear_surface.RT.Assign(named);
+++        f.runtime.uploaded.clear();
+++        Access::ClearBound(cache, colors, {});
+++        return f.runtime.uploaded;
+++    };
+++
+++    // One target bound at slots 0 and 1, the clear naming slot 1: slot 0 is not the one the
+++    // clear writes, so the target is refreshed there first (wasted here, but by the rule), and
+++    // only then invalidated at slot 1.
+++    std::array<VideoCommon::ImageViewId, VideoCommon::NUM_RT> twice{};
+++    twice[0] = Access::View(cache, color);
+++    twice[1] = twice[0];
+++    regs.rt_control.count.Assign(2);
+++    regs.rt[0].address_low = static_cast<u32>(color_addr);
+++    regs.rt[1].address_low = static_cast<u32>(color_addr);
+++    CHECK(clear(twice, 1) == std::vector<GPUVAddr>{color_addr});
+++
+++    // A 3D target: the clear writes only the slices bound, so its guest data is kept.
+++    std::array<VideoCommon::ImageViewId, VideoCommon::NUM_RT> volume_bound{};
+++    volume_bound[0] = Access::View(cache, volume, VideoCommon::ImageViewType::e3D);
+++    regs.rt_control.count.Assign(1);
+++    regs.rt[0].address_low = static_cast<u32>(volume_addr);
+++    regs.rt[1].address_low = 0;
+++    CHECK(clear(volume_bound, 0) == std::vector<GPUVAddr>{volume_addr});
+++}
++diff --git a/src/video_core/CMakeLists.txt b/src/video_core/CMakeLists.txt
++index 5177e76..5b1d811 100644
++--- a/src/video_core/CMakeLists.txt
+++++ b/src/video_core/CMakeLists.txt
++@@ -381,6 +381,7 @@ add_library(video_core STATIC
++     surface.h
++     texture_cache/accelerated_swizzle.cpp
++     texture_cache/accelerated_swizzle.h
+++    texture_cache/clear_targets.h
++     texture_cache/decode_bc.cpp
++     texture_cache/decode_bc.h
++     texture_cache/descriptor_table.h
++diff --git a/src/video_core/renderer_opengl/gl_rasterizer.cpp b/src/video_core/renderer_opengl/gl_rasterizer.cpp
++index b783a6f..dff43e4 100644
++--- a/src/video_core/renderer_opengl/gl_rasterizer.cpp
+++++ b/src/video_core/renderer_opengl/gl_rasterizer.cpp
++@@ -214,7 +214,7 @@ void RasterizerOpenGL::Clear(u32 layer_count) {
++     SyncStencilTestState();
++ 
++     std::scoped_lock lock{texture_cache.mutex};
++-    texture_cache.UpdateRenderTargets(true);
+++    texture_cache.UpdateRenderTargets(true, layer_count);
++     state_tracker.BindFramebuffer(texture_cache.GetFramebuffer()->Handle());
++     SyncViewport();
++     if (regs.clear_control.use_scissor) {
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index 9a57107..2a8bebc 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -3114,7 +3114,7 @@ void RasterizerVulkan::ClearImpl(Maxwell& regs, u32 layer_count) {
++     }
++ 
++     std::scoped_lock lock{texture_cache.mutex};
++-    texture_cache.UpdateRenderTargets(true);
+++    texture_cache.UpdateRenderTargets(true, layer_count);
++     const Framebuffer* const framebuffer = texture_cache.GetFramebuffer();
++     if (frame_dump.Capturing()) {
++         FrameDumpPass(framebuffer);
++diff --git a/src/video_core/texture_cache/clear_targets.h b/src/video_core/texture_cache/clear_targets.h
++new file mode 100644
++index 0000000..4a877ff
++--- /dev/null
+++++ b/src/video_core/texture_cache/clear_targets.h
++@@ -0,0 +1,64 @@
+++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+++// SPDX-License-Identifier: GPL-3.0-or-later
+++
+++#pragma once
+++
+++#include "common/common_types.h"
+++#include "video_core/engines/maxwell_3d.h"
+++#include "video_core/surface.h"
+++
+++namespace VideoCommon {
+++
+++/// The slot of the depth target, after the colour targets' slots.
+++inline constexpr u32 ClearDepthSlot = Tegra::Engines::Maxwell3D::Regs::NumRenderTargets;
+++/// A target not known by slot: it is identified by its address alone.
+++inline constexpr u32 ClearAnySlot = ~0U;
+++
+++/// Whether the clear set up in `regs`, writing `layer_count` layers, writes the first layer of
+++/// what is bound: clear_surface.layer 0 and at least one layer.
+++[[nodiscard]] inline bool ClearWritesFirstLayer(const Tegra::Engines::Maxwell3D::Regs& regs,
+++                                                u32 layer_count) {
+++    return regs.clear_surface.layer == 0 && layer_count != 0;
+++}
+++
+++/// Whether the clear set up in `regs` writes every channel or aspect of the bound target at
+++/// `gpu_addr`, of `format`, bound at `slot` (a colour slot, ClearDepthSlot, or ClearAnySlot).
+++/// - A colour target is written only if it is the one the clear names (clear_surface.RT, mapped
+++///   to itself) with R, G, B and A all set. A format with fewer channels cleared with only its
+++///   own channels set is written whole too, but is not counted as written: a known conservative
+++///   case, which only keeps its upload.
+++/// - A depth target needs Z, a stencil one S with a full stencil mask, and a combined one both.
+++///   The mask is full when its 8 bits are set. A mask of 0 is not: OpenGL's clear honours it and
+++///   writes no stencil bits (Vulkan's clears the whole stencil then, a host quirk this does not
+++///   rely on; there it costs only an upload the clear overwrites).
+++/// It says nothing about the area the clear covers.
+++[[nodiscard]] inline bool ClearWritesTarget(const Tegra::Engines::Maxwell3D::Regs& regs,
+++                                            VideoCore::Surface::PixelFormat format,
+++                                            GPUVAddr gpu_addr, u32 slot) {
+++    using Tegra::Engines::Maxwell3D;
+++    const auto& surface = regs.clear_surface;
+++    const bool depth_slot = slot == ClearDepthSlot || slot == ClearAnySlot;
+++    const bool is_depth_target = depth_slot && regs.zeta_enable && regs.zeta.Address() == gpu_addr;
+++    const u32 stencil_mask = regs.stencil_front_mask;
+++    const bool full_stencil = surface.S && (stencil_mask & 0xFF) == 0xFF;
+++    switch (VideoCore::Surface::GetFormatType(format)) {
+++    case VideoCore::Surface::SurfaceType::ColorTexture: {
+++        // OpenGL clears draw buffer RT, which writes target rt_control.Map(RT).
+++        const u32 index = surface.RT;
+++        return surface.R && surface.G && surface.B && surface.A &&
+++               (slot == ClearAnySlot || slot == index) &&
+++               index < Maxwell3D::Regs::NumRenderTargets && index < regs.rt_control.count &&
+++               regs.rt_control.Map(index) == index && regs.rt[index].Address() == gpu_addr;
+++    }
+++    case VideoCore::Surface::SurfaceType::Depth:
+++        return is_depth_target && surface.Z;
+++    case VideoCore::Surface::SurfaceType::Stencil:
+++        return is_depth_target && full_stencil;
+++    case VideoCore::Surface::SurfaceType::DepthStencil:
+++        return is_depth_target && surface.Z && full_stencil;
+++    default:
+++        return false;
+++    }
+++}
+++
+++} // namespace VideoCommon
++diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
++index 479c40e..6a42959 100644
++--- a/src/video_core/texture_cache/texture_cache.h
+++++ b/src/video_core/texture_cache/texture_cache.h
++@@ -38,6 +38,7 @@
++ #include "video_core/engines/kepler_compute.h"
++ #include "video_core/guest_memory.h"
++ #include "video_core/texture_cache/writeback_switches.h"
+++#include "video_core/texture_cache/clear_targets.h"
++ #include "video_core/host1x/gpu_device_memory_manager.h"
++ #include "video_core/nx2.h"
++ #include "video_core/nx2_profile.h"
++@@ -2541,7 +2542,7 @@ bool TextureCache<P>::RescaleRenderTargets() {
++ }
++ 
++ template <class P>
++-void TextureCache<P>::UpdateRenderTargets(bool is_clear) {
+++void TextureCache<P>::UpdateRenderTargets(bool is_clear, u32 clear_layers) {
++     VideoCommon::GpuSplit::RenderOwned("TextureCache::UpdateRenderTargets");
++     using namespace VideoCommon::Dirty;
++     struct ClearingScope {
++@@ -2554,6 +2555,7 @@ void TextureCache<P>::UpdateRenderTargets(bool is_clear) {
++     } clearing_scope{clearing_render_targets, drawing_render_targets};
++     clearing_render_targets = is_clear;
++     drawing_render_targets = !is_clear;
+++    clear_layer_count = clear_layers;
++     auto& flags = maxwell3d->dirty.flags;
++     // A bound target whose view failed is created again here, whatever else is dirty, so the
++     // failure costs at most the draws recorded before this point.
++@@ -2561,10 +2563,12 @@ void TextureCache<P>::UpdateRenderTargets(bool is_clear) {
++     if (!flags[Dirty::RenderTargets]) {
++         for (size_t index = 0; index < NUM_RT; ++index) {
++             ImageViewId& color_buffer_id = render_targets.color_buffer_ids[index];
++-            PrepareImageView(color_buffer_id, true, is_clear && IsFullClear(color_buffer_id));
+++            PrepareImageView(color_buffer_id, true,
+++                             is_clear && IsFullClear(color_buffer_id, static_cast<u32>(index)));
++         }
++         const ImageViewId depth_buffer_id = render_targets.depth_buffer_id;
++-        PrepareImageView(depth_buffer_id, true, is_clear && IsFullClear(depth_buffer_id));
+++        PrepareImageView(depth_buffer_id, true,
+++                         is_clear && IsFullClear(depth_buffer_id, ClearDepthSlot));
++         if (is_clear) {
++             NoteClearedWhole();
++         }
++@@ -2581,11 +2585,13 @@ void TextureCache<P>::UpdateRenderTargets(bool is_clear) {
++ 
++     for (size_t index = 0; index < NUM_RT; ++index) {
++         ImageViewId& color_buffer_id = render_targets.color_buffer_ids[index];
++-        PrepareImageView(color_buffer_id, true, is_clear && IsFullClear(color_buffer_id));
+++        PrepareImageView(color_buffer_id, true,
+++                         is_clear && IsFullClear(color_buffer_id, static_cast<u32>(index)));
++     }
++     const ImageViewId depth_buffer_id = render_targets.depth_buffer_id;
++ 
++-    PrepareImageView(depth_buffer_id, true, is_clear && IsFullClear(depth_buffer_id));
+++    PrepareImageView(depth_buffer_id, true,
+++                     is_clear && IsFullClear(depth_buffer_id, ClearDepthSlot));
++     if (is_clear) {
++         NoteClearedWhole();
++     }
++@@ -5297,7 +5303,7 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++     // frame outdoors, and uploading them was ~15% of the GPU back thread.
++     const auto overwritten_by_clear = [&] {
++         return clearing_render_targets && join_copies_to_do.empty() &&
++-               ClearWritesWhole(new_info, gpu_addr);
+++               ClearWritesWhole(new_info, gpu_addr, ClearAnySlot);
++     };
++     std::ranges::sort(join_copies_to_do, [this](const JoinCopy& lhs, const JoinCopy& rhs) {
++         const ImageBase& lhs_image = slot_images[lhs.id];
++@@ -6778,30 +6784,37 @@ std::pair<FramebufferId, ImageViewId> TextureCache<P>::RenderTargetFromImage(
++ }
++ 
++ template <class P>
++-bool TextureCache<P>::IsFullClear(ImageViewId id) {
+++bool TextureCache<P>::IsFullClear(ImageViewId id, u32 slot) {
++     if (!id) {
++         return true;
++     }
++     const ImageViewBase& image_view = slot_image_views[id];
++     const ImageBase& image = slot_images[image_view.image_id];
++     const Extent3D size = image_view.size;
++-    if (image.info.resources.levels > 1 || image.info.resources.layers > 1) {
++-        // Images with multiple resources can't be cleared in a single call
+++    if (image.info.resources.levels > 1 || image.info.resources.layers > 1 ||
+++        image.info.type == ImageType::e3D) {
+++        // Images with multiple resources can't be cleared in a single call, and a 3D target's
+++        // clear writes only the slices bound.
++         return false;
++     }
++-    // Make sure the clear covers all texels in the subresource
++-    return ClearCovers(size.width, size.height);
+++    // Make sure the clear writes the target's one layer, covers all texels in it, and writes
+++    // every channel or aspect of it: a clear of one colour target, of some channels, or of depth
+++    // alone does not replace what the other bound targets hold. The area is the surface clip's
+++    // and the scissor's (ClearCovers), not the smallest bound attachment's, which the host clamps
+++    // the clear to (ClearWritesWhole checks that one).
+++    const auto& regs = maxwell3d->regs;
+++    return ClearWritesFirstLayer(regs, clear_layer_count) && ClearCovers(size.width, size.height) &&
+++           ClearWritesTarget(regs, image.info.format, image_view.gpu_addr, slot);
++ }
++ 
++ template <class P>
++-bool TextureCache<P>::ClearWritesWhole(const ImageInfo& info, GPUVAddr gpu_addr) const {
+++bool TextureCache<P>::ClearWritesWhole(const ImageInfo& info, GPUVAddr gpu_addr, u32 slot) const {
++     if (info.type != ImageType::e2D || info.resources.levels != 1 ||
++         info.resources.layers != 1 || info.num_samples != 1) {
++         return false;
++     }
++     const auto& regs = maxwell3d->regs;
++-    const auto& surface = regs.clear_surface;
++-    if (surface.layer != 0) {
+++    if (!ClearWritesFirstLayer(regs, clear_layer_count)) {
++         return false;
++     }
++     const u32 width = info.size.width;
++@@ -6821,44 +6834,26 @@ bool TextureCache<P>::ClearWritesWhole(const ImageInfo& info, GPUVAddr gpu_addr)
++         (regs.zeta_size.width < width || regs.zeta_size.height < height)) {
++         return false;
++     }
++-    const bool is_depth_target = regs.zeta_enable && regs.zeta.Address() == gpu_addr;
++-    const bool full_stencil = surface.S && regs.stencil_front_mask == 0xFF;
++-    switch (VideoCore::Surface::GetFormatType(info.format)) {
++-    case VideoCore::Surface::SurfaceType::ColorTexture: {
++-        // OpenGL clears draw buffer RT, which writes target rt_control.Map(RT).
++-        const u32 index = surface.RT;
++-        return surface.R && surface.G && surface.B && surface.A && index < NUM_RT &&
++-               index < regs.rt_control.count && regs.rt_control.Map(index) == index &&
++-               regs.rt[index].Address() == gpu_addr;
++-    }
++-    case VideoCore::Surface::SurfaceType::Depth:
++-        return is_depth_target && surface.Z;
++-    case VideoCore::Surface::SurfaceType::Stencil:
++-        return is_depth_target && full_stencil;
++-    case VideoCore::Surface::SurfaceType::DepthStencil:
++-        return is_depth_target && surface.Z && full_stencil;
++-    default:
++-        return false;
++-    }
+++    return ClearWritesTarget(regs, info.format, gpu_addr, slot);
++ }
++ 
++ template <class P>
++ void TextureCache<P>::NoteClearedWhole() {
++     // A clear that writes all of a target replaces its contents: write-backs noted before it are
++     // no newer than what it holds (OverlapHasNewerData's smaller newer write-backs).
++-    const auto note = [&](ImageViewId id) {
+++    const auto note = [&](ImageViewId id, u32 slot) {
++         if (!PreparesImage(slot_image_views, id)) {
++             return;
++         }
++         ImageBase& image = slot_images[slot_image_views[id].image_id];
++-        if (ClearWritesWhole(image.info, image.gpu_addr)) {
+++        if (ClearWritesWhole(image.info, image.gpu_addr, slot)) {
++             image.load_tick = image.modification_tick;
++         }
++     };
++-    for (const ImageViewId id : render_targets.color_buffer_ids) {
++-        note(id);
+++    for (u32 slot = 0; slot < NUM_RT; ++slot) {
+++        note(render_targets.color_buffer_ids[slot], slot);
++     }
++-    note(render_targets.depth_buffer_id);
+++    note(render_targets.depth_buffer_id, ClearDepthSlot);
++ }
++ 
++ template <class P>
++diff --git a/src/video_core/texture_cache/texture_cache_base.h b/src/video_core/texture_cache/texture_cache_base.h
++index 8f09796..1834861 100644
++--- a/src/video_core/texture_cache/texture_cache_base.h
+++++ b/src/video_core/texture_cache/texture_cache_base.h
++@@ -434,7 +434,8 @@ public:
++ 
++     /// Update bound render targets and upload memory if necessary
++     /// @param is_clear True when the render targets are being used for clears
++-    void UpdateRenderTargets(bool is_clear);
+++    /// `clear_layers`: the layers a clear writes from clear_surface.layer on (0 writes none).
+++    void UpdateRenderTargets(bool is_clear, u32 clear_layers = 1);
++ 
++     /// Find a framebuffer with the currently bound render targets
++     /// UpdateRenderTargets should be called before this
++@@ -732,14 +733,14 @@ private:
++         ImageId, const ImageViewInfo& view_info);
++ 
++     /// Returns true if the current clear parameters clear the whole image of a given image view
++-    [[nodiscard]] bool IsFullClear(ImageViewId id);
+++    [[nodiscard]] bool IsFullClear(ImageViewId id, u32 slot);
++ 
++     /// Returns true if the current clear's render area and scissor cover a width x height image
++     [[nodiscard]] bool ClearCovers(u32 width, u32 height) const;
++ 
++     /// Whether the current clear writes every byte of a single-level, single-layer 2D image with
++     /// this info at gpu_addr (every channel, the whole image, a target bound at that address)
++-    [[nodiscard]] bool ClearWritesWhole(const ImageInfo& info, GPUVAddr gpu_addr) const;
+++    [[nodiscard]] bool ClearWritesWhole(const ImageInfo& info, GPUVAddr gpu_addr, u32 slot) const;
++ 
++     /// Notes the bound targets the current clear writes whole as loaded at their clear's tick
++     void NoteClearedWhole();
++@@ -940,6 +941,8 @@ private:
++     /// True while a clear binds its render targets (UpdateRenderTargets(true)), so JoinImages can
++     /// skip the upload of a new target the clear overwrites whole.
++     bool clearing_render_targets = false;
+++    /// The layers the clear binding its render targets writes (UpdateRenderTargets).
+++    u32 clear_layer_count = 1;
++     /// True while a draw binds its render targets (UpdateRenderTargets(false)): only these writes
++     /// set first_written_frame, not blits, copies or DMA.
++     bool drawing_render_targets = false;

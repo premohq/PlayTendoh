@@ -1,0 +1,702 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 04:29:38 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: core moved to Lichii nx2
+ 0f869c5d57
+
+26 upstream commits since d17f0eee8b, among them the upload reorder (#2652), fast draws kept across report semaphores (#2612), the query cache kept in place for the fencing thread (#2627), the capture end and retried rejected programs (#2519), the depth image pool on RADV (#2545) and the texel buffer view sweep (#2632). Core 0157 is upstream as #2650 and is dropped; 0078, 0104, 0116, 0158 and 0159 are refit (0116 next to the depth image pool, 0158's fallback end after #2519's own end). prepare-vulkan-port.py: the acquire error is thrown upstream now (#2634), so nothing is added there on this core.
+---
+ Eglantine                                     |  2 +-
+ .../eglantine-patches/0078-devloop-grab.patch | 18 ++--
+ ...s5-refused-binding-buffer-is-skipped.patch | 52 ++++++------
+ ...-targets-without-their-unscaled-copy.patch | 85 ++++++++++---------
+ ...l-rel-noinc-is-a-jump-in-the-capture.patch | 54 ------------
+ ...ture-ends-at-its-closing-self-branch.patch | 20 ++---
+ ...munity-review-of-the-yoshi-lowerings.patch | 18 ++--
+ tools/prepare-vulkan-port.py                  | 12 ++-
+ 8 files changed, 107 insertions(+), 154 deletions(-)
+ delete mode 100644 tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch
+
+diff --git a/Eglantine b/Eglantine
+index d17f0ee..0f869c5 160000
+--- a/Eglantine
++++ b/Eglantine
+@@ -1 +1 @@
+-Subproject commit d17f0eee8befc4de714c16dcd47c9aa1fdbd941b
++Subproject commit 0f869c5d57655089e8b21791ba9b6d265b0d7db4
+diff --git a/tools/eglantine-patches/0078-devloop-grab.patch b/tools/eglantine-patches/0078-devloop-grab.patch
+index 5710530..2895a88 100644
+--- a/tools/eglantine-patches/0078-devloop-grab.patch
++++ b/tools/eglantine-patches/0078-devloop-grab.patch
+@@ -1,9 +1,9 @@
+ diff --git a/src/video_core/renderer_vulkan/vk_swapchain.cpp b/src/video_core/renderer_vulkan/vk_swapchain.cpp
+-index 542dcd4f12..bd46332fd3 100644
++index 463c3b6e7e..cf4d4d6cb3 100644
+ --- a/src/video_core/renderer_vulkan/vk_swapchain.cpp
+ +++ b/src/video_core/renderer_vulkan/vk_swapchain.cpp
+-@@ -23,6 +23,11 @@
+- #include "common/settings_enums.h"
++@@ -24,6 +24,11 @@
++ #include "common/thread.h"
+  #include "video_core/renderer_vulkan/vk_scheduler.h"
+  #include "video_core/renderer_vulkan/vk_swapchain.h"
+ +#ifdef PLAYTENDOH_DEBUG
+@@ -14,7 +14,7 @@ index 542dcd4f12..bd46332fd3 100644
+  #include "video_core/vulkan_common/vk_enum_string_helper.h"
+  #include "video_core/vulkan_common/vulkan_device.h"
+  #include "video_core/vulkan_common/vulkan_wrapper.h"
+-@@ -34,6 +39,16 @@
++@@ -35,6 +40,16 @@
+  
+  namespace Vulkan {
+  
+@@ -31,7 +31,7 @@ index 542dcd4f12..bd46332fd3 100644
+  namespace {
+  
+  /// Streamline's DLSS Frame Generation presents and paces the frames in this format. Turning it
+-@@ -230,6 +245,12 @@ Swapchain::Swapchain(
++@@ -232,6 +247,12 @@ Swapchain::Swapchain(
+  
+  Swapchain::~Swapchain() {
+      Common::DisplayHdrMonitor::Instance().SetPresentingHdr(false);
+@@ -44,10 +44,10 @@ index 542dcd4f12..bd46332fd3 100644
+  }
+  
+  bool Swapchain::Create(
+-@@ -385,7 +406,23 @@ bool Swapchain::Present(VkSemaphore render_semaphore, u64 present_id) {
+-     const auto use_lock = LockForUse();
++@@ -391,7 +412,23 @@ bool Swapchain::Present(VkSemaphore render_semaphore, u64 present_id) {
+      std::scoped_lock lock{scheduler.submit_mutex};
+      bool accepted = false;
++     const auto began = std::chrono::steady_clock::now();
+ +#ifdef PLAYTENDOH_DEBUG
+ +    // PS5-ECAM: a debug build answers PS5_DevLoop's grab with the frame as it is shown
+ +    VkResult presented;
+@@ -68,7 +68,7 @@ index 542dcd4f12..bd46332fd3 100644
+      case VK_SUCCESS:
+          accepted = true;
+          break;
+-@@ -496,7 +533,13 @@ void Swapchain::CreateSwapchain(const VkSurfaceCapabilitiesKHR& capabilities) {
++@@ -561,7 +598,13 @@ void Swapchain::CreateSwapchain(const VkSurfaceCapabilitiesKHR& capabilities) {
+          .imageColorSpace = surface_format.colorSpace,
+          .imageExtent = {},
+          .imageArrayLayers = 1,
+@@ -82,7 +82,7 @@ index 542dcd4f12..bd46332fd3 100644
+          .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
+          .queueFamilyIndexCount = 0,
+          .pQueueFamilyIndices = nullptr,
+-@@ -598,6 +641,19 @@ void Swapchain::CreateSwapchain(const VkSurfaceCapabilitiesKHR& capabilities) {
++@@ -663,6 +706,19 @@ void Swapchain::CreateSwapchain(const VkSurfaceCapabilitiesKHR& capabilities) {
+      extent = swapchain_ci.imageExtent;
+  
+      images = swapchain.GetImages();
+diff --git a/tools/eglantine-patches/0104-ps5-refused-binding-buffer-is-skipped.patch b/tools/eglantine-patches/0104-ps5-refused-binding-buffer-is-skipped.patch
+index 1e9778e..6e63159 100644
+--- a/tools/eglantine-patches/0104-ps5-refused-binding-buffer-is-skipped.patch
++++ b/tools/eglantine-patches/0104-ps5-refused-binding-buffer-is-skipped.patch
+@@ -1,10 +1,10 @@
+ A storage or texel buffer binding whose buffer the device has no memory for (after the allocator's recovery) reads as unmapped for that draw or dispatch (a log line, at most 16) instead of ending the session with VK_ERROR_OUT_OF_DEVICE_MEMORY: Ocarina of Time ended after the fairy ocarina scene on a 73 MiB compute texel buffer with the PS5's shared 12 GiB full. The buffers it would have joined stay as they are; the next draw that uses the binding asks again.
+ 
+ diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
+-index e7b3b6e7ae..e3aad05981 100644
++index 0897dada8b..edc06e3614 100644
+ --- a/src/video_core/buffer_cache/buffer_cache.h
+ +++ b/src/video_core/buffer_cache/buffer_cache.h
+-@@ -2835,8 +2835,8 @@ void BufferCache<P>::ResolveMultiRangeStorage(Binding& binding, bool is_written,
++@@ -2983,8 +2983,8 @@ void BufferCache<P>::ResolveMultiRangeStorage(Binding& binding, bool is_written,
+          const bool prefer_sparse = runtime.PrefersSparseSources();
+          for (const VirtualSegment& segment : segments) {
+              const BufferId buffer_id =
+@@ -15,7 +15,7 @@ index e7b3b6e7ae..e3aad05981 100644
+                  pool.resize(first);
+                  return;
+              }
+-@@ -3291,8 +3291,11 @@ void BufferCache<P>::UpdateStorageBuffers(size_t stage) {
++@@ -3448,8 +3448,11 @@ void BufferCache<P>::UpdateStorageBuffers(size_t stage) {
+      ForEachEnabledBit(channel_state->enabled_storage_buffers[stage], [&](u32 index) {
+          // Resolve buffer
+          Binding& binding = channel_state->storage_buffers[stage][index];
+@@ -28,7 +28,7 @@ index e7b3b6e7ae..e3aad05981 100644
+          const bool is_written = ((channel_state->written_storage_buffers[stage] >> index) & 1) != 0;
+          ResolveMultiRangeStorage(binding, is_written, graphics_segments);
+      });
+-@@ -3304,8 +3307,14 @@ void BufferCache<P>::UpdateTextureBuffers(size_t stage) {
++@@ -3461,8 +3464,14 @@ void BufferCache<P>::UpdateTextureBuffers(size_t stage) {
+          return;
+      }
+      ForEachEnabledBit(channel_state->enabled_texture_buffers[stage], [&](u32 index) {
+@@ -45,7 +45,7 @@ index e7b3b6e7ae..e3aad05981 100644
+      });
+  }
+  
+-@@ -3360,7 +3369,10 @@ void BufferCache<P>::UpdateComputeStorageBuffers() {
++@@ -3517,7 +3526,10 @@ void BufferCache<P>::UpdateComputeStorageBuffers() {
+      ForEachEnabledBit(channel_state->enabled_compute_storage_buffers, [&](u32 index) {
+          // Resolve buffer
+          Binding& binding = channel_state->compute_storage_buffers[index];
+@@ -57,7 +57,7 @@ index e7b3b6e7ae..e3aad05981 100644
+          const bool is_written =
+              ((channel_state->written_compute_storage_buffers >> index) & 1) != 0;
+          ResolveMultiRangeStorage(binding, is_written, compute_segments);
+-@@ -3370,8 +3382,14 @@ void BufferCache<P>::UpdateComputeStorageBuffers() {
++@@ -3527,8 +3539,14 @@ void BufferCache<P>::UpdateComputeStorageBuffers() {
+  template <class P>
+  void BufferCache<P>::UpdateComputeTextureBuffers() {
+      ForEachEnabledBit(channel_state->enabled_compute_texture_buffers, [&](u32 index) {
+@@ -74,7 +74,7 @@ index e7b3b6e7ae..e3aad05981 100644
+      });
+  }
+  
+-@@ -3690,6 +3708,24 @@ BufferId BufferCache<P>::FindBuffer(DAddr device_addr, u32 size, bool sparse_com
++@@ -3865,6 +3883,24 @@ BufferId BufferCache<P>::FindBuffer(DAddr device_addr, u32 size, bool sparse_com
+      return CreateBuffer(device_addr, size, sparse_compatible, caller);
+  }
+  
+@@ -99,7 +99,7 @@ index e7b3b6e7ae..e3aad05981 100644
+  template <class P>
+  void BufferCache<P>::SynchronizeBufferWrites(Buffer& buffer) {
+      if constexpr (!IS_OPENGL) {
+-@@ -3866,6 +3902,20 @@ BufferId BufferCache<P>::CreateBuffer(DAddr device_addr, u32 wanted_size, bool s
++@@ -4041,6 +4077,20 @@ BufferId BufferCache<P>::CreateBuffer(DAddr device_addr, u32 wanted_size, bool s
+      }
+      const BufferId new_buffer_id =
+          slot_buffers.insert(runtime, overlap.begin, size, sparse_compatible);
+@@ -121,10 +121,10 @@ index e7b3b6e7ae..e3aad05981 100644
+      auto& new_buffer = slot_buffers[new_buffer_id];
+      const size_t size_bytes = new_buffer.SizeBytes();
+ diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
+-index 59aac60b1c..e5351d6f28 100644
++index df17715b1a..54cb0eaa3b 100644
+ --- a/src/video_core/buffer_cache/buffer_cache_base.h
+ +++ b/src/video_core/buffer_cache/buffer_cache_base.h
+-@@ -696,6 +696,11 @@ private:
++@@ -702,6 +702,11 @@ private:
+      [[nodiscard]] BufferId FindBuffer(DAddr device_addr, u32 size, bool sparse_compatible,
+                                        std::source_location caller = std::source_location::current());
+  
+@@ -136,7 +136,7 @@ index 59aac60b1c..e5351d6f28 100644
+      void SynchronizeBufferWrites(Buffer& buffer);
+  
+      [[nodiscard]] OverlapResult ResolveOverlaps(DAddr device_addr, u32 wanted_size);
+-@@ -942,6 +947,8 @@ private:
++@@ -978,6 +983,8 @@ private:
+          u32 large_logged{};
+          std::chrono::steady_clock::time_point last{};
+      } create_trace;
+@@ -146,26 +146,26 @@ index 59aac60b1c..e5351d6f28 100644
+          u64 syncs{};
+          u64 syncs_skipped{};
+ diff --git a/src/video_core/renderer_vulkan/vk_buffer_cache.cpp b/src/video_core/renderer_vulkan/vk_buffer_cache.cpp
+-index 2573ebd68c..ce66246e90 100644
++index f8ff1dfb2d..2580265ac4 100644
+ --- a/src/video_core/renderer_vulkan/vk_buffer_cache.cpp
+ +++ b/src/video_core/renderer_vulkan/vk_buffer_cache.cpp
+-@@ -134,10 +134,28 @@ Buffer::Buffer(BufferCacheRuntime& runtime, DAddr cpu_addr_, u64 size_bytes_,
++@@ -135,10 +135,28 @@ Buffer::Buffer(BufferCacheRuntime& runtime_, DAddr cpu_addr_, u64 size_bytes_,
+                 bool sparse_compatible_)
+-     : VideoCommon::BufferBase(cpu_addr_, size_bytes_), device{&runtime.device},
+-       arena{&runtime.arena},
+--      buffer{CreateBuffer(*device, runtime.memory_allocator, runtime.staging_pool, SizeBytes(),
+--                          runtime.SparseAlignmentFor(sparse_compatible_))},
++     : VideoCommon::BufferBase(cpu_addr_, size_bytes_), device{&runtime_.device}, runtime{&runtime_},
++       arena{&runtime_.arena},
++-      buffer{CreateBuffer(*device, runtime_.memory_allocator, runtime_.staging_pool, SizeBytes(),
++-                          runtime_.SparseAlignmentFor(sparse_compatible_))},
+ +      buffer{[&] {
+ +          try {
+-+              return CreateBuffer(*device, runtime.memory_allocator, runtime.staging_pool,
+-+                                  SizeBytes(), runtime.SparseAlignmentFor(sparse_compatible_));
+++              return CreateBuffer(*device, runtime_.memory_allocator, runtime_.staging_pool,
+++                                  SizeBytes(), runtime_.SparseAlignmentFor(sparse_compatible_));
+ +          } catch (const vk::Exception& exception) {
+ +              // EglantinePS5: a binding's buffer the device has no memory for is made refused
+ +              // (the cache deletes it and the draw reads nothing there) instead of ending the
+ +              // session; anything else, or outside a binding, ends it as before.
+ +              const VkResult result = exception.GetResult();
+-+              if (!runtime.allow_refused_buffers || (result != VK_ERROR_OUT_OF_DEVICE_MEMORY &&
+-+                                                     result != VK_ERROR_OUT_OF_HOST_MEMORY)) {
+++              if (!runtime_.allow_refused_buffers || (result != VK_ERROR_OUT_OF_DEVICE_MEMORY &&
+++                                                      result != VK_ERROR_OUT_OF_HOST_MEMORY)) {
+ +                  throw;
+ +              }
+ +              return vk::Buffer{};
+@@ -178,13 +178,13 @@ index 2573ebd68c..ce66246e90 100644
+ +        return;
+ +    }
+      if (device->IsMoltenVK()) {
+-         runtime.arena.OutsideRenderPass();
+-         runtime.arena.Fill(*buffer, SizeBytes(), MOLTENVK_BUFFER_TAIL, VK_ACCESS_UNIFORM_READ_BIT);
++         runtime_.arena.OutsideRenderPass();
++         runtime_.arena.Fill(*buffer, SizeBytes(), MOLTENVK_BUFFER_TAIL, VK_ACCESS_UNIFORM_READ_BIT);
+ diff --git a/src/video_core/renderer_vulkan/vk_buffer_cache.h b/src/video_core/renderer_vulkan/vk_buffer_cache.h
+-index d38627bfd1..83a7d2a943 100644
++index 9fb2b63236..1c76d175ab 100644
+ --- a/src/video_core/renderer_vulkan/vk_buffer_cache.h
+ +++ b/src/video_core/renderer_vulkan/vk_buffer_cache.h
+-@@ -51,6 +51,12 @@ public:
++@@ -57,6 +57,12 @@ public:
+          return is_null || !buffer;
+      }
+  
+@@ -218,7 +218,7 @@ index d38627bfd1..83a7d2a943 100644
+      /// Returns the mask of bindings whose repacked state changed.
+      u32 SetVertexRepackLayout(const Tegra::Engines::Maxwell3D::Regs& regs, bool dynamic_input);
+  
+-@@ -440,6 +453,7 @@ private:
++@@ -460,6 +473,7 @@ private:
+      StreamUniformRef last_stream_uniform{};
+  
+      bool limit_dynamic_storage_buffers = false;
+diff --git a/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch b/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch
+index 55af834..d1a7c13 100644
+--- a/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch
++++ b/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch
+@@ -1,10 +1,10 @@
+ Rescaled render targets hold their scaled image only, ported from Lichii PR #267 by RsMan-Dev (8e8cdbc343 "vulkan: make the unscaled image of a new render target only when needed" and 761b33240f "vulkan: free the unscaled image once the scaled one holds the contents"; the PR was closed unmerged, these two had no bug reported). A rescaled image kept its 1x image beside the scaled one, so below 1x memory went up (Ocarina of Time at 0.75x on the PS5, 18 Nov). Now a new 2D render target with nothing to take from another image starts scaled (ImageInfo::scaled_only, Image::StartScaled), and a plain 2D image gives its 1x image up once the scaled one holds the contents (freed when the GPU is done, TextureCacheRuntime::DestroyWhenIdle); upload, download and going back to 1x make it again. Changed from the PR for this pin and the PS5: no image pool (MakeImage without its pool arguments); not for images the blit helper scales (its cached views would outlive the 1x image); a 1x image that cannot be made again leaves ScaleDown false and RefreshContents puts the image back (core 0102), and the collector keeps such an image (headless/vulkan_gc_downloads.inc); render-target insertion is UpdateRenderTargets' clearing or drawing scope; the texture cache still counts the 1x image as if made (its collector marks unchanged, and nothing drifts). No change at 1x, where nothing is rescaled.
+ 
+ diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.cpp b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+-index 12b42387f4..62bb07c811 100644
++index 5f37ab2507..38e758847a 100644
+ --- a/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+ +++ b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+-@@ -1164,6 +1164,33 @@ void TryTransformSwizzleIfNeeded(PixelFormat format, std::array<SwizzleSource, 4
++@@ -1177,6 +1177,33 @@ void TryTransformSwizzleIfNeeded(PixelFormat format, std::array<SwizzleSource, 4
+      return VK_FORMAT_R32_UINT;
+  }
+  
+@@ -38,8 +38,8 @@ index 12b42387f4..62bb07c811 100644
+  void BlitScale(Scheduler& scheduler, VkImage src_image, VkImage dst_image, const ImageInfo& info,
+                 VkImageAspectFlags aspect_mask, const Settings::ResolutionScalingInfo& resolution,
+                 bool up_scaling = true) {
+-@@ -3183,7 +3210,14 @@ void TextureCacheRuntime::ReleaseMsaaScratchImage(VkImage image) {
+-     }
++@@ -3240,8 +3267,15 @@ vk::Image TextureCacheRuntime::AcquireDepthImage(const ImageInfo& info) {
++     return {};
+  }
+  
+ +void TextureCacheRuntime::DestroyWhenIdle(vk::Image&& image) {
+@@ -47,31 +47,35 @@ index 12b42387f4..62bb07c811 100644
+ +}
+ +
+  void TextureCacheRuntime::TickFrame() {
++     using namespace Common::Literals;
+ +    while (!images_to_destroy.empty() && scheduler.IsFree(images_to_destroy.front().first)) {
+ +        images_to_destroy.pop_front();
+ +    }
+-     // Descriptor allocation/capture can submit between the copy and the draw. Retire at the
+-     // frame boundary, after all consuming draws, rather than using the copy's submission tick.
+-     for (auto& snapshot : color_feedback_snapshots) {
+-@@ -3255,9 +3289,14 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
++     if (DepthImageReuseEnabled()) {
++         if (!depth_image_pool) {
++             depth_image_pool.emplace();
++@@ -3329,14 +3363,17 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
+                           sparse, aliased, true);
+      };
+      const ImageInfo host = TrimmedHostInfo(device, info, host_level_offset);
+--    original_image = make(host, layered || sparse_tiles || unwritten,
+--                          sparse_tiles && SparseTilesModeOf(device) == SparseTilesMode::Aliased);
+--    if (original_image.IsUnbacked()) {
++-    if (!layered && !sparse_tiles && !unwritten) {
+ +    // EglantinePS5: a render target only ever drawn scaled makes its unscaled image when something
+ +    // needs it (MakeOriginalImage), not now.
+ +    original_pending = info.scaled_only && !layered && !sparse_tiles && !unwritten;
+-+    if (!original_pending) {
+-+        original_image = make(host, layered || sparse_tiles || unwritten,
+-+                              sparse_tiles && SparseTilesModeOf(device) == SparseTilesMode::Aliased);
+-+    }
+++    if (!original_pending && !layered && !sparse_tiles && !unwritten) {
++         original_image = runtime_.AcquireDepthImage(host);
++     }
++-    if (!original_image) {
+++    if (!original_pending && !original_image) {
++         original_image = make(host, layered || sparse_tiles || unwritten,
++                               sparse_tiles && SparseTilesModeOf(device) == SparseTilesMode::Aliased);
++     }
++-    if (original_image.IsUnbacked()) {
+ +    if (!original_pending && original_image.IsUnbacked()) {
+          if (layered && InitSparseLayers()) {
+              flags |= ImageFlagBits::Unbacked | ImageFlagBits::SparseLayers;
+          } else if (sparse_tiles && InitSparseTiles()) {
+-@@ -3333,9 +3372,17 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
++@@ -3412,9 +3449,17 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
+          flags |= VideoCommon::ImageFlagBits::Converted;
+          flags |= VideoCommon::ImageFlagBits::CostlyLoad;
+      }
+@@ -90,7 +94,7 @@ index 12b42387f4..62bb07c811 100644
+      current_image = &Image::original_image;
+      const s32 host_levels =
+          static_cast<s32>(HostMipCount(info)) - static_cast<s32>(host_level_offset);
+-@@ -3500,7 +3547,7 @@ void Image::UploadMemory(VkBuffer buffer, VkDeviceSize offset,
++@@ -3603,7 +3648,7 @@ void Image::UploadMemory(VkBuffer buffer, VkDeviceSize offset,
+      scheduler->RequestOutsideRenderPassOperationContext();
+      auto vk_copies = TransformBufferImageCopies(copies, offset, aspect_mask);
+      const VkBuffer src_buffer = buffer;
+@@ -99,7 +103,7 @@ index 12b42387f4..62bb07c811 100644
+      const VkImageAspectFlags vk_aspect_mask = aspect_mask;
+      const bool compact = True(flags & ImageFlagBits::CompactLayers);
+      if (compact) {
+-@@ -3545,6 +3592,8 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
++@@ -3648,6 +3693,8 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
+              return;
+      }
+  
+@@ -108,7 +112,7 @@ index 12b42387f4..62bb07c811 100644
+      if (!original_image) {
+          LOG_CRITICAL(Render_Vulkan, "Missing image at download: gpu={:#x}, cpu={:#x}, type={}, format={}, flags={:#x}, size={}, dimensions={}x{}",
+                       gpu_addr, cpu_addr, static_cast<u32>(info.type), static_cast<u32>(info.format),
+-@@ -3714,7 +3763,7 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
++@@ -3817,7 +3864,7 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
+                  TransformBufferImageCopies(copies, offsets_span[index], aspect_mask));
+          }
+          scheduler->RequestOutsideRenderPassOperationContext();
+@@ -117,7 +121,7 @@ index 12b42387f4..62bb07c811 100644
+                             aspect_mask_ = aspect_mask, vk_copies](vk::CommandBuffer cmdbuf) {
+              const VkImageMemoryBarrier read_barrier{
+                  .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+-@@ -4471,6 +4520,62 @@ bool Image::IsRescaled() const noexcept {
++@@ -4574,6 +4621,62 @@ bool Image::IsRescaled() const noexcept {
+      return True(flags & ImageFlagBits::Rescaled);
+  }
+  
+@@ -180,7 +184,7 @@ index 12b42387f4..62bb07c811 100644
+  bool Image::ScaleUp(bool ignore) {
+      const auto& resolution = runtime->resolution;
+      if (!resolution.active || True(flags & ImageFlagBits::CompactLayers)) {
+-@@ -4502,9 +4607,17 @@ bool Image::ScaleUp(bool ignore) {
++@@ -4605,9 +4708,17 @@ bool Image::ScaleUp(bool ignore) {
+          scaled_image = MakeImage(runtime->device, runtime->memory_allocator, scaled_info,
+                                   runtime->ViewFormats(info.format));
+          ignore = false;
+@@ -198,7 +202,7 @@ index 12b42387f4..62bb07c811 100644
+          return true;
+      }
+      if (aspect_mask == 0) {
+-@@ -4516,8 +4629,11 @@ bool Image::ScaleUp(bool ignore) {
++@@ -4619,8 +4730,11 @@ bool Image::ScaleUp(bool ignore) {
+              return false;
+          }
+      } else {
+@@ -211,7 +215,7 @@ index 12b42387f4..62bb07c811 100644
+      return true;
+  }
+  
+-@@ -4530,6 +4646,10 @@ bool Image::ScaleDown(bool ignore) {
++@@ -4633,6 +4747,10 @@ bool Image::ScaleDown(bool ignore) {
+          return false;
+      }
+      ASSERT(info.type != ImageType::Linear);
+@@ -222,7 +226,7 @@ index 12b42387f4..62bb07c811 100644
+      flags &= ~ImageFlagBits::Rescaled;
+      current_image = &Image::original_image;
+      if (ignore) {
+-@@ -4545,7 +4665,7 @@ bool Image::ScaleDown(bool ignore) {
++@@ -4648,7 +4766,7 @@ bool Image::ScaleDown(bool ignore) {
+              return false;
+          }
+      } else {
+@@ -232,21 +236,20 @@ index 12b42387f4..62bb07c811 100644
+      return true;
+  }
+ diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.h b/src/video_core/renderer_vulkan/vk_texture_cache.h
+-index 1a48ad1def..5465beb767 100644
++index 5c71253b95..a3920098f8 100644
+ --- a/src/video_core/renderer_vulkan/vk_texture_cache.h
+ +++ b/src/video_core/renderer_vulkan/vk_texture_cache.h
+-@@ -112,6 +112,10 @@ public:
+- 
+-     void TickFrame();
+- 
++@@ -118,6 +118,9 @@ public:
++     bool PrepareDepthImageRetirement(bool under_pressure);
++     void RetireDepthImage(Image& image);
++     vk::Image AcquireDepthImage(const VideoCommon::ImageInfo& info);
+ +    /// Frees `image` once the GPU has finished what was recorded so far.
+ +    void DestroyWhenIdle(vk::Image&& image);
+ +    std::deque<std::pair<u64, vk::Image>> images_to_destroy;
+-+
++ 
+      void FlushDeferredClear();
+  
+-     u64 GetDeviceLocalMemory() const;
+-@@ -542,9 +546,10 @@ public:
++@@ -572,9 +575,10 @@ public:
+      /// kept as.
+      [[nodiscard]] VideoCore::Surface::PixelFormat HostFormat() const;
+  
+@@ -259,7 +262,7 @@ index 1a48ad1def..5465beb767 100644
+      }
+  
+      void UploadMemory(VkBuffer buffer, VkDeviceSize offset,
+-@@ -565,6 +570,9 @@ public:
++@@ -595,6 +599,9 @@ public:
+      void AllocateComputeUnswizzleImage();
+  
+      [[nodiscard]] VkImage Handle() const noexcept {
+@@ -269,7 +272,7 @@ index 1a48ad1def..5465beb767 100644
+          return *(this->*current_image);
+      }
+  
+-@@ -573,10 +581,12 @@ public:
++@@ -603,10 +610,12 @@ public:
+      }
+  
+      [[nodiscard]] VkImageUsageFlags UsageFlags() const noexcept {
+@@ -284,7 +287,7 @@ index 1a48ad1def..5465beb767 100644
+      [[nodiscard]] vk::Image::MemoryBlock MemoryBlock() const noexcept {
+          return original_image.GetMemoryBlock();
+      }
+-@@ -628,6 +638,19 @@ public:
++@@ -658,6 +667,19 @@ public:
+  
+      bool ScaleUp(bool ignore = false);
+  
+@@ -304,7 +307,7 @@ index 1a48ad1def..5465beb767 100644
+      bool ScaleDown(bool ignore = false);
+  
+      u64 allocation_tick;
+-@@ -730,6 +753,15 @@ private:
++@@ -760,6 +782,15 @@ private:
+      /// Records a clear of the whole image to zero.
+      void ClearTiles();
+  
+@@ -335,10 +338,10 @@ index f896d33e5c..8fc5278515 100644
+      bool forced_flushed = false;
+      bool dma_downloaded = false;
+ diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
+-index 7d21ea6abe..3a838e6e48 100644
++index c57be47d88..4e1e57eebf 100644
+ --- a/src/video_core/texture_cache/texture_cache.h
+ +++ b/src/video_core/texture_cache/texture_cache.h
+-@@ -3792,6 +3792,15 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
++@@ -3766,6 +3766,15 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
+              UntrackImage(image, image_id);
+          }
+      };
+@@ -354,7 +357,7 @@ index 7d21ea6abe..3a838e6e48 100644
+      bool refused = false;
+      const bool chunked = UploadInChunks(image, refused);
+      if (refused) {
+-@@ -4958,8 +4967,19 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++@@ -4933,8 +4942,19 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
+              }
+          }
+      }
+@@ -374,7 +377,7 @@ index 7d21ea6abe..3a838e6e48 100644
+      if constexpr (requires(const Image& image) { image.OutOfMemory(); }) {
+          if (slot_images[new_image_id].OutOfMemory()) {
+              // Left out of the cache: lookups see no image (a null view) and make it again once
+-@@ -4975,6 +4995,9 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++@@ -4950,6 +4970,9 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
+          }
+      }
+      Image& new_image = slot_images[new_image_id];
+@@ -384,7 +387,7 @@ index 7d21ea6abe..3a838e6e48 100644
+      if (can_rescale && True(new_image.flags & ImageFlagBits::CompactLayers)) {
+          can_rescale = false;
+          for (const auto& copy : join_copies_to_do) {
+-@@ -5146,7 +5169,7 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++@@ -5121,7 +5144,7 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
+  
+      if (can_rescale) {
+          ScaleUp(new_image);
+diff --git a/tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch b/tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch
+deleted file mode 100644
+index c2299c3..0000000
+--- a/tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch
++++ /dev/null
+@@ -1,54 +0,0 @@
+-From Lichii (github.com/zortos293/Lichii) c5311ee75f, as it is: "shader: treat a predicated CALL.REL.NOINC as a jump in the native capture" (27 Nov 2026), from Rhys Denno's rdenno/Eglantine yoshi/capture-noinc-jump 7c9571bc84, based on MythosOfs' Orchid cf66896a57. The capture counted every CALL.REL.NOINC as a call; a predicated one is a loop-exit jump, and counted as a call it armed the RET-based end of the capture, which then ran on into whatever followed the shader in GPU memory. Yoshi and the Mysterious Book on a base PS5 (26-28 Nov): its rejected programs read zeroes or unrelated data from 4 KiB boundaries on, and the GPU's reads matched the game's memory page for page (the code was not there: the capture had run past the program's end). With its test (src/tests/video_core/ampere_branch_modifiers.cpp).
+-
+-diff --git a/src/shader_recompiler/frontend/ampere/program_capture.h b/src/shader_recompiler/frontend/ampere/program_capture.h
+-index d63579f..906d930 100644
+---- a/src/shader_recompiler/frontend/ampere/program_capture.h
+-+++ b/src/shader_recompiler/frontend/ampere/program_capture.h
+-@@ -47,8 +47,13 @@ public:
+-             if (target < 0 || target % 16 || target >= MaximumInstructions * 16)
+-                 return Result::InvalidTarget;
+-             // CALL.REL.NOINC (bit 86) pushes no return address, but its callee still returns
+--            // with RET.REL.NODEC through the link register set ahead of the call.
+--            if (opcode == 0x944) {
+-+            // with RET.REL.NODEC through the link register set ahead of the call. A predicated one
+-+            // is a loop-exit jump inside the program, as the lowering treats it: counted as a call,
+-+            // its target would hold the main EXIT back and the capture would run on past the
+-+            // shader.
+-+            const bool noinc_jump = opcode == 0x944 && (instruction.words[2] & 0x400000) != 0 &&
+-+                                    instruction.Bits(12, 4) != 7;
+-+            if (opcode == 0x944 && !noinc_jump) {
+-                 last_call_target = std::max(last_call_target, static_cast<u32>(target / 16));
+-             } else {
+-                 last_forward_target = std::max(last_forward_target, static_cast<u32>(target / 16));
+-diff --git a/src/tests/video_core/ampere_branch_modifiers.cpp b/src/tests/video_core/ampere_branch_modifiers.cpp
+-index 20a3dc5..b8c5bdb 100644
+---- a/src/tests/video_core/ampere_branch_modifiers.cpp
+-+++ b/src/tests/video_core/ampere_branch_modifiers.cpp
+-@@ -127,3 +127,27 @@ TEST_CASE("Ampere branch flags preserve negative and invalid destinations",
+-                                              0x000fea00}}, 0) == ProgramCaptureState::Result::InvalidTarget);
+-     }
+- }
+-+
+-+TEST_CASE("A predicated CALL.REL.NOINC is a jump and does not arm the RET end",
+-+          "[ampere][capture]") {
+-+    constexpr Instruction Ret{{0x00007950, 0, 0x03c00000, 0x000fea00}};
+-+    const auto observe = [&](u32 call_word, u32 call_mode) {
+-+        const Instruction call{{call_word, 0x20, call_mode, 0x000fea00}};
+-+        const std::array code{call, Exit, Nop, Ret, Exit};
+-+        ProgramCaptureState capture;
+-+        std::array<ProgramCaptureState::Result, 5> results;
+-+        for (u32 index = 0; index < code.size(); ++index) {
+-+            results[index] = capture.Observe(code[index], index);
+-+        }
+-+        return results;
+-+    };
+-+    // The unpredicated call's callee returns: the RET after the main EXIT ends the capture.
+-+    CHECK(observe(0x00007944, 0x03c00000)[3] == ProgramCaptureState::Result::Complete);
+-+    // A predicated one jumps to the instruction after the RET, so the RET ends nothing and the
+-+    // capture runs to the next EXIT.
+-+    const auto jump = observe(0x00005944, 0x03c00000);
+-+    CHECK(jump[3] == ProgramCaptureState::Result::Continue);
+-+    CHECK(jump[4] == ProgramCaptureState::Result::Complete);
+-+    // Without the NOINC bit it is an ordinary call whatever its predicate.
+-+    CHECK(observe(0x00005944, 0x03800000)[3] == ProgramCaptureState::Result::Complete);
+-+}
+diff --git a/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch b/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch
+index e114e68..2e23c47 100644
+--- a/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch
++++ b/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch
+@@ -1,12 +1,12 @@
+ Ported from Eglantine-Community (github.com/Eglantine-Community/Eglantine) 8369f19380, "shader: end a native capture at its closing self-branch before an invalid branch" (PR #971, 27 Nov 2026), based on MythosOfs' Orchid 17090f9571 (its own code differs from ours here: the same change, placed by hand). A program whose end the EXIT/RET rules can't see was captured on into the data behind it, and the capture threw when that data decoded as a branch outside the program ("Native shader branch outside capture bounds": Yoshi and the Mysterious Book's other rejections, 26-28 Nov). The first unconditional branch to itself past every branch target is remembered, and the program is cut there only when the capture would otherwise hit such a branch; other captures end as before.
+ 
+ diff --git a/src/shader_recompiler/frontend/ampere/program_capture.h b/src/shader_recompiler/frontend/ampere/program_capture.h
+-index 906d930..eb4ef4c 100644
++index ce7f2c4c83..5611b44b82 100644
+ --- a/src/shader_recompiler/frontend/ampere/program_capture.h
+ +++ b/src/shader_recompiler/frontend/ampere/program_capture.h
+-@@ -63,6 +63,14 @@ public:
+-             if (opcode == 0x947 && computed_branch && instruction.Bits(12, 4) == 7 &&
+-                 target == s64{index} * 16)
++@@ -65,6 +65,14 @@ public:
++                 (computed_branch ||
++                  (exit_seen && index >= last_forward_target && index >= last_call_target)))
+                  return Result::Complete;
+ +            // A closing self-branch past every branch target also ends programs whose end the
+ +            // EXIT/RET rules below can't see. Only used when the capture then runs into an
+@@ -17,11 +17,11 @@ index 906d930..eb4ef4c 100644
+ +                index >= last_call_target && fallback_end == 0)
+ +                fallback_end = index + 1;
+          }
+-         if (opcode == 0x949 || opcode == 0x958) computed_branch = true;
+-         if (computed_branch) return Result::Continue;
+-@@ -76,7 +84,13 @@ public:
+-         return Result::Continue;
+-     }
++         const bool unconditional_exit = opcode == 0x94d && unconditional &&
++                                         instruction.Bits(87, 4) == 7 && !instruction.Bits(84, 2);
++@@ -85,7 +93,13 @@ public:
++     u32 LastCallTarget() const { return last_call_target; }
++     bool ComputedBranch() const { return computed_branch; }
+  
+ +    /// Instruction count up to the first closing self-branch past every branch target, or 0.
+ +    u32 FallbackEnd() const {
+@@ -34,7 +34,7 @@ index 906d930..eb4ef4c 100644
+      u32 last_call_target{};
+      u32 last_forward_target{};
+ diff --git a/src/video_core/shader_environment.cpp b/src/video_core/shader_environment.cpp
+-index 0181acb..a771f9d 100644
++index fa052fb1ad..eef94cf4d9 100644
+ --- a/src/video_core/shader_environment.cpp
+ +++ b/src/video_core/shader_environment.cpp
+ @@ -643,6 +643,13 @@ std::shared_ptr<const LoweredNativeCode> GenericEnvironment::LowerNativeCode(
+diff --git a/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch b/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch
+index e2f1174..4da50b3 100644
+--- a/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch
++++ b/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch
+@@ -3,10 +3,10 @@ Ported from Eglantine-Community (github.com/Eglantine-Community/Eglantine) b685a
+ The Yoshi atomics test expects INC and DEC refused (our Maxwell translator also turns a U32 ATOM INC/DEC into a load).
+ 
+ diff --git a/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h b/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h
+-index 16ccc43..9efdc1d 100644
++index cd214619de..3cffe1485d 100644
+ --- a/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h
+ +++ b/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h
+-@@ -1511,10 +1511,12 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
++@@ -1542,10 +1542,12 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
+              break;
+          }
+          case 0x3a8: { // ATOMG.E.STRONG.GPU U32 at a 64-bit register address plus an offset.
+@@ -21,7 +21,7 @@ index 16ccc43..9efdc1d 100644
+                  return fail(index, "native global atomic register mode");
+              emit(0xed00000000000000ULL | predicate | dest | (u64{address} << 8) |
+                  (u64{insn.Bits(32, 8)} << 20) | (u64{static_cast<u32>(offset) & 0xfffff} << 28) |
+-@@ -2627,7 +2629,8 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
++@@ -2665,7 +2667,8 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
+              for (u32 i = 0; i < components; ++i) {
+                  const u32 target = !split || i < 2 ? (dest == 255 ? 255U : static_cast<u32>(dest) + i)
+                                                    : second_dest + (i - 2);
+@@ -31,7 +31,7 @@ index 16ccc43..9efdc1d 100644
+              }
+              break;
+          }
+-@@ -2724,7 +2727,7 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
++@@ -2762,7 +2765,7 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
+                          break;
+                      }
+                      predicate_clobbered |= (written_predicates & (1U << (native_predicate & 7))) != 0;
+@@ -41,10 +41,10 @@ index 16ccc43..9efdc1d 100644
+                          const u32 high = definition.Bits(64, 8);
+                          const bool packed = definition.Bits(79, 1);
+ diff --git a/src/shader_recompiler/frontend/ampere/program_capture.h b/src/shader_recompiler/frontend/ampere/program_capture.h
+-index eb4ef4c..e1dc0b0 100644
++index 5611b44b82..aefc606941 100644
+ --- a/src/shader_recompiler/frontend/ampere/program_capture.h
+ +++ b/src/shader_recompiler/frontend/ampere/program_capture.h
+-@@ -66,10 +66,10 @@ public:
++@@ -68,10 +68,10 @@ public:
+              // A closing self-branch past every branch target also ends programs whose end the
+              // EXIT/RET rules below can't see. Only used when the capture then runs into an
+              // invalid branch (FallbackEnd): ending every capture there broke Donkey Kong Bananza's
+@@ -57,9 +57,9 @@ index eb4ef4c..e1dc0b0 100644
+ +                index >= last_forward_target && index >= last_call_target && fallback_end == 0)
+                  fallback_end = index + 1;
+          }
+-         if (opcode == 0x949 || opcode == 0x958) computed_branch = true;
++         const bool unconditional_exit = opcode == 0x94d && unconditional &&
+ diff --git a/src/tests/video_core/ampere_yoshi_title.cpp b/src/tests/video_core/ampere_yoshi_title.cpp
+-index 3db0f41..fee557b 100644
++index 3db0f41bd4..fee557b0a2 100644
+ --- a/src/tests/video_core/ampere_yoshi_title.cpp
+ +++ b/src/tests/video_core/ampere_yoshi_title.cpp
+ @@ -87,6 +87,12 @@ TEST_CASE("Yoshi global atomics preserve operations and signed address offsets",
+@@ -76,7 +76,7 @@ index 3db0f41..fee557b 100644
+              REQUIRE(lowered.instructions.front() ==
+                      (0xed00000000090004ULL | (u64{2} << 8) | (u64{6} << 20) |
+ diff --git a/src/video_core/shader_warm/warm_records.cpp b/src/video_core/shader_warm/warm_records.cpp
+-index 22cb947..73eba4f 100644
++index 22cb947763..73eba4f028 100644
+ --- a/src/video_core/shader_warm/warm_records.cpp
+ +++ b/src/video_core/shader_warm/warm_records.cpp
+ @@ -67,6 +67,13 @@ std::optional<std::string> LowerProgram(std::span<const u8> program, LoweredCode
+diff --git a/tools/prepare-vulkan-port.py b/tools/prepare-vulkan-port.py
+index 1850c63..1307f0b 100644
+--- a/tools/prepare-vulkan-port.py
++++ b/tools/prepare-vulkan-port.py
+@@ -444,11 +444,15 @@ bool QueryCacheRuntime::HostConditionalRenderingCompareValue(VideoCommon::Lookup
+     ::Eden::Performance::CountCondition(16);
+     HostConditionalRenderingCompareBCImpl(object_1.address, equal_check);'''),
+ ])
++# An acquisition error has no usable image index. Forward it to the existing renderer recovery path
++# instead of indexing or presenting an invalid image. Lichii #2634 throws it itself
++# (AcquireAction::Throw): nothing to add there.
++acquire_error = pick('src/video_core/renderer_vulkan/vk_swapchain.cpp',
++                     'LOG_ERROR(Render_Vulkan, "vkAcquireNextImageKHR returned {}", string_VkResult(result));',
++                     'case AcquireAction::Throw:')
+ adapt('src/video_core/renderer_vulkan/vk_swapchain.cpp', 'vulkan_swapchain.cpp', [
+-    # An acquisition error has no usable image index. Forward it to the existing
+-    # renderer recovery path instead of indexing or presenting an invalid image.
+-    ('LOG_ERROR(Render_Vulkan, "vkAcquireNextImageKHR returned {}", string_VkResult(result));',
+-     'LOG_ERROR(Render_Vulkan, "vkAcquireNextImageKHR returned {}", string_VkResult(result));\n        vk::Check(result);'),
++    (acquire_error,
++     acquire_error + '\n        vk::Check(result);' if acquire_error.startswith('LOG_ERROR') else acquire_error),
+     ('LOG_CRITICAL(Render_Vulkan, "Failed to present with error {}", string_VkResult(result));',
+      'LOG_CRITICAL(Render_Vulkan, "Failed to present with error {}", string_VkResult(result));\n        vk::Check(result);'),
+ ])

@@ -1,0 +1,236 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 13:01:26 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: texture uploads and copies wait
+ for every stage that uses them (core 0187, from Orchid c122a37a09)
+
+Ported from Orchid (MythosOfs/Orchid c122a37a09, GPL-3.0), found with Khronos sync validation on Yoshi and the Mysterious Book's chapter scene:
+- Uploads (CopyBufferToImage) and image copies waited only for late fragment tests, colour output and compute: vertex and fragment shaders sampling the image and early depth tests loading it did not wait, and a copy's return to GENERAL made nothing visible (dstAccessMask 0), so a render pass loading the copied image read stale data. Both barriers now cover graphics, compute and transfer; the returns make memory reads and writes visible.
+- TransitionImageLayout (the present filters' and the texture cache's) includes the transfer stage the following clear or upload runs in.
+- OnCPUWrite: a held write still reaches the texture cache, so an image over it cannot download its older bytes over the write before it is applied; only the pipeline cache waits for it.
+- PopAsyncFlushes: an async flush no longer writes the GPU's snapshot back over an image the CPU has written since.
+prepare-vulkan-port.py: OnCPUWrite's texture-cache lock anchor ends at the held write's return.
+---
+ ...chid-c122a37a09-sync-texture-uploads.patch | 195 ++++++++++++++++++
+ tools/prepare-vulkan-port.py                  |   5 +-
+ 2 files changed, 198 insertions(+), 2 deletions(-)
+ create mode 100644 tools/eglantine-patches/0187-orchid-c122a37a09-sync-texture-uploads.patch
+
+diff --git a/tools/eglantine-patches/0187-orchid-c122a37a09-sync-texture-uploads.patch b/tools/eglantine-patches/0187-orchid-c122a37a09-sync-texture-uploads.patch
+new file mode 100644
+index 0000000..9b20f3c
+--- /dev/null
++++ b/tools/eglantine-patches/0187-orchid-c122a37a09-sync-texture-uploads.patch
+@@ -0,0 +1,195 @@
++diff --git a/src/video_core/renderer_vulkan/present/util.cpp b/src/video_core/renderer_vulkan/present/util.cpp
++index b2b2256..01864bc 100644
++--- a/src/video_core/renderer_vulkan/present/util.cpp
+++++ b/src/video_core/renderer_vulkan/present/util.cpp
++@@ -48,8 +48,10 @@ vk::Image CreateWrappedImage(MemoryAllocator& allocator, VkExtent2D dimensions,
++ 
++ void TransitionImageLayout(vk::CommandBuffer& cmdbuf, VkImage image, VkImageLayout target_layout,
++                            VkImageLayout source_layout) {
+++    // Transfer access too: callers clear or upload to the image right after this transition.
++     constexpr VkFlags flags{VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
++-                            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT};
+++                            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT |
+++                            VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT};
++     const VkImageMemoryBarrier barrier{
++         .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
++         .pNext = nullptr,
++@@ -68,8 +70,8 @@ void TransitionImageLayout(vk::CommandBuffer& cmdbuf, VkImage image, VkImageLayo
++             .layerCount = 1,
++         },
++     };
++-    cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE, vk::PIPELINE_STAGE_GRAPHICS_COMPUTE,
++-                           0, barrier);
+++    cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER,
+++                           vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, 0, barrier);
++ }
++ 
++ void UploadImage(const Device& device, MemoryAllocator& allocator, Scheduler& scheduler,
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index 2a8bebc..f1d2e83 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -4751,6 +4751,7 @@ void RasterizerVulkan::InvalidateCachedWrites(
++ 
++ bool RasterizerVulkan::OnCPUWrite(DAddr addr, u64 size) {
++     RENDER_LEND_RESULT(OnCPUWrite(addr, size))
+++    bool held = false;
++     DEBUG_ASSERT(addr != 0 || size != 0);
++     {
++         // The pages the write untracks change their host protection after the lock is dropped:
++@@ -4781,17 +4782,20 @@ bool RasterizerVulkan::OnCPUWrite(DAddr addr, u64 size) {
++             deferred.ApplyAll();
++             device_memory.EndDeferredCachedUpdates();
++         }
++-        if (gpu_modified) {
++-            return true;
++-        }
+++        held = gpu_modified;
++     }
++     // Pages no image was ever registered on hold no image or stale page to update, as in
++     // GetFlushArea, so the texture cache's lock (held by the back through each draw) is not
++-    // waited for there.
+++    // waited for there. Also for a held write: the images over it must not download their older
+++    // bytes over it before it is applied (Orchid c122a37a09: Yoshi and the Mysterious Book's
+++    // shader code, written where an image was).
++     if (texture_cache.page_filter.Any(addr, size)) {
++         std::scoped_lock lock{texture_cache.mutex};
++         texture_cache.WriteMemory(addr, size);
++     }
+++    if (held) {
+++        return true;
+++    }
++     pipeline_cache.InvalidateRegion(addr, size);
++     return false;
++ }
++diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.cpp b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
++index ed7ee2b..cce13cc 100644
++--- a/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+++++ b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
++@@ -1020,7 +1020,7 @@ void CopyBufferToImage(vk::CommandBuffer cmdbuf, VkBuffer src_buffer, VkImage im
++     const VkImageMemoryBarrier read_barrier{
++             .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
++             .pNext = nullptr,
++-            .srcAccessMask = WRITE_ACCESS_FLAGS,
+++            .srcAccessMask = WRITE_ACCESS_FLAGS | VK_ACCESS_TRANSFER_WRITE_BIT,
++             .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
++             .oldLayout = is_initialized ? VK_IMAGE_LAYOUT_GENERAL : VK_IMAGE_LAYOUT_UNDEFINED,
++             .newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
++@@ -1043,18 +1043,16 @@ void CopyBufferToImage(vk::CommandBuffer cmdbuf, VkBuffer src_buffer, VkImage im
++             .subresourceRange = subresource_range,
++     };
++ 
++-    cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT |
++-                           VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
++-                           VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0,
++-                           read_barrier);
+++    // Every stage that can use the image: vertex and fragment shaders sampling an upload, and
+++    // early depth tests loading one, did not wait for the copy (textures read before it landed:
+++    // black for a frame in Yoshi and the Mysterious Book).
+++    cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER,
+++                           VK_PIPELINE_STAGE_TRANSFER_BIT, 0, read_barrier);
++     cmdbuf.CopyBufferToImage(src_buffer, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, copies);
++     // TODO: Move this to another API
++-    cmdbuf.PipelineBarrier(
++-            VK_PIPELINE_STAGE_TRANSFER_BIT,
++-            VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT |
++-            VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT |
++-            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
++-            0, nullptr, nullptr, write_barrier);
+++    cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT,
+++                           vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, 0, nullptr, nullptr,
+++                           write_barrier);
++ }
++ 
++ [[nodiscard]] VkImageBlit MakeImageBlit(const Region2D& dst_region, const Region2D& src_region,
++@@ -1985,7 +1983,7 @@ void TextureCacheRuntime::ReinterpretImage(Image& dst, Image& src,
++                 .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
++                 .pNext = nullptr,
++                 .srcAccessMask = 0,
++-                .dstAccessMask = 0,
+++                .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
++                 .oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
++                 .newLayout = VK_IMAGE_LAYOUT_GENERAL,
++                 .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
++@@ -2935,7 +2933,7 @@ void TextureCacheRuntime::CopyImage(Image& dst, Image& src,
++                 .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
++                 .pNext = nullptr,
++                 .srcAccessMask = 0,
++-                .dstAccessMask = 0,
+++                .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
++                 .oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
++                 .newLayout = VK_IMAGE_LAYOUT_GENERAL,
++                 .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
++@@ -2961,18 +2959,15 @@ void TextureCacheRuntime::CopyImage(Image& dst, Image& src,
++                 .subresourceRange = dst_range.SubresourceRange(aspect_mask),
++             },
++         };
++-        cmdbuf.PipelineBarrier(
++-                VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT |
++-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
++-                VK_PIPELINE_STAGE_TRANSFER_BIT,
++-                0, nullptr, nullptr, pre_barriers);
+++        // Every stage that can sample, store to or render to either image: shader reads in vertex
+++        // and fragment shaders and early depth tests were outside these scopes.
+++        cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER,
+++                               VK_PIPELINE_STAGE_TRANSFER_BIT, 0, nullptr, nullptr, pre_barriers);
++         cmdbuf.CopyImage(src_image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst_image,
++                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, vk_copies);
++-        cmdbuf.PipelineBarrier(
++-                VK_PIPELINE_STAGE_TRANSFER_BIT,
++-                VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT |
++-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
++-                0, nullptr, nullptr, post_barriers);
+++        cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT,
+++                               vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, 0, nullptr, nullptr,
+++                               post_barriers);
++     });
++ }
++ 
++@@ -3065,7 +3060,7 @@ void TextureCacheRuntime::CopyImageMSAA(Image& dst, Image& src,
++                         .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
++                         .pNext = nullptr,
++                         .srcAccessMask = 0,
++-                        .dstAccessMask = 0,
+++                        .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
++                         .oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
++                         .newLayout = VK_IMAGE_LAYOUT_GENERAL,
++                         .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
++@@ -6029,8 +6024,9 @@ void TextureCacheRuntime::TransitionImageLayout(Image& image) {
++         };
++         scheduler.RequestOutsideRenderPassOperationContext();
++         scheduler.Record([barrier](vk::CommandBuffer cmdbuf) {
++-            cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE,
++-                                   vk::PIPELINE_STAGE_GRAPHICS_COMPUTE, 0, barrier);
+++            // Clears and uploads that follow run in the transfer stage.
+++            cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER,
+++                                   vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, 0, barrier);
++         });
++     }
++ }
++diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
++index 6a42959..91de038 100644
++--- a/src/video_core/texture_cache/texture_cache.h
+++++ b/src/video_core/texture_cache/texture_cache.h
++@@ -3643,7 +3643,10 @@ void TextureCache<P>::PopAsyncFlushes() {
++                 // committed can land before it pops, and the snapshot is older.
++                 KeepRanges keep;
++                 KeepNewerLanded(image, download_info.tick, keep);
++-                if (WriteBackImage(image, copies, download_span, keep)) {
+++                // Written by the CPU since the download was taken: the snapshot is older than
+++                // what the CPU put there (Orchid c122a37a09).
+++                if (False(image.flags & ImageFlagBits::CpuModified) &&
+++                    WriteBackImage(image, copies, download_span, keep)) {
++                     NoteFlushed(image, download_info.tick);
++                 }
++             } else {
++@@ -3694,7 +3697,8 @@ void TextureCache<P>::PopAsyncFlushes() {
++             }
++             const ImageBase& image = download_info.GetImage(slot_images);
++             const auto copies = FullDownloadCopies(image.info);
++-            if (WriteBackImage(image, copies, download_span)) {
+++            if (False(image.flags & ImageFlagBits::CpuModified) &&
+++                WriteBackImage(image, copies, download_span)) {
++                 NoteFlushed(image);
++             }
++             download_map.offset += image.unswizzled_size_bytes;
+diff --git a/tools/prepare-vulkan-port.py b/tools/prepare-vulkan-port.py
+index 1307f0b..15afc1a 100644
+--- a/tools/prepare-vulkan-port.py
++++ b/tools/prepare-vulkan-port.py
+@@ -113,9 +113,10 @@ void RasterizerVulkan::DispatchCompute() {"""),
+     ('        std::scoped_lock lock{texture_cache.mutex};\n        texture_area = texture_cache.GetFlushArea(addr, size);',
+      '        ::Eden::Performance::GuestCacheLock(texture_cache.mutex);\n'
+      '        std::lock_guard lock{texture_cache.mutex, std::adopt_lock};\n        texture_area = texture_cache.GetFlushArea(addr, size);'),
+-    ('        std::scoped_lock lock{texture_cache.mutex};\n        texture_cache.WriteMemory(addr, size);\n    }\n    pipeline_cache.InvalidateRegion(addr, size);',
++    # (core 0187: a held write returns after the texture cache, before the pipeline cache)
++    ('        std::scoped_lock lock{texture_cache.mutex};\n        texture_cache.WriteMemory(addr, size);\n    }\n    if (held) {',
+      '        ::Eden::Performance::GuestCacheLock(texture_cache.mutex);\n'
+-     '        std::lock_guard lock{texture_cache.mutex, std::adopt_lock};\n        texture_cache.WriteMemory(addr, size);\n    }\n    pipeline_cache.InvalidateRegion(addr, size);'),
++     '        std::lock_guard lock{texture_cache.mutex, std::adopt_lock};\n        texture_cache.WriteMemory(addr, size);\n    }\n    if (held) {'),
+     # The upstream code has an __ANDROID__ ifdef for DRAWS_TO_DISPATCH (512 vs 4096) and
+     # CHECK_MASK (3 vs 7). Neither branch applies: replace the whole block. 512 draws per
+     # command buffer submission: 4,096 exceeds the PS5 GPU watchdog timeout in shader-heavy

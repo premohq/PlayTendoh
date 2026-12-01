@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 22:28:11 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a waiting write's notes and
+ reports say what its slot was
+
+The block a write waits for at a wall is what decides the next memory work, and the status lines
+come too seldom to catch it. WaitForBlock now takes the slot's state: its threads report after 3 s
+and its won/lost notes say whether the slot was untouched, own, shared, fine or packed (fixed
+strings: they run in the fault handler). The crash report adds the last write the service refused,
+with why and its slot's state (eden_guest_write_refused, which nothing printed before).
+---
+ headless/crash_report.cpp    | 14 ++++++++++++++
+ src/guest_memory_service.inc | 31 ++++++++++++++++++++++++++-----
+ 2 files changed, 40 insertions(+), 5 deletions(-)
+
+diff --git a/headless/crash_report.cpp b/headless/crash_report.cpp
+index dcc1477..7118890 100644
+--- a/headless/crash_report.cpp
++++ b/headless/crash_report.cpp
+@@ -30,6 +30,7 @@ std::int64_t sceKernelGetDirectMemorySize();
+ std::int32_t sceKernelAvailableDirectMemorySize(std::int64_t, std::int64_t, std::size_t, std::int64_t*, std::size_t*);
+ std::size_t eden_heap_committed(void);
+ std::size_t eden_heap_large_held(unsigned* blocks);
++std::uintptr_t eden_guest_write_refused(unsigned* why, unsigned* state) __attribute__((weak));
+ int sceKernelGetPageTableStats(int*, int*, int*, int*);
+ #endif
+ // The app's code, from the link (tools/unwind.ld).
+@@ -535,6 +536,19 @@ void Compose(const Kind* kind, int code, std::uint64_t address, const Registers&
+             t.Dec(static_cast<unsigned>(gpu_tables));
+         }
+         t.Put("\n");
++        // The last write the game's memory service refused, and what its slot was.
++        unsigned why = 0, state = 0;
++        if (eden_guest_write_refused != nullptr) {
++            if (const std::uintptr_t refused = eden_guest_write_refused(&why, &state)) {
++                static const char* const states[5] = {"untouched", "own", "shared", "fine", "packed"};
++                t.Put("refused write: ");
++                t.Hex(refused, 16);
++                t.Put(why == 2 ? ", no block for its slot" : ", it faulted again and again with nothing to change");
++                t.Put(", the slot ");
++                t.Put(state < 5 ? states[state] : "?");
++                t.Put("\n");
++            }
++        }
+     }
+ #endif
+     t.Put("registers:");
+diff --git a/src/guest_memory_service.inc b/src/guest_memory_service.inc
+index a5168de..ab6f663 100644
+--- a/src/guest_memory_service.inc
++++ b/src/guest_memory_service.inc
+@@ -960,8 +960,30 @@ long long SteadyNs() noexcept {
+         .count();
+ }
+ 
++// What a waiting write wrote, by its slot's state (SlotZero..SlotPacked), for the notes below: fixed
++// strings, as these run in the fault handler (no snprintf there).
++const char* const waited_report[5] = {
++    "a write to an untouched slot of the game's memory has waited 3 s for a block",
++    "a write to an own slot of the game's memory has waited 3 s for a block",
++    "a write to a shared slot of the game's memory has waited 3 s for a block",
++    "a write to a fine slot of the game's memory has waited 3 s for a block",
++    "a write to a packed slot of the game's memory has waited 3 s for a block"};
++const char* const waited_won[5] = {
++    "EDEN_CRAM a written slot (untouched) waited for the graphics caches to give memory back, and got a block\n",
++    "EDEN_CRAM a written slot (own) waited for the graphics caches to give memory back, and got a block\n",
++    "EDEN_CRAM a written slot (shared) waited for the graphics caches to give memory back, and got a block\n",
++    "EDEN_CRAM a written slot (fine) waited for the graphics caches to give memory back, and got a block\n",
++    "EDEN_CRAM a written slot (packed) waited for the graphics caches to give memory back, and got a block\n"};
++const char* const waited_lost[5] = {
++    "EDEN_CRAM a written slot (untouched) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n",
++    "EDEN_CRAM a written slot (own) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n",
++    "EDEN_CRAM a written slot (shared) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n",
++    "EDEN_CRAM a written slot (fine) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n",
++    "EDEN_CRAM a written slot (packed) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n"};
++
+ template <typename Promote>
+-bool WaitForBlock(Promote&& promote) noexcept {
++bool WaitForBlock(Promote&& promote, std::uint8_t state) noexcept {
++    const unsigned kind = state < 5 ? state : 0;
+     if (memory_waiters.fetch_add(1, std::memory_order_acq_rel) == 0) {
+         long long none = 0;
+         waiting_since_ns.compare_exchange_strong(none, SteadyNs(), std::memory_order_acq_rel);
+@@ -984,14 +1006,13 @@ bool WaitForBlock(Promote&& promote) noexcept {
+         }
+         if (!ok && tries == 149 && eden_threads_report != nullptr &&
+             wait_thread_reports.fetch_add(1, std::memory_order_relaxed) < 2)
+-            eden_threads_report("a write to the game's memory has waited 3 s for a block");
++            eden_threads_report(waited_report[kind]);
+     }
+     if (long_wait) memory_long_waiters.fetch_sub(1, std::memory_order_acq_rel);
+     if (memory_waiters.fetch_sub(1, std::memory_order_acq_rel) == 1)
+         waiting_since_ns.store(0, std::memory_order_release);
+     (ok ? memory_waits_won : memory_waits_lost).fetch_add(1, std::memory_order_relaxed);
+-    Note(ok ? "EDEN_CRAM a written slot waited for the graphics caches to give memory back, and got a block\n"
+-            : "EDEN_CRAM a written slot waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n");
++    Note(ok ? waited_won[kind] : waited_lost[kind]);
+ #ifdef PS5_NATIVE
+     if (!ok) {
+         // And the title's page tables: past them the kernel refuses mappings with memory still free
+@@ -1312,7 +1333,7 @@ bool HandleGuestWriteFault(void* fault, bool write) noexcept {
+     bool ok = promote();
+     if (!ok) {
+         const auto waited_from = std::chrono::steady_clock::now();
+-        ok = WaitForBlock(promote);
++        ok = WaitForBlock(promote, state);
+         if (state < 5) {
+             const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+                 std::chrono::steady_clock::now() - waited_from).count();

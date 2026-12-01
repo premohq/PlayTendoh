@@ -1,0 +1,709 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 08:18:28 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a rejected shader's pages traced
+ to their writers (core 0162)
+
+Diagnostic for Yoshi and the Mysterious Book's rejected shaders: one program's bytes are missing from a 4 KiB boundary up to the next program in the same page. EDEN_NX2_PAGE_HISTORY=1 keeps the emulator's last writes into guest memory and, on a program's first rejection, logs the writes recorded over each of its pages that holds zeroed words.
+---
+ ...ps5-page-history-of-rejected-shaders.patch | 691 ++++++++++++++++++
+ 1 file changed, 691 insertions(+)
+ create mode 100644 tools/eglantine-patches/0162-ps5-page-history-of-rejected-shaders.patch
+
+diff --git a/tools/eglantine-patches/0162-ps5-page-history-of-rejected-shaders.patch b/tools/eglantine-patches/0162-ps5-page-history-of-rejected-shaders.patch
+new file mode 100644
+index 0000000..85cf055
+--- /dev/null
++++ b/tools/eglantine-patches/0162-ps5-page-history-of-rejected-shaders.patch
+@@ -0,0 +1,691 @@
++Diagnostic for Yoshi and the Mysterious Book's rejected shaders (29 Nov dump run): one program's bytes are missing from a 4 KiB boundary up to the next program in the same page, zero or older data, for minutes, in the game's own memory too, so a write was lost or overwritten. EDEN_NX2_PAGE_HISTORY=1 keeps the last 131,072 writes the emulator makes into guest memory (device and GPU writes, buffer downloads by call site, texture write-backs in place, service writes, guest memory spans, kept bytes copied in at map, guest cache operations, and guest CPU writes collected on a page holding GPU data), and on a program's first rejection logs, for each 4 KiB page over 64 KiB from it that holds zeroed words or that the emulator wrote, the longest zero run and the writes recorded over it. Off without the switch (one flag read per write).
++
++diff --git a/src/common/nx2_page_history.h b/src/common/nx2_page_history.h
++new file mode 100644
++index 0000000..f371176
++--- /dev/null
+++++ b/src/common/nx2_page_history.h
++@@ -0,0 +1,177 @@
+++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+++// SPDX-License-Identifier: GPL-3.0-or-later
+++
+++#pragma once
+++
+++#include <algorithm>
+++#include <chrono>
+++#include <cstdint>
+++#include <cstdlib>
+++#include <mutex>
+++#include <source_location>
+++#include <string_view>
+++#include <vector>
+++
+++#include "common/common_types.h"
+++#include "common/logging.h"
+++
+++// EglantinePS5: EDEN_NX2_PAGE_HISTORY=1 keeps the last writes the emulator itself made into guest
+++// memory (device and GPU writes, buffer downloads, texture write-backs, service writes, kept bytes
+++// copied in, and guest CPU writes that trapped on a page holding GPU data), so a page found
+++// overwritten later can be traced to its writer. Yoshi and the Mysterious Book's rejected shaders
+++// (29 Nov) lose one program's bytes from a 4 KiB boundary up to the next program in the same page,
+++// for minutes, in the game's own memory too. The guest CPU's own stores are not seen here.
+++namespace Common::Nx2PageHistory {
+++
+++/// The address an entry also carries, besides the host pointer it wrote through.
+++enum class Space : u8 {
+++    None,    ///< Host pointer only.
+++    Device,  ///< SMMU device address.
+++    Virtual, ///< GPU or process virtual address (the same on Switch 2).
+++};
+++
+++struct Entry {
+++    u64 time_us{};
+++    uintptr_t host{};
+++    u64 address{};
+++    u64 size{};
+++    const char* what{};
+++    const char* file{};
+++    u32 line{};
+++    Space space{};
+++};
+++
+++/// Writes smaller than this are left out: semaphores and query results would push everything
+++/// else out of the ring.
+++constexpr u64 MinimumSize = 64;
+++constexpr size_t Capacity = size_t{1} << 17;
+++
+++inline bool Enabled() {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_PAGE_HISTORY");
+++        return value != nullptr && value[0] != '\0' && value[0] != '0';
+++    }();
+++    return enabled;
+++}
+++
+++struct State {
+++    std::mutex mutex;
+++    std::vector<Entry> ring;
+++    u64 next{};
+++    std::chrono::steady_clock::time_point start{std::chrono::steady_clock::now()};
+++};
+++
+++inline State& Get() {
+++    static State state;
+++    return state;
+++}
+++
+++inline u64 NowUs(const State& state) {
+++    return static_cast<u64>(std::chrono::duration_cast<std::chrono::microseconds>(
+++                                std::chrono::steady_clock::now() - state.start)
+++                                .count());
+++}
+++
+++/// Records a write of `size` bytes through `host`, which also lands at `address` in `space`,
+++/// however small (a guest CPU store).
+++inline void Record(const void* host, u64 address, Space space, u64 size, const char* what,
+++                   std::source_location where = std::source_location::current()) {
+++    if (!Enabled()) [[likely]] {
+++        return;
+++    }
+++    auto& state = Get();
+++    std::scoped_lock lock{state.mutex};
+++    if (state.ring.empty()) {
+++        state.ring.resize(Capacity);
+++    }
+++    state.ring[state.next++ % Capacity] = Entry{
+++        .time_us = NowUs(state),
+++        .host = reinterpret_cast<uintptr_t>(host),
+++        .address = address,
+++        .size = size,
+++        .what = what,
+++        .file = where.file_name(),
+++        .line = where.line(),
+++        .space = space,
+++    };
+++}
+++
+++/// Record, leaving out writes smaller than MinimumSize.
+++inline void Note(const void* host, u64 address, Space space, u64 size, const char* what,
+++                 std::source_location where = std::source_location::current()) {
+++    if (!Enabled() || size < MinimumSize) [[likely]] {
+++        return;
+++    }
+++    Record(host, address, space, size, what, where);
+++}
+++
+++inline void Note(const void* host, u64 size, const char* what,
+++                 std::source_location where = std::source_location::current()) {
+++    Note(host, 0, Space::None, size, what, where);
+++}
+++
+++/// Logs the recorded writes over one guest page, newest first: those through [host, +size), at
+++/// device address `device` or at virtual address `virtual_address` (0 for unknown). Nothing when
+++/// none was recorded, unless `always`.
+++inline void ReportPage(std::string_view label, const void* host, u64 device, u64 virtual_address,
+++                       u64 size, bool always, size_t limit = 8) {
+++    auto& state = Get();
+++    std::vector<Entry> hits;
+++    u64 recorded{};
+++    u64 oldest_us{};
+++    u64 now_us{};
+++    const auto overlaps = [size](u64 begin, u64 length, u64 page) {
+++        return page != 0 && begin < page + size && page < begin + length;
+++    };
+++    const uintptr_t host_page = reinterpret_cast<uintptr_t>(host);
+++    {
+++        std::scoped_lock lock{state.mutex};
+++        now_us = NowUs(state);
+++        recorded = (std::min<u64>)(state.next, Capacity);
+++        if (recorded != 0) {
+++            oldest_us = state.ring[state.next < Capacity ? 0 : state.next % Capacity].time_us;
+++        }
+++        for (u64 i = 0; i < recorded; ++i) {
+++            const Entry& entry = state.ring[i];
+++            const bool by_host = host_page != 0 && overlaps(entry.host, entry.size, host_page);
+++            const bool by_device =
+++                entry.space == Space::Device && overlaps(entry.address, entry.size, device);
+++            const bool by_virtual = entry.space == Space::Virtual &&
+++                                    overlaps(entry.address, entry.size, virtual_address);
+++            if (by_host || by_device || by_virtual) {
+++                hits.push_back(entry);
+++            }
+++        }
+++    }
+++    if (hits.empty() && !always) {
+++        return;
+++    }
+++    std::sort(hits.begin(), hits.end(),
+++              [](const Entry& a, const Entry& b) { return a.time_us > b.time_us; });
+++    LOG_ERROR(HW_GPU,
+++              "EDEN_NX2_PAGE_HISTORY {}: {} recorded writes over it (host {:#x}, device {:#x}; the "
+++              "ring's {} writes cover the last {:.1f} s)",
+++              label, hits.size(), host_page, device, recorded,
+++              static_cast<double>(now_us - oldest_us) / 1e6);
+++    for (size_t i = 0; i < (std::min)(hits.size(), limit); ++i) {
+++        const Entry& entry = hits[i];
+++        // The written part of the page, by whichever address matched.
+++        u64 begin = entry.host;
+++        u64 page = host_page;
+++        if (host_page == 0 || !overlaps(entry.host, entry.size, host_page)) {
+++            begin = entry.address;
+++            page = entry.space == Space::Device ? device : virtual_address;
+++        }
+++        const u64 first = (std::max)(begin, page) - page;
+++        const u64 last = (std::min)(begin + entry.size, page + size) - page;
+++        std::string_view file{entry.file != nullptr ? entry.file : "?"};
+++        if (const size_t slash = file.find_last_of("/\\"); slash != std::string_view::npos) {
+++            file.remove_prefix(slash + 1);
+++        }
+++        LOG_ERROR(HW_GPU, "  {:.3f} s ago: {} over [{:#x}, {:#x}) of the page ({:#x} bytes from {:#x}) from {}:{}",
+++                  static_cast<double>(now_us - entry.time_us) / 1e6, entry.what, first, last,
+++                  entry.size, begin, file, entry.line);
+++    }
+++}
+++
+++} // namespace Common::Nx2PageHistory
++diff --git a/src/core/device_memory_manager.h b/src/core/device_memory_manager.h
++index 4d0d9b0..45086b1 100644
++--- a/src/core/device_memory_manager.h
+++++ b/src/core/device_memory_manager.h
++@@ -145,8 +145,10 @@ public:
++                    std::source_location caller = std::source_location::current());
++     void ReadBlockUnsafe(DAddr address, void* dest_pointer, size_t size,
++                          std::source_location caller = std::source_location::current());
++-    void WriteBlock(DAddr address, const void* src_pointer, size_t size);
++-    void WriteBlockUnsafe(DAddr address, const void* src_pointer, size_t size);
+++    void WriteBlock(DAddr address, const void* src_pointer, size_t size,
+++                    std::source_location caller = std::source_location::current());
+++    void WriteBlockUnsafe(DAddr address, const void* src_pointer, size_t size,
+++                          std::source_location caller = std::source_location::current());
++ 
++     Asid RegisterProcess(Memory::Memory* memory);
++     void UnregisterProcess(Asid id);
++diff --git a/src/core/device_memory_manager.inc b/src/core/device_memory_manager.inc
++index 5d33d81..21729e1 100644
++--- a/src/core/device_memory_manager.inc
+++++ b/src/core/device_memory_manager.inc
++@@ -5,6 +5,7 @@
++ 
++ #include <atomic>
++ #include "common/guest_read_through.h"
+++#include "common/nx2_page_history.h"
++ #include <cstdlib>
++ #include <limits>
++ #include <memory>
++@@ -357,6 +358,9 @@ void DeviceMemoryManager<Traits>::Map(DAddr address, VAddr virtual_address, size
++             if (kept->second) {
++                 std::memcpy(ptr, kept->second->data(), sizeof(KeptPage));
++                 std::atomic_thread_fence(std::memory_order_release);
+++                Common::Nx2PageHistory::Note(ptr, (start_page_d + i) << Memory::LICHII_PAGEBITS,
+++                                             Common::Nx2PageHistory::Space::Device,
+++                                             sizeof(KeptPage), "kept bytes copied in at map");
++             }
++             kept_pages.erase(kept);
++             kept_count.store(kept_pages.size(), std::memory_order_release);
++@@ -703,7 +707,8 @@ void DeviceMemoryManager<Traits>::ReadBlock(DAddr address, void* dest_pointer, s
++ }
++ 
++ template <typename Traits>
++-void DeviceMemoryManager<Traits>::WriteBlock(DAddr address, const void* src_pointer, size_t size) {
+++void DeviceMemoryManager<Traits>::WriteBlock(DAddr address, const void* src_pointer, size_t size,
+++                                             std::source_location caller) {
++     WalkBlock(
++         address, size,
++         [&](size_t copy_amount, DAddr current_vaddr) {
++@@ -720,6 +725,7 @@ void DeviceMemoryManager<Traits>::WriteBlock(DAddr address, const void* src_poin
++         },
++         [&](size_t copy_amount, u8* const dst_ptr) {
++             std::memcpy(dst_ptr, src_pointer, copy_amount);
+++            Common::Nx2PageHistory::Note(dst_ptr, copy_amount, "device write", caller);
++         },
++         [&](const std::size_t copy_amount) {
++             src_pointer = static_cast<const u8*>(src_pointer) + copy_amount;
++@@ -780,7 +786,7 @@ void DeviceMemoryManager<Traits>::ReadBlockUnsafe(DAddr address, void* dest_poin
++ 
++ template <typename Traits>
++ void DeviceMemoryManager<Traits>::WriteBlockUnsafe(DAddr address, const void* src_pointer,
++-                                                   size_t size) {
+++                                                   size_t size, std::source_location caller) {
++     WalkBlock(
++         address, size,
++         [&](size_t copy_amount, DAddr current_vaddr) {
++@@ -797,6 +803,7 @@ void DeviceMemoryManager<Traits>::WriteBlockUnsafe(DAddr address, const void* sr
++         },
++         [&](size_t copy_amount, u8* const dst_ptr) {
++             std::memcpy(dst_ptr, src_pointer, copy_amount);
+++            Common::Nx2PageHistory::Note(dst_ptr, copy_amount, "device write", caller);
++         },
++         [&](const std::size_t copy_amount) {
++             src_pointer = static_cast<const u8*>(src_pointer) + copy_amount;
++diff --git a/src/core/guest_memory.h b/src/core/guest_memory.h
++index 39bc1c5..35334c2 100644
++--- a/src/core/guest_memory.h
+++++ b/src/core/guest_memory.h
++@@ -10,6 +10,7 @@
++ 
++ #include "common/assert.h"
++ #include "common/guest_read_through.h"
+++#include "common/nx2_page_history.h"
++ #include "common/scratch_buffer.h"
++ 
++ namespace Core::Memory {
++@@ -208,6 +209,10 @@ public:
++                 return;
++             }
++ 
+++            if (!this->AddressChanged() && !this->IsDataCopy()) {
+++                Common::Nx2PageHistory::Note(this->data(), this->size_bytes(),
+++                                             "guest memory span written in place");
+++            }
++             if (this->AddressChanged() || this->IsDataCopy()) {
++                 ASSERT(this->m_span_valid);
++                 if constexpr (FLAGS & GuestMemoryFlags::Cached) {
++diff --git a/src/core/memory.cpp b/src/core/memory.cpp
++index 425ed27..a60cc0c 100644
++--- a/src/core/memory.cpp
+++++ b/src/core/memory.cpp
++@@ -22,6 +22,7 @@
++ #include "common/common_types.h"
++ #include "common/heap_tracker.h"
++ #include "common/logging.h"
+++#include "common/nx2_page_history.h"
++ #include "common/page_table.h"
++ #include "common/scope_exit.h"
++ #include "common/settings.h"
++@@ -440,8 +441,14 @@ struct Memory::Impl {
++         },
++         [&](const std::size_t offset, const std::size_t copy_amount, u8* const ptr) {
++             std::memcpy(ptr, reinterpret_cast<u8 const*>(buffer) + offset, copy_amount);
+++            Common::Nx2PageHistory::Note(ptr, GetInteger(addr) + offset,
+++                                         Common::Nx2PageHistory::Space::Virtual, copy_amount,
+++                                         "service write");
++         },
++         [&](const Common::ProcessAddress current_vaddr, const std::size_t offset, const std::size_t copy_amount, u8* const ptr) {
+++            Common::Nx2PageHistory::Note(ptr, GetInteger(current_vaddr),
+++                                         Common::Nx2PageHistory::Space::Virtual, copy_amount,
+++                                         "service write over GPU-cached memory");
++             if (!unsafe) {
++                 HandleRasterizerWrite(GetInteger(current_vaddr), copy_amount);
++             } else {
++@@ -461,10 +468,16 @@ struct Memory::Impl {
++         },
++         [=](const std::size_t offset, const std::size_t copy_amount, u8* const ptr) {
++             std::memset(ptr, 0, copy_amount);
+++            Common::Nx2PageHistory::Note(ptr, GetInteger(addr) + offset,
+++                                         Common::Nx2PageHistory::Space::Virtual, copy_amount,
+++                                         "service zero fill");
++         },
++         [&](const Common::ProcessAddress current_vaddr, const std::size_t offset, const std::size_t copy_amount, u8* const ptr) {
++             HandleRasterizerWrite(GetInteger(current_vaddr), copy_amount);
++             std::memset(ptr, 0, copy_amount);
+++            Common::Nx2PageHistory::Note(ptr, GetInteger(current_vaddr),
+++                                         Common::Nx2PageHistory::Space::Virtual, copy_amount,
+++                                         "service zero fill over GPU-cached memory");
++             EndRasterizerWrite();
++             VideoCommon::GpuTrace::NoteCpuWrite(ptr, copy_amount);
++         });
++@@ -503,6 +516,9 @@ struct Memory::Impl {
++         auto on_rasterizer = [&](const Common::ProcessAddress current_vaddr, const std::size_t offset, const std::size_t block_size) {
++             // dc ivac: Invalidate to point of coherency
++             // GPU flush -> CPU invalidate
+++            Common::Nx2PageHistory::Record(nullptr, GetInteger(current_vaddr),
+++                                           Common::Nx2PageHistory::Space::Virtual, block_size,
+++                                           "guest cache invalidate (GPU data flushed to memory)");
++             HandleRasterizerDownload(GetInteger(current_vaddr), block_size);
++         };
++         return PerformCacheOperation(dest_addr, size, on_rasterizer);
++@@ -512,6 +528,9 @@ struct Memory::Impl {
++         auto on_rasterizer = [&](const Common::ProcessAddress current_vaddr, const std::size_t offset, const std::size_t block_size) {
++             // dc cvac: Store to point of coherency
++             // CPU flush -> GPU invalidate
+++            Common::Nx2PageHistory::Record(nullptr, GetInteger(current_vaddr),
+++                                           Common::Nx2PageHistory::Space::Virtual, block_size,
+++                                           "guest cache clean");
++             HandleRasterizerWrite(GetInteger(current_vaddr), block_size);
++             EndRasterizerWrite();
++         };
++@@ -522,6 +541,9 @@ struct Memory::Impl {
++         auto on_rasterizer = [&](const Common::ProcessAddress current_vaddr, const std::size_t offset, const std::size_t block_size) {
++             // dc civac: Store to point of coherency, and invalidate from cache
++             // CPU flush -> GPU invalidate
+++            Common::Nx2PageHistory::Record(nullptr, GetInteger(current_vaddr),
+++                                           Common::Nx2PageHistory::Space::Virtual, block_size,
+++                                           "guest cache clean and invalidate");
++             HandleRasterizerWrite(GetInteger(current_vaddr), block_size);
++             EndRasterizerWrite();
++         };
++@@ -1134,6 +1156,9 @@ struct Memory::Impl {
++                     && system.GPU().OnCPUWrite(address, size);
++                 if (do_collection) {
++                     current_area.last_address = subaddress;
+++                    Common::Nx2PageHistory::Record(
+++                        p, address, Common::Nx2PageHistory::Space::Device, size,
+++                        "guest CPU write into a page holding GPU data (collected)");
++                 } else {
++                     return;
++                 }
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index aaf9011..64e566b 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -2428,13 +2428,14 @@ Common::RangeSet<DAddr> BufferCache<P>::PendingCpuWriteRanges() {
++ 
++ template <class P>
++ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_written,
++-                                           DAddr device_addr, const u8* data, u64 size) {
+++                                           DAddr device_addr, const u8* data, u64 size,
+++                                           std::source_location caller) {
++     // EDEN_NX2_READ_CHECK: newer GPU bytes than an early download brought before.
++     if (!early_landed.empty()) {
++         ForgetEarlyLanded(device_addr, size);
++     }
++     if (!cpu_written.Intersects(device_addr, size)) {
++-        device_memory.WriteBlockUnsafe(device_addr, data, size);
+++        device_memory.WriteBlockUnsafe(device_addr, data, size, caller);
++         return;
++     }
++     Common::RangeSet<DAddr> parts;
++@@ -2443,7 +2444,7 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++         parts.Subtract(start, end - start);
++     });
++     parts.ForEach([&](DAddr start, DAddr end) {
++-        device_memory.WriteBlockUnsafe(start, data + (start - device_addr), end - start);
+++        device_memory.WriteBlockUnsafe(start, data + (start - device_addr), end - start, caller);
++     });
++ }
++ 
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 3c3b93f..aeccb37 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -299,7 +299,8 @@ public:
++     /// `cpu_written` inside a VideoCore::DownloadLanding over the bytes and write in it: the CPU
++     /// writes collected after it store their bytes once the landing has ended.
++     void WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_written, DAddr device_addr,
++-                               const u8* data, u64 size);
+++                               const u8* data, u64 size,
+++                               std::source_location caller = std::source_location::current());
++ 
++     bool OnCPUWrite(DAddr device_addr, u64 size);
++ 
++diff --git a/src/video_core/engines/kepler_compute.cpp b/src/video_core/engines/kepler_compute.cpp
++index 66cb33d..263f1cd 100644
++--- a/src/video_core/engines/kepler_compute.cpp
+++++ b/src/video_core/engines/kepler_compute.cpp
++@@ -12,6 +12,7 @@
++ #include <fstream>
++ #include <optional>
++ #include <string>
+++#include <string_view>
++ #include <unordered_map>
++ #include <unordered_set>
++ #include "common/assert.h"
++@@ -33,6 +34,7 @@
++ #include "video_core/nx2_list_indirect_stats.h"
++ #include "video_core/nx2_list_macro_trace.h"
++ #include "video_core/nx2_mme_capture.h"
+++#include "video_core/nx2_page_history_report.h"
++ #include "video_core/engines/fermi_2d.h"
++ #include "video_core/engines/kepler_compute.h"
++ #include "video_core/engines/native_upscale.h"
++@@ -836,6 +838,15 @@ bool KeplerCompute::DispatchNativeCompute(const NativeQmdScheduler::Descriptor&
++         static std::unordered_set<std::string> logged;
++         if (logged.insert(error.what()).second) {
++             LOG_ERROR(HW_GPU, "Native compute shader rejected: {}", error.what());
+++            // EDEN_NX2_PAGE_HISTORY: what the program's pages hold and who wrote them, from the
+++            // address its rejection names.
+++            const std::string_view what{error.what()};
+++            if (const size_t at = what.find(" at 0x"); at != std::string_view::npos) {
+++                const std::string digits{what.substr(at + 6, 16)};
+++                if (const GPUVAddr address = std::strtoull(digits.c_str(), nullptr, 16); address != 0) {
+++                    VideoCommon::ReportProgramPages(memory_manager, address);
+++                }
+++            }
++         }
++         dispatched = false;
++         if (dlss_chain.active) {
++diff --git a/src/video_core/memory_manager.cpp b/src/video_core/memory_manager.cpp
++index 7067db6..42e7042 100644
++--- a/src/video_core/memory_manager.cpp
+++++ b/src/video_core/memory_manager.cpp
++@@ -24,6 +24,7 @@
++ #include "video_core/gpu_trace/recorder.h"
++ #include "video_core/memory_manager.h"
++ #include "common/guest_read_through.h"
+++#include "common/nx2_page_history.h"
++ #include "video_core/rasterizer_interface.h"
++ #include "video_core/renderer_base.h"
++ #include "video_core/texture_cache/util.h"
++@@ -614,7 +615,8 @@ void MemoryManager::FinishReadsBefore(DAddr dev_addr, std::size_t size, bool uns
++     rasterizer->FinishRead(dev_addr, size);
++ }
++ 
++-void MemoryManager::WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, [[maybe_unused]] VideoCommon::CacheType which, bool unsafe) {
+++void MemoryManager::WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, [[maybe_unused]] VideoCommon::CacheType which, bool unsafe,
+++                                   std::source_location caller) {
++     // Give Switch 2 sparse pages the write lands on their memory first, or have them keep it until
++     // they get some (otherwise it is dropped).
++     Tegra::Nx2BackSparseWrite(gpu_dest_addr, size, src_buffer);
++@@ -632,6 +634,10 @@ void MemoryManager::WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffe
++         }
++         if (u8* physical = memory.GetPointer<u8>(dev_addr_base)) [[likely]] {
++             std::memcpy(physical, src_buffer, copy_amount);
+++            Common::Nx2PageHistory::Note(physical, dev_addr_base,
+++                                         Common::Nx2PageHistory::Space::Device, copy_amount,
+++                                         unsafe ? "GPU write (caches not told)" : "GPU write",
+++                                         caller);
++         } else {
++             memory.WriteKept(dev_addr_base, src_buffer, copy_amount);
++         }
++@@ -652,8 +658,12 @@ void MemoryManager::WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffe
++                                                              : nullptr;
++         if (physical != nullptr) [[likely]] {
++             std::memcpy(physical, src_buffer, copy_amount);
+++            Common::Nx2PageHistory::Note(physical, dev_addr_base,
+++                                         Common::Nx2PageHistory::Space::Device, copy_amount,
+++                                         unsafe ? "GPU write (caches not told)" : "GPU write",
+++                                         caller);
++         } else {
++-            memory.WriteBlockUnsafe(dev_addr_base, src_buffer, copy_amount);
+++            memory.WriteBlockUnsafe(dev_addr_base, src_buffer, copy_amount, caller);
++         }
++         if (!unsafe) {
++             rasterizer->InvalidateRegion(dev_addr_base, copy_amount, which);
++@@ -667,16 +677,19 @@ void MemoryManager::WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffe
++     MemoryOperation(gpu_dest_addr, size, true, mapped_big, just_advance, write_short_pages);
++ }
++ 
++-void MemoryManager::WriteBlock(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, VideoCommon::CacheType which) {
++-    WriteBlockImpl(gpu_dest_addr, src_buffer, size, which, false);
+++void MemoryManager::WriteBlock(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, VideoCommon::CacheType which,
+++                               std::source_location caller) {
+++    WriteBlockImpl(gpu_dest_addr, src_buffer, size, which, false, caller);
++ }
++ 
++-void MemoryManager::WriteBlockUnsafe(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size) {
++-    WriteBlockImpl(gpu_dest_addr, src_buffer, size, VideoCommon::CacheType::None, true);
+++void MemoryManager::WriteBlockUnsafe(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size,
+++                                     std::source_location caller) {
+++    WriteBlockImpl(gpu_dest_addr, src_buffer, size, VideoCommon::CacheType::None, true, caller);
++ }
++ 
++-void MemoryManager::WriteBlockCached(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size) {
++-    WriteBlockImpl(gpu_dest_addr, src_buffer, size, VideoCommon::CacheType::None, true);
+++void MemoryManager::WriteBlockCached(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size,
+++                                     std::source_location caller) {
+++    WriteBlockImpl(gpu_dest_addr, src_buffer, size, VideoCommon::CacheType::None, true, caller);
++     accumulator.Add(gpu_dest_addr, size);
++ }
++ 
++@@ -690,7 +703,8 @@ void MemoryManager::WriteWordsCached(GPUVAddr gpu_dest_addr, const u32* words, s
++         }
++         return;
++     }
++-    WriteBlockImpl(gpu_dest_addr, words, size, VideoCommon::CacheType::None, true);
+++    WriteBlockImpl(gpu_dest_addr, words, size, VideoCommon::CacheType::None, true,
+++                   std::source_location::current());
++     // The accumulator merges word by word differently from one range: keep its ranges.
++     for (std::size_t i = 0; i < count; ++i) {
++         accumulator.Add(gpu_dest_addr + i * sizeof(u32), sizeof(u32));
++diff --git a/src/video_core/memory_manager.h b/src/video_core/memory_manager.h
++index 39eefb0..f522f10 100644
++--- a/src/video_core/memory_manager.h
+++++ b/src/video_core/memory_manager.h
++@@ -114,7 +114,8 @@ public:
++      */
++     void ReadBlock(GPUVAddr gpu_src_addr, void* dest_buffer, std::size_t size, VideoCommon::CacheType which = VideoCommon::CacheType::All,
++                    std::source_location caller = std::source_location::current()) const;
++-    void WriteBlock(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, VideoCommon::CacheType which = VideoCommon::CacheType::All);
+++    void WriteBlock(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, VideoCommon::CacheType which = VideoCommon::CacheType::All,
+++                    std::source_location caller = std::source_location::current());
++     void CopyBlock(GPUVAddr gpu_dest_addr, GPUVAddr gpu_src_addr, std::size_t size, VideoCommon::CacheType which = VideoCommon::CacheType::All);
++ 
++     /**
++@@ -129,13 +130,15 @@ public:
++      */
++     void ReadBlockUnsafe(GPUVAddr gpu_src_addr, void* dest_buffer, std::size_t size,
++                          std::source_location caller = std::source_location::current()) const;
++-    void WriteBlockUnsafe(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size);
+++    void WriteBlockUnsafe(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size,
+++                          std::source_location caller = std::source_location::current());
++ 
++     /// Reads `count` consecutive words as Read<u32> would (Switch 2 syncpoint shim included),
++     /// without a translation per word.
++     void ReadWordsUnsafe(GPUVAddr gpu_src_addr, u32* dest, std::size_t count,
++                          std::source_location caller = std::source_location::current()) const;
++-    void WriteBlockCached(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size);
+++    void WriteBlockCached(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size,
+++                          std::source_location caller = std::source_location::current());
++     /// WriteBlockCached of `count` consecutive words within one device page, in a single write.
++     void WriteWordsCached(GPUVAddr gpu_dest_addr, const u32* words, std::size_t count);
++     /// Constant buffer data to device memory the caller translated (not Switch 2 sparse memory).
++@@ -269,7 +272,8 @@ private:
++                        std::source_location caller) const;
++     /// A download for a guest read not yet in guest memory would land over this write later.
++     void FinishReadsBefore(DAddr dev_addr, std::size_t size, bool unsafe) const;
++-    void WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, VideoCommon::CacheType which, bool unsafe);
+++    void WriteBlockImpl(GPUVAddr gpu_dest_addr, const void* src_buffer, std::size_t size, VideoCommon::CacheType which, bool unsafe,
+++                        std::source_location caller);
++ 
++     [[nodiscard]] std::size_t PageEntryIndex(GPUVAddr gpu_addr, bool is_big_page) const {
++         if (is_big_page) {
++diff --git a/src/video_core/nx2_page_history_report.h b/src/video_core/nx2_page_history_report.h
++new file mode 100644
++index 0000000..cdf7918
++--- /dev/null
+++++ b/src/video_core/nx2_page_history_report.h
++@@ -0,0 +1,70 @@
+++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+++// SPDX-License-Identifier: GPL-3.0-or-later
+++
+++#pragma once
+++
+++#include <algorithm>
+++#include <array>
+++#include <atomic>
+++#include <string>
+++
+++#include <fmt/format.h>
+++
+++#include "common/common_types.h"
+++#include "common/nx2_page_history.h"
+++#include "video_core/memory_manager.h"
+++
+++namespace VideoCommon {
+++
+++/// EDEN_NX2_PAGE_HISTORY: for a rejected native program (`program`, as its rejection names it),
+++/// each 4 KiB page over the 64 KiB from it that holds all-zero 16-byte words or that the emulator
+++/// wrote into: how many words are zero, the longest zero run, and the writes recorded over it.
+++/// Pages with neither stay quiet. At most 96 programs a session.
+++inline void ReportProgramPages(Tegra::MemoryManager& gpu_memory, GPUVAddr program) {
+++    if (!Common::Nx2PageHistory::Enabled()) {
+++        return;
+++    }
+++    static std::atomic<u32> reported{};
+++    if (reported.fetch_add(1, std::memory_order_relaxed) >= 96) {
+++        return;
+++    }
+++    constexpr GPUVAddr PageSize = 0x1000;
+++    constexpr GPUVAddr Span = 0x10000;
+++    constexpr u32 Word = 16;
+++    std::array<u8, PageSize> bytes{};
+++    for (GPUVAddr page = program & ~(PageSize - 1); page < program + Span; page += PageSize) {
+++        if (!gpu_memory.IsFullyMappedRange(page, PageSize)) {
+++            break;
+++        }
+++        gpu_memory.ReadBlockUnsafe(page, bytes.data(), bytes.size());
+++        u32 zero_words = 0;
+++        u32 run_begin = 0;
+++        u32 run_end = 0;
+++        u32 current = 0;
+++        for (u32 offset = 0; offset < PageSize; offset += Word) {
+++            const bool zero = std::all_of(bytes.begin() + offset, bytes.begin() + offset + Word,
+++                                          [](u8 value) { return value == 0; });
+++            if (!zero) {
+++                current = offset + Word;
+++                continue;
+++            }
+++            ++zero_words;
+++            if (offset + Word - current > run_end - run_begin) {
+++                run_begin = current;
+++                run_end = offset + Word;
+++            }
+++        }
+++        const u8* const host = gpu_memory.GetPointer(page);
+++        const DAddr device = gpu_memory.GpuToCpuAddress(page).value_or(0);
+++        const s64 from_program = static_cast<s64>(page) - static_cast<s64>(program);
+++        const std::string label = fmt::format(
+++            "program {:#x} page {:#x} ({}{:#x} from it): {} of {} words zero{}", program, page,
+++            from_program < 0 ? "-" : "+", from_program < 0 ? -from_program : from_program,
+++            zero_words, PageSize / Word,
+++            zero_words == 0 ? std::string{}
+++                            : fmt::format(", longest run [{:#x}, {:#x})", run_begin, run_end));
+++        Common::Nx2PageHistory::ReportPage(label, host, device, page, PageSize, zero_words != 0);
+++    }
+++}
+++
+++} // namespace VideoCommon
++diff --git a/src/video_core/shader_cache.cpp b/src/video_core/shader_cache.cpp
++index 6cb4c2e..a273b6e 100644
++--- a/src/video_core/shader_cache.cpp
+++++ b/src/video_core/shader_cache.cpp
++@@ -31,6 +31,7 @@
++ #include "video_core/memory_manager.h"
++ #include "video_core/nx2_debug_control.h"
++ #include "video_core/nx2_fast_draw.h"
+++#include "video_core/nx2_page_history_report.h"
++ #include "video_core/nx2_profile.h"
++ #include "video_core/oot_network.h"
++ #include "video_core/shader_cache.h"
++@@ -257,6 +258,8 @@ bool ShaderCache::RefreshStages(std::array<u64, 6>& unique_hashes) try {
++                     std::memcpy(config.data(), &shader_config, sizeof(config));
++                     LOG_ERROR(HW_GPU, "Rejected program {:#x} is bound to stage {}: header {:08x}, slot {:08x}",
++                               shader_addr, index, fmt::join(header, " "), fmt::join(config, " "));
+++                    // EDEN_NX2_PAGE_HISTORY: what its pages hold and who wrote them.
+++                    VideoCommon::ReportProgramPages(*gpu_memory, shader_addr);
++                 }
++                 if (native && std::getenv("EDEN_NX2_SHADER_DUMP")) {
++                     for (size_t next = index + 1; next < unique_hashes.size(); ++next) {
++diff --git a/src/video_core/texture_cache/util.cpp b/src/video_core/texture_cache/util.cpp
++index 598c957..d5cb398 100644
++--- a/src/video_core/texture_cache/util.cpp
+++++ b/src/video_core/texture_cache/util.cpp
++@@ -24,6 +24,7 @@
++ #include "common/common_types.h"
++ #include "common/div_ceil.h"
++ #include "common/literals.h"
+++#include "common/nx2_page_history.h"
++ #include "common/scratch_buffer.h"
++ #include "common/settings.h"
++ #include "video_core/compatible_formats.h"
++@@ -575,6 +576,10 @@ void SwizzleBlockLinearImage(Tegra::MemoryManager& gpu_memory, GPUVAddr gpu_addr
++                        info.native_tiling);
++         if (copied) {
++             gpu_memory.WriteBlockUnsafe(gpu_addr + guest_offset, dst, subresource_size);
+++        } else {
+++            Common::Nx2PageHistory::Note(dst, gpu_addr + guest_offset,
+++                                         Common::Nx2PageHistory::Space::Virtual, subresource_size,
+++                                         "texture write-back in place");
++         }
++ 
++         host_offset += host_bytes_per_layer;

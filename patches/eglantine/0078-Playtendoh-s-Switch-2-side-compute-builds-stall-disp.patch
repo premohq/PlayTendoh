@@ -1,0 +1,184 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 05:27:21 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: compute builds stall dispatches
+ at most 20 s (core 0178)
+
+A dispatch waits up to 20 s for its compute pipeline (EDEN_NX2_COMPUTE_BUILD_WAIT_MS; 0 waits as long as the build takes); past that the build is left to its worker and the pipeline's dispatches are skipped until it ends, so one driver build no longer freezes the game until it ends itself. A compute build over 10 s in the driver is logged and its SPIR-V saved next to the log.
+---
+ ...builds-stall-dispatches-at-most-20-s.patch | 166 ++++++++++++++++++
+ 1 file changed, 166 insertions(+)
+ create mode 100644 tools/eglantine-patches/0178-ps5-compute-builds-stall-dispatches-at-most-20-s.patch
+
+diff --git a/tools/eglantine-patches/0178-ps5-compute-builds-stall-dispatches-at-most-20-s.patch b/tools/eglantine-patches/0178-ps5-compute-builds-stall-dispatches-at-most-20-s.patch
+new file mode 100644
+index 0000000..bf4c3e1
+--- /dev/null
++++ b/tools/eglantine-patches/0178-ps5-compute-builds-stall-dispatches-at-most-20-s.patch
+@@ -0,0 +1,166 @@
++Yoshi and the Mysterious Book (30 Nov, entering level 1) waited 125 s for one compute pipeline: a driver thread was in RADV's NIR optimisation the whole time, every GPU channel waited with the dispatch, and the game ended itself (SetTerminateResult 2162-0001). A dispatch now waits up to 20 s for its build (EDEN_NX2_COMPUTE_BUILD_WAIT_MS; 0 waits as long as the build takes, as before), raised to NeedNow on the workers; past that the build is left to its worker and the pipeline's dispatches are skipped (the bind finds it unbuilt and the dispatch checks DispatchBound) until it ends. A compute build over 10 s in the driver is logged and its SPIR-V saved next to the log (slow-compute-<hash>.spv), to rebuild with the same driver elsewhere.
++
++diff --git a/src/video_core/renderer_vulkan/vk_compute_pipeline.cpp b/src/video_core/renderer_vulkan/vk_compute_pipeline.cpp
++index 6603f26..9beb9f1 100644
++--- a/src/video_core/renderer_vulkan/vk_compute_pipeline.cpp
+++++ b/src/video_core/renderer_vulkan/vk_compute_pipeline.cpp
++@@ -7,6 +7,7 @@
++ #include <array>
++ #include <atomic>
++ #include <chrono>
+++#include <cstdio>
++ #include <cstdlib>
++ #include <limits>
++ #include <vector>
++@@ -33,6 +34,7 @@
++ #include "video_core/vulkan_common/vulkan_device.h"
++ #include "video_core/vulkan_common/vulkan_wrapper.h"
++ #include "video_core/gpu_logging/gpu_logging.h"
+++#include "common/fs/path_util.h"
++ #include "common/logging.h"
++ #include "common/settings.h"
++ #include "shader_recompiler/exception.h"
++@@ -447,8 +449,29 @@ void ComputePipeline::RunBuild() {
++     if (build_claimed.exchange(true)) {
++         return;
++     }
+++    const auto begin = std::chrono::steady_clock::now();
++     build_task();
++     build_task = nullptr;
+++    // EglantinePS5: a driver build this long stalls every dispatch that needs it (Yoshi and the
+++    // Mysterious Book, 30 Nov: 125 s in RADV's NIR optimisation). Its SPIR-V is kept next to the
+++    // log, to rebuild with the same driver elsewhere.
+++    const auto took = std::chrono::steady_clock::now() - begin;
+++    if (took > std::chrono::seconds{10}) {
+++        const auto path = Common::FS::GetEdenPath(Common::FS::EdenPath::LogDir) /
+++                          fmt::format("slow-compute-{:016x}.spv", shader_hash);
+++        bool saved = false;
+++        if (!kept_spirv.empty()) {
+++            if (std::FILE* const file = std::fopen(path.string().c_str(), "wb")) {
+++                saved = std::fwrite(kept_spirv.data(), 1, kept_spirv.size(), file) ==
+++                        kept_spirv.size();
+++                std::fclose(file);
+++            }
+++        }
+++        LOG_WARNING(Render_Vulkan,
+++                    "Compute pipeline {:016x} took {:.1f} s in the driver ({} bytes of SPIR-V{})",
+++                    shader_hash, std::chrono::duration<double>(took).count(), kept_spirv.size(),
+++                    saved ? fmt::format(", saved to {}", path.string()) : std::string{});
+++    }
++ }
++ 
++ bool ComputePipeline::CanReplaceOcarinaUpscale() const {
++@@ -929,7 +952,33 @@ ComputePipeline::ConfigureResult ComputePipeline::FinishConfigure(
++         scheduler.Record([this](vk::CommandBuffer) {
++             const VideoCommon::Nx2Profile::Scope scope{VideoCommon::Nx2Profile::Zone::PipelineWait};
++             const auto begin = std::chrono::steady_clock::now();
++-            if (jobs) {
+++            // EglantinePS5: a build still running after the wait is left to its worker and the
+++            // pipeline's dispatches are skipped (the bind finds it unbuilt) until it ends: Yoshi
+++            // and the Mysterious Book (30 Nov) waited 125 s for one compute build in RADV and
+++            // ended itself (2162-0001). EDEN_NX2_COMPUTE_BUILD_WAIT_MS sets the wait (20 s; 0
+++            // waits as long as the build takes).
+++            static const std::chrono::milliseconds build_wait = [] {
+++                const char* const value = std::getenv("EDEN_NX2_COMPUTE_BUILD_WAIT_MS");
+++                return std::chrono::milliseconds{value != nullptr ? std::strtoull(value, nullptr, 10)
+++                                                                  : 20000};
+++            }();
+++            if (jobs && build_wait.count() != 0) {
+++                if (late_build.load(std::memory_order::relaxed)) {
+++                    return;
+++                }
+++                // Raised to NeedNow; a worker builds it
+++                if (!WaitBuilt(std::chrono::duration_cast<std::chrono::microseconds>(build_wait))) {
+++                    if (job.Status() == VideoCommon::ShaderJobStatus::Cancelled) {
+++                        return; // The scheduler shut down
+++                    }
+++                    late_build.store(true, std::memory_order::relaxed);
+++                    LOG_WARNING(Render_Vulkan,
+++                                "Compute pipeline {:016x} still building after {} ms: its "
+++                                "dispatches are skipped until the build ends",
+++                                shader_hash, build_wait.count());
+++                    return;
+++                }
+++            } else if (jobs) {
++                 // Raised to NeedNow, and built here unless a driver worker builds it already
++                 jobs->RunOrWait(job);
++                 if (job.Status() == VideoCommon::ShaderJobStatus::Cancelled) {
++@@ -1000,7 +1049,9 @@ ComputePipeline::ConfigureResult ComputePipeline::FinishConfigure(
++                 descriptor_buffer_ring.BindingInfo(descriptor_buffer_chunk)};
++             cmdbuf.BindDescriptorBuffersEXT(binding_info);
++         }
++-        if (!pipeline) {
+++        // A build still running past the wait: no bind, and the dispatch is skipped.
+++        dispatch_bound = is_built.load(std::memory_order::acquire) && static_cast<bool>(pipeline);
+++        if (!dispatch_bound) {
++             return;
++         }
++         cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_COMPUTE, *pipeline);
++diff --git a/src/video_core/renderer_vulkan/vk_compute_pipeline.h b/src/video_core/renderer_vulkan/vk_compute_pipeline.h
++index 33d576e..2b65f9c 100644
++--- a/src/video_core/renderer_vulkan/vk_compute_pipeline.h
+++++ b/src/video_core/renderer_vulkan/vk_compute_pipeline.h
++@@ -120,6 +120,13 @@ public:
++         return static_cast<bool>(pipeline);
++     }
++ 
+++    /// Whether the latest bind recorded for this pipeline bound it: its dispatch runs only then.
+++    /// A build still running past the wait (EDEN_NX2_COMPUTE_BUILD_WAIT_MS) leaves it unbound and
+++    /// the dispatch skipped. The drawing thread's.
+++    [[nodiscard]] bool DispatchBound() const noexcept {
+++        return dispatch_bound;
+++    }
+++
++     [[nodiscard]] u64 ShaderHash() const noexcept {
++         return shader_hash;
++     }
++@@ -198,6 +205,9 @@ private:
++     u32 handle_cbufs{};
++     boost::container::small_vector<VideoCommon::ImageViewId, 8> written_images;
++     bool wait_logged{};
+++    /// The build outlasted the wait once: dispatches no longer wait for it, they run once it ends.
+++    std::atomic<bool> late_build{};
+++    bool dispatch_bound{};
++     std::vector<SampledImage> sampled_images;
++ 
++     VideoCommon::ComputeUniformBufferSizes uniform_buffer_sizes{};
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index 93bd943..6cddfcb 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -3561,7 +3561,7 @@ void RasterizerVulkan::PlayUnlentDispatch(UnlentDispatch& dispatch) {
++         if (bind) {
++             bind(cmdbuf);
++         }
++-        if (!pipeline->IsBound()) {
+++        if (!pipeline->DispatchBound()) {
++             return;
++         }
++         scheduler.TraceGpuWork(cmdbuf, pipeline->ShaderHash(), 0, grid,
++@@ -3704,7 +3704,7 @@ void RasterizerVulkan::DispatchCompute() {
++         scheduler.Record([this, pipeline, byte_addressed_shadow, indirect_buffer = args_buffer,
++                           indirect_offset = args_offset](vk::CommandBuffer cmdbuf) {
++             RecordDispatchBarrier(cmdbuf);
++-            if (!pipeline->IsBound()) {
+++            if (!pipeline->DispatchBound()) {
++                 return;
++             }
++             if (byte_addressed_shadow) {
++@@ -3741,7 +3741,7 @@ void RasterizerVulkan::DispatchCompute() {
++         scheduler.Record([this, pipeline, indirect_buffer = buffer->Handle(),
++                           indirect_offset = offset](vk::CommandBuffer cmdbuf) {
++             RecordDispatchBarrier(cmdbuf);
++-            if (!pipeline->IsBound()) {
+++            if (!pipeline->DispatchBound()) {
++                 return;
++             }
++             scheduler.TraceGpuWork(cmdbuf, pipeline->ShaderHash(), 0, {}, [&] {
++@@ -3799,7 +3799,7 @@ void RasterizerVulkan::DispatchCompute() {
++         if (bind) {
++             bind(cmdbuf);
++         }
++-        if (!pipeline->IsBound()) {
+++        if (!pipeline->DispatchBound()) {
++             return;
++         }
++         if (byte_addressed_shadow) {

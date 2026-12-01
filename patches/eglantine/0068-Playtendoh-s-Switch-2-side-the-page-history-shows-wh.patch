@@ -1,0 +1,159 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 19:31:48 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the page history shows whether
+ writes trap (core 0168)
+
+Diagnostic: each download over code names the page's watch count, its backing guest address and page-table entry, and the held-back CPU writes on it; trapped guest CPU writes are recorded (EDEN_NX2_PAGE_HISTORY).
+---
+ ...ge-history-shows-whether-writes-trap.patch | 141 ++++++++++++++++++
+ 1 file changed, 141 insertions(+)
+ create mode 100644 tools/eglantine-patches/0168-ps5-page-history-shows-whether-writes-trap.patch
+
+diff --git a/tools/eglantine-patches/0168-ps5-page-history-shows-whether-writes-trap.patch b/tools/eglantine-patches/0168-ps5-page-history-shows-whether-writes-trap.patch
+new file mode 100644
+index 0000000..1a1ec24
+--- /dev/null
++++ b/tools/eglantine-patches/0168-ps5-page-history-shows-whether-writes-trap.patch
+@@ -0,0 +1,141 @@
++EDEN_NX2_PAGE_HISTORY, fourth step (29 Nov run on core 0167: shader code appeared in pages the buffer cache counted clean and watched, through no recorded write, and a download then wrote the buffer's older bytes over it). Each overwrite now also names the page's watch count (an 8-bit count that wraps past 255), the guest address and process backing the device page, that page-table entry's type and marked bit, and the bytes of held-back CPU writes on the page; and guest CPU writes that trap are recorded (once per page a thread moves to, and every 2 ms on one page). This tells a page whose trap was never set or came off from writes through another address and from held-back writes lost before they were applied.
++
++diff --git a/src/core/device_memory_manager.h b/src/core/device_memory_manager.h
++index 45086b1..4eb1ca2 100644
++--- a/src/core/device_memory_manager.h
+++++ b/src/core/device_memory_manager.h
++@@ -14,6 +14,7 @@
++ #include <source_location>
++ #include <vector>
++ #include <span>
+++#include <string>
++ #include <unordered_map>
++ 
++ #include "common/common_types.h"
++@@ -168,6 +169,11 @@ public:
++ 
++     void UpdatePagesCachedCount(DAddr addr, size_t size, s32 delta);
++ 
+++    /// Diagnostics (EDEN_NX2_PAGE_HISTORY): whether guest CPU writes to the guest page behind
+++    /// device page `address` trap: its watch count (an 8-bit count), the guest address and
+++    /// process it is backed by, and that page-table entry.
+++    [[nodiscard]] std::string DescribePageForDiagnostics(DAddr address);
+++
++     /// Whether every page of [addr, addr + size) is cached: guest CPU writes to it reach the
++     /// rasterizer (Core::Memory's write paths) instead of landing unseen.
++     [[nodiscard]] bool IsRangeCached(DAddr addr, size_t size) const;
++diff --git a/src/core/device_memory_manager.inc b/src/core/device_memory_manager.inc
++index 21729e1..e15318a 100644
++--- a/src/core/device_memory_manager.inc
+++++ b/src/core/device_memory_manager.inc
++@@ -549,6 +549,22 @@ T DeviceMemoryManager<Traits>::Read(DAddr address) const {
++     });
++ }
++ 
+++template <typename Traits>
+++std::string DeviceMemoryManager<Traits>::DescribePageForDiagnostics(DAddr address) {
+++    const size_t page = address >> Memory::LICHII_PAGEBITS;
+++    const u32 count =
+++        cached_pages->at(page >> subentries_shift).Count(page).load(std::memory_order_relaxed);
+++    const auto [asid, vaddr] = ExtractCPUBacking(page);
+++    std::string entry{"no process"};
+++    if (vaddr != 0 && asid.id < registered_processes.size() &&
+++        registered_processes[asid.id] != nullptr) {
+++        const u64 raw = registered_processes[asid.id]->PageEntryRawForDiagnostics(vaddr);
+++        entry = fmt::format("entry {:#x}: type {}, marked {}", raw, (raw >> 1) & 3, raw & 1);
+++    }
+++    return fmt::format("watch count {}, backed by {:#x} (asid {}), {}", count, vaddr, asid.id,
+++                       entry);
+++}
+++
++ template <typename Traits>
++ void DeviceMemoryManager<Traits>::KeepWrites(DAddr address, size_t size) {
++     const size_t first = address >> Memory::LICHII_PAGEBITS;
++diff --git a/src/core/memory.cpp b/src/core/memory.cpp
++index a60cc0c..88b9117 100644
++--- a/src/core/memory.cpp
+++++ b/src/core/memory.cpp
++@@ -1124,6 +1124,23 @@ struct Memory::Impl {
++     void WriteToRasterizer(VAddr v_address, size_t size) {
++         const auto* p = GetPointerImpl(
++             v_address, []() {}, []() {});
+++        // EDEN_NX2_PAGE_HISTORY: guest CPU writes that trapped (the page's type is
+++        // RasterizerCachedMemory), once per page a thread moves to and every 2 ms on one page.
+++        if (Common::Nx2PageHistory::Enabled()) {
+++            thread_local uintptr_t last_page = 0;
+++            thread_local u64 last_us = 0;
+++            const uintptr_t page = reinterpret_cast<uintptr_t>(p) & ~uintptr_t{0xfff};
+++            const u64 now_us = static_cast<u64>(std::chrono::duration_cast<std::chrono::microseconds>(
+++                                                    std::chrono::steady_clock::now().time_since_epoch())
+++                                                    .count());
+++            if (page != last_page || now_us - last_us > 2000) {
+++                last_page = page;
+++                last_us = now_us;
+++                Common::Nx2PageHistory::Record(p, v_address,
+++                                               Common::Nx2PageHistory::Space::Virtual, size,
+++                                               "guest CPU write trapped");
+++            }
+++        }
++         constexpr size_t sys_core = Core::Hardware::NUM_CPU_CORES - 1;
++         const size_t core = (std::min)(system.GetCurrentHostThreadID(),
++                                      sys_core); // any other calls threads go to syscore.
++@@ -1537,6 +1554,16 @@ void Memory::RasterizerMarkRegionCached(Common::ProcessAddress vaddr, u64 size,
++     impl->RasterizerMarkRegionCached(GetInteger(vaddr), size, cached);
++ }
++ 
+++u64 Memory::PageEntryRawForDiagnostics(Common::ProcessAddress vaddr) const {
+++    const u64 address = GetInteger(vaddr);
+++    if (impl->current_page_table == nullptr ||
+++        !AddressSpaceContains(*impl->current_page_table, address, 1)) {
+++        return ~u64{0};
+++    }
+++    return std::bit_cast<u64>(
+++        impl->current_page_table->entries[(address & 0xffffffffffffULL) >> LICHII_PAGEBITS].Raw());
+++}
+++
++ void Memory::RasterizerArmReadTraps(Common::ProcessAddress vaddr, u64 size) {
++     impl->RasterizerArmReadTraps(GetInteger(vaddr), size);
++ }
++diff --git a/src/core/memory.h b/src/core/memory.h
++index ac11a38..52e5388 100644
++--- a/src/core/memory.h
+++++ b/src/core/memory.h
++@@ -494,6 +494,10 @@ public:
++      */
++     void RasterizerMarkRegionCached(Common::ProcessAddress vaddr, u64 size, bool cached);
++ 
+++    /// Diagnostics (EDEN_NX2_PAGE_HISTORY): the raw page-table entry of `vaddr` (bit 0 marked,
+++    /// bits 1-2 the page type: 3 is RasterizerCachedMemory, whose writes trap to the caches).
+++    [[nodiscard]] u64 PageEntryRawForDiagnostics(Common::ProcessAddress vaddr) const;
+++
++     /**
++      * Makes the next guest read of each rasterizer cached page in the range take the slow path
++      * (fastmem only), so that the read reaches the GPU's reactive flush once.
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 7c01f9d..17cd9c1 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -2623,13 +2623,21 @@ void BufferCache<P>::NoteDownloadOverGuest(DAddr device_addr, const u8* data, u6
++                 const std::string label = fmt::format(
++                     "download from {}:{} {} at device {:#x}+{:#x}: {} of {} bytes change, at "
++                     "+{:#x} {:08x} -> {:08x} ({} so far over code, {} zeroing; page {}CPU-modified, "
++-                    "{}speculative)",
+++                    "{}speculative, {} bytes of held-back CPU writes on it; {})",
++                     caller.file_name(), caller.line(),
++                     over_code ? "OVER CODE-LIKE BYTES" : "ZEROING NON-ZERO BYTES", page_addr,
++                     length, changed, length, (page_addr - page) + at, fmt::join(was, " "),
++                     fmt::join(now, " "), code_seen, zero_seen,
++                     memory_tracker.IsRegionCpuModified(page, DEVICE_PAGESIZE) ? "" : "not ",
++-                    speculative_gpu_ranges.Intersects(page_addr, length) ? "" : "not ");
+++                    speculative_gpu_ranges.Intersects(page_addr, length) ? "" : "not ",
+++                    [&] {
+++                        u64 pending = 0;
+++                        PendingCpuWriteRanges().ForEachInRange(
+++                            page, DEVICE_PAGESIZE,
+++                            [&pending](DAddr lower, DAddr upper) { pending += upper - lower; });
+++                        return pending;
+++                    }(),
+++                    device_memory.DescribePageForDiagnostics(page));
++                 Common::Nx2PageHistory::ReportPage(label, device_memory.GetPointer<u8>(page),
++                                                    page, 0, DEVICE_PAGESIZE, true, 12);
++             }

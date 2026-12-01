@@ -1,0 +1,254 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 19:00:50 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: speculative compute marks yield
+ to the CPU's writes (core 0167)
+
+Marks of native compute bindings whose write extent is unknown are kept apart: on a page the CPU has written they are uploaded with the rest and stop being GPU-written, and downloads leave them out of guest memory, so the game's data and shader code in the same heap are no longer overwritten (EDEN_NX2_SPECULATIVE_MARKS=0 keeps the old behaviour).
+---
+ ...ve-compute-marks-yield-to-cpu-writes.patch | 236 ++++++++++++++++++
+ 1 file changed, 236 insertions(+)
+ create mode 100644 tools/eglantine-patches/0167-ps5-speculative-compute-marks-yield-to-cpu-writes.patch
+
+diff --git a/tools/eglantine-patches/0167-ps5-speculative-compute-marks-yield-to-cpu-writes.patch b/tools/eglantine-patches/0167-ps5-speculative-compute-marks-yield-to-cpu-writes.patch
+new file mode 100644
+index 0000000..bb9620b
+--- /dev/null
++++ b/tools/eglantine-patches/0167-ps5-speculative-compute-marks-yield-to-cpu-writes.patch
+@@ -0,0 +1,236 @@
++A native compute binding whose write extent is unknown marks its whole binding GPU-written (up to the end of the mapping), and the marks are renewed every dispatch, so the game's data and shader code after the dispatch's real output stay GPU-written for good. Once a page is CPU-modified the cache cannot tell which of its bytes the CPU wrote, and the upload skipped GPU-written bytes: shader code the game wrote there never reached the buffer, and the next download wrote the buffer's older bytes over it (Yoshi and the Mysterious Book, 29 Nov page history, also after core 0166). Such marks are now kept apart as speculative: on a CPU-modified page they are uploaded with the rest and stop being GPU-written, and a download leaves them out of guest memory. Marks that know what they write keep their bytes as before; a copy carries the speculative state of its source. EDEN_NX2_SPECULATIVE_MARKS=0 treats them as GPU-written, as before. The page history's overwrite lines also name the page's CPU-modified and speculative state.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index d8c1d72..7c01f9d 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -1713,6 +1713,15 @@ bool BufferCache<P>::DMACopy(
++         QueueFenceDownload(new_base_address, size);
++     };
++     gpu_modified_ranges.ForEachInRange(*cpu_src_address, amount, mirror);
+++    // Speculative source bytes stay speculative where they land.
+++    boost::container::small_vector<std::pair<DAddr, u64>, 4> speculative_dest;
+++    speculative_gpu_ranges.ForEachInRange(*cpu_src_address, amount, [&](DAddr lower, DAddr upper) {
+++        speculative_dest.emplace_back(*cpu_dest_address + (lower - *cpu_src_address), upper - lower);
+++    });
+++    speculative_gpu_ranges.Subtract(*cpu_dest_address, amount);
+++    for (const auto& [lower, length] : speculative_dest) {
+++        speculative_gpu_ranges.Add(lower, length);
+++    }
++     // This subtraction in this order is important for overlapping copies.
++     gpu_modified_ranges.Subtract(*cpu_dest_address, amount);
++     const bool has_new_downloads = tmp_intervals.size() != 0;
++@@ -2261,6 +2270,11 @@ void BufferCache<P>::BindComputeStorageBuffer(size_t ssbo_index, u32 cbuf_index,
++         }
++     }
++     channel_state->compute_storage_write_marks[ssbo_index] = static_cast<u32>(mark);
+++    const bool speculative = native_pointer && is_written && binding.size != 0 && mark != 0 &&
+++                             resolved_extent == ~u64{0};
+++    channel_state->speculative_compute_storage_marks =
+++        (channel_state->speculative_compute_storage_marks & ~(u64{1} << ssbo_index)) |
+++        (u64{speculative ? 1U : 0U} << ssbo_index);
++     // EDEN_NX2_PAGE_HISTORY: each written native binding once (program, slot, where its pointer
++     // came from, the binding and how much of it the dispatch marks), to tell a compute write that
++     // lands in the wrong place from a mark wider than the write.
++@@ -2495,6 +2509,46 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++     if (!early_landed.empty()) {
++         ForgetEarlyLanded(device_addr, size);
++     }
+++    // Speculative GPU-written bytes on a page the CPU has written since it was uploaded are the
+++    // guest's (speculative_gpu_ranges): the buffer's older bytes stay out of guest memory.
+++    if (speculative_gpu_ranges.Intersects(device_addr, size)) {
+++        Common::RangeSet<DAddr> guest_wins;
+++        speculative_gpu_ranges.ForEachInRange(device_addr, size, [&](DAddr lower, DAddr upper) {
+++            for (DAddr page = Common::AlignDown(lower, DEVICE_PAGESIZE); page < upper;
+++                 page += DEVICE_PAGESIZE) {
+++                const DAddr begin = (std::max)(lower, page);
+++                const DAddr end = (std::min)(upper, page + DEVICE_PAGESIZE);
+++                if (memory_tracker.IsRegionCpuModified(page, DEVICE_PAGESIZE)) {
+++                    guest_wins.Add(begin, end - begin);
+++                }
+++            }
+++        });
+++        if (!guest_wins.Empty()) {
+++            Common::RangeSet<DAddr> kept_out;
+++            cpu_written.ForEachInRange(device_addr, size, [&kept_out](DAddr start, DAddr end) {
+++                kept_out.Add(start, end - start);
+++            });
+++            guest_wins.ForEach([&](DAddr lower, DAddr upper) {
+++                Common::Nx2PageHistory::Note(nullptr, lower, Common::Nx2PageHistory::Space::Device,
+++                                             upper - lower,
+++                                             "download kept off speculative bytes the CPU wrote");
+++                kept_out.Add(lower, upper - lower);
+++                gpu_modified_ranges.Subtract(lower, upper - lower);
+++                speculative_gpu_ranges.Subtract(lower, upper - lower);
+++            });
+++            Common::RangeSet<DAddr> parts;
+++            parts.Add(device_addr, size);
+++            kept_out.ForEachInRange(device_addr, size, [&parts](DAddr start, DAddr end) {
+++                parts.Subtract(start, end - start);
+++            });
+++            parts.ForEach([&](DAddr start, DAddr end) {
+++                NoteDownloadOverGuest(start, data + (start - device_addr), end - start, caller);
+++                device_memory.WriteBlockUnsafe(start, data + (start - device_addr), end - start,
+++                                               caller);
+++            });
+++            return;
+++        }
+++    }
++     if (!cpu_written.Intersects(device_addr, size)) {
++         NoteDownloadOverGuest(device_addr, data, size, caller);
++         device_memory.WriteBlockUnsafe(device_addr, data, size, caller);
++@@ -2568,11 +2622,14 @@ void BufferCache<P>::NoteDownloadOverGuest(DAddr device_addr, const u8* data, u6
++                 std::memcpy(now.data(), incoming + at, (std::min<u64>)(16, length - at));
++                 const std::string label = fmt::format(
++                     "download from {}:{} {} at device {:#x}+{:#x}: {} of {} bytes change, at "
++-                    "+{:#x} {:08x} -> {:08x} ({} so far over code, {} zeroing)",
+++                    "+{:#x} {:08x} -> {:08x} ({} so far over code, {} zeroing; page {}CPU-modified, "
+++                    "{}speculative)",
++                     caller.file_name(), caller.line(),
++                     over_code ? "OVER CODE-LIKE BYTES" : "ZEROING NON-ZERO BYTES", page_addr,
++                     length, changed, length, (page_addr - page) + at, fmt::join(was, " "),
++-                    fmt::join(now, " "), code_seen, zero_seen);
+++                    fmt::join(now, " "), code_seen, zero_seen,
+++                    memory_tracker.IsRegionCpuModified(page, DEVICE_PAGESIZE) ? "" : "not ",
+++                    speculative_gpu_ranges.Intersects(page_addr, length) ? "" : "not ");
++                 Common::Nx2PageHistory::ReportPage(label, device_memory.GetPointer<u8>(page),
++                                                    page, 0, DEVICE_PAGESIZE, true, 12);
++             }
++@@ -3192,7 +3249,7 @@ void BufferCache<P>::ResolveMultiRangeStorage(Binding& binding, bool is_written,
++ template <class P>
++ bool BufferCache<P>::BindMultiRangeStorage(const Binding& binding, bool is_written,
++                                            std::span<const MultiRangeSegment> pool,
++-                                           u64 write_mark_limit) {
+++                                           u64 write_mark_limit, bool speculative_mark) {
++     if constexpr (requires { runtime.BindMultiRangeStorageBuffer(u64{}, bool{}); }) {
++         if (binding.segment_count < 2) {
++             return false;
++@@ -3224,6 +3281,9 @@ bool BufferCache<P>::BindMultiRangeStorage(const Binding& binding, bool is_writt
++                     UploadGuestBytesBeforeMark(buffer, segment.device_addr, mark);
++                 }
++                 MarkWrittenBuffer(segment.buffer_id, segment.device_addr, mark);
+++                if (speculative_mark && SpeculativeMarksYield()) {
+++                    speculative_gpu_ranges.Add(segment.device_addr, mark);
+++                }
++                 if (write_mark_limit != ~u64{0}) {
++                     write_mark_limit -= mark;
++                 }
++@@ -3402,7 +3462,10 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
++             ((channel_state->native_compute_storage_buffers >> index) & 1) != 0;
++         const u64 write_mark_limit =
++             native ? u64{channel_state->compute_storage_write_marks[index]} : ~u64{0};
++-        if (BindMultiRangeStorage(binding, is_written, compute_segments, write_mark_limit)) {
+++        const bool speculative =
+++            native && ((channel_state->speculative_compute_storage_marks >> index) & 1) != 0;
+++        if (BindMultiRangeStorage(binding, is_written, compute_segments, write_mark_limit,
+++                                  speculative)) {
++             return;
++         }
++         Buffer& buffer = slot_buffers[binding.buffer_id];
++@@ -3422,6 +3485,9 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
++             MarkWrittenBuffer(binding.buffer_id, binding.device_addr, mark, true,
++                               kepler_compute->regs.code_loc.Address() +
++                                   kepler_compute->launch_description.program_start);
+++            if (speculative && SpeculativeMarksYield()) {
+++                speculative_gpu_ranges.Add(binding.device_addr, mark);
+++            }
++         }
++ 
++         if constexpr (NEEDS_BIND_STORAGE_INDEX) {
++@@ -3783,6 +3849,8 @@ void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u3
++                                                 : "marked GPU-written",
++                                             history_extra, caller);
++     }
+++    // A mark that knows what it writes: these bytes are the GPU's (a speculative one adds them back).
+++    speculative_gpu_ranges.Subtract(device_addr, size);
++     if constexpr (!IS_OPENGL) {
++         if (needs_sync) {
++             Buffer& buffer = slot_buffers[buffer_id];
++@@ -4473,14 +4541,43 @@ bool BufferCache<P>::UploadModifiedMemory(Buffer& buffer, DAddr device_addr, u32
++             total_size_bytes += range_size;
++             largest_copy = (std::max)(largest_copy, range_size);
++         };
+++        // Speculative GPU-written bytes on these CPU-modified pages are uploaded with the rest:
+++        // the CPU may have written them, and the dispatch that marked them most likely did not.
+++        Common::RangeSet<DAddr> taken_speculative;
++         for_each_upload_range([&](u64 device_addr_out, u64 range_size) {
++             DAddr upload_start = device_addr_out;
++-            gpu_modified_ranges.ForEachInRange(device_addr_out, range_size, [&](DAddr gpu_start, DAddr gpu_end) {
+++            const auto skip = [&](DAddr gpu_start, DAddr gpu_end) {
++                 add_upload(upload_start, gpu_start);
++                 upload_start = gpu_end;
++-            });
+++            };
+++            if (!speculative_gpu_ranges.Intersects(device_addr_out, range_size)) {
+++                gpu_modified_ranges.ForEachInRange(device_addr_out, range_size, skip);
+++            } else {
+++                Common::RangeSet<DAddr> kept;
+++                gpu_modified_ranges.ForEachInRange(device_addr_out, range_size,
+++                                                   [&kept](DAddr lower, DAddr upper) {
+++                                                       kept.Add(lower, upper - lower);
+++                                                   });
+++                speculative_gpu_ranges.ForEachInRange(
+++                    device_addr_out, range_size, [&](DAddr lower, DAddr upper) {
+++                        kept.Subtract(lower, upper - lower);
+++                        taken_speculative.Add(lower, upper - lower);
+++                    });
+++                kept.ForEach(skip);
+++            }
++             add_upload(upload_start, device_addr_out + range_size);
++         });
+++        // They are the guest's now: no download may bring the buffer's older bytes back over them.
+++        taken_speculative.ForEach([&](DAddr lower, DAddr upper) {
+++            if (gpu_modified_ranges.Intersects(lower, upper - lower)) {
+++                Common::Nx2PageHistory::Note(nullptr, lower, Common::Nx2PageHistory::Space::Device,
+++                                             upper - lower,
+++                                             "speculative GPU-written bytes uploaded from the guest");
+++                ClearReplacedDownload(lower, upper - lower);
+++                gpu_modified_ranges.Subtract(lower, upper - lower);
+++            }
+++            speculative_gpu_ranges.Subtract(lower, upper - lower);
+++        });
++         if (total_size_bytes == 0) {
++             return true;
++         }
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 70b9933..e9999c3 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -167,6 +167,8 @@ public:
++     u64 native_compute_storage_buffers = 0;
++     // Bytes from each compute storage binding's start that a dispatch marks GPU-written.
++     std::array<u32, NUM_STORAGE_BUFFERS> compute_storage_write_marks{};
+++    // Native bindings whose mark is the whole binding because the write extent is unknown.
+++    u64 speculative_compute_storage_marks = 0;
++ 
++     u32 total_graphics_storage_buffers = 0;
++     u32 total_compute_storage_buffers = 0;
++@@ -256,7 +258,7 @@ public:
++ 
++     bool BindMultiRangeStorage(const Binding& binding, bool is_written,
++                                std::span<const MultiRangeSegment> pool,
++-                               u64 write_mark_limit = ~u64{0});
+++                               u64 write_mark_limit = ~u64{0}, bool speculative_mark = false);
++ 
++     void ResolveMultiRangeStorage(Binding& binding, bool is_written,
++                                   std::vector<MultiRangeSegment>& pool);
++@@ -1166,6 +1168,19 @@ private:
++     Common::RangeSet<DAddr> cpu_read_ranges;
++     bool download_cpu_read_ranges{};
++     Common::RangeSet<DAddr> gpu_modified_ranges;
+++    /// EglantinePS5: GPU-modified bytes marked only because a native compute binding's write extent
+++    /// is unknown (its whole binding, up to the end of the mapping): the game's own data and shader
+++    /// code there are mostly not written by the dispatch. On a page the CPU has written since it was
+++    /// uploaded, these yield to guest memory (UploadModifiedMemory, WriteDownloadedMemory) instead
+++    /// of being kept as the GPU's. EDEN_NX2_SPECULATIVE_MARKS=0 treats them as GPU-written, as before.
+++    Common::RangeSet<DAddr> speculative_gpu_ranges;
+++    static bool SpeculativeMarksYield() {
+++        static const bool yield = [] {
+++            const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_MARKS");
+++            return value == nullptr || value[0] != '0';
+++        }();
+++        return yield;
+++    }
++     std::deque<Common::RangeSet<DAddr>> committed_gpu_modified_ranges;
++ 
++     // Async Buffers

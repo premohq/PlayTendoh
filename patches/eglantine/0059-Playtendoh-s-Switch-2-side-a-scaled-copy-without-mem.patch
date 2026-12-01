@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 20:27:38 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a scaled copy without memory
+ stays unscaled (core 0160)
+
+Ocarina of Time's market load ended on a 3072x3072 depth target's 36 MiB scaled copy refused in Image::ScaleUp, whose throw nothing caught. The copy is made with a refusal allowed; refused, the image stays unscaled.
+---
+ ...d-copy-without-memory-stays-unscaled.patch | 41 +++++++++++++++++++
+ 1 file changed, 41 insertions(+)
+ create mode 100644 tools/eglantine-patches/0160-ps5-scaled-copy-without-memory-stays-unscaled.patch
+
+diff --git a/tools/eglantine-patches/0160-ps5-scaled-copy-without-memory-stays-unscaled.patch b/tools/eglantine-patches/0160-ps5-scaled-copy-without-memory-stays-unscaled.patch
+new file mode 100644
+index 0000000..b15f8ae
+--- /dev/null
++++ b/tools/eglantine-patches/0160-ps5-scaled-copy-without-memory-stays-unscaled.patch
+@@ -0,0 +1,41 @@
++Image::ScaleUp makes a render target's scaled copy with a refusal allowed: refused, the image stays unscaled (as one that cannot be scaled), and one that had no unscaled image yet (core 0116) makes it now or is left without memory (OutOfMemory) as any refused image is. Made without a refusal allowed, the out-of-memory throw ended the session: Ocarina of Time's market load on a base PS5 (28 Nov, on Lichii nx2 d17f0eee8b), a 3072x3072 depth target's 36 MiB scaled copy refused in RescaleRenderTargets. Lichii has the same idea under review (#2694, #1955). EDEN_RESCALE logs the first 16.
++
++diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.cpp b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
++index 62bb07c..dee8702 100644
++--- a/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+++++ b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
++@@ -4595,6 +4595,7 @@ bool Image::ScaleUp(bool ignore) {
++         return false;
++     }
++ 
+++    const bool had_scaled = has_scaled;
++     flags |= ImageFlagBits::Rescaled;
++     has_scaled = true;
++     if (!scaled_image) {
++@@ -4605,7 +4606,25 @@ bool Image::ScaleUp(bool ignore) {
++         scaled_info.size.width = scaled_width;
++         scaled_info.size.height = scaled_height;
++         scaled_image = MakeImage(runtime->device, runtime->memory_allocator, scaled_info,
++-                                 runtime->ViewFormats(info.format));
+++                                 runtime->ViewFormats(info.format), {}, false, false, true);
+++        if (!scaled_image) {
+++            // EglantinePS5: no memory for the scaled copy. Made without a refusal allowed, the
+++            // throw ended the session (Ocarina of Time's market load on a base PS5, 28 Nov: a
+++            // 3072x3072 depth target's 36 MiB copy refused). The image stays unscaled, as one
+++            // that cannot be scaled; one that had no unscaled image yet makes it now, or is left
+++            // without memory (OutOfMemory) as any refused image is.
+++            flags &= ~ImageFlagBits::Rescaled;
+++            has_scaled = had_scaled;
+++            static std::atomic<u32> refused{0};
+++            if (refused.fetch_add(1, std::memory_order_relaxed) < 16) {
+++                LOG_WARNING(Render_Vulkan, "EDEN_RESCALE no memory for the scaled {}x{} copy at {:#x}: stays unscaled",
+++                            scaled_width, scaled_height, gpu_addr);
+++            }
+++            if (original_pending) {
+++                (void)MakeOriginalImage(true);
+++            }
+++            return false;
+++        }
++         ignore = false;
++         if (original_pending) {
++             // Nothing to scale up: the new image only needs its layout.

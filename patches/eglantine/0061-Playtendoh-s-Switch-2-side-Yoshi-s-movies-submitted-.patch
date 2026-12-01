@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 02:06:49 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: Yoshi's movies submitted in order
+ taken out again (core 0162)
+
+With it Yoshi and the Mysterious Book's title movie left a white screen with its music: the GPU thread waited for its back half (GpuSplit::Drain) from the movie's first frame on, and nothing was drawn again. Taken out to test the occlusion carry (core 0161) alone.
+---
+ ...mmunity-yoshi-movies-submit-in-order.patch | 88 -------------------
+ 1 file changed, 88 deletions(-)
+ delete mode 100644 tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch
+
+diff --git a/tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch b/tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch
+deleted file mode 100644
+index 2fde6c3..0000000
+--- a/tools/eglantine-patches/0162-eglantine-community-yoshi-movies-submit-in-order.patch
++++ /dev/null
+@@ -1,88 +0,0 @@
+-From Eglantine-Community (github.com/Eglantine-Community/Eglantine) 0e46e498a8 by MythosOfs (22 Nov 2026), adapted to our tree (no g_nx2_video_last_frame_ns here: the video session records each decoded frame on the GPU): while Yoshi and the Mysterious Book plays a movie (a video frame decoded in the last 500 ms), its GPU submissions run in order instead of ahead, so the movie's draws read the texture bindings set for them. Ahead, the title movie drew from bindings not set yet: a red screen on most boots on a base PS5 (25-28 Nov).
+-
+-diff --git a/src/core/hle/service/nx2_gsv.h b/src/core/hle/service/nx2_gsv.h
+-index 3dc0482..54f28c5 100644
+---- a/src/core/hle/service/nx2_gsv.h
+-+++ b/src/core/hle/service/nx2_gsv.h
+-@@ -4071,6 +4071,9 @@ private:
+-             const auto decode_us = std::chrono::duration_cast<std::chrono::microseconds>(
+-                                        std::chrono::steady_clock::now() - decode_start)
+-                                        .count();
+-+            if (!pictures.empty()) {
+-+                system.GPU().RecordNx2VideoFrame(); // a movie plays (GPU::IsNx2VideoPlaying)
+-+            }
+-             lk.lock();
+-             m_decoded_frames += pictures.size();
+-             if (Nx2VideoTraceEnabled()) {
+-diff --git a/src/video_core/gpu.cpp b/src/video_core/gpu.cpp
+-index 0e19c4b..b04f13d 100644
+---- a/src/video_core/gpu.cpp
+-+++ b/src/video_core/gpu.cpp
+-@@ -342,8 +342,28 @@ struct GPU::Impl {
+-     }
+- 
+-     /// Push GPU command entries to be processed
+-+    void RecordNx2VideoFrame() {
+-+        last_video_frame.store(std::chrono::steady_clock::now().time_since_epoch().count(),
+-+                               std::memory_order_relaxed);
+-+    }
+-+
+-+    bool IsNx2VideoPlaying() const {
+-+        const auto last_frame = last_video_frame.load(std::memory_order_relaxed);
+-+        return last_frame != 0 &&
+-+               std::chrono::steady_clock::now().time_since_epoch() -
+-+                       std::chrono::steady_clock::duration{last_frame} <
+-+                   std::chrono::milliseconds{500};
+-+    }
+-+
+-     void PushGPUEntries(s32 channel, Tegra::CommandList&& entries) {
+--        gpu_thread.SubmitList(channel, std::move(entries), is_async);
+-+        // EglantinePS5: Yoshi and the Mysterious Book's movies drew from texture bindings not set
+-+        // yet when submissions ran ahead (a red screen): while one plays, its submissions wait.
+-+        // From Eglantine-Community 0e46e498a8 (MythosOfs).
+-+        constexpr u64 YoshiProgramId = 0x0400245021D2C000;
+-+        const bool sync_movie = is_async &&
+-+                                system.GetApplicationProcessProgramID() == YoshiProgramId &&
+-+                                IsNx2VideoPlaying();
+-+        gpu_thread.SubmitList(channel, std::move(entries), is_async && !sync_movie);
+-     }
+- 
+-     // Queued without waiting, also with synchronous GPU: callers hold the nx2:gpu region, GPU
+-@@ -558,6 +578,7 @@ struct GPU::Impl {
+-     std::atomic<u64> requested_sync_fence{}; ///< last_sync_fence, for TickWork without the mutex
+-     std::atomic<AmpereAnchor> ampere_anchor{};
+-     mutable std::atomic<s8> legacy_timestamps{-1};
+-+    std::atomic<std::chrono::steady_clock::rep> last_video_frame{};
+-     u64 last_sync_fence{};
+- 
+-     VideoCommon::PendingMaps pending_maps;
+-@@ -764,6 +785,14 @@ void GPU::RendererFrameEndNotify() {
+-     impl->RendererFrameEndNotify();
+- }
+- 
+-+void GPU::RecordNx2VideoFrame() {
+-+    impl->RecordNx2VideoFrame();
+-+}
+-+
+-+bool GPU::IsNx2VideoPlaying() const {
+-+    return impl->IsNx2VideoPlaying();
+-+}
+-+
+- void GPU::Start() {
+-     impl->Start();
+- }
+-diff --git a/src/video_core/gpu.h b/src/video_core/gpu.h
+-index 63886ba..49a2677 100644
+---- a/src/video_core/gpu.h
+-+++ b/src/video_core/gpu.h
+-@@ -236,6 +236,10 @@ public:
+- 
+-     void RendererFrameEndNotify();
+- 
+-+    /// A video frame was decoded now; a movie plays while one was in the last 500 ms.
+-+    void RecordNx2VideoFrame();
+-+    [[nodiscard]] bool IsNx2VideoPlaying() const;
+-+
+-     /// `on_composited` runs on the GPU thread once the renderer has composited these layers.
+-     void RequestComposite(std::vector<Tegra::FramebufferConfig>&& layers,
+-                           std::vector<Service::Nvidia::NvFence>&& fences,

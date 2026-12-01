@@ -1,0 +1,263 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 10:05:03 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: copy-engine work applies the CPU
+ writes held for a fence first (core 0163-0164)
+
+Copy-engine copies, clears and buffer-image copies ran on the GPU's older copy of bytes the CPU had written to pages holding GPU data, and a copy marked those bytes GPU-written on its destination: the next download wrote them over the right bytes (Yoshi and the Mysterious Book's shader code). EDEN_NX2_DMA_APPLY_WRITES=0 keeps the old behaviour. EDEN_NX2_PAGE_HISTORY also records GPU-written marks and copy-engine work.
+---
+ ...-copy-engine-applies-held-cpu-writes.patch | 103 ++++++++++++++
+ ...tory-of-gpu-written-marks-and-copies.patch | 134 ++++++++++++++++++
+ 2 files changed, 237 insertions(+)
+ create mode 100644 tools/eglantine-patches/0163-ps5-copy-engine-applies-held-cpu-writes.patch
+ create mode 100644 tools/eglantine-patches/0164-ps5-page-history-of-gpu-written-marks-and-copies.patch
+
+diff --git a/tools/eglantine-patches/0163-ps5-copy-engine-applies-held-cpu-writes.patch b/tools/eglantine-patches/0163-ps5-copy-engine-applies-held-cpu-writes.patch
+new file mode 100644
+index 0000000..abeb0a2
+--- /dev/null
++++ b/tools/eglantine-patches/0163-ps5-copy-engine-applies-held-cpu-writes.patch
+@@ -0,0 +1,103 @@
++Guest CPU writes to pages holding GPU data are collected and applied at the next fence, but copy-engine operations (buffer copy, clear, buffer-image copies) ran before then on the GPU's older copy of those bytes. A buffer copy took them, marked the destination GPU-written where the source was, and the next buffer download wrote them over the right bytes in guest memory: Yoshi and the Mysterious Book's shader code read zeros or older data from 4 KiB boundaries (29 Nov page history: downloads recorded over every damaged page, code delivered by the copy engine). The console has the CPU's bytes in memory when the copy runs, so the held writes are applied first. EDEN_NX2_DMA_APPLY_WRITES=0 keeps them held until the fence, as before.
++
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index a05438f..8b105f8 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -613,7 +613,7 @@ RasterizerVulkan::RasterizerVulkan(Core::Frontend::EmuWindow& emu_window_, Tegra
++       pipeline_cache(device_memory, device, scheduler, descriptor_pool, guest_descriptor_queue,
++                      descriptor_buffer_ring, render_pass_cache, buffer_cache, texture_cache,
++                      gpu.ShaderNotify()),
++-      accelerate_dma(buffer_cache, texture_cache, scheduler),
+++      accelerate_dma(buffer_cache, texture_cache, scheduler, *this),
++       fence_manager(*this, gpu, texture_cache, buffer_cache, query_cache, device, scheduler),
++       frame_dump(device, memory_allocator, scheduler) {
++     scheduler.SetQueryCache(query_cache);
++@@ -6337,10 +6337,29 @@ void RasterizerVulkan::FlushWork(bool ends_pass) {
++ }
++ 
++ AccelerateDMA::AccelerateDMA(BufferCache& buffer_cache_, TextureCache& texture_cache_,
++-                             Scheduler& scheduler_)
++-    : buffer_cache{buffer_cache_}, texture_cache{texture_cache_}, scheduler{scheduler_} {}
+++                             Scheduler& scheduler_, RasterizerVulkan& rasterizer_)
+++    : buffer_cache{buffer_cache_}, texture_cache{texture_cache_}, scheduler{scheduler_},
+++      rasterizer{rasterizer_} {}
+++
+++// EglantinePS5: guest CPU writes to pages holding GPU data are collected and applied at the next
+++// fence. A copy-engine operation before then read the GPU's older copy of them: a buffer copy took
+++// those bytes, marked the destination GPU-written where the source was, and the next download
+++// wrote them over the right bytes in guest memory (Yoshi and the Mysterious Book's shader code,
+++// 29 Nov: zeros or older data from 4 KiB boundaries, downloads recorded over them). The console
+++// has the CPU's bytes in memory by the time the copy runs, so they are applied first.
+++// EDEN_NX2_DMA_APPLY_WRITES=0 leaves them held until the fence, as before.
+++void AccelerateDMA::ApplyHeldCpuWrites() {
+++    static const bool apply = [] {
+++        const char* const value = std::getenv("EDEN_NX2_DMA_APPLY_WRITES");
+++        return value == nullptr || value[0] != '0';
+++    }();
+++    if (apply) {
+++        rasterizer.InvalidateGPUCache();
+++    }
+++}
++ 
++ bool AccelerateDMA::BufferClear(GPUVAddr src_address, u64 amount, u32 value) {
+++    ApplyHeldCpuWrites();
++     RENDER_LEND_RESULT(BufferClear(src_address, amount, value))
++     std::scoped_lock lock{buffer_cache.mutex};
++     buffer_cache.Nx2CollectListCopies(true);
++@@ -6353,6 +6372,7 @@ bool AccelerateDMA::BufferClear(GPUVAddr src_address, u64 amount, u32 value) {
++ }
++ 
++ bool AccelerateDMA::BufferCopy(GPUVAddr src_address, GPUVAddr dest_address, u64 amount) {
+++    ApplyHeldCpuWrites();
++     RENDER_LEND_RESULT(BufferCopy(src_address, dest_address, amount))
++     std::scoped_lock lock{buffer_cache.mutex, texture_cache.mutex};
++     buffer_cache.Nx2CollectListCopies(true);
++@@ -6412,12 +6432,14 @@ bool AccelerateDMA::DmaBufferImageCopy(const Tegra::DMA::ImageCopy& copy_info,
++ bool AccelerateDMA::ImageToBuffer(const Tegra::DMA::ImageCopy& copy_info,
++                                   const Tegra::DMA::ImageOperand& image_operand,
++                                   const Tegra::DMA::BufferOperand& buffer_operand) {
+++    ApplyHeldCpuWrites();
++     return DmaBufferImageCopy<false>(copy_info, buffer_operand, image_operand);
++ }
++ 
++ bool AccelerateDMA::BufferToImage(const Tegra::DMA::ImageCopy& copy_info,
++                                   const Tegra::DMA::BufferOperand& buffer_operand,
++                                   const Tegra::DMA::ImageOperand& image_operand) {
+++    ApplyHeldCpuWrites();
++     return DmaBufferImageCopy<true>(copy_info, buffer_operand, image_operand);
++ }
++ 
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.h b/src/video_core/renderer_vulkan/vk_rasterizer.h
++index 612e018..1e52fa2 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.h
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.h
++@@ -63,10 +63,12 @@ struct FramebufferTextureInfo;
++ 
++ class StateTracker;
++ 
+++class RasterizerVulkan;
+++
++ class AccelerateDMA : public Tegra::Engines::AccelerateDMAInterface {
++ public:
++     explicit AccelerateDMA(BufferCache& buffer_cache, TextureCache& texture_cache,
++-                           Scheduler& scheduler);
+++                           Scheduler& scheduler, RasterizerVulkan& rasterizer);
++ 
++     bool BufferCopy(GPUVAddr start_address, GPUVAddr end_address, u64 amount) override;
++ 
++@@ -84,9 +86,14 @@ private:
++                             const Tegra::DMA::BufferOperand& src,
++                             const Tegra::DMA::ImageOperand& dst);
++ 
+++    /// Applies the guest CPU writes still held for a fence before a copy-engine operation reads
+++    /// or replaces the GPU's copy of guest memory.
+++    void ApplyHeldCpuWrites();
+++
++     BufferCache& buffer_cache;
++     TextureCache& texture_cache;
++     Scheduler& scheduler;
+++    RasterizerVulkan& rasterizer;
++ };
++ 
++ class RasterizerVulkan final : public VideoCore::RasterizerInterface,
+diff --git a/tools/eglantine-patches/0164-ps5-page-history-of-gpu-written-marks-and-copies.patch b/tools/eglantine-patches/0164-ps5-page-history-of-gpu-written-marks-and-copies.patch
+new file mode 100644
+index 0000000..830a409
+--- /dev/null
++++ b/tools/eglantine-patches/0164-ps5-page-history-of-gpu-written-marks-and-copies.patch
+@@ -0,0 +1,134 @@
++EDEN_NX2_PAGE_HISTORY (core 0162) also records what marks guest memory GPU-written and what the copy engine does: MarkWrittenBuffer by call site, copy-engine sources, destinations and clears, destinations marked GPU-written because the source was, source bytes the CPU wrote that the GPU's copy does not have yet (by where they land), held-back CPU writes claimed, CPU bytes put into the GPU copy, and read downloads taken (speculative runs named). The ring holds 524,288 writes (the 29 Nov run's 131,072 covered 4-25 s) and a page lists up to 12.
++
++diff --git a/src/common/nx2_page_history.h b/src/common/nx2_page_history.h
++index f371176..574a0be 100644
++--- a/src/common/nx2_page_history.h
+++++ b/src/common/nx2_page_history.h
++@@ -44,7 +44,7 @@ struct Entry {
++ /// Writes smaller than this are left out: semaphores and query results would push everything
++ /// else out of the ring.
++ constexpr u64 MinimumSize = 64;
++-constexpr size_t Capacity = size_t{1} << 17;
+++constexpr size_t Capacity = size_t{1} << 19;
++ 
++ inline bool Enabled() {
++     static const bool enabled = [] {
++@@ -114,7 +114,7 @@ inline void Note(const void* host, u64 size, const char* what,
++ /// device address `device` or at virtual address `virtual_address` (0 for unknown). Nothing when
++ /// none was recorded, unless `always`.
++ inline void ReportPage(std::string_view label, const void* host, u64 device, u64 virtual_address,
++-                       u64 size, bool always, size_t limit = 8) {
+++                       u64 size, bool always, size_t limit = 12) {
++     auto& state = Get();
++     std::vector<Entry> hits;
++     u64 recorded{};
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 64e566b..3459978 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -19,6 +19,7 @@
++ #include <vector>
++ #include <fmt/ranges.h>
++ 
+++#include "common/nx2_page_history.h"
++ #include "common/range_sets.inc"
++ #include "video_core/buffer_cache/buffer_cache_base.h"
++ #include "video_core/buffer_cache/compute_write_grid.h"
++@@ -359,6 +360,9 @@ void BufferCache<P>::WriteMemory(DAddr device_addr, u64 size, bool keep_page_gpu
++         // Switch 2 titles: upload the CPU's bytes into the buffer instead, as CachedWriteMemory
++         // does, so the page stays GPU-owned and nothing waits for the host GPU.
++         if ((owner || collects) && InlinesPageWrite(device_addr, size)) {
+++            Common::Nx2PageHistory::Record(nullptr, device_addr,
+++                                           Common::Nx2PageHistory::Space::Device, size,
+++                                           "CPU bytes put into the GPU copy (page stays GPU-written)");
++             tmp_buffer.resize_destructive(size);
++             device_memory.ReadBlockUnsafe(device_addr, tmp_buffer.data(), size);
++             InlineMemoryImplementation(device_addr, size, tmp_buffer);
++@@ -738,6 +742,10 @@ void BufferCache<P>::RecordReadDownload(std::span<const std::pair<DAddr, u64>> r
++                                          }});
++             total_size_bytes += Common::AlignUp(end - begin, 64);
++             download.write_ranges.Add(begin, end - begin);
+++            Common::Nx2PageHistory::Note(nullptr, begin, Common::Nx2PageHistory::Space::Device,
+++                                         end - begin,
+++                                         speculative ? "read download taken (speculative run)"
+++                                                     : "read download taken");
++             if (speculative) {
++                 if (!download.speculative_clean_ranges) {
++                     download.speculative_clean_ranges.emplace();
++@@ -1646,6 +1654,21 @@ bool BufferCache<P>::DMACopy(
++     if (!source_dirty && !dest_dirty) {
++         return false;
++     }
+++    // EDEN_NX2_PAGE_HISTORY: the copy, and source bytes the CPU wrote that the GPU's copy does
+++    // not have yet (held for a fence), by where they land.
+++    if (Common::Nx2PageHistory::Enabled()) {
+++        using Common::Nx2PageHistory::Space;
+++        Common::Nx2PageHistory::Note(nullptr, *cpu_src_address, Space::Device, amount,
+++                                     "copy engine source");
+++        Common::Nx2PageHistory::Note(nullptr, *cpu_dest_address, Space::Device, amount,
+++                                     "copy engine destination");
+++        PendingCpuWriteRanges().ForEachInRange(
+++            *cpu_src_address, amount, [&](DAddr lower, DAddr upper) {
+++                Common::Nx2PageHistory::Record(
+++                    nullptr, *cpu_dest_address + (lower - *cpu_src_address), Space::Device,
+++                    upper - lower, "copy engine destination of source CPU writes not yet applied");
+++            });
+++    }
++     // GPU-written list words owed in either range land first (Nx2ListIndirect): the guest copy
++     // below would take the source's placeholders, and a word the copy covers in part keeps its
++     // other bytes.
++@@ -1679,6 +1702,9 @@ bool BufferCache<P>::DMACopy(
++         const DAddr diff = base_address - *cpu_src_address;
++         const DAddr new_base_address = *cpu_dest_address + diff;
++         tmp_intervals.push_back({new_base_address, size});
+++        Common::Nx2PageHistory::Note(nullptr, new_base_address,
+++                                     Common::Nx2PageHistory::Space::Device, size,
+++                                     "copy engine destination marked GPU-written (source was)");
++         if (Tegra::g_nx2_ampere.load(std::memory_order_relaxed)) {
++             Tegra::Nx2MarkGpuWritten(new_base_address, size);
++         }
++@@ -1737,6 +1763,8 @@ bool BufferCache<P>::DMAClear(GPUVAddr dst_address, u64 amount, u32 value) {
++     ClearDownload(*cpu_dst_address, size);
++     gpu_modified_ranges.Subtract(*cpu_dst_address, size);
++     NoteUniformWrite(*cpu_dst_address, size);
+++    Common::Nx2PageHistory::Note(nullptr, *cpu_dst_address, Common::Nx2PageHistory::Space::Device,
+++                                 size, "copy engine clear");
++ 
++     const BufferId buffer = FindBuffer(*cpu_dst_address, static_cast<u32>(size), false);
++     Buffer& dest_buffer = slot_buffers[buffer];
++@@ -2410,6 +2438,9 @@ template <typename Ranges>
++ void BufferCache<P>::ClaimCpuWrites(const Ranges& ranges) {
++     for (const auto& [device_addr, size] : ranges) {
++         if (IsRegionGpuModified(device_addr, size)) {
+++            Common::Nx2PageHistory::Record(nullptr, device_addr,
+++                                           Common::Nx2PageHistory::Space::Device, size,
+++                                           "held-back CPU write claimed from GPU-written bytes");
++             ClearReplacedDownload(device_addr, size);
++             gpu_modified_ranges.Subtract(device_addr, size);
++         }
++@@ -3631,7 +3662,10 @@ void BufferCache<P>::UpdateComputeTextureBuffers() {
++ }
++ 
++ template <class P>
++-void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync) {
+++void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync,
+++                                       std::source_location caller) {
+++    Common::Nx2PageHistory::Note(nullptr, device_addr, Common::Nx2PageHistory::Space::Device, size,
+++                                 "marked GPU-written", caller);
++     if constexpr (!IS_OPENGL) {
++         if (needs_sync) {
++             Buffer& buffer = slot_buffers[buffer_id];
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index aeccb37..3e096b9 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -707,7 +707,8 @@ private:
++ 
++     void UpdateComputeTextureBuffers();
++ 
++-    void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync = false);
+++    void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync = false,
+++                           std::source_location caller = std::source_location::current());
++ 
++     /// Counts a GPU write to the command list pages in the range (invalidating their copies) and,
++     /// while collecting, asks for new copies.

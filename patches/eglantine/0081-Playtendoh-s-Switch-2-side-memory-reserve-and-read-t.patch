@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 06:20:46 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: memory reserve and read-through
+ from Playtendoh's settings
+
+The launcher turns Playtendoh's "memory_reserve" (1 256 MiB, 2 512 MiB; 0 the service's own choice) into EDEN_CRAM_RESERVE_MIB and "read_through" (64, 128, 160 or 256 MiB) into EDEN_CRAM_READ_THROUGH_MIB, env.txt's own lines winning.
+---
+ headless/main.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/headless/main.cpp b/headless/main.cpp
+index f27978b..3f30004 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -813,6 +813,15 @@ int main(int argc, char** argv) {
+         // up to 100 ms (the graphics caches give memory back meanwhile) before taking pieces.
+         if (const int wait = Eden::EcamSetting(forwarded, "memory_wait"); wait == 0 || wait == 1)
+             setenv("EDEN_CRAM_PIECED_AFTER_MS", wait == 1 ? "100" : "0", 0);
++        // Settings > Performance > Memory > Memory reserve: the blocks held for the game's writes when
++        // the pool has none (0 automatic: 128 MiB while packing runs, else 512), and Read without
++        // unpacking: the free memory under which packed slots are read where they are.
++        if (const int reserve = Eden::EcamSetting(forwarded, "memory_reserve"); reserve == 1 || reserve == 2)
++            setenv("EDEN_CRAM_RESERVE_MIB", reserve == 1 ? "256" : "512", 0);
++        if (const int read = Eden::EcamSetting(forwarded, "read_through"); read >= 0 && read <= 3) {
++            static constexpr const char* mib[] = {"64", "128", "160", "256"};
++            setenv("EDEN_CRAM_READ_THROUGH_MIB", mib[read], 0);
++        }
+         // Settings > Performance > Accuracy > Shader memory checks: off turns the core's checks that
+         // keep a game's shader code whole where its code shares memory with its data (Yoshi and the
+         // Mysterious Book) off, and the fixes that came with them (patches/eglantine 0063-0077).

@@ -1,0 +1,173 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Tue, 24 Nov 2026 09:19:10 -0600
+Subject: [PATCH] Switch 2 memory: pieces only after a write has waited;
+ descriptor pools asked for 6 s (core 0155)
+
+Taken at once, pieces gave the game's writes the pool's last small gaps every time (2641 in Ocarina of Time's market) and no write waited, so the graphics caches were never asked to give back and the driver was refused 637 times until a descriptor pool's 21st refusal ended the session. A write that finds no whole block now waits EDEN_CRAM_PIECED_AFTER_MS (100 ms) first, asking the caches meanwhile, then takes pieces; the emulator's own commits take them at once. Descriptor pools are asked for up to 120 times over 6 s (core 0155).
+---
+ src/guest_memory_service.inc                  | 41 ++++++++++++++-----
+ ...escriptor-pool-asked-for-six-seconds.patch | 32 +++++++++++++++
+ 2 files changed, 63 insertions(+), 10 deletions(-)
+ create mode 100644 tools/eglantine-patches/0155-ps5-descriptor-pool-asked-for-six-seconds.patch
+
+diff --git a/src/guest_memory_service.inc b/src/guest_memory_service.inc
+index 981c3fe..e731edf 100644
+--- a/src/guest_memory_service.inc
++++ b/src/guest_memory_service.inc
+@@ -582,6 +582,20 @@ std::atomic_flag pieced_lock = ATOMIC_FLAG_INIT;
+ std::atomic<std::uint64_t> pieced_made{0}, pieced_refused{0}, pieced_packed{0}, pieced_returned{0};
+ std::atomic<std::uint64_t> pieced_runs{0}, pieced_us{0}, pieced_live{0};
+ 
++// A write that finds no whole block waits this long first (EDEN_CRAM_PIECED_AFTER_MS, 100 ms; it
++// asks the graphics caches to give memory back meanwhile, WaitForBlock), and only then takes pieces.
++// Taken at once, pieces gave the game's writes the pool's last small gaps every time and the writes
++// never waited: the caches were never asked, and the driver's buffers and descriptor pools were
++// refused instead, 637 times in Ocarina of Time's market until the session ended (24 Nov).
++unsigned PiecedAfterTries() noexcept {
++    static const unsigned tries = [] {
++        const char* value = std::getenv("EDEN_CRAM_PIECED_AFTER_MS");
++        const unsigned long long ms = value != nullptr ? std::strtoull(value, nullptr, 10) : 100;
++        return static_cast<unsigned>(std::min<unsigned long long>(ms, 10000) / 20);
++    }();
++    return tries;
++}
++
+ // 0 never, 1 when no whole block is there, 2 always (EDEN_CRAM_PIECED). Read as packing starts.
+ int PiecedMode() noexcept {
+     static const int mode = [] {
+@@ -910,16 +924,17 @@ bool UnpackPieced(SparseRange& range, std::size_t slot) noexcept {
+     return true;
+ }
+ 
+-// Packed -> Own, or Pieced when no whole block is there (EDEN_CRAM_PIECED); `to` names which.
+-bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to) noexcept {
++// Packed -> Own, or Pieced when no whole block is there and `pieces` allows it (EDEN_CRAM_PIECED);
++// `to` names which.
++bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool pieces) noexcept {
+     const int mode = PiecedMode();
+     if (mode == 2 && UnpackPieced(range, slot)) return *to = SlotPieced, true;
+     if (UnpackSlot(range, slot)) return *to = SlotOwn, true;
+-    if (mode == 1 && UnpackPieced(range, slot)) return *to = SlotPieced, true;
++    if (mode == 1 && pieces && UnpackPieced(range, slot)) return *to = SlotPieced, true;
+     return false;
+ }
+ #else
+-bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to) noexcept {
++bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool) noexcept {
+     *to = SlotOwn;
+     return UnpackSlot(range, slot); // the host never packs
+ }
+@@ -1044,7 +1059,7 @@ bool ServiceCommit(SparseRange& range, std::size_t slot) noexcept {
+     bool ok = true;
+     if (state == SlotZero) ok = PromoteZero(range, slot), to = SlotOwn;
+     else if (state == SlotFine) ok = PromoteFine(range, slot), to = SlotOwn;
+-    else if (state == SlotPacked) ok = UnpackAny(range, slot, &to);
++    else if (state == SlotPacked) ok = UnpackAny(range, slot, &to, true); // (recovered and asked again, then fatal)
+     UnlockSlot(range, slot, ok ? to : state);
+     return ok;
+ }
+@@ -1182,8 +1197,9 @@ const char* const waited_lost[5] = {
+     "EDEN_CRAM a written slot (fine) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n",
+     "EDEN_CRAM a written slot (packed) waited for memory (EDEN_GUEST_WRITE_WAIT_MS) and found no block\n"};
+ 
++// `pieces` (may be null) is set once the write has waited PiecedAfterTries.
+ template <typename Promote>
+-bool WaitForBlock(Promote&& promote, std::uint8_t state) noexcept {
++bool WaitForBlock(Promote&& promote, std::uint8_t state, bool* pieces = nullptr) noexcept {
+     const unsigned kind = state < 5 ? state : 0;
+     if (memory_waiters.fetch_add(1, std::memory_order_acq_rel) == 0) {
+         long long none = 0;
+@@ -1196,6 +1212,7 @@ bool WaitForBlock(Promote&& promote, std::uint8_t state) noexcept {
+     for (unsigned tries = 0; tries < limit && !ok; ++tries) {
+         const timespec pause{0, 20'000'000};
+         nanosleep(&pause, nullptr);
++        if (pieces != nullptr && tries + 1 >= PiecedAfterTries()) *pieces = true;
+         ok = promote();
+         if (!ok && tries == 4) {
+             long_wait = true;
+@@ -1514,6 +1531,7 @@ bool HandleGuestWriteFault(void* fault, bool write) noexcept {
+     }
+ #endif
+     std::uint8_t to = SlotOwn;
++    bool pieces = false; // a packed slot takes pieces only after the write has waited (PiecedAfterTries)
+     const auto promote = [&]() noexcept {
+         bool done = true;
+         if (state == SlotFine) {
+@@ -1527,7 +1545,7 @@ bool HandleGuestWriteFault(void* fault, bool write) noexcept {
+         } else if (state == SlotShared) {
+             done = PromoteShared(*range, slot);
+         } else if (state == SlotPacked) {
+-            done = UnpackAny(*range, slot, &to);
++            done = UnpackAny(*range, slot, &to, pieces);
+             if (done) CountUnpacker(slot);
+         } else if (state == SlotPieced) {
+             to = SlotPieced; // nothing to change: its pieces are read-write (a fault that repeats is counted above)
+@@ -1537,7 +1555,7 @@ bool HandleGuestWriteFault(void* fault, bool write) noexcept {
+     bool ok = promote();
+     if (!ok) {
+         const auto waited_from = std::chrono::steady_clock::now();
+-        ok = WaitForBlock(promote, state);
++        ok = WaitForBlock(promote, state, &pieces);
+         if (state < 5) {
+             const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+                 std::chrono::steady_clock::now() - waited_from).count();
+@@ -2342,8 +2360,8 @@ void ServiceReport(SparseRange& range, const char* when) noexcept {
+     {
+         char pieced_line[256];
+         const int pieced_length = std::snprintf(pieced_line, sizeof(pieced_line),
+-            "EDEN_CRAM_PIECED %s mode=%d pieced=%zu made=%llu runs=%llu unpack_ms=%llu refused=%llu packed=%llu returned=%llu\n",
+-            when, PiecedMode(), pieced, (unsigned long long)pieced_made.load(), (unsigned long long)pieced_runs.load(),
++            "EDEN_CRAM_PIECED %s mode=%d after_ms=%u pieced=%zu made=%llu runs=%llu unpack_ms=%llu refused=%llu packed=%llu returned=%llu\n",
++            when, PiecedMode(), PiecedAfterTries() * 20, pieced, (unsigned long long)pieced_made.load(), (unsigned long long)pieced_runs.load(),
+             (unsigned long long)(pieced_us.load() / 1000), (unsigned long long)pieced_refused.load(),
+             (unsigned long long)pieced_packed.load(), (unsigned long long)pieced_returned.load());
+         if (pieced_length > 0) Report(pieced_line);
+@@ -2608,6 +2626,9 @@ void ServiceStart(SparseRange& range) noexcept {
+         write_wait_tries.store(static_cast<unsigned>(std::clamp<unsigned long long>(ms, 2000, 30000) / 20),
+                                std::memory_order_relaxed);
+     }
++    // Read here, not first in the fault handler (a signal handler).
++    (void)PiecedMode();
++    (void)PiecedAfterTries();
+     pack_codec = ChooseCodec() ? CodecZstd : CodecLz4;
+     if (pack_codec == CodecZstd) {
+         char codec_line[96];
+diff --git a/tools/eglantine-patches/0155-ps5-descriptor-pool-asked-for-six-seconds.patch b/tools/eglantine-patches/0155-ps5-descriptor-pool-asked-for-six-seconds.patch
+new file mode 100644
+index 0000000..d82d8bd
+--- /dev/null
++++ b/tools/eglantine-patches/0155-ps5-descriptor-pool-asked-for-six-seconds.patch
+@@ -0,0 +1,32 @@
++A descriptor pool the driver has no memory for is asked for again up to 120 times over 6 s (as long as a write of the game's memory waits), not 20 over a second, with the caches told to give back and the guest memory service asked to between tries. Over a second, Ocarina of Time's market on a base PS5 ended on the 21st refusal (terminate: VK_ERROR_OUT_OF_DEVICE_MEMORY on VulkanWorker, 24 Nov).
++
++diff --git a/src/video_core/renderer_vulkan/vk_descriptor_pool.cpp b/src/video_core/renderer_vulkan/vk_descriptor_pool.cpp
++index 254234a..40b09d3 100644
++--- a/src/video_core/renderer_vulkan/vk_descriptor_pool.cpp
+++++ b/src/video_core/renderer_vulkan/vk_descriptor_pool.cpp
++@@ -63,10 +63,12 @@ static DescriptorBankInfo MakeBankInfo(std::span<const Shader::Info> infos, bool
++     return bank;
++ }
++ 
++-// EglantinePS5: a descriptor pool the driver has no memory for is asked for again, up to 20 times
++-// over a second, with the caches told to give back and the guest memory service asked to (the PS5
++-// layer's hooks, absent elsewhere): unanswered, the refusal ended the session on VulkanWorker
++-// (Ocarina of Time loading Kakariko's graveyard, 21 Nov 23:45, the pool's largest free block 2 MiB).
+++// EglantinePS5: a descriptor pool the driver has no memory for is asked for again, up to 120 times
+++// over 6 s (as long as a write of the game's memory waits), with the caches told to give back and the
+++// guest memory service asked to (the PS5 layer's hooks, absent elsewhere): unanswered, the refusal
+++// ended the session on VulkanWorker (Ocarina of Time loading Kakariko's graveyard, 21 Nov 23:45, the
+++// pool's largest free block 2 MiB). Over a second (20 times), it ended Ocarina of Time's market on
+++// its 21st refusal (24 Nov).
++ extern "C" [[gnu::weak]] std::size_t eden_memory_recover(std::size_t bytes) noexcept;
++ extern "C" [[gnu::weak]] void eden_graphics_memory_refused() noexcept;
++ 
++@@ -84,7 +86,7 @@ static vk::DescriptorPool CreatePoolRecovering(const Device& device, const VkDes
++             const VkResult result = exception.GetResult();
++             if ((result != VK_ERROR_OUT_OF_DEVICE_MEMORY && result != VK_ERROR_OUT_OF_HOST_MEMORY &&
++                  result != VK_ERROR_FRAGMENTATION) ||
++-                attempt >= 20)
+++                attempt >= 120)
++                 throw;
++             if (&eden_graphics_memory_refused != nullptr) eden_graphics_memory_refused();
++             if (&eden_memory_recover != nullptr) (void)eden_memory_recover(std::size_t{16} << 20);

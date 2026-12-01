@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 17:46:25 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a compute mark takes the guest's
+ bytes first (core 0166)
+
+A native compute binding whose write extent is unknown marks its whole binding GPU-written, over shader code and other data the game keeps in the same heap; bytes the buffer did not have were then downloaded over the right ones. The guest's bytes of the part not GPU-written yet now go into the buffer before the mark (EDEN_NX2_MARK_UPLOADS_GUEST=0 keeps the old behaviour).
+---
+ ...ute-marks-take-the-guest-bytes-first.patch | 108 ++++++++++++++++++
+ 1 file changed, 108 insertions(+)
+ create mode 100644 tools/eglantine-patches/0166-ps5-compute-marks-take-the-guest-bytes-first.patch
+
+diff --git a/tools/eglantine-patches/0166-ps5-compute-marks-take-the-guest-bytes-first.patch b/tools/eglantine-patches/0166-ps5-compute-marks-take-the-guest-bytes-first.patch
+new file mode 100644
+index 0000000..f620920
+--- /dev/null
++++ b/tools/eglantine-patches/0166-ps5-compute-marks-take-the-guest-bytes-first.patch
+@@ -0,0 +1,108 @@
++A native compute program's storage pointer has no size, and a dispatch whose write extent cannot be worked out (462 of 512 written bindings in Yoshi and the Mysterious Book) marks its whole binding GPU-written, up to the end of the mapping: one 64-thread dispatch marked 952 KiB of a heap that also holds shader code. Bytes the game had written there that the buffer did not have became the GPU's, and the next download wrote the buffer's zeros over them (29 Nov page history: downloads replacing shader instructions with zeros, 56 times a session; programs rejected, draws missing). Bytes not GPU-written are the guest's by definition, so before a native compute binding marks them the guest's bytes go into the buffer: what the dispatch does not write is then downloaded as it was. Only bytes newly marked cost an upload. EDEN_NX2_MARK_UPLOADS_GUEST=0 marks without it, as before.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index b8aaf1b..d8c1d72 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -3219,6 +3219,10 @@ bool BufferCache<P>::BindMultiRangeStorage(const Binding& binding, bool is_writt
++                 // write_mark_limit: the native write mark (BindComputeStorageBuffer), spread over
++                 // the segments in order.
++                 const u32 mark = static_cast<u32>(std::min<u64>(segment.size, write_mark_limit));
+++                if (write_mark_limit != ~u64{0}) {
+++                    // A native compute binding's segment (BindHostComputeStorageBuffers).
+++                    UploadGuestBytesBeforeMark(buffer, segment.device_addr, mark);
+++                }
++                 MarkWrittenBuffer(segment.buffer_id, segment.device_addr, mark);
++                 if (write_mark_limit != ~u64{0}) {
++                     write_mark_limit -= mark;
++@@ -3411,6 +3415,9 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
++ 
++         const u32 mark =
++             is_written ? static_cast<u32>(std::min<u64>(size, write_mark_limit)) : 0;
+++        if (mark != 0 && native) {
+++            UploadGuestBytesBeforeMark(buffer, binding.device_addr, mark);
+++        }
++         if (mark != 0) {
++             MarkWrittenBuffer(binding.buffer_id, binding.device_addr, mark, true,
++                               kepler_compute->regs.code_loc.Address() +
++@@ -4688,6 +4695,65 @@ bool BufferCache<P>::InlineMemory(DAddr dest_address, size_t copy_size,
++     return true;
++ }
++ 
+++// EglantinePS5: a native compute program's storage pointer has no size, and a dispatch whose write
+++// extent cannot be worked out marks its whole binding GPU-written: up to the end of the mapping,
+++// over whatever else the game keeps there. Yoshi and the Mysterious Book's dispatches of one
+++// 64-thread group marked 952 KiB of a heap that also holds shader code (29 Nov page history).
+++// Bytes the game wrote there that the buffer did not have became the GPU's, and the next download
+++// wrote the buffer's zeros over them: shader programs lost their code, draws went missing.
+++// Bytes not GPU-written are the guest's by definition, so they go into the buffer before the mark:
+++// what the dispatch does not write is then downloaded as it was. Only bytes newly marked cost an
+++// upload; ones still GPU-written from an earlier dispatch are left. EDEN_NX2_MARK_UPLOADS_GUEST=0
+++// marks without it, as before.
+++template <class P>
+++void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size) {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_MARK_UPLOADS_GUEST");
+++        return value == nullptr || value[0] != '0';
+++    }();
+++    if (!enabled || size == 0) {
+++        return;
+++    }
+++    Common::RangeSet<DAddr> fresh;
+++    fresh.Add(device_addr, size);
+++    gpu_modified_ranges.ForEachInRange(device_addr, size, [&fresh](DAddr lower, DAddr upper) {
+++        fresh.Subtract(lower, upper - lower);
+++    });
+++    u64 total = 0;
+++    fresh.ForEach([&total](DAddr lower, DAddr upper) { total += Common::AlignUp(upper - lower, 64); });
+++    if (total == 0) {
+++        return;
+++    }
+++    if constexpr (USE_MEMORY_MAPS_FOR_UPLOADS) {
+++        auto staging = runtime.UploadStagingBuffer(total);
+++        boost::container::small_vector<BufferCopy, 8> copies;
+++        u64 offset = 0;
+++        fresh.ForEach([&](DAddr lower, DAddr upper) {
+++            const u64 length = upper - lower;
+++            device_memory.ReadBlockUnsafe(lower, staging.mapped_span.data() + offset, length);
+++            copies.push_back(BufferCopy{
+++                .src_offset = staging.offset + offset,
+++                .dst_offset = buffer.Offset(lower),
+++                .size = length,
+++            });
+++            offset += Common::AlignUp(length, 64);
+++            Common::Nx2PageHistory::Note(nullptr, lower, Common::Nx2PageHistory::Space::Device,
+++                                         length, "guest bytes uploaded before a compute mark");
+++        });
+++        const std::span<const BufferCopy> copy_span(copies.data(), copies.size());
+++        const bool can_reorder = runtime.CanReorderUpload(buffer, copy_span);
+++        runtime.CopyBuffer(buffer, staging.buffer, copy_span, true, can_reorder);
+++    } else {
+++        fresh.ForEach([&](DAddr lower, DAddr upper) {
+++            const u64 length = upper - lower;
+++            tmp_buffer.resize_destructive(length);
+++            device_memory.ReadBlockUnsafe(lower, tmp_buffer.data(), length);
+++            buffer.ImmediateUpload(buffer.Offset(lower),
+++                                   std::span<const u8>(tmp_buffer.data(), length));
+++        });
+++    }
+++}
+++
++ template <class P>
++ void BufferCache<P>::InlineMemoryImplementation(DAddr dest_address, size_t copy_size,
++                                                 std::span<const u8> inlined_buffer) {
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 601fc01..70b9933 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -930,6 +930,10 @@ private:
++     /// Re-dirties repacked vertex buffers whose source data was written since they were bound.
++     void RefreshRepackedVertexBuffers();
++ 
+++    /// Before a native compute binding marks [device_addr, +size) of `buffer` GPU-written: the
+++    /// guest's bytes of the part not GPU-written yet go into the buffer first.
+++    void UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size);
+++
++     void InlineMemoryImplementation(DAddr dest_address, size_t copy_size,
++                                     std::span<const u8> inlined_buffer);
++ 

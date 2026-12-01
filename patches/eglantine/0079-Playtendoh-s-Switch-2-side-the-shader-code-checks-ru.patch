@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 05:50:51 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the shader code checks run only
+ near code (core 0179)
+
+The checks that keep a game's shader code whole (cores 0166, 0172, 0176, 0177) now run only for marks and downloads in a 2 MiB region a program was read from: games that keep their code apart from their data (Mario Kart World, Ocarina of Time, Donkey Kong Bananza) no longer pay for them on every dispatch.
+---
+ ...179-ps5-shader-checks-only-near-code.patch | 108 ++++++++++++++++++
+ 1 file changed, 108 insertions(+)
+ create mode 100644 tools/eglantine-patches/0179-ps5-shader-checks-only-near-code.patch
+
+diff --git a/tools/eglantine-patches/0179-ps5-shader-checks-only-near-code.patch b/tools/eglantine-patches/0179-ps5-shader-checks-only-near-code.patch
+new file mode 100644
+index 0000000..78b317c
+--- /dev/null
++++ b/tools/eglantine-patches/0179-ps5-shader-checks-only-near-code.patch
+@@ -0,0 +1,108 @@
++The checks that keep a game's shader code whole (cores 0166, 0172, 0176, 0177) ran on every native compute dispatch with an unknown write extent: uploading the guest's bytes before the mark, hashing them in 256-byte blocks, walking the mark's pages for code and reading guest blocks at each download. Mario Kart World and Donkey Kong Bananza ran framier for it and Ocarina of Time stuttered more in Hyrule Field (30 Nov), though none of them ever had a block kept off: they keep their code apart from their data. The registry now also records the 2 MiB regions programs were read from, and the checks run only for marks and downloads in such a region (Nx2CodePages::NearCode), as in Yoshi and the Mysterious Book, whose code shares a mapping with its buffers.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 3ef57de..0106c39 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -2646,6 +2646,9 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++         speculative_gpu_ranges.ForEachInRange(device_addr, size, [&](DAddr lower, DAddr upper) {
++             lower = (std::max)(lower, device_addr);
++             upper = (std::min)(upper, device_addr + size);
+++            // The block checks only where programs sit near the data (NearCode).
+++            const bool near_code =
+++                code_guard && VideoCommon::Nx2CodePages::NearCode(lower, upper - lower);
++             for (DAddr page = Common::AlignDown(lower, DEVICE_PAGESIZE); page < upper;
++                  page += DEVICE_PAGESIZE) {
++                 const DAddr begin = (std::max)(lower, page);
++@@ -2654,7 +2657,7 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++                     guest_wins.Add(begin, end - begin);
++                     continue;
++                 }
++-                if (!code_guard) {
+++                if (!near_code) {
++                     continue;
++                 }
++                 // EglantinePS5: shader code under a speculative mark is the guest's: the dispatch
++@@ -5163,7 +5166,10 @@ void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_add
++         const char* const value = std::getenv("EDEN_NX2_MARK_UPLOADS_GUEST");
++         return value == nullptr || value[0] != '0';
++     }();
++-    if (!enabled || size == 0) {
+++    // Only where programs sit near the data (VideoCommon::Nx2CodePages::NearCode): the game's
+++    // code is what the buffer's older bytes would land over; elsewhere the upload cost every
+++    // dispatch of Mario Kart World and Donkey Kong Bananza time (30 Nov) for nothing seen.
+++    if (!enabled || size == 0 || !VideoCommon::Nx2CodePages::NearCode(device_addr, size)) {
++         return;
++     }
++     Common::RangeSet<DAddr> fresh;
++diff --git a/src/video_core/nx2_code_pages.h b/src/video_core/nx2_code_pages.h
++index 3a83b77..735fa78 100644
++--- a/src/video_core/nx2_code_pages.h
+++++ b/src/video_core/nx2_code_pages.h
++@@ -11,6 +11,7 @@
++ #include <mutex>
++ #include <shared_mutex>
++ #include <unordered_map>
+++#include <unordered_set>
++ #include <utility>
++ #include <vector>
++ 
++@@ -33,6 +34,9 @@ constexpr u64 BlockSize = u64{1} << BlockBits;
++ constexpr u64 BlocksPerPage = PageSize / BlockSize;
++ /// A second download over the same code-like block within this time is the GPU writing there.
++ constexpr u64 StrikeWindowMs = 2000;
+++/// The checks run only in memory regions of this size where a program was read from: a game
+++/// that keeps its code apart from its data (Mario Kart World, Ocarina of Time) pays nothing.
+++constexpr u64 RegionBits = 21;
++ 
++ /// EDEN_NX2_SPECULATIVE_SKIP_CODE=0: speculative marks cover code as before.
++ inline bool SkipEnabled() {
++@@ -57,6 +61,7 @@ struct State {
++     std::shared_mutex mutex;
++     std::unordered_map<u64, u16> pages;   ///< Device page number -> its code blocks (bit per block).
++     std::unordered_map<u64, u64> strikes; ///< Block address -> when a download was first kept off it.
+++    std::unordered_set<u64> regions;      ///< Regions (RegionBits) a program was read from.
++     std::atomic<bool> any{false};
++ };
++ 
++@@ -86,6 +91,8 @@ inline void Add(u64 device_addr, u64 size) {
++             state.pages[page] |= static_cast<u16>(1U << (block % BlocksPerPage));
++             state.strikes.erase(block << BlockBits);
++         }
+++        state.regions.insert(device_addr >> RegionBits);
+++        state.regions.insert((device_addr + size - 1) >> RegionBits);
++     }
++     state.any.store(true, std::memory_order_release);
++ }
++@@ -94,6 +101,22 @@ inline bool Any() {
++     return Get().any.load(std::memory_order_acquire);
++ }
++ 
+++/// Whether [device_addr, +size) lies in a region a program was read from (where the checks run).
+++inline bool NearCode(u64 device_addr, u64 size) {
+++    if (!Any() || size == 0) {
+++        return false;
+++    }
+++    auto& state = Get();
+++    std::shared_lock lock{state.mutex};
+++    const u64 last = (device_addr + size - 1) >> RegionBits;
+++    for (u64 region = device_addr >> RegionBits; region <= last; ++region) {
+++        if (state.regions.contains(region)) {
+++            return true;
+++        }
+++    }
+++    return false;
+++}
+++
++ /// Whether the page holding `device_addr` holds any code.
++ inline bool PageHasCode(u64 device_addr) {
++     if (!Any()) {
++@@ -149,7 +172,7 @@ void ForEachOutside(u64 device_addr, u64 size, Func&& func) {
++     if (size == 0) {
++         return;
++     }
++-    if (!Any()) {
+++    if (!NearCode(device_addr, size)) {
++         func(device_addr, size);
++         return;
++     }
