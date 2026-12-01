@@ -174,16 +174,17 @@ and the fixes for what people run into most. In short:
 
 Each system keeps its files in a folder of its own (`/data/cemu`, `/data/azahar`, `/data/melonds`,
 `/data/eden`, `/data/eglantineps5`, `/data/porpoise` and one for each classic), with the launcher's settings,
-covers and logs in `/data/ps5cemu`.
+covers and logs in `/data/playtendeux`.
 
 Updating, from PS5CEMU-HAR too: the app offers new releases itself, and the title ID stays
-`PPSA99360`. An install from before keeps everything where it is, in `/data/ps5cemu`, and goes on
-working. The app offers to give each system its folder (**Reorganize**, or later from **Settings >
+`PPSA99360`. An install from before keeps everything it had: its first start as Playtendeux moves
+`/data/ps5cemu` to `/data/playtendeux` (and a drive's `PS5CEMU-HAR-data` to `Playtendeux-data`), renaming,
+never copying or writing over, and paths saved before follow. The app offers to give each system its folder (**Reorganize**, or later from **Settings >
 Game files**): the files are moved in a moment, never copied or deleted, and can be put back.
 [System folders](docs/SYSTEM-FOLDERS.md) has the details.
 
-Installed on a USB drive or the extended storage? A `PS5CEMU-HAR-data` folder at the top of that drive
-(its name from before 5.0.0, kept so nothing moves) keeps the launcher's files there instead of in
+Installed on a USB drive or the extended storage? A `Playtendeux-data` folder at the top of that drive
+keeps the launcher's files there instead of in
 `/data`, with `cemu`, `azahar`, `melonds` and `eden` beside it (the Switch's stay in `/data/eden` when
 they are there already).
 [The guide](docs/GUIDE.md#everything-on-the-apps-drive) says how.
@@ -205,7 +206,7 @@ your OK. Each system's own folders, for those who like to put things in place th
 | **GameCube**, **Wii** | `/data/porpoise/games/GameCube`, `/data/porpoise/games/Wii` | nothing |
 | **The classics** | `/data/PS5NES/games`, `/data/PS5SNES/games`, `/data/PS5GBC/games` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`) and Satellaview (`BS-X.bin`) |
 
-An install from before has these in `/data/ps5cemu` (`games`, `keys.txt`, `azahar/games`, and so on)
+An install from before has these in `/data/playtendeux` (`games`, `keys.txt`, `azahar/games`, and so on)
 until it is separated. [System folders](docs/SYSTEM-FOLDERS.md) has each system's whole folder.
 
 **NES HD packs** (Mesen's texture packs) work as in Mesen: unzip a pack into

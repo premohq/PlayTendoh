@@ -7,7 +7,7 @@ BIOS files, Switch keys and firmware, and the Wii U's `keys.txt` can go anywhere
 and, when you say so, copies each into its emulator's own folder ([copying](setup-check.md#files-to-copy)).
 
 Each system still has a folder of its own in `/data`, the one its emulator reads its BIOS, keys and saves
-from, and Playtendeux's launcher keeps its own in `/data/ps5cemu`. The app makes every folder itself the first
+from, and Playtendeux's launcher keeps its own in `/data/playtendeux`. The app makes every folder itself the first
 time it starts. This page is the whole map; each system's page has the detail.
 
 ## Anywhere, and the drop folder {#anywhere}
@@ -60,17 +60,17 @@ their emulator can't read one.
 
 | What | Where |
 |---|---|
-| Amiibo dumps (`.bin`) | `/data/ps5cemu/amiibo` |
-| Skylanders, Disney Infinity and LEGO Dimensions figures (Wii U) | `/data/ps5cemu/figures/skylanders`, `infinity`, `dimensions` |
-| Your own launcher music (`.mp3`, `.wav`) | `/data/ps5cemu/music` |
-| Your own themes (`.json`) | `/data/ps5cemu/themes` |
-| Logs (`boot.log` and the emulators') | `/data/ps5cemu/logs`; copy them with **Settings > Diagnostics > Copy logs to USB** |
+| Amiibo dumps (`.bin`) | `/data/playtendeux/amiibo` |
+| Skylanders, Disney Infinity and LEGO Dimensions figures (Wii U) | `/data/playtendeux/figures/skylanders`, `infinity`, `dimensions` |
+| Your own launcher music (`.mp3`, `.wav`) | `/data/playtendeux/music` |
+| Your own themes (`.json`) | `/data/playtendeux/themes` |
+| Logs (`boot.log` and the emulators') | `/data/playtendeux/logs`; copy them with **Settings > Diagnostics > Copy logs to USB** |
 | Wii U saves | `/data/cemu/mlc01/usr/save` |
 | 3DS saves | `/data/azahar/sdmc` |
 | DS saves | `/data/melonds/saves` |
 | Switch saves | `/data/eden/user/nand/user/save` |
 | Wii U graphic packs | `/data/cemu/graphicPacks` (the community packs download by themselves) |
-| Wii U mods to add | `ps5cemu/mods` on a USB drive ([Wii U mods](wii-u.md#mods)) |
+| Wii U mods to add | `playtendeux/mods` on a USB drive ([Wii U mods](wii-u.md#mods)) |
 | 3DS cheats, mods and textures | `/data/azahar/cheats`, `/data/azahar/load` |
 | Switch mods and cheats | `/data/eden/mods` |
 | Pictures the 3DS's cameras see | `/data/azahar/camera` |
@@ -104,14 +104,14 @@ again. Anyone on your network can open the page while it's on: turn it off on a 
 ## The app on a USB drive or the extended storage {#app-on-a-drive}
 
 When Playtendeux itself is installed on a drive ([Install](install.md#on-a-drive)), its files are kept there
-instead: a **`PS5CEMU-HAR-data`** folder at the top of the drive in place of `/data/ps5cemu`, and `cemu`,
+instead: a **`Playtendeux-data`** folder at the top of the drive in place of `/data/playtendeux`, and `cemu`,
 `azahar`, `melonds` and `eden` folders beside it in place of `/data`'s. The one exception: Switch keys and
 saves already in `/data/eden` stay there, so nothing is left behind. The Setup check's **Storage** row
 names the folder in use.
 
 ## An install from before {#older-install}
 
-An install from a version before the folders were split keeps everything in `/data/ps5cemu`, and keeps
+An install from a version before the folders were split keeps everything in `/data/playtendeux`, and keeps
 working there: Cemu's files at its top, the 3DS's, DS's and Switch's in its `azahar`, `melonds` and `eden`
 folders. At a start the app offers to give each system its own folder (**Reorganize** or **Later**); it
 moves the files in a moment, copies nothing and deletes nothing, and **Settings > Game files > A folder

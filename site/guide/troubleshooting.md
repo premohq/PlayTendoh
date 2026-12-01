@@ -13,7 +13,7 @@ nothing here helps, [ask for help](help.md) with your logs.
 2. Your HEN must be loaded, with `PPSA99360` on its app jailbreak list, or an ELF loader on port 9021
    ([Let Playtendeux in](jailbreak.md#app-jailbreak)).
 3. Update ShadowMountPlus, restart the PS5, run the exploit and load the HEN again.
-4. Still nothing: send `boot.log` from `/data/ps5cemu/logs` ([Getting help](help.md)).
+4. Still nothing: send `boot.log` from `/data/playtendeux/logs` ([Getting help](help.md)).
 
 ### "/data can't be reached" {#cannot-reach-data}
 

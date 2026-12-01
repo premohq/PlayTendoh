@@ -95,7 +95,7 @@ checked by reading and compiling. Before a release:
    whose update has no title ID in its name. Each shows the update's version on its title screen and
    has its DLC, and Eden's log says `Update and DLC beside the game` for the loose ones.
 14. **Everything on a USB drive** (`patches/eden/0019`): a first start of the app installed on a drive,
-    with no `/data/ps5cemu` and no Switch files on the console: `boot.log`'s `[paths]` line names
+    with no `/data/playtendeux` and no Switch files on the console: `boot.log`'s `[paths]` line names
     `<drive>/eden`, a Switch game starts with keys, firmware and its update there, its save is kept
     there, and it is still there after the app starts again. Then an install from before on a drive
     whose Switch files are in `/data/eden`: they stay in use.
@@ -140,9 +140,9 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    **Fix written:** the start's `fopen(..., "wx")` (`port/main_ps5.cpp`, from `3cb8349`) emptied it, the
    console's libc reading `"wx"` as `"w"`; the file is made with `O_CREAT | O_EXCL` now, and Cemu's key
    cache leaves a `keys.txt` it cannot read as it is (`patches/cemu` 0052). Still open: one player's
-   Switch `keys` folder was gone after the update. 5.1.0 kept an existing `/data/ps5cemu/eden` in use
+   Switch `keys` folder was gone after the update. 5.1.0 kept an existing `/data/playtendeux/eden` in use
    and deletes nothing, so the code shows no cause. Wanted: the boot log's `[paths]` and `[reorganize]`
-   lines, which of `/data/ps5cemu/eden/keys`, `/data/eden/keys` and `/data/ProsperoEden/keys` were there,
+   lines, which of `/data/playtendeux/eden/keys`, `/data/eden/keys` and `/data/ProsperoEden/keys` were there,
    and where the app is installed.
 2. **Wii U games found but not listed** (6 players). Unpacked games (`code`, `content`, `meta`) are seen
    and never listed, where a `.wua` in the same folder is (5 players, 5.0.1 to 5.1.0); on the 6.0 test
@@ -561,12 +561,12 @@ drive.
 ### Where it stands
 
 The paths are in the code now, on this branch, with a layout that differs from the plan below: the
-four folders sit beside `/data/ps5cemu` rather than inside a new `/data/Playtendeux`, and the
-launcher's own files stay in `/data/ps5cemu`.
+four folders sit beside `/data/playtendeux` rather than inside a new `/data/Playtendeux`, and the
+launcher's own files stay in `/data/playtendeux`.
 
 - **Also there:** `tools/separate-systems.py`, which copies instead, on a computer, with a full backup
   checked by hashes first; the app takes its copies by the same markers.
-- **Still to do:** the `Playtendeux` names below (the data folder, `PS5CEMU-HAR-data`, `ps5cemu.json`,
+- **Still to do:** the `Playtendeux` names below (the data folder, `Playtendeux-data`, `ps5cemu.json`,
   the macros). **Go back** is held back after Reorganize even to a version that has the folders too:
   once one is out, compare versions there. Whether the folders stay beside `ps5cemu` or move inside a
   `/data/Playtendeux` is still the owner's choice.
@@ -579,7 +579,7 @@ launcher's own files stay in `/data/ps5cemu`.
 ### What changes
 
 The data folder is named after the app, and each emulator's files are in a folder named after it.
-Today Cemu's lie at the top of `/data/ps5cemu`, among the launcher's:
+Today Cemu's lie at the top of `/data/playtendeux`, among the launcher's:
 
 ```
 /data/PS5-ECAM/
@@ -592,7 +592,7 @@ Today Cemu's lie at the top of `/data/ps5cemu`, among the launcher's:
   amiibo/  cache/  logs/      shared by more than one side
 ```
 
-The other old names go too: `PS5CEMU-HAR-data` on a USB drive or extended storage, `ps5cemu.json`, and
+The other old names go too: `Playtendeux-data` on a USB drive or extended storage, `ps5cemu.json`, and
 in the code the `PS5CEMU_` macros and the `ps5cemu` names.
 
 **What stays:** the app's title ID, `PPSA99360`. Every home screen tile starts the app by it, so a new
@@ -617,13 +617,13 @@ old app to delete: the in-app update replaces the files in place as it does now.
   the new. `ps5paths::Relocated` (`port/app/paths.h`) already does this for data moved to a USB drive
   (#52): the same idea, for more folders.
 - **Home screen tiles:** each one stores its game's full path (`--rom`, `port/app/forwarders.h`). A
-  game in `/data/ps5cemu/games` would no longer be there, so the new version translates an old path when
+  game in `/data/playtendeux/games` would no longer be there, so the new version translates an old path when
   a tile starts it: the tiles keep working, and nobody remakes them.
-- **Eden's program has its folder built in:** `kDataDir` is `/data/ps5cemu/eden` in
+- **Eden's program has its folder built in:** `kDataDir` is `/data/playtendeux/eden` in
   `patches/eden/0003`. It changes there, and Eden is rebuilt (`tools/build-eden.sh`) and shipped in the
   same update.
 - **Go back to the previous version** (Settings > Online, `ps5update::GoBack`): the release before would
-  look for `/data/ps5cemu`, find nothing and start as if new (nothing lost, but it looks lost). Go back
+  look for `/data/playtendeux`, find nothing and start as if new (nothing lost, but it looks lost). Go back
   moves the folders back first, or is not offered once they have moved.
 - **A power cut halfway through:** each move is written down before it is made, so the next start
   finishes the reorganizing or puts everything back.
@@ -735,7 +735,7 @@ a game (or in the in-game menu) where each player presses Cross to take their pl
 "Change grip/order" does. It matters for Nintendo Land and Mario Party 10.
 
 <a id="l12"></a>**L12. Get themes** (M)
-Themes are JSON files in `/data/ps5cemu/themes`. A page that lists a community themes repository on
+Themes are JSON files in `/data/playtendeux/themes`. A page that lists a community themes repository on
 GitHub and downloads one, as ES-DE's theme downloader does.
 
 <a id="l13"></a>**L13. Set up every emulator from a USB drive** (M to L) · asked for by the owner, 2026-11-04
@@ -766,7 +766,7 @@ A game can have its own picture, sound and speed (`GameSettingNames`), but not i
 A/B. Dolphin and Cemu on a PC both have per-game controller profiles.
 
 <a id="g8"></a>**G8. Screenshots** (M)
-A quick action or a hotkey that saves a PNG to `/data/ps5cemu/screenshots/<game>/`, a gallery on the
+A quick action or a hotkey that saves a PNG to `/data/playtendeux/screenshots/<game>/`, a gallery on the
 game's page, and one picked as the game's background.
 
 ### The Switch side

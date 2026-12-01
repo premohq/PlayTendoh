@@ -93,15 +93,15 @@ own menu.
 - **Cheats:** on the classics, a game's **Game settings > Cheats** gets that game's cheats and turns each
   on or off. The 3DS, Switch and GameCube/Wii have their own ([3DS](3ds.md#cheats), [Switch](switch.md#mods),
   [GameCube and Wii](gamecube-wii.md#per-game)).
-- **Amiibo:** put your own amiibo dumps (`.bin`) in `/data/ps5cemu/amiibo`, then choose one in the in-game
+- **Amiibo:** put your own amiibo dumps (`.bin`) in `/data/playtendeux/amiibo`, then choose one in the in-game
   menu when a Wii U, 3DS or Switch game asks for it.
 
 ## Make it yours {#make-it-yours}
 
 - **Theme:** **Settings > Launcher > Theme**: Light, Link Jack, Classic, Eden or Midnight (true black, for
-  OLED TVs), or your own JSON in `/data/ps5cemu/themes`.
+  OLED TVs), or your own JSON in `/data/playtendeux/themes`.
 - **Music and menu sounds:** **Settings > Launcher**: the original theme, or your own MP3 or WAV files from
-  `/data/ps5cemu/music`.
+  `/data/playtendeux/music`.
 - **Larger text, High contrast, Reduce motion** and **Hold to confirm** have a page of their own:
   **Settings > Accessibility**. Larger text and High contrast are the in-game menu's and the loading
   screen's too. The first start offers the first three, and Triangle makes the text larger on

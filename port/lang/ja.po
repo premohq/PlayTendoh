@@ -500,7 +500,7 @@ msgstr "ゲームを起動できませんでした。"
 msgid "This is not a Wii U game Playtendeux can start."
 msgstr "Playtendeuxで起動できるWii Uのゲームではありません。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/emulator.cpp:841
 msgid "Its disc key is missing from {0}/keys.txt."
 msgstr "ディスクキーが{0}/keys.txtにありません。"
@@ -1486,7 +1486,7 @@ msgstr "ゲームの音量。左右で10%ずつ変わります。"
 msgid "Amiibo"
 msgstr "amiibo"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame.cpp:325 port/app/ingame3ds.cpp:773 port/eden/ingame.cpp:619
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
@@ -2226,7 +2226,7 @@ msgstr "×ボタンか左右ですぐにオン／オフ。次回も保持され�
 msgid "No cheats for this game"
 msgstr "このゲームのチートはありません"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:740
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
@@ -2237,7 +2237,7 @@ msgstr ""
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
 msgstr ""
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:743
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
@@ -3127,36 +3127,36 @@ msgstr "PS5と同じネットワークにあるスマートフォンやタブレ
 msgid "Turn it off and on again once that is fixed."
 msgstr "それが直ったら、一度オフにしてからオンに戻してください。"
 
-#: port/app/saves.cpp:326 port/app/saves.cpp:573
+#: port/app/saves.cpp:327 port/app/saves.cpp:574
 msgid "A save is still being moved. Try again in a moment."
 msgstr "少し前に退避したセーブデータがじゃまになっています。少し待ってからもう一度お試しください。"
 
-#: port/app/saves.cpp:333 port/app/saves.cpp:580
+#: port/app/saves.cpp:334 port/app/saves.cpp:581
 msgid "A save could not be moved: {0}"
 msgstr "セーブデータを退避できませんでした：{0}"
 
 #. {0} says what could not be copied, with the system's own words
-#: port/app/saves.cpp:340 port/frontend/shell/discover.cpp:162
+#: port/app/saves.cpp:341 port/frontend/shell/discover.cpp:162
 msgid "A file could not be copied: {0}"
 msgstr "ファイルをコピーできませんでした：{0}"
 
-#: port/app/saves.cpp:364
+#: port/app/saves.cpp:365
 msgid "This game has no title ID to find its saves by."
 msgstr "このゲームには、セーブデータを探すためのタイトルIDがありません。"
 
-#: port/app/saves.cpp:369 port/app/saves.cpp:562 port/app/saves.cpp:718
+#: port/app/saves.cpp:370 port/app/saves.cpp:563 port/app/saves.cpp:721
 msgid "A backup is already running."
 msgstr "すでにバックアップを実行中です。"
 
-#: port/app/saves.cpp:406 port/app/saves.cpp:759
+#: port/app/saves.cpp:407 port/app/saves.cpp:762
 msgid "No USB drive found. Plug in one formatted exFAT or FAT32."
 msgstr "USBドライブが見つかりません。exFATかFAT32でフォーマットしたものを接続してください。"
 
-#: port/app/saves.cpp:648 port/app/saves.cpp:705
+#: port/app/saves.cpp:649 port/app/saves.cpp:708
 msgid "That backup no longer exists."
 msgstr "そのバックアップはもうありません。"
 
-#: port/app/saves.cpp:717
+#: port/app/saves.cpp:720
 msgid "Choose a player first."
 msgstr "先にプレイヤーを選んでください（タイトルIDのあるゲームで）。"
 
@@ -3610,7 +3610,7 @@ msgstr "CIAファイルではないか、破損しています（ファイルの
 msgid "the file could not be read"
 msgstr "ファイルを読み込めませんでした"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/azahar/core.cpp:1235
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
@@ -3946,12 +3946,12 @@ msgstr "拡張ストレージ{0}"
 msgid "Game"
 msgstr "ゲーム"
 
-#: port/frontend/actions.cpp:503 port/frontend/actions.cpp:582 port/main_ps5.cpp:605
+#: port/frontend/actions.cpp:503 port/frontend/actions.cpp:582 port/main_ps5.cpp:611
 msgid "Update"
 msgstr "更新データ"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:504 port/frontend/actions.cpp:583 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1142 port/main_ps5.cpp:606
+#: port/frontend/actions.cpp:504 port/frontend/actions.cpp:583 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1142 port/main_ps5.cpp:612
 msgid "DLC"
 msgstr "DLC"
 
@@ -4119,7 +4119,7 @@ msgstr[0] ""
 
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/discover.cpp:331 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
 msgid "Found in {0}"
 msgstr "{0}にあり"
@@ -4885,11 +4885,11 @@ msgstr "DSのゲーム（.nds、そのままか.zip・.7z・.rarアーカイブ�
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "Switch 2のゲームフォルダーを{0}に置いてください。各フォルダーにはexefs/mainとromfs/（またはbase/exefs/mainとromfs/）が必要です。更新データはゲームフォルダー内に置いてください。"
 
-#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:608
+#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:614
 msgid "Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys."
 msgstr "ご自身のprod.keysを{0}/keysに入れてください。PlaytendeuxとLichiiにはキーは含まれていません。"
 
-#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:610
+#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:616
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware."
 msgstr "ご自身のSwitchのファームウェアファイルを{0}/firmwareに入れてください。PlaytendeuxにもLichiiにもファームウェアは付属しません。"
 
@@ -5578,7 +5578,7 @@ msgstr "melonds/biosにあり"
 msgid "Not found (most games run without it)"
 msgstr "なし（ほとんどのゲームはmelonDS内蔵のBIOSで動きます）"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/pages.cpp:1449
 msgid "Missing (only .wud/.wux need it)"
 msgstr "なし（.wud/.wuxにのみ必要）"
@@ -8100,8 +8100,8 @@ msgid "No mods on your drives"
 msgstr "ドライブにMODがありません"
 
 #: port/frontend/shell/settings.cpp:462
-msgid "Copy each mod's folder into ps5cemu/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
-msgstr "各MODのフォルダーをUSBドライブのps5cemu/modsフォルダーにコピーして、接続してください。MODとは、Cemuのグラフィックパック（rules.txtのあるフォルダー）か、置き換えるファイルを入れたcontentフォルダーとaocフォルダーのあるフォルダーです。詳しくはGitHubのガイド（docs/GUIDE.md）をご覧ください。"
+msgid "Copy each mod's folder into playtendeux/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
+msgstr "各MODのフォルダーをUSBドライブのplaytendeux/modsフォルダーにコピーして、接続してください。MODとは、Cemuのグラフィックパック（rules.txtのあるフォルダー）か、置き換えるファイルを入れたcontentフォルダーとaocフォルダーのあるフォルダーです。詳しくはGitHubのガイド（docs/GUIDE.md）をご覧ください。"
 
 #: port/frontend/shell/settings.cpp:468
 msgid "Copying mods from your drives…"
@@ -8122,8 +8122,8 @@ msgid_plural "{0} mods were added."
 msgstr[0] "{0}個のMODを追加しました。"
 
 #: port/frontend/shell/settings.cpp:504
-msgid "No mods found in ps5cemu/mods on your drives."
-msgstr "ドライブのps5cemu/modsフォルダーには、rules.txtのあるフォルダーも、content、aoc、codeフォルダーのあるフォルダーもありません。"
+msgid "No mods found in playtendeux/mods on your drives."
+msgstr "ドライブのplaytendeux/modsフォルダーには、rules.txtのあるフォルダーも、content、aoc、codeフォルダーのあるフォルダーもありません。"
 
 #: port/frontend/shell/settings.cpp:508
 msgid "Turn them on in their games' Graphic packs."
@@ -8493,7 +8493,7 @@ msgstr "ゲームのテクスチャーを拡大するときになめらかにし
 msgid "Texture packs from azahar/load/textures."
 msgstr "azahar/load/texturesのテクスチャーパック。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:809
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "{0}/azahar/load/textures/<タイトルID>のテクスチャーパック。デスクトップ版Azaharと同じ読み込み方です。"
@@ -9204,7 +9204,7 @@ msgstr "ポケモンのパルパークのように、2番目のスロットのGB
 msgid "Put the GBA game in {0}/slot2 named like the DS game, ending .gba, with its .sav if it has one. Its save is then kept in {0}/slot2-saves; your files are not changed. Applies to the next game."
 msgstr "GBAのゲームを、DSのゲームと同じファイル名で拡張子を.gbaにして{0}/slot2に入れ、.savがあれば横に置いてください。カートリッジのセーブデータはその後{0}/slot2-savesに保存され、入れたファイルは変更されません。そこにカートリッジのないDSのゲームは、スロットが空のまま起動します。次のゲームから反映されます。"
 
-#: port/frontend/shell/settings.cpp:1250 port/frontend/shell/setup.cpp:292 port/main_ps5.cpp:602 port/main_ps5.cpp:605 port/main_ps5.cpp:606
+#: port/frontend/shell/settings.cpp:1250 port/frontend/shell/setup.cpp:292 port/main_ps5.cpp:608 port/main_ps5.cpp:611 port/main_ps5.cpp:612
 msgid "Switch 2 games"
 msgstr "Switch 2のゲーム"
 
@@ -9212,7 +9212,7 @@ msgstr "Switch 2のゲーム"
 msgid "Where your games are. Cross picks another."
 msgstr "ゲームの場所。×ボタンで別の場所を選びます。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1254
 msgid "Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt."
 msgstr "Wii Uのゲーム：.wua、.wud、.wux、またはcode、content、metaを含むフォルダー（そのままか.zip・.7z・.rarアーカイブに入れたもの）。暗号化された.wudと.wuxには、{0}/keys.txtにキーが必要です。"
@@ -9221,7 +9221,7 @@ msgstr "Wii Uのゲーム：.wua、.wud、.wux、またはcode、content、meta�
 msgid "3DS games: decrypted .3ds, .cci, .cxi, .3dsx or compressed dumps, or in .zip, .7z or .rar. Install CIA files with Install a CIA file. Encrypted games won't start: decrypt them on your 3DS with GodMode9."
 msgstr "3DSのゲーム：復号済みの.3ds、.cci、.cxi、.3dsx、Azaharの圧縮ダンプ（そのままか.zip・.7z・.rarアーカイブに入れたもの）で、ここか中のフォルダーに置きます。CIAファイルはインストールします（CIAファイルのインストール）。暗号化されたダンプは、キーの有無にかかわらず起動しません。先に3DSで復号してください（GodMode9）。"
 
-#: port/frontend/shell/settings.cpp:1256 port/main_ps5.cpp:603
+#: port/frontend/shell/settings.cpp:1256 port/main_ps5.cpp:609
 msgid "Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them."
 msgstr "Switch 2のゲームフォルダーにはExeFSとRomFSが必要です。各ゲームを専用フォルダーに入れ、更新データとDLCはLichiiが想定する場所に置いてください。"
 
@@ -9306,7 +9306,7 @@ msgstr "暗号化された.wudと.wuxにのみ必要です。"
 msgid "keys.txt is missing: only encrypted .wud and .wux need it"
 msgstr "keys.txtがありません：暗号化された.wudと.wuxにのみ必要です"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1316 port/frontend/shell/setup.cpp:350
 msgid "Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none."
 msgstr "暗号化された.wudと.wuxのダンプには、{0}/keys.txtにディスクキーが1行に1つずつ必要です。復号済みのダンプ、.wuaファイル、code、content、metaを含むフォルダーには不要です。"
@@ -9322,8 +9322,8 @@ msgid "Install from your drives, and add mods."
 msgstr "ドライブからのインストールとCemuのMOD。"
 
 #: port/frontend/shell/settings.cpp:1319
-msgid "Install updates and DLC found on your drives, and copy mods from ps5cemu/mods on a USB drive. Press Triangle on each for more."
-msgstr "ドライブで見つかった更新データと追加コンテンツをワンボタンでWii Uの本体保存メモリーにインストールし、USBドライブのps5cemu/modsフォルダーからCemuのMODをコピーします。各行の△で詳しく見られます。"
+msgid "Install updates and DLC found on your drives, and copy mods from playtendeux/mods on a USB drive. Press Triangle on each for more."
+msgstr "ドライブで見つかった更新データと追加コンテンツをワンボタンでWii Uの本体保存メモリーにインストールし、USBドライブのplaytendeux/modsフォルダーからCemuのMODをコピーします。各行の△で詳しく見られます。"
 
 #: port/frontend/shell/settings.cpp:1320
 msgid "Found on your drives. Install each with one press."
@@ -9338,12 +9338,12 @@ msgid "Mods from USB"
 msgstr "USBのMOD"
 
 #: port/frontend/shell/settings.cpp:1322
-msgid "Mods from ps5cemu/mods on your drives."
-msgstr "ドライブのps5cemu/modsフォルダーにあるCemuのMOD。"
+msgid "Mods from playtendeux/mods on your drives."
+msgstr "ドライブのplaytendeux/modsフォルダーにあるCemuのMOD。"
 
 #: port/frontend/shell/settings.cpp:1323
-msgid "Copies mods from ps5cemu/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
-msgstr "USBドライブのps5cemu/modsフォルダーにあるMODを、アプリのグラフィックパックにコピーします。それぞれのMODはそのゲームのグラフィックパックのページに表示され、オンにするまではオフのままです。MODとは、Cemuのグラフィックパック（rules.txtのあるフォルダー）か、rules.txtなしで共有されたものなら、contentフォルダーとaocフォルダーのあるフォルダーを、ゲームのタイトルIDの名前のフォルダーに入れたものです。ゲームのメニューにも「USBからMODを追加」があり、そのようなMODをそのゲームに割り当てます。詳しくはGitHubのガイド（docs/GUIDE.md）をご覧ください。"
+msgid "Copies mods from playtendeux/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
+msgstr "USBドライブのplaytendeux/modsフォルダーにあるMODを、アプリのグラフィックパックにコピーします。それぞれのMODはそのゲームのグラフィックパックのページに表示され、オンにするまではオフのままです。MODとは、Cemuのグラフィックパック（rules.txtのあるフォルダー）か、rules.txtなしで共有されたものなら、contentフォルダーとaocフォルダーのあるフォルダーを、ゲームのタイトルIDの名前のフォルダーに入れたものです。ゲームのメニューにも「USBからMODを追加」があり、そのようなMODをそのゲームに割り当てます。詳しくはGitHubのガイド（docs/GUIDE.md）をご覧ください。"
 
 #: port/frontend/shell/settings.cpp:1327
 msgid "Install a CIA file"
@@ -9520,8 +9520,8 @@ msgid "Every system's saves, save states and Wii U accounts."
 msgstr "すべての側のセーブデータ、ステートセーブ、Wii Uのアカウント。"
 
 #: port/frontend/shell/settings.cpp:1474
-msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to PS5CEMU-HAR-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
-msgstr "Wii Uのセーブデータ（すべてのアカウントのもの、アカウントも含む）、3DSのセーブデータ、追加データ、ステートセーブ、DSのセーブデータとステートセーブ、Switchのセーブデータ（ユーザープロフィールも含む）を、最初に接続したUSBドライブのPS5CEMU-HAR-savesに、日時の名前のフォルダーでコピーします。ゲームは含まないので、バックアップは小さく済みます。設定も一緒にコピーされます：ランチャーの設定、ゲームごとの設定、コントローラーの設定。"
+msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
+msgstr "Wii Uのセーブデータ（すべてのアカウントのもの、アカウントも含む）、3DSのセーブデータ、追加データ、ステートセーブ、DSのセーブデータとステートセーブ、Switchのセーブデータ（ユーザープロフィールも含む）を、最初に接続したUSBドライブのPlaytendeux-savesに、日時の名前のフォルダーでコピーします。ゲームは含まないので、バックアップは小さく済みます。設定も一緒にコピーされます：ランチャーの設定、ゲームごとの設定、コントローラーの設定。"
 
 #: port/frontend/shell/settings.cpp:1480 port/frontend/shell/settings.cpp:2348
 msgid "No backups found"
@@ -9539,7 +9539,7 @@ msgstr "先にバックアップするか、バックアップの入ったドラ
 msgid "Left and Right choose which backup, the newest first."
 msgstr "左右でバックアップを選びます（新しい順）。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1486
 msgid "Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts."
 msgstr "選んだバックアップのセーブデータを元の場所に戻します。今あるセーブデータは先に{0}/saves-beforeに移すので、何も失われません。バックアップにないセーブデータはそのままです。バックアップの設定も戻り、それを使うためにPlaytendeuxが再起動します。"
@@ -10424,7 +10424,7 @@ msgstr "GBAカートリッジのセーブデータ"
 msgid "Hold to move to saves-before on the PS5. You can restore it later."
 msgstr "長押しすると、PS5のsaves-beforeに移します。あとで戻せます。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2311
 msgid "Hold Cross to move these files to {0}/saves-before, in a dated folder. The game starts without them next time. Nothing is deleted."
 msgstr "×ボタンを長押しすると、これらのファイルを{0}/saves-beforeの日時の名前のフォルダーに移し、次回からゲームはこれらなしで起動します。何も削除されません。そこからコピーして戻すか、バックアップを復元すれば元に戻ります。"
@@ -10438,14 +10438,14 @@ msgid "Copy this game's saves to a USB drive."
 msgstr "このゲームのセーブデータを最初のUSBドライブにバックアップします。"
 
 #: port/frontend/shell/settings.cpp:2335
-msgid "Copies this game's saves and save states to PS5CEMU-HAR-saves on the first USB drive, in a dated folder."
-msgstr "このゲームのセーブデータ（Wii Uではすべてのアカウントのもの）とステートセーブを、最初に接続したUSBドライブのPS5CEMU-HAR-savesに、日時の名前のフォルダーでコピーします。すべての側のセーブデータのバックアップと同じ方法です。"
+msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
+msgstr "このゲームのセーブデータ（Wii Uではすべてのアカウントのもの）とステートセーブを、最初に接続したUSBドライブのPlaytendeux-savesに、日時の名前のフォルダーでコピーします。すべての側のセーブデータのバックアップと同じ方法です。"
 
 #: port/frontend/shell/settings.cpp:2351
 msgid "No backup with this game's saves was found."
 msgstr "接続中のドライブに、このゲームのセーブデータを含むバックアップはありません。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2353
 msgid "Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost."
 msgstr "選んだバックアップから、このゲームのセーブデータだけを元の場所に戻します。今あるセーブデータは先に{0}/saves-beforeに移すので、何も失われません。"
@@ -10455,8 +10455,8 @@ msgid "Copy the save to USB"
 msgstr "セーブデータをUSBにコピー"
 
 #: port/frontend/shell/settings.cpp:2363
-msgid "Copies the chosen player's save to USB/PS5-ECAM-exports, for use in another emulator."
-msgstr "選んだプレイヤーのセーブデータを、ほかのエミュレーターで使えるフォルダーとしてUSB/PS5-ECAM-exportsに保存します。"
+msgid "Copies the chosen player's save to USB/Playtendeux-exports, for use in another emulator."
+msgstr "選んだプレイヤーのセーブデータを、ほかのエミュレーターで使えるフォルダーとしてUSB/Playtendeux-exportsに保存します。"
 
 #. a Switch game's save taken from standalone ProsperoEden on the PS5 or from a USB drive
 #: port/frontend/shell/settings.cpp:2368
@@ -10469,8 +10469,8 @@ msgid "No saves found to import"
 msgstr "ProsperoEdenにもUSBドライブにもありません"
 
 #: port/frontend/shell/settings.cpp:2375
-msgid "Import from another Switch emulator on this PS5, USB/PS5-ECAM-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
-msgstr "このPS5の単体版ProsperoEden（各プレイヤーのセーブデータ）、USB/PS5-ECAM-imports/<タイトルID>、またはUSB/RyujinxにあるRyujinxのフォルダーのコピーから、選んだプレイヤーのセーブデータとして取り込みます。置き換えられるセーブデータは残ります。"
+msgid "Import from another Switch emulator on this PS5, USB/Playtendeux-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
+msgstr "このPS5の単体版ProsperoEden（各プレイヤーのセーブデータ）、USB/Playtendeux-imports/<タイトルID>、またはUSB/RyujinxにあるRyujinxのフォルダーのコピーから、選んだプレイヤーのセーブデータとして取り込みます。置き換えられるセーブデータは残ります。"
 
 #: port/frontend/shell/settings.cpp:2376
 msgid "Choose the player first in Settings > Players and saves > Players. Files are checked before replacing, and the old save is kept in save-transfer-recovery."
@@ -10525,7 +10525,7 @@ msgstr ""
 msgid "Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers."
 msgstr "セーブデータ：{0}/user/nand/user/save。更新データと追加コンテンツ：ゲームの横（ゲームごとのフォルダー内）か{1}/updates。MODとチート：{1}/mods。パッケージ画像と名前：{0}/covers（Edenがゲームを読んだ後）。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2460
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported."
 msgstr "セーブデータ：{0}/melonds/saves（初回はゲームの横の.savを取り込みます）。ステートセーブ：melonds/states。チート：melonds/cheats/<ゲームファイル>.mch（melonDS形式）。スロット2のGBAゲーム：melonds/slot2/<ゲームファイル>.gba。DSiのゲームとDSのワイヤレス通信には対応していません。"
@@ -10534,7 +10534,7 @@ msgstr "セーブデータ：{0}/melonds/saves（初回はゲームの横の.sav
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "オンにすると、ここに表示されるQRコードで、スマートフォンのブラウザーにゲームの2つ目の画面が開きます。インストールは不要で、スマートフォンはPS5と同じネットワークにある必要があります。"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2466
 msgid "Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices)."
 msgstr "フィギュアのダンプは{0}/figuresのskylanders、infinity、dimensionsに入れます。ここでポータルをオンにしてゲームを起動し、ゲーム内メニュー（タッチパッドボタン＋オプションボタン > USBデバイス）からフィギュアを置きます。"
@@ -10549,7 +10549,7 @@ msgstr "Playtendeuxは共同創業者のpremohq、JMUtechnologiesとPhononenom�
 msgid "The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0)."
 msgstr "本体のアイコン：RetroArch の XMB Monochrome（libretro チーム、CC BY 4.0）。"
 
-#. {0} is the app's version; {1} its data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
+#. {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
 #: port/frontend/shell/settings.cpp:2474
 msgid ""
 "Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the community graphic packs' authors.\n"
@@ -10890,7 +10890,7 @@ msgstr "JITメモリーも実行可能メモリーもありません：Wii Uの�
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "HENのJITメモリーも実行可能メモリーも用意できなかったため、Wii UのゲームはCemuのインタープリターで動作します。HENのアプリのジェイルブレイクリストにPPSA99360を追加して、Playtendeuxを起動し直してください。「設定 > 診断」で何を得られたかがわかります。"
 
-#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:944 port/libretro/game.cpp:1078 port/main_ps5.cpp:782 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:944 port/libretro/game.cpp:1078 port/main_ps5.cpp:788 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "この側のエミュレーターは、このPlaytendeuxに入っていません。"
 
@@ -11094,7 +11094,7 @@ msgstr "ファームウェアがあります：システムファイルが必要
 msgid "Your Switch's firmware"
 msgstr "Switchのファームウェア"
 
-#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:607
+#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:613
 msgid "Switch 2 keys"
 msgstr "Switch 2のキー"
 
@@ -11106,7 +11106,7 @@ msgstr "Lichii用のprod.keysが見つかりました"
 msgid "Your Switch 2 keys"
 msgstr "お使いのSwitch 2エミュレーターのキー"
 
-#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:609
+#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:615
 msgid "Switch 2 firmware"
 msgstr "Switch 2のファームウェア"
 
@@ -11553,7 +11553,7 @@ msgstr "ゲームを起動できませんでした"
 msgid "Your settings could not be read"
 msgstr "設定を読み込めませんでした"
 
-#. {0} is where the unreadable settings file is kept: /data/ps5cemu/ps5cemu.json.broken
+#. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
 #: port/frontend/shell/shell.cpp:264
 msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
 msgstr "ランチャーの設定ファイル ps5cemu.json に誤りがあるため、すべての設定がデフォルトに戻りました。元のファイルは {0} として残してあります。パソコンで直して ps5cemu.json として戻すか、そのままにしてください。"
@@ -12447,33 +12447,33 @@ msgstr "ログ：{0}、{1}/log.txt"
 msgid "Boot log not written (/data is unreachable)"
 msgstr "起動ログを書き込めませんでした（/dataにアクセスできません）"
 
-#: port/main_ps5.cpp:669
+#: port/main_ps5.cpp:675
 msgid "Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux."
 msgstr "Playtendeuxは/dataにアクセスできません。アプリのジェイルブレイクリストにPPSA99360を入れたHENかelfldrを読み込んでから、Playtendeuxを再起動してください。"
 
-#: port/main_ps5.cpp:789
+#: port/main_ps5.cpp:795
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "今回のセッション：Azahar（3DS）。CemuのエミュレートするWii Uは起動していません"
 
-#: port/main_ps5.cpp:814
+#: port/main_ps5.cpp:820
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "今回のセッション：melonDS（DS）。CemuのエミュレートするWii Uは起動していません"
 
-#: port/main_ps5.cpp:821
+#: port/main_ps5.cpp:827
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "今回のセッション：Cemu（Wii U）。Azaharのコアは起動していません"
 
-#: port/main_ps5.cpp:831
+#: port/main_ps5.cpp:837
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "JITメモリーがありません：Wii Uのゲームはずっと遅いインタープリターで動作します。PPSA99360はHENのアプリのジェイルブレイクリストに入っていますか？"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-#: port/main_ps5.cpp:895
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+#: port/main_ps5.cpp:901
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "ランチャーを起動できませんでした。理由は{0}/logsの起動ログにあります。"
 
-#. {0} is why; {1} the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the app's drive
-#: port/main_ps5.cpp:897
+#. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
+#: port/main_ps5.cpp:903
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "ランチャーを起動できませんでした：{0}。詳しくは{1}/logsの起動ログにあります。"
 

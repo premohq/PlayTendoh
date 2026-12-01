@@ -398,7 +398,7 @@ namespace ps5emu
 		{
 			// the other systems' folders too: the Switch's eden is on the app's drive with the rest now
 			static const char* const kSkipped[] = {"mlc01", "covers", "logs", "shaderCache", "cache", "graphicPacks", "azahar", "melonds", "eden",
-				"controllerProfiles", "gameProfiles", "themes", "figures", "amiibo", "saves-before", "PS5CEMU-HAR-saves", "PS5-ECAM-logs", "PS5CEMU-HAR-logs",
+				"controllerProfiles", "gameProfiles", "themes", "figures", "amiibo", "saves-before", "Playtendeux-saves", "Playtendeux-logs", "PS5CEMU-HAR-saves", "PS5-ECAM-logs", "PS5CEMU-HAR-logs",
 				"System Volume Information", "$RECYCLE.BIN", "homebrew", "etaHEN"};
 			if (name.empty() || name[0] == '.')
 				return true;

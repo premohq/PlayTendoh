@@ -233,7 +233,7 @@ namespace ps5settings
 		// MihawkGen's picture between each two frames of a game at two refreshes a frame or more
 		// (port/cemu/FrameGenPS5.h, #66): off until measured on the console
 		bool frameGeneration = false;
-		// ReShade's preset on the TV's picture (port/cemu/ReShadePS5.h): /data/ps5cemu/reshade's
+		// ReShade's preset on the TV's picture (port/cemu/ReShadePS5.h): /data/playtendeux/reshade's
 		// ReShadePreset.ini, or the game's own in presets/
 		bool reshade = false;
 		bool overlay = false;		  // Cemu's performance overlay from the start

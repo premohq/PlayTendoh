@@ -30,7 +30,7 @@ check(scrub('12:34:56 ps5log::Line 0100f2c0115b6000 30/60 fps') === '12:34:56 ps
 check(scrub('[driver] radv/ps5 submissions: 120 in 10 s, 30/60 fps') === '[driver] radv/ps5 submissions: 120 in 10 s, 30/60 fps', 'the driver line stays whole');
 check(scrub('games in /mnt/usb0/Family Games/Okafor/Wii U') === 'games in <path>', 'a path with spaces goes whole');
 check(scrub('copy of "C:\\Users\\Jordan\\Zelda.wua" made') === 'copy of "<path>/Zelda.wua" made', 'a Windows path is cut to its file');
-check(scrub('[saves] /data/ps5cemu/user/80000001/userdata.dat written') === '[saves] <path>/userdata.dat written', "a save's path is cut to its file");
+check(scrub('[saves] /data/playtendeux/user/80000001/userdata.dat written') === '[saves] <path>/userdata.dat written', "a save's path is cut to its file");
 
 const withLogs = validate({ ...good, result: 'crashed', logs: [
 	{ file: 'crash-20261110.txt', text: '[crash] SIGSEGV in the JIT, player Jordan at 10.0.0.9 /data/porpoise/debug/x.log' },

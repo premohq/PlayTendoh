@@ -138,15 +138,15 @@ int main() {
 	ps5saves::Finish();
 	// Transfer operations share the backup worker and are awaited by Finish before game launch.
 	ps5saves::GameRef transferGame; transferGame.side = 3; transferGame.titleId = 0x0100123412340000;
-	const fs::path imported = usb / "PS5-ECAM-imports/0100123412340000/account/main";
+	const fs::path imported = usb / "Playtendeux-imports/0100123412340000/account/main";
 	Put(imported, "portable save");
-	Check(ps5saves::StartSwitchImport(transferGame, profile, (usb / "PS5-ECAM-imports").string(), error), "save import starts on backup worker");
+	Check(ps5saves::StartSwitchImport(transferGame, profile, (usb / "Playtendeux-imports").string(), error), "save import starts on backup worker");
 	ps5saves::Finish(); status = ps5saves::Current();
 	Check(status.state == ps5saves::Status::State::Done && !status.settingsRestored, "Finish awaits import without restoring settings");
 	Check(Get(nxroot / profile / "0100123412340000/main") == "portable save", "worker import targets selected profile and title");
 	Check(ps5saves::StartSwitchExport(transferGame, profile, error), "plain-folder export starts on worker");
 	ps5saves::Finish(); status = ps5saves::Current();
 	Check(status.state == ps5saves::Status::State::Done && Get(fs::path(status.where) / "account/main") == "portable save", "worker export returns portable account folder");
-	Check(!ps5saves::StartSwitchImport(transferGame, "bad-profile", (usb / "PS5-ECAM-imports").string(), error), "malformed profile rejected before worker starts");
+	Check(!ps5saves::StartSwitchImport(transferGame, "bad-profile", (usb / "Playtendeux-imports").string(), error), "malformed profile rejected before worker starts");
 	return failures != 0;
 }

@@ -504,7 +504,7 @@ msgstr "A játékot nem sikerült elindítani."
 msgid "This is not a Wii U game Playtendeux can start."
 msgstr "Ez nem olyan Wii U-játék, amelyet a Playtendeux el tud indítani."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/emulator.cpp:841
 msgid "Its disc key is missing from {0}/keys.txt."
 msgstr "A lemezkulcsa hiányzik a {0}/keys.txt fájlból."
@@ -1491,7 +1491,7 @@ msgstr "A játék hangja. Balra és jobbra 10%-kal változtatja."
 msgid "Amiibo"
 msgstr "amiibo"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame.cpp:325 port/app/ingame3ds.cpp:773 port/eden/ingame.cpp:619
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
@@ -2232,7 +2232,7 @@ msgstr "A kereszt, balra vagy jobbra azonnal be- vagy kikapcsolja; legközelebbr
 msgid "No cheats for this game"
 msgstr "Ehhez a játékhoz nincsenek csalások"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:740
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
@@ -2243,7 +2243,7 @@ msgstr ""
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
 msgstr ""
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:743
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
@@ -3134,36 +3134,36 @@ msgstr "Telefon vagy táblagép a PS5 hálózatán. A hang a PS5-ön marad."
 msgid "Turn it off and on again once that is fixed."
 msgstr "Kapcsold ki, majd be, ha ez megoldódott."
 
-#: port/app/saves.cpp:326 port/app/saves.cpp:573
+#: port/app/saves.cpp:327 port/app/saves.cpp:574
 msgid "A save is still being moved. Try again in a moment."
 msgstr "Egy épp félretett mentés útban van: próbáld újra egy pillanat múlva."
 
-#: port/app/saves.cpp:333 port/app/saves.cpp:580
+#: port/app/saves.cpp:334 port/app/saves.cpp:581
 msgid "A save could not be moved: {0}"
 msgstr "Egy mentést nem sikerült félretenni: {0}"
 
 #. {0} says what could not be copied, with the system's own words
-#: port/app/saves.cpp:340 port/frontend/shell/discover.cpp:162
+#: port/app/saves.cpp:341 port/frontend/shell/discover.cpp:162
 msgid "A file could not be copied: {0}"
 msgstr "Egy fájlt nem sikerült másolni: {0}"
 
-#: port/app/saves.cpp:364
+#: port/app/saves.cpp:365
 msgid "This game has no title ID to find its saves by."
 msgstr "Ennek a játéknak nincs címazonosítója, amely alapján a mentései megtalálhatók."
 
-#: port/app/saves.cpp:369 port/app/saves.cpp:562 port/app/saves.cpp:718
+#: port/app/saves.cpp:370 port/app/saves.cpp:563 port/app/saves.cpp:721
 msgid "A backup is already running."
 msgstr "Már fut egy biztonsági mentés."
 
-#: port/app/saves.cpp:406 port/app/saves.cpp:759
+#: port/app/saves.cpp:407 port/app/saves.cpp:762
 msgid "No USB drive found. Plug in one formatted exFAT or FAT32."
 msgstr "Nem található USB-meghajtó: csatlakoztass egy exFAT vagy FAT32 formátumút."
 
-#: port/app/saves.cpp:648 port/app/saves.cpp:705
+#: port/app/saves.cpp:649 port/app/saves.cpp:708
 msgid "That backup no longer exists."
 msgstr "Az a biztonsági mentés már nincs meg."
 
-#: port/app/saves.cpp:717
+#: port/app/saves.cpp:720
 msgid "Choose a player first."
 msgstr "Előbb válassz játékost egy címazonosítóval rendelkező játékhoz."
 
@@ -3617,7 +3617,7 @@ msgstr "ez nem CIA-fájl, vagy sérült (ellenőrizd a fájl méretét)"
 msgid "the file could not be read"
 msgstr "a fájlt nem sikerült beolvasni"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/azahar/core.cpp:1235
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
@@ -3956,12 +3956,12 @@ msgstr "{0} bővített tárhely"
 msgid "Game"
 msgstr "Játék"
 
-#: port/frontend/actions.cpp:503 port/frontend/actions.cpp:582 port/main_ps5.cpp:605
+#: port/frontend/actions.cpp:503 port/frontend/actions.cpp:582 port/main_ps5.cpp:611
 msgid "Update"
 msgstr "Frissítés"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:504 port/frontend/actions.cpp:583 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1142 port/main_ps5.cpp:606
+#: port/frontend/actions.cpp:504 port/frontend/actions.cpp:583 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1142 port/main_ps5.cpp:612
 msgid "DLC"
 msgstr "DLC"
 
@@ -4136,7 +4136,7 @@ msgstr[1] ""
 
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/discover.cpp:331 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
 msgid "Found in {0}"
 msgstr "Megtalálva itt: {0}"
@@ -4912,11 +4912,11 @@ msgstr "Tedd a DS-játékaidat (.nds, önállóan vagy .zip, .7z vagy .rar arch�
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "A Switch 2-játékok mappáit ide tedd: {0}; mindegyikben legyen exefs/main és romfs/ (vagy base/exefs/main és romfs/). A frissítések maradjanak a játék mappájában."
 
-#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:608
+#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:614
 msgid "Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys."
 msgstr "Tedd a saját prod.keys fájlodat ide: {0}/keys. A Playtendeux és az Lichii nem tartalmaz kulcsokat."
 
-#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:610
+#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:616
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware."
 msgstr "Tedd a saját Switch-firmwarefájljaidat ide: {0}/firmware. Sem a Playtendeux, sem az Lichii nem tartalmaz firmware-t."
 
@@ -5604,7 +5604,7 @@ msgstr "Megtalálva itt: melonds/bios"
 msgid "Not found (most games run without it)"
 msgstr "Nincs (a melonDS beépített BIOS-a a legtöbb játékot futtatja)"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/pages.cpp:1449
 msgid "Missing (only .wud/.wux need it)"
 msgstr "Hiányzik (csak .wud/.wux esetén kell)"
@@ -8131,8 +8131,8 @@ msgid "No mods on your drives"
 msgstr "Nincs mod a meghajtóidon"
 
 #: port/frontend/shell/settings.cpp:462
-msgid "Copy each mod's folder into ps5cemu/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
-msgstr "Másold minden mod mappáját egy USB-meghajtó ps5cemu/mods mappájába, és csatlakoztasd. A mod egy Cemu grafikus csomag (egy rules.txt fájlt tartalmazó mappa), vagy egy mappa, amelyben a lecserélt fájlokhoz content és aoc mappák vannak. A GitHubon lévő útmutató, a docs/GUIDE.md, többet mond."
+msgid "Copy each mod's folder into playtendeux/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
+msgstr "Másold minden mod mappáját egy USB-meghajtó playtendeux/mods mappájába, és csatlakoztasd. A mod egy Cemu grafikus csomag (egy rules.txt fájlt tartalmazó mappa), vagy egy mappa, amelyben a lecserélt fájlokhoz content és aoc mappák vannak. A GitHubon lévő útmutató, a docs/GUIDE.md, többet mond."
 
 #: port/frontend/shell/settings.cpp:468
 msgid "Copying mods from your drives…"
@@ -8155,8 +8155,8 @@ msgstr[0] "{0} mod hozzáadva."
 msgstr[1] "{0} mod hozzáadva."
 
 #: port/frontend/shell/settings.cpp:504
-msgid "No mods found in ps5cemu/mods on your drives."
-msgstr "A meghajtóid ps5cemu/mods mappáiban nincs sem rules.txt fájlt tartalmazó mappa, sem content, aoc vagy code mappát tartalmazó mappa."
+msgid "No mods found in playtendeux/mods on your drives."
+msgstr "A meghajtóid playtendeux/mods mappáiban nincs sem rules.txt fájlt tartalmazó mappa, sem content, aoc vagy code mappát tartalmazó mappa."
 
 #: port/frontend/shell/settings.cpp:508
 msgid "Turn them on in their games' Graphic packs."
@@ -8528,7 +8528,7 @@ msgstr "Kisimítja a játék textúráit nagyításkor; a Nincs úgy hagyja őke
 msgid "Texture packs from azahar/load/textures."
 msgstr "Textúracsomagok az azahar/load/textures mappából."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:809
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "Textúracsomagok a {0}/azahar/load/textures/<címazonosító> mappában, ahogy az asztali Azahar betölti őket."
@@ -9240,7 +9240,7 @@ msgstr "Azokhoz a DS-játékokhoz, amelyek egy GBA-játékot olvasnak a második
 msgid "Put the GBA game in {0}/slot2 named like the DS game, ending .gba, with its .sav if it has one. Its save is then kept in {0}/slot2-saves; your files are not changed. Applies to the next game."
 msgstr "Tedd a GBA-játékot a {0}/slot2 mappába a DS-játék fájlnevével, .gba végződéssel, és mellé a .sav fájlját, ha van. A kazetta mentése ezután a {0}/slot2-saves mappában van, az oda tett fájljaid pedig sosem változnak. Az a DS-játék, amelyhez nincs ott kazetta, üres foglalattal indul. A következő játéktól érvényes."
 
-#: port/frontend/shell/settings.cpp:1250 port/frontend/shell/setup.cpp:292 port/main_ps5.cpp:602 port/main_ps5.cpp:605 port/main_ps5.cpp:606
+#: port/frontend/shell/settings.cpp:1250 port/frontend/shell/setup.cpp:292 port/main_ps5.cpp:608 port/main_ps5.cpp:611 port/main_ps5.cpp:612
 msgid "Switch 2 games"
 msgstr "Switch 2-játékok"
 
@@ -9248,7 +9248,7 @@ msgstr "Switch 2-játékok"
 msgid "Where your games are. Cross picks another."
 msgstr "Hol vannak a játékaid. A Kereszt másik mappát választ."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1254
 msgid "Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt."
 msgstr "A Wii U-játékaid: .wua, .wud, .wux, vagy code, content és meta mappák, önállóan vagy .zip, .7z vagy .rar archívumban. A titkosított .wud és .wux fájlokhoz kellenek a kulcsaik a {0}/keys.txt fájlban."
@@ -9257,7 +9257,7 @@ msgstr "A Wii U-játékaid: .wua, .wud, .wux, vagy code, content és meta mappá
 msgid "3DS games: decrypted .3ds, .cci, .cxi, .3dsx or compressed dumps, or in .zip, .7z or .rar. Install CIA files with Install a CIA file. Encrypted games won't start: decrypt them on your 3DS with GodMode9."
 msgstr "A 3DS-játékaid: .3ds vagy .cci, .cxi, .3dsx és az Azahar tömörített dumpjai, visszafejtve, önállóan vagy .zip, .7z vagy .rar archívumban, itt vagy az almappákban. A CIA-fájlok telepíthetők (CIA-fájl telepítése). A titkosított dumpok nem indulnak, kulccsal sem: előbb fejtsd vissza őket a 3DS-eden (GodMode9)."
 
-#: port/frontend/shell/settings.cpp:1256 port/main_ps5.cpp:603
+#: port/frontend/shell/settings.cpp:1256 port/main_ps5.cpp:609
 msgid "Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them."
 msgstr "A Switch 2-játékok mappáihoz ExeFS és RomFS szükséges. Minden játékot külön mappába tegyél; a frissítéseket és DLC-ket ott tartsd, ahol az Lichii keresi őket."
 
@@ -9342,7 +9342,7 @@ msgstr "Csak a titkosított .wud és .wux fájlokhoz kellenek."
 msgid "keys.txt is missing: only encrypted .wud and .wux need it"
 msgstr "keys.txt hiányzik: csak a titkosított .wud és .wux fájlokhoz kell"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1316 port/frontend/shell/setup.cpp:350
 msgid "Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none."
 msgstr "A titkosított .wud és .wux dumpokhoz kellenek a lemezkulcsaik, soronként egy, ebben a fájlban: {0}/keys.txt. A visszafejtett dumpoknak, a .wua fájloknak és a code, content és meta mappáknak nem kell."
@@ -9358,8 +9358,8 @@ msgid "Install from your drives, and add mods."
 msgstr "Telepítés a meghajtóidról és Cemu-modok."
 
 #: port/frontend/shell/settings.cpp:1319
-msgid "Install updates and DLC found on your drives, and copy mods from ps5cemu/mods on a USB drive. Press Triangle on each for more."
-msgstr "A meghajtóidon talált frissítések és DLC-k, mindegyik egy gombnyomással a Wii U tárhelyére telepítve, és az USB-meghajtó ps5cemu/mods mappájából másolt Cemu-modok. A Háromszög minden sornál többet mond."
+msgid "Install updates and DLC found on your drives, and copy mods from playtendeux/mods on a USB drive. Press Triangle on each for more."
+msgstr "A meghajtóidon talált frissítések és DLC-k, mindegyik egy gombnyomással a Wii U tárhelyére telepítve, és az USB-meghajtó playtendeux/mods mappájából másolt Cemu-modok. A Háromszög minden sornál többet mond."
 
 #: port/frontend/shell/settings.cpp:1320
 msgid "Found on your drives. Install each with one press."
@@ -9374,12 +9374,12 @@ msgid "Mods from USB"
 msgstr "Modok USB-ről"
 
 #: port/frontend/shell/settings.cpp:1322
-msgid "Mods from ps5cemu/mods on your drives."
-msgstr "Cemu-modok a meghajtóid ps5cemu/mods mappájából."
+msgid "Mods from playtendeux/mods on your drives."
+msgstr "Cemu-modok a meghajtóid playtendeux/mods mappájából."
 
 #: port/frontend/shell/settings.cpp:1323
-msgid "Copies mods from ps5cemu/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
-msgstr "Átmásolja az USB-meghajtó ps5cemu/mods mappájában lévő modokat az alkalmazás grafikus csomagjai közé, ahol mindegyik megjelenik a játéka Grafikus csomagok oldalán, kikapcsolva, amíg be nem kapcsolod. A mod egy Cemu grafikus csomag (egy rules.txt fájlt tartalmazó mappa), vagy ha anélkül osztották meg, egy content és aoc mappákat tartalmazó mappa a játéka címazonosítójáról elnevezett mappában. A játék menüjében is van Modok hozzáadása USB-ről, amely az ilyen modokat ahhoz a játékhoz rendeli. A GitHubon lévő útmutató, a docs/GUIDE.md, többet mond."
+msgid "Copies mods from playtendeux/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
+msgstr "Átmásolja az USB-meghajtó playtendeux/mods mappájában lévő modokat az alkalmazás grafikus csomagjai közé, ahol mindegyik megjelenik a játéka Grafikus csomagok oldalán, kikapcsolva, amíg be nem kapcsolod. A mod egy Cemu grafikus csomag (egy rules.txt fájlt tartalmazó mappa), vagy ha anélkül osztották meg, egy content és aoc mappákat tartalmazó mappa a játéka címazonosítójáról elnevezett mappában. A játék menüjében is van Modok hozzáadása USB-ről, amely az ilyen modokat ahhoz a játékhoz rendeli. A GitHubon lévő útmutató, a docs/GUIDE.md, többet mond."
 
 #: port/frontend/shell/settings.cpp:1327
 msgid "Install a CIA file"
@@ -9557,8 +9557,8 @@ msgid "Every system's saves, save states and Wii U accounts."
 msgstr "Minden oldal mentései, mentett állapotai és Wii U-fiókjai."
 
 #: port/frontend/shell/settings.cpp:1474
-msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to PS5CEMU-HAR-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
-msgstr "Átmásolja a Wii U mentéseit (minden fiókét, a fiókokkal együtt), a 3DS mentéseit, extra adatait és mentett állapotait, a DS mentéseit és mentett állapotait, valamint a Switch mentéseit a felhasználói profiljaival együtt az első csatlakoztatott USB-meghajtó PS5CEMU-HAR-saves mappájába, egy dátummal és idővel elnevezett mappába. A játékokat soha, így a biztonsági mentés kicsi marad. A beállítások is velük mennek: az indítóé, az egyes játékok sajátjai és a kontrollereké."
+msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
+msgstr "Átmásolja a Wii U mentéseit (minden fiókét, a fiókokkal együtt), a 3DS mentéseit, extra adatait és mentett állapotait, a DS mentéseit és mentett állapotait, valamint a Switch mentéseit a felhasználói profiljaival együtt az első csatlakoztatott USB-meghajtó Playtendeux-saves mappájába, egy dátummal és idővel elnevezett mappába. A játékokat soha, így a biztonsági mentés kicsi marad. A beállítások is velük mennek: az indítóé, az egyes játékok sajátjai és a kontrollereké."
 
 #: port/frontend/shell/settings.cpp:1480 port/frontend/shell/settings.cpp:2348
 msgid "No backups found"
@@ -9576,7 +9576,7 @@ msgstr "Előbb készíts biztonsági mentést, vagy csatlakoztasd a mentéseidet
 msgid "Left and Right choose which backup, the newest first."
 msgstr "A Bal és a Jobb választja ki a biztonsági mentést, a legújabbal kezdve."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1486
 msgid "Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts."
 msgstr "A kiválasztott biztonsági mentés mentéseit oda teszi vissza, ahonnan jöttek. Az ott lévő jelenlegi mentések előbb a {0}/saves-before mappába kerülnek, így semmi sem vész el; azok a mentések, amelyek nincsenek a biztonsági mentésben, maradnak, ahogy vannak. A beállításai is visszakerülnek, és a Playtendeux újraindul, hogy használja őket."
@@ -10466,7 +10466,7 @@ msgstr "A GBA-kazetta mentése"
 msgid "Hold to move to saves-before on the PS5. You can restore it later."
 msgstr "Nyomva tartva: a PS5-ön a saves-before mappába kerül, így visszahozható."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2311
 msgid "Hold Cross to move these files to {0}/saves-before, in a dated folder. The game starts without them next time. Nothing is deleted."
 msgstr "A kereszt nyomva tartása a fájlokat a {0}/saves-before alá teszi, egy dátummal és időponttal elnevezett mappába, és a játék legközelebb nélkülük indul. Semmi sem törlődik: másold vissza onnan (vagy állíts vissza egy biztonsági mentést), ha újra kellenek."
@@ -10480,14 +10480,14 @@ msgid "Copy this game's saves to a USB drive."
 msgstr "A játék mentései az első USB-meghajtóra."
 
 #: port/frontend/shell/settings.cpp:2335
-msgid "Copies this game's saves and save states to PS5CEMU-HAR-saves on the first USB drive, in a dated folder."
-msgstr "A játék mentéseit (Wii U-n minden fiókét) és mentett állapotait a PS5CEMU-HAR-saves mappába másolja az első csatlakoztatott USB-meghajtón, egy dátummal és időponttal elnevezett mappába, ugyanúgy, mint minden oldal mentéseinek biztonsági mentésekor."
+msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
+msgstr "A játék mentéseit (Wii U-n minden fiókét) és mentett állapotait a Playtendeux-saves mappába másolja az első csatlakoztatott USB-meghajtón, egy dátummal és időponttal elnevezett mappába, ugyanúgy, mint minden oldal mentéseinek biztonsági mentésekor."
 
 #: port/frontend/shell/settings.cpp:2351
 msgid "No backup with this game's saves was found."
 msgstr "A csatlakoztatott meghajtók egyik biztonsági mentésében sincsenek a játék mentései."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2353
 msgid "Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost."
 msgstr "A játék mentéseit a kiválasztott biztonsági mentésből oda teszi vissza, ahonnan jöttek, és semmi mást. A jelenlegi mentései előbb a {0}/saves-before mappába kerülnek, így semmi sem vész el."
@@ -10497,8 +10497,8 @@ msgid "Copy the save to USB"
 msgstr "Mentés másolása USB-re"
 
 #: port/frontend/shell/settings.cpp:2363
-msgid "Copies the chosen player's save to USB/PS5-ECAM-exports, for use in another emulator."
-msgstr "A kiválasztott játékos mentése a USB/PS5-ECAM-exports mappában, olyan mappákként, amelyeket egy másik emulátor átvehet."
+msgid "Copies the chosen player's save to USB/Playtendeux-exports, for use in another emulator."
+msgstr "A kiválasztott játékos mentése a USB/Playtendeux-exports mappában, olyan mappákként, amelyeket egy másik emulátor átvehet."
 
 #. a Switch game's save taken from standalone ProsperoEden on the PS5 or from a USB drive
 #: port/frontend/shell/settings.cpp:2368
@@ -10511,8 +10511,8 @@ msgid "No saves found to import"
 msgstr "Nincs a ProsperoEdenben és egy USB-meghajtón sem"
 
 #: port/frontend/shell/settings.cpp:2375
-msgid "Import from another Switch emulator on this PS5, USB/PS5-ECAM-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
-msgstr "A PS5-ön lévő önálló ProsperoEdenből (bármelyik játékosa mentéséből), a USB/PS5-ECAM-imports/<címazonosító> mappából vagy a Ryujinx mappájának másolatából a USB/Ryujinx mappában, a kiválasztott játékos mentéseként. A lecserélt mentés megmarad."
+msgid "Import from another Switch emulator on this PS5, USB/Playtendeux-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
+msgstr "A PS5-ön lévő önálló ProsperoEdenből (bármelyik játékosa mentéséből), a USB/Playtendeux-imports/<címazonosító> mappából vagy a Ryujinx mappájának másolatából a USB/Ryujinx mappában, a kiválasztott játékos mentéseként. A lecserélt mentés megmarad."
 
 #: port/frontend/shell/settings.cpp:2376
 msgid "Choose the player first in Settings > Players and saves > Players. Files are checked before replacing, and the old save is kept in save-transfer-recovery."
@@ -10568,7 +10568,7 @@ msgstr ""
 msgid "Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers."
 msgstr "Mentések: {0}/user/nand/user/save. Frissítések és DLC-k: a játék mellett, a saját mappájában, vagy itt: {1}/updates. Modok és csalások: {1}/mods. Borítók és nevek: {0}/covers, miután az Eden beolvasott egy játékot."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2460
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported."
 msgstr "Mentések: {0}/melonds/saves (a játék melletti .sav fájlt az első alkalommal átveszi). Mentett állapotok: melonds/states. Csalások: melonds/cheats/<játékfájl>.mch, melonDS-formátumban. GBA-játék a 2-es foglalathoz: melonds/slot2/<játékfájl>.gba. A DSi-játékok és a DS vezeték nélküli funkciója nem támogatott."
@@ -10577,7 +10577,7 @@ msgstr "Mentések: {0}/melonds/saves (a játék melletti .sav fájlt az első al
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Bekapcsolva egy itteni QR-kód megnyitja a játék második képernyőjét egy telefon böngészőjében. Nem kell semmit telepíteni; a telefonnak a PS5 hálózatán kell lennie."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2466
 msgid "Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices)."
 msgstr "A figuradumpok helye {0}/figures: skylanders, infinity és dimensions. Kapcsolj be itt egy portált, indítsd el a játékot, majd helyezz rá figurákat a játék menüjéből (érintőpanel-kattintás + OPTIONS > USB-eszközök)."
@@ -10592,7 +10592,7 @@ msgstr "A Playtendeux-t társalapítói, premohq, JMUtechnologies és Phononenom
 msgid "The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0)."
 msgstr "A konzolok ikonjai: a RetroArch XMB Monochrome készlete, a libretro csapattól (CC BY 4.0)."
 
-#. {0} is the app's version; {1} its data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
+#. {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
 #: port/frontend/shell/settings.cpp:2474
 msgid ""
 "Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the community graphic packs' authors.\n"
@@ -10935,7 +10935,7 @@ msgstr "Nincs JIT- és végrehajtható memória: a Wii U-játékok a sokkal lass
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "Sem a HEN-ed JIT-memóriáját, sem végrehajtható memóriát nem sikerült létrehozni, így a Wii U-játékok a Cemu értelmezőjére váltanak. Add hozzá a PPSA99360-at a HEN-ed alkalmazás-jailbreak listájához, majd indítsd újra a Playtendeux-t; a Beállítások > Diagnosztika mutatja, mit kapott."
 
-#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:944 port/libretro/game.cpp:1078 port/main_ps5.cpp:782 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:944 port/libretro/game.cpp:1078 port/main_ps5.cpp:788 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "Ennek az oldalnak az emulátora nincs benne a Playtendeux ezen példányában."
 
@@ -11141,7 +11141,7 @@ msgstr "Firmware megtalálva: a rendszerfájlokat igénylő játékok is elindul
 msgid "Your Switch's firmware"
 msgstr "A Switched firmware-je"
 
-#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:607
+#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:613
 msgid "Switch 2 keys"
 msgstr "Switch 2-kulcsok"
 
@@ -11153,7 +11153,7 @@ msgstr "Az Lichii prod.keys fájlja megtalálható"
 msgid "Your Switch 2 keys"
 msgstr "A Switch 2-emulátorod kulcsai"
 
-#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:609
+#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:615
 msgid "Switch 2 firmware"
 msgstr "Switch 2-firmware"
 
@@ -11607,7 +11607,7 @@ msgstr "A játék nem tudott elindulni"
 msgid "Your settings could not be read"
 msgstr "A beállításaidat nem sikerült beolvasni"
 
-#. {0} is where the unreadable settings file is kept: /data/ps5cemu/ps5cemu.json.broken
+#. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
 #: port/frontend/shell/shell.cpp:264
 msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
 msgstr "Az indító beállításfájljában, a ps5cemu.json-ban hiba van, ezért minden beállítás visszaállt az alapértelmezettre. A fájl eredeti formájában {0} néven megmaradt: javítsd ki egy számítógépen, és tedd vissza ps5cemu.json néven, vagy hagyd így."
@@ -12507,33 +12507,33 @@ msgstr "Naplók: {0}, {1}/log.txt"
 msgid "Boot log not written (/data is unreachable)"
 msgstr "Indítási napló nincs megírva (a /data nem érhető el)"
 
-#: port/main_ps5.cpp:669
+#: port/main_ps5.cpp:675
 msgid "Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux."
 msgstr "A Playtendeux nem éri el a /data mappát. Tölts be egy HEN-t, amelynek alkalmazás-jailbreak listáján szerepel a PPSA99360, vagy az elfldr-t, majd indítsd újra a Playtendeux-t."
 
-#: port/main_ps5.cpp:789
+#: port/main_ps5.cpp:795
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "Ez a munkamenet: Azahar (3DS); a Cemu emulált Wii U-ja nincs elindítva"
 
-#: port/main_ps5.cpp:814
+#: port/main_ps5.cpp:820
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "Ez a munkamenet: melonDS (DS); a Cemu emulált Wii U-ja nincs elindítva"
 
-#: port/main_ps5.cpp:821
+#: port/main_ps5.cpp:827
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "Ez a munkamenet: Cemu (Wii U); az Azahar magja nincs elindítva"
 
-#: port/main_ps5.cpp:831
+#: port/main_ps5.cpp:837
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "Nincs JIT-memória: a Wii U-játékok az értelmezőn futnak, sokkal lassabban. Szerepel a PPSA99360 a HEN-ed alkalmazás-jailbreak listáján?"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-#: port/main_ps5.cpp:895
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+#: port/main_ps5.cpp:901
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "Az indító nem tudott elindulni. Az okát a {0}/logs mappában lévő indítási napló írja le."
 
-#. {0} is why; {1} the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the app's drive
-#: port/main_ps5.cpp:897
+#. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
+#: port/main_ps5.cpp:903
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "Az indító nem tudott elindulni: {0}. A {1}/logs alatti indítási naplóban több részlet van."
 

@@ -5,7 +5,7 @@
 // shared folder (those the computer lists, Left and Right), a folder inside, the sign-in, then Test, Save
 // and Remove (held). A test, the search for a computer's shared folders and the look around the network
 // each run on a thread of their own; the sheet looks for their answers each frame. Saved shares are
-// /data/ps5cemu/network-shares.txt, and each is a tab of the folder browser (pages.cpp).
+// /data/playtendeux/network-shares.txt, and each is a tab of the folder browser (pages.cpp).
 
 #include "shell_internal.h"
 #include "../actions.h"

@@ -498,7 +498,7 @@ namespace ps5usb
 	}
 	std::string Folder(Device device)
 	{
-		return std::string("/data/ps5cemu/figures/") + (device == Device::Skylanders ? "skylanders" : device == Device::Infinity ? "infinity" : "dimensions");
+		return std::string("/data/playtendeux/figures/") + (device == Device::Skylanders ? "skylanders" : device == Device::Infinity ? "infinity" : "dimensions");
 	}
 	bool Enabled(Device device) { return s_usbOn[(int)device]; }
 	void SetEnabled(Device device, bool on) { s_usbOn[(int)device] = on; }

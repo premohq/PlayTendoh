@@ -736,10 +736,10 @@ namespace ps5ingame3ds
 					Tr("Cross, Left or Right turns it on or off. It is remembered.")});
 			if (cheats.empty())
 				cheatRows.rows.push_back({"nocheats", Tr("No cheats for this game"), "", false,
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					single ? Tr("Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game.") :
 					ds ? TrF("Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game.", ecam_layout::Parent(ps5paths::MelonDs())) :
-						 // tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+						 // tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 						 TrF("Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game.", ecam_layout::Parent(ps5paths::Azahar()))});
 			else
 				// tr: how many of the game's cheats are on: {0} of {1}
@@ -769,7 +769,7 @@ namespace ps5ingame3ds
 			{
 				rows.push_back({"amiibos", Tr("Amiibo"), amiibo, false, Tr("Scan an amiibo when the game asks for one."), {
 					{"amiibo", Tr("Amiibo"), amiibo, true,
-						// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+						// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 						noAmiibo ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Root()) :
 								   Tr("Left and Right choose an amiibo. Cross scans it.")},
 					{"noamiibo", Tr("Remove amiibo"), amiiboMessage, false, Tr("Takes the amiibo off the reader.")},

@@ -20,8 +20,8 @@
 namespace ecam_layout
 {
     // The launcher's data folder at the top of the drive the app is installed on (its DecideRoot):
-    // the app's name before 5.0.0
-    inline constexpr const char* kDriveData = "PS5CEMU-HAR-data";
+    // the app's name (6.0; PS5CEMU-HAR-data before it, which the app moves into it at a start)
+    inline constexpr const char* kDriveData = "Playtendeux-data";
     inline constexpr const char* kMarker = ".ecam-separated-v2";
     inline constexpr const char* kVersion = "ecam-system-layout-v2\n";
     inline std::string Parent(const std::string& path)

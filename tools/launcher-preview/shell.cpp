@@ -169,7 +169,7 @@ int main(int argc, char* argv[])
 	ps5lang::Load(settings.ui.language);
 	ps5launcher::Status status;
 	status.diagnostics = {"Playtendeux preview: Cemu at 32e6628, Azahar at 4aef900", "Jailbroken by the HEN: /data reachable, executable memory",
-		"Boot log: /data/ps5cemu/logs/boot.log", "Cemu's log: " + ps5paths::CemuRoot() + "/log.txt"};
+		"Boot log: /data/playtendeux/logs/boot.log", "Cemu's log: " + ps5paths::CemuRoot() + "/log.txt"};
 	if (std::getenv("PREVIEW_NO_DATA"))
 		status.notice = status.notice3ds = status.noticeDs = status.noticeSwitch =
 			"Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux.";

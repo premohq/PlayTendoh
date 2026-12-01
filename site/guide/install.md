@@ -58,7 +58,7 @@ When it's right, this file exists:
 
 The app can live at the top of a drive instead: in a `homebrew/PPSA99360` folder on it (the PS5 sees that
 as `/mnt/usb0/homebrew/PPSA99360`, or `/mnt/ext0/homebrew/PPSA99360` for the extended storage).
-Playtendeux then keeps its own files on that drive too, in a `PS5CEMU-HAR-data` folder beside it, with each
+Playtendeux then keeps its own files on that drive too, in a `Playtendeux-data` folder beside it, with each
 system's folder beside that ([Where your files go](files.md#app-on-a-drive)). Use this when the PS5's own
 storage is full; otherwise `/data/homebrew` is simpler.
 

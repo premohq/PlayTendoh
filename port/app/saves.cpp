@@ -34,7 +34,8 @@ namespace ps5saves
 	{
 		// the backups' folder on a USB drive: the app's name before 5.0.0, kept, so the backups made
 		// before are found and new ones go beside them
-		constexpr const char* kFolder = "PS5CEMU-HAR-saves";
+		constexpr const char* kFolder = "Playtendeux-saves";
+		constexpr const char* kFolderBefore = "PS5CEMU-HAR-saves"; // the backups made before Playtendeux, still restored
 		// The host tests use a disposable mount root; production keeps the console's /mnt paths.
 #ifndef PS5CEMU_USB_ROOT
 #define PS5CEMU_USB_ROOT "/mnt"
@@ -119,7 +120,7 @@ namespace ps5saves
 		}
 
 		// Where a file a restore replaces is kept: saves-before/<stamp> in the data folder, in its shape
-		// there; Eden's, in /data/ps5cemu's whatever the data folder, as a rename does not cross drives
+		// there; Eden's, in /data/playtendeux's whatever the data folder, as a rename does not cross drives
 		fs::path KeptPath(const std::string& stamp, const fs::path& file)
 		{
 			// Each system keeps replaced saves on its own filesystem, including Eden on /data
@@ -661,8 +662,10 @@ namespace ps5saves
 		drives.push_back(std::string(PS5CEMU_USB_ROOT) + "/ext0");
 		drives.push_back(std::string(PS5CEMU_USB_ROOT) + "/ext1");
 		for (const std::string& drive : drives)
+			for (const char* name : {kFolder, kFolderBefore})
 		{
-			const fs::path folder = fs::path(drive) / kFolder;
+			const fs::path folder = fs::path(drive) / name;
+			ec.clear();
 			if (!fs::is_directory(folder, ec))
 				continue;
 			for (auto it = fs::directory_iterator(folder, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
@@ -744,7 +747,7 @@ namespace ps5saves
 							std::error_code ec;
 							const fs::path usb = UsbDrive(drive);
 							if (!fs::is_directory(usb, ec)) continue;
-							const fs::path exports = usb / "PS5-ECAM-exports";
+							const fs::path exports = usb / "Playtendeux-exports";
 							fs::create_directories(exports, ec);
 							if (ec) continue;
 							for (int suffix = 0; suffix < 1000; suffix++)

@@ -260,7 +260,7 @@ namespace ps5shell
 		{
 			ps5log::Line("[settings] ps5cemu.json could not be read: kept as {}, the defaults used", broken);
 			OpenHelp(Tr("Your settings could not be read"),
-				// tr: {0} is where the unreadable settings file is kept: /data/ps5cemu/ps5cemu.json.broken
+				// tr: {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
 				TrF("The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like.",
 					broken));
 		}

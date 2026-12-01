@@ -156,7 +156,7 @@ namespace ps5ingame3ds
 	bool TakeUndoRequest();
 
 	// The same page's amiibo and cheats. From the game's loop: the amiibo files (names in
-	// /data/ps5cemu/amiibo), the game's cheats (name, on) and what came of the last request; for it,
+	// /data/playtendeux/amiibo), the game's cheats (name, on) and what came of the last request; for it,
 	// what the menu asked for, once.
 	void SetExtras(const std::vector<std::string>& amiibo, const std::vector<std::pair<std::string, bool>>& cheats);
 	void SetExtrasMessage(const std::string& message);

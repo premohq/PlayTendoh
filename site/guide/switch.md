@@ -94,7 +94,7 @@ them. Choices apply from the game's next start; the files are never moved.
 ## In a game {#in-game}
 
 - **Touchpad click + Options** opens Playtendeux's in-game menu: graphics, speed limit, volume, controls,
-  **amiibo** (from `/data/ps5cemu/amiibo`), the multiplayer room, and Quit to the library. The game keeps
+  **amiibo** (from `/data/playtendeux/amiibo`), the multiplayer room, and Quit to the library. The game keeps
   running behind it.
 - **A game that stops answering**, its menu too: hold **L1** and click the touchpad's left side. That
   leaves the game, and if it won't stop, Playtendeux starts again by itself within half a minute.
@@ -112,8 +112,8 @@ Saves are in `/data/eden/user/nand/user/save`, and **Settings > Backups** takes 
 system's. A game's **Saves** page backs up and restores that game's alone, and moves a save between
 consoles:
 
-- **To a USB drive:** into `PS5-ECAM-exports`, as folders another emulator can take.
-- **From a USB drive:** from `PS5-ECAM-imports/<title ID>`, or a copy of Ryujinx's folder in `Ryujinx`.
+- **To a USB drive:** into `Playtendeux-exports`, as folders another emulator can take.
+- **From a USB drive:** from `Playtendeux-imports/<title ID>`, or a copy of Ryujinx's folder in `Ryujinx`.
 - **From standalone ProsperoEden** on the same PS5: **Take a save** lists its players by name.
 
 Every file is checked before a save is replaced, and the one it replaces is kept in

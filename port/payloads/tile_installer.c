@@ -2,7 +2,7 @@
 // PS5-ECAM: puts the home screen tiles the app made into /data/homebrew (app/forwarders.h).
 //
 // /data/homebrew is root's: without a HEN the app's sandbox can read it but not make folders in it.
-// So the app writes each tile, whole, in /data/ps5cemu/tiles/pending/<title ID> (psfwd_write) and
+// So the app writes each tile, whole, in /data/playtendeux/tiles/pending/<title ID> (psfwd_write) and
 // sends this payload to elfldr, the console's payload loader on 127.0.0.1:9021, which runs it as
 // root. For each pending tile it:
 //   - takes only a PS5 Forwarder Format folder (eboot.bin, sce_sys/param.json, forwarder.json) whose
@@ -13,7 +13,7 @@
 //   - moves the folder in (a rename, both being on /data; a copy where they are not), gives it the
 //     modes all homebrew there has (0777: eboot.bin must be executable), and writes <title ID>.result
 //     beside the pending folder: "ok", or "error <errno> <what>".
-// Then, for each request in /data/ps5cemu/tiles/remove (a file named by a title ID), it takes that tile
+// Then, for each request in /data/playtendeux/tiles/remove (a file named by a title ID), it takes that tile
 // away, only when /data/homebrew/<title ID> is itself such a tile, and answers in <title ID>.result
 // beside the request. Last, it gives the same modes to every PS5-ECAM tile already in /data/homebrew
 // (those of the first helper, which left eboot.bin 0666), and exits. It reads and writes nothing else.
@@ -26,8 +26,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define PENDING "/data/ps5cemu/tiles/pending"
-#define REMOVE "/data/ps5cemu/tiles/remove"
+#define PENDING "/data/playtendeux/tiles/pending"
+#define REMOVE "/data/playtendeux/tiles/remove"
 #define HOMEBREW "/data/homebrew"
 #define TARGET "PPSA99360"
 

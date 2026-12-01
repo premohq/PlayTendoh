@@ -69,7 +69,7 @@ namespace ps5settings
 		}
 
 		// relocate: a folder in the data folder follows it to a drive (the Switch's does not: Eden's
-		// program resolves /data/eden or its legacy /data/ps5cemu/eden wherever ours is)
+		// program resolves /data/eden or its legacy /data/playtendeux/eden wherever ours is)
 		void ReadN3ds(const rapidjson::Value& json, N3ds& n3ds, bool relocate = true)
 		{
 			ReadInt(json, "retroBackend", n3ds.retroBackend, 0, 1);
@@ -435,7 +435,7 @@ namespace ps5settings
 		for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
 			if (json.HasMember(ps5retro::kSystems[i].key) && json[ps5retro::kSystems[i].key].IsObject()) ReadN3ds(json[ps5retro::kSystems[i].key], settings.retro[i], false);
 
-		// the Switch's default games folder, saved while Eden's folder was another (/data/ps5cemu/eden,
+		// the Switch's default games folder, saved while Eden's folder was another (/data/playtendeux/eden,
 		// or /data/eden before it went beside the others on the app's drive): where Eden's folder is now
 		if (settings.nx.gamesFolder == std::string(ps5paths::kDefaultRoot) + "/eden/roms" ||
 			settings.nx.gamesFolder == ecam_layout::Sibling(ps5paths::kDefaultRoot, "eden") + "/roms")

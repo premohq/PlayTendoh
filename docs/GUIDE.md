@@ -45,7 +45,7 @@ work stops before a game starts.
   Each value shows **Default** (its side's) until you change it, Square puts it back, and the in-game
   menu saves its changes to the game's settings when it has some.
 - **Music and menu sounds:** an original setup theme, or your own: put MP3 or WAV files in
-  `/data/ps5cemu/music` and choose one, or *Shuffle your music*, in **Settings > System > Launcher
+  `/data/playtendeux/music` and choose one, or *Shuffle your music*, in **Settings > System > Launcher
   sound**, which also sets its volume or turns it off
 - **The Library:** your recently played games first, then every game on the side as a list, with
   Sort (Square) and Search (Triangle); L2 and R2 go to the Library and Settings. **Settings > Launcher > Library
@@ -62,7 +62,7 @@ work stops before a game starts.
 - **Themes** (**Settings > Launcher > Theme**) change how the launcher looks, never what it does:
   Light (the default), Link Jack (frosted glass over each side's colours), Classic (3.0)'s deep blue,
   Eden (after ProsperoEden's look) and Midnight (true black, for OLED screens). Your own: a JSON file in
-  `/data/ps5cemu/themes`; the Theme row's help (Triangle) shows the format. **Settings > Launcher >
+  `/data/playtendeux/themes`; the Theme row's help (Triangle) shows the format. **Settings > Launcher >
   Sides** hides any side you don't use.
 - **What's new:** on the first start and after an update, the app opens once on what the version
   brings.
@@ -92,7 +92,7 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
   start says why there.
 - **Hold L1** as Playtendeux starts for this launcher instead, or quit EmulationStation (its menu's
   **Quit**): Playtendeux's own launcher opens, with its Settings.
-- ES-DE's settings, game lists and scraped media are in `/data/ps5cemu/es-de` (on the app's drive, with
+- ES-DE's settings, game lists and scraped media are in `/data/playtendeux/es-de` (on the app's drive, with
   the rest of its data, when it is there); its interface is in English.
 
 ## Wii U (Cemu)
@@ -271,8 +271,8 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
   saves and settings stay; the list from before is kept as `profiles.dat.ecam-before`).
 - Saves are Eden's, in `/data/eden/user/nand/user/save`. **Back up to USB** takes them, with
   Eden's user profiles, as it does every side's saves. A game's **Saves** backs up and restores that
-  game's alone, and copies the chosen player's save to a USB drive (`PS5-ECAM-exports`, as folders
-  another emulator can take) or takes one from it: `PS5-ECAM-imports/<title ID>` with the same
+  game's alone, and copies the chosen player's save to a USB drive (`Playtendeux-exports`, as folders
+  another emulator can take) or takes one from it: `Playtendeux-imports/<title ID>` with the same
   folders, or a copy of Ryujinx's folder in `Ryujinx` on the drive. **Take a save** also lists the
   standalone ProsperoEden's players on the same PS5 (`/data/prosperoeden/user`), by name, for a game
   started there. Every file is copied and checked before the save is replaced (ProsperoEden's own is
@@ -415,7 +415,7 @@ read (`archives.bin`, on each side), so that looking for games again reads only 
 changed.
 
 A DS game is read into memory as it starts. A Wii U or 3DS game is unpacked first, the first time it
-starts, into `/data/ps5cemu/cache/archives`, with its progress on screen (Circle cancels); the copy
+starts, into `/data/playtendeux/cache/archives`, with its progress on screen (Circle cancels); the copy
 is kept for the next start and unpacked again only when the archive changes. Unpacking needs the
 game's size, and 256 MB more, free where the data folder is: to make room, the copies used longest
 ago are deleted by themselves. **Settings > Diagnostics > Unpacked games** shows how much the copies
@@ -503,9 +503,9 @@ progress, and goes straight into the app's folder for it:
 |---|---|
 | Wii U, 3DS, DS and Switch games | each side's games folder, as **Settings > Game files** has it (not a network share) |
 | Switch keys, Switch firmware | Eden's `keys/` and `firmware/` |
-| Amiibo | `/data/ps5cemu/amiibo` |
+| Amiibo | `/data/playtendeux/amiibo` |
 | 3DS camera | `/data/azahar/camera`: the picture the 3DS's cameras see |
-| Launcher music | `/data/ps5cemu/music` |
+| Launcher music | `/data/playtendeux/music` |
 
 A file of the same name that is there already is never replaced, and a file cut short (the phone
 slept, the page was left) is removed, so send it again. A new game shows in the library the next time
@@ -515,14 +515,14 @@ WUD or WUX files, or an unpacked game in an archive; a 3DS CIA sent this way is 
 
 ## Amiibo, save states and cheats
 
-- **Amiibo (both).** Put your own amiibo dumps (`.bin`) in `/data/ps5cemu/amiibo`. When a game asks
+- **Amiibo (both).** Put your own amiibo dumps (`.bin`) in `/data/playtendeux/amiibo`. When a game asks
   for one, open the in-game menu: on the Wii U, **Amiibo** (Left and Right choose, Cross scans); on
   the 3DS, **Save states, cheats, amiibo > Amiibo**, then **Take the amiibo away** when the game is
   done. 3DS games can only write to an amiibo with your console's `aes_keys.txt`. No amiibo files
   are included.
 - **Skylanders, Disney Infinity and LEGO Dimensions (Wii U).** **Settings > System > USB devices** switches on
   Cemu's emulated Skylanders Portal of Power, Disney Infinity Base or LEGO Dimensions Toypad; it is
-  plugged in when a game starts. Put your figure dumps in `/data/ps5cemu/figures/skylanders`,
+  plugged in when a game starts. Put your figure dumps in `/data/playtendeux/figures/skylanders`,
   `infinity` or `dimensions`, then in the game open the in-game menu's **USB devices**: Left and Right
   put the next figure on a slot, and **Empty** takes it off. The game saves its progress into the dump,
   as it would on the toy. A real portal plugged into the PS5 isn't supported.
@@ -558,7 +558,7 @@ plugins) don't: look for the Cemu version of a mod.
 ### Wii U mods from a USB drive
 
 1. On a computer, unzip each mod (a `.zip`, `.7z` or `.rar` from a mod site) into its own folder.
-2. Copy those folders into a folder named `ps5cemu/mods` on a USB drive (exFAT or FAT32), so it looks
+2. Copy those folders into a folder named `playtendeux/mods` on a USB drive (exFAT or FAT32), so it looks
    like one of these:
 
    ```
@@ -595,7 +595,7 @@ can be written with or without the dash, `00050000-101C9400`). Breath of the Wil
 ### Where mods are kept
 
 The paths below are a new install's. An install from before keeps `graphicPacks` and `log.txt` in
-`/data/ps5cemu` until it is separated ([System folders](SYSTEM-FOLDERS.md)).
+`/data/playtendeux` until it is separated ([System folders](SYSTEM-FOLDERS.md)).
 
 Mods added from a drive are copied to `/data/cemu/graphicPacks/mods/`. Cemu finds a pack anywhere
 in `/data/cemu/graphicPacks`, so mods copied there with FTP or a file manager work too, as long as
@@ -640,7 +640,7 @@ describes the rest (presets, patches, shaders).
 `/data/azahar/load/mods/<title ID>/`. Texture packs go in
 `/data/azahar/load/textures/<title ID>/`, with **Settings > Graphics > Textures > Custom textures** on.
 With the data on the app's drive, these folders are in the `azahar` folder beside its
-`PS5CEMU-HAR-data` folder instead.
+`Playtendeux-data` folder instead.
 
 - **Names as Azahar writes them.** The PS5 tells capitals from small letters: `load`, `mods`,
   `romfs` and `exefs` in small letters, the title ID in 16 digits with capital letters (it starts
@@ -655,13 +655,13 @@ With the data on the app's drive, these folders are in the `azahar` folder besid
 
 - **Box art:** the first time a game shows up, the app downloads its cover from GameTDB
   (`art.gametdb.com`) by the ID on the game's box (a Switch game's is found by its name), in the
-  background, into `/data/ps5cemu/covers/boxart`. A failed download is tried again a few seconds
+  background, into `/data/playtendeux/covers/boxart`. A failed download is tried again a few seconds
   later; a cover GameTDB doesn't have is asked for again after two weeks. **Settings > Online > Box art**
   turns the downloads off, and has *Download missing box art* and *Download all box art again*.
 - **Updates:** when the app starts fresh, it asks GitHub for the latest release. When a newer
   Playtendeux is out, it asks whether to install it: **Update now** downloads the release, checks it
   against the release's SHA-256, puts its files in place of the old ones and starts the app again.
-  Your games, saves and settings in `/data/ps5cemu` stay as they are. Circle stops a download, and
+  Your games, saves and settings in `/data/playtendeux` stay as they are. Circle stops a download, and
   one that stalls for 30 seconds stops by itself. If the PS5 doesn't start the app again, the app says
   so: close it and start it from the home screen. **Settings > Online > Playtendeux updates** checks
   again. **Skip this version** stops the start from asking about that release (Settings > Online
@@ -671,7 +671,7 @@ With the data on the app's drive, these folders are in the `azahar` folder besid
   any, they are downloaded in the background into `graphicPacks/downloadedGraphicPacks` (packs you
   copied there yourself count, and are not replaced). **Settings > Online > Community graphic packs**
   fetches a newer release.
-- **Going back:** an update keeps the version it replaces in `/data/ps5cemu/previous-version`, until
+- **Going back:** an update keeps the version it replaces in `/data/playtendeux/previous-version`, until
   the next update. **Settings > Online > Go back to** (held) puts it back and starts it, and the newer
   release is not offered at start again.
 
@@ -679,7 +679,7 @@ Without an internet connection, the libraries just show the game icons.
 
 ## Where files are stored
 
-Each system has a folder of its own in `/data`, and the launcher has `/data/ps5cemu` (or the app's
+Each system has a folder of its own in `/data`, and the launcher has `/data/playtendeux` (or the app's
 drive: [below](#everything-on-the-apps-drive)). Your game files are wherever you put them.
 
 ```text
@@ -741,7 +741,8 @@ drive: [below](#everything-on-the-apps-drive)). Your game files are wherever you
                                     four sessions before, each with its Cemu log (cemu.prev.txt...)
 ```
 
-**An install from before** keeps everything where it was, all in `/data/ps5cemu`: Cemu's files at
+**An install from before** keeps everything where it was, all in `/data/playtendeux` (`/data/ps5cemu` before
+6.0, which its first start renames, as it does a drive's `PS5CEMU-HAR-data` to `Playtendeux-data`): Cemu's files at
 its top, the 3DS's, DS's and Switch's in its `azahar`, `melonds` and `eden` folders. The app finds
 them there and moves nothing; `boot.log`'s `[paths]` line says which folder each system uses. At a
 start it offers to give each system its folder (**Reorganize** or **Later**), and **Settings > Game
@@ -756,40 +757,40 @@ files 0666), so an FTP client or a file manager can change or delete it, install
 Files an older version made are opened the same way as the app starts. Some may belong to another
 user, usually from a session the HEN or elfldr's helper made root. Those are listed under `[files]`
 in `boot.log`, and the next start asks elfldr's helper for root to open them. Without elfldr,
-setting `/data/ps5cemu` to 777 from a file manager opens them.
+setting `/data/playtendeux` to 777 from a file manager opens them.
 
 ### Everything on the app's drive
 
 With the app installed on a USB drive or the extended storage (ShadowMountPlus mounting it from
-there), a `PS5CEMU-HAR-data` folder at the top of that drive takes the place of `/data/ps5cemu`, and
+there), a `Playtendeux-data` folder at the top of that drive takes the place of `/data/playtendeux`, and
 `cemu`, `azahar`, `melonds` and `eden` folders beside it take the place of `/data`'s: the Switch's
 keys, firmware, games, updates, saves and shader cache too. A first start on a drive makes that
-folder itself when there is no `/data/ps5cemu` yet.
+folder itself when there is no `/data/playtendeux` yet.
 
-The Switch's files stay in `/data/eden` (or `/data/ps5cemu/eden`) while they are there: keys or saves
+The Switch's files stay in `/data/eden` (or `/data/playtendeux/eden`) while they are there: keys or saves
 already on the console are never left behind. Only its empty folders, which earlier versions made
 at every start, do not count. Once the Switch's folder is on the drive it stays there (its
 `.ecam-separated-v2` file marks it). `boot.log`'s `[paths]` line names the folder in use.
 
-To move an install from before that keeps its data in `/data/ps5cemu`: with the app closed, copy
-everything in `/data/ps5cemu` but its `eden` folder into a new `PS5CEMU-HAR-data` folder at the top
+To move an install from before that keeps its data in `/data/playtendeux`: with the app closed, copy
+everything in `/data/playtendeux` but its `eden` folder into a new `Playtendeux-data` folder at the top
 of the app's drive (FTP or a file manager), start the app, check your games and saves are there, then
-delete what you copied from `/data/ps5cemu`, leaving `eden`. Game folders inside `/data/ps5cemu`
+delete what you copied from `/data/playtendeux`, leaving `eden`. Game folders inside `/data/playtendeux`
 follow the data to the drive. The Setup check's **Storage** shows the folder in use, as `boot.log`'s
 `[main] data folder` line does. An app installed in `/data`, or mounted from an image, keeps `/data`.
-To bring the Switch's files too: copy `/data/eden` (or `/data/ps5cemu/eden`) to an `eden` folder at
+To bring the Switch's files too: copy `/data/eden` (or `/data/playtendeux/eden`) to an `eden` folder at
 the top of the drive, then rename the one on the console (`eden-old`, say); start the app and check
 a Switch game and its save before deleting it.
 
 **An older copy of the app left in `/data/homebrew`** beside one on a drive is not started again
 after a game or an update, nor updated in place of the one you run: the app tells the copies apart
 by their `eboot.bin`.
-The drive's `ps5cemu/mods` folder is still where Wii U mods are added from. To separate the systems of
+The drive's `playtendeux/mods` folder is still where Wii U mods are added from. To separate the systems of
 an install on a drive, see [System folders](SYSTEM-FOLDERS.md#launcher-data-on-an-app-drive).
 
 **Backups:** **Settings > Accounts and saves > Back up to USB** copies every side's saves, save
 states, the Wii U's accounts and the Switch's user profiles (never the games) to
-`PS5CEMU-HAR-saves/<date and time>` on the first USB drive plugged in, with the settings:
+`Playtendeux-saves/<date and time>` on the first USB drive plugged in, with the settings:
 `ps5cemu.json` (every side's and each game's own), Cemu's `settings.xml`, the controller profiles and
 your themes. **Restore from USB** puts a backup back, moving what is there now to
 the owning system's `saves-before` folder first; when the backup has settings, Playtendeux then starts again to use
@@ -798,7 +799,7 @@ them. A game's own backup (its **Saves** page) holds its saves alone.
 **Wii U saves from Cemu on PC:** with the game closed, copy
 `mlc01/usr/save/00050000/<title ID>/user/<account>` from your PC to
 `/data/cemu/mlc01/usr/save/00050000/<title ID>/user/80000001` on a new install
-(or the original `/data/ps5cemu/mlc01/...` on a legacy install).
+(or the original `/data/playtendeux/mlc01/...` on a legacy install).
 
 **3DS saves from Azahar or Citra on PC:** copy
 `sdmc/Nintendo 3DS/<ID0>/<ID1>/title/00040000/<title ID>/data` to the same path under
@@ -813,7 +814,7 @@ It asks for your firmware, HEN, app version and logs, which almost every problem
 **Settings > Diagnostics** has what a report needs:
 
 - The app version, the firmware, and what the HEN gave the app.
-- **Copy logs to USB:** puts the logs and settings in a dated `PS5-ECAM-logs-...` folder on a USB
+- **Copy logs to USB:** puts the logs and settings in a dated `Playtendeux-logs-...` folder on a USB
   drive. The app keeps the last five sessions' logs, so copy them soon after a problem and attach
   them to your report.
 - **Clear shader caches** (hold Cross): for a game that crashes on a bad or shared cache.

@@ -62,7 +62,7 @@ int main(int argc, char** argv) {
     Check(ecam_layout::Cemu(shared.string()) == (base / "cemu").string(), "verified migration activates separate Cemu storage");
     Check(ps5paths::GameFolders({(shared / "games").string()}) == std::vector<std::string>{(base / "cemu/games").string()}, "activated copies do not scan the retained backup originals");
     Check(ps5paths::CemuRoot() == (base / "cemu").string() && ps5paths::Azahar() == (base / "azahar").string(), "all selected roots remain fixed for the running session");
-    const std::string drive = (base / "usb/PS5CEMU-HAR-data").string();
+    const std::string drive = (base / "usb/Playtendeux-data").string();
     Check(ecam_layout::Cemu(drive) == (base / "usb/cemu").string() && ecam_layout::System(drive, "azahar") == (base / "usb/azahar").string(), "app-drive system folders are siblings of its launcher data");
     ps5paths::detail::RootSlot() = drive;
     Check(ps5paths::Relocated(ecam_layout::Sibling(ps5paths::kDefaultRoot, "cemu") + "/mlc01") == ecam_layout::Sibling(drive, "cemu") + "/mlc01", "new Cemu default MLC paths follow a copied install onto the app drive");
@@ -100,4 +100,33 @@ int main(int argc, char** argv) {
     Check(ps5files::CreateNew(keys.string().c_str()) == nullptr && fs::file_size(keys) == size, "a keys.txt that is there is left as it is");
     Check(ps5files::CreateNew((base / "keys").string().c_str()) == nullptr && fs::is_directory(base / "keys"), "a folder in the file's place is left alone");
     Check(ps5files::CreateNew((base / "no-such-folder/keys.txt").string().c_str()) == nullptr, "nothing is made in a folder that is not there");
+
+    // the data folders' names before Playtendeux, moved into the new ones at a start
+    auto read = [](const fs::path& p) { std::ifstream f(p); std::string s; std::getline(f, s); return s; };
+    const fs::path before = base / "renamed/ps5cemu", now = base / "renamed/playtendeux", drives = base / "renamed/mnt";
+    Put(before / "ps5cemu.json", "settings"); Put(before / "logs/boot.log"); Put(before / "mlc01/usr/x");
+    Put(drives / "usb1/PS5CEMU-HAR-data/cemu/games/game.wua");
+    std::vector<std::string> lines;
+    ps5paths::MoveRenamedFolders(lines, before.string(), now.string(), drives.string());
+    Check(!fs::exists(before) && read(now / "ps5cemu.json") == "settings" && fs::exists(now / "logs/boot.log") && fs::exists(now / "mlc01/usr/x"),
+          "/data/ps5cemu becomes /data/playtendeux whole when the new one is not there");
+    Check(!fs::exists(drives / "usb1/PS5CEMU-HAR-data") && fs::exists(drives / "usb1/Playtendeux-data/cemu/games/game.wua"),
+          "a drive's PS5CEMU-HAR-data becomes its Playtendeux-data");
+    Put(before / "a.txt"); Put(before / "logs/old.log"); Put(before / "shared.txt", "old");
+    Put(now / "shared.txt", "new");
+    lines.clear();
+    ps5paths::MoveRenamedFolders(lines, before.string(), now.string(), drives.string());
+    Check(fs::exists(now / "a.txt") && fs::exists(now / "logs/old.log") && fs::exists(now / "logs/boot.log"),
+          "into a new folder that is there, what it lacks is moved in, a folder's too");
+    Check(read(now / "shared.txt") == "new" && read(before / "shared.txt") == "old" && fs::exists(before),
+          "a file the new folder has already is never written over, and stays in the old one");
+    lines.clear();
+    ps5paths::MoveRenamedFolders(lines, before.string(), now.string(), drives.string());
+    Check(read(now / "shared.txt") == "new" && fs::exists(now / "a.txt"), "a second start changes nothing more");
+    Check(ps5paths::Renamed("/data/ps5cemu/games/x.wua") == std::string(ps5paths::kDefaultRoot) + "/games/x.wua" &&
+          ps5paths::Renamed("/data/ps5cemu") == ps5paths::kDefaultRoot, "a path saved under /data/ps5cemu is the new folder's");
+    Check(ps5paths::Renamed("/mnt/usb0/PS5CEMU-HAR-data/cemu/mlc01") == "/mnt/usb0/Playtendeux-data/cemu/mlc01",
+          "a path saved under a drive's PS5CEMU-HAR-data is its Playtendeux-data's");
+    Check(ps5paths::Renamed("/data/ps5cemux/a") == "/data/ps5cemux/a" && ps5paths::Renamed("/mnt/usb0/PS5CEMU-HAR-dataX") == "/mnt/usb0/PS5CEMU-HAR-dataX" &&
+          ps5paths::Renamed("/data/games/PS5CEMU-HAR-data") == "/data/games/PS5CEMU-HAR-data", "other paths are left as they are");
 }

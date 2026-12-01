@@ -358,6 +358,10 @@ int main(int argc, char* argv[])
 		// the data folder may be on the one the app is installed on (app/paths.h, #52), and the boot
 		// log goes in it
 		ps5privilege::ReachFolders({early.gamesFolder, early.n3ds.gamesFolder, early.nds.gamesFolder});
+		// the data folders under the app's names before Playtendeux (/data/ps5cemu, a drive's PS5CEMU-HAR-data),
+		// moved into the new ones before anything opens them
+		std::vector<std::string> renamed;
+		ps5paths::MoveRenamedFolders(renamed);
 		ps5paths::DecideRoot();
 		// a folder for each system, asked for at the last start (or left unfinished by a power cut):
 		// moved before any system's folder is decided or a file of theirs opened (the log's rotation
@@ -369,6 +373,8 @@ int main(int argc, char* argv[])
 		ps5reorganize::DefaultTogether(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
 		ps5paths::DecideSystemRoots();
 		ps5log::Open(ps5paths::Logs().c_str());
+		for (const std::string& line : renamed)
+			ps5log::Line("[renamed] {}", line);
 		for (const std::string& line : reorganizing)
 			ps5log::Line("[reorganize] {}", line);
 	}
@@ -419,7 +425,7 @@ int main(int argc, char* argv[])
 	// still before any thread: the game folders and drives the HEN may have left out (#16)
 	if (privileges.filesystem)
 		ps5privilege::ReachFolders({settings.gamesFolder, settings.n3ds.gamesFolder, settings.nds.gamesFolder});
-	// and the files another user made in /data/ps5cemu that a walk could not open (app/file_modes.h,
+	// and the files another user made in /data/playtendeux that a walk could not open (app/file_modes.h,
 	// #55, #56): root for this session, so its walk opens them. On a fresh start only: a game starts
 	// the app over
 	if (privileges.filesystem && freshStart && ps5filemodes::ClosedLeft())
@@ -832,7 +838,7 @@ int main(int argc, char* argv[])
 	};
 
 	// what this app made since the last start, and earlier builds and sessions as another user, opened
-	// to every user in /data/ps5cemu: at each start, as a game stops the walk
+	// to every user in /data/playtendeux: at each start, as a game stops the walk
 	if (privileges.filesystem)
 		ps5filemodes::Start();
 	if (freshStart && privileges.filesystem)
@@ -891,9 +897,9 @@ int main(int argc, char* argv[])
 			// the splash goes, so the notification is seen, and it says why (as 3.0.0's did)
 			sceSystemServiceHideSplashScreen();
 			const std::string& why = ps5shell::LastFailure();
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			ps5notify::Send(why.empty() ? ps5lang::TrF("The launcher could not start. See the boot log in {0}/logs.", ps5paths::Root()) :
-										  // tr: {0} is why; {1} the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the app's drive
+										  // tr: {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
 										  ps5lang::TrF("The launcher could not start: {0}. The boot log in {1}/logs has more.", why, ps5paths::Root()));
 			for (;;)
 				sceKernelUsleep(1000000);

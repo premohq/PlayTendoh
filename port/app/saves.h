@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PS5-ECAM: every side's saves backed up to a USB drive, and restored from one.
-// A backup is a folder, PS5CEMU-HAR-saves/<date and time>/ on the drive, with:
+// A backup is a folder, Playtendeux-saves/<date and time>/ on the drive, with:
 //
 //   wiiu/save/          mlc01/usr/save: every game's saves, every account's, and the accounts
 //   3ds/sdmc/           the 3DS's games' saves (title/.../data) and extra data (extdata), from
@@ -8,7 +8,7 @@
 //   3ds/nand/           azahar/nand/data: the system's saves
 //   3ds/states/         Azahar's save states
 //   ds/saves/, ds/states/  melonDS's saves and save states
-//   switch/save/        Eden's games' saves (eden/user/nand/user/save, in /data/ps5cemu whatever the
+//   switch/save/        Eden's games' saves (eden/user/nand/user/save, in /data/playtendeux whatever the
 //                       data folder), and switch/profiles/ its user profiles (system save 8000000000000010)
 //   retro/<backend>/   Porpoise GC/Wii saves, and native N64/NES/GB/GBC/GBA saves and states
 //   settings/           ps5cemu.json (the launcher's, each game's own), Cemu's settings.xml, its
@@ -30,7 +30,7 @@ namespace ps5saves
 {
 	struct Backup
 	{
-		std::string folder; // /mnt/usb0/PS5CEMU-HAR-saves/2026-10-12 214000
+		std::string folder; // /mnt/usb0/Playtendeux-saves/2026-10-12 214000
 		std::string drive;	// /mnt/usb0
 		std::string when;	// as its folder names it: 2026-10-12 21:40
 		uint64_t bytes = 0;

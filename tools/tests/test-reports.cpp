@@ -73,7 +73,7 @@ static const char* const kLog =
 	"[rooms] room: JordansRoom, nickname: JO-Player\n"
 	"[rooms] joined JordansRoom as JO-Player at 192.168.1.37:24872\n"
 	"[mail] jordan.okafor@example.com\n"
-	"[saves] /data/ps5cemu/mlc01/usr/save/00050000/1010ec00/user/80000001/userdata.dat written\n"
+	"[saves] /data/playtendeux/mlc01/usr/save/00050000/1010ec00/user/80000001/userdata.dat written\n"
 	"[driver] radv/ps5 submissions: 120 in 10 s, 30/60 fps\n"
 	"[crash] SIGSEGV at 0x0000000801234567 in ps5emu::Run, fault address 0x10\n"
 	"[main] Mario Kart 8 played for 42 min\n";

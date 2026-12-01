@@ -87,7 +87,7 @@ namespace ps5shell
 		// what each game file was at the last look, so this one opens only those that changed
 		targets.cache = ps5paths::Cache() + "/discovery.txt";
 		// the launcher's own: its caches, covers and logs
-		for (const char* own : {"/cache", "/covers", "/logs", "/reports", "/themes", "/music"})
+		for (const char* own : {"/cache", "/covers", "/logs", "/reports", "/themes", "/music", "/mlc01"})
 			targets.skip.push_back(ps5paths::Root() + own);
 		return targets;
 	}

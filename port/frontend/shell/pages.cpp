@@ -1445,7 +1445,7 @@ namespace ps5shell
 			else
 			{
 				const bool keys = IsFile(ps5paths::DiscKeys());
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 				lines[1] = {"keys.txt", keys ? TrF("Found in {0}", ps5paths::CemuRoot()) : std::string(Tr("Missing (only .wud/.wux need it)"))};
 				ready[1] = keys;
 			}

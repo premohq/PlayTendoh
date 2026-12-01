@@ -36,7 +36,7 @@ Subfolders are searched.
 ```
 
 **Games in archives** are unpacked the first time they start, with the progress on screen (Circle
-cancels), into `/data/ps5cemu/cache/archives`, and kept for the next start. Unpacking needs the game's
+cancels), into `/data/playtendeux/cache/archives`, and kept for the next start. Unpacking needs the game's
 size plus 256 MB free. **Settings > Diagnostics > Unpacked games** shows how much they take, and holding
 Cross deletes them. In a `.7z` or `.rar`, give the game's folder a name without accents or symbols such
 as ™.
@@ -83,7 +83,7 @@ the file holds.
 
 A Cemu mod is a folder with a `rules.txt`, or a folder with `content` and `aoc` folders. To add them:
 
-1. On a computer, unzip each mod into its own folder inside **`ps5cemu/mods`** on a USB drive.
+1. On a computer, unzip each mod into its own folder inside **`playtendeux/mods`** on a USB drive.
 2. Plug the drive into the PS5 and choose **Settings > Game files > Updates, DLC and mods > Mods from
    USB**.
 3. Each mod then appears, off, on its game's **Graphic packs** page: turn it on there.

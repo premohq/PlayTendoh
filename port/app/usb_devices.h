@@ -2,7 +2,7 @@
 // PS5-ECAM: Cemu's emulated USB devices, the toys-to-life portals: the Skylanders Portal of Power,
 // the Disney Infinity Base and the LEGO Dimensions Toypad, as Cemu's Emulated USB Devices window has
 // them. A device switched on is plugged in when a game starts (Cemu's settings.xml keeps the switch);
-// figures, dumps in /data/ps5cemu/figures/<skylanders|infinity|dimensions>, are put on and taken off
+// figures, dumps in /data/playtendeux/figures/<skylanders|infinity|dimensions>, are put on and taken off
 // while the game runs, from the in-game menu, as amiibo are scanned there. A physical portal on the
 // PS5's USB is not reached: the console gives a homebrew app no USB passthrough.
 

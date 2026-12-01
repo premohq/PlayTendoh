@@ -37,7 +37,7 @@ constexpr int64_t kStarted = 1760000000;
 
 static void Write()
 {
-	ps5emu::Game zelda = Make(kZelda, "Zelda BOTW", "/data/ps5cemu/games/Zelda.zip");
+	ps5emu::Game zelda = Make(kZelda, "Zelda BOTW", "/data/playtendeux/games/Zelda.zip");
 	zelda.archiveFolder = true;
 	zelda.archiveMember = "Zelda BOTW/";
 	zelda.version = 208;
@@ -52,10 +52,10 @@ static void Write()
 	pokemon.archiveSize = 5000000000ull; // over 4 GB
 	pokemon.publisher = "Nintendo";
 	Replace(System::N3ds, {pokemon});
-	ps5emu::Game mario = Make(kMario, "New Super Mario Bros.", "/data/ps5cemu/melonds/roms/nsmb.nds");
+	ps5emu::Game mario = Make(kMario, "New Super Mario Bros.", "/data/playtendeux/melonds/roms/nsmb.nds");
 	mario.nds = true;
 	Replace(System::Nds, {mario});
-	ps5emu::Game kirby = Make(kKirby, "Kirby", "/data/ps5cemu/eden/roms/kirby.nsp");
+	ps5emu::Game kirby = Make(kKirby, "Kirby", "/data/playtendeux/eden/roms/kirby.nsp");
 	kirby.hasUpdate = true;
 	kirby.versionName = "1.1.0";
 	kirby.dlcCount = 1;

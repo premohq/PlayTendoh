@@ -27,7 +27,7 @@ index 599d277..82cfef3 100644
 -    if (std::string saved = LoadSavedAssetsDir(); !saved.empty()) return saved;
 +    if (!FilesystemAccess()) return DataDir();
 +    if (std::string saved = LoadSavedAssetsDir(); !saved.empty())
-+        return saved == std::string{ECAM_SHARED_DATA} + "/eden" ? DataDir() : saved;
++        return saved == std::string{ECAM_SHARED_DATA} + "/eden" || saved == "/data/ps5cemu/eden" ? DataDir() : saved;
      const std::string keys = "/keys/prod.keys";
 -    if (!FileExists(kDefaultAssetsDir + keys) && FileExists(legacy + keys)) return legacy;
 -    if (!FileExists(kDefaultAssetsDir + keys) && FileExists(kStandaloneDataDir + keys)) return kStandaloneDataDir;
@@ -200,8 +200,8 @@ index 08f51c8..81a905b 100644
  // first thing in main) the app uses real console paths:
  //   app folder     the eden/ folder of PS5CEMU-HAR's app (PPSA99360), normally
  //                  /data/homebrew/PPSA99360/eden: PS5CEMU-HAR starts it with LoadExec
--//   data           /data/ps5cemu/eden: config/ (prosperoeden.json), logs/, covers/, user/,
-+//   data           /data/eden (legacy /data/ps5cemu/eden discovered in place): config/ (prosperoeden.json), logs/, covers/, user/,
+-//   data           /data/playtendeux/eden: config/ (prosperoeden.json), logs/, covers/, user/,
++//   data           /data/eden (legacy /data/playtendeux/eden discovered in place): config/ (prosperoeden.json), logs/, covers/, user/,
  //                  wallpapers/ (docs/WALLPAPERS.md)
  // Without it (no resident service or local elfldr, or the request failed) the app has no data:
  // it reads the app folder as /app0, keeps only its logs in /download0, and the launcher says
@@ -217,13 +217,13 @@ index 08f51c8..81a905b 100644
  namespace Eden {
  // PS5CEMU-HAR (PPSA99360) runs this program from its app folder's eden/ (its Switch side).
  inline constexpr const char* kHostTitle = "PPSA99360";
--inline constexpr const char* kDataDir = "/data/ps5cemu/eden";
--inline constexpr const char* kDefaultAssetsDir = "/data/ps5cemu/eden";
+-inline constexpr const char* kDataDir = "/data/playtendeux/eden";
+-inline constexpr const char* kDefaultAssetsDir = "/data/playtendeux/eden";
 +#ifndef ECAM_SHARED_DATA
-+#define ECAM_SHARED_DATA "/data/ps5cemu"
++#define ECAM_SHARED_DATA "/data/playtendeux"
 +#endif
  // A standalone ProsperoEden's data: its keys, firmware and games are used where they are
- // while /data/ps5cemu/eden has no keys (assets_dir.h).
+ // while /data/playtendeux/eden has no keys (assets_dir.h).
  inline constexpr const char* kStandaloneDataDir = "/data/prosperoeden";
 @@ -35,6 +37,18 @@ inline int& FilesystemAccessStatus() {
  }

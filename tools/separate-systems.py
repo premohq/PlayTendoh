@@ -162,7 +162,7 @@ def migrate(legacy, backup=None, apply=False, eden_legacy=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--legacy-root', type=Path, default=Path('/data/ps5cemu'))
+    parser.add_argument('--legacy-root', type=Path, default=Path('/data/playtendeux'))
     parser.add_argument('--eden-legacy', type=Path, help='Old Eden directory when it is outside the launcher root, e.g. with launcher data on USB')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--apply', action='store_true')

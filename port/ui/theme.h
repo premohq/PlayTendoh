@@ -2,7 +2,7 @@
 // PS5-ECAM: the launcher's themes, skins over its one layout. A theme sets the colours the kit draws
 // with (tokens.h's, by tokens.json's names), how round its corners are, and what moves behind the
 // menus; every screen, button and setting is the same in each. The built-in ones are below; more can
-// be made as JSON files in /data/ps5cemu/themes, each starting from a built-in one:
+// be made as JSON files in /data/playtendeux/themes, each starting from a built-in one:
 //
 //   {
 //     "name": "Sunset",
@@ -45,7 +45,7 @@ namespace ui
 
 	// The built-in themes, the default (Link Jack, id "") first
 	const std::vector<Theme>& BuiltInThemes();
-	// The themes in a folder's .json files (/data/ps5cemu/themes), by file name; one that cannot be read
+	// The themes in a folder's .json files (/data/playtendeux/themes), by file name; one that cannot be read
 	// is left out, and why goes in error (one line per file)
 	std::vector<Theme> UserThemes(const std::string& folder, std::string* error = nullptr);
 	// Every theme the list offers: the built-in ones, then the folder's

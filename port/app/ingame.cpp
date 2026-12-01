@@ -91,7 +91,7 @@ namespace
 	bool s_keyboardStarted = false;
 	std::u16string s_keyboardText;
 	std::string s_gameName;
-	// amiibo dumps in /data/ps5cemu/amiibo and its folders, a series each (amiibo_list.h), looked for as
+	// amiibo dumps in /data/playtendeux/amiibo and its folders, a series each (amiibo_list.h), looked for as
 	// the menu opens; the series and the figure chosen, and what came of the last scan
 	std::vector<ps5amiibo::Series> s_amiibo;
 	int s_amiiboSeries = 0, s_amiiboIndex = 0;
@@ -321,7 +321,7 @@ namespace
 			s_amiibo.empty() ? std::string(Tr("None")) : ps5amiibo::FigureName(s_amiibo[s_amiiboSeries].files[s_amiiboIndex]);
 		// tr: amiibo is Nintendo's name for its figures, as it writes it in the language
 		Row amiibo{"amiibo", Tr("Amiibo"), figure, true,
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Root()) :
 							   Tr("Left and Right choose an amiibo. Cross scans it when the game asks.")};
 		if (s_amiibo.size() > 1)

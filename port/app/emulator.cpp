@@ -261,7 +261,7 @@ namespace ps5emu
 			}
 			if (config.game_paths.empty())
 				config.game_paths = {ps5paths::Games()};
-			// a settings.xml from /data/ps5cemu, moved with the rest to the app's drive (#52): its
+			// a settings.xml from /data/playtendeux, moved with the rest to the app's drive (#52): its
 			// folders follow it there
 			config.mlc_path = ps5paths::Relocated(config.mlc_path.GetValue());
 			if (config.mlc_path.GetValue() == ps5paths::Root() + "/mlc01" ||
@@ -837,7 +837,7 @@ namespace ps5emu
 			{
 				error = ps5lang::Tr("This is not a Wii U game Playtendeux can start.");
 				if (launchTitle.GetInvalidReason() == TitleInfo::InvalidReason::NO_DISC_KEY)
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					error += std::string(" ") + ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::CemuRoot());
 				else if (launchTitle.GetInvalidReason() == TitleInfo::InvalidReason::NO_TITLE_TIK)
 					error += std::string(" ") + ps5lang::Tr("Its title.tik is missing.");

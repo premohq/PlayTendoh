@@ -615,7 +615,7 @@ namespace ps5ingamenx
 				Tr("Puts every button back to default. Hold Cross to confirm.")));
 			// tr: amiibo is Nintendo's name for its figures, as it writes it in the language
 			Row amiibo{"amiibo", Tr("Amiibo"), AmiiboValue(), true,
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 				s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", s_root) :
 								   Tr("Left and Right choose an amiibo. Cross scans it when the game asks; press again to remove it.")};
 			if (s_amiibo.size() > 1)

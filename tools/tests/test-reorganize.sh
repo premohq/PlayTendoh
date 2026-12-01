@@ -7,7 +7,7 @@ set -euo pipefail
 root=$(cd "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 work=$(mktemp -d)
 trap 'chmod -R u+rwx "$work" 2>/dev/null; rm -rf "$work"' EXIT
-flags=(-std=c++20 -Wall -Wextra -Werror -I"$root/port" -DPS5CEMU_DATA="\"$work/data/ps5cemu\"")
+flags=(-std=c++20 -Wall -Wextra -Werror -I"$root/port" -DPS5CEMU_DATA="\"$work/data/playtendeux\"")
 sources=("$root/tools/tests/test-reorganize.cpp" "$root/port/app/reorganize.cpp")
 "${CXX:-c++}" "${flags[@]}" "${sources[@]}" -o "$work/test-reorganize"
 # and as on a console whose /data refuses lstat to an app without a HEN (app/system_layout.h's Status)

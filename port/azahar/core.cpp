@@ -1231,7 +1231,7 @@ namespace ps5azahar
 			case Result::ErrorFileNotFound:
 			case Result::ErrorFailedToOpenFile: s_install.message = ps5lang::Tr("the file could not be read"); break;
 			case Result::ErrorAborted:
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 				s_install.message = ps5lang::TrF("The install stopped part-way. See {0}/azahar/log/azahar_log.txt", ecam_layout::Parent(ps5paths::Azahar()));
 				break;
 			default: s_install.message = ps5lang::Tr("it is not a CIA file Playtendeux can install"); break;

@@ -94,7 +94,7 @@ itself:
 
 | Need | Why | How the app gets it |
 | --- | --- | --- |
-| `/data` | Settings, saves, games, caches and logs all live in `/data/ps5cemu` | The HEN's app jailbreak, or the bundled `sandbox-elevator.elf` run through elfldr |
+| `/data` | Settings, saves, games, caches and logs all live in `/data/playtendeux` | The HEN's app jailbreak, or the bundled `sandbox-elevator.elf` run through elfldr |
 | Executable memory | Cemu's and Azahar's recompilers write and run code; without it, Wii U games fall back to the much slower interpreter | The HEN's JIT memory when granted, otherwise executable *direct* memory the app makes itself, which needs no HEN |
 | USB and extended drives | Only if your games are there | The bundled `sandbox-elevator.elf` through elfldr, when a game folder or drive is refused |
 
@@ -277,7 +277,7 @@ It asks for your **firmware, HEN, app version and logs**, which almost every pro
 them are on the first lines of **Settings > Diagnostics**.
 
 - **Copy logs to USB** (Settings > Diagnostics): puts the logs and settings in a dated
-  `PS5-ECAM-logs-...` folder on a USB drive. The app keeps the last five sessions' logs, so copy
+  `Playtendeux-logs-...` folder on a USB drive. The app keeps the last five sessions' logs, so copy
   them soon after a problem and attach them to your report.
 
 When you report a problem, say which HEN and version you use, your firmware, and attach those logs.

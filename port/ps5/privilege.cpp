@@ -38,7 +38,7 @@ namespace ps5privilege
 		// 1970): the app's later starts in that session (each game hands back to a fresh start) need not
 		// wait the 5 s again, when they have what they need without one (executable memory and /data)
 		// read and written as the app starts, before the data folder is decided (a drive's, #52): in
-		// /data/ps5cemu, and only when that is there (fopen makes no folder)
+		// /data/playtendeux, and only when that is there (fopen makes no folder)
 		constexpr char kNoHenPath[] = PS5CEMU_DATA "/no-hen-since-boot";
 		constexpr long kBootSlackS = 60;
 
@@ -332,8 +332,8 @@ namespace ps5privilege
 			ps5paths::Root(), helper, (int)status, root ? "the app is root for this session" : "the app is still not root");
 		if (ps5paths::RefindAppDir())
 			ps5log::Line("[privilege] app folder now {}", ps5paths::AppDir());
-		s_result.summary += root ? std::string("; root from the elevation helper, for files another user made in /data/ps5cemu") :
-								   fmt::format("; files another user made in /data/ps5cemu stay closed (elevation helper: {})", (int)status);
+		s_result.summary += root ? std::string("; root from the elevation helper, for files another user made in /data/playtendeux") :
+								   fmt::format("; files another user made in /data/playtendeux stay closed (elevation helper: {})", (int)status);
 	}
 }
 

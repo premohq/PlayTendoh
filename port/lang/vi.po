@@ -500,7 +500,7 @@ msgstr "Không thể khởi động trò chơi."
 msgid "This is not a Wii U game Playtendeux can start."
 msgstr "Đây không phải trò chơi Wii U mà Playtendeux khởi động được."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/emulator.cpp:841
 msgid "Its disc key is missing from {0}/keys.txt."
 msgstr "Thiếu khóa đĩa của trò chơi trong {0}/keys.txt."
@@ -1486,7 +1486,7 @@ msgstr "Âm thanh của trò chơi. Nhấn trái/phải để đổi 10% mỗi l
 msgid "Amiibo"
 msgstr "amiibo"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame.cpp:325 port/app/ingame3ds.cpp:773 port/eden/ingame.cpp:619
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
@@ -2226,7 +2226,7 @@ msgstr "Nhấn Chữ thập, trái hoặc phải để bật hoặc tắt ngay; 
 msgid "No cheats for this game"
 msgstr "Trò chơi này không có mã gian lận"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:740
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
@@ -2237,7 +2237,7 @@ msgstr ""
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
 msgstr ""
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:743
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
@@ -3127,36 +3127,36 @@ msgstr "Điện thoại hoặc máy tính bảng trong mạng của PS5. Âm tha
 msgid "Turn it off and on again once that is fixed."
 msgstr "Tắt rồi bật lại sau khi đã khắc phục."
 
-#: port/app/saves.cpp:326 port/app/saves.cpp:573
+#: port/app/saves.cpp:327 port/app/saves.cpp:574
 msgid "A save is still being moved. Try again in a moment."
 msgstr "Một bản lưu vừa được dời sang một bên đang cản đường: hãy thử lại sau giây lát."
 
-#: port/app/saves.cpp:333 port/app/saves.cpp:580
+#: port/app/saves.cpp:334 port/app/saves.cpp:581
 msgid "A save could not be moved: {0}"
 msgstr "Không thể chuyển một bản lưu sang chỗ khác: {0}"
 
 #. {0} says what could not be copied, with the system's own words
-#: port/app/saves.cpp:340 port/frontend/shell/discover.cpp:162
+#: port/app/saves.cpp:341 port/frontend/shell/discover.cpp:162
 msgid "A file could not be copied: {0}"
 msgstr "Không thể sao chép một tệp: {0}"
 
-#: port/app/saves.cpp:364
+#: port/app/saves.cpp:365
 msgid "This game has no title ID to find its saves by."
 msgstr "Trò chơi này không có title ID để tìm bản lưu của nó."
 
-#: port/app/saves.cpp:369 port/app/saves.cpp:562 port/app/saves.cpp:718
+#: port/app/saves.cpp:370 port/app/saves.cpp:563 port/app/saves.cpp:721
 msgid "A backup is already running."
 msgstr "Đang sao lưu."
 
-#: port/app/saves.cpp:406 port/app/saves.cpp:759
+#: port/app/saves.cpp:407 port/app/saves.cpp:762
 msgid "No USB drive found. Plug in one formatted exFAT or FAT32."
 msgstr "Không tìm thấy ổ USB: cắm một ổ định dạng exFAT hoặc FAT32."
 
-#: port/app/saves.cpp:648 port/app/saves.cpp:705
+#: port/app/saves.cpp:649 port/app/saves.cpp:708
 msgid "That backup no longer exists."
 msgstr "Bản sao lưu đó không còn nữa."
 
-#: port/app/saves.cpp:717
+#: port/app/saves.cpp:720
 msgid "Choose a player first."
 msgstr "Hãy chọn người chơi trước, cho trò chơi có title ID."
 
@@ -3610,7 +3610,7 @@ msgstr "đây không phải tệp CIA, hoặc tệp bị hỏng (kiểm tra kíc
 msgid "the file could not be read"
 msgstr "không đọc được tệp"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/azahar/core.cpp:1235
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
@@ -3946,12 +3946,12 @@ msgstr "Bộ lưu trữ mở rộng {0}"
 msgid "Game"
 msgstr "Trò chơi"
 
-#: port/frontend/actions.cpp:503 port/frontend/actions.cpp:582 port/main_ps5.cpp:605
+#: port/frontend/actions.cpp:503 port/frontend/actions.cpp:582 port/main_ps5.cpp:611
 msgid "Update"
 msgstr "Bản cập nhật"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:504 port/frontend/actions.cpp:583 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1142 port/main_ps5.cpp:606
+#: port/frontend/actions.cpp:504 port/frontend/actions.cpp:583 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1142 port/main_ps5.cpp:612
 msgid "DLC"
 msgstr "DLC"
 
@@ -4119,7 +4119,7 @@ msgstr[0] ""
 
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/discover.cpp:331 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
 msgid "Found in {0}"
 msgstr "Đã tìm thấy trong {0}"
@@ -4885,11 +4885,11 @@ msgstr "Đặt trò chơi DS (.nds, để riêng hoặc trong tệp nén .zip, .
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "Đặt thư mục trò chơi Switch 2 vào {0}; mỗi thư mục cần exefs/main và romfs/ (hoặc base/exefs/main và romfs/). Giữ bản cập nhật trong thư mục trò chơi."
 
-#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:608
+#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:614
 msgid "Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys."
 msgstr "Hãy đặt prod.keys của bạn vào {0}/keys. Playtendeux và Lichii không kèm khóa."
 
-#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:610
+#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:616
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware."
 msgstr "Hãy đặt các tệp firmware Switch của bạn vào {0}/firmware. Playtendeux và Lichii không kèm firmware."
 
@@ -5576,7 +5576,7 @@ msgstr "Đã tìm thấy trong melonds/bios"
 msgid "Not found (most games run without it)"
 msgstr "Không có (BIOS tích hợp của melonDS chạy được phần lớn trò chơi)"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/pages.cpp:1449
 msgid "Missing (only .wud/.wux need it)"
 msgstr "Thiếu (chỉ .wud/.wux mới cần)"
@@ -8098,8 +8098,8 @@ msgid "No mods on your drives"
 msgstr "Không có mod trên các ổ của bạn"
 
 #: port/frontend/shell/settings.cpp:462
-msgid "Copy each mod's folder into ps5cemu/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
-msgstr "Sao chép thư mục của từng mod vào thư mục ps5cemu/mods trên ổ USB rồi cắm ổ vào. Mod là một gói đồ họa của Cemu (thư mục có rules.txt), hoặc một thư mục chứa thư mục content và aoc cho các tệp mà nó thay thế. Hướng dẫn trên GitHub, docs/GUIDE.md, có thêm thông tin."
+msgid "Copy each mod's folder into playtendeux/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
+msgstr "Sao chép thư mục của từng mod vào thư mục playtendeux/mods trên ổ USB rồi cắm ổ vào. Mod là một gói đồ họa của Cemu (thư mục có rules.txt), hoặc một thư mục chứa thư mục content và aoc cho các tệp mà nó thay thế. Hướng dẫn trên GitHub, docs/GUIDE.md, có thêm thông tin."
 
 #: port/frontend/shell/settings.cpp:468
 msgid "Copying mods from your drives…"
@@ -8120,8 +8120,8 @@ msgid_plural "{0} mods were added."
 msgstr[0] "Đã thêm {0} mod."
 
 #: port/frontend/shell/settings.cpp:504
-msgid "No mods found in ps5cemu/mods on your drives."
-msgstr "Các thư mục ps5cemu/mods trên ổ của bạn không có thư mục nào chứa rules.txt, cũng không có thư mục content, aoc hay code."
+msgid "No mods found in playtendeux/mods on your drives."
+msgstr "Các thư mục playtendeux/mods trên ổ của bạn không có thư mục nào chứa rules.txt, cũng không có thư mục content, aoc hay code."
 
 #: port/frontend/shell/settings.cpp:508
 msgid "Turn them on in their games' Graphic packs."
@@ -8491,7 +8491,7 @@ msgstr "Làm mượt kết cấu của trò chơi khi phóng to; Không giữ ch
 msgid "Texture packs from azahar/load/textures."
 msgstr "Gói kết cấu từ azahar/load/textures."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:809
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "Gói kết cấu trong {0}/azahar/load/textures/<title ID>, như Azahar trên máy tính tải chúng."
@@ -9202,7 +9202,7 @@ msgstr "Cho các trò chơi DS đọc một trò chơi GBA ở khe thứ hai, nh
 msgid "Put the GBA game in {0}/slot2 named like the DS game, ending .gba, with its .sav if it has one. Its save is then kept in {0}/slot2-saves; your files are not changed. Applies to the next game."
 msgstr "Đặt trò chơi GBA vào {0}/slot2 với tên tệp của trò chơi DS, đuôi .gba, và tệp .sav của nó bên cạnh nếu có. Bản lưu của băng sau đó được giữ trong {0}/slot2-saves, và các tệp bạn đặt ở đó không bao giờ bị thay đổi. Trò chơi DS không có băng ở đó sẽ khởi động với khe trống. Áp dụng từ trò chơi tiếp theo."
 
-#: port/frontend/shell/settings.cpp:1250 port/frontend/shell/setup.cpp:292 port/main_ps5.cpp:602 port/main_ps5.cpp:605 port/main_ps5.cpp:606
+#: port/frontend/shell/settings.cpp:1250 port/frontend/shell/setup.cpp:292 port/main_ps5.cpp:608 port/main_ps5.cpp:611 port/main_ps5.cpp:612
 msgid "Switch 2 games"
 msgstr "Trò chơi Switch 2"
 
@@ -9210,7 +9210,7 @@ msgstr "Trò chơi Switch 2"
 msgid "Where your games are. Cross picks another."
 msgstr "Nơi chứa trò chơi. Nhấn Chữ thập để chọn chỗ khác."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1254
 msgid "Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt."
 msgstr "Trò chơi Wii U: .wua, .wud, .wux, hoặc thư mục có code, content và meta, để riêng hoặc trong tệp nén .zip, .7z hay .rar. Tệp .wud và .wux mã hóa cần khóa của chúng trong {0}/keys.txt."
@@ -9219,7 +9219,7 @@ msgstr "Trò chơi Wii U: .wua, .wud, .wux, hoặc thư mục có code, content 
 msgid "3DS games: decrypted .3ds, .cci, .cxi, .3dsx or compressed dumps, or in .zip, .7z or .rar. Install CIA files with Install a CIA file. Encrypted games won't start: decrypt them on your 3DS with GodMode9."
 msgstr "Trò chơi 3DS: .3ds hoặc .cci, .cxi, .3dsx và bản dump nén của Azahar, đã giải mã, để riêng hoặc trong tệp nén .zip, .7z hay .rar, ở đây hoặc trong các thư mục bên trong. Tệp CIA thì cần cài (Cài một tệp CIA). Bản dump mã hóa không khởi động được, dù có khóa hay không: giải mã chúng trên máy 3DS trước (GodMode9)."
 
-#: port/frontend/shell/settings.cpp:1256 port/main_ps5.cpp:603
+#: port/frontend/shell/settings.cpp:1256 port/main_ps5.cpp:609
 msgid "Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them."
 msgstr "Thư mục trò chơi Switch 2 cần ExeFS và RomFS. Đặt mỗi trò chơi vào thư mục riêng; giữ bản cập nhật và DLC ở nơi Lichii mong đợi."
 
@@ -9304,7 +9304,7 @@ msgstr "Chỉ .wud và .wux mã hóa mới cần."
 msgid "keys.txt is missing: only encrypted .wud and .wux need it"
 msgstr "Thiếu keys.txt: chỉ .wud và .wux mã hóa mới cần"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1316 port/frontend/shell/setup.cpp:350
 msgid "Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none."
 msgstr "Bản dump .wud và .wux mã hóa cần khóa đĩa trong {0}/keys.txt, mỗi dòng một khóa. Bản dump đã giải mã, tệp .wua và thư mục có code, content và meta thì không cần."
@@ -9320,8 +9320,8 @@ msgid "Install from your drives, and add mods."
 msgstr "Cài đặt từ ổ đĩa của bạn, và mod Cemu."
 
 #: port/frontend/shell/settings.cpp:1319
-msgid "Install updates and DLC found on your drives, and copy mods from ps5cemu/mods on a USB drive. Press Triangle on each for more."
-msgstr "Bản cập nhật và DLC tìm thấy trên ổ đĩa của bạn, mỗi thứ cài vào bộ nhớ Wii U bằng một lần nhấn, và mod Cemu sao chép từ thư mục ps5cemu/mods của ổ USB. Tam giác ở mỗi dòng cho biết thêm."
+msgid "Install updates and DLC found on your drives, and copy mods from playtendeux/mods on a USB drive. Press Triangle on each for more."
+msgstr "Bản cập nhật và DLC tìm thấy trên ổ đĩa của bạn, mỗi thứ cài vào bộ nhớ Wii U bằng một lần nhấn, và mod Cemu sao chép từ thư mục playtendeux/mods của ổ USB. Tam giác ở mỗi dòng cho biết thêm."
 
 #: port/frontend/shell/settings.cpp:1320
 msgid "Found on your drives. Install each with one press."
@@ -9336,12 +9336,12 @@ msgid "Mods from USB"
 msgstr "Mod từ USB"
 
 #: port/frontend/shell/settings.cpp:1322
-msgid "Mods from ps5cemu/mods on your drives."
-msgstr "Mod Cemu từ thư mục ps5cemu/mods trên các ổ của bạn."
+msgid "Mods from playtendeux/mods on your drives."
+msgstr "Mod Cemu từ thư mục playtendeux/mods trên các ổ của bạn."
 
 #: port/frontend/shell/settings.cpp:1323
-msgid "Copies mods from ps5cemu/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
-msgstr "Sao chép các mod trong thư mục ps5cemu/mods của ổ USB vào gói đồ họa của ứng dụng, nơi mỗi mod hiện trên trang Gói đồ họa của trò chơi tương ứng, ở trạng thái tắt cho đến khi bạn bật. Mod là một gói đồ họa của Cemu (thư mục có rules.txt), hoặc, nếu được chia sẻ mà không có tệp đó, là một thư mục chứa thư mục content và aoc, nằm trong thư mục đặt tên theo Title ID của trò chơi. Menu của trò chơi cũng có Thêm mod từ USB, giúp gán những mod như vậy cho trò chơi đó. Hướng dẫn trên GitHub, docs/GUIDE.md, có thêm thông tin."
+msgid "Copies mods from playtendeux/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
+msgstr "Sao chép các mod trong thư mục playtendeux/mods của ổ USB vào gói đồ họa của ứng dụng, nơi mỗi mod hiện trên trang Gói đồ họa của trò chơi tương ứng, ở trạng thái tắt cho đến khi bạn bật. Mod là một gói đồ họa của Cemu (thư mục có rules.txt), hoặc, nếu được chia sẻ mà không có tệp đó, là một thư mục chứa thư mục content và aoc, nằm trong thư mục đặt tên theo Title ID của trò chơi. Menu của trò chơi cũng có Thêm mod từ USB, giúp gán những mod như vậy cho trò chơi đó. Hướng dẫn trên GitHub, docs/GUIDE.md, có thêm thông tin."
 
 #: port/frontend/shell/settings.cpp:1327
 msgid "Install a CIA file"
@@ -9518,8 +9518,8 @@ msgid "Every system's saves, save states and Wii U accounts."
 msgstr "Bản lưu, trạng thái đã lưu và tài khoản Wii U của mọi bên."
 
 #: port/frontend/shell/settings.cpp:1474
-msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to PS5CEMU-HAR-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
-msgstr "Sao chép bản lưu Wii U (của mọi tài khoản, cùng các tài khoản), bản lưu, dữ liệu bổ sung và trạng thái đã lưu của 3DS, bản lưu và trạng thái đã lưu của DS, cùng bản lưu của Switch kèm hồ sơ người dùng vào PS5CEMU-HAR-saves trên ổ USB đầu tiên đang cắm, trong một thư mục đặt tên theo ngày giờ. Không bao giờ sao chép trò chơi, nên bản sao lưu luôn nhỏ. Cài đặt cũng đi kèm: của trình khởi chạy, của từng trò chơi và của tay cầm."
+msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
+msgstr "Sao chép bản lưu Wii U (của mọi tài khoản, cùng các tài khoản), bản lưu, dữ liệu bổ sung và trạng thái đã lưu của 3DS, bản lưu và trạng thái đã lưu của DS, cùng bản lưu của Switch kèm hồ sơ người dùng vào Playtendeux-saves trên ổ USB đầu tiên đang cắm, trong một thư mục đặt tên theo ngày giờ. Không bao giờ sao chép trò chơi, nên bản sao lưu luôn nhỏ. Cài đặt cũng đi kèm: của trình khởi chạy, của từng trò chơi và của tay cầm."
 
 #: port/frontend/shell/settings.cpp:1480 port/frontend/shell/settings.cpp:2348
 msgid "No backups found"
@@ -9537,7 +9537,7 @@ msgstr "Sao lưu trước, hoặc cắm ổ có bản sao lưu."
 msgid "Left and Right choose which backup, the newest first."
 msgstr "Nhấn trái/phải để chọn bản sao lưu, mới nhất trước."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1486
 msgid "Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts."
 msgstr "Đưa bản lưu của bản sao lưu đã chọn về chỗ cũ. Bản lưu hiện có được chuyển trước vào {0}/saves-before, nên không mất gì; bản lưu mà bản sao lưu không có vẫn giữ nguyên. Cài đặt của bản sao lưu cũng được khôi phục, và Playtendeux khởi động lại để dùng chúng."
@@ -10422,7 +10422,7 @@ msgstr "Bản lưu của băng GBA"
 msgid "Hold to move to saves-before on the PS5. You can restore it later."
 msgstr "Giữ: chuyển vào saves-before trên PS5, nên vẫn lấy lại được."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2311
 msgid "Hold Cross to move these files to {0}/saves-before, in a dated folder. The game starts without them next time. Nothing is deleted."
 msgstr "Giữ nút Chữ thập sẽ chuyển các tệp này vào {0}/saves-before, trong một thư mục đặt tên theo ngày giờ, và lần sau trò chơi khởi động mà không có chúng. Không có gì bị xóa: sao chép chúng từ đó về (hoặc khôi phục một bản sao lưu) để có lại."
@@ -10436,14 +10436,14 @@ msgid "Copy this game's saves to a USB drive."
 msgstr "Bản lưu của trò chơi này, vào ổ USB đầu tiên."
 
 #: port/frontend/shell/settings.cpp:2335
-msgid "Copies this game's saves and save states to PS5CEMU-HAR-saves on the first USB drive, in a dated folder."
-msgstr "Sao chép bản lưu của trò chơi này (của mọi tài khoản, trên Wii U) và trạng thái đã lưu của nó vào PS5CEMU-HAR-saves trên ổ USB đầu tiên đang cắm, trong một thư mục đặt tên theo ngày giờ, giống như khi sao lưu bản lưu của mọi bên."
+msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
+msgstr "Sao chép bản lưu của trò chơi này (của mọi tài khoản, trên Wii U) và trạng thái đã lưu của nó vào Playtendeux-saves trên ổ USB đầu tiên đang cắm, trong một thư mục đặt tên theo ngày giờ, giống như khi sao lưu bản lưu của mọi bên."
 
 #: port/frontend/shell/settings.cpp:2351
 msgid "No backup with this game's saves was found."
 msgstr "Không bản sao lưu nào trên các ổ đang cắm có bản lưu của trò chơi này."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2353
 msgid "Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost."
 msgstr "Đưa bản lưu của trò chơi này từ bản sao lưu đã chọn về chỗ cũ, không gì khác. Bản lưu hiện có của nó được chuyển trước vào {0}/saves-before, nên không mất gì."
@@ -10453,8 +10453,8 @@ msgid "Copy the save to USB"
 msgstr "Sao chép bản lưu sang USB"
 
 #: port/frontend/shell/settings.cpp:2363
-msgid "Copies the chosen player's save to USB/PS5-ECAM-exports, for use in another emulator."
-msgstr "Bản lưu của người chơi đã chọn, trong USB/PS5-ECAM-exports, dưới dạng thư mục mà trình giả lập khác có thể dùng."
+msgid "Copies the chosen player's save to USB/Playtendeux-exports, for use in another emulator."
+msgstr "Bản lưu của người chơi đã chọn, trong USB/Playtendeux-exports, dưới dạng thư mục mà trình giả lập khác có thể dùng."
 
 #. a Switch game's save taken from standalone ProsperoEden on the PS5 or from a USB drive
 #: port/frontend/shell/settings.cpp:2368
@@ -10467,8 +10467,8 @@ msgid "No saves found to import"
 msgstr "Không có trong ProsperoEden hay trên ổ USB"
 
 #: port/frontend/shell/settings.cpp:2375
-msgid "Import from another Switch emulator on this PS5, USB/PS5-ECAM-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
-msgstr "Từ ProsperoEden độc lập trên PS5 này (bản lưu của từng người chơi trong đó), USB/PS5-ECAM-imports/<title ID>, hoặc bản sao thư mục của Ryujinx trong USB/Ryujinx, làm bản lưu của người chơi đã chọn. Bản lưu bị thay thế được giữ lại."
+msgid "Import from another Switch emulator on this PS5, USB/Playtendeux-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
+msgstr "Từ ProsperoEden độc lập trên PS5 này (bản lưu của từng người chơi trong đó), USB/Playtendeux-imports/<title ID>, hoặc bản sao thư mục của Ryujinx trong USB/Ryujinx, làm bản lưu của người chơi đã chọn. Bản lưu bị thay thế được giữ lại."
 
 #: port/frontend/shell/settings.cpp:2376
 msgid "Choose the player first in Settings > Players and saves > Players. Files are checked before replacing, and the old save is kept in save-transfer-recovery."
@@ -10523,7 +10523,7 @@ msgstr ""
 msgid "Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers."
 msgstr "Bản lưu: {0}/user/nand/user/save. Bản cập nhật và DLC: cạnh trò chơi, trong thư mục riêng của nó, hoặc trong {1}/updates. Bản mod và mã gian lận: {1}/mods. Ảnh bìa và tên: {0}/covers, sau khi Eden đã đọc trò chơi."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2460
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported."
 msgstr "Bản lưu: {0}/melonds/saves (tệp .sav cạnh trò chơi được lấy ở lần đầu). Trạng thái đã lưu: melonds/states. Mã gian lận: melonds/cheats/<tệp trò chơi>.mch, định dạng của melonDS. Trò chơi GBA cho khe 2: melonds/slot2/<tệp trò chơi>.gba. Không có trò chơi DSi và kết nối không dây của DS."
@@ -10532,7 +10532,7 @@ msgstr "Bản lưu: {0}/melonds/saves (tệp .sav cạnh trò chơi được l�
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Khi bật, mã QR ở đây mở màn hình thứ hai của trò chơi trong trình duyệt điện thoại. Không cần cài gì; điện thoại phải ở trong mạng của PS5."
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2466
 msgid "Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices)."
 msgstr "Bản dump mô hình đặt trong {0}/figures: skylanders, infinity và dimensions. Bật một cổng ở đây, khởi động trò chơi, rồi đặt mô hình lên từ menu trong trò chơi (nhấn bàn di cảm ứng + OPTIONS > Thiết bị USB)."
@@ -10547,7 +10547,7 @@ msgstr "Playtendeux do các nhà đồng sáng lập premohq, JMUtechnologies v�
 msgid "The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0)."
 msgstr "Biểu tượng máy chơi game: XMB Monochrome của RetroArch, do nhóm libretro thực hiện (CC BY 4.0)."
 
-#. {0} is the app's version; {1} its data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
+#. {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
 #: port/frontend/shell/settings.cpp:2474
 msgid ""
 "Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the community graphic packs' authors.\n"
@@ -10888,7 +10888,7 @@ msgstr "Không có bộ nhớ JIT hay bộ nhớ thực thi: trò chơi Wii U ch
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "Không lấy được bộ nhớ JIT của HEN, cũng không tạo được bộ nhớ thực thi, nên trò chơi Wii U chuyển sang trình thông dịch của Cemu. Thêm PPSA99360 vào danh sách app jailbreak của HEN, rồi khởi động lại Playtendeux; Cài đặt > Chẩn đoán cho biết đã nhận được gì."
 
-#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:944 port/libretro/game.cpp:1078 port/main_ps5.cpp:782 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:944 port/libretro/game.cpp:1078 port/main_ps5.cpp:788 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "Trình giả lập của bên này không có trong bản Playtendeux này."
 
@@ -11092,7 +11092,7 @@ msgstr "Đã tìm thấy firmware: các trò chơi cần tệp hệ thống sẽ
 msgid "Your Switch's firmware"
 msgstr "Firmware của máy Switch"
 
-#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:607
+#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:613
 msgid "Switch 2 keys"
 msgstr "Khóa Switch 2"
 
@@ -11104,7 +11104,7 @@ msgstr "Đã tìm thấy prod.keys cho Lichii"
 msgid "Your Switch 2 keys"
 msgstr "Khóa của trình giả lập Switch 2"
 
-#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:609
+#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:615
 msgid "Switch 2 firmware"
 msgstr "Firmware Switch 2"
 
@@ -11551,7 +11551,7 @@ msgstr "Không thể khởi động trò chơi"
 msgid "Your settings could not be read"
 msgstr "Không đọc được cài đặt"
 
-#. {0} is where the unreadable settings file is kept: /data/ps5cemu/ps5cemu.json.broken
+#. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
 #: port/frontend/shell/shell.cpp:264
 msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
 msgstr "Tệp cài đặt của trình khởi chạy, ps5cemu.json, có lỗi nên mọi cài đặt đã trở về mặc định. Tệp như lúc trước được giữ lại tại {0}: hãy sửa nó trên máy tính rồi đặt lại thành ps5cemu.json, hoặc cứ để đó."
@@ -12445,33 +12445,33 @@ msgstr "Nhật ký: {0}, {1}/log.txt"
 msgid "Boot log not written (/data is unreachable)"
 msgstr "Chưa ghi nhật ký khởi động (không truy cập được /data)"
 
-#: port/main_ps5.cpp:669
+#: port/main_ps5.cpp:675
 msgid "Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux."
 msgstr "Playtendeux không truy cập được /data. Nạp HEN có PPSA99360 trong danh sách app jailbreak, hoặc elfldr, rồi khởi động lại Playtendeux."
 
-#: port/main_ps5.cpp:789
+#: port/main_ps5.cpp:795
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "Phiên này: Azahar (3DS); Wii U giả lập của Cemu chưa khởi động"
 
-#: port/main_ps5.cpp:814
+#: port/main_ps5.cpp:820
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "Phiên này: melonDS (DS); Wii U giả lập của Cemu chưa khởi động"
 
-#: port/main_ps5.cpp:821
+#: port/main_ps5.cpp:827
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "Phiên này: Cemu (Wii U); lõi của Azahar chưa khởi động"
 
-#: port/main_ps5.cpp:831
+#: port/main_ps5.cpp:837
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "Không có bộ nhớ JIT: trò chơi Wii U chạy bằng trình thông dịch, chậm hơn nhiều. PPSA99360 có trong danh sách app jailbreak của HEN không?"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-#: port/main_ps5.cpp:895
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+#: port/main_ps5.cpp:901
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "Trình khởi chạy không khởi động được. Nhật ký khởi động trong {0}/logs ghi lý do."
 
-#. {0} is why; {1} the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the app's drive
-#: port/main_ps5.cpp:897
+#. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
+#: port/main_ps5.cpp:903
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "Trình khởi chạy không khởi động được: {0}. Nhật ký khởi động trong {1}/logs có thêm chi tiết."
 

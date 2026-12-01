@@ -17,7 +17,7 @@
 # mesa-vulkan-drivers), FreeType's, zlib's and zstd's headers (libfreetype-dev, zlib1g-dev,
 # libzstd-dev); for the languages Lexend lacks, the Noto fonts (fonts-noto-core, fonts-noto-cjk) stand
 # in for the console's. What the launcher writes (its settings, the catalogue, the 3DS games' icons)
-# goes in build/shell-preview/data, in place of /data/ps5cemu. Box art can be tried by putting TGAs in
+# goes in build/shell-preview/data, in place of /data/playtendeux. Box art can be tried by putting TGAs in
 # build/shell-preview/boxart/<wiiu|3ds|ds>/<ID>.tga.
 
 set -euo pipefail

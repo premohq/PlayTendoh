@@ -56,7 +56,7 @@ namespace ps5forwarders
 		}
 
 		// Where a tile is made when /data/homebrew is out of the app's reach (port/payloads). In
-		// /data/ps5cemu, where the helper looks, even with the app's data on its drive (#52): a tile
+		// /data/playtendeux, where the helper looks, even with the app's data on its drive (#52): a tile
 		// goes into /data/homebrew either way
 		std::string Pending()
 		{

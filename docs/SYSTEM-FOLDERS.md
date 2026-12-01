@@ -56,10 +56,10 @@ Without a verified migration marker, existing system storage is used in place:
 
 | Backend | Legacy location |
 |---|---|
-| Cemu | `/data/ps5cemu` when it contains `settings.xml`, `mlc01`, `keys.txt`, `controllerProfiles`, `graphicPacks` or `reshade`; a nested `ps5cemu/cemu` is also discovered |
-| Azahar | `/data/ps5cemu/azahar` |
-| melonDS | `/data/ps5cemu/melonds` |
-| Eden | `/data/ps5cemu/eden` |
+| Cemu | `/data/playtendeux` when it contains `settings.xml`, `mlc01`, `keys.txt`, `controllerProfiles`, `graphicPacks` or `reshade`; a nested `ps5cemu/cemu` is also discovered |
+| Azahar | `/data/playtendeux/azahar` |
+| melonDS | `/data/playtendeux/melonds` |
+| Eden | `/data/playtendeux/eden` |
 
 Legacy storage wins an unactivated conflict. Unreadable entries and dangling links are not
 treated as missing installations. Custom game folders and genuinely custom MLC/game-files
@@ -85,7 +85,7 @@ At a start of the app, an install from before is asked once: **A folder for each
 each system** (hold Cross) does the same at any time. Playtendeux then starts again, and moves the files
 as it starts, before anything opens them (`port/app/reorganize.h`):
 
-- Each system's files are **renamed** into its folder: Cemu's files at the top of `/data/ps5cemu`
+- Each system's files are **renamed** into its folder: Cemu's files at the top of `/data/playtendeux`
   (`settings.xml`, `mlc01`, `games`, `keys.txt`, `graphicPacks`, its shader cache and the rest), and
   the `azahar`, `melonds` and `eden` folders whole. On the same drive a rename moves a folder whatever
   its size, so it takes a moment, needs no free space, and nothing is copied or deleted.
@@ -99,7 +99,7 @@ as it starts, before anything opens them (`port/app/reorganize.h`):
   is looked for where it moved).
 
 The same row then puts them back (hold Cross), with the same checks: **Go back** to a version from
-before (Settings > Online) needs that first, as that version looks for the files in `/data/ps5cemu`,
+before (Settings > Online) needs that first, as that version looks for the files in `/data/playtendeux`,
 and is not offered until then.
 
 ## Or: back up, verify and copy, on a computer
@@ -110,13 +110,13 @@ or copied console data tree. Python does not need to run on the PS5. Close the l
 Eden before taking the source snapshot and keep them closed through transfer and verification.
 
 ```sh
-python3 tools/separate-systems.py --legacy-root /mounted/data/ps5cemu
+python3 tools/separate-systems.py --legacy-root /mounted/data/playtendeux
 ```
 
 To apply, name a new independent backup directory:
 
 ```sh
-python3 tools/separate-systems.py --legacy-root /mounted/data/ps5cemu \
+python3 tools/separate-systems.py --legacy-root /mounted/data/playtendeux \
   --apply --backup /backup-drive/ECAM-before-separation
 ```
 
@@ -156,10 +156,10 @@ Do not merge or overwrite them automatically.
 
 ## Launcher data on an app drive
 
-When `PS5CEMU-HAR-data` is used on a USB or extended-storage drive, the three in-process systems
+When `Playtendeux-data` is used on a USB or extended-storage drive, the three in-process systems
 use **siblings** such as `/mnt/usb0/cemu`, `/mnt/usb0/azahar` and `/mnt/usb0/melonds`. The shared
-launcher folder stays `/mnt/usb0/PS5CEMU-HAR-data`. The Switch's is `/mnt/usb0/eden` too
-(`patches/eden/0019`), unless the console's `/data/eden` (or the discovered `/data/ps5cemu/eden`
+launcher folder stays `/mnt/usb0/Playtendeux-data`. The Switch's is `/mnt/usb0/eden` too
+(`patches/eden/0019`), unless the console's `/data/eden` (or the discovered `/data/playtendeux/eden`
 legacy directory) holds files: Switch keys and saves already there stay in use, and only the empty
 folders earlier versions made at every start do not count. Both programs choose with the same code
 (`ecam_layout::Eden`), from ShadowMountPlus's record of where the app is mounted from, and the
@@ -169,7 +169,7 @@ standalone ProsperoEden discovery continue to work.
 
 **Reorganize** works the same there: the three move within the app's drive, and the Switch's within
 `/data` when it is there. For the copying tool in this arrangement, provide `--eden-legacy` pointing to a mounted/copied
-`/data/ps5cemu/eden` tree in addition to `--legacy-root` for the app-drive launcher tree. The
+`/data/playtendeux/eden` tree in addition to `--legacy-root` for the app-drive launcher tree. The
 Eden target is a sibling of that console tree's `ps5cemu` directory. Back up and transfer each
-volume to its corresponding location; do not copy an entire `/data/ps5cemu` and delete it on
+volume to its corresponding location; do not copy an entire `/data/playtendeux` and delete it on
 the assumption that it still owns all four systems.

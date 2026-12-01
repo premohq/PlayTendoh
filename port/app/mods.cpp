@@ -330,7 +330,7 @@ namespace ps5mods
 	{
 		std::vector<std::string> folders;
 		for (const std::string& drive : drives)
-			for (const char* folder : {"ps5cemu/mods", "PS5CEMU/mods", "ps5cemu/Mods", "PS5CEMU/Mods", "mods", "Mods"})
+			for (const char* folder : {"playtendeux/mods", "ps5cemu/mods", "PS5CEMU/mods", "ps5cemu/Mods", "PS5CEMU/Mods", "mods", "Mods"})
 			{
 				std::error_code ec;
 				const fs::path path = fs::path(drive) / folder;

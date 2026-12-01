@@ -33,12 +33,17 @@ to** (hold Cross) puts it back and starts it, and the newer release isn't offere
 Copy over **the copy you start**: if there are two, the home screen may start the old one
 ([keep one](install.md#one-copy)).
 
-## From PS5CEMU-HAR, PS5-ECAM or an older Playtendeux {#from-older}
+## From PS5CEMU-HAR or PS5-ECAM {#from-older}
 
 Playtendeux was called PS5CEMU-HAR, then PS5-ECAM. The title ID has always been `PPSA99360`, so updating
-from any of them is the same as above, and nothing moves:
+from any of them is the same as above, and your games, saves and settings come with you:
 
-- An install from before keeps all its files in `/data/ps5cemu`, and goes on working there. A start then
+- **Its first start as Playtendeux renames its folders:** `/data/ps5cemu` becomes `/data/playtendeux`, and
+  a drive's `PS5CEMU-HAR-data` becomes `Playtendeux-data`. It renames them in place (nothing is copied,
+  and nothing already there is written over), and settings, home screen tiles and backups made before
+  still find everything. `boot.log`'s `[renamed]` lines say what it did.
+
+- An install from before keeps all its files in `/data/playtendeux`, and goes on working there. A start then
   offers to give each system its own folder (**Reorganize**, or **Later**); see
   [an install from before](files.md#older-install).
 - **Updating to 6.0:** at its first start Playtendeux looks for games on your drives and in `/data`, and the

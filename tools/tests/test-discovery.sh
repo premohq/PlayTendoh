@@ -9,7 +9,7 @@ trap 'rm -rf "$work"' EXIT
 sanitize=()
 if [[ ${ECAM_TEST_SANITIZE:-0} == 1 ]]; then sanitize=(-fsanitize=address,undefined -fno-omit-frame-pointer -g); fi
 "${CXX:-c++}" "${sanitize[@]}" -std=c++20 -pthread -Wall -Wextra -Werror -Wno-deprecated-declarations -DFMT_HEADER_ONLY \
- -DPS5CEMU_DATA="\"$work/console/data/ps5cemu\"" -I"$root/port" -I"${ECAM_RAPIDJSON_INCLUDE:-$root/.deps/rapidjson/include}" \
+ -DPS5CEMU_DATA="\"$work/console/data/playtendeux\"" -I"$root/port" -I"${ECAM_RAPIDJSON_INCLUDE:-$root/.deps/rapidjson/include}" \
  "$root/tools/tests/test-discovery.cpp" "$root/port/app/discovery.cpp" "$root/port/retro/library.cpp" \
  "$root/port/frontend/settings.cpp" -o "$work/test-discovery"
 python3 -B "$root/tools/launcher-preview/make-console.py" "$work/console"

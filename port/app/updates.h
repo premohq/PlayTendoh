@@ -4,7 +4,7 @@
 // the launcher asks whether to install it. Installing downloads the release's ZIP from the
 // repository's releases branch, checks it against the SHA256SUMS beside it, unpacks it next to the
 // app's folder and moves its files into place, eboot.bin last; the app then starts again as the new
-// version. Games, saves and settings (in /data/ps5cemu) are not touched.
+// version. Games, saves and settings (in /data/playtendeux) are not touched.
 
 #pragma once
 

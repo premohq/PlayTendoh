@@ -459,7 +459,7 @@ namespace ps5shell
 		{
 			m_feedback.Play(ui::Cue::Denied);
 			OpenHelp(Tr("No mods on your drives"),
-				Tr("Copy each mod's folder into ps5cemu/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."));
+				Tr("Copy each mod's folder into playtendeux/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."));
 			return;
 		}
 		ps5mods::Start(drives, titleId, name);
@@ -501,7 +501,7 @@ namespace ps5shell
 		if (status.mods == 0)
 		{
 			m_feedback.Play(ui::Cue::Denied);
-			OpenHelp(Tr("No mods found"), Tr("No mods found in ps5cemu/mods on your drives.") + skipped);
+			OpenHelp(Tr("No mods found"), Tr("No mods found in playtendeux/mods on your drives.") + skipped);
 			return;
 		}
 		if (!skipped.empty())
@@ -805,7 +805,7 @@ namespace ps5shell
 					Tr("Smooths textures as they are scaled up. None keeps them as the 3DS draws them. At high resolutions this is the heaviest setting: if a game stutters, try None first.")),
 				"textureFilter");
 			own(toggle("customtextures", Tr("Custom textures"), hand.customTextures, Tr("Texture packs from azahar/load/textures."),
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					TrF("Texture packs in {0}/azahar/load/textures/<title ID>.", ecam_layout::Parent(ps5paths::Azahar()))),
 				"customTextures");
 			// tr: Settings > Graphics' Shaders row, its value: where the 3DS's vertex shaders run, on the GPU (Hardware) or on the CPU (Software)
@@ -1250,7 +1250,7 @@ namespace ps5shell
 			Row* folderRow = action(Kind::Link, "folder", Is3ds() ? Tr("3DS games") : IsDs() ? Tr("DS games") : IsSwitch2() ? Tr("Switch 2 games") : IsSwitch() ? Tr("Switch games") : Tr("Wii U games"),
 				ShortPath(IsSwitch() && !IsSwitch2() ? ps5eden::ScanFolder(folder) : folder, 34),
 				Tr("Where your games are. Cross picks another."),
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 				IsWiiU() ? TrF("Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt.", ps5paths::CemuRoot()) :
 				Is3ds()	 ? Tr("3DS games: decrypted .3ds, .cci, .cxi, .3dsx or compressed dumps, or in .zip, .7z or .rar. Install CIA files with Install a CIA file. Encrypted games won't start: decrypt them on your 3DS with GodMode9.") :
 				IsSwitch2() ? Tr("Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them.") :
@@ -1312,15 +1312,15 @@ namespace ps5shell
 				const bool keys = IsFile(ps5paths::DiscKeys());
 				action(Kind::Action, "keys", Tr("Wii U disc keys"), keys ? std::string(Tr("keys.txt found")) : std::string(),
 					keys ? Tr("Only encrypted .wud and .wux need them.") : Tr("keys.txt is missing: only encrypted .wud and .wux need it"),
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					TrF("Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none.", ps5paths::CemuRoot()));
 				// tr: Settings > Game files: a row that opens Updates and DLC and Mods from USB
 				sub("installs", Tr("Updates, DLC and mods"), "", Tr("Install from your drives, and add mods."),
-					Tr("Install updates and DLC found on your drives, and copy mods from ps5cemu/mods on a USB drive. Press Triangle on each for more."));
+					Tr("Install updates and DLC found on your drives, and copy mods from playtendeux/mods on a USB drive. Press Triangle on each for more."));
 				cemu(action(Kind::Link, "install", Tr("Updates and DLC"), "", Tr("Found on your drives. Install each with one press."),
 					Tr("Searches USB drives, extended storage, the games folder and /data for updates, DLC and games (folders with code, content and meta), listed by game. Cross installs one, Square installs all new ones. Triangle chooses another folder.")));
-				cemu(action(Kind::Action, "mods", Tr("Mods from USB"), ModsStatus(), Tr("Mods from ps5cemu/mods on your drives."),
-					Tr("Copies mods from ps5cemu/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub.")));
+				cemu(action(Kind::Action, "mods", Tr("Mods from USB"), ModsStatus(), Tr("Mods from playtendeux/mods on your drives."),
+					Tr("Copies mods from playtendeux/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub.")));
 				endSub();
 			}
 			else if (Is3ds())
@@ -1471,7 +1471,7 @@ namespace ps5shell
 					// tr: the newest backup of the saves: when, and on which drive
 					backupValue = TrF("Last: {0} · {1}", m_backups.front().when, DriveName(m_backups.front().drive));
 				action(Kind::Action, "backup", Tr("Back up to USB"), backupValue, Tr("Every system's saves, save states and Wii U accounts."),
-					Tr("Copies every system's saves, save states and Wii U accounts, plus your settings, to PS5CEMU-HAR-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."));
+					Tr("Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."));
 				std::vector<std::string> backups;
 				for (const auto& backup : m_backups)
 					backups.push_back(backup.when + " · " + DriveName(backup.drive));
@@ -1482,7 +1482,7 @@ namespace ps5shell
 					restoreValue = TrF("Copying: {0}", Percent(saves.total ? (int)(saves.copied * 100 / saves.total) : 0));
 				Row* restore = action(Kind::Hold, "restore", Tr("Restore from USB"), restoreValue,
 					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Left and Right choose which backup, the newest first."),
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					TrF("Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts.",
 						ps5paths::Root()));
 				restore->options = backups;
@@ -2273,7 +2273,7 @@ namespace ps5shell
 							"ProsperoEden · " + choice.label, choice.accountSaveId});
 				}
 				for (int drive = 0; drive < 8; drive++)
-					for (const char* name : {"PS5-ECAM-imports", "Ryujinx"})
+					for (const char* name : {"Playtendeux-imports", "PS5-ECAM-imports", "Ryujinx"})
 					{
 						const std::string folder = fmt::format("/mnt/usb{}/{}", drive, name);
 						std::string why;
@@ -2307,7 +2307,7 @@ namespace ps5shell
 				when = ps5lang::ShortDateTime(local.tm_mon + 1, local.tm_mday, local.tm_hour, local.tm_min);
 			row.value = SizeWords(save.bytes) + (when.empty() ? "" : " · " + when) + "  ·  " + Tr("Hold Cross");
 			row.description = Tr("Hold to move to saves-before on the PS5. You can restore it later.");
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			row.help = TrF("Hold Cross to move these files to {0}/saves-before, in a dated folder. The game starts without them next time. Nothing is deleted.",
 				ps5paths::Root());
 			rows.push_back(std::move(row));
@@ -2332,7 +2332,7 @@ namespace ps5shell
 		else if (backup.value.empty() && !m_gameBackups.empty())
 			backup.value = TrF("Last: {0} · {1}", m_gameBackups.front().when, DriveName(m_gameBackups.front().drive));
 		backup.description = Tr("Copy this game's saves to a USB drive.");
-		backup.help = Tr("Copies this game's saves and save states to PS5CEMU-HAR-saves on the first USB drive, in a dated folder.");
+		backup.help = Tr("Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder.");
 		if (m_gameSaves.empty())
 			backup.dimmed = true;
 		rows.push_back(std::move(backup));
@@ -2349,7 +2349,7 @@ namespace ps5shell
 		if (running && status.restoring)
 			restore.value = TrF("Copying: {0}", Percent(status.total ? (int)(status.copied * 100 / status.total) : 0));
 		restore.description = backups.empty() ? Tr("No backup with this game's saves was found.") : Tr("Left and Right choose which backup, the newest first.");
-		// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+		// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 		restore.help = TrF("Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost.", ps5paths::Root());
 		restore.options = backups;
 		restore.index = chosen;
@@ -2360,7 +2360,7 @@ namespace ps5shell
 		{
 			Row exportSave;
 			exportSave.kind = Kind::Action; exportSave.id = "nxexport"; exportSave.label = Tr("Copy the save to USB");
-			exportSave.description = Tr("Copies the chosen player's save to USB/PS5-ECAM-exports, for use in another emulator.");
+			exportSave.description = Tr("Copies the chosen player's save to USB/Playtendeux-exports, for use in another emulator.");
 			exportSave.value = m_savesMessage; exportSave.dimmed = running;
 			rows.push_back(std::move(exportSave));
 			Row importSave;
@@ -2372,7 +2372,7 @@ namespace ps5shell
 			importSave.index = chosen;
 			// tr: no save of this Switch game in standalone ProsperoEden or on a USB drive
 			importSave.value = importSave.options.empty() ? Tr("No saves found to import") : importSave.options[chosen] + " · " + Tr("Hold Cross");
-			importSave.description = Tr("Import from another Switch emulator on this PS5, USB/PS5-ECAM-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept.");
+			importSave.description = Tr("Import from another Switch emulator on this PS5, USB/Playtendeux-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept.");
 			importSave.help = Tr("Choose the player first in Settings > Players and saves > Players. Files are checked before replacing, and the old save is kept in save-transfer-recovery.");
 			importSave.dimmed = running || importSave.options.empty(); rows.push_back(std::move(importSave));
 		}
@@ -2456,13 +2456,13 @@ namespace ps5shell
 			return TrF("Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers.",
 				ps5eden::DataFolder(), ps5eden::GameFilesFolder());
 		if (page == "files" && IsDs())
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported.",
 				ecam_layout::Parent(ps5paths::MelonDs()));
 		if (page == "remote" && !m_settings.remoteScreen)
 			return Tr("On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network.");
 		if (page == "usb")
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices).",
 				ps5paths::Root());
 		if (page == "about")
@@ -2470,7 +2470,7 @@ namespace ps5shell
 			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
 				   // tr: RetroArch, libretro and XMB Monochrome are names: keep them as they are
 				   Tr("The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0).") + "\n" +
-				   // tr: {0} is the app's version; {1} its data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
+				   // tr: {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
 				   TrF("Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the "
 				   "community graphic packs' authors.\nAzahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; "
 				   "Mihawk-99's PS5 port of it and dynarmic.\nmelonDS, the DS emulator, by Arisotura and the melonDS team.\nEden, the Switch "

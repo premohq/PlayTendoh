@@ -235,7 +235,7 @@ namespace ps5actions
 		const std::vector<ps5logplaces::Found> found = ps5logplaces::Find(places);
 		for (int drive = 0; drive < 8; drive++)
 		{
-			const std::string name = fmt::format("PS5-ECAM-logs-{}", stamp), folder = fmt::format("/mnt/usb{}/{}", drive, name);
+			const std::string name = fmt::format("Playtendeux-logs-{}", stamp), folder = fmt::format("/mnt/usb{}/{}", drive, name);
 			if (!MountedDrive(fmt::format("/mnt/usb{}", drive)) || mkdir(folder.c_str(), 0777) != 0)
 				continue;
 			int copied = 0;

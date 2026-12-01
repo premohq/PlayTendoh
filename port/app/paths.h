@@ -7,8 +7,8 @@
 //   /data/azahar/                    3DS games, SD/NAND storage, keys and settings
 //   /data/melonds/                   DS games, BIOS/firmware, saves and cheats
 //   /data/eden/                      Switch games, keys, firmware, add-ons and user storage
-//   /data/ps5cemu/                   shared launcher settings, logs, covers and downloads
-// An install from before keeps all of them in /data/ps5cemu, used there with nothing moved, until it is
+//   /data/playtendeux/                   shared launcher settings, logs, covers and downloads
+// An install from before keeps all of them in /data/playtendeux, used there with nothing moved, until it is
 // given a folder for each system: renamed into them as the app starts (app/reorganize.h), or copied
 // into them on a computer (tools/separate-systems.py).
 
@@ -21,10 +21,12 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <dirent.h>
 #include <initializer_list>
 #include <string>
 #include <utility>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <vector>
 
 namespace ps5paths
@@ -41,14 +43,14 @@ namespace ps5paths
 	constexpr const char* kImageMountRecord = "/user/app/PPSA99360/mount_img.lnk";
 
 // where PS5-ECAM writes everything, unless DecideRoot finds a folder of its own on the app's
-// drive: on the console /data/ps5cemu; the launcher's preview on a PC (tools/preview-shell.sh) gives
+// drive: on the console /data/playtendeux; the launcher's preview on a PC (tools/preview-shell.sh) gives
 // a folder of its own
 #ifndef PS5CEMU_DATA
-#define PS5CEMU_DATA "/data/ps5cemu"
+#define PS5CEMU_DATA "/data/playtendeux"
 #endif
 	constexpr const char* kDefaultRoot = PS5CEMU_DATA;
 	// the data folder's name at the top of the app's drive (DecideRoot): the app's name before 5.0.0,
-	// kept, as /data/ps5cemu is, so the data people have there stays theirs
+	// kept, as /data/playtendeux is, so the data people have there stays theirs
 	constexpr const char* kDriveRoot = ecam_layout::kDriveData;
 
 	namespace detail
@@ -196,10 +198,29 @@ namespace ps5paths
 		return path.compare(0, folder.size(), folder) == 0 && (path.size() == folder.size() || path[folder.size()] == '/');
 	}
 
+	// The data folders' names before Playtendeux (6.0), which MoveRenamedFolders moves into the new ones
+	inline constexpr const char* kRootBefore = "/data/ps5cemu";
+	inline constexpr const char* kDriveRootBefore = "PS5CEMU-HAR-data";
+
+	// A path saved under those names (a folder setting, Cemu's MLC, a home screen tile's game), under the
+	// names they have now: /data/ps5cemu/... in kDefaultRoot, a drive's PS5CEMU-HAR-data/... in its kDriveRoot
+	inline std::string Renamed(const std::string& path)
+	{
+		if (Within(path, kRootBefore))
+			return std::string(kDefaultRoot) + path.substr(std::strlen(kRootBefore));
+		const std::string before = std::string("/") + kDriveRootBefore;
+		const size_t at = path.find(before);
+		const size_t end = at + before.size();
+		if (at != std::string::npos && path.compare(0, 5, "/mnt/") == 0 && (end == path.size() || path[end] == '/'))
+			return path.substr(0, at) + "/" + kDriveRoot + path.substr(end);
+		return path;
+	}
+
 	// A path in kDefaultRoot, in Root() instead when the data is elsewhere: a folder setting saved
 	// while the data was in /data follows the data to the drive it was moved to (#52)
-	inline std::string Relocated(const std::string& path)
+	inline std::string Relocated(const std::string& saved)
 	{
+		const std::string path = Renamed(saved);
 		if (Root() != kDefaultRoot)
 			for (const char* system : {"cemu", "azahar", "melonds"})
 			{
@@ -222,8 +243,9 @@ namespace ps5paths
 
 	// A path saved before the systems had folders of their own (a home screen tile's game, a games
 	// folder setting), where app/reorganize.h moved it; as it is while it is still there
-	inline std::string Moved(const std::string& path)
+	inline std::string Moved(const std::string& saved)
 	{
+		const std::string path = Renamed(saved);
 		if (path.empty() || path[0] != '/' || Present(path))
 			return path;
 		std::string moved;
@@ -369,13 +391,67 @@ namespace ps5paths
 	}
 
 	// The data folder, decided once by main, when the process sees the console's drives (after the
-	// elevation helper): a PS5CEMU-HAR-data folder at the top of the drive the app is installed on
+	// elevation helper): a Playtendeux-data folder at the top of the drive the app is installed on
 	// (where ShadowMountPlus mounted it from, else the app's folder) holds everything, and nothing is
-	// made in /data (#52). A first start on a drive, with no /data/ps5cemu yet, makes that folder; an
+	// made in /data (#52). A first start on a drive, with no /data/playtendeux yet, makes that folder; an
 	// app that has kept its data in /data goes on doing so until the folder is made (the guide's
 	// "Everything on the app's drive" says how to move it). An app in /data, or mounted from an
 	// image, keeps kDefaultRoot. Not a drive's ps5cemu folder: that one holds Wii U mods (app/mods.h),
-	// and the app's backups and logs on a drive are PS5CEMU-HAR-saves and PS5-ECAM-logs-... already.
+	// and the app's backups and logs on a drive are Playtendeux-saves and Playtendeux-logs-... already.
+	namespace detail
+	{
+		// from's entries into to, each renamed (the same drive: nothing copied): one already in to stays where
+		// it was, and a folder in both has what is missing moved in, a level down at most
+		inline void MergeInto(const std::string& from, const std::string& to, int depth, std::vector<std::string>& lines)
+		{
+			struct stat info{};
+			if (ecam_layout::Status(from, info) != 0 || !S_ISDIR(info.st_mode))
+				return;
+			if (!ecam_layout::Present(to) && std::rename(from.c_str(), to.c_str()) == 0)
+			{
+				lines.push_back(from + " is now " + to);
+				return;
+			}
+			mkdir(to.c_str(), 0777);
+			std::vector<std::string> names;
+			if (DIR* dir = opendir(from.c_str()))
+			{
+				while (const dirent* entry = readdir(dir))
+					if (std::strcmp(entry->d_name, ".") != 0 && std::strcmp(entry->d_name, "..") != 0)
+						names.push_back(entry->d_name);
+				closedir(dir);
+			}
+			int moved = 0, kept = 0;
+			for (const std::string& name : names)
+			{
+				const std::string source = from + "/" + name, target = to + "/" + name;
+				struct stat there{};
+				if (!ecam_layout::Present(target))
+					moved += std::rename(source.c_str(), target.c_str()) == 0;
+				else if (depth < 1 && ecam_layout::Status(source, info) == 0 && S_ISDIR(info.st_mode) &&
+						 ecam_layout::Status(target, there) == 0 && S_ISDIR(there.st_mode))
+					MergeInto(source, target, depth + 1, lines);
+				else
+					kept++;
+			}
+			const bool emptied = rmdir(from.c_str()) == 0;
+			lines.push_back(from + ": " + std::to_string(moved) + " moved into " + to + (kept ? ", " + std::to_string(kept) + " already there kept where it was" : "") +
+							(emptied ? ", its folder removed" : ""));
+		}
+	}
+
+	// The data folders under the app's names before Playtendeux, moved into the new ones at each start before
+	// anything opens them (main, before DecideRoot): /data/ps5cemu into kDefaultRoot, and each drive's
+	// PS5CEMU-HAR-data into its kDriveRoot. Nothing is copied, written over or deleted, and a start after a
+	// power cut finishes it. lines: what it did, for the boot log once it is open.
+	inline void MoveRenamedFolders(std::vector<std::string>& lines, const std::string& before = kRootBefore, const std::string& now = kDefaultRoot,
+		const std::string& drives = "/mnt")
+	{
+		detail::MergeInto(before, now, 0, lines);
+		for (const char* drive : {"usb0", "usb1", "usb2", "usb3", "usb4", "usb5", "usb6", "usb7", "ext0", "ext1"})
+			detail::MergeInto(drives + "/" + drive + "/" + kDriveRootBefore, drives + "/" + drive + "/" + kDriveRoot, 0, lines);
+	}
+
 	inline const std::string& DecideRoot()
 	{
 		std::string& root = detail::RootSlot();

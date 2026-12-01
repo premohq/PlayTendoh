@@ -504,7 +504,7 @@ msgstr "⟦Thé gàmé çöûld ñöt bé stàrtéd.~~~~~~~~~~~~⟧"
 msgid "This is not a Wii U game Playtendeux can start."
 msgstr "⟦Thîs îs ñöt à Wîî Ü gàmé Plàÿtéñdöh çàñ stàrt.~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/emulator.cpp:792
 msgid "Its disc key is missing from {0}/keys.txt."
 msgstr "⟦Îts dîsç kéÿ îs mîssîñg fröm ~~~~~~~~~~~{0}/kéÿs.txt.~~~~⟧"
@@ -1485,7 +1485,7 @@ msgstr "⟦Thé gàmé's söûñd. Léft àñd Rîght çhàñgé ît bÿ 10%.~~~
 msgid "Amiibo"
 msgstr "⟦Åmîîbö~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame.cpp:323 port/app/ingame3ds.cpp:769 port/eden/ingame.cpp:605
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
@@ -2225,7 +2225,7 @@ msgstr "⟦Çröss, Léft ör Rîght tûrñs ît öñ ör öff. Ît îs rémémb
 msgid "No cheats for this game"
 msgstr "⟦Ñö çhéàts för thîs gàmé~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:736
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
@@ -2236,7 +2236,7 @@ msgstr "⟦Gét çhéàts îñ thé gàmé's séttîñgs îñ thé lîbràrÿ, �
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
 msgstr "⟦Gét çhéàts îñ thé gàmé's séttîñgs îñ thé lîbràrÿ, ör pût thém îñ ~~~~~~~~~~~~~~~~~~~~~~~~~~{0}/mélöñds/çhéàts/<gàmé fîlé>.mçh, théñ réstàrt thé gàmé.~~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:739
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
@@ -3603,7 +3603,7 @@ msgstr "⟦ît îs ñöt à ÇÎÅ fîlé, ör ît îs dàmàgéd (çhéçk thé
 msgid "the file could not be read"
 msgstr "⟦thé fîlé çöûld ñöt bé réàd~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/azahar/core.cpp:1228
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
@@ -5377,7 +5377,7 @@ msgid "Missing: Switch games need it"
 msgstr "⟦Mîssîñg: Swîtçh gàmés ñééd ît~~~~~~~~~~~⟧"
 
 #. {0} is the Switch 2 emulator's data folder
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/pages.cpp:1425 port/frontend/shell/pages.cpp:1445
 msgid "Found in {0}"
 msgstr "⟦Föûñd îñ ~~~{0}⟧"
@@ -5403,7 +5403,7 @@ msgstr "⟦Föûñd îñ mélöñds/bîös~~~~~~~~⟧"
 msgid "Not found (most games run without it)"
 msgstr "⟦Ñöt föûñd (möst gàmés rûñ wîthöût ît)~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/pages.cpp:1445
 msgid "Missing (only .wud/.wux need it)"
 msgstr "⟦Mîssîñg (öñlÿ .wûd/.wûx ñééd ît)~~~~~~~~~~~~⟧"
@@ -7911,7 +7911,7 @@ msgid "No mods on your drives"
 msgstr "⟦Ñö möds öñ ÿöûr drîvés~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:455
-msgid "Copy each mod's folder into ps5cemu/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
+msgid "Copy each mod's folder into playtendeux/mods on a USB drive and plug it in. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders. See docs/GUIDE.md on GitHub."
 msgstr "⟦Çöpÿ éàçh möd's földér îñtö ps5çémû/möds öñ à ÜSB drîvé àñd plûg ît îñ. Å möd îs à gràphîç pàçk (à földér wîth rûlés.txt), ör à földér wîth çöñtéñt àñd àöç földérs. Séé döçs/GÜÎDÉ.md öñ GîtHûb.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:461
@@ -7935,7 +7935,7 @@ msgstr[0] "⟦{0} möd wàs àddéd.~~~~~~⟧"
 msgstr[1] "⟦{0} möds wéré àddéd.~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:497
-msgid "No mods found in ps5cemu/mods on your drives."
+msgid "No mods found in playtendeux/mods on your drives."
 msgstr "⟦Ñö möds föûñd îñ ps5çémû/möds öñ ÿöûr drîvés.~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:501
@@ -8159,7 +8159,7 @@ msgstr "⟦Smööths téxtûrés às théÿ àré sçàléd ûp. Ñöñé kéép
 msgid "Texture packs from azahar/load/textures."
 msgstr "⟦Téxtûré pàçks fröm àzàhàr/löàd/téxtûrés.~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:745
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "⟦Téxtûré pàçks îñ ~~~~~~{0}/àzàhàr/löàd/téxtûrés/<tîtlé ÎD>.~~~~~~~~~~~~~⟧"
@@ -8759,7 +8759,7 @@ msgstr "⟦Swîtçh 2 gàmés~~~~~⟧"
 msgid "Where your games are. Cross picks another."
 msgstr "⟦Whéré ÿöûr gàmés àré. Çröss pîçks àñöthér.~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1125
 msgid "Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt."
 msgstr "⟦Wîî Ü gàmés: .wûà, .wûd, .wûx, földérs wîth çödé, çöñtéñt àñd métà, ör îñ .zîp, .7z ör .ràr. Éñçrÿptéd .wûd àñd .wûx ñééd kéÿs îñ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{0}/kéÿs.txt.~~~~⟧"
@@ -8886,7 +8886,7 @@ msgstr "⟦Öñlÿ éñçrÿptéd .wûd àñd .wûx ñééd thém.~~~~~~~~~~~~~~
 msgid "keys.txt is missing: only encrypted .wud and .wux need it"
 msgstr "⟦kéÿs.txt îs mîssîñg: öñlÿ éñçrÿptéd .wûd àñd .wûx ñééd ît~~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1186 port/frontend/shell/setup.cpp:257
 msgid "Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none."
 msgstr "⟦Éñçrÿptéd .wûd àñd .wûx ñééd théîr dîsç kéÿs îñ ~~~~~~~~~~~~~~~~~~~{0}/kéÿs.txt, öñé pér lîñé. Öthér förmàts ñééd ñöñé.~~~~~~~~~~~~~~~~~~~⟧"
@@ -8902,7 +8902,7 @@ msgid "Install from your drives, and add mods."
 msgstr "⟦Îñstàll fröm ÿöûr drîvés, àñd àdd möds.~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1189
-msgid "Install updates and DLC found on your drives, and copy mods from ps5cemu/mods on a USB drive. Press Triangle on each for more."
+msgid "Install updates and DLC found on your drives, and copy mods from playtendeux/mods on a USB drive. Press Triangle on each for more."
 msgstr "⟦Îñstàll ûpdàtés àñd DLÇ föûñd öñ ÿöûr drîvés, àñd çöpÿ möds fröm ps5çémû/möds öñ à ÜSB drîvé. Préss Trîàñglé öñ éàçh för möré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1190
@@ -8918,11 +8918,11 @@ msgid "Mods from USB"
 msgstr "⟦Möds fröm ÜSB~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1192
-msgid "Mods from ps5cemu/mods on your drives."
+msgid "Mods from playtendeux/mods on your drives."
 msgstr "⟦Möds fröm ps5çémû/möds öñ ÿöûr drîvés.~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1193
-msgid "Copies mods from ps5cemu/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
+msgid "Copies mods from playtendeux/mods on a USB drive. Each appears, off, on its game's Graphic packs page. A mod is a graphic pack (a folder with rules.txt), or a folder with content and aoc folders inside a folder named with the game's title ID. You can also add mods from a game's menu. See docs/GUIDE.md on GitHub."
 msgstr "⟦Çöpîés möds fröm ps5çémû/möds öñ à ÜSB drîvé. Éàçh àppéàrs, öff, öñ îts gàmé's Gràphîç pàçks pàgé. Å möd îs à gràphîç pàçk (à földér wîth rûlés.txt), ör à földér wîth çöñtéñt àñd àöç földérs îñsîdé à földér ñàméd wîth thé gàmé's tîtlé ÎD. Yöû çàñ àlsö àdd möds fröm à gàmé's méñû. Séé döçs/GÜÎDÉ.md öñ GîtHûb.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1197
@@ -9101,7 +9101,7 @@ msgid "Every system's saves, save states and Wii U accounts."
 msgstr "⟦Évérÿ sÿstém's sàvés, sàvé stàtés àñd Wîî Ü àççöûñts.~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1344
-msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to PS5CEMU-HAR-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
+msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
 msgstr "⟦Çöpîés évérÿ sÿstém's sàvés, sàvé stàtés àñd Wîî Ü àççöûñts, plûs ÿöûr séttîñgs, tö PS5ÇÉMÜ-HÅR-sàvés öñ thé fîrst ÜSB drîvé, îñ à dàtéd földér. Gàmés àré ñöt çöpîéd, sö bàçkûps stàÿ smàll.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:1350 port/frontend/shell/settings.cpp:2114
@@ -9120,7 +9120,7 @@ msgstr "⟦Bàçk ûp fîrst, ör plûg îñ thé drîvé wîth ÿöûr bàçkû
 msgid "Left and Right choose which backup, the newest first."
 msgstr "⟦Léft àñd Rîght çhöösé whîçh bàçkûp, thé ñéwést fîrst.~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1356
 msgid "Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts."
 msgstr "⟦Réstörés thé çhöséñ bàçkûp's sàvés àñd séttîñgs. Çûrréñt sàvés àré mövéd tö ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{0}/sàvés-béföré fîrst, sö ñöthîñg îs löst. Plàÿtéñdöh théñ réstàrts.~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
@@ -9864,7 +9864,7 @@ msgstr "⟦Thé GBÅ çàrtrîdgé's sàvé~~~~~~~~~⟧"
 msgid "Hold to move to saves-before on the PS5. You can restore it later."
 msgstr "⟦Höld tö mövé tö sàvés-béföré öñ thé PS5. Yöû çàñ réstöré ît làtér.~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2077
 msgid "Hold Cross to move these files to {0}/saves-before, in a dated folder. The game starts without them next time. Nothing is deleted."
 msgstr "⟦Höld Çröss tö mövé thésé fîlés tö ~~~~~~~~~~~~~{0}/sàvés-béföré, îñ à dàtéd földér. Thé gàmé stàrts wîthöût thém ñéxt tîmé. Ñöthîñg îs délétéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
@@ -9878,14 +9878,14 @@ msgid "Copy this game's saves to a USB drive."
 msgstr "⟦Çöpÿ thîs gàmé's sàvés tö à ÜSB drîvé.~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:2101
-msgid "Copies this game's saves and save states to PS5CEMU-HAR-saves on the first USB drive, in a dated folder."
+msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
 msgstr "⟦Çöpîés thîs gàmé's sàvés àñd sàvé stàtés tö PS5ÇÉMÜ-HÅR-sàvés öñ thé fîrst ÜSB drîvé, îñ à dàtéd földér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:2117
 msgid "No backup with this game's saves was found."
 msgstr "⟦Ñö bàçkûp wîth thîs gàmé's sàvés wàs föûñd.~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2119
 msgid "Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost."
 msgstr "⟦Réstörés öñlÿ thîs gàmé's sàvés fröm thé çhöséñ bàçkûp. Çûrréñt sàvés àré mövéd tö ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{0}/sàvés-béföré fîrst, sö ñöthîñg îs löst.~~~~~~~~~~~~~~~~⟧"
@@ -9895,7 +9895,7 @@ msgid "Copy the save to USB"
 msgstr "⟦Çöpÿ thé sàvé tö ÜSB~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:2129
-msgid "Copies the chosen player's save to USB/PS5-ECAM-exports, for use in another emulator."
+msgid "Copies the chosen player's save to USB/Playtendeux-exports, for use in another emulator."
 msgstr "⟦Çöpîés thé çhöséñ plàÿér's sàvé tö ÜSB/PS5-ÉÇÅM-éxpörts, för ûsé îñ àñöthér émûlàtör.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #. a Switch game's save taken from standalone ProsperoEden on the PS5 or from a USB drive
@@ -9909,7 +9909,7 @@ msgid "No saves found to import"
 msgstr "⟦Ñö sàvés föûñd tö împört~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:2141
-msgid "Import from another Switch emulator on this PS5, USB/PS5-ECAM-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
+msgid "Import from another Switch emulator on this PS5, USB/Playtendeux-imports/<title ID>, or a Ryujinx folder in USB/Ryujinx. The replaced save is kept."
 msgstr "⟦Împört fröm àñöthér Swîtçh émûlàtör öñ thîs PS5, ÜSB/PS5-ÉÇÅM-împörts/<tîtlé ÎD>, ör à Rÿûjîñx földér îñ ÜSB/Rÿûjîñx. Thé réplàçéd sàvé îs képt.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
 #: port/frontend/shell/settings.cpp:2142
@@ -9961,7 +9961,7 @@ msgstr ""
 msgid "Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers."
 msgstr "⟦Sàvés: ~~{0}/ûsér/ñàñd/ûsér/sàvé. Üpdàtés àñd DLÇ: bésîdé à gàmé, îñ îts öwñ földér, ör îñ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{1}/ûpdàtés. Möds àñd çhéàts: ~~~~~~~~~~{1}/möds. Çövérs àñd ñàmés: ~~~~~~~~~~{0}/çövérs.~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2223
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported."
 msgstr "⟦Sàvés: ~~{0}/mélöñds/sàvés (à .sàv ñéxt tö thé gàmé îs ûséd thé fîrst tîmé). Sàvé stàtés: mélöñds/stàtés. Çhéàts: mélöñds/çhéàts/<gàmé fîlé>.mçh. Slöt-2 GBÅ gàmés: mélöñds/slöt2/<gàmé fîlé>.gbà. DSî gàmés àñd DS wîréléss àré ñöt sûppörtéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
@@ -9970,7 +9970,7 @@ msgstr "⟦Sàvés: ~~{0}/mélöñds/sàvés (à .sàv ñéxt tö thé gàmé î
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "⟦Öñ: sçàñ thé QR çödé héré tö öpéñ thé séçöñd sçrééñ îñ à phöñé's bröwsér. Thé phöñé mûst bé öñ thé PS5's ñétwörk.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2229
 msgid "Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices)."
 msgstr "⟦Pût fîgûré dûmps îñ ~~~~~~~~{0}/fîgûrés (skÿlàñdérs, îñfîñîtÿ àñd dîméñsîöñs). Tûrñ à pörtàl öñ héré, stàrt thé gàmé, théñ plàçé fîgûrés fröm thé îñ-gàmé méñû (töûçhpàd çlîçk + Öptîöñs > ÜSB dévîçés).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
@@ -9985,7 +9985,7 @@ msgstr "⟦Plàÿtéñdöh îs màdé bÿ îts çö-föûñdérs, prémöhq, JM�
 msgid "The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0)."
 msgstr "⟦Thé çöñsölé îçöñs: RétröÅrçh's XMB Möñöçhrömé, bÿ thé lîbrétrö téàm (ÇÇ BY 4.0).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's version; {1} its data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
+#. {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
 #: port/frontend/shell/settings.cpp:2237
 msgid ""
 "Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the community graphic packs' authors.\n"
@@ -10883,7 +10883,7 @@ msgstr "⟦Thé gàmé çöûld ñöt stàrt~~~~~~~~~⟧"
 msgid "Your settings could not be read"
 msgstr "⟦Yöûr séttîñgs çöûld ñöt bé réàd~~~~~~~~~~~~⟧"
 
-#. {0} is where the unreadable settings file is kept: /data/ps5cemu/ps5cemu.json.broken
+#. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
 #: port/frontend/shell/shell.cpp:245
 msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
 msgstr "⟦Thé séttîñgs fîlé ps5çémû.jsöñ îs dàmàgéd, sö séttîñgs wéré rését. Thé öld fîlé îs képt às ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{0}; fîx ît öñ à çömpûtér àñd pût ît bàçk às ps5çémû.jsöñ îf ÿöû lîké.~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
@@ -11805,12 +11805,12 @@ msgstr "⟦Thîs séssîöñ: Çémû (Wîî Ü); Åzàhàr's çöré îs ñöt 
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "⟦Ñö JÎT mémörÿ: Wîî Ü gàmés wîll rûñ mûçh slöwér. Îs PPSÅ99360 îñ ÿöûr HÉÑ's àpp jàîlbréàk lîst?~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
 
-#. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/main_ps5.cpp:873
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "⟦Thé làûñçhér çöûld ñöt stàrt. Séé thé bööt lög îñ ~~~~~~~~~~~~~~~~~~~~{0}/lögs.~~⟧"
 
-#. {0} is why; {1} the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the app's drive
+#. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
 #: port/main_ps5.cpp:875
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "⟦Thé làûñçhér çöûld ñöt stàrt: ~~~~~~~~~~~~{0}. Thé bööt lög îñ ~~~~~~~{1}/lögs hàs möré.~~~~~~⟧"

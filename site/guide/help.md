@@ -18,7 +18,7 @@ Add which **HEN** you use, and its version.
 ## 2. Copy the logs {#logs}
 
 Right after the problem, plug a USB drive into the PS5 and choose **Settings > Diagnostics > Copy logs to
-USB**. It puts the logs and settings in a dated `PS5-ECAM-logs-...` folder on the drive.
+USB**. It puts the logs and settings in a dated `Playtendeux-logs-...` folder on the drive.
 
 Do it soon: the app keeps only the last five sessions' logs. When a game crashed, the next start says so
 once, so you know to copy them.

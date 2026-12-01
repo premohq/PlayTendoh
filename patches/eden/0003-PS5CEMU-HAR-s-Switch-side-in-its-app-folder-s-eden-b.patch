@@ -6,8 +6,8 @@ Subject: [PATCH] PS5CEMU-HAR's Switch side: in its app folder's eden/, back to
 
 PS5CEMU-HAR (PPSA99360) carries this program as eden/eboot.bin and starts it with LoadExec.
 - Its folder is the app's eden/ (/app0/eden, /system_ex/app/PPSA99360/eden,
-  /data/homebrew/PPSA99360/eden), its sandbox PPSA99360's, its data /data/ps5cemu/eden. The game
-  files folder is /data/ps5cemu/eden by default; while that has no keys, a standalone ProsperoEden's
+  /data/homebrew/PPSA99360/eden), its sandbox PPSA99360's, its data /data/playtendeux/eden. The game
+  files folder is /data/playtendeux/eden by default; while that has no keys, a standalone ProsperoEden's
   /data/prosperoeden is used as it is when it has them.
 - Where main returns (its launcher left, or a game PS5CEMU-HAR started with --rom has ended), it
   LoadExecs PS5CEMU-HAR's eboot (--return <eboot>, then /app0, the system's mount and
@@ -231,7 +231,7 @@ index 67fb986..08f51c8 100644
 -//   data           /data/prosperoeden: config/ (prosperoeden.json), logs/, covers/, user/,
 +//   app folder     the eden/ folder of PS5CEMU-HAR's app (PPSA99360), normally
 +//                  /data/homebrew/PPSA99360/eden: PS5CEMU-HAR starts it with LoadExec
-+//   data           /data/ps5cemu/eden: config/ (prosperoeden.json), logs/, covers/, user/,
++//   data           /data/playtendeux/eden: config/ (prosperoeden.json), logs/, covers/, user/,
  //                  wallpapers/ (docs/WALLPAPERS.md)
  // Without it (no resident service or local elfldr, or the request failed) the app has no data:
  // it reads the app folder as /app0, keeps only its logs in /download0, and the launcher says
@@ -244,10 +244,10 @@ index 67fb986..08f51c8 100644
 -inline constexpr const char* kInstallDir = "/data/homebrew/PPSA99008";
 +// PS5CEMU-HAR (PPSA99360) runs this program from its app folder's eden/ (its Switch side).
 +inline constexpr const char* kHostTitle = "PPSA99360";
-+inline constexpr const char* kDataDir = "/data/ps5cemu/eden";
-+inline constexpr const char* kDefaultAssetsDir = "/data/ps5cemu/eden";
++inline constexpr const char* kDataDir = "/data/playtendeux/eden";
++inline constexpr const char* kDefaultAssetsDir = "/data/playtendeux/eden";
 +// A standalone ProsperoEden's data: its keys, firmware and games are used where they are
-+// while /data/ps5cemu/eden has no keys (assets_dir.h).
++// while /data/playtendeux/eden has no keys (assets_dir.h).
 +inline constexpr const char* kStandaloneDataDir = "/data/prosperoeden";
 +inline constexpr const char* kInstallDir = "/data/homebrew/PPSA99360/eden";
 +inline constexpr const char* kSandboxDir = "/mnt/sandbox/PPSA99360_000";

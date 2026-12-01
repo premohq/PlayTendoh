@@ -5,12 +5,12 @@ Subject: [PATCH] PS5-ECAM's Switch side: its folder beside the launcher's data
  on the app's drive
 
 With PS5-ECAM installed on a USB drive or the extended storage, the launcher keeps its data in
-PS5CEMU-HAR-data at the top of that drive and the Wii U's, 3DS's and DS's folders beside it there,
+Playtendeux-data at the top of that drive and the Wii U's, 3DS's and DS's folders beside it there,
 but the Switch's stayed in /data/eden: its keys, firmware, updates, saves and shader cache on the
 console, and an eden folder made on the drive beside the others was never read.
 
 The Switch's folder is now chosen as the launcher chooses it (ecam_layout::Eden, in the header both
-share): on the console, unless the app is mounted from a drive whose PS5CEMU-HAR-data is there; then
+share): on the console, unless the app is mounted from a drive whose Playtendeux-data is there; then
 <drive>/eden, once activated, or while the console's holds no files. Switch files already on the
 console (keys, saves) stay in use there; its empty folders, which every start made, do not count.
 The launcher marks the drive's folder when it chooses it, so a file put on the console later does
@@ -46,8 +46,8 @@ index bbe88b2..f33ed48 100644
  namespace ecam_layout
  {
 +    // The launcher's data folder at the top of the drive the app is installed on (its DecideRoot):
-+    // the app's name before 5.0.0
-+    inline constexpr const char* kDriveData = "PS5CEMU-HAR-data";
++    // the app's name (6.0; PS5CEMU-HAR-data before it, which the app moves into it at a start)
++    inline constexpr const char* kDriveData = "Playtendeux-data";
      inline constexpr const char* kMarker = ".ecam-separated-v2";
      inline constexpr const char* kVersion = "ecam-system-layout-v2\n";
      inline std::string Parent(const std::string& path)
@@ -146,8 +146,8 @@ index 81a905b..e86e948 100644
  // first thing in main) the app uses real console paths:
  //   app folder     the eden/ folder of PS5CEMU-HAR's app (PPSA99360), normally
  //                  /data/homebrew/PPSA99360/eden: PS5CEMU-HAR starts it with LoadExec
--//   data           /data/eden (legacy /data/ps5cemu/eden discovered in place): config/ (prosperoeden.json), logs/, covers/, user/,
-+//   data           /data/eden (legacy /data/ps5cemu/eden discovered in place), or <drive>/eden beside
+-//   data           /data/eden (legacy /data/playtendeux/eden discovered in place): config/ (prosperoeden.json), logs/, covers/, user/,
++//   data           /data/eden (legacy /data/playtendeux/eden discovered in place), or <drive>/eden beside
 +//                  the launcher's data on the drive the app is installed on (ecam_layout::Eden, as
 +//                  the launcher chooses it): config/ (prosperoeden.json), logs/, covers/, user/,
  //                  wallpapers/ (docs/WALLPAPERS.md)
