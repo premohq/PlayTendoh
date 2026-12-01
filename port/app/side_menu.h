@@ -4,8 +4,9 @@
 // game (6.0), dimmed more on the left than on the right: the game's cover, badges and name at its top,
 // a row of round quick actions, then the list. A row is a setting, an action, or a category that opens in
 // place to show its own rows (one open at a time), its current value beside it so most visits need
-// no opening; the list scrolls when an open category makes it longer than the sheet. Under the list,
-// the focused row's help; at the bottom, the controller hints.
+// no opening; the list scrolls when an open category makes it longer than the sheet. The focused row's
+// help rises in under its label, the row growing to hold it, as the launcher's rows do; under the list, a
+// quick action's; at the bottom, the controller hints.
 //
 // The menu reads the controller itself, as the launcher does: Up and Down move (held, they repeat),
 // from the list's ends onto the quick actions; Left and Right move along the quick actions or change
@@ -25,6 +26,7 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -85,6 +87,8 @@ namespace ps5menu
 		static constexpr float kInsetX = 64, kInnerWidth = 576; // the content's column
 		static constexpr float kTilesTop = 232, kTileHeight = 132, kTileGap = 0;
 		static constexpr float kRowHeight = 56, kPitch = 60, kApart = 26;
+		// what a focused row grows by for its help under its label: a line of it, or two
+		static constexpr float kDescribedLine = 28, kDescribedLines = 52;
 		static constexpr float kListBottom = kY + kHeight - 164;
 		static constexpr float kFooter = kY + kHeight - 100; // the hairline over the hints
 		static constexpr uint64_t kHoldUs = 600000;
@@ -326,8 +330,36 @@ namespace ps5menu
 				}
 			}
 
+			// the focused row's help rises in under its label, as the launcher's rows have it: the row grows to hold it
+			// (one line or two, as measured here) and the one the focus left shrinks back, both gliding (at once with
+			// Reduce motion)
+			const std::string described = m_onTiles ? std::string() : m_focus;
+			if (described != m_grow)
+			{
+				m_shrink = m_grow;
+				m_shrinkMix = m_growMix;
+				m_grow = described;
+				m_growMix = 0;
+			}
+			const float glide = CurrentAccess().still ? 1.0f : 1.0f - std::exp(-14.0f * dt);
+			m_growMix += (1.0f - m_growMix) * glide;
+			m_shrinkMix -= m_shrinkMix * glide;
+			auto measure = [&](const Row& row, float indent) {
+				if (row.help.empty())
+					return;
+				const std::string first = row.help.substr(0, row.help.find('\n'));
+				m_described[row.id] = canvas.Width(fonts.caption, kCaption, first) > kInnerWidth - indent - 40 ? kDescribedLines : kDescribedLine;
+			};
+			for (const Row& row : rows)
+			{
+				measure(row, 0);
+				if (m_open == row.id)
+					for (const Row& child : row.rows)
+						measure(child, 28);
+			}
+
 			// the rows, scrolled so the focused one is in view
-			const std::vector<Shown> shown = Visible(rows);
+			const std::vector<Shown> shown = Visible(rows, true);
 			const int at = Focused(shown);
 			const float room = kListBottom - listTop;
 			m_scrollShown += (m_scroll - m_scrollShown) * (m_ringValid ? 1.0f - std::exp(-16.0f * dt) : 1.0f);
@@ -340,13 +372,13 @@ namespace ps5menu
 				int last = first;
 				while (last + 1 < (int)shown.size() && !shown[last + 1].row->apart)
 					last++;
-				const float top = listTop + shown[first].y - m_scrollShown - 6, bottom = listTop + shown[last].y - m_scrollShown + kRowHeight + 6;
+				const float top = listTop + shown[first].y - m_scrollShown - 6, bottom = listTop + shown[last].y + shown[last].height - m_scrollShown + 6;
 				box(kInsetX - 22, top, kInnerWidth + 28, bottom - top, c.row, 20);
 				draw->AddRect(canvas.At(kInsetX - 22, top), canvas.At(kInsetX + kInnerWidth + 6, bottom), c.rowEdge, 20 * s, 0, line);
 				for (int i = first; i < last; i++)
 					if (shown[i].depth == 0 && shown[i + 1].depth == 0 && (m_onTiles || (i != at && i + 1 != at)))
 					{
-						const float between = listTop + (shown[i].y + kRowHeight + shown[i + 1].y) / 2 - m_scrollShown;
+						const float between = listTop + (shown[i].y + shown[i].height + shown[i + 1].y) / 2 - m_scrollShown;
 						draw->AddLine(canvas.At(kInsetX + 4, between), canvas.At(kInsetX + kInnerWidth - 10, between), c.line, line);
 					}
 				first = last + 1;
@@ -362,7 +394,7 @@ namespace ps5menu
 				m_ring[0] += (targetX - m_ring[0]) * k;
 				m_ring[1] += (targetY - m_ring[1]) * k;
 				m_ring[2] += (targetWidth - m_ring[2]) * k;
-				m_ring[3] = kRowHeight;
+				m_ring[3] = shown[at].height;
 				m_ringValid = true;
 				const ImU32 tint = shown[at].row->apart ? c.bad : c.accent;
 				const float edge = (CurrentAccess().contrast ? 3.0f : 2.0f) * line;
@@ -380,7 +412,7 @@ namespace ps5menu
 					int last = i;
 					while (last + 1 < (int)shown.size() && shown[last + 1].depth > 0)
 						last++;
-					const float top = listTop + shown[i].y - m_scrollShown + 8, bottom = listTop + shown[last].y - m_scrollShown + kRowHeight - 8;
+					const float top = listTop + shown[i].y - m_scrollShown + 8, bottom = listTop + shown[last].y + shown[last].height - m_scrollShown - 8;
 					box(kInsetX + 4, top, 2, bottom - top, Fade(c.accent, 0.45f), 1);
 				}
 
@@ -388,7 +420,7 @@ namespace ps5menu
 			{
 				const Row& row = *shown[i].row;
 				const float y = listTop + shown[i].y - m_scrollShown;
-				if (y + kRowHeight < listTop - 8 || y > kListBottom + 8)
+				if (y + shown[i].height < listTop - 8 || y > kListBottom + 8)
 					continue;
 				const bool focused = !m_onTiles && i == at;
 				const bool child = shown[i].depth > 0;
@@ -421,14 +453,14 @@ namespace ps5menu
 				{
 					// an on or off setting: a switch, as the launcher's
 					const bool on = row.value == ps5lang::Tr("On");
-					const float w = 54, h = 30, left = right - w, top = y + (kRowHeight - h) / 2;
-					box(left, top, w, h, on ? c.accent : lit ? Colour(0x0b1220, 0x22) : Colour(0xffffff, 0x24), h / 2);
-					if (focused || CurrentAccess().contrast)
+					// (Shell::DrawToggle's: a 64 by 36 track, its thumb 28, here at the sheet's row height)
+					const float w = 58, h = 32, left = right - w, top = y + (kRowHeight - h) / 2;
+					box(left, top, w, h, on ? c.accent : lit ? Colour(0x0b1220, 0x2e) : Colour(0xffffff, 0x2e), h / 2);
+					if (CurrentAccess().contrast)
 						draw->AddRect(canvas.At(left, top), canvas.At(left + w, top + h), on ? Fade(c.accent, 0.9f) : c.focusEdge, h / 2 * s, 0, line);
 					const float knobX = on ? left + w - h / 2 : left + h / 2;
-					draw->AddCircleFilled(canvas.At(knobX, top + h / 2), (h / 2 - 4) * s, Colour(0xffffff), 24);
-					if (lit && !on)
-						draw->AddCircle(canvas.At(knobX, top + h / 2), (h / 2 - 4) * s, c.rowEdge, 24, line);
+					draw->AddCircleFilled(canvas.At(knobX, top + h / 2), (h / 2 - 4) * s,
+						on || lit ? Colour(0xffffff) : focused ? Colour(0xd8dde6) : Colour(0xb4bac6), 24);
 					valueLeft = left - 12;
 				}
 				else if (!row.value.empty())
@@ -440,23 +472,23 @@ namespace ps5menu
 						right -= 22;
 					}
 					const float labelRoom = canvas.Width(labelFont, labelSize, row.label) + 36;
-					const float sliderWidth = row.slider >= 0 ? 150 : 0;
-					// the value has what the label leaves it, and at least a third of the row
-					const float valueRoom = std::max(width * 0.34f, right - x - 20 - labelRoom - sliderWidth);
-					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, focused ? c.text : c.copy, row.value, valueRoom,
-											Canvas::Align::Right);
 					if (row.slider >= 0)
 					{
-						// the slider: a thin track, filled in the side's colour to a small knob
-						const float trackRight = valueLeft - 18, trackLeft = trackRight - 128, middle = y + kRowHeight / 2;
+						// the slider, as the launcher's: its track at the right, filled in the side's colour to a white knob,
+						// the value before it
+						const float trackRight = right - 8, trackLeft = trackRight - 150, middle = y + kRowHeight / 2;
 						const float knob = trackLeft + (trackRight - trackLeft) * std::clamp(row.slider, 0.0f, 1.0f);
-						box(trackLeft, middle - 2, trackRight - trackLeft, 4, lit ? Colour(0x0b1220, 0x1c) : Colour(0xffffff, 0x1c), 2);
-						box(trackLeft, middle - 2, knob - trackLeft, 4, focused ? c.accent : Fade(c.accent, 0.7f), 2);
-						draw->AddCircleFilled(canvas.At(knob, middle), (focused ? 9 : 7) * s, Colour(0xffffff), 24);
-						if (lit)
-							draw->AddCircle(canvas.At(knob, middle), (focused ? 9 : 7) * s, c.focusEdge, 24, line);
-						valueLeft = trackLeft - 12;
+						box(trackLeft, middle - 3, trackRight - trackLeft, 6, lit ? Colour(0x0b1220, 0x2e) : Colour(0xffffff, 0x2e), 3);
+						box(trackLeft, middle - 3, knob - trackLeft, 6, c.accent, 3);
+						draw->AddCircleFilled(canvas.At(knob, middle), 11 * s, Colour(0xffffff), 24);
+						if (lit || CurrentAccess().contrast)
+							draw->AddCircle(canvas.At(knob, middle), 11 * s, c.focusEdge, 24, line);
+						right = trackLeft - 16;
 					}
+					// the value has what the label leaves it, and at least a third of the row
+					const float valueRoom = std::max(width * (row.slider >= 0 ? 0.16f : 0.34f), right - x - 20 - labelRoom);
+					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, focused ? c.text : c.copy, row.value, valueRoom,
+											Canvas::Align::Right);
 					if (arrows)
 					{
 						canvas.Chevron(valueLeft - 14, y + kRowHeight / 2, c.kicker, Canvas::Point::Left);
@@ -464,10 +496,17 @@ namespace ps5menu
 					}
 				}
 				canvas.TextFit(labelFont, labelSize, x + 20, y + (child ? 14.0f : 12.0f), labelColour, row.label, std::max(80.0f, valueLeft - x - 40));
+				// its help under the label while it is focused, rising in (and the row it left, going)
+				if (const float mix = row.id == m_grow ? m_growMix : row.id == m_shrink ? m_shrinkMix : 0.0f; mix > 0.02f && !row.help.empty())
+				{
+					const std::string first = row.help.substr(0, row.help.find('\n'));
+					canvas.TextLines(fonts.caption, kCaption, x + 20, y + kRowHeight - 8 + 6 * (1.0f - mix), Fade(row.apart ? c.bad : c.copy, mix * mix),
+						first, width - 40, 2);
+				}
 			}
 			draw->PopClipRect();
 			// a scroll bar, when the list is longer than its place
-			const float total = shown.empty() ? 0 : shown.back().y + kRowHeight;
+			const float total = shown.empty() ? 0 : shown.back().y + shown.back().height;
 			if (total > room)
 			{
 				const float barTop = listTop + room * m_scrollShown / total, barHeight = room * room / total;
@@ -476,9 +515,7 @@ namespace ps5menu
 
 			// the focused row's help: its first paragraph, on two lines at most
 			std::string help;
-			if (!m_onTiles && !shown.empty())
-				help = shown[at].row->help;
-			else if (m_onTiles && !tiles.empty())
+			if (m_onTiles && !tiles.empty())
 			{
 				const Tile& tile = tiles[std::clamp(m_tile, 0, (int)tiles.size() - 1)];
 				help = tile.help;
@@ -628,7 +665,8 @@ namespace ps5menu
 		{
 			const Row* row;
 			int depth;
-			float y; // from the list's top
+			float y;					// from the list's top
+			float height = kRowHeight;	// with the help it shows (the focused row's)
 		};
 
 		// Cross held on a row or quick action that asks for it: what it does once the ring is full
@@ -653,22 +691,33 @@ namespace ps5menu
 			return {id, 1, true};
 		}
 
-		std::vector<Shown> Visible(const std::vector<Row>& rows) const
+		// The rows as they are laid out: the focused one grown for its help, as it will be (drawn: as it is now, gliding)
+		std::vector<Shown> Visible(const std::vector<Row>& rows, bool drawn = false) const
 		{
+			auto grown = [&](const Row& row) {
+				if (row.help.empty())
+					return 0.0f;
+				const auto known = m_described.find(row.id);
+				const float room = known != m_described.end() ? known->second : kDescribedLine;
+				if (!drawn)
+					return !m_onTiles && row.id == m_focus ? room : 0.0f;
+				return room * (row.id == m_grow ? m_growMix : row.id == m_shrink ? m_shrinkMix : 0.0f);
+			};
 			std::vector<Shown> shown;
 			float y = 0;
+			auto add = [&](const Row& row, int depth) {
+				const float height = kRowHeight + grown(row);
+				shown.push_back({&row, depth, y, height});
+				y += height + kPitch - kRowHeight;
+			};
 			for (const Row& row : rows)
 			{
 				if (row.apart && !shown.empty())
 					y += kApart;
-				shown.push_back({&row, 0, y});
-				y += kPitch;
+				add(row, 0);
 				if (!row.rows.empty() && m_open == row.id)
 					for (const Row& child : row.rows)
-					{
-						shown.push_back({&child, 1, y});
-						y += kPitch;
-					}
+						add(child, 1);
 			}
 			return shown;
 		}
@@ -690,10 +739,10 @@ namespace ps5menu
 			if (m_onTiles)
 				return;
 			const float listTop = m_tilesShown ? kTilesTop + kTileHeight + 24 : kTilesTop + 8;
-			const float room = kListBottom - listTop, total = shown.back().y + kRowHeight;
-			// the focused row, and the one after it where there is one, in view
+			const float room = kListBottom - listTop, total = shown.back().y + shown.back().height;
+			// the focused row with its help, and the one after it where there is one, in view
 			const float top = shown[at].y - (at > 0 ? kPitch * 0.5f : 0.0f);
-			const float bottom = shown[at].y + kRowHeight + (at + 1 < (int)shown.size() ? kPitch * 0.5f : 0.0f);
+			const float bottom = shown[at].y + shown[at].height + (at + 1 < (int)shown.size() ? kPitch * 0.5f : 0.0f);
 			if (top < m_scroll)
 				m_scroll = top;
 			if (bottom > m_scroll + room)
@@ -701,6 +750,11 @@ namespace ps5menu
 			m_scroll = std::clamp(m_scroll, 0.0f, std::max(0.0f, total - room));
 		}
 
+		// the focused row's help risen in under its label (Draw): the row it is in growing, the one it left shrinking,
+		// and each row's room for it as last measured (a line or two)
+		mutable std::string m_grow, m_shrink;
+		mutable float m_growMix = 1.0f, m_shrinkMix = 0.0f;
+		mutable std::map<std::string, float> m_described;
 		std::string m_focus;  // the focused row's id
 		std::string m_open;	  // the open category's id
 		bool m_onTiles = true; // the focus is on the quick actions
