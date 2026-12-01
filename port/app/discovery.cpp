@@ -510,15 +510,22 @@ namespace ps5discover
 				{
 					merged = false;
 					// a place inside another, near enough for that one's look to find it
+					// (erased once the look at it is done, and the loop left before its iterator moves on)
 					for (auto it = folders.begin(); it != folders.end() && !merged; ++it)
+					{
 						for (auto& [other, count] : folders)
 							if (other != it->first && Inside(it->first, other) && Depth(it->first) - Depth(other) <= reach)
 							{
 								count += it->second;
-								folders.erase(it);
 								merged = true;
 								break;
 							}
+						if (merged)
+						{
+							folders.erase(it);
+							break;
+						}
+					}
 					if (merged)
 						continue;
 					// places side by side, as their folder (not a drive's or /data's top: its look would be all of it)

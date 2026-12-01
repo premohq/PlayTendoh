@@ -141,6 +141,14 @@ int main(int argc, char** argv)
 	fs::remove_all(usb + "/wiiu keys");
 	fs::remove(targets.discKeys);
 
+	// a system's games in a folder and in one inside it are one place (merging them once read the merged folder's freed entry)
+	const std::string nested = (console / "nested").string();
+	fs::create_directories(nested + "/snes/more");
+	fs::copy_file(usb + "/roms/snes/Super Metroid (USA).sfc", nested + "/snes/Super Metroid (USA).sfc");
+	fs::copy_file(usb + "/roms/snes/Super Mario World (USA).sfc", nested + "/snes/more/Super Mario World (USA).sfc");
+	const ps5discover::Found inner = ps5discover::Look({{nested, 4}}, targets, stop);
+	Check(inner.places.size() == 1 && Games(inner, "snes", nested + "/snes") == 2, "games in a folder and in one inside it: one place");
+
 	// a classic console's library looks through a found folder too: there a .zip goes by its first file
 	ps5found::Set("snes", {usb + "/roms/snes"});
 	fs::create_directories(data + "/PS5SNES/games");
