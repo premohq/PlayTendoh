@@ -1966,6 +1966,10 @@ namespace ps5shell
 			}
 			if (!m_onRows)
 				return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Close")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
+			// Where games were found: a grid of places, each held to stop using it (FoundPlacesDraw)
+			if (m_subPage == "foundplaces")
+				// tr: the hints of Settings > Finding games > Where games were found
+				return {{Icon::LeftRight, Tr("Move")}, {Icon::Cross, Tr("Hold to stop using")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
 			return {{Icon::LeftRight, Tr("Change")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
 		case ScreenId::Packs:
 			return m_presetsFocus ?
