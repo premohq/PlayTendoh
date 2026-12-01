@@ -120,6 +120,7 @@ namespace
 	bool s_coverTried = false;
 	ImTextureID s_cover = nullptr;
 	ImTextureID s_pad = nullptr; // the Buttons page's DualSense (assets/ui/dualsense.tga), made with the cover
+	ps5menu::Wordmark s_wordmark; // Playtendeux's name (assets/ui/wordmark*.png), made then too
 	int s_coverWidth = 0, s_coverHeight = 0;
 	// Playtendeux's loading screen (loading_screen.h) in place of Cemu's shader cache screen, while
 	// Cemu reads the game's cached shaders and pipelines (PS5Cemu_DrawLoading), then fading over the
@@ -650,6 +651,7 @@ namespace
 		loading.progress = progress;
 		loading.cover = {s_cover, s_coverWidth, s_coverHeight};
 		loading.blur = s_blur;
+		loading.wordmark = s_wordmark;
 		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kBlue, fonts, loading,
 			(sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 	}
@@ -722,6 +724,7 @@ namespace
 		header.coverWidth = (float)s_coverWidth;
 		header.coverHeight = (float)s_coverHeight;
 		header.pad = s_pad;
+		header.wordmark = s_wordmark;
 		s_side.Draw(canvas, fonts, header, MenuRows(), Tiles(),
 			{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
 		ps5menu::DrawRemoteCard(canvas, fonts, s_side.Focus());
@@ -901,6 +904,12 @@ void PS5Cemu_ImguiUploads()
 		if (VulkanRenderer* vulkan = VulkanRenderer::GetInstance();
 			vulkan && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 			s_pad = vulkan->GenerateTextureRGBA(rgba, {width, height});
+		// Playtendeux's name, its edge and its letters, keeping their transparency too
+		if (VulkanRenderer* vulkan = VulkanRenderer::GetInstance())
+			for (int part = 0; part < 2; part++)
+				if (ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
+						ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
+					(part ? s_wordmark.letters : s_wordmark.edge) = vulkan->GenerateTextureRGBA(rgba, {width, height});
 	}
 	std::string path;
 	{

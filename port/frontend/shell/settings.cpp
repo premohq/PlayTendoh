@@ -4276,11 +4276,18 @@ namespace ps5shell
 				DrawSupport(canvas, {px + pw - cardW, std::min(under, bottom - 300), cardW, std::max(300.0f, std::min(560.0f, bottom - under))});
 				textW = pw - cardW - 40;
 			}
-			if (!panel.empty() && under < bottom - 30)
+			// About: Playtendeux's name over who made what, as large as a page's title
+			float textTop = under;
+			if (m_page == "about" && !sub && under < bottom - 140)
+			{
+				DrawWordmark(canvas, px + 8, under + 34, 52, kText);
+				textTop = under + 84;
+			}
+			if (!panel.empty() && textTop < bottom - 30)
 			{
 				const ui::TextStyle style = Style({m_page == "about" ? 20.0f : 21.0f, ui::Weight::Regular, 1.45f});
-				const int lines = std::max(1, (int)((bottom - under) / (style.size * style.lineHeight)));
-				canvas.Text(style, px + 8, under, panel, Secondary(), textW - 8, lines);
+				const int lines = std::max(1, (int)((bottom - textTop) / (style.size * style.lineHeight)));
+				canvas.Text(style, px + 8, textTop, panel, Secondary(), textW - 8, lines);
 			}
 		}
 		canvas.PopOffset();

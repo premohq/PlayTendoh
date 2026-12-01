@@ -245,6 +245,16 @@ namespace ps5menu
 		draw->AddText(font, 18 * scale, {corner.x + padX, corner.y + padY}, Colour(0xf5f7fb, 0xb3), text.c_str());
 	}
 
+	// Playtendeux's name as the launcher draws it (Shell::DrawWordmark, tools/render-presentation.py): Play's edge, a
+	// white shape tinted to the text's colour, and the letters in their own colours over it (assets/ui/wordmark.png
+	// and wordmark-colour.png, the same size). Each menu makes the two pictures its own way.
+	struct Wordmark
+	{
+		ImTextureID edge = nullptr, letters = nullptr;
+	};
+	inline constexpr float kWordmarkAspect = 1076.0f / 248.0f;
+	inline constexpr int kWordmarkWidth = 538, kWordmarkHeight = 124; // the size each menu loads it at
+
 	struct Fonts
 	{
 		ImFont* heading; // 32 SemiBold: the game's name, a sheet's title
@@ -727,6 +737,19 @@ namespace ps5menu
 		}
 
 		// Hold to confirm: a ring that fills from the top over the hold
+		// Playtendeux's name, its edge in edge's colour (the text's: white on a dark ground, ink on a light one); its width
+		float Wordmark(const ps5menu::Wordmark& mark, float x, float centreY, float height, ImU32 edge) const
+		{
+			if (!mark.edge)
+				return 0;
+			const float width = height * kWordmarkAspect;
+			const ImVec2 a = At(x, centreY - height / 2), b = At(x + width, centreY + height / 2);
+			draw->AddImage(mark.edge, a, b, {0, 0}, {1, 1}, edge);
+			if (mark.letters)
+				draw->AddImage(mark.letters, a, b);
+			return width;
+		}
+
 		void HoldRing(float x, float y, float radius, float progress, ImU32 colour) const
 		{
 			draw->AddCircle(At(x, y), radius * scale, Fade(colour, 0.25f), 0, 3 * scale);

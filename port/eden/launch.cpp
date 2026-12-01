@@ -176,11 +176,26 @@ namespace ps5eden
 			else
 				ps5log::Line("[switch] the cover {} could not be read for the in-game menu", cover);
 		}
+		// and Playtendeux's name for its menu and loading screen, its edge and its letters (assets/ui/wordmark*.png), as
+		// TGAs beside it too, made again when the app's pictures are newer (538 by 124: ps5menu::kWordmarkWidth)
+		std::string wordmark[2];
+		for (int part = 0; part < 2; part++)
+		{
+			namespace fs = std::filesystem;
+			const std::string png = ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png");
+			const std::string tga = (fs::path(file).parent_path() / (part ? "ecam-wordmark-colour.tga" : "ecam-wordmark.tga")).string();
+			std::error_code ec, older;
+			const bool kept = fs::exists(tga, ec) && fs::last_write_time(tga, ec) >= fs::last_write_time(png, older) && !older;
+			if (kept || (ps5tga::Load(png, 538, 124, rgba, width, height, ui::DecodeFile) && ps5tga::Save(tga, rgba, width, height)))
+				wordmark[part] = tga;
+		}
 		{
 			std::ofstream out(staged, std::ios::trunc);
 			line(out, "title", session.title);
 			line(out, "details", session.details);
 			line(out, "cover", cover);
+			line(out, "wordmark", wordmark[0]);
+			line(out, "wordmark_colour", wordmark[1]);
 			line(out, "language", ps5lang::Current());
 			line(out, "font", ps5lang::GetMenuFont().path);
 			line(out, "face", std::to_string(ps5lang::GetMenuFont().face));

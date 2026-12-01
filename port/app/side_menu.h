@@ -76,6 +76,7 @@ namespace ps5menu
 		std::string title, details;
 		// the Buttons page's DualSense: Zacksly's drawing (assets/ui/dualsense.tga, white lines), when the menu has it
 		ImTextureID pad = nullptr;
+		Wordmark wordmark; // Playtendeux's name, at the sheet's top, as the launcher's bar has it
 	};
 
 	class SideMenu
@@ -270,6 +271,8 @@ namespace ps5menu
 				Colour(0x000000, 0), Colour(0x000000, 0x50));
 			draw->AddLine({sheetB.x, sheetA.y}, {sheetB.x, sheetB.y}, Fade(c.accent, 0.35f), line);
 
+			// Playtendeux's name over it all, as at the launcher's top left
+			canvas.Wordmark(header.wordmark, kInsetX, 34, 26, c.title);
 			// the game: its cover (or a place for it), its name, its badges and facts
 			constexpr float kCoverX = kInsetX, kCoverY = 72, kCoverBox = 124;
 			float coverWidth = kCoverBox * 0.75f, coverHeight = kCoverBox;

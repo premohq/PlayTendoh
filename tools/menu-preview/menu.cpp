@@ -309,8 +309,15 @@ int main(int argc, char* argv[])
 	int padW = 0, padH = 0, padN = 0;
 	unsigned char* padPixels = stbi_load((fonts + "/../dualsense.png").c_str(), &padW, &padH, &padN, 4);
 	const Texture pad{padPixels, padW, padH};
+	// Playtendeux's name: its edge and its letters (port/ui/wordmark*.png)
+	int markW = 0, markH = 0, markN = 0, lettersW = 0, lettersH = 0;
+	unsigned char* markPixels = stbi_load((fonts + "/../wordmark.png").c_str(), &markW, &markH, &markN, 4);
+	unsigned char* lettersPixels = stbi_load((fonts + "/../wordmark-colour.png").c_str(), &lettersW, &lettersH, &markN, 4);
+	const Texture markEdge{markPixels, markW, markH}, markLetters{lettersPixels, lettersW, lettersH};
+	const ps5menu::Wordmark wordmark{(ImTextureID)markPixels, (ImTextureID)lettersPixels};
 	ps5menu::Header header;
 	header.pad = (ImTextureID)padPixels;
+	header.wordmark = wordmark;
 	header.system = "3DS";
 	header.status = "Paused";
 	header.title = "Pokémon Ultra Sun";
@@ -364,7 +371,7 @@ int main(int argc, char* argv[])
 			{
 				Image image;
 				Backdrop(image, backdrop);
-				Raster(image, ImGui::GetDrawData(), atlas, {pad});
+				Raster(image, ImGui::GetDrawData(), atlas, {pad, markEdge, markLetters});
 				Save(image, out + "/" + shot.name + ".png");
 			}
 		}
@@ -374,7 +381,8 @@ int main(int argc, char* argv[])
 	const int coverW = 360, coverH = 495; // a 3DS or Switch case's shape, ps5tga::Load's fit in 512x704
 	static const std::vector<unsigned char> cover = Cover(coverW, coverH);
 	static const std::vector<unsigned char> blur = Shrink(cover, coverW, coverH, ps5menu::kLoadingBlurSize);
-	const std::vector<Texture> pictures{{cover.data(), coverW, coverH}, {blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize}};
+	const std::vector<Texture> pictures{{cover.data(), coverW, coverH}, {blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize},
+		markEdge, markLetters};
 	struct LoadingShot
 	{
 		const char* name;
@@ -403,6 +411,7 @@ int main(int argc, char* argv[])
 		loading.progress = shot.progress;
 		loading.cover = {(ImTextureID)cover.data(), coverW, coverH};
 		loading.blur = {(ImTextureID)blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize};
+		loading.wordmark = wordmark;
 		ImGui::NewFrame();
 		ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), io.DisplaySize, 1.0f, shot.colours, loadingFonts, loading, shot.time, shot.alpha);
 		ImGui::Render();

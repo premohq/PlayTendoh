@@ -57,6 +57,7 @@ namespace ps5menu
 		std::string step;	 // what the emulator is doing (ShaderStep, LoadingStep)
 		float progress = -1; // how far, 0 to 1; below 0, not known: a light runs along the bar
 		LoadingPicture cover, blur;
+		Wordmark wordmark; // Playtendeux's name, over the cover
 	};
 
 	// What the emulator is doing, said the same way on every side
@@ -114,6 +115,8 @@ namespace ps5menu
 		const float coverHeight = 520;
 		const float coverWidth = hasCover ? coverHeight * cover.width / cover.height : coverHeight * 0.75f;
 		const float x0 = 200, y0 = (1080 - coverHeight) * 0.5f;
+		// Playtendeux's name above it, as the launcher's bar has it
+		canvas.Wordmark(loading.wordmark, x0, y0 - 92, 40, colours.title);
 		for (int i = 0; i < 8; i++)
 		{
 			const float d = 4.0f + i * 5;

@@ -135,6 +135,7 @@ namespace ps5ingame3ds
 			ImTextureID border = nullptr;
 			ImTextureID cover = nullptr; // the game's box art, made the first time the menu opens
 			ImTextureID pad = nullptr;	 // the Buttons page's DualSense (assets/ui/dualsense.tga), made then too
+			ps5menu::Wordmark wordmark;	 // Playtendeux's name (assets/ui/wordmark*.png), made then too
 			bool coverTried = false;
 			int coverWidth = 0, coverHeight = 0;
 			ps5menu::LoadingPicture blur; // the cover's small copy, the loading screen's ground, made with it
@@ -175,6 +176,7 @@ namespace ps5ingame3ds
 			}
 			loading.cover = {g.cover, g.coverWidth, g.coverHeight};
 			loading.blur = g.blur;
+			loading.wordmark = g.wordmark;
 			ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(),
 				{g.big, g.chip, g.body, g.row, g.small}, loading, (sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 		}
@@ -440,6 +442,7 @@ namespace ps5ingame3ds
 			g.border = nullptr;
 			g.cover = nullptr;
 			g.pad = nullptr;
+			g.wordmark = {};
 			g.coverTried = false;
 			g.retired.clear();
 			g.fontsUploaded = false;
@@ -1144,6 +1147,7 @@ namespace ps5ingame3ds
 			header.coverWidth = (float)g.coverWidth;
 			header.coverHeight = (float)g.coverHeight;
 			header.pad = g.pad;
+			header.wordmark = g.wordmark;
 			s_side.Draw(canvas, {g.head, g.body, g.row, g.small, g.chip}, header, MenuRows(settings), Tiles(settings),
 				{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
 			ps5menu::DrawRemoteCard(canvas, {g.head, g.body, g.row, g.small, g.chip}, s_side.Focus());
@@ -1624,6 +1628,11 @@ namespace ps5ingame3ds
 					ps5log::Line("[ingame3ds] no box art for the menu ({})", path.empty() ? "none fetched" : path);
 				if (!g.pad && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 					g.pad = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+				for (int part = 0; part < 2; part++)
+					if (!(part ? g.wordmark.letters : g.wordmark.edge) &&
+						ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
+							ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
+						(part ? g.wordmark.letters : g.wordmark.edge) = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};
