@@ -1066,6 +1066,34 @@ namespace ps5boxart
 		}
 	}
 
+	void FetchRetroFirst(const std::string& system, const std::string& name)
+	{
+		if (!s_enabled || s_stopped || system.empty())
+			return;
+		const std::string clean = RetroName(name);
+		std::error_code ec;
+		const std::string base = RetroBase(system, clean);
+		if (clean.empty() || fs::exists(base + ".tga", ec) || RetroMissedRecently(base))
+			return;
+		std::lock_guard lock(s_retroMutex);
+		s_retroSeen.insert(system + "/" + clean);
+		const auto item = std::make_pair(system, clean);
+		s_retroQueue.erase(std::remove(s_retroQueue.begin(), s_retroQueue.end(), item), s_retroQueue.end());
+		s_retroQueue.emplace_front(item);
+		ps5log::Line("[boxart] {}: the chosen game's cover first ({})", system, clean);
+		if (!s_retroRunning)
+		{
+			s_retroRunning = true;
+			std::thread(RetroWorker).detach();
+		}
+	}
+
+	bool RetroRunning()
+	{
+		std::lock_guard lock(s_retroMutex);
+		return s_retroRunning;
+	}
+
 	size_t RetroPending()
 	{
 		std::lock_guard lock(s_retroMutex);
@@ -1198,6 +1226,24 @@ namespace ps5boxart
 		s_wake.notify_one();
 	}
 
+	void FetchFirst(System system, const std::string& id)
+	{
+		if (!s_enabled || s_stopped || !Valid(id) || !Path(system, id).empty())
+			return;
+		std::lock_guard lock(s_mutex);
+		const auto item = std::make_pair(system, id);
+		s_queued.insert(fmt::format("{}/{}", Folder(system), id));
+		s_queue.erase(std::remove(s_queue.begin(), s_queue.end(), item), s_queue.end());
+		s_queue.emplace_front(item);
+		ps5log::Line("[boxart] {}: the chosen game's cover first ({})", Folder(system), id);
+		if (!s_started)
+		{
+			s_started = true;
+			std::thread(Worker).detach();
+		}
+		s_wake.notify_one();
+	}
+
 	void FetchMedia(System system, const std::vector<std::string>& ids)
 	{
 		if (!s_enabled || s_stopped)
@@ -1304,8 +1350,9 @@ namespace ps5boxart
 		s_wake.notify_all(); // a wait to try again ends
 		// a cover on its way is let finish (30 s at most, most take well under one), so no download
 		// or file write runs beside the game; past 5 s the game starts anyway
+		// (and libretro's thumbnail on its way, the classics')
 		int waited = 0;
-		for (; s_busy && waited < 250; waited++)
+		for (; (s_busy || RetroRunning()) && waited < 250; waited++)
 			std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		ps5log::Line("[boxart] stopped for the game: {} covers left for the next start{}", dropped,
 			s_busy ? "; one download still running" : waited ? fmt::format("; waited {} ms for one", waited * 20) : std::string());

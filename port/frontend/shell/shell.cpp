@@ -355,6 +355,9 @@ namespace ps5shell
 						if (details.empty())
 							details = game.entry.game.publisher; // (no GameTDB entry on a retro side: the library's)
 					}
+				// the cover as it is now: one that came as the game was chosen (CoverFirst), where the list had none yet
+				if (cover.empty())
+					cover = PorpoiseCover(m_choice->game);
 				details += (details.empty() ? "" : "  /  ") + std::string("Porpoise X"); // every side's menu names its emulator here, last
 				// its in-game menu's cover: Porpoise's own covers folder's, given the launcher's when it has none
 				ps5porpoise::ShareCover(ps5porpoise::Data() + "/covers", m_choice->game.gameId, std::filesystem::path(m_choice->game.path).stem().string(), cover);
@@ -381,15 +384,25 @@ namespace ps5shell
 			{
 				ps5eden::Session session{m_choice->game.name};
 				session.titleId = m_choice->game.titleId;
-				if (const int index = FindGame(m_choice->game.titleId); index >= 0)
-				{
-					Game& game = m_games[index];
-					if (game.known)
-						for (const std::string& part : {game.info.publisher, ps5gameinfo::Year(game.info.released)})
-							if (!part.empty())
-								session.details += (session.details.empty() ? "" : "  /  ") + part;
-					session.cover = game.boxArt.empty() ? ps5eden::CoverPath(game.entry.game) : game.boxArt;
-				}
+				// the game in the side's list: by its file, else its title ID (a Switch 2 game's may be none)
+				const Game* listed = nullptr;
+				for (const Game& game : m_games)
+					if (game.entry.game.path == m_choice->game.path)
+						listed = &game;
+				if (const int index = listed || !m_choice->game.titleId ? -1 : FindGame(m_choice->game.titleId); index >= 0)
+					listed = &m_games[index];
+				ps5gameinfo::Info info;
+				if (listed && listed->known)
+					info = listed->info;
+				else if (!m_choice->game.gameId.empty())
+					ps5gameinfo::Find(ps5boxart::System::Switch, m_choice->game.gameId, info);
+				for (const std::string& part : {info.publisher, ps5gameinfo::Year(info.released)})
+					if (!part.empty())
+						session.details += (session.details.empty() ? "" : "  /  ") + part;
+				// the Library's cover, else as it is found now (one that came as the game was chosen: CoverFirst)
+				session.cover = listed && !listed->boxArt.empty() ? listed->boxArt : SwitchCover(m_choice->game);
+				if (session.cover.empty())
+					session.cover = ps5eden::CoverPath(m_choice->game);
 				// every side's menu names its emulator here, last
 				session.details += (session.details.empty() ? "" : "  /  ") + std::string(m_choice->system == ps5launcher::System::Switch2 ? "Lichii" : "Eden");
 				ps5eden::WriteSession(session);
@@ -1407,8 +1420,34 @@ namespace ps5shell
 		m_launch.aspect = from.h > 0 ? from.w / from.h : 0.714f;
 		m_launch.game = -1;
 		m_choice = ps5launcher::Choice{m_side, game};
+		CoverFirst(game);
 		m_feedback.Play(ui::Cue::Launch);
 		ps5log::Line("[launcher] {} chosen on the {} side", game.name, SideTitle(m_side));
+	}
+
+	void Shell::CoverFirst(const ps5emu::Game& game)
+	{
+		// the chosen game's cover, when it has none yet, asked for before any other: the launch's animation gives it
+		// the time, and ps5boxart::Stop waits for it, so the game's in-game menu and loading screen show it though
+		// its side's list was never looked at (a game from Orbit's home, the Timeline or a found folder)
+		if (!m_settings.boxArt)
+			return;
+		if (IsPorpoise())
+			ps5boxart::FetchFirst(ps5boxart::System::GameCubeWii, game.gameId);
+		else if (IsRetro())
+		{
+			if (RetroCover(game).empty())
+				ps5boxart::FetchRetroFirst(RetroThumbnails(SideIndex()), std::filesystem::path(game.path).stem().string());
+		}
+		else if (IsSwitch2())
+			return; // GameTDB has none: its NUP's own icon
+		else if (IsSwitch())
+		{
+			if (Handheld(m_side).nxCovers != 1)
+				ps5boxart::FetchFirst(ps5boxart::System::Switch, game.gameId);
+		}
+		else
+			ps5boxart::FetchFirst(BoxOf(game), game.gameId);
 	}
 
 	void Shell::Toast(const std::string& text)

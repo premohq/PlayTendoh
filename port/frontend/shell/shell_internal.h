@@ -628,6 +628,7 @@ namespace ps5shell
 		void CheatsRefresh(); // what a download changed read again
 		uint32_t m_cheatArrivals = 0;
 		std::string PorpoiseCover(const ps5emu::Game& game) const;
+		void CoverFirst(const ps5emu::Game& game); // the chosen game's cover asked for before any other (ps5boxart::FetchFirst)
 		void ChoosePorpoiseSave(const Row& row);
 		void ImportPorpoiseSaves();
 		std::vector<ps5titlesaves::Container> m_porpoiseSaves;

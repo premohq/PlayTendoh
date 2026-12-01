@@ -86,6 +86,11 @@ namespace ps5boxart
 	void SetSpines(bool spines);
 	// Where a GameTDB cover's spine is kept (<ID>.spine.tga beside it), whether or not it is there yet
 	std::string SpinePath(const std::string& cover);
+	// The game just chosen: its cover asked for before every other (GameTDB's by its ID, or libretro's thumbnail
+	// by its file's name), so the game's in-game menu and loading screen have it though its side's list was
+	// never looked at (a game started from Orbit's home, the Timeline or a found folder). Stop waits for it.
+	void FetchFirst(System system, const std::string& id);
+	void FetchRetroFirst(const std::string& system, const std::string& name);
 	// Before a game starts: nothing more is fetched in this session (the app starts over after the
 	// game), and a cover being fetched is waited for, a few seconds at most.
 	void Stop();

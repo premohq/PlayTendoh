@@ -409,6 +409,8 @@ namespace ps5boxart
 	}
 	void FetchCarts(const std::vector<std::string>&) {}
 	void Fetch(System, const std::vector<std::string>&) {}
+	void FetchFirst(System, const std::string&) {}
+	void FetchRetroFirst(const std::string&, const std::string&) {}
 	void Refetch(System, const std::vector<std::string>&, bool) {}
 	// a libretro side's cover, the same way: build/preview/boxart/retro/<folder>/<the game file's name>.tga
 	std::string RetroPath(const std::string& system, const std::string& name)
