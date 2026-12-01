@@ -12611,3 +12611,63 @@ msgstr "Hanya {0} file pertama di {1} yang diperiksa: pilih folder dengan lebih 
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Tidak semua isi {0} bisa dibaca: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Tunggu memori"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Menunggu sebentar untuk ruang sebelum memakai memori yang tersebar."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Saat memori konsol menipis, memori game bisa disusun dari potongan kecil yang kosong. Nonaktif melakukannya langsung, dengan lebih sedikit tersendat. Aktif menunggu ruang dulu hingga 0,1 dtk, yang bisa menyisakan lebih banyak untuk tekstur tetapi menambah tersendat. Berlaku mulai game berikutnya."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Cadangan memori"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Memori yang disisihkan untuk tulisan game sendiri saat memori konsol menipis."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Otomatis menyimpan 128 MB selama pemampatan memori berjalan, 512 MB tanpanya. Lebih banyak memberi tulisan game bantalan lebih besar di saat tersibuk, tetapi menyisakan lebih sedikit untuk tekstur. Berlaku mulai game berikutnya."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Baca tanpa membongkar"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Seberapa sedikit memori kosong boleh tersisa sebelum memori yang dimampatkan dibaca di tempat."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Saat memori kosong turun di bawah ini, memori game yang dimampatkan dibaca di tempatnya alih-alih dibongkar dulu. Lebih tinggi mulai lebih awal: lebih stabil dekat batas, tetapi lebih lambat di antaranya. Berlaku mulai game berikutnya."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Game dasar"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Dari updates/{0}/{1}. Versi tertinggi di sana yang dipakai."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Taruh pembaruan di updates/{0}/, dalam folder yang dinamai sesuai versinya."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Pemeriksaan memori shader"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Menjaga grafis beberapa game tetap utuh. Nonaktif sedikit lebih cepat."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Beberapa game menyimpan kode shader di samping datanya, dan tanpa pemeriksaan ini sebagian bisa hilang: model hilang, efek rusak. Pemeriksaan hanya berjalan di tempat game melakukannya. Nonaktif melewatinya, sedikit lebih cepat. Berlaku mulai game berikutnya."

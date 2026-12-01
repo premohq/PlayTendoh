@@ -12735,3 +12735,63 @@ msgstr "Au fost parcurse doar primele {0} fișiere din {1}: alege un folder cu m
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Nu s-a putut citi tot din {0}: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Așteaptă memorie"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Așteaptă puțin loc înainte de a folosi memorie împrăștiată."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Când consolei îi lipsește memoria, memoria jocului poate fi alcătuită din bucăți mici libere. Dezactivat face asta imediat, cu mai puține sacadări. Activat așteaptă întâi până la 0,1 s să se facă loc, ceea ce poate lăsa mai mult pentru texturi, dar adaugă sacadări. Se aplică de la următorul joc."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Rezervă de memorie"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Memorie păstrată pentru scrierile proprii ale jocului când consolei îi lipsește memoria."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automat păstrează 128 MB cât timp rulează împachetarea memoriei, 512 MB fără ea. Mai mult dă scrierilor jocului o rezervă mai mare în momentele cele mai aglomerate, dar lasă mai puțin pentru texturi. Se aplică de la următorul joc."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Citește fără despachetare"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Câtă memorie liberă poate rămâne înainte ca memoria împachetată să fie citită pe loc."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Când memoria liberă scade sub această valoare, memoria împachetată a jocului este citită acolo unde este, în loc să fie întâi despachetată. Mai mare pornește mai devreme: mai stabil aproape de limită, dar mai lent între timp. Se aplică de la următorul joc."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Joc de bază"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Din updates/{0}/{1}. Se folosește cea mai mare versiune de acolo."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Pune o actualizare în updates/{0}/, într-un dosar numit după versiunea ei."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Verificări ale memoriei shaderelor"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Păstrează întreagă grafica unor jocuri. Dezactivat e puțin mai rapid."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Unele jocuri țin codul shaderelor lângă datele lor, iar fără aceste verificări părți din el se pot pierde: modele lipsă, efecte stricate. Rulează doar unde un joc face asta. Dezactivat le sare, puțin mai rapid. Se aplică de la următorul joc."

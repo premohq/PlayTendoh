@@ -119,6 +119,16 @@ namespace ps5settings
 		int nxTextureMemory = 0;
 		int nxGiveBack = 2;
 		bool nxKeepShaders = false;
+		// the Switch 2's: a write of the game's memory waiting up to 0.1 s for a whole block before it takes the
+		// pool's small pieces (EDEN_CRAM_PIECED_AFTER_MS), and the core's checks that keep a game's shader code whole
+		// where it shares memory with its data (Yoshi and the Mysterious Book), off for the speed (EglantinePS5's env)
+		bool nxMemoryWait = false;
+		bool nxShaderChecks = true;
+		// the Switch 2's: the memory held for the game's writes when the console has no block left (0 automatic:
+		// 128 MiB while packing runs, else 512; 1 256 MiB; 2 512 MiB), and the free memory under which its packed
+		// memory is read where it is (0 64, 1 128, 2 160, 3 256 MiB) (EDEN_CRAM_RESERVE_MIB, _READ_THROUGH_MIB)
+		int nxMemoryReserve = 0;
+		int nxReadThrough = 0;
 		// ProsperoEden's rooms (Settings > Online > Multiplayer): the one a Switch game joins as it starts, none
 		// when nxRoomHost is empty, and the nickname shown in it
 		std::string nxRoomHost, nxRoomName, nxRoomPassword, nxNickname;
@@ -161,9 +171,9 @@ namespace ps5settings
 		nx.gamesFolder = "/data/eglantineps5/roms";
 		nx.nxFastGpu = true;
 		nx.nxReactiveFlushing = false;
-		// 2 GB of textures (1536/2048 MiB thresholds): Ocarina of Time walked the whole of Kokiri Forest with
-		// it, where Lichii's own (about 5 GB) ran out of memory sooner (18-19 Nov)
-		nx.nxTextureMemory = 2;
+		// 1.5 GB of textures (1280/1536 MiB thresholds): Ocarina of Time's market load passed with it where 2 GB
+		// ran out (24 Nov), and Lichii's own (about 5 GB) ran out sooner still (18-19 Nov)
+		nx.nxTextureMemory = 3;
 		return nx;
 	}
 
@@ -373,8 +383,9 @@ namespace ps5settings
 		N3ds nds = DsDefaults();
 		N3ds nx = SwitchDefaults();
 		N3ds nx2 = Switch2Defaults(); // Switch 2's side settings, separate from Switch
-		// 1: the Switch 2 side's GPU shortcuts are Switch2Defaults' (saved before: the Switch's, once replaced)
-		int switch2Defaults = 1;
+		// 1: the Switch 2 side's GPU shortcuts are Switch2Defaults' (saved before: the Switch's, once replaced);
+		// 2: its texture memory too, where it was still the old default (2 GB, now 1.5 GB)
+		int switch2Defaults = 2;
 		// the other sides', in ps5retro::kSystems' order, each with its default games folder
 		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5retro::kSystems[i].games; return values; }();
 		// games' own settings, by GameKey: "3ds:0004000000055d00" -> {"resolution": 3}

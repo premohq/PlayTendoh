@@ -91,6 +91,11 @@ npdm[0x90:0x98] = struct.pack("<Q", 0x0400486024DEC000)
 npdm[0x400:0x404] = b"ACID"
 open(root + "/exefs/main.npdm", "wb").write(npdm)
 PY
+# the Switch 2 side's own folder (ps5eglantine::DataFolder in shell.cpp): its settings, and that game's
+# update as the core takes it, updates/<title ID>/<version>/exefs, for its Mods page's Version row
+mkdir -p "$out/eglantineps5/config" "$out/eglantineps5/updates/0400486024DEC000/655360/exefs"
+[[ -f $out/eglantineps5/config/eglantineps5.json ]] || echo '{}' >"$out/eglantineps5/config/eglantineps5.json"
+: >"$out/eglantineps5/updates/0400486024DEC000/655360/exefs/main"
 # a game's saves for its Saves page: Breath of the Wild's, two accounts' and the
 # one they share
 for save in 80000001:4100000 80000002:3800000 common:12000; do

@@ -12673,3 +12673,63 @@ msgstr "Vain {1}:n ensimmäiset {0} tiedostoa käytiin läpi: valitse kansio, jo
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Kaikkea kohteesta {0} ei voitu lukea: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Odota muistia"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Odottaa hetken tilaa ennen hajanaisen muistin käyttöä."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Kun konsolin muisti käy vähiin, pelin muisti voidaan koota pienistä vapaista paloista. Pois tekee sen heti, vähemmin nykäyksin. Päällä odottaa ensin enintään 0,1 s tilaa, mikä voi jättää enemmän tekstuureille mutta lisää nykäyksiä. Koskee seuraavaa peliä."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Muistivaraus"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Muistia, joka pidetään sivussa pelin omille kirjoituksille, kun konsolin muisti käy vähiin."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automaattinen pitää 128 Mt muistin pakkaamisen ollessa käytössä, ilman sitä 512 Mt. Enemmän antaa pelin kirjoituksille isomman puskurin kiireisimpinä hetkinä, mutta jättää vähemmän tekstuureille. Koskee seuraavaa peliä."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Lue purkamatta"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Kuinka vähän vapaata muistia saa olla ennen kuin pakattu muisti luetaan paikallaan."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Kun vapaa muisti laskee tämän alle, pelin pakattu muisti luetaan siitä, missä se on, sen sijaan että se purettaisiin ensin. Suurempi alkaa aiemmin: vakaampi rajan lähellä, mutta hitaampi siinä välissä. Koskee seuraavaa peliä."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Peruspeli"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Kansiosta updates/{0}/{1}. Sieltä käytetään uusinta versiota."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Laita päivitys kansioon updates/{0}/, kansioon, jonka nimenä on sen versionumero."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Varjostinmuistin tarkistukset"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Pitää joidenkin pelien grafiikan ehjänä. Pois on hieman nopeampi."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Jotkin pelit pitävät varjostinkoodinsa tietojensa vieressä, ja ilman näitä tarkistuksia osa siitä voi kadota: puuttuvia malleja, rikkinäisiä tehosteita. Ne toimivat vain siellä, missä peli tekee niin. Pois ohittaa ne, hieman nopeampi. Koskee seuraavaa peliä."

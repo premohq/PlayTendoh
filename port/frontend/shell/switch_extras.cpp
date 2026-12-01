@@ -3,22 +3,28 @@
 #include "../../eden/library.h"
 #include "../../ps5/pad.h"
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 
 namespace ps5shell
 {
 	ps5eden::extras::Context Shell::SwitchExtrasContext() const
 	{
+		// the Switch's: Eden's files; the Switch 2's: Lichii's (EglantinePS5), laid out alike in its own
+		// folder, with its own settings file (config/eglantineps5.json)
+		const bool switch2 = m_side == System::Switch2;
 		ps5eden::extras::Context context;
-		context.settings = ps5eden::DataFolder() + "/config/prosperoeden.json";
-		context.user = ps5eden::DataFolder() + "/user";
-		context.gameFiles = ps5eden::GameFilesFolder();
+		context.settings = switch2 ? ps5eden::Switch2FilesFolder() + "/config/eglantineps5.json" : ps5eden::DataFolder() + "/config/prosperoeden.json";
+		context.user = (switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder()) + "/user";
+		context.gameFiles = switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder();
 		context.ps5User = ps5pad::UserId(0);
+		context.updates = switch2;
 		if (InGameSettings() && !ps5eden::IsMadeId(m_gameTitle))
 		{
 			context.title = m_gameTitle;
 			const auto parent = std::filesystem::path(m_gameRef.file).parent_path().lexically_normal();
-			if (parent != std::filesystem::path(ps5eden::ScanFolder(m_settings.nx.gamesFolder)).lexically_normal())
+			const std::string& games = switch2 ? m_settings.nx2.gamesFolder : m_settings.nx.gamesFolder;
+			if (parent != std::filesystem::path(ps5eden::ScanFolder(games)).lexically_normal())
 				context.gameFolder = parent.string();
 		}
 		return context;
@@ -55,6 +61,19 @@ namespace ps5shell
 			row.help = Tr("Applies next time the game starts. The files themselves are not changed.");
 			rows.push_back(std::move(row));
 		};
+		if (page == "nxmods" && context.updates)
+		{
+			// the game's extracted update, as the Switch 2 side uses it (port/eden/extras.cpp UpdateVersion)
+			char title[17];
+			std::snprintf(title, sizeof(title), "%016llX", static_cast<unsigned long long>(context.title));
+			Row version; version.id = "nxextra:version"; version.kind = Row::Kind::Action; version.dimmed = true;
+			version.label = Tr("Version");
+			version.value = view.update ? TrF("Update v{0}", std::to_string(view.update)) : Tr("Base game");
+			version.description = view.update
+				? TrF("From updates/{0}/{1}. The highest version there is used.", title, std::to_string(view.update))
+				: TrF("Put an update in updates/{0}/, in a folder named for its version.", title);
+			rows.push_back(std::move(version));
+		}
 		if (page == "nxmods" || page == "nxcheats")
 		{
 			const bool cheats = page == "nxcheats";

@@ -12613,3 +12613,63 @@ msgstr "只查看了{1}中的前{0}个文件：请选择文件较少的文件夹
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "无法完整读取{0}：{1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "等待内存"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "使用零散内存前先稍等空间。"
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "主机内存不足时，游戏的内存可以用零散的小块空闲内存拼成。选择关时立即这样做，卡顿更少。选择开时先最多等待0.1秒的空间，可能为纹理留下更多，但会增加卡顿。从下一个游戏起生效。"
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "内存预留"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "主机内存不足时，为游戏自身写入保留的内存。"
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "自动在内存压缩运行时保留128 MB，不运行时保留512 MB。更多会让游戏写入在最繁忙的时刻有更大的余量，但留给纹理的更少。从下一个游戏起生效。"
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "不解压直接读取"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "空闲内存降到多少时，压缩的内存改为原地读取。"
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "空闲内存低于此值时，游戏的压缩内存会在原处读取，而不是先解压。数值越高越早开始：接近上限时更稳定，但其他时候更慢。从下一个游戏起生效。"
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "基础游戏"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "来自 updates/{0}/{1}。使用其中最高的版本。"
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "将更新放入 updates/{0}/，放在以其版本号命名的文件夹中。"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "着色器内存检查"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "让部分游戏的画面保持完整。关闭会稍快一些。"
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "有些游戏把着色器代码放在数据旁边，没有这些检查时其中部分可能丢失：模型缺失、效果损坏。检查只在游戏这样做的地方运行。选择关时跳过检查，稍快一些。从下一个游戏起生效。"

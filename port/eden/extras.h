@@ -25,6 +25,9 @@ namespace ps5eden::extras
 		bool ownPreset = false;
 		std::vector<Profile> profiles;
 		int profile = 0;
+		// The Switch 2's extracted update for the game, as Lichii uses it: the highest version folder
+		// in updates/<16-hex title ID>/ holding an exefs or a romfs (0: none)
+		uint64_t update = 0;
 	};
 	// Paths explicit for host tests. settings is Eden's config/prosperoeden.json; user is its user/.
 	// gameFolder is empty for a loose ROM, otherwise the game's own directory as Eden resolves it.
@@ -33,6 +36,7 @@ namespace ps5eden::extras
 		std::string settings, user, gameFiles, gameFolder;
 		uint64_t title = 0;
 		int ps5User = -1;
+		bool updates = false; // look for an extracted update (the Switch 2 side's updates/<title ID>/<version>)
 	};
 	View Read(const Context& context);
 	// Persist only the requested field, preserving unknown keys and other profiles. Invalid JSON

@@ -12611,3 +12611,63 @@ msgstr "ดู​เฉพาะ {0} ไฟล์​แรก​ใน {1} เ�
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "อ่าน​ทุก​อย่าง​ใน {0} ไม่ได้: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "รอ​หน่วย​ความ​จำ"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "รอ​สัก​ครู่​ให้​มี​ที่​ว่าง​ก่อน​ใช้​หน่วย​ความ​จำ​ที่​กระจัด​กระจาย"
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "เมื่อ​หน่วย​ความ​จำ​ของ​เครื่อง​ใกล้​หมด​ หน่วย​ความ​จำ​ของ​เกม​ประกอบ​จาก​ชิ้น​เล็ก​ที่​ว่าง​ได้​ ปิด​จะ​ทำ​ทันที​ กระตุก​น้อย​กว่า​ เปิด​จะ​รอ​ที่​ว่าง​ก่อน​สูง​สุด​ 0.1 วินาที​ ซึ่ง​อาจ​เหลือ​ที่​ให้​เท็กซ์เจอร์​มาก​ขึ้น​แต่​เพิ่ม​การ​กระตุก​ มี​ผล​กับ​เกม​ถัด​ไป"
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "หน่วย​ความ​จำ​สำรอง"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "หน่วย​ความ​จำ​ที่​กัน​ไว้​ให้​การ​เขียน​ของ​เกม​เอง​เมื่อ​หน่วย​ความ​จำ​ของ​เครื่อง​ใกล้​หมด"
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "อัตโนมัติ​จะ​เก็บ​ 128 MB ​ขณะ​ที่​การ​บีบ​อัด​หน่วย​ความ​จำ​ทำ​งาน​ และ​ 512 MB ​เมื่อ​ไม่​มี​ มาก​ขึ้น​จะ​ให้​การ​เขียน​ของ​เกม​มี​ที่​เผื่อ​มาก​ขึ้น​ใน​ช่วง​ที่​หนัก​ที่​สุด​ แต่​เหลือ​ให้​เท็กซ์เจอร์​น้อย​ลง​ มี​ผล​กับ​เกม​ถัด​ไป"
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "อ่าน​โดย​ไม่​คลาย​การ​บีบ​อัด"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "หน่วย​ความ​จำ​ว่าง​เหลือ​เท่า​ไหร่​จึง​อ่าน​หน่วย​ความ​จำ​ที่​บีบ​อัด​ไว้​ใน​ที่"
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "เมื่อ​หน่วย​ความ​จำ​ว่าง​ต่ำ​กว่า​ค่า​นี้​ หน่วย​ความ​จำ​ที่​บีบ​อัด​ของ​เกม​จะ​ถูก​อ่าน​ใน​ที่​เดิม​แทน​การ​คลาย​ก่อน​ สูง​ขึ้น​จะ​เริ่ม​เร็ว​ขึ้น: ​นิ่ง​กว่า​เมื่อ​ใกล้​ขีด​จำกัด​ แต่​ช้า​กว่า​ใน​ช่วง​อื่น​ มี​ผล​กับ​เกม​ถัด​ไป"
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "เกม​หลัก"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "จาก​ updates/{0}/{1} ​จะ​ใช้​เวอร์ชัน​สูง​สุด​ที่​อยู่​ใน​นั้น"
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "วาง​อัปเดต​ไว้​ใน​ updates/{0}/ ​ใน​โฟลเดอร์​ที่​ตั้ง​ชื่อ​ตาม​หมายเลข​เวอร์ชัน"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "การ​ตรวจ​หน่วย​ความ​จำ​เชดเดอร์"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "รักษา​กราฟิก​ของ​บาง​เกม​ให้​ครบ​ถ้วน​ ปิด​จะ​เร็ว​ขึ้น​เล็ก​น้อย"
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "บาง​เกม​เก็บ​โค้ด​เชดเดอร์​ไว้​ข้าง​ข้อมูล​ และ​หาก​ไม่​มี​การ​ตรวจ​นี้​ บาง​ส่วน​อาจ​หาย​ไป: ​โมเดล​หาย​ เอฟเฟกต์​เสีย​ การ​ตรวจ​ทำ​งาน​เฉพาะ​ที่​ที่​เกม​ทำ​เช่น​นั้น​ ปิด​จะ​ข้าม​ไป​ เร็ว​ขึ้น​เล็ก​น้อย​ มี​ผล​กับ​เกม​ถัด​ไป"

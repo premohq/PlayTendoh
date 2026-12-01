@@ -1180,7 +1180,9 @@ namespace ps5shell
 			{
 				const ps5settings::N3ds room = ps5settings::Switch2Defaults();
 				const int roomChanged = (hand.nxPacking != room.nxPacking) + (hand.nxTextureMemory != room.nxTextureMemory) +
-					(hand.nxGiveBack != room.nxGiveBack) + (hand.nxKeepShaders != room.nxKeepShaders);
+					(hand.nxGiveBack != room.nxGiveBack) + (hand.nxKeepShaders != room.nxKeepShaders) +
+					(hand.nxMemoryWait != room.nxMemoryWait) + (hand.nxMemoryReserve != room.nxMemoryReserve) +
+					(hand.nxReadThrough != room.nxReadThrough);
 				// tr: Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 				sub("nxmemory", Tr("Memory"), roomChanged ? TrP(roomChanged, "{0} changed", "{0} changed") : std::string(Tr("Default")),
 					Tr("Packing, textures and shaders."),
@@ -1212,6 +1214,21 @@ namespace ps5shell
 				own(toggle("nx-keepshaders", Tr("Keep loaded shaders"), hand.nxKeepShaders, Tr("Keeps the shaders read at start when memory runs short."),
 						Tr("Off lets them go while the game waits for memory (about 220 MB in Ocarina of Time) and builds any it needs again. On keeps them. Applies to the next game.")),
 					"nxKeepShaders");
+				// a write of the game's memory waiting up to 0.1 s for a whole block, the textures given back meanwhile,
+				// before it takes the small pieces left (EDEN_CRAM_PIECED_AFTER_MS)
+				own(toggle("nx-memorywait", Tr("Wait for memory"), hand.nxMemoryWait, Tr("Waits a moment for room before using scattered memory."),
+						Tr("When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game.")),
+					"nxMemoryWait");
+				// the blocks held for the game's writes when the pool has none (EDEN_CRAM_RESERVE_MIB)
+				own(choice("nx-memoryreserve", Tr("Memory reserve"), {Tr("Automatic"), "256 MB", "512 MB"}, std::clamp(hand.nxMemoryReserve, 0, 2),
+						Tr("Memory held back for the game's own writes when the console runs short."),
+						Tr("Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game.")),
+					"nxMemoryReserve");
+				// the free memory under which the game's packed memory is read where it is (EDEN_CRAM_READ_THROUGH_MIB)
+				own(choice("nx-readthrough", Tr("Read without unpacking"), {"64 MB", "128 MB", "160 MB", "256 MB"}, std::clamp(hand.nxReadThrough, 0, 3),
+						Tr("How low free memory gets before packed memory is read in place."),
+						Tr("When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game.")),
+					"nxReadThrough");
 				endSub();
 			}
 			// how many shortcuts differ from Eden's own choice (all off, Reactive flushing on), or EglantinePS5's
@@ -1220,12 +1237,20 @@ namespace ps5shell
 			int changed = 0;
 			for (int i = kShortcuts; i < (int)std::size(switches); i++)
 				changed += hand.*(switches[i].value) != defaults.*(switches[i].value);
+			if (IsSwitch2())
+				changed += hand.nxShaderChecks != defaults.nxShaderChecks;
 			// tr: Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
 			sub("accuracy", Tr("Accuracy"), changed ? TrP(changed, "{0} changed", "{0} changed") : std::string(Tr("Default")),
 				Tr("Speed shortcuts. Faster, but less exact."),
 				Tr("These trade accuracy for speed, for every Switch game or just one. Press Triangle on each for more."));
 			for (int i = kShortcuts; i < (int)std::size(switches); i++)
 				own(toggle(switches[i].id, Tr(switches[i].label), hand.*(switches[i].value), Tr(switches[i].about), Tr(switches[i].about)), switches[i].field);
+			// the Switch 2 core's checks that keep a game's shader code whole where it shares memory with its
+			// data (EglantinePS5 turns Off into its core's env at the game's start, where env.txt's own line wins)
+			if (IsSwitch2())
+				own(toggle("nx-shaderchecks", Tr("Shader memory checks"), hand.nxShaderChecks, Tr("Keeps some games' graphics whole. Off is a little faster."),
+						Tr("Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game.")),
+					"nxShaderChecks");
 			endSub();
 		}
 		else if (page == "system" && IsDs())
@@ -2459,7 +2484,9 @@ namespace ps5shell
 		if (page == "files" && IsSwitch())
 			// tr: {0} is Eden's data folder; {1} its game files folder (the same one unless another was chosen)
 			return TrF("Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers.",
-				ps5eden::DataFolder(), ps5eden::GameFilesFolder());
+				// the Switch 2's: Lichii's own folder, laid out as Eden's
+				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder(),
+				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder());
 		if (page == "files" && IsDs())
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported.",
@@ -2614,6 +2641,10 @@ namespace ps5shell
 			hand.nxMemory = std::clamp(index, 0, 2);
 		else if (id == "nx-packing")
 			hand.nxPacking = std::clamp(index, 0, 1);
+		else if (id == "nx-memoryreserve")
+			hand.nxMemoryReserve = std::clamp(index, 0, 2);
+		else if (id == "nx-readthrough")
+			hand.nxReadThrough = std::clamp(index, 0, 3);
 		else if (id == "nx-texturememory")
 			hand.nxTextureMemory = std::clamp(index, 0, 3);
 		else if (id == "nx-giveback")
@@ -2816,6 +2847,10 @@ namespace ps5shell
 				hand.nxCompactMemory = on;
 			else if (id == "nx-keepshaders")
 				hand.nxKeepShaders = on;
+			else if (id == "nx-memorywait")
+				hand.nxMemoryWait = on;
+			else if (id == "nx-shaderchecks")
+				hand.nxShaderChecks = on;
 			else if (id == "hiddentouch")
 				hand.hiddenTouch = on;
 			else if (id == "screengap")

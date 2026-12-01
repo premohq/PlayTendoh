@@ -12675,3 +12675,63 @@ msgstr "Bara de första {0} filerna i {1} genomsöktes: välj en mapp med färre
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Allt i {0} kunde inte läsas: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Vänta på minne"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Väntar en stund på plats innan utspritt minne används."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "När konsolen får ont om minne kan spelets minne sättas ihop av små lediga bitar. Av gör det direkt, med färre hack. På väntar först upp till 0,1 s på plats, vilket kan lämna mer åt texturer men ger hack. Gäller från nästa spel."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Minnesreserv"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Minne som hålls undan för spelets egna skrivningar när konsolen får ont om minne."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automatiskt håller 128 MB medan minnespackningen körs, 512 MB utan den. Mer ger spelets skrivningar en större buffert i de mest pressade ögonblicken, men lämnar mindre åt texturer. Gäller från nästa spel."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Läs utan att packa upp"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Hur lite ledigt minne som får finnas innan packat minne läses på plats."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "När det lediga minnet sjunker under detta läses spelets packade minne där det ligger i stället för att först packas upp. Högre börjar tidigare: stadigare nära gränsen, men långsammare däremellan. Gäller från nästa spel."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Grundspel"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Från updates/{0}/{1}. Den högsta versionen där används."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Lägg en uppdatering i updates/{0}/, i en mapp som heter som dess version."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Kontroller av shaderminne"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Håller vissa spels grafik hel. Av är lite snabbare."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Vissa spel lägger sin shaderkod bredvid sina data, och utan de här kontrollerna kan delar av den gå förlorade: modeller som saknas, trasiga effekter. De körs bara där ett spel gör så. Av hoppar över dem, lite snabbare. Gäller från nästa spel."

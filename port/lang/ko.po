@@ -12613,3 +12613,63 @@ msgstr "{1}에서 처음 {0}개의 파일만 살펴봤습니다. 파일이 더 �
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "{0}의 일부를 읽을 수 없습니다: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "메모리 기다리기"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "흩어진 메모리를 쓰기 전에 잠시 여유 공간을 기다립니다."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "본체 메모리가 부족하면 게임의 메모리를 작은 빈 조각들로 이어 붙일 수 있습니다. 끔이면 바로 그렇게 하며 끊김이 적습니다. 켬이면 먼저 최대 0.1초 동안 공간을 기다리므로 텍스처에 더 많이 남길 수 있지만 끊김이 늘어납니다. 다음 게임부터 적용됩니다."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "메모리 예비"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "본체 메모리가 부족할 때 게임 자체의 쓰기를 위해 남겨 두는 메모리입니다."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "자동은 메모리 압축이 동작하는 동안 128MB, 그렇지 않으면 512MB를 남겨 둡니다. 늘리면 가장 바쁜 순간에 게임의 쓰기에 여유가 생기지만 텍스처에 남는 양이 줄어듭니다. 다음 게임부터 적용됩니다."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "압축을 풀지 않고 읽기"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "빈 메모리가 얼마나 남았을 때 압축된 메모리를 제자리에서 읽을지입니다."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "빈 메모리가 이 값 아래로 떨어지면 게임의 압축된 메모리를 먼저 풀지 않고 있는 자리에서 읽습니다. 높을수록 일찍 시작해 한계 근처에서 안정적이지만, 그 사이에는 느려집니다. 다음 게임부터 적용됩니다."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "기본 게임"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "updates/{0}/{1}에서 가져옵니다. 그곳의 가장 높은 버전이 사용됩니다."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "업데이트는 updates/{0}/ 안에 버전 번호를 이름으로 한 폴더로 넣으세요."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "셰이더 메모리 검사"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "일부 게임의 그래픽이 깨지지 않게 지킵니다. 끔이 조금 더 빠릅니다."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "일부 게임은 셰이더 코드를 데이터 옆에 두는데, 이 검사가 없으면 그 일부가 사라질 수 있습니다: 모델 누락, 효과 깨짐. 게임이 그렇게 하는 곳에서만 작동합니다. 끔이면 건너뛰어 조금 더 빠릅니다. 다음 게임부터 적용됩니다."

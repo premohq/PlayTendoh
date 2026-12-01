@@ -143,6 +143,10 @@ namespace ps5settings
 			ReadInt(json, "nxTextureMemory", n3ds.nxTextureMemory, 0, 3);
 			ReadInt(json, "nxGiveBack", n3ds.nxGiveBack, 0, 4);
 			ReadBool(json, "nxKeepShaders", n3ds.nxKeepShaders);
+			ReadBool(json, "nxMemoryWait", n3ds.nxMemoryWait);
+			ReadBool(json, "nxShaderChecks", n3ds.nxShaderChecks);
+			ReadInt(json, "nxMemoryReserve", n3ds.nxMemoryReserve, 0, 2);
+			ReadInt(json, "nxReadThrough", n3ds.nxReadThrough, 0, 3);
 			ReadString(json, "nxRoomHost", n3ds.nxRoomHost);
 			ReadInt(json, "nxRoomPort", n3ds.nxRoomPort, 1, 65535);
 			ReadString(json, "nxRoomName", n3ds.nxRoomName);
@@ -295,6 +299,14 @@ namespace ps5settings
 			writer.Int(n3ds.nxGiveBack);
 			writer.Key("nxKeepShaders");
 			writer.Bool(n3ds.nxKeepShaders);
+			writer.Key("nxMemoryWait");
+			writer.Bool(n3ds.nxMemoryWait);
+			writer.Key("nxShaderChecks");
+			writer.Bool(n3ds.nxShaderChecks);
+			writer.Key("nxMemoryReserve");
+			writer.Int(n3ds.nxMemoryReserve);
+			writer.Key("nxReadThrough");
+			writer.Int(n3ds.nxReadThrough);
 			writer.Key("nxRoomHost");
 			writer.String(n3ds.nxRoomHost.c_str());
 			writer.Key("nxRoomPort");
@@ -421,13 +433,21 @@ namespace ps5settings
 			// saved with the Switch's GPU shortcuts (fast GPU off, reactive flushing on), which put
 			// Ocarina of Time's GPU in a stop: EglantinePS5's own instead, once
 			settings.switch2Defaults = 0;
-			ReadInt(json, "switch2Defaults", settings.switch2Defaults, 0, 1);
+			ReadInt(json, "switch2Defaults", settings.switch2Defaults, 0, 2);
 			if (settings.switch2Defaults < 1)
 			{
 				const N3ds proven = Switch2Defaults();
 				settings.nx2.nxFastGpu = proven.nxFastGpu;
 				settings.nx2.nxReactiveFlushing = proven.nxReactiveFlushing;
 				settings.switch2Defaults = 1;
+			}
+			// texture memory's default went from 2 GB to 1.5 GB (Ocarina of Time's market load, 24 Nov): saved
+			// at the old default, it takes the new one, once
+			if (settings.switch2Defaults < 2)
+			{
+				if (settings.nx2.nxTextureMemory == 2)
+					settings.nx2.nxTextureMemory = Switch2Defaults().nxTextureMemory;
+				settings.switch2Defaults = 2;
 			}
 		}
 		if (settings.nx2.gamesFolder.empty())
@@ -975,6 +995,10 @@ namespace ps5settings
 				{"nxTextureMemory", nullptr, nullptr, &N3ds::nxTextureMemory, nullptr, 0, 3},
 				{"nxGiveBack", nullptr, nullptr, &N3ds::nxGiveBack, nullptr, 0, 4},
 				{"nxKeepShaders", nullptr, nullptr, nullptr, &N3ds::nxKeepShaders},
+				{"nxMemoryWait", nullptr, nullptr, nullptr, &N3ds::nxMemoryWait},
+				{"nxShaderChecks", nullptr, nullptr, nullptr, &N3ds::nxShaderChecks},
+				{"nxMemoryReserve", nullptr, nullptr, &N3ds::nxMemoryReserve, nullptr, 0, 2},
+				{"nxReadThrough", nullptr, nullptr, &N3ds::nxReadThrough, nullptr, 0, 3},
 			};
 			return fields;
 		}
@@ -1027,7 +1051,7 @@ namespace ps5settings
 		static const std::vector<std::string> nx2 = {"nxResolution", "nxFilter", "nxFrameGeneration", "nxDocked", "volume", "nxController", "nxDeadzone",
 			"performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxAsyncShaders", "nxBlockList", "nxFastGpu", "nxUnsafeCpu", "nxUnsafeDma",
 			"nxReactiveFlushing", "nxSkipInvalidation", "nxPacking", "nxAntiAliasing", "nxSharpening", "nxSpeedLimit",
-			"nxTextureMemory", "nxGiveBack", "nxKeepShaders"};
+			"nxTextureMemory", "nxGiveBack", "nxKeepShaders", "nxMemoryWait", "nxShaderChecks", "nxMemoryReserve", "nxReadThrough"};
 		// the other sides' (their in-game menu's, port/libretro)
 		static const std::vector<std::string> retro = {"dsFilter", "border", "volume", "pictureSize", "pictureShape", "retroController"};
 		static const std::vector<std::string> none;

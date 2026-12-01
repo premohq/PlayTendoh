@@ -12737,3 +12737,63 @@ msgstr "Przejrzano tylko pierwsze {0} plików w {1}: wybierz folder z mniejszą 
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Nie udało się odczytać całego {0}: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Czekaj na pamięć"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Czeka chwilę na miejsce przed użyciem rozproszonej pamięci."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Gdy konsoli brakuje pamięci, pamięć gry można złożyć z małych wolnych kawałków. Wył. robi to od razu, z mniejszą liczbą przycięć. Wł. najpierw czeka do 0,1 s na miejsce, co może zostawić więcej dla tekstur, ale dodaje przycięcia. Działa od następnej gry."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Rezerwa pamięci"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Pamięć odkładana na własne zapisy gry, gdy konsoli brakuje pamięci."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automatycznie trzyma 128 MB, gdy działa pakowanie pamięci, bez niego 512 MB. Więcej daje zapisom gry większy zapas w najbardziej obciążonych chwilach, ale zostawia mniej na tekstury. Działa od następnej gry."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Czytaj bez rozpakowywania"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Ile wolnej pamięci może zostać, zanim spakowana pamięć będzie czytana na miejscu."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Gdy wolnej pamięci jest mniej niż tyle, spakowana pamięć gry jest czytana tam, gdzie leży, zamiast być najpierw rozpakowana. Wyżej zaczyna wcześniej: stabilniej przy granicy, ale wolniej w międzyczasie. Działa od następnej gry."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Gra podstawowa"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Z updates/{0}/{1}. Używana jest najwyższa wersja z tego miejsca."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Umieść aktualizację w updates/{0}/, w folderze nazwanym numerem jej wersji."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Kontrole pamięci shaderów"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Zachowuje grafikę niektórych gier w całości. Wył. jest nieco szybsze."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Niektóre gry trzymają kod shaderów obok swoich danych i bez tych kontroli jego części mogą zginąć: brakujące modele, zepsute efekty. Działają tylko tam, gdzie gra tak robi. Wył. je pomija, nieco szybciej. Działa od następnej gry."

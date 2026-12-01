@@ -12611,3 +12611,63 @@ msgstr "Chỉ {0} tệp đầu tiên trong {1} được xem: hãy chọn thư m�
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Không đọc được toàn bộ {0}: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Chờ bộ nhớ"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Chờ một chút để có chỗ trước khi dùng bộ nhớ rời rạc."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Khi máy thiếu bộ nhớ, bộ nhớ của trò chơi có thể được ghép từ các mảnh trống nhỏ. Tắt sẽ làm việc đó ngay, ít giật hơn. Bật sẽ chờ có chỗ trước tối đa 0,1 giây, có thể để lại nhiều hơn cho texture nhưng gây giật. Áp dụng từ trò chơi tiếp theo."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Dự trữ bộ nhớ"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Bộ nhớ để dành cho việc ghi của chính trò chơi khi máy thiếu bộ nhớ."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Tự động giữ 128 MB khi nén bộ nhớ đang chạy, 512 MB nếu không. Nhiều hơn cho việc ghi của trò chơi khoảng đệm lớn hơn vào lúc nặng nhất, nhưng để lại ít hơn cho texture. Áp dụng từ trò chơi tiếp theo."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Đọc mà không giải nén"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Bộ nhớ trống còn bao nhiêu thì bộ nhớ đã nén được đọc tại chỗ."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Khi bộ nhớ trống xuống dưới mức này, bộ nhớ đã nén của trò chơi được đọc ngay tại chỗ thay vì giải nén trước. Cao hơn bắt đầu sớm hơn: ổn định hơn khi gần giới hạn, nhưng chậm hơn những lúc khác. Áp dụng từ trò chơi tiếp theo."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Trò chơi gốc"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Từ updates/{0}/{1}. Phiên bản cao nhất ở đó sẽ được dùng."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Đặt bản cập nhật vào updates/{0}/, trong một thư mục đặt tên theo số phiên bản của nó."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Kiểm tra bộ nhớ shader"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Giữ đồ họa của một số trò chơi nguyên vẹn. Tắt nhanh hơn một chút."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Một số trò chơi đặt mã shader cạnh dữ liệu của chúng, và nếu không có các kiểm tra này, một phần mã có thể bị mất: thiếu mô hình, hiệu ứng hỏng. Chúng chỉ chạy ở nơi trò chơi làm vậy. Tắt sẽ bỏ qua chúng, nhanh hơn một chút. Áp dụng từ trò chơi tiếp theo."

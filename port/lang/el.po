@@ -12673,3 +12673,63 @@ msgstr "Εξετάστηκαν μόνο τα πρώτα {0} αρχεία στο 
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Δεν ήταν δυνατό να διαβαστούν όλα στο {0}: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Αναμονή για μνήμη"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Περιμένει λίγο για χώρο πριν χρησιμοποιήσει διάσπαρτη μνήμη."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Όταν η κονσόλα ξεμένει από μνήμη, η μνήμη του παιχνιδιού μπορεί να συντεθεί από μικρά ελεύθερα κομμάτια. Το Ανενεργό το κάνει αμέσως, με λιγότερα κολλήματα. Το Ενεργό περιμένει πρώτα έως 0,1 s για χώρο, κάτι που μπορεί να αφήσει περισσότερο για υφές αλλά προσθέτει κολλήματα. Ισχύει από το επόμενο παιχνίδι."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Απόθεμα μνήμης"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Μνήμη που κρατιέται για τις εγγραφές του ίδιου του παιχνιδιού όταν η κονσόλα ξεμένει."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Το Αυτόματο κρατά 128 MB όσο τρέχει η συμπίεση μνήμης, 512 MB χωρίς αυτήν. Περισσότερο δίνει στις εγγραφές του παιχνιδιού μεγαλύτερο περιθώριο στις πιο φορτωμένες στιγμές, αλλά αφήνει λιγότερο για τις υφές. Ισχύει από το επόμενο παιχνίδι."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Ανάγνωση χωρίς αποσυμπίεση"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Πόση ελεύθερη μνήμη μπορεί να μείνει πριν η συμπιεσμένη μνήμη διαβαστεί στη θέση της."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Όταν η ελεύθερη μνήμη πέσει κάτω από αυτό, η συμπιεσμένη μνήμη του παιχνιδιού διαβάζεται εκεί που βρίσκεται αντί να αποσυμπιεστεί πρώτα. Υψηλότερο ξεκινά νωρίτερα: πιο σταθερό κοντά στο όριο, αλλά πιο αργό στο μεταξύ. Ισχύει από το επόμενο παιχνίδι."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Βασικό παιχνίδι"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Από updates/{0}/{1}. Χρησιμοποιείται η υψηλότερη έκδοση εκεί."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Βάλτε μια ενημέρωση στο updates/{0}/, σε φάκελο με όνομα τον αριθμό της έκδοσής της."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Έλεγχοι μνήμης shader"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Κρατά ακέραια τα γραφικά ορισμένων παιχνιδιών. Το Ανενεργό είναι λίγο πιο γρήγορο."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Ορισμένα παιχνίδια κρατούν τον κώδικα των shader δίπλα στα δεδομένα τους, και χωρίς αυτούς τους ελέγχους μέρη του μπορεί να χαθούν: μοντέλα που λείπουν, χαλασμένα εφέ. Εκτελούνται μόνο όπου ένα παιχνίδι το κάνει αυτό. Το Ανενεργό τους παραλείπει, λίγο πιο γρήγορα. Ισχύει από το επόμενο παιχνίδι."

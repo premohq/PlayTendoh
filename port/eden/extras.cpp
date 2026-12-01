@@ -6,6 +6,8 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 #include <algorithm>
+#include <cctype>
+#include <charconv>
 #include <array>
 #include <cerrno>
 #include <cstdio>
@@ -331,6 +333,35 @@ namespace ps5eden::extras
 		}
 	}
 
+	// The highest version folder of the game's extracted update, as Lichii picks it (patch_manager.cpp
+	// FindLooseUpdate): updates/<16-hex title ID, any case>/<version number>/ with an exefs or a romfs.
+	static uint64_t UpdateVersion(const Context& context)
+	{
+		char title[17];
+		std::snprintf(title, sizeof(title), "%016llx", static_cast<unsigned long long>(context.title));
+		uint64_t newest = 0;
+		std::error_code ec;
+		for (const auto& folder : fs::directory_iterator(fs::path(context.gameFiles) / "updates", ec))
+		{
+			std::string name = folder.path().filename().string();
+			std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+			std::error_code inner;
+			if (name != title || !folder.is_directory(inner)) continue;
+			for (const auto& version : fs::directory_iterator(folder.path(), inner))
+			{
+				const std::string number = version.path().filename().string();
+				uint64_t value = 0;
+				const auto [end, error] = std::from_chars(number.data(), number.data() + number.size(), value);
+				std::error_code type;
+				if (number.empty() || error != std::errc{} || end != number.data() + number.size() || !version.is_directory(type))
+					continue;
+				if ((fs::is_directory(version.path() / "exefs", type) || fs::is_directory(version.path() / "romfs", type)) && value > newest)
+					newest = value;
+			}
+		}
+		return newest;
+	}
+
 	View Read(const Context& context)
 	{
 		View view;
@@ -362,6 +393,7 @@ namespace ps5eden::extras
 		}
 		// Preserve a custom selection instead of silently changing it to Off.
 		if (std::find(view.presets.begin(), view.presets.end(), view.preset) == view.presets.end()) view.presets.push_back(view.preset);
+		if (context.updates && context.title) view.update = UpdateVersion(context);
 		view.profiles = Profiles(context);
 		const auto current = ProfileChoice(document, context).first;
 		for (size_t i = 0; i < view.profiles.size(); i++)

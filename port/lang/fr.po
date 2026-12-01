@@ -12675,3 +12675,63 @@ msgstr "Seuls les {0} premiers fichiers de {1} ont été parcourus : choisissez
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "{0} n’a pas pu être lu entièrement : {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Attendre la mémoire"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Attend un instant de la place avant d’utiliser de la mémoire éparpillée."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Quand la console manque de mémoire, celle du jeu peut être assemblée à partir de petits morceaux libres. Désactivé le fait tout de suite, avec moins d’à-coups. Activé attend d’abord jusqu’à 0,1 s qu’il y ait de la place, ce qui peut en laisser plus aux textures mais ajoute des à-coups. S’applique au prochain jeu."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Réserve de mémoire"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Mémoire mise de côté pour les écritures du jeu quand la console en manque."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automatique garde 128 Mo tant que la compression de la mémoire tourne, 512 Mo sans elle. Plus donne aux écritures du jeu une marge plus large aux moments les plus chargés, mais en laisse moins aux textures. S’applique au prochain jeu."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Lire sans décompresser"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Le seuil de mémoire libre sous lequel la mémoire compressée est lue sur place."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Quand la mémoire libre passe sous ce seuil, la mémoire compressée du jeu est lue là où elle est au lieu d’être d’abord décompressée. Plus haut démarre plus tôt : plus stable près de la limite, mais plus lent entre-temps. S’applique au prochain jeu."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Jeu de base"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Depuis updates/{0}/{1}. La version la plus élevée s’y trouvant est utilisée."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Placez une mise à jour dans updates/{0}/, dans un dossier nommé d’après sa version."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Vérifications de la mémoire des shaders"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Garde intacts les graphismes de certains jeux. Désactivé est un peu plus rapide."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Certains jeux placent le code de leurs shaders à côté de leurs données, et sans ces vérifications une partie peut se perdre : modèles manquants, effets cassés. Elles ne tournent que là où un jeu fait cela. Désactivé les saute, un peu plus rapide. S’applique au prochain jeu."

@@ -12675,3 +12675,63 @@ msgstr "Alleen de eerste {0} bestanden in {1} zijn doorzocht: kies een map met m
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Niet alles in {0} kon worden gelezen: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Wachten op geheugen"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Wacht even op ruimte voordat verspreid geheugen wordt gebruikt."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Als de console krap zit, kan het geheugen van de game uit kleine vrije stukken worden samengesteld. Uit doet dat meteen, met minder haperingen. Aan wacht eerst tot 0,1 s op ruimte, wat meer over kan laten voor textures maar haperingen toevoegt. Geldt vanaf de volgende game."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Geheugenreserve"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Geheugen dat apart wordt gehouden voor de eigen schrijfacties van de game als de console krap zit."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automatisch houdt 128 MB zolang geheugeninpakken draait, zonder 512 MB. Meer geeft de schrijfacties van de game een grotere buffer op de drukste momenten, maar laat minder over voor textures. Geldt vanaf de volgende game."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Lezen zonder uitpakken"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Hoe weinig vrij geheugen er mag zijn voordat ingepakt geheugen ter plekke wordt gelezen."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Als het vrije geheugen hieronder zakt, wordt het ingepakte geheugen van de game gelezen waar het staat in plaats van eerst uitgepakt. Hoger begint eerder: stabieler vlak bij de grens, maar trager daartussen. Geldt vanaf de volgende game."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Basisgame"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Uit updates/{0}/{1}. De hoogste versie daar wordt gebruikt."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Zet een update in updates/{0}/, in een map met het versienummer als naam."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Shadergeheugencontroles"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Houdt de graphics van sommige games heel. Uit is iets sneller."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Sommige games bewaren hun shadercode naast hun gegevens, en zonder deze controles kunnen delen ervan verloren gaan: ontbrekende modellen, kapotte effecten. Ze draaien alleen waar een game dat doet. Uit slaat ze over, iets sneller. Geldt vanaf de volgende game."

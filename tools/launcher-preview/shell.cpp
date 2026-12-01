@@ -202,7 +202,8 @@ namespace ps5eglantine
 {
 	bool KeysFound() { return true; }
 	bool FirmwareFound() { return true; }
-	std::string DataFolder() { return "/data/eglantineps5"; }
+	// beside the preview's data, made by preview-shell.sh: its settings and the Switch 2 game's update
+	std::string DataFolder() { return std::string(PS5CEMU_DATA) + "/../eglantineps5"; }
 	std::string ClearShaderCache(uint64_t) { return ps5lang::TrP(2, "{0} file deleted ({1} MB)", "{0} files deleted ({1} MB)", 412); }
 }
 

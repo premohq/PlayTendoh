@@ -12735,3 +12735,63 @@ msgstr "Prohledalo se jen prvních {0} souborů v {1}: vyberte složku, kde jich
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Celou složku {0} se nepodařilo přečíst: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Čekat na paměť"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Chvíli počká na místo, než použije roztroušenou paměť."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Když konzoli dochází paměť, paměť hry lze poskládat z malých volných kusů. Vyp. to udělá hned, s menším zasekáváním. Zap. nejdřív čeká až 0,1 s na místo, což může nechat víc pro textury, ale přidá zasekávání. Platí od další hry."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Rezerva paměti"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Paměť odložená pro vlastní zápisy hry, když konzoli dochází paměť."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automaticky drží 128 MB, dokud běží balení paměti, bez něj 512 MB. Víc dá zápisům hry větší rezervu v nejvytíženějších chvílích, ale nechá méně pro textury. Platí od další hry."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Číst bez rozbalení"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Kolik volné paměti smí zbýt, než se zabalená paměť čte na místě."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Když volná paměť klesne pod tuto hodnotu, zabalená paměť hry se čte tam, kde je, místo aby se nejdřív rozbalila. Vyšší začne dřív: stabilnější blízko limitu, ale mezitím pomalejší. Platí od další hry."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Základní hra"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Z updates/{0}/{1}. Použije se nejvyšší verze, která tam je."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Vložte aktualizaci do updates/{0}/, do složky pojmenované číslem její verze."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Kontroly paměti shaderů"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Udrží grafiku některých her celou. Vyp. je o něco rychlejší."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Některé hry mají kód shaderů vedle svých dat a bez těchto kontrol se jeho části mohou ztratit: chybějící modely, rozbité efekty. Běží jen tam, kde to hra dělá. Vyp. je přeskočí, o něco rychleji. Platí od další hry."

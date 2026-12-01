@@ -12675,3 +12675,63 @@ msgstr "Sono stati esaminati solo i primi {0} file in {1}: scegli una cartella c
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "Non è stato possibile leggere tutto {0}: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Attendi la memoria"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Attende un momento che ci sia spazio prima di usare memoria sparsa."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Quando la console è a corto di memoria, quella del gioco può essere composta da piccoli pezzi liberi. Disattivo lo fa subito, con meno scatti. Attivo aspetta prima fino a 0,1 s che ci sia spazio, il che può lasciarne di più per le texture ma aggiunge scatti. Vale dal prossimo gioco."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Riserva di memoria"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Memoria tenuta da parte per le scritture del gioco quando la console è a corto."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automatico tiene 128 MB mentre la compressione della memoria è attiva, 512 MB senza. Di più dà alle scritture del gioco un margine più ampio nei momenti più pesanti, ma ne lascia meno per le texture. Vale dal prossimo gioco."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Leggi senza decomprimere"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Quanta memoria libera deve restare prima che la memoria compressa venga letta sul posto."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Quando la memoria libera scende sotto questo valore, la memoria compressa del gioco viene letta dove si trova invece di essere prima decompressa. Più alto parte prima: più stabile vicino al limite, ma più lento nel frattempo. Vale dal prossimo gioco."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Gioco base"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "Da updates/{0}/{1}. Viene usata la versione più alta presente."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Metti un aggiornamento in updates/{0}/, in una cartella chiamata come la sua versione."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Controlli della memoria degli shader"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Mantiene integra la grafica di alcuni giochi. Disattivo è un po' più veloce."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Alcuni giochi tengono il codice degli shader accanto ai loro dati, e senza questi controlli parti di esso possono andare perse: modelli mancanti, effetti rotti. Agiscono solo dove un gioco fa così. Disattivo li salta, un po' più veloce. Vale dal prossimo gioco."

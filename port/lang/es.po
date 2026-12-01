@@ -12675,3 +12675,63 @@ msgstr "Solo se han revisado los primeros {0} archivos de {1}: elige una carpeta
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "No se ha podido leer todo {0}: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Esperar memoria"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Espera un momento a que haya espacio antes de usar memoria dispersa."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Cuando a la consola le falta memoria, la del juego puede formarse con pequeños trozos libres. Desactivado lo hace al momento, con menos tirones. Activado espera primero hasta 0,1 s a que haya espacio, lo que puede dejar más para las texturas pero añade tirones. Se aplica al siguiente juego."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Reserva de memoria"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Memoria apartada para las escrituras del propio juego cuando a la consola le falta."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Automático guarda 128 MB mientras funciona la compresión de memoria, 512 MB sin ella. Más da a las escrituras del juego un colchón mayor en los momentos de más carga, pero deja menos para las texturas. Se aplica al siguiente juego."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Leer sin descomprimir"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Cuánta memoria libre debe quedar antes de leer la memoria comprimida en su sitio."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Cuando la memoria libre baja de esto, la memoria comprimida del juego se lee donde está en vez de descomprimirse primero. Más alto empieza antes: más estable cerca del límite, pero más lento entre medias. Se aplica al siguiente juego."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Juego base"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "De updates/{0}/{1}. Se usa la versión más alta que haya."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Pon una actualización en updates/{0}/, en una carpeta con su número de versión como nombre."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Comprobaciones de memoria de shaders"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Mantiene completos los gráficos de algunos juegos. Desactivado es algo más rápido."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Algunos juegos guardan el código de sus shaders junto a sus datos, y sin estas comprobaciones parte de él puede perderse: modelos que faltan, efectos rotos. Solo actúan donde un juego hace eso. Desactivado las omite, algo más rápido. Se aplica al siguiente juego."

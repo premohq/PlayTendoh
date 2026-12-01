@@ -12675,3 +12675,63 @@ msgstr "{1} içindeki yalnızca ilk {0} dosyaya bakıldı: daha az dosyası olan
 #: port/retro/library.cpp:429
 msgid "Not all of {0} could be read: {1}"
 msgstr "{0} tamamen okunamadı: {1}"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Wait for memory"
+msgstr "Belleği bekle"
+
+#: port/frontend/shell/settings.cpp:1150
+msgid "Waits a moment for room before using scattered memory."
+msgstr "Dağınık belleği kullanmadan önce yer için biraz bekler."
+
+#: port/frontend/shell/settings.cpp:1151
+msgid "When the console runs short, the game's memory can be put together from small free pieces. Off does that at once, with fewer hitches. On waits up to 0.1 s for room first, which can leave more for textures but adds hitches. Applies to the next game."
+msgstr "Konsolun belleği azaldığında oyunun belleği küçük boş parçalardan oluşturulabilir. Kapalı bunu hemen yapar, daha az takılmayla. Açık önce yer için 0,1 sn’ye kadar bekler; bu, dokulara daha çok yer bırakabilir ama takılma ekler. Sonraki oyundan itibaren geçerli."
+
+#: port/frontend/shell/settings.cpp:1155
+msgid "Memory reserve"
+msgstr "Bellek yedeği"
+
+#: port/frontend/shell/settings.cpp:1156
+msgid "Memory held back for the game's own writes when the console runs short."
+msgstr "Konsolun belleği azaldığında oyunun kendi yazmaları için ayrılan bellek."
+
+#: port/frontend/shell/settings.cpp:1157
+msgid "Automatic keeps 128 MB while memory packing runs, 512 MB without it. More gives the game's writes a bigger cushion at the busiest moments, but leaves less for textures. Applies to the next game."
+msgstr "Otomatik, bellek paketleme çalışırken 128 MB, o olmadan 512 MB tutar. Daha fazlası oyunun yazmalarına en yoğun anlarda daha geniş bir pay verir ama dokulara daha az bırakır. Sonraki oyundan itibaren geçerli."
+
+#: port/frontend/shell/settings.cpp:1160
+msgid "Read without unpacking"
+msgstr "Paketi açmadan oku"
+
+#: port/frontend/shell/settings.cpp:1161
+msgid "How low free memory gets before packed memory is read in place."
+msgstr "Paketli belleğin yerinde okunmasından önce ne kadar boş bellek kalabileceği."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "When free memory falls under this, the game's packed memory is read where it is instead of being unpacked first. Higher starts it sooner: steadier near the limit, but slower in between. Applies to the next game."
+msgstr "Boş bellek bunun altına düştüğünde oyunun paketli belleği önce açılmak yerine bulunduğu yerde okunur. Daha yüksek daha erken başlar: sınıra yakın daha kararlı, ama arada daha yavaş. Sonraki oyundan itibaren geçerli."
+
+#: port/frontend/shell/switch_extras.cpp:71
+msgid "Base game"
+msgstr "Ana oyun"
+
+#: port/frontend/shell/switch_extras.cpp:73
+msgid "From updates/{0}/{1}. The highest version there is used."
+msgstr "updates/{0}/{1} konumundan. Oradaki en yüksek sürüm kullanılır."
+
+#: port/frontend/shell/switch_extras.cpp:74
+msgid "Put an update in updates/{0}/, in a folder named for its version."
+msgstr "Bir güncellemeyi updates/{0}/ içine, sürüm numarasıyla adlandırılmış bir klasöre koyun."
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Shader memory checks"
+msgstr "Gölgelendirici belleği denetimleri"
+
+#: port/frontend/shell/settings.cpp:1172
+msgid "Keeps some games' graphics whole. Off is a little faster."
+msgstr "Bazı oyunların grafiklerini bütün tutar. Kapalı biraz daha hızlıdır."
+
+#: port/frontend/shell/settings.cpp:1173
+msgid "Some games keep their shader code next to their data, and without these checks parts of it can be lost: missing models, broken effects. They only run where a game does that. Off skips them, a little faster. Applies to the next game."
+msgstr "Bazı oyunlar gölgelendirici kodlarını verilerinin yanında tutar ve bu denetimler olmadan bir kısmı kaybolabilir: eksik modeller, bozuk efektler. Yalnızca bir oyunun bunu yaptığı yerde çalışırlar. Kapalı onları atlar, biraz daha hızlı. Sonraki oyundan itibaren geçerli."
