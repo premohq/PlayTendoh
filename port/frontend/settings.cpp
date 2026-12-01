@@ -346,6 +346,7 @@ namespace ps5settings
 		ReadBool(json, "frameGeneration", settings.frameGeneration);
 		ReadBool(json, "reshade", settings.reshade);
 		ReadBool(json, "overlay", settings.overlay);
+		ReadInt(json, "overlayCorner", settings.overlayCorner, 0, 3);
 		ReadBool(json, "rumble", settings.rumble);
 		ReadBool(json, "lookOnShares", settings.lookOnShares);
 		ReadString(json, "turbo", settings.turbo);
@@ -570,6 +571,8 @@ namespace ps5settings
 		writer.Bool(settings.reshade);
 		writer.Key("overlay");
 		writer.Bool(settings.overlay);
+		writer.Key("overlayCorner");
+		writer.Int(settings.overlayCorner);
 		writer.Key("rumble");
 		writer.Bool(settings.rumble);
 		writer.Key("lookOnShares");

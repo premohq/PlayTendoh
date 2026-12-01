@@ -706,6 +706,15 @@ namespace ps5emu
 
 	bool Scanning() { return false; }
 	void ApplyOptions(const Options&) {}
+	// Cemu's settings.xml, as the preview keeps it: for as long as it runs
+	CemuSettings& PreviewCemu()
+	{
+		static CemuSettings settings;
+		return settings;
+	}
+	CemuSettings GetCemuSettings() { return PreviewCemu(); }
+	void SetCemuSettings(const CemuSettings& settings) { PreviewCemu() = settings; }
+	int OverlayCorner() { return 0; }
 	// the preview's Cemu is up at once (shell.cpp sets coreReady): nothing loads beside it
 	void StartCore(const Options&) {}
 	bool CoreStarted(bool& ok, std::string&)

@@ -381,6 +381,10 @@ namespace ps5emu
 		// the game playing and the settings it started with (SetGameSettings)
 		uint64_t s_gameTitle = 0;
 		std::unique_ptr<ps5settings::Launcher> s_gameSettings;
+		// the performance overlay's corner (Options::overlayCorner), as Cemu's ScreenPosition has the four
+		int s_overlayCorner = 0;
+		constexpr ScreenPosition kCorners[] = {ScreenPosition::kTopLeft, ScreenPosition::kTopRight, ScreenPosition::kBottomLeft,
+			ScreenPosition::kBottomRight};
 
 		// The menu's settings: Cemu's in settings.xml, and those the launcher also has in its file,
 		// which it writes into Cemu's when the next game starts (ApplyOptions): into the game's own
@@ -630,12 +634,14 @@ namespace ps5emu
 		config.pad_device = options.gamePadSpeaker ? L"ps5-padspeaker" : L""; // PS5AudioAPI::kPadSpeakerId
 		if (options.gamePadSpeaker && config.pad_volume <= 0)
 			config.pad_volume = 100;
-		config.overlay.position = options.overlay ? ScreenPosition::kTopLeft : ScreenPosition::kDisabled;
+		s_overlayCorner = std::clamp(options.overlayCorner, 0, 3);
+		config.overlay.position = options.overlay ? kCorners[s_overlayCorner] : ScreenPosition::kDisabled;
 		// read as Cemu draws its notices, so the in-game menu's change shows at once (#37)
 		config.notification.shader_compiling = options.shaderNotices;
 		for (int player = 0; player < 4; player++)
 			ApplyTouchpadClick(player, options.touchpadClick[player]);
-		if (options.overlay)
+		// what it shows is Settings' choice (CemuSettings); with nothing chosen, the frame rate, CPU and memory
+		if (options.overlay && !config.overlay.fps && !config.overlay.drawcalls && !config.overlay.cpu_usage && !config.overlay.ram_usage)
 			config.overlay.fps = config.overlay.cpu_usage = config.overlay.ram_usage = true;
 		const auto folders = ps5paths::GameFolders({options.gamesFolder});
 		const bool newFolder = !options.gamesFolder.empty() && config.game_paths != folders;
@@ -650,6 +656,48 @@ namespace ps5emu
 			ps5log::Line("[emu] games folder is now {}", options.gamesFolder);
 		}
 		GetConfigHandle().Save();
+	}
+
+	int OverlayCorner()
+	{
+		return s_overlayCorner;
+	}
+
+	CemuSettings GetCemuSettings()
+	{
+		const auto& config = GetConfig();
+		CemuSettings settings;
+		settings.stretch = config.fullscreen_scaling == kStretch;
+		settings.accurateBarriers = config.vk_accurate_barriers;
+		settings.drawDoneSync = config.gx2drawdone_sync;
+		settings.language = std::clamp((int)config.console_language.GetValue(), 0, 11);
+		// 0: never set (Cemu's own default), which turning the GamePad speaker on makes 100 (ApplyOptions)
+		settings.padVolume = config.pad_volume > 0 ? std::clamp((int)config.pad_volume, 0, 100) : 100;
+		settings.overlayFps = config.overlay.fps;
+		settings.overlayDrawCalls = config.overlay.drawcalls;
+		settings.overlayCpu = config.overlay.cpu_usage;
+		settings.overlayRam = config.overlay.ram_usage;
+		return settings;
+	}
+
+	void SetCemuSettings(const CemuSettings& settings)
+	{
+		auto& config = GetConfig();
+		// each read where Cemu uses it (the renderer's draws, GX2DrawDone, the overlay as it is drawn); the
+		// language as a game starts
+		config.fullscreen_scaling = settings.stretch ? kStretch : kKeepAspectRatio;
+		config.vk_accurate_barriers = settings.accurateBarriers;
+		config.gx2drawdone_sync = settings.drawDoneSync;
+		config.console_language = (CafeConsoleLanguage)std::clamp(settings.language, 0, 11);
+		config.pad_volume = std::clamp(settings.padVolume, 0, 100);
+		config.overlay.fps = settings.overlayFps;
+		config.overlay.drawcalls = settings.overlayDrawCalls;
+		config.overlay.cpu_usage = settings.overlayCpu;
+		config.overlay.ram_usage = settings.overlayRam;
+		GetConfigHandle().Save();
+		ps5log::Line("[emu] Cemu's settings from Settings: picture {}, accurate barriers {}, full sync {}, language {}, GamePad volume {}",
+			settings.stretch ? "stretched" : "original", settings.accurateBarriers ? "on" : "off", settings.drawDoneSync ? "on" : "off",
+			settings.language, settings.padVolume);
 	}
 
 	void SetSubmitDraws(int draws)

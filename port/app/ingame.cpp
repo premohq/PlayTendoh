@@ -239,7 +239,7 @@ namespace
 			{"reshade", Tr("ReShade"), ps5emu::ReShade() ? on : off, true,
 				Tr("Applies your ReShade preset. Settings > Graphics shows where to put it.")},
 			{"overlay", Tr("Performance overlay"), overlay ? on : off, true,
-				Tr("Shows frame rate, CPU and memory use in the top-left corner.")},
+				Tr("Shows the frame rate, CPU and memory use in a corner. Settings > Graphics chooses which corner and what it shows.")},
 			{"notices", Tr("Shader notices"), config.notification.shader_compiling ? on : off, true,
 				Tr("Shows a notice while shaders are being built.")},
 		}});
@@ -431,8 +431,12 @@ namespace
 		else if (id == "overlay")
 		{
 			const bool overlay = config.overlay.position != ScreenPosition::kDisabled;
-			config.overlay.position = overlay ? ScreenPosition::kDisabled : ScreenPosition::kTopLeft;
-			config.overlay.fps = config.overlay.cpu_usage = config.overlay.ram_usage = true;
+			// in the corner Settings > Graphics chose, showing what it chose (the frame rate, CPU and memory if nothing)
+			constexpr ScreenPosition kCorners[] = {ScreenPosition::kTopLeft, ScreenPosition::kTopRight, ScreenPosition::kBottomLeft,
+				ScreenPosition::kBottomRight};
+			config.overlay.position = overlay ? ScreenPosition::kDisabled : kCorners[std::clamp(ps5emu::OverlayCorner(), 0, 3)];
+			if (!config.overlay.fps && !config.overlay.drawcalls && !config.overlay.cpu_usage && !config.overlay.ram_usage)
+				config.overlay.fps = config.overlay.cpu_usage = config.overlay.ram_usage = true;
 		}
 		else if (id == "notices")
 		{

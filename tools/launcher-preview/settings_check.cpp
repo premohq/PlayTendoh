@@ -11,8 +11,8 @@
 // console's as it was. Prints what fails, one line each, and exits 1 when anything does.
 //
 // What a PC cannot judge is left out, each said below: rows dimmed until RetroAchievements is signed in,
-// and those Cemu keeps in files of its own (its accounts, its USB portals), which the preview stands in
-// for. Porpoise's rows write /data/porpoise: checked only in the sandbox the script gives it, a /data of
+// and those Cemu keeps in files of its own (its accounts, its USB portals, the "cemu:" rows of its
+// settings.xml), which the preview stands in for. Porpoise's rows write /data/porpoise: checked only in the sandbox the script gives it, a /data of
 // its own (SETTINGS_CHECK_SANDBOX, when bubblewrap is there), whose Porpoise folder it empties between
 // rows; else left out, and nothing in /data touched.
 #include "frontend/shell/shell_internal.h"
@@ -62,7 +62,7 @@ namespace
 	bool Skipped(const Row& row)
 	{
 		const std::string& id = row.id;
-		return id == "cheevosnotices" || id == "account" || id == "usb" || id == "ui-language" || id.rfind("ownfolder-", 0) == 0 ||
+		return id == "cheevosnotices" || id == "account" || id == "usb" || id.rfind("cemu:", 0) == 0 || id == "ui-language" || id.rfind("ownfolder-", 0) == 0 ||
 			id.rfind("side-", 0) == 0 || (!porpoise && id.rfind("porpoise", 0) == 0);
 	}
 

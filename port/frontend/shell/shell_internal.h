@@ -571,6 +571,8 @@ namespace ps5shell
 		bool ApplyRow(ps5settings::Launcher& settings, const Row& row, int step, bool cross);
 		void SetRowIndex(ps5settings::Launcher& settings, const std::string& id, int index);
 		void ChooseIndex(const Row& row, int index); // a dropdown's choice
+		void ChangeCemu(const Row& row, int step, bool cross); // a Wii U row of Cemu's own ("cemu:", ps5emu::CemuSettings)
+		void SetCemu(const std::string& id, int value);
 		void DrawRemoteScreen(Canvas& canvas, const Box& card); // the remote touch screen's card
 		void DrawSupport(Canvas& canvas, const Box& card);		 // About's: the developer's PayPal.me, as a QR code
 		void SettingsChanged(const std::string& id); // the side's settings changed: saved, and what they change at once

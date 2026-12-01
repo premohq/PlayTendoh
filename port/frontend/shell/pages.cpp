@@ -87,9 +87,11 @@ namespace ps5shell
 
 	void Shell::ApplyCemuOptions()
 	{
-		ps5emu::ApplyOptions({m_settings.gamesFolder, m_settings.overlay, m_settings.volume, m_settings.upscaleFilter, m_settings.asyncShaders,
+		ps5emu::Options options{m_settings.gamesFolder, m_settings.overlay, m_settings.volume, m_settings.upscaleFilter, m_settings.asyncShaders,
 			m_settings.gamePadSpeaker, m_settings.shaderNotices,
-			{m_settings.touchpadClick[0], m_settings.touchpadClick[1], m_settings.touchpadClick[2], m_settings.touchpadClick[3]}});
+			{m_settings.touchpadClick[0], m_settings.touchpadClick[1], m_settings.touchpadClick[2], m_settings.touchpadClick[3]}};
+		options.overlayCorner = m_settings.overlayCorner;
+		ps5emu::ApplyOptions(options);
 	}
 
 	void Shell::DrawPageHeader(Canvas& canvas, const std::string& kicker, const std::string& title, const std::string& copy)

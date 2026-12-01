@@ -47,6 +47,9 @@
   over a file that's there. A folder you choose in **Settings > Game files** still wins.
 - **Easier to see:** the first start offers larger text, high contrast and reduced motion (Triangle makes
   the text larger from its first screen), and they have a Settings page of their own, **Accessibility**.
+- **More of Cemu in Settings:** the Wii U side's **Graphics** has the picture's shape, the performance
+  overlay's corner and what it shows, and **Accuracy** (Accurate barriers and Full GPU sync, both on unless
+  you trade them for speed); its **System** has the Wii U's language and the GamePad speaker's volume.
 - **A new name and a new look:** Playtendeux, with a mark of every console's controller in a ring, on the
   PS5's home screen and at the launcher's top left. The consoles' marks are RetroArch's XMB Monochrome icons;
   the Switch 2's is the Switch's with a raised 2.

@@ -188,8 +188,11 @@ namespace
 
 	ps5emu::Options Options(const ps5settings::Launcher& settings)
 	{
-		return {settings.gamesFolder, settings.overlay, settings.volume, settings.upscaleFilter, settings.asyncShaders, settings.gamePadSpeaker,
-			settings.shaderNotices, {settings.touchpadClick[0], settings.touchpadClick[1], settings.touchpadClick[2], settings.touchpadClick[3]}};
+		ps5emu::Options options{settings.gamesFolder, settings.overlay, settings.volume, settings.upscaleFilter, settings.asyncShaders,
+			settings.gamePadSpeaker, settings.shaderNotices,
+			{settings.touchpadClick[0], settings.touchpadClick[1], settings.touchpadClick[2], settings.touchpadClick[3]}};
+		options.overlayCorner = settings.overlayCorner;
+		return options;
 	}
 
 	// The side the launcher opens on when the app starts over (and only then), and why the game did

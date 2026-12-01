@@ -59,6 +59,8 @@ namespace ps5shell
 		constexpr const char* kLanguages[] = {TrMark("Automatic"), TrMark("Japanese"), TrMark("English"), TrMark("French"), TrMark("German"),
 			TrMark("Italian"), TrMark("Spanish"), TrMark("Chinese (simplified)"), TrMark("Korean"), TrMark("Dutch"), TrMark("Portuguese"),
 			TrMark("Russian"), TrMark("Chinese (traditional)")};
+		// tr: the corners of the screen the Wii U's performance overlay can show in
+		constexpr const char* kOverlayCorners[] = {TrMark("Top left"), TrMark("Top right"), TrMark("Bottom left"), TrMark("Bottom right")};
 		constexpr const char* kResolutions[] = {"1x (400 × 240)", "2x (800 × 480)", "3x (1200 × 720)", "4x (1600 × 960)", "5x (2000 × 1200)",
 			"6x (2400 × 1440)", "7x (2800 × 1680)", "8x (3200 × 1920)", "9x (3600 × 2160)", "10x (4000 × 2400)"};
 		// tr: the 3DS's screen layouts
@@ -284,7 +286,7 @@ namespace ps5shell
 			Icon::Pad});
 		// the emulated console and the sound, one page (the owner's, 2026-10-27: fewer pages down the left); the
 		// Wii U's has its USB portals and the remote touch screen behind rows
-		pages.push_back({"system", Tr("System"), IsWiiU() ? Tr("Sound, USB portals and the remote touch screen.") :
+		pages.push_back({"system", Tr("System"), IsWiiU() ? Tr("Language, sound, USB portals and the remote touch screen.") :
 													Is3ds() ? Tr("Region, language, speed and sound.") :
 													IsSwitch() ? Tr("Docked or handheld, speed, language and sound.") :
 																 Tr("Language, BIOS, microphone, Slot-2 and sound."),
@@ -702,9 +704,17 @@ namespace ps5shell
 		}
 		else if (page == "graphics" && IsWiiU())
 		{
+			// Cemu's own (its settings.xml, ps5emu::CemuSettings) on the side's pages only: a game has none of its own
+			const bool sidePage = !InGameSettings();
+			const ps5emu::CemuSettings wiiu = m_status.coreReady ? ps5emu::GetCemuSettings() : ps5emu::CemuSettings{};
 			own(choice("upscaling", Tr("Upscaling to 4K"), Options(kUpscaleFilters), settings.upscaleFilter, Tr("How the picture is scaled to the TV."),
 					Tr("Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost.")),
 				"upscaleFilter");
+			if (sidePage)
+				// tr: Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
+				cemu(choice("cemu:stretch", Tr("Picture"), {Tr("Original"), Tr("Stretched")}, wiiu.stretch ? 1 : 0, Tr("The game's own shape, or the whole screen."),
+					Tr("Original keeps the game's proportions, with bars at the sides where the screen is wider. Stretched fills the screen. Also in the in-game menu."),
+					Kind::Segmented));
 			// the display's rate and what a game's frames do in it
 			std::string rate = settings.highFrameRate ? "120 Hz" : "60 Hz";
 			if (settings.framePacing > 1)
@@ -733,9 +743,28 @@ namespace ps5shell
 					TrF("Runs a ReShade preset made on a PC over the game. Put ReShadePreset.ini (or presets/<title ID>.ini for one game) and its Shaders and Textures folders in {0}. Also in the in-game menu.",
 						ps5paths::CemuRoot() + "/reshade")),
 				"reshade");
+			// the performance overlay: whether it shows (a game can have its own), its corner, and what it shows (Cemu's)
+			// tr: Settings > Graphics on the Wii U side: a row that opens the performance overlay's settings
+			sub("perfoverlay", Tr("Performance overlay"), settings.overlay ? Tr(kOverlayCorners[std::clamp(settings.overlayCorner, 0, 3)]) : Tr("Off"),
+				Tr("Frame rate, CPU and memory in a corner."), Tr("Whether the overlay shows, in which corner, and what it shows. Press Triangle on each for more."));
 			own(toggle("overlay", Tr("Performance overlay"), settings.overlay, Tr("Frame rate, CPU and memory in a corner."),
-					Tr("Shows frame rate, CPU and memory use in the top-left corner. Also in the in-game menu.")),
+					Tr("Shows the frame rate, CPU and memory use in a corner of the screen. Also in the in-game menu.")),
 				"overlay");
+			if (sidePage)
+			{
+				choice("overlaycorner", Tr("Corner"), Options(kOverlayCorners), settings.overlayCorner, Tr("Where on the screen it shows."),
+					Tr("The corner the overlay shows in, so it covers the part of the game you need least. Applies to the next game."));
+				// tr: the performance overlay's lines: what it shows
+				cemu(toggle("cemu:fps", Tr("Frame rate"), wiiu.overlayFps, Tr("Frames shown each second."),
+					Tr("How many frames the game shows each second, and how long each takes.")));
+				cemu(toggle("cemu:drawcalls", Tr("Draw calls"), wiiu.overlayDrawCalls, Tr("How much the game draws each frame."),
+					Tr("How many times a frame the game asks the GPU to draw something: a measure of how hard a scene is.")));
+				cemu(toggle("cemu:cpu", Tr("CPU use"), wiiu.overlayCpu, Tr("How busy the emulator keeps the CPU."),
+					Tr("How much of the PS5's CPU time Cemu uses. Near 100% the game may slow down.")));
+				cemu(toggle("cemu:ram", Tr("Memory use"), wiiu.overlayRam, Tr("How much memory Cemu uses."),
+					Tr("How much of the PS5's memory Cemu uses.")));
+			}
+			endSub();
 			// tr: Settings > Graphics: a row that opens the shaders' settings
 			sub("shaders", Tr("Shaders"), "", Tr("How new shaders are built, and shader notices."),
 				Tr("Async shader compile and shader notices. Press Triangle on each for more."));
@@ -745,6 +774,20 @@ namespace ps5shell
 			toggle("shadernotices", Tr("Shader notices"), settings.shaderNotices, Tr("Shows a notice while shaders build."),
 				Tr("A notice in the corner while a game builds shaders. Off hides it; shaders are built either way. Also in the in-game menu."));
 			endSub();
+			// Cemu's two trades of accuracy for speed, both on as Cemu has them
+			if (sidePage)
+			{
+				const bool full = wiiu.accurateBarriers && wiiu.drawDoneSync;
+				// tr: Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
+				sub("accuracy", Tr("Accuracy"), full ? Tr("Full") : Tr("Faster"), Tr("Exact drawing, or a little more speed."),
+					Tr("Two settings that trade Cemu's accuracy for speed. Both on draws every game right. Press Triangle on each for more."));
+				cemu(toggle("cemu:barriers", Tr("Accurate barriers"), wiiu.accurateBarriers, Tr("Off can be faster; some games flicker."),
+					Tr("On, the GPU finishes each step before the next uses it, as the game expects. Off can raise the frame rate, but some games may flicker or show wrong shadows. Also in the in-game menu.")));
+				// tr: Cemu's "Full sync at GX2DrawDone": waiting for the GPU wherever a game asks it to finish
+				cemu(toggle("cemu:drawdone", Tr("Full GPU sync"), wiiu.drawDoneSync, Tr("Off can be faster; some games glitch."),
+					Tr("On, Cemu waits for the GPU each time a game asks it to finish drawing, as a Wii U does (Cemu's Full sync at GX2DrawDone). Off can raise the frame rate in some games, but others may show glitches or freeze.")));
+				endSub();
+			}
 		}
 		else if (page == "graphics" && Is3ds())
 		{
@@ -1012,6 +1055,19 @@ namespace ps5shell
 				action(Kind::Hold, "resetcontrols", Tr("Reset to defaults"), m_message.empty() ? Tr("Hold Cross") : m_message,
 					Is3ds() ? Tr("Default buttons, motion and deadzone.") : Tr("Default buttons and deadzone."), Tr("The default buttons, motion and deadzone."));
 				endSub();
+			}
+		}
+		else if (page == "system" && IsWiiU())
+		{
+			// the emulated Wii U's language, Cemu's own (settings.xml): every game's, so the side's page only
+			if (!InGameSettings())
+			{
+				const ps5emu::CemuSettings wiiu = m_status.coreReady ? ps5emu::GetCemuSettings() : ps5emu::CemuSettings{};
+				// the 3DS's languages but Automatic, in the Wii U's order too
+				std::vector<std::string> languages = Options(kLanguages);
+				languages.erase(languages.begin());
+				cemu(choice("cemu:language", Tr("Wii U language"), std::move(languages), wiiu.language, Tr("The emulated Wii U's language."),
+					Tr("The language games show their text and speech in, where they have it; others keep their own. Applies to the next game.")));
 			}
 		}
 		else if (page == "system" && Is3ds())
@@ -1794,8 +1850,22 @@ namespace ps5shell
 					IsWiiU() ? settings.volume : hand.volume, 100, Tr("The games' sound."), Tr("Game volume for this system. Left and Right change it by 10%.")),
 				"volume");
 			if (IsWiiU())
+			{
 				toggle("gamepadspeaker", Tr("GamePad speaker"), settings.gamePadSpeaker, Tr("GamePad sound from the DualSense speaker."),
 					Tr("Plays GamePad speaker sounds from player 1's DualSense. Many games send all their sound there too, so it's off by default. Applies to the next game."));
+				// its volume, Cemu's own (settings.xml)
+				if (!InGameSettings())
+				{
+					const ps5emu::CemuSettings wiiu = m_status.coreReady ? ps5emu::GetCemuSettings() : ps5emu::CemuSettings{};
+					Row* padVolume = cemu(slider("cemu:padvolume", Tr("GamePad volume"), wiiu.padVolume, 100, Tr("The GamePad speaker's sound."),
+						Tr("How loud the GamePad speaker's sound is on the DualSense. Left and Right change it by 10%.")));
+					if (!settings.gamePadSpeaker && m_status.coreReady)
+					{
+						padVolume->dimmed = true;
+						padVolume->description = Tr("Turn on GamePad speaker first.");
+					}
+				}
+			}
 		}
 		// the shader caches, the Wii U's and the 3DS's emulators' own (Diagnostics is Playtendeux's)
 		if (page == "files")
@@ -2453,6 +2523,8 @@ namespace ps5shell
 			settings.ui.holdMs = kHolds[std::clamp(index, 0, 5)];
 		else if (id == "upscaling")
 			settings.upscaleFilter = std::clamp(index, 0, 4);
+		else if (id == "overlaycorner")
+			settings.overlayCorner = std::clamp(index, 0, 3);
 		else if (id == "framepacing")
 			settings.framePacing = std::clamp(index + 1, 1, 3);
 		else if (id == "resolution")
@@ -2959,6 +3031,90 @@ namespace ps5shell
 	}
 
 	// A row changed by Left or Right (step) or Cross
+	// -- Cemu's own settings (ps5emu::CemuSettings): its settings.xml keeps them, the Wii U side's, never a game's --
+
+	void Shell::SetCemu(const std::string& id, int value)
+	{
+		ps5emu::CemuSettings cemu = ps5emu::GetCemuSettings();
+		if (id == "cemu:stretch")
+			cemu.stretch = value != 0;
+		else if (id == "cemu:barriers")
+			cemu.accurateBarriers = value != 0;
+		else if (id == "cemu:drawdone")
+			cemu.drawDoneSync = value != 0;
+		else if (id == "cemu:language")
+			cemu.language = std::clamp(value, 0, 11);
+		else if (id == "cemu:padvolume")
+			cemu.padVolume = std::clamp(value, 10, 100);
+		else if (id == "cemu:fps")
+			cemu.overlayFps = value != 0;
+		else if (id == "cemu:drawcalls")
+			cemu.overlayDrawCalls = value != 0;
+		else if (id == "cemu:cpu")
+			cemu.overlayCpu = value != 0;
+		else if (id == "cemu:ram")
+			cemu.overlayRam = value != 0;
+		else
+			return;
+		ps5emu::SetCemuSettings(cemu);
+	}
+
+	void Shell::ChangeCemu(const Row& row, int step, bool cross)
+	{
+		switch (row.kind)
+		{
+		case Row::Kind::Toggle:
+			if (!cross && step != 0 && ((step > 0) == row.on))
+			{
+				m_feedback.Play(ui::Cue::Edge);
+				return;
+			}
+			SetCemu(row.id, !row.on);
+			m_feedback.Play(ui::Cue::Toggle);
+			return;
+		case Row::Kind::Choice:
+		case Row::Kind::Segmented:
+		{
+			const int count = (int)row.options.size();
+			if (row.kind == Row::Kind::Choice && cross)
+			{
+				const std::string id = row.id;
+				OpenPicker(SystemName(m_side), row.label, row.options, row.index, [this, id](int index) { SetCemu(id, index); });
+				return;
+			}
+			int index = row.index + (cross ? 1 : step);
+			if (row.kind == Row::Kind::Choice || cross)
+				index = (index + count) % count; // round
+			else if (index < 0 || index >= count)
+			{
+				m_feedback.Play(ui::Cue::Edge);
+				return;
+			}
+			SetCemu(row.id, index);
+			m_feedback.Play(ui::Cue::Focus);
+			return;
+		}
+		case Row::Kind::Slider:
+		{
+			// by 10%, from 10%: the GamePad speaker off is its silence
+			const int now = ps5emu::GetCemuSettings().padVolume;
+			int next = now + (cross ? 10 : step * 10);
+			if (cross && next > 100)
+				next = 10;
+			next = std::clamp(next, 10, 100);
+			if (next == now)
+			{
+				m_feedback.Play(ui::Cue::Edge);
+				return;
+			}
+			SetCemu(row.id, next);
+			m_feedback.Play(ui::Cue::Focus);
+			return;
+		}
+		default: return;
+		}
+	}
+
 	void Shell::ChangeSetting(const Row& row, int step, bool cross)
 	{
 		const std::string& id = row.id;
@@ -3115,6 +3271,11 @@ namespace ps5shell
 			const auto device = (ps5usb::Device)row.index;
 			ps5usb::SetEnabled(device, !ps5usb::Enabled(device));
 			m_feedback.Play(ui::Cue::Toggle);
+			return;
+		}
+		if (id.starts_with("cemu:"))
+		{
+			ChangeCemu(row, step, cross);
 			return;
 		}
 		if (row.kind != Row::Kind::Action && row.kind != Row::Kind::Link)

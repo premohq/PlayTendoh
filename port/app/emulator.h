@@ -57,7 +57,29 @@ namespace ps5emu
 		// the games folder (a network share's, #75) not looked through as Cemu starts: the titles of its
 		// last look (title_list_cache.xml) as they are, until Rescan
 		bool keepGameList = false;
+		int overlayCorner = 0; // the performance overlay's corner: 0 top left, 1 top right, 2 bottom left, 3 bottom right
 	};
+
+	// Cemu's own settings that Settings shows on the Wii U side's pages beside the launcher's, kept in Cemu's
+	// settings.xml as its own windows keep them (the in-game menu has some of them too): every Wii U game's,
+	// none a game's own. Read and changed only once the core is up (StartCore).
+	struct CemuSettings
+	{
+		bool stretch = false;		  // fullscreen_scaling: the picture fills the screen, not the game's own shape
+		bool accurateBarriers = true; // vk_accurate_barriers: off is faster, but some games flicker
+		bool drawDoneSync = true;	  // gx2drawdone_sync, Cemu's "Full sync at GX2DrawDone": off is faster, some games glitch
+		int language = 1;			  // console_language: 0 Japanese, 1 English ... 11 Chinese (traditional), the 3DS's order
+		int padVolume = 100;		  // pad_volume: the GamePad speaker's sound, in percent
+		// what the performance overlay shows (its overlay.fps, drawcalls, cpu_usage, ram_usage)
+		bool overlayFps = true, overlayDrawCalls = false, overlayCpu = true, overlayRam = true;
+	};
+	CemuSettings GetCemuSettings();
+	// Writes them into Cemu's settings and saves settings.xml; each takes effect at once but the language,
+	// which the next game starts with
+	void SetCemuSettings(const CemuSettings& settings);
+	// The performance overlay's corner the launcher last set (Options::overlayCorner), for the in-game menu's
+	// Performance overlay
+	int OverlayCorner();
 
 	// Paths, settings (with PS5 defaults on first start), MLC, graphic packs, controllers and
 	// Cemu's own initialisation. False, with a reason, when something essential is missing.

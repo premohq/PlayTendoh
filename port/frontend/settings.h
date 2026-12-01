@@ -232,6 +232,7 @@ namespace ps5settings
 		// ReShadePreset.ini, or the game's own in presets/
 		bool reshade = false;
 		bool overlay = false;		  // Cemu's performance overlay from the start
+		int overlayCorner = 0;		  // its corner: 0 top left, 1 top right, 2 bottom left, 3 bottom right (Settings > Graphics)
 		bool asyncShaders = true;	  // Cemu's async_compile (Settings > Graphics, and the in-game menu's Graphics)
 		bool shaderNotices = true;	  // Cemu's "compiled shaders/pipelines" notices over a game (its notification.shader_compiling, #37)
 		bool gamePadSpeaker = false;  // the GamePad's sound on player 1's DualSense speaker (Settings > System)
