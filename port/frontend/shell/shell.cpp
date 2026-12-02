@@ -597,6 +597,7 @@ namespace ps5shell
 		{
 			if (m_launch.active || m_capture.active)
 				break;
+			m_handlingRepeat = press.repeat;
 			if (OverlayUpdate(press))
 				continue;
 			const bool tabbed = m_screen == ScreenId::Library || m_screen == ScreenId::Settings;
@@ -1579,6 +1580,13 @@ namespace ps5shell
 
 	void Shell::FocusBar()
 	{
+		// a held Up stops at the top of what it scrolls through; a fresh press goes on up to the bar (the owner: the
+		// focus went where it was not wanted, past a list's top into the bar)
+		if (m_handlingRepeat)
+		{
+			m_feedback.Play(ui::Cue::Edge, true);
+			return;
+		}
 		m_onBar = true;
 		m_barFocus = m_tab == ScreenId::Library ? kSides : kSides + 1;
 		m_feedback.Play(ui::Cue::Focus);

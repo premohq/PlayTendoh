@@ -438,7 +438,14 @@ namespace ps5shell
 		m_libraryZone = std::max(m_libraryZone, top);
 		if (m_libraryZone == 1 && !filters)
 			m_libraryZone = 2;
+		// from one of the Library's parts to the next (Recently played, the filters, the games): a fresh press only, so a
+		// held Up or Down stops at the end of the part it scrolls through
 		auto zone = [&](int to) {
+			if (press.repeat)
+			{
+				m_feedback.Play(ui::Cue::Edge, true);
+				return;
+			}
 			m_libraryZone = to;
 			m_feedback.Play(ui::Cue::Focus);
 		};

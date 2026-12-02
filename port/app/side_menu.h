@@ -8,8 +8,9 @@
 // help rises in under its label, the row growing to hold it, as the launcher's rows do; under the list, a
 // quick action's; at the bottom, the controller hints.
 //
-// The menu reads the controller itself, as the launcher does: Up and Down move (held, they repeat),
-// from the list's ends onto the quick actions; Left and Right move along the quick actions or change
+// The menu reads the controller itself, as the launcher does: Up and Down move (held, they repeat), the
+// list stopping at its ends as the launcher's do, Up from its first row (a fresh press) onto the quick
+// actions above it; Left and Right move along the quick actions or change
 // a setting; Cross chooses, or opens and closes a category (Right opens it, Left closes it); Circle
 // closes the open category, else the menu. What cannot be undone (leaving the game, loading a state)
 // is held: a ring fills over 600 ms. It looks as the launcher's Settings: the rows on a card (leaving the
@@ -158,19 +159,25 @@ namespace ps5menu
 				m_onTiles = true;
 			m_tile = tiles.empty() ? 0 : std::clamp(m_tile, 0, (int)tiles.size() - 1);
 			int at = Focused(shown);
+			// as the launcher's lists: no going round from the end to the start; the quick actions are above the list,
+			// reached by Up from its first row with a fresh press (a held Up stops at the list's top), left by Down
 			if (up || down)
 			{
+				const bool fresh = (pressed & (up ? ps5pad::kUp : ps5pad::kDown)) != 0;
 				const int last = (int)shown.size() - 1;
 				if (m_onTiles)
 				{
-					m_onTiles = shown.empty();
-					at = down ? 0 : last;
+					if (down && !shown.empty())
+					{
+						m_onTiles = false;
+						at = 0;
+					}
 				}
-				else if (!tiles.empty() && ((up && at == 0) || (down && at == last)))
-					m_onTiles = true;
-				else if (!shown.empty())
-					at = (at + (down ? 1 : last)) % (last + 1);
-				if (!m_onTiles)
+				else if (up && at == 0)
+					m_onTiles = !tiles.empty() && fresh;
+				else if (!shown.empty() && !(down && at == last))
+					at += down ? 1 : -1;
+				if (!m_onTiles && !shown.empty())
 					m_focus = shown[at].row->id;
 			}
 

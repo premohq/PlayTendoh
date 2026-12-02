@@ -499,6 +499,11 @@ namespace ps5shell
 		// Artic Base, the Setup check): back on it, not on the page's first row (Show, SettingsOpen)
 		std::string m_settingsLeftPage;
 		int m_settingsLeftRow = 0;
+		// each Settings page's focused row, by side and page (a game's apart): back on it from the page list
+		std::map<std::string, int> m_pageRows;
+		// the press being handled is a held button's repeat: it moves within a list, never out of it (FocusBar, the
+		// Library's rows of games, filters and Recently played)
+		bool m_handlingRepeat = false;
 		ScreenId m_startCheckFrom = ScreenId::Settings;
 		float m_startShown = 0;			 // the layout cards, turning to the focused one
 		void WelcomeOpen(); // an update's new options, once

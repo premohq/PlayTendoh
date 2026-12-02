@@ -3848,6 +3848,10 @@ namespace ps5shell
 			rows = SettingRows(m_page);
 		}
 		m_settingRow = std::clamp(m_settingRow, 0, std::max(0, (int)rows.size() - 1));
+		// the page's focused row, kept for the next time its rows are entered from the page list
+		const std::string rowKey = std::string(InGameSettings() ? "game/" : "") + ps5launcher::SideName(m_side) + "/" + m_page;
+		if (m_onRows && m_subPage.empty())
+			m_pageRows[rowKey] = m_settingRow;
 		// what is held to confirm
 		if (m_onRows && !rows.empty() && rows[m_settingRow].kind == Row::Kind::Hold)
 		{
@@ -3897,8 +3901,10 @@ namespace ps5shell
 			case Button::Cross:
 				if (!rows.empty())
 				{
+					// on the row it had last (the owner's: the focus went back to the top each time)
 					m_onRows = true;
-					m_settingRow = 0;
+					const auto kept = m_pageRows.find(rowKey);
+					m_settingRow = kept != m_pageRows.end() ? std::clamp(kept->second, 0, (int)rows.size() - 1) : 0;
 					m_message.clear();
 					m_feedback.Play(ui::Cue::Select);
 				}
