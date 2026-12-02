@@ -40,6 +40,10 @@ jobs:
           python3 -B tools/triage/signatures.py --check
           python3 -B tools/tests/test-triage.py
 
+      # a home screen tile asks the PS5 for no download data (port/app/tile_param.h)
+      - name: Home screen tiles
+        run: CXX=clang++-18 bash tools/tests/test-tile-param.sh
+
       - name: String tables
         run: |
           python3 -B tools/tests/test-lang.py

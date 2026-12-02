@@ -107,7 +107,9 @@ own menu.
   screen's too. The first start offers the first three, and Triangle makes the text larger on
   its first screens.
 - **Home screen tiles:** **Add to home screen** in a game's Options menu makes it a tile on the PS5's home
-  screen that starts the game straight away (it needs elfldr on port 9021).
+  screen that starts the game straight away (it needs elfldr on port 9021). Each tile takes about 1.5 MB. Tiles made before 6.0 asked the
+  PS5 to set aside 256 MB each, which Playtendeux lowers to none at its next start; if the PS5 still shows a
+  tile that big, **Remove from home screen** in the game's Options menu, then **Add to home screen** again.
 - **Play time:** **Settings > Play time**: each system's hours and your ten most played games.
 
 ![Settings > Launcher, one of Playtendeux's own pages: below the line on the left, the same on every system, with Accessibility and Finding games beside it.](img/launcher.jpg)

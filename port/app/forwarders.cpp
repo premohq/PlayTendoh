@@ -2,6 +2,7 @@
 #include "forwarders.h"
 #include "lang.h"
 #include "paths.h"
+#include "tile_param.h"
 #include "../ps5/log.h"
 #include "../ui/images.h"
 
@@ -30,6 +31,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -214,6 +216,38 @@ namespace ps5forwarders
 			return {};
 		}
 
+		// A tile's param.json, made to ask the PS5 for no download data (tile_param.h), written in place: the tile
+		// is 0777 (psfwd's modes, and the tile helper's). 1 changed, 0 nothing to change, -1 not written
+		int NoDownloadData(const std::string& folder)
+		{
+			const std::string path = folder + "/sce_sys/param.json";
+			std::string json;
+			{
+				std::ifstream in(path, std::ios::binary);
+				if (!in)
+					return -1;
+				json.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+			}
+			if (!ps5tiles::WithoutDownloadData(json))
+				return 0;
+			const std::string staged = path + ".new";
+			{
+				std::ofstream out(staged, std::ios::binary | std::ios::trunc);
+				if (!out || !out.write(json.data(), (std::streamsize)json.size()))
+				{
+					std::remove(staged.c_str());
+					return -1;
+				}
+			}
+			if (std::rename(staged.c_str(), path.c_str()) != 0)
+			{
+				std::remove(staged.c_str());
+				return -1;
+			}
+			chmod(path.c_str(), 0777); // as the rest of the tile
+			return 1;
+		}
+
 		void Append(void* context, void* data, int size)
 		{
 			auto* out = static_cast<std::vector<uint8_t>*>(context);
@@ -340,6 +374,9 @@ namespace ps5forwarders
 				Finish(Status::State::Failed, titleId, replaced, error);
 				return;
 			}
+			// 0 MB of download data, not the 256 psfwd asks for, before the PS5 sees the tile
+			if (NoDownloadData(root + "/" + titleId) < 0)
+				ps5log::Line("[tiles] {}/{}: its param.json still asks for download data (not written)", root, titleId);
 			if (!direct)
 			{
 				ps5log::Line("[tiles] {} cannot be written here: the tile made in {}, for the tile helper to move", kRoot, root);
@@ -386,6 +423,30 @@ namespace ps5forwarders
 	bool HasTile(const std::string& rom)
 	{
 		return !Earlier(rom).empty();
+	}
+
+	void ShrinkOld()
+	{
+		DIR* dir = opendir(kRoot);
+		if (!dir)
+			return;
+		int changed = 0, failed = 0;
+		while (const dirent* entry = readdir(dir))
+		{
+			if (!psfwd_valid_title_id(entry->d_name))
+				continue;
+			const std::string folder = std::string(kRoot) + "/" + entry->d_name;
+			auto info = std::make_unique<psfwd_info>();
+			if (!psfwd_read(folder.c_str(), info.get()) || std::strcmp(info->target, ps5paths::kTitleId) != 0)
+				continue;
+			const int done = NoDownloadData(folder);
+			changed += done > 0;
+			failed += done < 0;
+		}
+		closedir(dir);
+		if (changed || failed)
+			ps5log::Line("[tiles] {} tile(s) made before asked the PS5 for 256 MB of download data each: {} now ask for none{}", changed + failed,
+				changed, failed ? fmt::format(", {} could not be written", failed) : std::string());
 	}
 
 	void StartRemove(const Request& request)

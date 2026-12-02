@@ -45,6 +45,9 @@ namespace ps5forwarders
 	void Start(const Request& request);
 	// Whether the game (its path, as --rom has it) has a tile of PS5-ECAM's in /data/homebrew
 	bool HasTile(const std::string& rom);
+	// The tiles made before 6.0 asked the PS5 for 256 MB of download data each, which it sets aside: each one in
+	// /data/homebrew that starts this app made to ask for none (app/tile_param.h). At a fresh start
+	void ShrinkOld();
 	// Takes the game's tile away (its folder in /data/homebrew), on a thread of its own
 	void StartRemove(const Request& request);
 	Status GetStatus();

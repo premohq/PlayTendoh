@@ -843,6 +843,9 @@ int main(int argc, char* argv[])
 		ps5filemodes::Start();
 	if (freshStart && privileges.filesystem)
 		ps5update::Start();
+	// home screen tiles made before asked for 256 MB of download data each: none now (app/tile_param.h)
+	if (freshStart && privileges.filesystem)
+		ps5forwarders::ShrinkOld();
 	bool reportsFirstLook = true; // the session before this process's: its log is boot.prev.log
 	// how long the app took to get here, from the PS5 starting it: the launcher's first frame follows
 	ps5log::Line("[main] the launcher starts {} ms into the app", sceKernelGetProcessTime() / 1000);
