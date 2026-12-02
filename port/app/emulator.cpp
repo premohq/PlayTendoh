@@ -532,6 +532,10 @@ namespace ps5emu
 		std::set<fs::path> failedWriteAccess;
 		ActiveSettings::SetPaths(false, ps5paths::Eboot(), ps5paths::CemuRoot(), ps5paths::CemuRoot(), ps5paths::CemuCache(),
 			ps5paths::CemuData(), failedWriteAccess);
+		// the one folder's (app/folders.h): the saves, the console's files and the graphic packs where it keeps
+		// them (patches/cemu 0055); before an install has chosen, Cemu's own
+		if (ps5paths::OneFolder())
+			ActiveSettings::SetPS5Folders(ps5paths::WiiUSaves(), ps5paths::WiiUSystem(), ps5paths::WiiUMods());
 		if (!failedWriteAccess.empty())
 		{
 			error = ps5lang::TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", _pathToUtf8(*failedWriteAccess.begin()));
