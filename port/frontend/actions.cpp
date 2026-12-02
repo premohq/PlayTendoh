@@ -119,6 +119,9 @@ namespace ps5actions
 	// first: otherwise reached only by climbing to / and into /mnt
 	std::vector<std::string> ConnectedDrives()
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return ps5paths::DesktopDrives(); // a computer's own disks and USB sticks
+#endif
 		std::vector<std::string> drives;
 		const std::string mnt = ConsoleRoot() + "/mnt";
 		for (int i = 0; i < 8; i++)
@@ -288,6 +291,15 @@ namespace ps5actions
 	// How the browser names a drive: "USB drive 1", "Extended storage 1"
 	std::string DriveName(const std::string& path)
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		// a computer's disk: its name (a volume's label, a Windows drive's letter)
+		for (const std::string& drive : ps5paths::DesktopDrives())
+			if (path == drive)
+			{
+				const std::string name = std::filesystem::path(drive).filename().string();
+				return name.empty() ? drive : name;
+			}
+#endif
 		const std::string mnt = ConsoleRoot() + "/mnt/";
 		if (path.starts_with(mnt + "usb"))
 			return TrF("USB drive {0}", std::atoi(path.c_str() + mnt.size() + 3) + 1);

@@ -56,6 +56,17 @@ namespace ps5paths
 	const char* DesktopConsoleRoot();
 	const char* DesktopDefaultRoot();
 	inline const char* const kDefaultRoot = DesktopDefaultRoot();
+	// A computer's drives as the console's USB drives: the disks it has mounted (USB sticks, other disks,
+	// a Windows PC's other letters, a Mac's volumes), and the places games, BIOS and keys are kept there:
+	// the player's own folders (ROMs, Games, Downloads...), other frontends' (EmuDeck's, RetroDECK's,
+	// RetroArch's system folder) and other emulators' keys, each with how deep to look
+	struct DesktopPlace
+	{
+		std::string folder;
+		int depth;
+	};
+	std::vector<std::string> DesktopDrives();
+	std::vector<DesktopPlace> DesktopGamePlaces();
 #else
 	constexpr const char* kDefaultRoot = PS5CEMU_DATA;
 #endif

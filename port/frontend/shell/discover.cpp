@@ -53,6 +53,11 @@ namespace ps5shell
 		const std::string data = ConsoleRoot() + "/data";
 		roots.push_back({data + "/homebrew", 5});
 		roots.push_back({data, 3}); // its own folders: every system's, and those a player made there
+#ifdef PLAYTENDEUX_DESKTOP
+		// a computer's: the player's folders and other frontends' and emulators' (paths.h)
+		for (const ps5paths::DesktopPlace& place : ps5paths::DesktopGamePlaces())
+			roots.push_back({place.folder, place.depth});
+#endif
 		return roots;
 	}
 
