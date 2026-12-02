@@ -1,0 +1,179 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 02:15:36 -0500
+Subject: [PATCH] PS5: the SD card's save data and extra data in a folder the
+ port gives
+
+Playtendeux 6.0 keeps the 3DS's saves in saves/3ds and Azahar's own files, the games installed on the SD
+card with them, in cores/azahar. UserPath::SDSaveDir is where the SD card's save data (Nintendo
+3DS/<ID>/<ID>/title/<high>/<low>/data) and extra data (Nintendo 3DS/<ID>/<ID>/extdata, BOSS's
+too) are: SDMCDir's unless the port gives another (UpdateUserPath). The games, updates and DLC
+installed on the SD card stay in SDMCDir.
+
+A save state holds the save and extra data folders as they were when it was made: loaded, each takes
+the folder as it is now, so a state from before a move (the launcher's resume) does not open the saves
+where they no longer are.
+---
+ src/common/file_util.cpp                         |  1 +
+ src/common/file_util.h                           |  1 +
+ src/core/file_sys/archive_extsavedata.cpp        |  8 +++++++-
+ src/core/file_sys/archive_extsavedata.h          |  4 ++++
+ src/core/file_sys/archive_source_sd_savedata.cpp |  4 ++++
+ src/core/file_sys/archive_source_sd_savedata.h   |  4 ++++
+ src/core/hle/service/boss/online_service.cpp     |  2 +-
+ src/core/hle/service/fs/archive.cpp              | 10 ++++++----
+ 8 files changed, 28 insertions(+), 6 deletions(-)
+
+diff --git a/src/common/file_util.cpp b/src/common/file_util.cpp
+index d586179..ba0f33a 100644
+--- a/src/common/file_util.cpp
++++ b/src/common/file_util.cpp
+@@ -1035,6 +1035,7 @@ void SetUserPath(const std::string& path) {
+     }
+ 
+     g_paths.emplace(UserPath::SDMCDir, user_path + SDMC_DIR DIR_SEP);
++    g_paths.emplace(UserPath::SDSaveDir, user_path + SDMC_DIR DIR_SEP);
+     g_paths.emplace(UserPath::NANDDir, user_path + NAND_DIR DIR_SEP);
+     g_paths.emplace(UserPath::SysDataDir, user_path + SYSDATA_DIR DIR_SEP);
+     // TODO: Put the logs in a better location for each OS
+diff --git a/src/common/file_util.h b/src/common/file_util.h
+index 3eed0a1..89e40e8 100644
+--- a/src/common/file_util.h
++++ b/src/common/file_util.h
+@@ -69,6 +69,7 @@ enum class UserPath {
+     NANDDir,
+     RootDir,
+     SDMCDir,
++    SDSaveDir, // PS5: the SD card's save data and extra data, SDMCDir's unless the port gives a folder of their own
+     ShaderDir,
+     StatesDir,
+     SysDataDir,
+diff --git a/src/core/file_sys/archive_extsavedata.cpp b/src/core/file_sys/archive_extsavedata.cpp
+index bb10875..7ce1f08 100644
+--- a/src/core/file_sys/archive_extsavedata.cpp
++++ b/src/core/file_sys/archive_extsavedata.cpp
+@@ -215,6 +215,12 @@ Path ConstructExtDataBinaryPath(u32 media_type, u32 high, u32 low) {
+     return {binary_path};
+ }
+ 
++std::string ArchiveFactory_ExtSaveData::CurrentMountPoint(ExtSaveDataType type) {
++    const bool shared = type == ExtSaveDataType::Shared;
++    return GetExtDataContainerPath(
++        FileUtil::GetUserPath(shared ? FileUtil::UserPath::NANDDir : FileUtil::UserPath::SDSaveDir), shared);
++}
++
+ ArchiveFactory_ExtSaveData::ArchiveFactory_ExtSaveData(const std::string& mount_location,
+                                                        ExtSaveDataType type_)
+     : type(type_),
+@@ -375,7 +381,7 @@ Result ArchiveFactory_ExtSaveData::DeleteExtData(Service::FS::MediaType media_ty
+         if (media_type == Service::FS::MediaType::NAND) {
+             media_type_directory = FileUtil::GetUserPath(FileUtil::UserPath::NANDDir);
+         } else if (media_type == Service::FS::MediaType::SDMC) {
+-            media_type_directory = FileUtil::GetUserPath(FileUtil::UserPath::SDMCDir);
++            media_type_directory = FileUtil::GetUserPath(FileUtil::UserPath::SDSaveDir);
+         } else {
+             LOG_ERROR(Service_FS, "Unsupported media type {}", media_type);
+             return ResultUnknown; // TODO(Subv): Find the right error code
+diff --git a/src/core/file_sys/archive_extsavedata.h b/src/core/file_sys/archive_extsavedata.h
+index c1a2a3f..9ae4fdc 100644
+--- a/src/core/file_sys/archive_extsavedata.h
++++ b/src/core/file_sys/archive_extsavedata.h
+@@ -82,12 +82,16 @@ private:
+     std::shared_ptr<Network::ArticBase::Client> artic_client = nullptr;
+ 
+     ArchiveFactory_ExtSaveData() = default;
++    // PS5: the extra data's folder as it is now (a state made before the port moved it holds the one before)
++    static std::string CurrentMountPoint(ExtSaveDataType type);
+     template <class Archive>
+     void serialize(Archive& ar, const unsigned int) {
+         ar& boost::serialization::base_object<ArchiveFactory>(*this);
+         ar& boost::serialization::base_object<ArticCacheProvider>(*this);
+         ar & type;
+         ar & mount_point;
++        if (Archive::is_loading::value)
++            mount_point = CurrentMountPoint(type);
+     }
+     friend class boost::serialization::access;
+ };
+diff --git a/src/core/file_sys/archive_source_sd_savedata.cpp b/src/core/file_sys/archive_source_sd_savedata.cpp
+index c86c841..d74a6f5 100644
+--- a/src/core/file_sys/archive_source_sd_savedata.cpp
++++ b/src/core/file_sys/archive_source_sd_savedata.cpp
+@@ -36,6 +36,10 @@ std::string GetSaveDataMetadataPath(const std::string& mount_location, u64 progr
+ 
+ } // namespace
+ 
++std::string ArchiveSource_SDSaveData::CurrentMountPoint() {
++    return GetSaveDataContainerPath(FileUtil::GetUserPath(FileUtil::UserPath::SDSaveDir));
++}
++
+ ArchiveSource_SDSaveData::ArchiveSource_SDSaveData(const std::string& sdmc_directory)
+     : mount_point(GetSaveDataContainerPath(sdmc_directory)) {
+     LOG_DEBUG(Service_FS, "Directory {} set as SaveData.", mount_point);
+diff --git a/src/core/file_sys/archive_source_sd_savedata.h b/src/core/file_sys/archive_source_sd_savedata.h
+index d116517..17503ce 100644
+--- a/src/core/file_sys/archive_source_sd_savedata.h
++++ b/src/core/file_sys/archive_source_sd_savedata.h
+@@ -48,10 +48,14 @@ private:
+     std::shared_ptr<Network::ArticBase::Client> artic_client = nullptr;
+ 
+     ArchiveSource_SDSaveData() = default;
++    // PS5: the save data's folder as it is now (a state made before the port moved it holds the one before)
++    static std::string CurrentMountPoint();
+     template <class Archive>
+     void serialize(Archive& ar, const unsigned int) {
+         ar& boost::serialization::base_object<ArticCacheProvider>(*this);
+         ar & mount_point;
++        if (Archive::is_loading::value)
++            mount_point = CurrentMountPoint();
+     }
+     friend class boost::serialization::access;
+ };
+diff --git a/src/core/hle/service/boss/online_service.cpp b/src/core/hle/service/boss/online_service.cpp
+index 5d4d2ad..7f07788 100644
+--- a/src/core/hle/service/boss/online_service.cpp
++++ b/src/core/hle/service/boss/online_service.cpp
+@@ -207,7 +207,7 @@ FileSys::Path OnlineService::GetBossDataDir() {
+ 
+ std::unique_ptr<FileSys::ArchiveBackend> OnlineService::OpenBossExtData() {
+     FileSys::ArchiveFactory_ExtSaveData boss_extdata_archive_factory(
+-        FileUtil::GetUserPath(FileUtil::UserPath::SDMCDir), FileSys::ExtSaveDataType::Boss);
++        FileUtil::GetUserPath(FileUtil::UserPath::SDSaveDir), FileSys::ExtSaveDataType::Boss);
+     const FileSys::Path boss_path{GetBossDataDir()};
+     auto archive_result = boss_extdata_archive_factory.Open(boss_path, 0);
+     if (!archive_result.Succeeded()) {
+diff --git a/src/core/hle/service/fs/archive.cpp b/src/core/hle/service/fs/archive.cpp
+index a3f003f..632a1d1 100644
+--- a/src/core/hle/service/fs/archive.cpp
++++ b/src/core/hle/service/fs/archive.cpp
+@@ -369,8 +369,10 @@ void ArchiveManager::RegisterArchiveTypes() {
+         LOG_ERROR(Service_FS, "Can't instantiate SDMCWriteOnly archive with path {}",
+                   sdmc_directory);
+ 
+-    // Create the SaveData archive
+-    sd_savedata_source = std::make_shared<FileSys::ArchiveSource_SDSaveData>(sdmc_directory);
++    // Create the SaveData archive (PS5: the save data and extra data in SDSaveDir, which the port may keep apart
++    // from the games installed on the SD card)
++    const std::string sdsave_directory = FileUtil::GetUserPath(FileUtil::UserPath::SDSaveDir);
++    sd_savedata_source = std::make_shared<FileSys::ArchiveSource_SDSaveData>(sdsave_directory);
+     auto savedata_factory = std::make_unique<FileSys::ArchiveFactory_SaveData>(sd_savedata_source);
+     RegisterArchiveType(std::move(savedata_factory), ArchiveIdCode::SaveData);
+     auto other_savedata_permitted_factory =
+@@ -383,7 +385,7 @@ void ArchiveManager::RegisterArchiveTypes() {
+                         ArchiveIdCode::OtherSaveDataGeneral);
+ 
+     auto extsavedata_factory = std::make_unique<FileSys::ArchiveFactory_ExtSaveData>(
+-        sdmc_directory, FileSys::ExtSaveDataType::Normal);
++        sdsave_directory, FileSys::ExtSaveDataType::Normal);
+     RegisterArchiveType(std::move(extsavedata_factory), ArchiveIdCode::ExtSaveData);
+ 
+     auto sharedextsavedata_factory = std::make_unique<FileSys::ArchiveFactory_ExtSaveData>(
+@@ -391,7 +393,7 @@ void ArchiveManager::RegisterArchiveTypes() {
+     RegisterArchiveType(std::move(sharedextsavedata_factory), ArchiveIdCode::SharedExtSaveData);
+ 
+     auto bossextsavedata_factory = std::make_unique<FileSys::ArchiveFactory_ExtSaveData>(
+-        sdmc_directory, FileSys::ExtSaveDataType::Boss);
++        sdsave_directory, FileSys::ExtSaveDataType::Boss);
+     RegisterArchiveType(std::move(bossextsavedata_factory), ArchiveIdCode::BossExtSaveData);
+ 
+     auto nand_rw = std::make_unique<FileSys::ArchiveFactory_NAND>(nand_directory,

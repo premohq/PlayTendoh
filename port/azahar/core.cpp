@@ -369,6 +369,17 @@ namespace ps5azahar
 		{
 			std::call_once(s_setUp, [] {
 				FileUtil::SetUserPath(Root() + "/");
+				// the one folder's (app/folders.h): the saves (patches/azahar 0039), states, mods, cheats and system
+				// files where it keeps them; Azahar's own (its NAND, the games installed on its SD card) in Root()
+				if (ps5paths::OneFolder())
+					for (const auto& [path, folder] : {std::pair{FileUtil::UserPath::SDSaveDir, ps5paths::N3dsSaves()},
+							 std::pair{FileUtil::UserPath::StatesDir, ps5paths::N3dsStates()}, std::pair{FileUtil::UserPath::LoadDir, ps5paths::N3dsMods()},
+							 std::pair{FileUtil::UserPath::CheatsDir, ps5paths::N3dsCheats()}, std::pair{FileUtil::UserPath::SysDataDir, ps5paths::N3dsSysData()}})
+					{
+						std::error_code ec;
+						std::filesystem::create_directories(folder, ec);
+						FileUtil::UpdateUserPath(path, folder);
+					}
 				Common::Log::Filter filter;
 				filter.ParseFilterString("*:Info");
 				Common::Log::Initialize();
