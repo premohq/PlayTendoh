@@ -2,6 +2,7 @@
 // PS5-ECAM's UI kit: drawing on the GPU (gfx.h).
 
 #include "gfx.h"
+#include "gpu_choice.h"
 #include "shaders.h"
 #ifdef PLAYTENDEUX_DEBUG
 #include "../devloop/grab.h"
@@ -221,20 +222,6 @@ namespace ui
 			return Fail(error, "the driver reports no GPU");
 		std::vector<VkPhysicalDevice> physicals(count);
 		vk::vkEnumeratePhysicalDevices(m_instance, &count, physicals.data());
-		m_physical = physicals[0];
-		VkPhysicalDeviceProperties properties;
-		vk::vkGetPhysicalDeviceProperties(m_physical, &properties);
-		vk::vkGetPhysicalDeviceMemoryProperties(m_physical, &m_memory);
-		count = 0;
-		vk::vkGetPhysicalDeviceQueueFamilyProperties(m_physical, &count, nullptr);
-		std::vector<VkQueueFamilyProperties> families(count);
-		vk::vkGetPhysicalDeviceQueueFamilyProperties(m_physical, &count, families.data());
-		m_queueFamily = UINT32_MAX;
-		for (uint32_t i = 0; i < count && m_queueFamily == UINT32_MAX; i++)
-			if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
-				m_queueFamily = i;
-		if (m_queueFamily == UINT32_MAX)
-			return Fail(error, "the GPU has no graphics queue");
 
 		if (display)
 		{
@@ -243,6 +230,18 @@ namespace ui
 				return Fail(error, error.empty() ? "no display surface" : error);
 			Log("[ui] gfx: VideoOut surface");
 		}
+		// the console's one GPU; on a desktop the one that shows on its window (ui/gpu_choice.h)
+		const GpuChoice gpu = ChooseGpu(physicals, m_surface, vk::vkGetPhysicalDeviceProperties, vk::vkGetPhysicalDeviceQueueFamilyProperties,
+			[&](VkPhysicalDevice physical, uint32_t family, VkSurfaceKHR surface, VkBool32* shows) {
+				return display ? vk::vkGetPhysicalDeviceSurfaceSupportKHR(physical, family, surface, shows) : VK_SUCCESS;
+			});
+		m_physical = gpu.physical;
+		m_queueFamily = gpu.queueFamily;
+		if (m_queueFamily == UINT32_MAX)
+			return Fail(error, "the GPU has no graphics queue");
+		VkPhysicalDeviceProperties properties;
+		vk::vkGetPhysicalDeviceProperties(m_physical, &properties);
+		vk::vkGetPhysicalDeviceMemoryProperties(m_physical, &m_memory);
 
 		const float priority = 1.0f;
 		VkDeviceQueueCreateInfo queueInfo{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};

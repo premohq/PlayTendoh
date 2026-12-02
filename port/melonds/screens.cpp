@@ -11,6 +11,7 @@
 #include "../ps5/display.h"
 #include "../ps5/log.h"
 #include "../ps5/vulkan_display.h"
+#include "../ui/gpu_choice.h"
 #ifdef PLAYTENDEUX_DEBUG
 #include "../app/paths.h"
 #include "../devloop/grab.h"
@@ -38,6 +39,7 @@ namespace ps5melonds::screens
 	X(GetDeviceProcAddr)                                                                                               \
 	X(GetPhysicalDeviceSurfaceCapabilitiesKHR)                                                                         \
 	X(GetPhysicalDeviceSurfaceFormatsKHR)                                                                              \
+	X(GetPhysicalDeviceSurfaceSupportKHR)                                                                              \
 	X(DestroySurfaceKHR)
 
 #define DS_VK_DEVICE_FUNCTIONS(X)                                                                                      \
@@ -737,8 +739,9 @@ namespace ps5melonds::screens
 		app.apiVersion = VK_API_VERSION_1_1;
 		VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
 		instanceInfo.pApplicationInfo = &app;
-		instanceInfo.enabledExtensionCount = (uint32_t)std::size(ps5vk::kSurfaceExtensions);
-		instanceInfo.ppEnabledExtensionNames = ps5vk::kSurfaceExtensions;
+		const std::vector<const char*> extensions = ps5vk::SurfaceExtensions();
+		instanceInfo.enabledExtensionCount = (uint32_t)extensions.size();
+		instanceInfo.ppEnabledExtensionNames = extensions.data();
 		VkResult result = vk.CreateInstance(&instanceInfo, nullptr, &s.instance);
 		if (result != VK_SUCCESS)
 			return Fail(error, "vkCreateInstance", result);
@@ -751,25 +754,21 @@ namespace ps5melonds::screens
 			return Fail(error, "the driver reports no GPU");
 		std::vector<VkPhysicalDevice> physicals(count);
 		vk.EnumeratePhysicalDevices(s.instance, &count, physicals.data());
-		s.physical = physicals[0];
-		VkPhysicalDeviceProperties properties;
-		vk.GetPhysicalDeviceProperties(s.physical, &properties);
-		vk.GetPhysicalDeviceMemoryProperties(s.physical, &s.memory);
-		count = 0;
-		vk.GetPhysicalDeviceQueueFamilyProperties(s.physical, &count, nullptr);
-		std::vector<VkQueueFamilyProperties> families(count);
-		vk.GetPhysicalDeviceQueueFamilyProperties(s.physical, &count, families.data());
-		s.queueFamily = UINT32_MAX;
-		for (uint32_t i = 0; i < count && s.queueFamily == UINT32_MAX; i++)
-			if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
-				s.queueFamily = i;
-		if (s.queueFamily == UINT32_MAX)
-			return Fail(error, "the GPU has no graphics queue");
 
 		s.surface = ps5vk::CreateDisplaySurface(s.instance, error);
 		if (!s.surface)
 			return Fail(error, error.empty() ? "no display surface" : error);
 		ps5log::Line("[{}] screens: VideoOut surface", s_who);
+		// the console's one GPU; on a desktop the one that shows on its window (ui/gpu_choice.h)
+		const ui::GpuChoice gpu = ui::ChooseGpu(physicals, s.surface, vk.GetPhysicalDeviceProperties, vk.GetPhysicalDeviceQueueFamilyProperties,
+			vk.GetPhysicalDeviceSurfaceSupportKHR);
+		s.physical = gpu.physical;
+		s.queueFamily = gpu.queueFamily;
+		if (s.queueFamily == UINT32_MAX)
+			return Fail(error, "the GPU has no graphics queue");
+		VkPhysicalDeviceProperties properties;
+		vk.GetPhysicalDeviceProperties(s.physical, &properties);
+		vk.GetPhysicalDeviceMemoryProperties(s.physical, &s.memory);
 
 		const float priority = 1.0f;
 		VkDeviceQueueCreateInfo queueInfo{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};

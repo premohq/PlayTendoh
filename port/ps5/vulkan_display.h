@@ -12,17 +12,25 @@
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 
+#include <iterator>
 #include <string>
+#include <vector>
 
 namespace ps5vk
 {
-	// The driver's vkGetInstanceProcAddr.
+	// The driver's vkGetInstanceProcAddr (the desktop's: the system's Vulkan loader, port/desktop).
 	PFN_vkGetInstanceProcAddr GetInstanceProcAddr();
 
+#ifndef PLAYTENDEUX_DESKTOP
 	// Instance extensions a display surface needs.
 	constexpr const char* kSurfaceExtensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_DISPLAY_EXTENSION_NAME};
+	inline std::vector<const char*> SurfaceExtensions() { return {std::begin(kSurfaceExtensions), std::end(kSurfaceExtensions)}; }
+#else
+	// on the desktop, the window system's, as SDL names them (port/desktop/window.cpp)
+	std::vector<const char*> SurfaceExtensions();
+#endif
 
-	// A VK_KHR_display plane surface on VideoOut at the configured output size. Returns
-	// VK_NULL_HANDLE, with the reason in error, when it cannot.
+	// A VK_KHR_display plane surface on VideoOut at the configured output size (the desktop's: the app's
+	// window). Returns VK_NULL_HANDLE, with the reason in error, when it cannot.
 	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error);
 }
