@@ -2,6 +2,7 @@
 #include "library.h"
 #include "../app/lang.h"
 #include "../app/found_folders.h"
+#include "../app/paths.h"
 #include "../app/media_folders.h"
 #include "../app/own_status.h"
 #if defined(__PROSPERO__)
@@ -288,7 +289,7 @@ namespace ps5retro
 		std::vector<fs::path> folders{game.path.parent_path(), game.path.parent_path() / "covers"};
 		for (int backend = 0; backend < 2; backend++)
 		{
-			const fs::path data = BackendFor(side, backend).data;
+			const fs::path data = ps5paths::OnConsole(BackendFor(side, backend).data);
 			folders.push_back(data / "covers"); folders.push_back(data / "cache");
 			if (Is(side, "nes")) folders.push_back(data / "covers" / ((game.path.extension() == ".fds" || game.path.extension() == ".FDS") ? "FDS" : "NES"));
 		}
@@ -367,14 +368,14 @@ namespace ps5retro
 		else if (ext == ".fds")
 		{
 			// a side on its core finds it in the core's own folder (port/libretro/game.cpp: <data>/system)
-			const fs::path data = BackendFor(side, backend).data;
+			const fs::path data = ps5paths::OnConsole(BackendFor(side, backend).data);
 			const fs::path bios = !*BackendFor(side, backend).runtime ? data / "system/disksys.rom" : backend == 1 ? data / "bios/disksys.rom" : data / "disksys.rom";
 			if (!fs::is_regular_file(bios, ec) || fs::file_size(bios, ec) != 8192 || ec) { error = TrF("Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}.", bios.parent_path().string()); return false; }
 		}
 		else if (ext == ".bs")
 		{
 			// Mesen-S's Satellaview, in the core's own folder
-			const fs::path bios = fs::path(BackendFor(side, backend).data) / "system/BS-X.bin";
+			const fs::path bios = fs::path(ps5paths::OnConsole(BackendFor(side, backend).data)) / "system/BS-X.bin";
 			if (!fs::is_regular_file(bios, ec) || ec)
 			{
 				// tr: {0} is the folder BS-X.bin goes in

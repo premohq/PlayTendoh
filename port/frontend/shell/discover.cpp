@@ -31,12 +31,7 @@ namespace ps5shell
 	{
 		constexpr double kDrivesEvery = 3; // seconds between looks at the drives plugged in
 
-		// a path in the console's /data: the preview's stand-in for it there (tools/preview-shell.sh)
-		std::string OnConsole(const std::string& path)
-		{
-			const std::string root = ConsoleRoot();
-			return !root.empty() && path.starts_with("/data/") ? root + path : path;
-		}
+		using ps5paths::OnConsole; // a path in the console's /data: the desktop's or the preview's stand-in for it
 
 		uint32_t Bit(System side)
 		{

@@ -2370,7 +2370,7 @@ namespace ps5shell
 		const bool onCore = IsRetro() && ps5libretro::Plays(SideIndex()) && m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend == 0;
 		if (Is3ds() || IsDs() || onCore)
 		{
-			const std::string state = onCore ? std::string(ps5retro::Of(SideIndex()).data) + "/states/" + g.entry.game.path.stem().string() + ".state" +
+			const std::string state = onCore ? ps5paths::OnConsole(ps5retro::Of(SideIndex()).data) + "/states/" + g.entry.game.path.stem().string() + ".state" +
 					std::to_string(ps5saves::kResumeSlot) :
 											   ps5saves::ResumeState({Is3ds() ? 1 : 2, g.entry.game.titleId, g.entry.game.path.string()});
 			std::error_code ec;

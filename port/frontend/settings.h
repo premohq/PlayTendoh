@@ -387,7 +387,7 @@ namespace ps5settings
 		// 2: its texture memory too, where it was still the old default (2 GB, now 1.5 GB)
 		int switch2Defaults = 2;
 		// the other sides', in ps5retro::kSystems' order, each with its default games folder
-		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5retro::kSystems[i].games; return values; }();
+		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5paths::OnConsole(ps5retro::kSystems[i].games); return values; }();
 		// games' own settings, by GameKey: "3ds:0004000000055d00" -> {"resolution": 3}
 		std::map<std::string, GameValues> games;
 		// and a libretro side's games' own core options (Game settings > Emulator), by GameKey:

@@ -102,11 +102,7 @@ namespace ps5actions
 
 	std::string ConsoleRoot()
 	{
-#ifdef PS5CEMU_LAUNCHER_PREVIEW
-		if (const char* root = std::getenv("PREVIEW_CONSOLE"))
-			return root;
-#endif
-		return {};
+		return ps5paths::ConsoleRoot();
 	}
 
 	// A drive mounted at path: a folder on a file system of its own, not /mnt's. An empty mount point

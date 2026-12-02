@@ -23,6 +23,7 @@
 #include "../app/game_archives.h"
 #include "../app/ingame3ds.h"
 #include "../app/lang.h"
+#include "../app/paths.h"
 #include "../app/saves.h"
 #include "../app/shots.h"
 #include "../azahar/controls.h"
@@ -1092,7 +1093,7 @@ namespace ps5libretro
 		}
 		Configure(settings);
 		Setup setup;
-		const std::string data = system.data;
+		const std::string data = ps5paths::OnConsole(system.data);
 		setup.system = data + "/system";
 		setup.saves = data + "/saves";
 		setup.states = data + "/states";

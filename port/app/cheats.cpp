@@ -124,7 +124,7 @@ namespace ps5cheats
 	{
 		switch (KindOf(game.side))
 		{
-		case Kind::Retro: return std::string(ps5retro::Of(game.side).data) + "/cheats/" + Stem(game.file) + ".cht";
+		case Kind::Retro: return ps5paths::OnConsole(ps5retro::Of(game.side).data) + "/cheats/" + Stem(game.file) + ".cht";
 		case Kind::Nds: return NdsFile(game.file);
 		case Kind::N3ds: return game.titleId ? ps5paths::Azahar() + "/cheats/" + Hex16(game.titleId) + ".txt" : std::string();
 		case Kind::Switch: return game.titleId ? ps5eden::GameFilesFolder() + "/cheats/" + Hex16(game.titleId) : std::string();

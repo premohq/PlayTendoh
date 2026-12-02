@@ -2,6 +2,9 @@
 // PS5-ECAM: every side's saves to a USB drive and back (saves.h).
 
 #include "saves.h"
+#if !defined(PS5ECAM_RETRO_DATA) && defined(PLAYTENDEUX_DESKTOP)
+#define PS5ECAM_RETRO_DATA ps5paths::OnConsole("/data") // the desktop's stand-in for /data (paths.h)
+#endif
 #ifndef PS5ECAM_RETRO_DATA
 #define PS5ECAM_RETRO_DATA "/data"
 #endif

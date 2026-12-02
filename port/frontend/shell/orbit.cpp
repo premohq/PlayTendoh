@@ -86,7 +86,7 @@ namespace ps5shell
 		else if (IsRetro() || IsDs())
 		{
 			// ps5shots::SaveStatePicture's, beside each slot and the resume slot
-			const std::string base = IsDs() ? ps5melonds::Root() + "/states/" + stem + ".ml" : std::string(ps5retro::Of(SideIndex()).data) + "/states/" + stem + ".state";
+			const std::string base = IsDs() ? ps5melonds::Root() + "/states/" + stem + ".ml" : ps5paths::OnConsole(ps5retro::Of(SideIndex()).data) + "/states/" + stem + ".state";
 			for (int slot = 1; slot <= ps5saves::kResumeSlot; slot++)
 				pictures.push_back(base + std::to_string(slot) + ".png");
 		}

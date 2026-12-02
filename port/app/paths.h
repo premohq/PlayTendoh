@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <dirent.h>
 #include <initializer_list>
@@ -48,7 +49,39 @@ namespace ps5paths
 #ifndef PS5CEMU_DATA
 #define PS5CEMU_DATA "/data/playtendeux"
 #endif
+#ifdef PLAYTENDEUX_DESKTOP
+	// On a PC, a Mac or a phone (docs/DESKTOP.md) a folder of the app's own stands for the console's /,
+	// its data/ for /data: ~/.local/share/playtendeux/data/ps5cemu and the systems' folders beside it,
+	// as they are on the console (port/desktop/paths.cpp)
+	const char* DesktopConsoleRoot();
+	const char* DesktopDefaultRoot();
+	inline const char* const kDefaultRoot = DesktopDefaultRoot();
+#else
 	constexpr const char* kDefaultRoot = PS5CEMU_DATA;
+#endif
+
+	// A folder standing for the console's /, where the app runs somewhere else: the desktop's own folder
+	// (above), the launcher's preview's stand-in (tools/preview-shell.sh's PREVIEW_CONSOLE); on the
+	// console, none
+	inline std::string ConsoleRoot()
+	{
+#if defined(PLAYTENDEUX_DESKTOP)
+		return DesktopConsoleRoot();
+#elif defined(PS5CEMU_LAUNCHER_PREVIEW)
+		const char* root = std::getenv("PREVIEW_CONSOLE");
+		return root ? root : "";
+#else
+		return {};
+#endif
+	}
+
+	// A path on the console's /data (a system's folder: "/data/PS5NES/games") where it is on this one: the
+	// same path on the console, in ConsoleRoot's folder elsewhere. Any other path is one already
+	inline std::string OnConsole(const std::string& path)
+	{
+		const std::string root = ConsoleRoot();
+		return !root.empty() && (path == "/data" || path.starts_with("/data/")) ? root + path : path;
+	}
 	// the data folder's name at the top of the app's drive (DecideRoot): the app's name before 5.0.0,
 	// kept, as /data/playtendeux is, so the data people have there stays theirs
 	constexpr const char* kDriveRoot = ecam_layout::kDriveData;
