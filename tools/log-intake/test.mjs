@@ -5,6 +5,10 @@
 import { readFileSync } from 'node:fs';
 import { scrub, validate, compatibility } from './src/report.js';
 import worker, { rebuildSite, readQuery, READ_MOST } from './src/index.js';
+import { webcrypto } from 'node:crypto';
+
+// the Worker's Web Crypto (crypto.subtle), which Node gives as a global only from 19 on: Node 18 (Ubuntu 24.04's) has it here
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 let failures = 0;
 const check = (ok, what) => {
