@@ -304,6 +304,16 @@
       "commit": "8c56053f13ca13a0c050de613706ff69eb615836",
       "path": ".deps/SDL-ps5",
       "creates": ".deps/SDL-ps5/include/SDL.h"
+    },
+    {
+      "name": "sdl3",
+      "about": "SDL 3.4.22 (zlib), from libsdl-org's own repository: the desktop build's window, Vulkan surface, gamepads, keyboard and sound (docs/DESKTOP.md, port/desktop). Fetched for it alone (for: desktop)",
+      "for": "desktop",
+      "kind": "git",
+      "url": "https://github.com/libsdl-org/SDL.git",
+      "commit": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
+      "path": ".deps/SDL3",
+      "creates": ".deps/SDL3/include/SDL3/SDL.h"
     }
   ]
 }
