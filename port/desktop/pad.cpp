@@ -1,0 +1,276 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Playtendeux on the desktop: the controllers. port/ps5/pad.cpp (the players, the shortcuts, turbo, the
+// touchpad as a button) is the console's own; the calls it makes of the PS5 (scePad*, sceUserService*)
+// are answered here with SDL3's gamepads: a DualSense with its touchpad, motion, light bar and rumble,
+// an Xbox or any other pad with what it has. Each gamepad is a "user", in the order they were plugged
+// in; with none, the keyboard is player 1's.
+//
+// The keyboard: arrows the D-pad, Z Cross, X Circle, A Square, S Triangle, Q L1, W R1, 1 L2, 2 R2,
+// Enter Options, Backspace Create, Tab the touchpad, the left stick on I J K L.
+#include "platform.h"
+#include "../ps5/pad.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
+
+extern "C"
+{
+	// as port/ps5/pad.cpp lays them out
+	struct LoginUserIdList
+	{
+		int32_t userId[4];
+	};
+	struct PadControllerInformation
+	{
+		float touchPixelDensity;
+		uint16_t touchResolutionX, touchResolutionY;
+		uint8_t deadZoneLeft, deadZoneRight;
+		uint8_t connectionType, connectedCount;
+		int32_t connected;
+		int32_t deviceClass;
+		uint8_t reserved[8];
+	};
+	struct PadVibration
+	{
+		uint8_t largeMotor, smallMotor;
+	};
+	struct PadColor
+	{
+		uint8_t r, g, b, reserved;
+	};
+}
+
+namespace
+{
+	constexpr int32_t kKeyboardUser = 1; // the keyboard's "user", while no gamepad is
+	constexpr int32_t kFirstPadUser = 2;
+	constexpr uint16_t kTouchWidth = 1920, kTouchHeight = 1070; // the DualSense's touchpad, as scePad reports it
+
+	std::mutex s_mutex;
+	// the gamepads open, in the order they came: index + kFirstPadUser is each one's user
+	std::vector<SDL_Gamepad*> s_pads;
+
+	void Refresh()
+	{
+		// the gamepads unplugged go; new ones join at the end
+		std::erase_if(s_pads, [](SDL_Gamepad* pad) {
+			if (SDL_GamepadConnected(pad))
+				return false;
+			SDL_CloseGamepad(pad);
+			return true;
+		});
+		int count = 0;
+		SDL_JoystickID* ids = SDL_GetGamepads(&count);
+		for (int i = 0; ids && i < count; i++)
+		{
+			const bool open = std::any_of(s_pads.begin(), s_pads.end(), [&](SDL_Gamepad* pad) { return SDL_GetGamepadID(pad) == ids[i]; });
+			if (!open && s_pads.size() < 4)
+				if (SDL_Gamepad* pad = SDL_OpenGamepad(ids[i]))
+				{
+					SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_GYRO, true);
+					SDL_SetGamepadSensorEnabled(pad, SDL_SENSOR_ACCEL, true);
+					s_pads.push_back(pad);
+				}
+		}
+		SDL_free(ids);
+	}
+
+	SDL_Gamepad* PadOf(int32_t handle)
+	{
+		const int index = handle - kFirstPadUser;
+		return index >= 0 && index < (int)s_pads.size() ? s_pads[index] : nullptr;
+	}
+
+	uint8_t Axis(Sint16 value) { return (uint8_t)std::clamp((value + 32768) / 256, 0, 255); }
+	uint8_t Trigger(Sint16 value) { return (uint8_t)std::clamp(value / 128, 0, 255); }
+
+	void FromPad(SDL_Gamepad* pad, ps5pad::Data& out)
+	{
+		using namespace ps5pad;
+		struct Pair
+		{
+			SDL_GamepadButton sdl;
+			uint32_t ps5;
+		};
+		// SDL names the face buttons by their place (south is Cross on a DualSense, A on an Xbox pad)
+		static constexpr Pair kButtons[] = {{SDL_GAMEPAD_BUTTON_SOUTH, kCross}, {SDL_GAMEPAD_BUTTON_EAST, kCircle},
+			{SDL_GAMEPAD_BUTTON_WEST, kSquare}, {SDL_GAMEPAD_BUTTON_NORTH, kTriangle}, {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, kL1},
+			{SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, kR1}, {SDL_GAMEPAD_BUTTON_LEFT_STICK, kL3}, {SDL_GAMEPAD_BUTTON_RIGHT_STICK, kR3},
+			{SDL_GAMEPAD_BUTTON_START, kOptions}, {SDL_GAMEPAD_BUTTON_BACK, kCreate}, {SDL_GAMEPAD_BUTTON_DPAD_UP, kUp},
+			{SDL_GAMEPAD_BUTTON_DPAD_DOWN, kDown}, {SDL_GAMEPAD_BUTTON_DPAD_LEFT, kLeft}, {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, kRight},
+			{SDL_GAMEPAD_BUTTON_TOUCHPAD, kTouchPad}};
+		for (const Pair& pair : kButtons)
+			if (SDL_GetGamepadButton(pad, pair.sdl))
+				out.buttons |= pair.ps5;
+		out.leftX = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX));
+		out.leftY = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY));
+		out.rightX = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTX));
+		out.rightY = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTY));
+		out.l2 = Trigger(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
+		out.r2 = Trigger(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
+		if (out.l2 > 30)
+			out.buttons |= kL2;
+		if (out.r2 > 30)
+			out.buttons |= kR2;
+		// motion: SDL's gyro in radians a second and acceleration in m/s², the PS5's in g
+		float gyro[3]{}, accel[3]{};
+		if (SDL_GetGamepadSensorData(pad, SDL_SENSOR_GYRO, gyro, 3))
+			std::memcpy(out.angularVelocity, gyro, sizeof(gyro));
+		if (SDL_GetGamepadSensorData(pad, SDL_SENSOR_ACCEL, accel, 3))
+			for (int i = 0; i < 3; i++)
+				out.acceleration[i] = accel[i] / SDL_STANDARD_GRAVITY;
+		out.orientation[3] = 1.0f;
+		// the touchpad's fingers, in its pixels
+		for (int finger = 0; finger < 2 && SDL_GetNumGamepadTouchpads(pad) > 0; finger++)
+		{
+			bool down = false;
+			float x = 0, y = 0, pressure = 0;
+			if (SDL_GetGamepadTouchpadFinger(pad, 0, finger, &down, &x, &y, &pressure) && down)
+			{
+				auto& touch = out.touch[out.touchCount++];
+				touch.x = (uint16_t)std::clamp(x * kTouchWidth, 0.0f, kTouchWidth - 1.0f);
+				touch.y = (uint16_t)std::clamp(y * kTouchHeight, 0.0f, kTouchHeight - 1.0f);
+				touch.id = (uint8_t)finger;
+			}
+		}
+	}
+}
+
+namespace ps5desktop
+{
+	uint32_t KeyboardButtons(uint8_t sticks[4], uint8_t triggers[2])
+	{
+		using namespace ps5pad;
+		const bool* keys = SDL_GetKeyboardState(nullptr);
+		struct Key
+		{
+			SDL_Scancode key;
+			uint32_t button;
+		};
+		static constexpr Key kKeys[] = {{SDL_SCANCODE_UP, kUp}, {SDL_SCANCODE_DOWN, kDown}, {SDL_SCANCODE_LEFT, kLeft}, {SDL_SCANCODE_RIGHT, kRight},
+			{SDL_SCANCODE_Z, kCross}, {SDL_SCANCODE_X, kCircle}, {SDL_SCANCODE_A, kSquare}, {SDL_SCANCODE_S, kTriangle}, {SDL_SCANCODE_Q, kL1},
+			{SDL_SCANCODE_W, kR1}, {SDL_SCANCODE_1, kL2}, {SDL_SCANCODE_2, kR2}, {SDL_SCANCODE_RETURN, kOptions},
+			{SDL_SCANCODE_BACKSPACE, kCreate}, {SDL_SCANCODE_TAB, kTouchPad}, {SDL_SCANCODE_3, kL3}, {SDL_SCANCODE_4, kR3}};
+		uint32_t buttons = 0;
+		for (const Key& key : kKeys)
+			if (keys[key.key])
+				buttons |= key.button;
+		sticks[0] = keys[SDL_SCANCODE_J] ? 0 : keys[SDL_SCANCODE_L] ? 255 : 128;
+		sticks[1] = keys[SDL_SCANCODE_I] ? 0 : keys[SDL_SCANCODE_K] ? 255 : 128;
+		sticks[2] = sticks[3] = 128;
+		triggers[0] = buttons & kL2 ? 255 : 0;
+		triggers[1] = buttons & kR2 ? 255 : 0;
+		return buttons;
+	}
+}
+
+extern "C"
+{
+	int32_t sceUserServiceInitialize(void*) { return 0; }
+
+	int32_t sceUserServiceGetLoginUserIdList(LoginUserIdList* list)
+	{
+		std::lock_guard lock(s_mutex);
+		Refresh();
+		std::fill(std::begin(list->userId), std::end(list->userId), -1);
+		if (s_pads.empty())
+			list->userId[0] = kKeyboardUser;
+		for (size_t i = 0; i < s_pads.size() && i < 4; i++)
+			list->userId[i] = kFirstPadUser + (int32_t)i;
+		return 0;
+	}
+
+	int32_t sceUserServiceGetForegroundUser(int32_t* user)
+	{
+		std::lock_guard lock(s_mutex);
+		Refresh();
+		*user = s_pads.empty() ? kKeyboardUser : kFirstPadUser;
+		return 0;
+	}
+
+	int32_t sceUserServiceGetInitialUser(int32_t* user) { return sceUserServiceGetForegroundUser(user); }
+
+	int32_t sceUserServiceGetUserName(int32_t user, char* name, size_t size)
+	{
+		std::string who;
+		if (user == kKeyboardUser)
+		{
+			const char* login = SDL_getenv("USER") ? SDL_getenv("USER") : SDL_getenv("USERNAME");
+			who = login ? login : "Player";
+		}
+		else
+			who = "Player " + std::to_string(user - kFirstPadUser + 1);
+		if (!name || size == 0)
+			return -1;
+		std::snprintf(name, size, "%s", who.c_str());
+		return 0;
+	}
+
+	int32_t scePadInit() { return 0; }
+	int32_t scePadOpen(int32_t user, int32_t, int32_t, const void*) { return user; }
+	int32_t scePadGetHandle(int32_t user, int32_t, int32_t) { return user; }
+	int32_t scePadClose(int32_t) { return 0; }
+
+	int32_t scePadReadState(int32_t handle, ps5pad::Data* data)
+	{
+		*data = {};
+		std::lock_guard lock(s_mutex);
+		if (handle == kKeyboardUser)
+		{
+			uint8_t sticks[4], triggers[2];
+			data->buttons = ps5desktop::KeyboardButtons(sticks, triggers);
+			data->leftX = sticks[0], data->leftY = sticks[1], data->rightX = sticks[2], data->rightY = sticks[3];
+			data->l2 = triggers[0], data->r2 = triggers[1];
+			data->orientation[3] = 1.0f;
+			data->connected = 1;
+			data->connectedCount = 1;
+			return 0;
+		}
+		SDL_Gamepad* pad = PadOf(handle);
+		if (!pad || !SDL_GamepadConnected(pad))
+			return -1;
+		FromPad(pad, *data);
+		// the keyboard works beside player 1's gamepad too
+		if (handle == kFirstPadUser)
+		{
+			uint8_t sticks[4], triggers[2];
+			data->buttons |= ps5desktop::KeyboardButtons(sticks, triggers);
+		}
+		data->connected = 1;
+		data->connectedCount = 1;
+		return 0;
+	}
+
+	int32_t scePadGetControllerInformation(int32_t, PadControllerInformation* information)
+	{
+		*information = {};
+		information->touchResolutionX = kTouchWidth;
+		information->touchResolutionY = kTouchHeight;
+		information->connected = 1;
+		return 0;
+	}
+
+	int32_t scePadSetVibration(int32_t handle, const PadVibration* vibration)
+	{
+		std::lock_guard lock(s_mutex);
+		if (SDL_Gamepad* pad = PadOf(handle))
+			SDL_RumbleGamepad(pad, (Uint16)(vibration->largeMotor * 257), (Uint16)(vibration->smallMotor * 257), 1000);
+		return 0;
+	}
+
+	int32_t scePadSetLightBar(int32_t handle, const PadColor* color)
+	{
+		std::lock_guard lock(s_mutex);
+		if (SDL_Gamepad* pad = PadOf(handle))
+			SDL_SetGamepadLED(pad, color->r, color->g, color->b);
+		return 0;
+	}
+
+	int32_t scePadSetMotionSensorState(int32_t, bool) { return 0; }
+	int32_t scePadSetVibrationMode(int32_t, int32_t) { return 0; }
+}

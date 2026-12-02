@@ -493,7 +493,11 @@ namespace ps5shell
 		case StartStep::Language:
 		{
 			// tr: the first start's first question
+#ifdef PLAYTENDEUX_DESKTOP
+			StartHeader(canvas, Tr("Which language?"), Tr("Playtendeux speaks your system's language. Pick another if you like."));
+#else
 			StartHeader(canvas, Tr("Which language?"), Tr("Playtendeux speaks your PS5's language. Pick another if you like."));
+#endif
 			const std::vector<std::string> codes = StartLanguages();
 			constexpr int kColumns = 6;
 			constexpr float kGap = 16, kHeight = 72;
@@ -512,8 +516,12 @@ namespace ps5shell
 				float right = drawn.Right() - 24;
 				if (codes[i].empty())
 				{
-					// tr: the first start's languages: a tag on the PS5's own language
+					// tr: the first start's languages: a tag on the PS5's own language (on a computer or a phone, the system's)
+#ifdef PLAYTENDEUX_DESKTOP
+					const std::string tag = Tr("System");
+#else
 					const std::string tag = Tr("PS5");
+#endif
 					const ui::TextBlock text = m_fonts.Layout(Style({16, ui::Weight::SemiBold, 1.0f}), tag);
 					const Box pill{right - text.width - 20, drawn.CentreY() - 14, text.width + 20, 28};
 					canvas.Rect(pill, 14, ui::SetAlpha(Accent(), 0.18f));
