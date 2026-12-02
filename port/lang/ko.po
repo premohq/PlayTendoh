@@ -474,7 +474,7 @@ msgstr ""
 msgid "the PS5 Vulkan driver did not start"
 msgstr "PS5 Vulkan 드라이버가 시작되지 않았습니다"
 
-#: port/app/emulator.cpp:537 port/frontend/shell/settings.cpp:3698 port/frontend/shell/shell.cpp:2514
+#: port/app/emulator.cpp:537 port/frontend/shell/settings.cpp:3698 port/frontend/shell/shell.cpp:2543
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux에서 {0}에 쓸 수 없습니다. HEN이 로드되었는지 확인하세요."
 
@@ -1400,7 +1400,7 @@ msgstr "팩을 읽는 중…"
 msgid "There are no graphic packs for this game."
 msgstr "커뮤니티 그래픽 팩에 이 게임용 팩이 없습니다."
 
-#: port/app/ingame.cpp:277 port/app/ingame.cpp:399 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:308 port/frontend/shell/shell.cpp:2363
+#: port/app/ingame.cpp:277 port/app/ingame.cpp:399 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:308 port/frontend/shell/shell.cpp:2392
 #, menu
 msgid "Graphic packs"
 msgstr "그래픽 팩"
@@ -1743,12 +1743,12 @@ msgstr "읽지 못함(오류 {0})"
 msgid "Running"
 msgstr "실행 중"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:483 port/frontend/shell/orbit.cpp:849 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:1960 port/frontend/shell/shell.cpp:2004 port/frontend/shell/shell.cpp:2013 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:3158 port/frontend/shell/shell.cpp:3196
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:483 port/frontend/shell/orbit.cpp:849 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:1960 port/frontend/shell/shell.cpp:2004 port/frontend/shell/shell.cpp:2013 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2069 port/frontend/shell/shell.cpp:2074 port/frontend/shell/shell.cpp:3187 port/frontend/shell/shell.cpp:3225
 #, menu
 msgid "Choose"
 msgstr "선택"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2022 port/frontend/shell/shell.cpp:2030 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2047
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2047 port/frontend/shell/shell.cpp:2063 port/frontend/shell/shell.cpp:2076
 #, menu
 msgid "Change"
 msgstr "변경"
@@ -1759,7 +1759,7 @@ msgid "Back to the game"
 msgstr "게임으로 돌아가기"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:479 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:1988 port/frontend/shell/shell.cpp:2014 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2022 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2030 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2040 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2048 port/frontend/shell/timeline.cpp:1335
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:479 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:1988 port/frontend/shell/shell.cpp:2014 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2040 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2048 port/frontend/shell/shell.cpp:2080 port/frontend/shell/timeline.cpp:1335
 #, menu
 msgid "Back"
 msgstr "뒤로"
@@ -2254,7 +2254,7 @@ msgstr "{1}개 중 {0}개 켜짐"
 msgid "Achievements"
 msgstr "도전 과제"
 
-#: port/app/ingame3ds.cpp:753 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:328 port/frontend/shell/pages.cpp:945 port/frontend/shell/pages.cpp:1347 port/frontend/shell/shell.cpp:3225
+#: port/app/ingame3ds.cpp:753 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:328 port/frontend/shell/pages.cpp:945 port/frontend/shell/pages.cpp:1347 port/frontend/shell/shell.cpp:3254
 #, menu
 msgid "{0} of {1}"
 msgstr "{1}개 중 {0}개"
@@ -2361,7 +2361,7 @@ msgstr "덮개"
 msgid "Closed"
 msgstr "닫힘"
 
-#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:481 port/frontend/shell/shell.cpp:1962 port/frontend/shell/shell.cpp:2000 port/frontend/shell/shell.cpp:2008 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2025 port/frontend/shell/shell.cpp:2044 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1331
+#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:481 port/frontend/shell/shell.cpp:1962 port/frontend/shell/shell.cpp:2000 port/frontend/shell/shell.cpp:2008 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2025 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2065 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1331
 #, menu
 msgid "Open"
 msgstr "열림"
@@ -2653,7 +2653,7 @@ msgstr "이미 여기에 설치되어 있습니다."
 msgid "An install is already running."
 msgstr "이미 설치가 진행 중입니다."
 
-#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3130 port/frontend/shell/shell.cpp:3159 port/frontend/shell/shell.cpp:3179 port/frontend/shell/shell.cpp:3198
+#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3159 port/frontend/shell/shell.cpp:3188 port/frontend/shell/shell.cpp:3208 port/frontend/shell/shell.cpp:3227
 #, menu
 msgid "OK"
 msgstr "확인"
@@ -2669,31 +2669,31 @@ msgstr "게임의 입력 요청"
 msgid "Some text"
 msgstr "텍스트"
 
-#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3048
+#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3077
 #, menu
 msgid "L1 R1: {0}"
 msgstr "L1 R1: {0}"
 
 #. the in-game keyboard's keys
-#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Shift: on"
 msgstr "Shift: 켬"
 
 #. the in-game keyboard's keys
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Shift"
 msgstr "Shift"
 
-#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Space"
 msgstr "스페이스"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Delete"
 msgstr "지우기"
@@ -3106,7 +3106,7 @@ msgid "Often credited to {0}"
 msgstr ""
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/remote_menu.h:29 port/frontend/shell/settings.cpp:1938 port/frontend/shell/settings.cpp:1940 port/frontend/shell/settings.cpp:4045
+#: port/app/remote_menu.h:29 port/frontend/shell/settings.cpp:1938 port/frontend/shell/settings.cpp:1940 port/frontend/shell/settings.cpp:4049
 #, menu
 msgid "Remote touch screen"
 msgstr "원격 터치스크린"
@@ -3122,7 +3122,7 @@ msgstr "{0}: 휴대폰이나 태블릿의 브라우저에서 보고 터치합니
 msgid "A phone or tablet on the PS5's network. Sound stays on the PS5."
 msgstr "PS5와 같은 네트워크에 있는 휴대폰이나 태블릿입니다. 소리는 PS5에서 나옵니다."
 
-#: port/app/remote_menu.h:108 port/frontend/shell/settings.cpp:4052
+#: port/app/remote_menu.h:108 port/frontend/shell/settings.cpp:4056
 #, menu
 msgid "Turn it off and on again once that is fixed."
 msgstr "문제를 해결한 다음 껐다가 다시 켜세요."
@@ -3161,7 +3161,8 @@ msgid "Choose a player first."
 msgstr "먼저 플레이어를 선택하세요. 타이틀 ID가 있는 게임이어야 합니다."
 
 #. beside a row held to confirm: hold Cross
-#: port/app/side_menu.h:459 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235
+#. a Settings hint: Cross held until the ring fills
+#: port/app/side_menu.h:459 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/shell.cpp:2071
 #, menu
 msgid "Hold"
 msgstr "길게 누르기"
@@ -4525,11 +4526,11 @@ msgstr[0] "DLC {0}개"
 msgid "Experimental"
 msgstr "실험적"
 
-#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2374
+#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2403
 msgid "Favourite"
 msgstr "즐겨찾기"
 
-#: port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:786 port/frontend/shell/orbit.cpp:376 port/frontend/shell/orbit.cpp:492 port/frontend/shell/shell.cpp:2010 port/frontend/shell/shell.cpp:2011 port/frontend/shell/shell.cpp:2338 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
+#: port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:786 port/frontend/shell/orbit.cpp:376 port/frontend/shell/orbit.cpp:492 port/frontend/shell/shell.cpp:2010 port/frontend/shell/shell.cpp:2011 port/frontend/shell/shell.cpp:2367 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
 msgid "Play"
 msgstr "플레이"
 
@@ -4542,7 +4543,7 @@ msgstr[0] "그래픽 팩 · {0}개 켜짐"
 msgid "Game settings · custom"
 msgstr "게임 설정 · 사용자 지정"
 
-#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2357
+#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2386
 msgid "Game settings"
 msgstr "게임 설정"
 
@@ -4663,7 +4664,7 @@ msgstr[0] "{0}개 설치됨"
 msgid "Everything found is installed already"
 msgstr "찾은 것은 모두 이미 설치되어 있습니다"
 
-#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3225
+#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3254
 msgid "Stopping…"
 msgstr "중단하는 중…"
 
@@ -4703,11 +4704,11 @@ msgstr[0] "새로 설치할 것 {0}개."
 msgid "Everything found is installed."
 msgstr "찾은 것은 모두 설치되어 있습니다."
 
-#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:256 port/frontend/shell/settings.cpp:273 port/frontend/shell/settings.cpp:297 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3184
+#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:256 port/frontend/shell/settings.cpp:273 port/frontend/shell/settings.cpp:297 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3213
 msgid "Game files"
 msgstr "게임 파일"
 
-#: port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1324 port/frontend/shell/shell.cpp:2365
+#: port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1324 port/frontend/shell/shell.cpp:2394
 msgid "Updates and DLC"
 msgstr "업데이트 및 DLC"
 
@@ -4824,7 +4825,7 @@ msgstr "환경 점검"
 msgid "Diagnostics"
 msgstr "진단"
 
-#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1358 port/frontend/shell/shell.cpp:3215
+#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1358 port/frontend/shell/shell.cpp:3244
 msgid "Getting ready"
 msgstr "Cemu 시작 중"
 
@@ -4913,12 +4914,12 @@ msgstr "깜짝 선택"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:463 port/frontend/shell/shell.cpp:2376 port/frontend/shell/shell.cpp:2396 port/frontend/shell/shell.cpp:2422 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:463 port/frontend/shell/shell.cpp:2405 port/frontend/shell/shell.cpp:2425 port/frontend/shell/shell.cpp:2451 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "컬렉션"
 
 #. the launcher's tabs
-#: port/frontend/shell/library.cpp:464 port/frontend/shell/library.cpp:796 port/frontend/shell/shell.cpp:1801 port/frontend/shell/shell.cpp:2396
+#: port/frontend/shell/library.cpp:464 port/frontend/shell/library.cpp:796 port/frontend/shell/shell.cpp:1801 port/frontend/shell/shell.cpp:2425
 msgctxt "tab"
 msgid "Library"
 msgstr "라이브러리"
@@ -4955,7 +4956,7 @@ msgstr "새 게임을 찾는 중…"
 msgid "From the last search"
 msgstr "지난번에 찾은 그대로"
 
-#: port/frontend/shell/library.cpp:809 port/frontend/shell/shell.cpp:2006 port/frontend/shell/shell.cpp:3042
+#: port/frontend/shell/library.cpp:809 port/frontend/shell/shell.cpp:2006 port/frontend/shell/shell.cpp:3071
 msgid "Search"
 msgstr "검색"
 
@@ -4968,7 +4969,7 @@ msgid "Sort: {0}"
 msgstr "정렬: {0}"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:839 port/frontend/shell/shell.cpp:2393
+#: port/frontend/shell/library.cpp:839 port/frontend/shell/shell.cpp:2422
 msgctxt "filter"
 msgid "All"
 msgstr "전체"
@@ -5583,7 +5584,7 @@ msgstr "없음(대부분의 게임은 melonDS 내장 BIOS로 실행)"
 msgid "Missing (only .wud/.wux need it)"
 msgstr "없음(.wud/.wux에만 필요)"
 
-#: port/frontend/shell/pages.cpp:1452 port/frontend/shell/shell.cpp:2926 port/frontend/shell/shell.cpp:2953
+#: port/frontend/shell/pages.cpp:1452 port/frontend/shell/shell.cpp:2955 port/frontend/shell/shell.cpp:2982
 msgid "In use"
 msgstr "사용 중"
 
@@ -6166,7 +6167,7 @@ msgstr "Dolphin이 화면을 확대·축소하는 방식입니다. 샤프 바이
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:971 port/frontend/shell/settings.cpp:1185 port/frontend/shell/settings.cpp:1224 port/frontend/shell/shell.cpp:2022 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:971 port/frontend/shell/settings.cpp:1185 port/frontend/shell/settings.cpp:1224 port/frontend/shell/shell.cpp:2078 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "기본값"
 
@@ -6798,7 +6799,7 @@ msgstr "마이크"
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr "DualSense의 마이크를 게임큐브 마이크와 Wii 스피크로 씁니다."
 
-#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2349
+#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2378
 msgid "Resume where you left off"
 msgstr "그만둔 곳에서 이어 하기"
 
@@ -7178,7 +7179,7 @@ msgstr "방향 버튼 왼쪽"
 msgid "D-pad right"
 msgstr "방향 버튼 오른쪽"
 
-#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3158 port/frontend/shell/shell.cpp:3196
+#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3187 port/frontend/shell/shell.cpp:3225
 msgid "Select"
 msgstr "선택"
 
@@ -7863,7 +7864,7 @@ msgstr "에뮬레이트되는 콘솔과 실행 방식."
 msgid "Where this system's games are."
 msgstr ""
 
-#: port/frontend/shell/settings.cpp:257 port/frontend/shell/settings.cpp:358 port/frontend/shell/shell.cpp:2360
+#: port/frontend/shell/settings.cpp:257 port/frontend/shell/settings.cpp:358 port/frontend/shell/shell.cpp:2389
 msgid "Saves"
 msgstr "세이브 데이터"
 
@@ -8057,7 +8058,7 @@ msgstr "설치됨: {0}"
 msgid "{0}: Cross to install"
 msgstr "{0}: 엑스 버튼으로 설치"
 
-#: port/frontend/shell/settings.cpp:423 port/frontend/shell/settings.cpp:1560 port/frontend/shell/settings.cpp:1678 port/frontend/shell/shell.cpp:3099
+#: port/frontend/shell/settings.cpp:423 port/frontend/shell/settings.cpp:1560 port/frontend/shell/settings.cpp:1678 port/frontend/shell/shell.cpp:3128
 msgid "Downloading…"
 msgstr "다운로드 중…"
 
@@ -9358,7 +9359,7 @@ msgid "Installs a CIA file. Updates and DLC join their game; games join the libr
 msgstr "Azahar의 Install CIA처럼 CIA를 3DS 저장 공간에 설치합니다. 업데이트나 DLC는 해당 게임에 추가되고, 게임은 라이브러리에 추가됩니다. 진행 중에 원 버튼을 누르면 취소합니다."
 
 #. Settings > Game files: a row opening the list of every system's folder; {0} how many have a folder of their own, {1} how many systems
-#: port/frontend/shell/settings.cpp:1355 port/frontend/shell/shell.cpp:3185
+#: port/frontend/shell/settings.cpp:1355 port/frontend/shell/shell.cpp:3214
 msgid "A folder for each system"
 msgstr "시스템마다 폴더 하나"
 
@@ -10718,7 +10719,7 @@ msgstr "포트는 1부터 65535까지의 숫자입니다."
 msgid "Password (leave empty if none)"
 msgstr "비밀번호(비워 두면 없음)"
 
-#: port/frontend/shell/settings.cpp:3571 port/frontend/shell/shell.cpp:1356 port/frontend/shell/shell.cpp:3215
+#: port/frontend/shell/settings.cpp:3571 port/frontend/shell/shell.cpp:1356 port/frontend/shell/shell.cpp:3244
 msgid "Starting the 3DS"
 msgstr "3DS 시작 중"
 
@@ -10810,24 +10811,24 @@ msgstr "{0}: saves-before로 옮겼습니다"
 msgid "Done. Using the system's settings again"
 msgstr "완료: 해당 모드의 설정으로 되돌렸습니다"
 
-#: port/frontend/shell/settings.cpp:4045
+#: port/frontend/shell/settings.cpp:4049
 msgid "Scan it, or open"
 msgstr "스캔하거나 열기"
 
-#: port/frontend/shell/settings.cpp:4051
+#: port/frontend/shell/settings.cpp:4055
 msgid "Use a device on the same network as the PS5. No app needed. Sound stays on the PS5. Anyone on the network can open it."
 msgstr "PS5와 같은 네트워크에서 씁니다. 설치할 것은 없고 브라우저만 있으면 됩니다. 소리는 PS5에서 나옵니다. 네트워크의 어떤 브라우저든 보고 터치할 수 있습니다."
 
-#: port/frontend/shell/settings.cpp:4081
+#: port/frontend/shell/settings.cpp:4085
 msgid "Support Playtendeux"
 msgstr "Playtendeux 후원"
 
-#: port/frontend/shell/settings.cpp:4092
+#: port/frontend/shell/settings.cpp:4096
 msgid "Playtendeux is free. If you enjoy it, you can support its work here."
 msgstr "Playtendeux는 무료입니다. 게임을 다시 즐길 수 있게 되었다면 여기서 개발을 후원할 수 있습니다."
 
 #. above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
-#: port/frontend/shell/settings.cpp:4152 port/frontend/shell/settings.cpp:4189
+#: port/frontend/shell/settings.cpp:4156 port/frontend/shell/settings.cpp:4193
 msgid "{0} settings"
 msgstr "{0} 설정"
 
@@ -11705,11 +11706,11 @@ msgstr "설정"
 msgid "Timeline"
 msgstr "타임라인"
 
-#: port/frontend/shell/shell.cpp:1952 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:3071
+#: port/frontend/shell/shell.cpp:1952 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:3100
 msgid "Done"
 msgstr "완료"
 
-#: port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2043 port/frontend/shell/shell.cpp:3161 port/frontend/shell/shell.cpp:3229
+#: port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2043 port/frontend/shell/shell.cpp:3190 port/frontend/shell/shell.cpp:3258
 msgid "Cancel"
 msgstr "취소"
 
@@ -11718,7 +11719,7 @@ msgid "Close"
 msgstr "닫기"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2022 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2030 port/frontend/shell/shell.cpp:2036
+#: port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2079
 msgid "More info"
 msgstr "자세히"
 
@@ -11791,180 +11792,180 @@ msgstr "연결"
 msgid "Hold to set up"
 msgstr "길게 눌러 구성"
 
-#: port/frontend/shell/shell.cpp:2352
+#: port/frontend/shell/shell.cpp:2381
 msgid "Game hub"
 msgstr "게임 허브"
 
-#: port/frontend/shell/shell.cpp:2357
+#: port/frontend/shell/shell.cpp:2386
 msgid "Game settings: custom"
 msgstr "게임 설정: 사용자 지정"
 
-#: port/frontend/shell/shell.cpp:2364
+#: port/frontend/shell/shell.cpp:2393
 msgid "Add mods from USB"
 msgstr "USB에서 모드 추가"
 
-#: port/frontend/shell/shell.cpp:2373 port/frontend/shell/shell.cpp:2826 port/frontend/shell/shell.cpp:2841
+#: port/frontend/shell/shell.cpp:2402 port/frontend/shell/shell.cpp:2855 port/frontend/shell/shell.cpp:2870
 msgid "Remove its update or DLC"
 msgstr "업데이트 또는 DLC 제거"
 
-#: port/frontend/shell/shell.cpp:2374
+#: port/frontend/shell/shell.cpp:2403
 msgid "Not a favourite"
 msgstr "즐겨찾기에서 삭제"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2378 port/frontend/shell/shell.cpp:2878
+#: port/frontend/shell/shell.cpp:2407 port/frontend/shell/shell.cpp:2907
 msgid "Show in the Library"
 msgstr "라이브러리에 다시 표시"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2378
+#: port/frontend/shell/shell.cpp:2407
 msgid "Hide from the Library"
 msgstr "라이브러리에서 숨기기"
 
-#: port/frontend/shell/shell.cpp:2380
+#: port/frontend/shell/shell.cpp:2409
 msgid "Remove from home screen"
 msgstr "홈 화면에서 제거"
 
-#: port/frontend/shell/shell.cpp:2382
+#: port/frontend/shell/shell.cpp:2411
 msgid "Add to home screen"
 msgstr "홈 화면에 추가"
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2406 port/frontend/shell/shell.cpp:2425
+#: port/frontend/shell/shell.cpp:2435 port/frontend/shell/shell.cpp:2454
 msgid "New collection"
 msgstr "새 컬렉션"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2413
+#: port/frontend/shell/shell.cpp:2442
 msgid "Could not save the collection"
 msgstr "컬렉션을 저장할 수 없습니다"
 
-#: port/frontend/shell/shell.cpp:2812
+#: port/frontend/shell/shell.cpp:2841
 msgid "The update"
 msgstr "업데이트"
 
-#: port/frontend/shell/shell.cpp:2817
+#: port/frontend/shell/shell.cpp:2846
 msgid "The DLC"
 msgstr "DLC"
 
-#: port/frontend/shell/shell.cpp:2822
+#: port/frontend/shell/shell.cpp:2851
 msgid "The update and the DLC"
 msgstr "업데이트와 DLC"
 
 #. after a Wii U game's update or DLC is removed: Updates and DLC (the game's Options) installs it again
-#: port/frontend/shell/shell.cpp:2833
+#: port/frontend/shell/shell.cpp:2862
 msgid "Removed. Reinstall it from Updates and DLC."
 msgstr "제거했습니다. 업데이트 및 DLC에서 다시 넣을 수 있습니다."
 
-#: port/frontend/shell/shell.cpp:2835
+#: port/frontend/shell/shell.cpp:2864
 msgid "Removed. Reinstall it with Install a CIA file."
 msgstr "제거했습니다. CIA 파일 설치로 다시 넣을 수 있습니다."
 
 #. {0} is the system's reason, as it gives it
-#: port/frontend/shell/shell.cpp:2840
+#: port/frontend/shell/shell.cpp:2869
 msgid "Some files could not be removed: {0}"
 msgstr "전부 제거하지 못했습니다: {0}"
 
-#: port/frontend/shell/shell.cpp:2867
+#: port/frontend/shell/shell.cpp:2896
 msgid "Added to Favourites"
 msgstr "즐겨찾기에 추가했습니다"
 
-#: port/frontend/shell/shell.cpp:2867
+#: port/frontend/shell/shell.cpp:2896
 msgid "Removed from Favourites"
 msgstr "즐겨찾기에서 삭제했습니다"
 
-#: port/frontend/shell/shell.cpp:2880
+#: port/frontend/shell/shell.cpp:2909
 msgid "Hidden. Find it with the Hidden filter or Search."
 msgstr "숨겼습니다. 라이브러리의 숨김 필터에 있고, 검색으로도 찾을 수 있습니다."
 
 #. a game just hidden from the Library while its filters' row is off: Search still lists it
-#: port/frontend/shell/shell.cpp:2883
+#: port/frontend/shell/shell.cpp:2912
 msgid "Hidden. Find it with Search."
 msgstr "숨겼습니다. 검색으로 찾을 수 있습니다."
 
-#: port/frontend/shell/shell.cpp:3093
+#: port/frontend/shell/shell.cpp:3122
 msgid "Playtendeux {0} is out"
 msgstr "Playtendeux {0} 출시"
 
-#: port/frontend/shell/shell.cpp:3094
+#: port/frontend/shell/shell.cpp:3123
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "{0} 버전입니다. 지금 다운로드해서 설치하시겠습니까? 게임, 세이브 데이터, 설정은 그대로입니다."
 
-#: port/frontend/shell/shell.cpp:3095
+#: port/frontend/shell/shell.cpp:3124
 msgid "Update now"
 msgstr "지금 업데이트"
 
-#: port/frontend/shell/shell.cpp:3095 port/frontend/shell/shell.cpp:3119 port/frontend/shell/shell.cpp:3158 port/frontend/shell/shell.cpp:3179 port/frontend/shell/shell.cpp:3196
+#: port/frontend/shell/shell.cpp:3124 port/frontend/shell/shell.cpp:3148 port/frontend/shell/shell.cpp:3187 port/frontend/shell/shell.cpp:3208 port/frontend/shell/shell.cpp:3225
 msgid "Later"
 msgstr "나중에"
 
-#: port/frontend/shell/shell.cpp:3095
+#: port/frontend/shell/shell.cpp:3124
 msgid "Skip this version"
 msgstr "이 버전 건너뛰기"
 
-#: port/frontend/shell/shell.cpp:3098 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3108
+#: port/frontend/shell/shell.cpp:3127 port/frontend/shell/shell.cpp:3132 port/frontend/shell/shell.cpp:3137
 msgid "Updating to {0}"
 msgstr "{0} 버전으로 업데이트 중"
 
-#: port/frontend/shell/shell.cpp:3099
+#: port/frontend/shell/shell.cpp:3128
 msgid "Downloading: {0} of {1} MB"
 msgstr "다운로드 중: {0}/{1}MB"
 
-#: port/frontend/shell/shell.cpp:3104
+#: port/frontend/shell/shell.cpp:3133
 msgid "Checking the download"
 msgstr "다운로드 확인 중"
 
-#: port/frontend/shell/shell.cpp:3109
+#: port/frontend/shell/shell.cpp:3138
 msgid "Installing"
 msgstr "설치 중"
 
-#: port/frontend/shell/shell.cpp:3113
+#: port/frontend/shell/shell.cpp:3142
 msgid "{0} is installed"
 msgstr "{0} 버전 설치됨"
 
-#: port/frontend/shell/shell.cpp:3115 port/frontend/shell/shell.cpp:3172
+#: port/frontend/shell/shell.cpp:3144 port/frontend/shell/shell.cpp:3201
 msgid "Restarting Playtendeux…"
 msgstr "Playtendeux를 다시 시작하는 중…"
 
-#: port/frontend/shell/shell.cpp:3119 port/frontend/shell/shell.cpp:3124
+#: port/frontend/shell/shell.cpp:3148 port/frontend/shell/shell.cpp:3153
 msgid "Restart now"
 msgstr "지금 다시 시작"
 
-#: port/frontend/shell/shell.cpp:3123
+#: port/frontend/shell/shell.cpp:3152
 msgid "Playtendeux will restart to finish the update."
 msgstr "업데이트를 마치기 위해 Playtendeux를 다시 시작합니다."
 
-#: port/frontend/shell/shell.cpp:3128
+#: port/frontend/shell/shell.cpp:3157
 msgid "The update did not finish"
 msgstr "업데이트가 끝나지 않았습니다"
 
-#: port/frontend/shell/shell.cpp:3129
+#: port/frontend/shell/shell.cpp:3158
 msgid "Playtendeux is still {0}."
 msgstr "Playtendeux는 아직 {0} 버전입니다."
 
-#: port/frontend/shell/shell.cpp:3132
+#: port/frontend/shell/shell.cpp:3161
 msgid "Checking for updates"
 msgstr "업데이트 확인 중"
 
-#: port/frontend/shell/shell.cpp:3138
+#: port/frontend/shell/shell.cpp:3167
 msgid "Playtendeux update"
 msgstr "Playtendeux 업데이트"
 
-#: port/frontend/shell/shell.cpp:3159
+#: port/frontend/shell/shell.cpp:3188
 msgid "Restart"
 msgstr "다시 시작"
 
 #. {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-#: port/frontend/shell/shell.cpp:3175
+#: port/frontend/shell/shell.cpp:3204
 msgid "Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendeux restarts to do it."
 msgstr "Wii U, 3DS, DS, Switch 파일이 각자의 폴더로 옮겨집니다: {0}. 같은 드라이브에서 옮기고 복사하지 않으므로 크기와 상관없이 잠깐이면 됩니다. 이를 위해 Playtendeux가 다시 시작됩니다."
 
-#: port/frontend/shell/shell.cpp:3179
+#: port/frontend/shell/shell.cpp:3208
 msgid "Reorganize"
 msgstr "정리하기"
 
 #. under an archived game's name while it is unpacked, the first time it starts
-#: port/frontend/shell/shell.cpp:3218
+#: port/frontend/shell/shell.cpp:3247
 msgid "Unpacking the game. This only happens once."
 msgstr "압축 파일에서 게임의 압축을 푸는 중입니다. 한 번만 하며, 사본은 다음 실행을 위해 보관됩니다."
 

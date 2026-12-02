@@ -478,7 +478,7 @@ msgstr ""
 msgid "the PS5 Vulkan driver did not start"
 msgstr "le pilote Vulkan de la PS5 n’a pas démarré"
 
-#: port/app/emulator.cpp:537 port/frontend/shell/settings.cpp:3698 port/frontend/shell/shell.cpp:2514
+#: port/app/emulator.cpp:537 port/frontend/shell/settings.cpp:3698 port/frontend/shell/shell.cpp:2543
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux ne peut pas écrire dans {0}. Le HEN est-il chargé ?"
 
@@ -1404,7 +1404,7 @@ msgstr "Lecture des packs…"
 msgid "There are no graphic packs for this game."
 msgstr "Les packs graphiques de la communauté n’en ont aucun pour ce jeu."
 
-#: port/app/ingame.cpp:277 port/app/ingame.cpp:399 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:308 port/frontend/shell/shell.cpp:2363
+#: port/app/ingame.cpp:277 port/app/ingame.cpp:399 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:308 port/frontend/shell/shell.cpp:2392
 #, menu
 msgid "Graphic packs"
 msgstr "Packs graphiques"
@@ -1748,12 +1748,12 @@ msgstr "Non scanné (erreur {0})"
 msgid "Running"
 msgstr "En cours"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:483 port/frontend/shell/orbit.cpp:849 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:1960 port/frontend/shell/shell.cpp:2004 port/frontend/shell/shell.cpp:2013 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:3158 port/frontend/shell/shell.cpp:3196
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:483 port/frontend/shell/orbit.cpp:849 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:1960 port/frontend/shell/shell.cpp:2004 port/frontend/shell/shell.cpp:2013 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2069 port/frontend/shell/shell.cpp:2074 port/frontend/shell/shell.cpp:3187 port/frontend/shell/shell.cpp:3225
 #, menu
 msgid "Choose"
 msgstr "Choisir"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2022 port/frontend/shell/shell.cpp:2030 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2047
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2033 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2047 port/frontend/shell/shell.cpp:2063 port/frontend/shell/shell.cpp:2076
 #, menu
 msgid "Change"
 msgstr "Modifier"
@@ -1764,7 +1764,7 @@ msgid "Back to the game"
 msgstr "Retour au jeu"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:479 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:1988 port/frontend/shell/shell.cpp:2014 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2022 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2030 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2040 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2048 port/frontend/shell/timeline.cpp:1335
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:479 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:1988 port/frontend/shell/shell.cpp:2014 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2040 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2048 port/frontend/shell/shell.cpp:2080 port/frontend/shell/timeline.cpp:1335
 #, menu
 msgid "Back"
 msgstr "Retour"
@@ -2260,7 +2260,7 @@ msgstr "{0} sur {1} activés"
 msgid "Achievements"
 msgstr "Succès"
 
-#: port/app/ingame3ds.cpp:753 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:328 port/frontend/shell/pages.cpp:945 port/frontend/shell/pages.cpp:1347 port/frontend/shell/shell.cpp:3225
+#: port/app/ingame3ds.cpp:753 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:328 port/frontend/shell/pages.cpp:945 port/frontend/shell/pages.cpp:1347 port/frontend/shell/shell.cpp:3254
 #, menu
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
@@ -2368,7 +2368,7 @@ msgstr "Couvercle"
 msgid "Closed"
 msgstr "Fermé"
 
-#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:481 port/frontend/shell/shell.cpp:1962 port/frontend/shell/shell.cpp:2000 port/frontend/shell/shell.cpp:2008 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2025 port/frontend/shell/shell.cpp:2044 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1331
+#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:481 port/frontend/shell/shell.cpp:1962 port/frontend/shell/shell.cpp:2000 port/frontend/shell/shell.cpp:2008 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2025 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2065 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1331
 #, menu
 msgid "Open"
 msgstr "Ouvrir"
@@ -2660,7 +2660,7 @@ msgstr "C’est déjà là qu’il est installé."
 msgid "An install is already running."
 msgstr "Une installation est déjà en cours."
 
-#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3130 port/frontend/shell/shell.cpp:3159 port/frontend/shell/shell.cpp:3179 port/frontend/shell/shell.cpp:3198
+#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3159 port/frontend/shell/shell.cpp:3188 port/frontend/shell/shell.cpp:3208 port/frontend/shell/shell.cpp:3227
 #, menu
 msgid "OK"
 msgstr "OK"
@@ -2676,31 +2676,31 @@ msgstr "Le jeu demande"
 msgid "Some text"
 msgstr "Du texte"
 
-#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3048
+#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3077
 #, menu
 msgid "L1 R1: {0}"
 msgstr "L1 R1 : {0}"
 
 #. the in-game keyboard's keys
-#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Shift: on"
 msgstr "Maj : activée"
 
 #. the in-game keyboard's keys
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Shift"
 msgstr "Maj"
 
-#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Space"
 msgstr "Espace"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3071
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:3100
 #, menu
 msgid "Delete"
 msgstr "Effacer"
@@ -3113,7 +3113,7 @@ msgid "Often credited to {0}"
 msgstr ""
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/remote_menu.h:29 port/frontend/shell/settings.cpp:1938 port/frontend/shell/settings.cpp:1940 port/frontend/shell/settings.cpp:4045
+#: port/app/remote_menu.h:29 port/frontend/shell/settings.cpp:1938 port/frontend/shell/settings.cpp:1940 port/frontend/shell/settings.cpp:4049
 #, menu
 msgid "Remote touch screen"
 msgstr "Écran tactile à distance"
@@ -3129,7 +3129,7 @@ msgstr "{0} dans le navigateur d’un téléphone ou d’une tablette, au touche
 msgid "A phone or tablet on the PS5's network. Sound stays on the PS5."
 msgstr "Un téléphone ou une tablette sur le réseau de la PS5. Le son reste sur la PS5."
 
-#: port/app/remote_menu.h:108 port/frontend/shell/settings.cpp:4052
+#: port/app/remote_menu.h:108 port/frontend/shell/settings.cpp:4056
 #, menu
 msgid "Turn it off and on again once that is fixed."
 msgstr "Désactivez-le puis réactivez-le une fois le problème réglé."
@@ -3168,7 +3168,8 @@ msgid "Choose a player first."
 msgstr "Choisissez d’abord un joueur, pour un jeu avec un ID de titre."
 
 #. beside a row held to confirm: hold Cross
-#: port/app/side_menu.h:459 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235
+#. a Settings hint: Cross held until the ring fills
+#: port/app/side_menu.h:459 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/shell.cpp:2071
 #, menu
 msgid "Hold"
 msgstr "Maintenir"
@@ -4546,11 +4547,11 @@ msgstr[1] "{0} DLC"
 msgid "Experimental"
 msgstr "Expérimental"
 
-#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2374
+#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2403
 msgid "Favourite"
 msgstr "Favori"
 
-#: port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:786 port/frontend/shell/orbit.cpp:376 port/frontend/shell/orbit.cpp:492 port/frontend/shell/shell.cpp:2010 port/frontend/shell/shell.cpp:2011 port/frontend/shell/shell.cpp:2338 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
+#: port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:786 port/frontend/shell/orbit.cpp:376 port/frontend/shell/orbit.cpp:492 port/frontend/shell/shell.cpp:2010 port/frontend/shell/shell.cpp:2011 port/frontend/shell/shell.cpp:2367 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
 msgid "Play"
 msgstr "Jouer"
 
@@ -4564,7 +4565,7 @@ msgstr[1] "Packs graphiques · {0} activés"
 msgid "Game settings · custom"
 msgstr "Paramètres du jeu · personnalisés"
 
-#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2357
+#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2386
 msgid "Game settings"
 msgstr "Paramètres du jeu"
 
@@ -4687,7 +4688,7 @@ msgstr[1] "{0} installés"
 msgid "Everything found is installed already"
 msgstr "Tout ce qui a été trouvé est déjà installé"
 
-#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3225
+#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3254
 msgid "Stopping…"
 msgstr "Arrêt…"
 
@@ -4728,11 +4729,11 @@ msgstr[1] "{0} nouveaux à installer."
 msgid "Everything found is installed."
 msgstr "Tout ce qui a été trouvé est installé."
 
-#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:256 port/frontend/shell/settings.cpp:273 port/frontend/shell/settings.cpp:297 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3184
+#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:256 port/frontend/shell/settings.cpp:273 port/frontend/shell/settings.cpp:297 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3213
 msgid "Game files"
 msgstr "Fichiers de jeu"
 
-#: port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1324 port/frontend/shell/shell.cpp:2365
+#: port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1324 port/frontend/shell/shell.cpp:2394
 msgid "Updates and DLC"
 msgstr "Mises à jour et DLC"
 
@@ -4851,7 +4852,7 @@ msgstr "Vérification de la configuration"
 msgid "Diagnostics"
 msgstr "Diagnostic"
 
-#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1358 port/frontend/shell/shell.cpp:3215
+#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1358 port/frontend/shell/shell.cpp:3244
 msgid "Getting ready"
 msgstr "Démarrage de Cemu"
 
@@ -4940,12 +4941,12 @@ msgstr "Surprenez-moi"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:463 port/frontend/shell/shell.cpp:2376 port/frontend/shell/shell.cpp:2396 port/frontend/shell/shell.cpp:2422 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:463 port/frontend/shell/shell.cpp:2405 port/frontend/shell/shell.cpp:2425 port/frontend/shell/shell.cpp:2451 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Collections"
 
 #. the launcher's tabs
-#: port/frontend/shell/library.cpp:464 port/frontend/shell/library.cpp:796 port/frontend/shell/shell.cpp:1801 port/frontend/shell/shell.cpp:2396
+#: port/frontend/shell/library.cpp:464 port/frontend/shell/library.cpp:796 port/frontend/shell/shell.cpp:1801 port/frontend/shell/shell.cpp:2425
 msgctxt "tab"
 msgid "Library"
 msgstr "Bibliothèque"
@@ -4982,7 +4983,7 @@ msgstr "Recherche de nouveaux jeux…"
 msgid "From the last search"
 msgstr "Comme la dernière fois"
 
-#: port/frontend/shell/library.cpp:809 port/frontend/shell/shell.cpp:2006 port/frontend/shell/shell.cpp:3042
+#: port/frontend/shell/library.cpp:809 port/frontend/shell/shell.cpp:2006 port/frontend/shell/shell.cpp:3071
 msgid "Search"
 msgstr "Rechercher"
 
@@ -4995,7 +4996,7 @@ msgid "Sort: {0}"
 msgstr "Tri : {0}"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:839 port/frontend/shell/shell.cpp:2393
+#: port/frontend/shell/library.cpp:839 port/frontend/shell/shell.cpp:2422
 msgctxt "filter"
 msgid "All"
 msgstr "Tous"
@@ -5611,7 +5612,7 @@ msgstr "Absent (le BIOS intégré de melonDS fait tourner la plupart des jeux)"
 msgid "Missing (only .wud/.wux need it)"
 msgstr "Manquant (seuls les .wud/.wux en ont besoin)"
 
-#: port/frontend/shell/pages.cpp:1452 port/frontend/shell/shell.cpp:2926 port/frontend/shell/shell.cpp:2953
+#: port/frontend/shell/pages.cpp:1452 port/frontend/shell/shell.cpp:2955 port/frontend/shell/shell.cpp:2982
 msgid "In use"
 msgstr "Utilisé"
 
@@ -6194,7 +6195,7 @@ msgstr "La façon dont Dolphin met son image à l'échelle. Le bilinéaire net g
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:971 port/frontend/shell/settings.cpp:1185 port/frontend/shell/settings.cpp:1224 port/frontend/shell/shell.cpp:2022 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:971 port/frontend/shell/settings.cpp:1185 port/frontend/shell/settings.cpp:1224 port/frontend/shell/shell.cpp:2078 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "Par défaut"
 
@@ -6826,7 +6827,7 @@ msgstr "Micro"
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr "Le micro de la DualSense comme micro GameCube et Wii Speak."
 
-#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2349
+#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2378
 msgid "Resume where you left off"
 msgstr "Reprendre là où vous en étiez"
 
@@ -7206,7 +7207,7 @@ msgstr "Croix gauche"
 msgid "D-pad right"
 msgstr "Croix droite"
 
-#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3158 port/frontend/shell/shell.cpp:3196
+#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3187 port/frontend/shell/shell.cpp:3225
 msgid "Select"
 msgstr "Sélectionner"
 
@@ -7895,7 +7896,7 @@ msgstr "La console émulée, et comment elle tourne."
 msgid "Where this system's games are."
 msgstr ""
 
-#: port/frontend/shell/settings.cpp:257 port/frontend/shell/settings.cpp:358 port/frontend/shell/shell.cpp:2360
+#: port/frontend/shell/settings.cpp:257 port/frontend/shell/settings.cpp:358 port/frontend/shell/shell.cpp:2389
 msgid "Saves"
 msgstr "Sauvegardes"
 
@@ -8089,7 +8090,7 @@ msgstr "Installé : {0}"
 msgid "{0}: Cross to install"
 msgstr "{0} : Croix pour installer"
 
-#: port/frontend/shell/settings.cpp:423 port/frontend/shell/settings.cpp:1560 port/frontend/shell/settings.cpp:1678 port/frontend/shell/shell.cpp:3099
+#: port/frontend/shell/settings.cpp:423 port/frontend/shell/settings.cpp:1560 port/frontend/shell/settings.cpp:1678 port/frontend/shell/shell.cpp:3128
 msgid "Downloading…"
 msgstr "Téléchargement…"
 
@@ -9396,7 +9397,7 @@ msgid "Installs a CIA file. Updates and DLC join their game; games join the libr
 msgstr "Installe un CIA dans le stockage de la 3DS, comme Install CIA d’Azahar : une mise à jour ou un DLC rejoint son jeu, et un jeu rejoint la bibliothèque. Rond annule pendant l’opération."
 
 #. Settings > Game files: a row opening the list of every system's folder; {0} how many have a folder of their own, {1} how many systems
-#: port/frontend/shell/settings.cpp:1355 port/frontend/shell/shell.cpp:3185
+#: port/frontend/shell/settings.cpp:1355 port/frontend/shell/shell.cpp:3214
 msgid "A folder for each system"
 msgstr "Un dossier pour chaque système"
 
@@ -10764,7 +10765,7 @@ msgstr "Un port est un nombre de 1 à 65535."
 msgid "Password (leave empty if none)"
 msgstr "Son mot de passe (vide : aucun)"
 
-#: port/frontend/shell/settings.cpp:3571 port/frontend/shell/shell.cpp:1356 port/frontend/shell/shell.cpp:3215
+#: port/frontend/shell/settings.cpp:3571 port/frontend/shell/shell.cpp:1356 port/frontend/shell/shell.cpp:3244
 msgid "Starting the 3DS"
 msgstr "Démarrage de la 3DS"
 
@@ -10857,24 +10858,24 @@ msgstr "{0} : déplacé dans saves-before"
 msgid "Done. Using the system's settings again"
 msgstr "Terminé : retour aux paramètres de son côté"
 
-#: port/frontend/shell/settings.cpp:4045
+#: port/frontend/shell/settings.cpp:4049
 msgid "Scan it, or open"
 msgstr "Scannez-le, ou ouvrez"
 
-#: port/frontend/shell/settings.cpp:4051
+#: port/frontend/shell/settings.cpp:4055
 msgid "Use a device on the same network as the PS5. No app needed. Sound stays on the PS5. Anyone on the network can open it."
 msgstr "Même réseau que la PS5. Rien à installer : le navigateur suffit. Le son reste sur la PS5. Tout navigateur du réseau peut le voir et le toucher."
 
-#: port/frontend/shell/settings.cpp:4081
+#: port/frontend/shell/settings.cpp:4085
 msgid "Support Playtendeux"
 msgstr "Soutenir Playtendeux"
 
-#: port/frontend/shell/settings.cpp:4092
+#: port/frontend/shell/settings.cpp:4096
 msgid "Playtendeux is free. If you enjoy it, you can support its work here."
 msgstr "Playtendeux est gratuit. S’il vous rend vos jeux, vous pouvez soutenir son travail ici."
 
 #. above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
-#: port/frontend/shell/settings.cpp:4152 port/frontend/shell/settings.cpp:4189
+#: port/frontend/shell/settings.cpp:4156 port/frontend/shell/settings.cpp:4193
 msgid "{0} settings"
 msgstr "Paramètres {0}"
 
@@ -11765,11 +11766,11 @@ msgstr "Paramètres"
 msgid "Timeline"
 msgstr "Frise"
 
-#: port/frontend/shell/shell.cpp:1952 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:3071
+#: port/frontend/shell/shell.cpp:1952 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:3100
 msgid "Done"
 msgstr "Terminé"
 
-#: port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2043 port/frontend/shell/shell.cpp:3161 port/frontend/shell/shell.cpp:3229
+#: port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2043 port/frontend/shell/shell.cpp:3190 port/frontend/shell/shell.cpp:3258
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -11778,7 +11779,7 @@ msgid "Close"
 msgstr "Fermer"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2022 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2030 port/frontend/shell/shell.cpp:2036
+#: port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:2021 port/frontend/shell/shell.cpp:2029 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2079
 msgid "More info"
 msgstr "En savoir plus"
 
@@ -11851,180 +11852,180 @@ msgstr "Se connecter"
 msgid "Hold to set up"
 msgstr "Maintenir pour configurer"
 
-#: port/frontend/shell/shell.cpp:2352
+#: port/frontend/shell/shell.cpp:2381
 msgid "Game hub"
 msgstr "Fiche du jeu"
 
-#: port/frontend/shell/shell.cpp:2357
+#: port/frontend/shell/shell.cpp:2386
 msgid "Game settings: custom"
 msgstr "Paramètres du jeu : personnalisés"
 
-#: port/frontend/shell/shell.cpp:2364
+#: port/frontend/shell/shell.cpp:2393
 msgid "Add mods from USB"
 msgstr "Ajouter des mods depuis l’USB"
 
-#: port/frontend/shell/shell.cpp:2373 port/frontend/shell/shell.cpp:2826 port/frontend/shell/shell.cpp:2841
+#: port/frontend/shell/shell.cpp:2402 port/frontend/shell/shell.cpp:2855 port/frontend/shell/shell.cpp:2870
 msgid "Remove its update or DLC"
 msgstr "Retirer sa mise à jour ou son DLC"
 
-#: port/frontend/shell/shell.cpp:2374
+#: port/frontend/shell/shell.cpp:2403
 msgid "Not a favourite"
 msgstr "Retirer des favoris"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2378 port/frontend/shell/shell.cpp:2878
+#: port/frontend/shell/shell.cpp:2407 port/frontend/shell/shell.cpp:2907
 msgid "Show in the Library"
 msgstr "De retour dans la bibliothèque"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2378
+#: port/frontend/shell/shell.cpp:2407
 msgid "Hide from the Library"
 msgstr "Masquer dans la bibliothèque"
 
-#: port/frontend/shell/shell.cpp:2380
+#: port/frontend/shell/shell.cpp:2409
 msgid "Remove from home screen"
 msgstr "Retirer de l’écran d’accueil"
 
-#: port/frontend/shell/shell.cpp:2382
+#: port/frontend/shell/shell.cpp:2411
 msgid "Add to home screen"
 msgstr "Ajouter à l’écran d’accueil"
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2406 port/frontend/shell/shell.cpp:2425
+#: port/frontend/shell/shell.cpp:2435 port/frontend/shell/shell.cpp:2454
 msgid "New collection"
 msgstr "Nouvelle collection"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2413
+#: port/frontend/shell/shell.cpp:2442
 msgid "Could not save the collection"
 msgstr "Impossible d’enregistrer la collection"
 
-#: port/frontend/shell/shell.cpp:2812
+#: port/frontend/shell/shell.cpp:2841
 msgid "The update"
 msgstr "La mise à jour"
 
-#: port/frontend/shell/shell.cpp:2817
+#: port/frontend/shell/shell.cpp:2846
 msgid "The DLC"
 msgstr "Le DLC"
 
-#: port/frontend/shell/shell.cpp:2822
+#: port/frontend/shell/shell.cpp:2851
 msgid "The update and the DLC"
 msgstr "La mise à jour et le DLC"
 
 #. after a Wii U game's update or DLC is removed: Updates and DLC (the game's Options) installs it again
-#: port/frontend/shell/shell.cpp:2833
+#: port/frontend/shell/shell.cpp:2862
 msgid "Removed. Reinstall it from Updates and DLC."
 msgstr "Retiré. Mises à jour et DLC le remet."
 
-#: port/frontend/shell/shell.cpp:2835
+#: port/frontend/shell/shell.cpp:2864
 msgid "Removed. Reinstall it with Install a CIA file."
 msgstr "Retiré. Installer un fichier CIA le remet."
 
 #. {0} is the system's reason, as it gives it
-#: port/frontend/shell/shell.cpp:2840
+#: port/frontend/shell/shell.cpp:2869
 msgid "Some files could not be removed: {0}"
 msgstr "Tout n’a pas pu être retiré : {0}"
 
-#: port/frontend/shell/shell.cpp:2867
+#: port/frontend/shell/shell.cpp:2896
 msgid "Added to Favourites"
 msgstr "Ajouté aux favoris"
 
-#: port/frontend/shell/shell.cpp:2867
+#: port/frontend/shell/shell.cpp:2896
 msgid "Removed from Favourites"
 msgstr "Retiré des favoris"
 
-#: port/frontend/shell/shell.cpp:2880
+#: port/frontend/shell/shell.cpp:2909
 msgid "Hidden. Find it with the Hidden filter or Search."
 msgstr "Masqué. Le filtre Masqués de la bibliothèque l’affiche, et Rechercher le trouve."
 
 #. a game just hidden from the Library while its filters' row is off: Search still lists it
-#: port/frontend/shell/shell.cpp:2883
+#: port/frontend/shell/shell.cpp:2912
 msgid "Hidden. Find it with Search."
 msgstr "Masqué. Rechercher le trouve."
 
-#: port/frontend/shell/shell.cpp:3093
+#: port/frontend/shell/shell.cpp:3122
 msgid "Playtendeux {0} is out"
 msgstr "Playtendeux {0} est disponible"
 
-#: port/frontend/shell/shell.cpp:3094
+#: port/frontend/shell/shell.cpp:3123
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Vous avez {0}. Télécharger et installer la nouvelle version maintenant ? Vos jeux, sauvegardes et paramètres restent tels quels."
 
-#: port/frontend/shell/shell.cpp:3095
+#: port/frontend/shell/shell.cpp:3124
 msgid "Update now"
 msgstr "Mettre à jour"
 
-#: port/frontend/shell/shell.cpp:3095 port/frontend/shell/shell.cpp:3119 port/frontend/shell/shell.cpp:3158 port/frontend/shell/shell.cpp:3179 port/frontend/shell/shell.cpp:3196
+#: port/frontend/shell/shell.cpp:3124 port/frontend/shell/shell.cpp:3148 port/frontend/shell/shell.cpp:3187 port/frontend/shell/shell.cpp:3208 port/frontend/shell/shell.cpp:3225
 msgid "Later"
 msgstr "Plus tard"
 
-#: port/frontend/shell/shell.cpp:3095
+#: port/frontend/shell/shell.cpp:3124
 msgid "Skip this version"
 msgstr "Ignorer cette version"
 
-#: port/frontend/shell/shell.cpp:3098 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3108
+#: port/frontend/shell/shell.cpp:3127 port/frontend/shell/shell.cpp:3132 port/frontend/shell/shell.cpp:3137
 msgid "Updating to {0}"
 msgstr "Mise à jour vers {0}"
 
-#: port/frontend/shell/shell.cpp:3099
+#: port/frontend/shell/shell.cpp:3128
 msgid "Downloading: {0} of {1} MB"
 msgstr "Téléchargement : {0} sur {1} Mo"
 
-#: port/frontend/shell/shell.cpp:3104
+#: port/frontend/shell/shell.cpp:3133
 msgid "Checking the download"
 msgstr "Vérification du téléchargement"
 
-#: port/frontend/shell/shell.cpp:3109
+#: port/frontend/shell/shell.cpp:3138
 msgid "Installing"
 msgstr "Installation"
 
-#: port/frontend/shell/shell.cpp:3113
+#: port/frontend/shell/shell.cpp:3142
 msgid "{0} is installed"
 msgstr "{0} est installé"
 
-#: port/frontend/shell/shell.cpp:3115 port/frontend/shell/shell.cpp:3172
+#: port/frontend/shell/shell.cpp:3144 port/frontend/shell/shell.cpp:3201
 msgid "Restarting Playtendeux…"
 msgstr "Redémarrage de Playtendeux…"
 
-#: port/frontend/shell/shell.cpp:3119 port/frontend/shell/shell.cpp:3124
+#: port/frontend/shell/shell.cpp:3148 port/frontend/shell/shell.cpp:3153
 msgid "Restart now"
 msgstr "Redémarrer maintenant"
 
-#: port/frontend/shell/shell.cpp:3123
+#: port/frontend/shell/shell.cpp:3152
 msgid "Playtendeux will restart to finish the update."
 msgstr "Playtendeux redémarre pour terminer la mise à jour."
 
-#: port/frontend/shell/shell.cpp:3128
+#: port/frontend/shell/shell.cpp:3157
 msgid "The update did not finish"
 msgstr "La mise à jour n’a pas abouti"
 
-#: port/frontend/shell/shell.cpp:3129
+#: port/frontend/shell/shell.cpp:3158
 msgid "Playtendeux is still {0}."
 msgstr "Playtendeux est toujours en {0}."
 
-#: port/frontend/shell/shell.cpp:3132
+#: port/frontend/shell/shell.cpp:3161
 msgid "Checking for updates"
 msgstr "Recherche de mises à jour"
 
-#: port/frontend/shell/shell.cpp:3138
+#: port/frontend/shell/shell.cpp:3167
 msgid "Playtendeux update"
 msgstr "Mise à jour de Playtendeux"
 
-#: port/frontend/shell/shell.cpp:3159
+#: port/frontend/shell/shell.cpp:3188
 msgid "Restart"
 msgstr "Redémarrer"
 
 #. {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-#: port/frontend/shell/shell.cpp:3175
+#: port/frontend/shell/shell.cpp:3204
 msgid "Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendeux restarts to do it."
 msgstr "Vos fichiers Wii U, 3DS, DS et Switch vont dans des dossiers à eux : {0}. Ils sont déplacés sur le même disque, jamais copiés, donc cela prend un instant quelle que soit leur taille. Playtendeux redémarre pour le faire."
 
-#: port/frontend/shell/shell.cpp:3179
+#: port/frontend/shell/shell.cpp:3208
 msgid "Reorganize"
 msgstr "Réorganiser"
 
 #. under an archived game's name while it is unpacked, the first time it starts
-#: port/frontend/shell/shell.cpp:3218
+#: port/frontend/shell/shell.cpp:3247
 msgid "Unpacking the game. This only happens once."
 msgstr "Décompression du jeu depuis son archive. Cela ne se fait qu’une fois : la copie est gardée pour le prochain lancement."
 
