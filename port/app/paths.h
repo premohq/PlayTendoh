@@ -91,7 +91,8 @@ namespace ps5paths
 	inline std::string OnConsole(const std::string& path)
 	{
 		const std::string root = ConsoleRoot();
-		return !root.empty() && (path == "/data" || path.starts_with("/data/")) ? root + path : path;
+		// (no starts_with: melonDS's own build, whose frontend has this header, is C++17)
+		return !root.empty() && (path == "/data" || path.compare(0, 6, "/data/") == 0) ? root + path : path;
 	}
 	// the data folder's name at the top of the app's drive (DecideRoot): the app's name before 5.0.0,
 	// kept, as /data/playtendeux is, so the data people have there stays theirs
