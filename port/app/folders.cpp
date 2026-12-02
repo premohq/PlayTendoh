@@ -882,6 +882,8 @@ namespace ps5folders
 	Outcome Start(const std::string& root, const std::string& console, std::vector<std::string>& log)
 	{
 		Outcome outcome;
+		// (a new install's first start: the data folder is not there yet, and folders.txt goes in it)
+		MakeFolders(root);
 		const std::string file = root + "/" + kJournal;
 		// a move or Put back a power cut left: finished
 		if (Present(file))
@@ -935,14 +937,11 @@ namespace ps5folders
 			return outcome;
 		}
 		const Plan plan = Look(root, console);
-		// a new install, or one with nothing of a system's to move (the launcher's own files, the empty folders
-		// earlier starts made, the folders other apps read, those on another drive or with a file in the way):
-		// the one folder at once, unasked: the launcher's own files moved in, the empty folders let go of, the
-		// rest kept where it is
-		bool systems = false;
-		for (const Group& group : plan.groups)
-			systems = systems || (group.name != "launcher" && group.Moves(false));
-		const bool unasked = !folders.decided && !systems && request == Request::None;
+		// a new install, or one with nothing to move at all (only the empty folders earlier starts made, the folders
+		// other apps read, those on another drive or with a file in the way): the one folder at once, unasked, the
+		// empty folders let go of and the rest kept where it is. One with anything to move, the launcher's own files
+		// alone included, is asked first (the launcher's sheet)
+		const bool unasked = !folders.decided && !plan.Moves(false) && request == Request::None;
 		if (request != Request::Move && request != Request::MoveShared && !unasked)
 			return outcome;
 		const bool shared = request == Request::MoveShared;
@@ -967,7 +966,7 @@ namespace ps5folders
 		for (const Group& group : plan.groups)
 			if (group.Moves(shared))
 				names.push_back(group.name);
-		log.push_back(std::string(unasked ? "one folder, at once (nothing of a system's to move): " : "one folder: moving ") +
+		log.push_back(std::string(unasked ? "one folder, at once (nothing to move): " : "one folder: moving ") +
 					  (names.empty() ? std::string("nothing") : Joined(names)));
 		Finish(root, journal, outcome, log);
 		return outcome;

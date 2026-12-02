@@ -13,7 +13,7 @@ sources=("$root/tools/tests/test-folders.cpp" "$root/port/app/folders.cpp")
 "${CXX:-c++}" "${flags[@]}" "${sources[@]}" -o "$work/test-folders"
 # and as on a console whose /data refuses lstat to an app without a HEN (app/system_layout.h's Status)
 "${CXX:-c++}" "${flags[@]}" -DREFUSED_LSTAT -Wl,--wrap=lstat "${sources[@]}" -o "$work/test-folders-refused"
-for scenario in fresh scaffolding separate legacy blocked keep shared chosen cut; do
+for scenario in fresh scaffolding launcher-only separate legacy blocked keep shared chosen cut; do
     rm -rf "$work/data" && mkdir -p "$work/data"
     echo "== $scenario"
     "$work/test-folders" "$scenario" "$work/data"

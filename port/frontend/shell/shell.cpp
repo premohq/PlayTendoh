@@ -309,7 +309,7 @@ namespace ps5shell
 					ps5paths::Root()));
 		else if (!folders.moved.empty() && folders.request != ps5folders::Request::None)
 			Toast(Tr("Everything is in one folder now"));
-		else if (!ps5paths::OneFolder() && !FolderSystems(m_folders).empty() && ps5folders::Asked(ps5paths::Root()) == ps5folders::Request::None &&
+		else if (!ps5paths::OneFolder() && m_folders.Moves(false) && ps5folders::Asked(ps5paths::Root()) == ps5folders::Request::None &&
 				 Today() - m_settings.ui.reorganizeAsked >= 7)
 			m_reorganize.offer = true;
 		ps5log::Line("[ui] the new launcher is up in {:.0f} ms", (host.clock() - started) * 1000);
@@ -3262,7 +3262,9 @@ namespace ps5shell
 				!m_reorganize.message.empty() ? m_reorganize.message :
 												// tr: {0} is the data folder (/data/playtendeux); {1} names the systems whose files move: "Wii U, Nintendo 3DS, Super Nintendo"
 												TrF("Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. {1} move. Nothing is copied or deleted, games you keep elsewhere stay where they are, and so do folders other apps use. Playtendeux restarts to do it.",
-													ps5paths::Root(), FolderSystems(m_folders));
+													ps5paths::Root(),
+													// tr: the one folder's sheet, what moves when no system's files do: "Playtendeux's own files move."
+													FolderSystems(m_folders).empty() ? std::string(Tr("Playtendeux's own files")) : FolderSystems(m_folders));
 			std::vector<std::string> choices;
 			if (!restarting)
 				choices = m_reorganize.message.empty() ? std::vector<std::string>{Tr("Move them"), Tr("Keep as they are"), Tr("Not now")} :

@@ -248,7 +248,7 @@ static void Scenario(const std::string& mode, const fs::path& data)
 	const std::string rootText = root.string();
 	if (mode == "fresh")
 	{
-		fs::create_directories(root);
+		// a new install's first start: not even the data folder yet
 		const auto outcome = Start(data);
 		Check(outcome.decided && ecam_layout::ReadFolders(rootText).decided, "a new install: the one folder at its first start, unasked");
 		Check(ecam_layout::ReadFolders(rootText).at.empty(), "nothing kept elsewhere");
@@ -274,17 +274,30 @@ static void Scenario(const std::string& mode, const fs::path& data)
 	}
 	else if (mode == "scaffolding")
 	{
-		// 6.0 nightly's new installs: the four systems' empty folders in the data folder (DefaultTogether)
+		// 6.0 nightly's new installs: the four systems' empty folders in the data folder (DefaultTogether), nothing else
 		for (const char* folder : {"cemu", "azahar/games", "melonds/saves", "eden/keys"})
 			fs::create_directories(root / folder);
 		fs::create_directories(data / "PS5SNES/saves");
-		Put(root / "ps5cemu.json", "{}");
 		const auto outcome = Start(data);
-		Check(outcome.decided, "an install with nothing of a system's in it: the one folder at once, unasked");
+		Check(outcome.decided, "an install with nothing to move: the one folder at once, unasked");
 		Check(!Exists(root / "cemu") && !Exists(root / "azahar") && !Exists(root / "melonds") && !Exists(root / "eden") && !Exists(data / "PS5SNES"),
 			"the empty folders earlier starts made, removed");
-		Check(Read(root / "launcher/ps5cemu.json") == "{}" && !Exists(root / "ps5cemu.json") && ecam_layout::ReadFolders(rootText).at.empty(),
-			"the launcher's own files moved in with it (the app's, not the player's)");
+	}
+	else if (mode == "launcher-only")
+	{
+		// the same with the launcher's own settings and logs: something to move, so asked first
+		for (const char* folder : {"cemu", "azahar/games", "melonds/saves", "eden/keys"})
+			fs::create_directories(root / folder);
+		Put(root / "ps5cemu.json", "{}");
+		Put(root / "logs/boot.log", "boot");
+		auto outcome = Start(data);
+		Check(!outcome.decided && !ecam_layout::ReadFolders(rootText).decided && Read(root / "ps5cemu.json") == "{}" && Exists(root / "cemu"),
+			"the launcher's own files alone to move: nothing moved, nothing decided, until asked");
+		Check(ps5folders::Look(rootText, rootText).Moves(false), "Look: there is something to move (the sheet asks)");
+		ps5folders::Ask(rootText, ps5folders::Request::Move);
+		outcome = Start(data);
+		Check(outcome.decided && Read(root / "launcher/ps5cemu.json") == "{}" && Read(root / "launcher/logs/boot.log") == "boot" && !Exists(root / "cemu"),
+			"Move: the launcher's own files in launcher/, the empty folders removed");
 	}
 	else if (mode == "separate")
 	{
