@@ -1,16 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the desktop: the controllers. port/ps5/pad.cpp (the players, the shortcuts, turbo, the
 // touchpad as a button) is the console's own; the calls it makes of the PS5 (scePad*, sceUserService*)
-// are answered here with SDL3's gamepads: a DualSense with its touchpad, motion, light bar and rumble,
-// an Xbox or any other pad with what it has. Each gamepad is a "user", in the order they were plugged
-// in; with none, the keyboard is player 1's.
+// are answered here with SDL3's gamepads, which know most controllers: DualSense and DualShock 4 (their
+// touchpad, motion, light bar and rumble), Xbox pads, Switch Pro and Joy-Cons, 8BitDo's, the Steam Deck's
+// and Steam Controller's, and the others SDL's mappings name (gamecontrollerdb.txt in the data folder adds
+// to them). Each gamepad is a player, in the order they were plugged in, up to four; with none, the
+// keyboard is player 1's, and it works beside player 1's pad too.
 //
-// The keyboard: arrows the D-pad, Z Cross, X Circle, A Square, S Triangle, Q L1, W R1, 1 L2, 2 R2,
-// Enter Options, Backspace Create, Tab the touchpad, the left stick on I J K L.
+// SDL names the face buttons by their place, so Cross is the bottom one on every pad (an Xbox pad's A, a
+// Nintendo pad's B), and the hints name them as that pad does (ps5pad::LabelOf). A pad without a touchpad
+// opens the in-game menu (the touchpad and Options together on a DualSense) with its Guide or Home
+// button, or with Back and Start together.
+//
+// The keyboard: the arrows are the D-pad, W A S D the left stick, I J K L the right one; Enter, Space or Z
+// is Cross, Esc, Backspace or X Circle, C Square, V Triangle; Q and E are L1 and R1, 1 and 3 L2 and R2,
+// Tab Options, F2 Create, F3 the touchpad. In a game, Esc and F1 open its menu.
 #include "platform.h"
 #include "../ps5/pad.h"
 
 #include <algorithm>
+#include <atomic>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -51,12 +60,23 @@ namespace
 	constexpr int32_t kFirstPadUser = 2;
 	constexpr uint16_t kTouchWidth = 1920, kTouchHeight = 1070; // the DualSense's touchpad, as scePad reports it
 
-	std::mutex s_mutex;
+	std::recursive_mutex s_mutex;
 	// the gamepads open, in the order they came: index + kFirstPadUser is each one's user
 	std::vector<SDL_Gamepad*> s_pads;
+	bool s_keyboardLast = false;   // the keyboard was pressed after any pad (the hints name its keys)
+	std::atomic<bool> s_inGame{false}; // a game runs: Esc opens its menu
+	bool s_mappingsRead = false;
 
 	void Refresh()
 	{
+		// the player's own mappings, for a pad SDL does not know: SDL's format, in the data folder
+		if (!s_mappingsRead)
+		{
+			s_mappingsRead = true;
+			const std::string file = ps5desktop::DataFolder() + "/gamecontrollerdb.txt";
+			if (SDL_GetPathInfo(file.c_str(), nullptr))
+				SDL_AddGamepadMappingsFromFile(file.c_str());
+		}
 		// the gamepads unplugged go; new ones join at the end
 		std::erase_if(s_pads, [](SDL_Gamepad* pad) {
 			if (SDL_GamepadConnected(pad))
@@ -107,6 +127,13 @@ namespace
 		for (const Pair& pair : kButtons)
 			if (SDL_GetGamepadButton(pad, pair.sdl))
 				out.buttons |= pair.ps5;
+		// the in-game menu on a pad without a touchpad: Guide (Home, the PS button), or Back and Start together,
+		// as the DualSense's touchpad and Options
+		const bool chord = (out.buttons & (kCreate | kOptions)) == (kCreate | kOptions);
+		if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_GUIDE) || (chord && SDL_GetNumGamepadTouchpads(pad) == 0))
+			out.buttons = (out.buttons & ~kCreate) | kTouchPad | kOptions;
+		if (out.buttons)
+			s_keyboardLast = false;
 		out.leftX = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX));
 		out.leftY = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY));
 		out.rightX = Axis(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTX));
@@ -153,19 +180,60 @@ namespace ps5desktop
 			uint32_t button;
 		};
 		static constexpr Key kKeys[] = {{SDL_SCANCODE_UP, kUp}, {SDL_SCANCODE_DOWN, kDown}, {SDL_SCANCODE_LEFT, kLeft}, {SDL_SCANCODE_RIGHT, kRight},
-			{SDL_SCANCODE_Z, kCross}, {SDL_SCANCODE_X, kCircle}, {SDL_SCANCODE_A, kSquare}, {SDL_SCANCODE_S, kTriangle}, {SDL_SCANCODE_Q, kL1},
-			{SDL_SCANCODE_W, kR1}, {SDL_SCANCODE_1, kL2}, {SDL_SCANCODE_2, kR2}, {SDL_SCANCODE_RETURN, kOptions},
-			{SDL_SCANCODE_BACKSPACE, kCreate}, {SDL_SCANCODE_TAB, kTouchPad}, {SDL_SCANCODE_3, kL3}, {SDL_SCANCODE_4, kR3}};
+			{SDL_SCANCODE_RETURN, kCross}, {SDL_SCANCODE_KP_ENTER, kCross}, {SDL_SCANCODE_SPACE, kCross}, {SDL_SCANCODE_Z, kCross},
+			{SDL_SCANCODE_BACKSPACE, kCircle}, {SDL_SCANCODE_X, kCircle}, {SDL_SCANCODE_C, kSquare}, {SDL_SCANCODE_V, kTriangle},
+			{SDL_SCANCODE_Q, kL1}, {SDL_SCANCODE_E, kR1}, {SDL_SCANCODE_1, kL2}, {SDL_SCANCODE_3, kR2}, {SDL_SCANCODE_TAB, kOptions},
+			{SDL_SCANCODE_F2, kCreate}, {SDL_SCANCODE_F3, kTouchPad}, {SDL_SCANCODE_R, kL3}, {SDL_SCANCODE_F, kR3}};
 		uint32_t buttons = 0;
 		for (const Key& key : kKeys)
 			if (keys[key.key])
 				buttons |= key.button;
-		sticks[0] = keys[SDL_SCANCODE_J] ? 0 : keys[SDL_SCANCODE_L] ? 255 : 128;
-		sticks[1] = keys[SDL_SCANCODE_I] ? 0 : keys[SDL_SCANCODE_K] ? 255 : 128;
-		sticks[2] = sticks[3] = 128;
+		// Esc: back in the launcher, the menu in a game; F1 the menu anywhere
+		if (keys[SDL_SCANCODE_F1] || (keys[SDL_SCANCODE_ESCAPE] && s_inGame))
+			buttons |= kTouchPad | kOptions;
+		else if (keys[SDL_SCANCODE_ESCAPE])
+			buttons |= kCircle;
+		sticks[0] = keys[SDL_SCANCODE_A] ? 0 : keys[SDL_SCANCODE_D] ? 255 : 128;
+		sticks[1] = keys[SDL_SCANCODE_W] ? 0 : keys[SDL_SCANCODE_S] ? 255 : 128;
+		sticks[2] = keys[SDL_SCANCODE_J] ? 0 : keys[SDL_SCANCODE_L] ? 255 : 128;
+		sticks[3] = keys[SDL_SCANCODE_I] ? 0 : keys[SDL_SCANCODE_K] ? 255 : 128;
 		triggers[0] = buttons & kL2 ? 255 : 0;
 		triggers[1] = buttons & kR2 ? 255 : 0;
+		if (buttons || sticks[0] != 128 || sticks[1] != 128 || sticks[2] != 128 || sticks[3] != 128)
+			s_keyboardLast = true;
 		return buttons;
+	}
+
+	void SetInGame(bool inGame) { s_inGame = inGame; }
+}
+
+namespace ps5pad
+{
+	Labels ButtonLabels()
+	{
+		std::lock_guard<std::recursive_mutex> lock(s_mutex);
+		if (s_keyboardLast || s_pads.empty())
+			return Labels::Keyboard;
+		switch (SDL_GetGamepadButtonLabel(s_pads[0], SDL_GAMEPAD_BUTTON_SOUTH))
+		{
+		case SDL_GAMEPAD_BUTTON_LABEL_A: return Labels::Xbox;
+		case SDL_GAMEPAD_BUTTON_LABEL_B: return Labels::Nintendo;
+		default: return Labels::PlayStation;
+		}
+	}
+
+	const char* LabelOf(uint32_t button)
+	{
+		switch (ButtonLabels())
+		{
+		case Labels::Xbox:
+			return button == kCross ? "A" : button == kCircle ? "B" : button == kSquare ? "X" : button == kTriangle ? "Y" : button == kOptions ? "Menu" : "";
+		case Labels::Nintendo:
+			return button == kCross ? "B" : button == kCircle ? "A" : button == kSquare ? "Y" : button == kTriangle ? "X" : button == kOptions ? "+" : "";
+		case Labels::Keyboard:
+			return button == kCross ? "Enter" : button == kCircle ? "Esc" : button == kSquare ? "C" : button == kTriangle ? "V" : button == kOptions ? "Tab" : "";
+		default: return "";
+		}
 	}
 }
 
@@ -175,7 +243,7 @@ extern "C"
 
 	int32_t sceUserServiceGetLoginUserIdList(LoginUserIdList* list)
 	{
-		std::lock_guard lock(s_mutex);
+		std::lock_guard<std::recursive_mutex> lock(s_mutex);
 		Refresh();
 		std::fill(std::begin(list->userId), std::end(list->userId), -1);
 		if (s_pads.empty())
@@ -187,7 +255,7 @@ extern "C"
 
 	int32_t sceUserServiceGetForegroundUser(int32_t* user)
 	{
-		std::lock_guard lock(s_mutex);
+		std::lock_guard<std::recursive_mutex> lock(s_mutex);
 		Refresh();
 		*user = s_pads.empty() ? kKeyboardUser : kFirstPadUser;
 		return 0;
@@ -219,7 +287,7 @@ extern "C"
 	int32_t scePadReadState(int32_t handle, ps5pad::Data* data)
 	{
 		*data = {};
-		std::lock_guard lock(s_mutex);
+		std::lock_guard<std::recursive_mutex> lock(s_mutex);
 		if (handle == kKeyboardUser)
 		{
 			uint8_t sticks[4], triggers[2];
@@ -257,7 +325,7 @@ extern "C"
 
 	int32_t scePadSetVibration(int32_t handle, const PadVibration* vibration)
 	{
-		std::lock_guard lock(s_mutex);
+		std::lock_guard<std::recursive_mutex> lock(s_mutex);
 		if (SDL_Gamepad* pad = PadOf(handle))
 			SDL_RumbleGamepad(pad, (Uint16)(vibration->largeMotor * 257), (Uint16)(vibration->smallMotor * 257), 1000);
 		return 0;
@@ -265,7 +333,7 @@ extern "C"
 
 	int32_t scePadSetLightBar(int32_t handle, const PadColor* color)
 	{
-		std::lock_guard lock(s_mutex);
+		std::lock_guard<std::recursive_mutex> lock(s_mutex);
 		if (SDL_Gamepad* pad = PadOf(handle))
 			SDL_SetGamepadLED(pad, color->r, color->g, color->b);
 		return 0;

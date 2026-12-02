@@ -20,9 +20,13 @@ namespace ps5desktop
 	// The window's events, as each frame begins: false once it is closed (the app then ends)
 	bool PumpEvents();
 	bool Closed();
+	// The window's size in pixels now; 0 x 0 while it is minimized
+	void SizeInPixels(uint32_t& width, uint32_t& height);
 
-	// the keyboard as player 1's DualSense when no gamepad is (port/desktop/pad.cpp's keys)
+	// the keyboard as player 1's DualSense, alone or beside player 1's pad (port/desktop/pad.cpp's keys)
 	uint32_t KeyboardButtons(uint8_t sticks[4], uint8_t triggers[2]);
+	// A game runs (main.cpp, around it): Esc opens its menu rather than going back
+	void SetInGame(bool inGame);
 
 	// Where the app keeps its data on this desktop: ~/.local/share/playtendeux, %APPDATA%\Playtendeux,
 	// ~/Library/Application Support/Playtendeux

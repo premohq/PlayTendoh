@@ -367,6 +367,23 @@ namespace ps5pad
 	bool TouchpadButton(int player) { return s_touchpadButton[player & 3]; }
 	void SetTurbo(uint32_t) {}
 	uint32_t ApplyTurbo(uint32_t buttons) { return buttons; }
+	// PREVIEW_LABELS=xbox, nintendo or keyboard: the hints as a computer's pad or keyboard names its buttons
+	Labels ButtonLabels()
+	{
+		const char* labels = std::getenv("PREVIEW_LABELS");
+		const std::string name = labels ? labels : "";
+		return name == "xbox" ? Labels::Xbox : name == "nintendo" ? Labels::Nintendo : name == "keyboard" ? Labels::Keyboard : Labels::PlayStation;
+	}
+	const char* LabelOf(uint32_t button)
+	{
+		switch (ButtonLabels())
+		{
+		case Labels::Xbox: return button == kCross ? "A" : button == kCircle ? "B" : button == kSquare ? "X" : button == kTriangle ? "Y" : button == kOptions ? "Menu" : "";
+		case Labels::Nintendo: return button == kCross ? "B" : button == kCircle ? "A" : button == kSquare ? "Y" : button == kTriangle ? "X" : button == kOptions ? "+" : "";
+		case Labels::Keyboard: return button == kCross ? "Enter" : button == kCircle ? "Esc" : button == kSquare ? "C" : button == kTriangle ? "V" : button == kOptions ? "Tab" : "";
+		default: return "";
+		}
+	}
 }
 
 // -- GameTDB's box art, in brief: what the preview's own folder has ---------------------------------

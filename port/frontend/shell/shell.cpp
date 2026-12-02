@@ -2093,6 +2093,20 @@ namespace ps5shell
 			const ui::TextBlock text = m_fonts.Layout(style, it->text);
 			x -= text.width;
 			canvas.Text(text, x, y + 15 - text.height * 0.5f, Secondary());
+			// a computer's pad or keyboard: its own names for the face buttons and Options (ps5pad::LabelOf)
+			const uint32_t bit = it->icon == Icon::Cross ? ps5pad::kCross : it->icon == Icon::Circle ? ps5pad::kCircle :
+				it->icon == Icon::Square ? ps5pad::kSquare : it->icon == Icon::Triangle ? ps5pad::kTriangle :
+				it->icon == Icon::Options ? ps5pad::kOptions : 0;
+			if (const char* label = bit ? ps5pad::LabelOf(bit) : ""; *label)
+			{
+				const ui::TextBlock name = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), label);
+				const float width = std::max(30.0f, name.width + 16);
+				x -= 10 + width;
+				canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(Secondary(), 0.22f));
+				canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, Secondary());
+				x -= 4;
+				continue;
+			}
 			x -= 10 + 30;
 			if (it->icon == Icon::R2)
 			{

@@ -401,4 +401,9 @@ namespace ps5pad
 		const bool up = (sceKernelGetProcessTime() / kBeatUs) & 1;
 		return up ? buttons & ~turbo : buttons;
 	}
+#ifndef PLAYTENDEUX_DESKTOP
+	// the console's controllers: DualSenses (and DualShock 4s), whose shapes the hints draw
+	Labels ButtonLabels() { return Labels::PlayStation; }
+	const char* LabelOf(uint32_t) { return ""; }
+#endif
 }

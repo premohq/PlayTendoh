@@ -140,4 +140,18 @@ namespace ps5pad
 	// Whether touchpad click + Square and + Triangle are the save state shortcuts: on while a 3DS or
 	// DS game runs, off otherwise (the Wii U's games keep the buttons)
 	void SetStateShortcuts(bool on);
+
+	// What the controller in hand calls its buttons, for the launcher's hints: the PlayStation's shapes on
+	// the console; on a computer an Xbox pad's A B X Y, a Nintendo pad's (by place: its B is Cross's), or the
+	// keyboard's keys when it was pressed last (port/desktop/pad.cpp)
+	enum class Labels
+	{
+		PlayStation,
+		Xbox,
+		Nintendo,
+		Keyboard,
+	};
+	Labels ButtonLabels();
+	// a face button's or Options' name in those labels ("A", "Enter"); empty for the PlayStation's shapes
+	const char* LabelOf(uint32_t button);
 }
