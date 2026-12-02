@@ -468,6 +468,7 @@ namespace ps5shell
 			Ready,
 		};
 		void StartOpen(bool fromSettings);
+		void StartReturn(); // the first start opened again, left or done: back where it was opened from
 		void StartUpdate(const ui::Press& press);
 		void StartDraw(Canvas& canvas);
 		std::vector<Hint> StartHints() const;
@@ -492,7 +493,9 @@ namespace ps5shell
 		bool m_startWaiting = false;
 		std::vector<ps5discover::File> m_startFiles;
 		bool m_startForward = true;		 // the step came from the left (back) or the right
-		bool m_startFromSettings = false; // Settings > Make it yours: back there when done
+		bool m_startFromSettings = false; // opened again, from Settings > Diagnostics or the Setup check: back there when done
+		bool m_startFromCheck = false;	  // from the Setup check (Square), which goes back where it was opened from
+		ScreenId m_startCheckFrom = ScreenId::Settings;
 		float m_startShown = 0;			 // the layout cards, turning to the focused one
 		void WelcomeOpen(); // an update's new options, once
 		void WelcomeUpdate(const ui::Press& press, const ui::Actions& actions);

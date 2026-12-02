@@ -49,5 +49,5 @@ from any of them is the same as above, and your games, saves and settings come w
 - **Updating to 6.0:** at its first start Playtendeux looks for games on your drives and in `/data`, and the
   new systems it finds games for (GameCube, Wii and the classics) appear in the bar by themselves; a system
   you had hidden stays hidden. A folder you chose for a system before is kept as it is. **Settings >
-  Launcher > Make it yours** shows 6.0's layouts and the accessibility choices.
+  Diagnostics > First-time setup** shows 6.0's layouts and the accessibility choices.
 - Older versions' updaters (up to 4.0.1) still find the new release.

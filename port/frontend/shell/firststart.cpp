@@ -68,6 +68,7 @@ namespace ps5shell
 	void Shell::StartOpen(bool fromSettings)
 	{
 		m_startFromSettings = fromSettings;
+		m_startFromCheck = m_startFromCheck && fromSettings;
 		m_startStep = 0;
 		m_startForward = true;
 		m_startWaiting = false;
@@ -93,6 +94,19 @@ namespace ps5shell
 		m_screenAt = m_now;
 	}
 
+	void Shell::StartReturn()
+	{
+		if (m_startFromCheck)
+		{
+			// the Setup check again, checked anew, its Back where it went before
+			const ScreenId from = m_startCheckFrom;
+			SetupOpen(false);
+			m_setupFrom = from;
+		}
+		else
+			SettingsOpen("diagnostics", true, 1); // on First-time setup, the row it was opened from, under Setup check
+	}
+
 	void Shell::StartGo(int by)
 	{
 		std::vector<StartStep> steps = StartSteps();
@@ -102,7 +116,7 @@ namespace ps5shell
 			if (m_startFromSettings)
 			{
 				m_feedback.Play(ui::Cue::Back);
-				SettingsOpen("launcher", true);
+				StartReturn();
 			}
 			else
 				m_feedback.Play(ui::Cue::Edge);
@@ -167,7 +181,7 @@ namespace ps5shell
 		m_feedback.SetLight(Accent());
 		m_feedback.Play(ui::Cue::Select);
 		if (m_startFromSettings)
-			SettingsOpen("launcher", true);
+			StartReturn();
 		else
 		{
 			// the first side with games found, unless the one open has some (a side found only now was hidden)

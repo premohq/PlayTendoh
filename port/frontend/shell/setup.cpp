@@ -677,6 +677,15 @@ namespace ps5shell
 			m_feedback.Play(ui::Cue::Select);
 			Toast(Tr("Checked again"));
 			break;
+		case Button::Square:
+			// the first start's questions again (Settings > Diagnostics has it too), then back here
+			if (m_setupFirst)
+				break;
+			m_feedback.Play(ui::Cue::Select);
+			m_startFromCheck = true;
+			m_startCheckFrom = m_setupFrom;
+			StartOpen(true);
+			break;
 		case Button::Circle:
 			m_feedback.Play(ui::Cue::Back);
 			if (m_setupFirst)

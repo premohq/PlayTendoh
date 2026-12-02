@@ -3,8 +3,9 @@
 The first time Playtendeux starts, it asks a few questions, one a screen. While you answer them it looks for
 your games, BIOS files and keys on your USB drives and the PS5's storage, so you don't have to put them in
 any particular place. Then it shows what it found. Cross chooses and goes on, Circle goes back a step, and
-the bar at the top right says how far along you are. Every answer can be changed later, and **Settings >
-Launcher > Make it yours** runs the questions again.
+the bar at the top right says how far along you are. Every answer can be changed later, and the whole first
+start can be run again at any time, nothing erased: **Settings > Diagnostics > First-time setup**, or
+**Square** on the Setup check.
 
 ## 1. Which language? {#language}
 

@@ -98,6 +98,8 @@ own menu.
 
 ## Make it yours {#make-it-yours}
 
+- **The first start again:** **Settings > Diagnostics > First-time setup** (or **Square** on the Setup check)
+  asks its questions again and looks for your games, keeping everything you have.
 - **Theme:** **Settings > Launcher > Theme**: Light, Link Jack, Classic, Eden or Midnight (true black, for
   OLED TVs), or your own JSON in `/data/playtendeux/themes`.
 - **Music and menu sounds:** **Settings > Launcher**: the original theme, or your own MP3 or WAV files from
@@ -126,12 +128,12 @@ system:
 |---|---|
 | **Language** | The menus' language |
 | **Accessibility** | Larger text, High contrast, Reduce motion and Hold to confirm |
-| **Launcher** | Theme, layout, which systems the bar shows, covers, filters, badges, music, Make it yours |
+| **Launcher** | Theme, layout, which systems the bar shows, covers, filters, badges, music |
 | **Finding games** | Find games by itself, Look now, Copy found files, where each system's games were found, and the drop folder ([how it looks](setup-check.md#finding-games)) |
 | **Accounts and updates** | RetroAchievements, reports, a SteamGridDB key, and Playtendeux's updates |
 | **Backups** | Every system's saves, to a USB drive and back |
 | **Play time** | Time played per system, and your most played games |
-| **Diagnostics** | The Setup check, Copy logs to USB, unpacked games, and what the app got from your HEN |
+| **Diagnostics** | The Setup check, First-time setup, Copy logs to USB, unpacked games, and what the app got from your HEN |
 | **About** | Who made what, and the version |
 
 Under each setting, a line says what it does; **Triangle** says more.

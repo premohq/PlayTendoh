@@ -225,7 +225,7 @@ namespace ps5shell
 		pages.push_back({"accounts", Tr("Accounts and updates"), Tr("RetroAchievements, reports and Playtendeux's updates."), Icon::Download, true});
 		pages.push_back({"backups", Tr("Backups"), Tr("Every system's saves, to a USB drive and back."), Icon::Save, true});
 		pages.push_back({"playtime", Tr("Play time"), Tr("Time played per system, and your most played games."), Icon::Play, true});
-		pages.push_back({"diagnostics", Tr("Diagnostics"), Tr("Setup check, logs, caches and session details."), Icon::Pulse, true});
+		pages.push_back({"diagnostics", Tr("Diagnostics"), Tr("Setup check, first-time setup, logs and caches."), Icon::Pulse, true});
 		// the version always in sight, whatever the credits' length in a language
 		pages.push_back({"about", TrC("app", "About"), std::string(Tr("Who made what.")) + " · " + Tr("Version") + " " + ps5update::Readable(PS5CEMU_VERSION),
 			Icon::Info, true});
@@ -1733,8 +1733,6 @@ namespace ps5shell
 			toggle("menusounds", Tr("Menu sounds"), settings.menuSounds, Tr("The sounds of moving and choosing."),
 				Tr("The launcher's sounds as you move, choose and go back."));
 			endSub();
-			action(Kind::Link, "makeityours", Tr("Make it yours"), "", Tr("Run first-time setup again."),
-				Tr("Shows the first-time setup again: language, systems, theme, buttons, music, vibration and game pictures."));
 		}
 		else if (page == "accessibility")
 		{
@@ -1827,6 +1825,9 @@ namespace ps5shell
 		{
 			action(Kind::Link, "setupcheck", Tr("Setup check"), "", Tr("Checks storage, performance, games, keys and box art."),
 				Tr("Each check shows its status and what to do. It also appears on first start, and when a check fails."));
+			// tr: Settings > Diagnostics: a row that runs the first start again (the language, easier to see, layout, buttons, reports, your games)
+			action(Kind::Link, "firststart", Tr("First-time setup"), "", Tr("The first start's questions again, and a look for your games."),
+				Tr("Goes through the first start again: the language, larger text and the other ways to make Playtendeux easier to see, the layout, the A button and reports, then a look for your games and files, with what to copy. What you choose is kept and nothing is erased. The Setup check has it too, on Square."));
 			action(Kind::Action, "copylogs", Tr("Copy logs to USB"), m_diagnosticsDone[0], Tr("Copy logs to a USB drive for a bug report."),
 				Tr("Copies the last five sessions' logs and the settings into a dated folder on a USB drive, to attach to a report."));
 			// the 3DS's and the Wii U's games unpacked from archives (app/game_archives.h): one cache for both, on
@@ -3587,8 +3588,11 @@ namespace ps5shell
 				m_porpoise.read = false;
 				Toast(key.empty() ? Tr("Your SteamGridDB key is removed") : Tr("Used next time Playtendeux starts"));
 			});
-		else if (id == "makeityours")
+		else if (id == "firststart")
+		{
+			m_startFromCheck = false;
 			StartOpen(true);
+		}
 		else if (id == "copylogs")
 			m_diagnosticsDone[0] = CopyLogsToUsb();
 		else if (id == "setupcheck")

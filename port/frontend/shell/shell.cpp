@@ -1968,6 +1968,9 @@ namespace ps5shell
 				hints.push_back({Icon::Cross, m_setupOpen[items[std::clamp(m_setupRow, 0, (int)items.size() - 1)].group] ? Tr("Hide") : Tr("Show")});
 			}
 			hints.push_back({Icon::Triangle, Tr("Check again")});
+			if (!m_setupFirst)
+				// tr: the Setup check's button hint: Square runs the first start's questions again
+				hints.push_back({Icon::Square, Tr("First-time setup")});
 			hints.push_back({Icon::Circle, !m_setupFirst ? Tr("Back") : Tr("Continue to the Library")});
 			return hints;
 		}
