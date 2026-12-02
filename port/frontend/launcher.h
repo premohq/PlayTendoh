@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../app/emulator.h"
+#include "../app/folders.h"
 #include "../app/reorganize.h"
 #include "../retro/registry.h"
 #include "settings.h"
@@ -87,6 +88,8 @@ namespace ps5launcher
 		bool lastLook[kSideCount] = {};
 		// what this start did of a folder for each system (app/reorganize.h): said once, as the launcher starts
 		ps5reorganize::Outcome reorganized;
+		// and of the one folder (app/folders.h)
+		ps5folders::Outcome folders;
 	};
 
 	struct Choice

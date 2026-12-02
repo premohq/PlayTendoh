@@ -25,6 +25,7 @@
 #include "app/netfs.h"
 #include "app/pack_updates.h"
 #include "app/paths.h"
+#include "app/folders.h"
 #include "app/reorganize.h"
 #include "app/updates.h"
 #include "azahar/azahar.h"
@@ -352,6 +353,7 @@ int main(int argc, char* argv[])
 		ps5privilege::Acquire({early.gamesFolder, early.n3ds.gamesFolder, early.nds.gamesFolder}, early.alwaysAskHen);
 	const uint64_t acquired = sceKernelGetProcessTime();
 	ps5reorganize::Outcome reorganized;
+	ps5folders::Outcome folders;
 	if (privileges.filesystem)
 	{
 		// the drives the HEN left out opened first (below for the game folders the settings name):
@@ -368,15 +370,24 @@ int main(int argc, char* argv[])
 		// opens Cemu's log.txt), and said in the log once it is open
 		std::vector<std::string> reorganizing;
 		reorganized = ps5reorganize::Run(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
-		// 6.0: a system with no folder yet keeps its files with the others in the data folder; one of its own
-		// only when the player picks it (Settings > Game files > A folder for each system)
-		ps5reorganize::DefaultTogether(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
+		// 6.0's one folder (app/folders.h): a move asked for at the last start (or left by a power cut) made,
+		// before anything opens an emulator's file or the launcher's; a new install given it at once
+		std::vector<std::string> foldering;
+		folders = ps5folders::Start(ps5paths::Root(), ps5paths::kDefaultRoot, foldering);
+		ps5paths::RefreshFolders();
+		// an install that has not chosen yet: a system with no folder keeps its files with the others in the data
+		// folder, as 6.0's nightlies did
+		if (!ps5paths::OneFolder())
+			ps5reorganize::DefaultTogether(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
 		ps5paths::DecideSystemRoots();
 		ps5log::Open(ps5paths::Logs().c_str());
 		for (const std::string& line : renamed)
 			ps5log::Line("[renamed] {}", line);
 		for (const std::string& line : reorganizing)
 			ps5log::Line("[reorganize] {}", line);
+		for (const std::string& line : foldering)
+			ps5log::Line("[folders] {}", line);
+		ps5log::Line("[folders] {}", ps5paths::OneFolder() ? "one folder: " + ps5paths::Root() : std::string("the folders from before, not asked yet"));
 	}
 	ps5log::Line("[main] firmware {}", Firmware());
 	// (how long the HEN, the probes and the elevation helper took: a start's first wait)
@@ -635,6 +646,7 @@ int main(int argc, char* argv[])
 	status.autoLaunchResume = tile.resume;
 	status.autoLaunchFrontend = tile.frontend && !tile.rom.empty();
 	status.reorganized = reorganized;
+	status.folders = folders;
 	// after the game: the library, or for a tile's game (--exit-after-game) the PS5's home screen, as
 	// the in-game menus say (SetExitAfterGame, below)
 	auto afterGame = [&](const char* side) {

@@ -83,6 +83,9 @@ jobs:
       - name: A folder for each system, and back
         run: bash tools/tests/test-reorganize.sh
 
+      - name: One folder, every layout moved in and put back
+        run: bash tools/tests/test-folders.sh
+
       - name: Verified system migration
         run: python3 -B tools/tests/test-separate-systems.py
 

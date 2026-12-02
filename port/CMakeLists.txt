@@ -155,6 +155,8 @@ add_library(CemuPS5 STATIC
 	app/updates.h
 	app/reorganize.cpp
 	app/reorganize.h
+	app/folders.cpp
+	app/folders.h
 	app/discovery.cpp
 	app/discovery.h
 	app/found_folders.h
@@ -346,6 +348,7 @@ set_source_files_properties(
 	app/shots.cpp
 	app/saves.cpp
 	app/reorganize.cpp
+	app/folders.cpp
 	app/discovery.cpp
 	app/catalog.cpp
 	app/compatibility.cpp
