@@ -82,7 +82,7 @@ set(launcher_sources
 	frontend/shell/welcome.cpp frontend/shell/firststart.cpp frontend/shell/reports.cpp frontend/shell/whatsnew.cpp frontend/shell/widgets.cpp
 	frontend/shell/cheat_rows.cpp
 	ui/canvas.cpp ui/feedback.cpp ui/gfx.cpp ui/images.cpp ui/input.cpp ui/qr.cpp ui/text.cpp ui/theme.cpp ui/vkfn.cpp
-	app/catalog.cpp app/cheats.cpp app/reports.cpp app/prerelease.cpp app/saves.cpp app/reorganize.cpp app/discovery.cpp app/gameinfo.cpp
+	app/catalog.cpp app/cheats.cpp app/reports.cpp app/prerelease.cpp app/saves.cpp app/reorganize.cpp app/folders.cpp app/discovery.cpp app/gameinfo.cpp
 	app/lang.cpp app/compatibility.cpp app/keyboard.cpp
 	frontend/actions.cpp frontend/settings.cpp frontend/sound.cpp frontend/music.cpp
 	azahar/library.cpp azahar/controls.cpp azahar/unavailable.cpp

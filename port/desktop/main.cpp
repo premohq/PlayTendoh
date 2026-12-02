@@ -7,6 +7,7 @@
 //   playtendeux [--fullscreen] [--window WIDTHxHEIGHT]
 #include "platform.h"
 #include "../app/catalog.h"
+#include "../app/folders.h"
 #include "../app/lang.h"
 #include "../app/paths.h"
 #include "../azahar/library.h"
@@ -26,6 +27,8 @@
 #include <cstring>
 #include <filesystem>
 #include <optional>
+#include <string>
+#include <vector>
 #include <string>
 
 namespace
@@ -82,6 +85,11 @@ int main(int argc, char* argv[])
 	}
 
 	ps5paths::detail::AppDirSlot() = AppFolder();
+	// the one folder (app/folders.h), as the console's start has it: a new install's at once, a move asked for
+	// made, before any system's folder is decided
+	std::vector<std::string> foldering;
+	const ps5folders::Outcome folders = ps5folders::Start(ps5paths::Root(), ps5paths::kDefaultRoot, foldering);
+	ps5paths::RefreshFolders();
 	ps5paths::DecideSystemRoots();
 	for (const std::string& directory : ps5paths::SystemDirectories())
 	{
@@ -93,6 +101,8 @@ int main(int argc, char* argv[])
 	ps5log::Line("[main] Playtendeux {} on {} (SDL {}.{}.{}, {})", PS5CEMU_VERSION, SDL_GetPlatform(), SDL_MAJOR_VERSION, SDL_MINOR_VERSION,
 		SDL_MICRO_VERSION, SDL_GetCurrentVideoDriver() ? SDL_GetCurrentVideoDriver() : "no video driver");
 	ps5log::Line("[main] app folder {}; data folder {}", ps5paths::AppDir(), ps5paths::Root());
+	for (const std::string& line : foldering)
+		ps5log::Line("[folders] {}", line);
 
 	ps5settings::Launcher settings = ps5settings::Load();
 	ps5settings::ApplyFound(settings);
@@ -101,6 +111,7 @@ int main(int argc, char* argv[])
 	ps5pad::SetVibrationEnabled(settings.rumble);
 
 	ps5launcher::Status status;
+	status.folders = folders; // what the start did of the one folder, said once (the shell)
 	status.diagnostics = {std::string("Playtendeux ") + PS5CEMU_VERSION + " on " + SDL_GetPlatform(), "Data folder: " + ps5paths::Root(),
 		"Log: " + ps5paths::Logs()};
 	// the sides whose emulators are not here yet say so (the libretro sides' cores come with port/libretro)
