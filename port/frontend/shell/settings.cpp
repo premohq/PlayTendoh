@@ -373,6 +373,10 @@ namespace ps5shell
 		m_porpoiseSavesRead = false;
 		if (InGameSettings())
 			GameSettingsClose();
+		// back from a page of its own: on the row that opened it (the owner's: the focus went back to the top)
+		if (onRows && row == 0 && page == m_settingsLeftPage)
+			row = m_settingsLeftRow;
+		m_settingsLeftPage.clear();
 		m_page = page;
 		m_subPage.clear();
 		m_subParents.clear();

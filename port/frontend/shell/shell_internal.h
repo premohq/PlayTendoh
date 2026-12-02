@@ -495,6 +495,10 @@ namespace ps5shell
 		bool m_startForward = true;		 // the step came from the left (back) or the right
 		bool m_startFromSettings = false; // opened again, from Settings > Diagnostics or the Setup check: back there when done
 		bool m_startFromCheck = false;	  // from the Setup check (Square), which goes back where it was opened from
+		// the Settings row a page of its own was opened from (Game files' folder, updates and mods, network shares,
+		// Artic Base, the Setup check): back on it, not on the page's first row (Show, SettingsOpen)
+		std::string m_settingsLeftPage;
+		int m_settingsLeftRow = 0;
 		ScreenId m_startCheckFrom = ScreenId::Settings;
 		float m_startShown = 0;			 // the layout cards, turning to the focused one
 		void WelcomeOpen(); // an update's new options, once

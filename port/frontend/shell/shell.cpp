@@ -1546,6 +1546,12 @@ namespace ps5shell
 
 	void Shell::Show(ScreenId screen)
 	{
+		// Settings left from one of its rows for a page of its own: that row, to come back to
+		if (m_screen == ScreenId::Settings && screen != ScreenId::Settings)
+		{
+			m_settingsLeftPage = m_onRows && m_subPage.empty() && !InGameSettings() ? m_page : std::string();
+			m_settingsLeftRow = m_settingRow;
+		}
 		// Settings' dialog closing onto the screen it was over (6.5): that screen was there all along
 		const bool under = m_screen == ScreenId::Settings && (screen == ScreenId::Library || screen == ScreenId::Hub);
 		if (screen != m_screen)
