@@ -50,7 +50,7 @@ export PLAYTENDEUX_CHANNEL := $(CHANNEL)
 export PLAYTENDEUX_PRERELEASE_LETTER := $(if $(filter nightly,$(CHANNEL)),$(PRERELEASE))
 DIST_NAME := v$(VERSION)$(if $(filter nightly,$(CHANNEL)),-pre-$(PRERELEASE))$(if $(filter ON,$(PLAYTENDEUX_DEBUG)),-debug)
 
-.PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip
+.PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip desktop
 
 test-retro: ## Host verification for the additional system integration
 	bash tools/tests/test-retro.sh
@@ -118,6 +118,11 @@ esde: ## Build EmulationStation (ES-DE), the optional other frontend, with PS5-E
 
 # ES-DE as the app downloads it (port/app/esde_get.h): its folder under PPSA99360/, for the GitHub release
 # tagged as esde_get.h's kTag, asset ES-DE-PS5.zip
+desktop: ## Playtendeux for a computer (docs/DESKTOP.md): build/desktop/playtendeux, with SDL3 fetched for it alone
+	python3 -B tools/deps.py fetch pacbrew rapidjson reshade dr_mp3 sdl3
+	cmake -S desktop -B build/desktop -G Ninja $(if $(filter ON,$(PLAYTENDEUX_DEBUG)),-DPLAYTENDEUX_DEBUG=ON)
+	cmake --build build/desktop
+
 esde-zip: esde ## dist/ES-DE-PS5.zip: EmulationStation, the app's download of it
 	@mkdir -p dist
 	rm -rf build/esde-zip dist/ES-DE-PS5.zip
