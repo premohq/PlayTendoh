@@ -2524,6 +2524,25 @@ namespace ps5shell
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices).",
 				ps5paths::Launcher());
+		if (page == "about" && ps5paths::OneFolder())
+			// the same, with the one folder's places (app/folders.h)
+			// tr: premohq, JMUtechnologies and Phononenom are GitHub names: keep them as they are
+			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
+				   // tr: RetroArch, libretro and XMB Monochrome are names: keep them as they are
+				   Tr("The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0).") + "\n" +
+				   // tr: About's credits (the one folder's About; its places follow)
+				   Tr("Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the "
+				   "community graphic packs' authors.\nAzahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; "
+				   "Mihawk-99's PS5 port of it and dynarmic.\nmelonDS, the DS emulator, by Arisotura and the melonDS team.\nEden, the Switch "
+				   "emulator, by the Eden team; ProsperoEden, its PS5 port and launcher, by Sword, BlackBearReloaded, bawsdeep, Rockiu0 and its "
+				   "contributors.\nBox art and game information: GameTDB. The font: Lexend. The remote touch screen: dolphin78's idea and "
+				   "prototype.\nAn unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony.") + "\n\n" +
+				   // tr: About's places in the one folder: {0} the one folder (/data/playtendeux); {1} to {10} each system's games, saves and keys folders; {11} the app's version
+				   TrF("Everything: {0}\nWii U games: {1}, saves: {2}, keys: {3}/keys.txt\n3DS games: {4}, saves: {5}\nDS games: {6}, saves: {7}\n"
+					   "Switch games: {8}, saves: {9}, keys: {10}/keys, firmware: {10}/firmware\n\nVersion {11}",
+					   ps5paths::Root(), ps5paths::Games(), ps5paths::WiiUSaves(), ps5paths::WiiUSystem(), ps5paths::N3dsGames(), ps5paths::N3dsSaves(),
+					   ps5paths::NdsGames(), ps5paths::NdsSaves(), ps5eden::Files("roms"), ps5paths::SwitchSaves() + "/user/save", ps5eden::GameFilesFolder(),
+					   ps5update::Readable(PS5CEMU_VERSION));
 		if (page == "about")
 			// tr: premohq, JMUtechnologies and Phononenom are GitHub names: keep them as they are
 			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
