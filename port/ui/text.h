@@ -82,8 +82,8 @@ namespace ui
 		~Fonts();
 		// The baked atlas. False, with the reason, when it cannot be read.
 		bool Load(const std::string& path, std::string& error);
-		// Where fonts for the characters Lexend lacks are looked for (.ttf, .otf, .ttc), in order;
-		// read the first time one is needed.
+		// Where fonts for the characters Lexend lacks are looked for (.ttf, .otf, .ttc), in order: folders,
+		// or the font files themselves; read the first time one is needed.
 		void SetFallbackFolders(std::vector<std::string> folders);
 		// The menus' language (lang.h's code): which fallback fonts come first, and capitals (Turkish's
 		// dotted İ). A change renders the fallback glyphs again, in the new language's fonts.
