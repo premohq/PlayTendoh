@@ -2019,7 +2019,7 @@ namespace ps5shell
 					return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Done")}};
 				if (m_page == "gamesaves") // a game's saves: held to move one aside, no defaults
 					return {{Icon::Cross, Tr("Choose")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
-				return {{Icon::LeftRight, Tr("Change")}, {Icon::Square, Tr("Default")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
+				return SettingsRowHints(true);
 			}
 			if (!m_onRows)
 				return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Close")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
@@ -2027,7 +2027,7 @@ namespace ps5shell
 			if (m_subPage == "foundplaces")
 				// tr: the hints of Settings > Finding games > Where games were found
 				return {{Icon::LeftRight, Tr("Move")}, {Icon::Cross, Tr("Hold to stop using")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
-			return {{Icon::LeftRight, Tr("Change")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
+			return SettingsRowHints(false);
 		case ScreenId::Packs:
 			return m_presetsFocus ?
 				std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::LeftRight, Tr("Change")}, {Icon::Circle, Tr("Back to the packs")}} :
@@ -2050,6 +2050,35 @@ namespace ps5shell
 		case ScreenId::Shares: return SharesHints();
 		}
 		return {};
+	}
+
+	std::vector<Hint> Shell::SettingsRowHints(bool game) const
+	{
+		// what the focused row's buttons do (SettingsUpdate): a slider's arrows, else Cross; Left is the page list
+		std::vector<Hint> hints;
+		const auto kind = (Row::Kind)m_focusedKind;
+		if (m_focusedKind < 0)
+			;
+		else if (kind == Row::Kind::Slider)
+			hints.push_back({Icon::LeftRight, Tr("Change")});
+		else if (m_focusedOpens || kind == Row::Kind::Link)
+			hints.push_back({Icon::Cross, Tr("Open")});
+		else if (kind == Row::Kind::Hold)
+		{
+			if (m_focusedChoices)
+				hints.push_back({Icon::LeftRight, Tr("Choose")});
+			// tr: a Settings hint: Cross held until the ring fills
+			hints.push_back({Icon::Cross, Tr("Hold")});
+		}
+		else if (kind == Row::Kind::Action)
+			hints.push_back({Icon::Cross, Tr("Choose")});
+		else
+			hints.push_back({Icon::Cross, Tr("Change")});
+		if (game)
+			hints.push_back({Icon::Square, Tr("Default")});
+		hints.push_back({Icon::Triangle, Tr("More info")});
+		hints.push_back({Icon::Circle, Tr("Back")});
+		return hints;
 	}
 
 	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints)

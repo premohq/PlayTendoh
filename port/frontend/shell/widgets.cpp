@@ -618,7 +618,7 @@ namespace ps5shell
 			fixed = std::min(total(), room);
 			break;
 		}
-		case Row::Kind::Choice: fixed = focused ? 34 + 34 : 0, valueMost = inner * 0.42f; break;
+		case Row::Kind::Choice: fixed = focused ? 34 : 0, valueMost = inner * 0.42f; break;
 		case Row::Kind::Action:
 		case Row::Kind::Hold:
 		case Row::Kind::Link: fixed = row.kind == Row::Kind::Link ? 40 : 0, valueMost = row.value.empty() ? 0.0f : inner * 0.45f; break;
@@ -761,13 +761,11 @@ namespace ps5shell
 		}
 		case Row::Kind::Choice:
 		{
+			// a list to pick from, as the PS5's Settings has it: Cross opens it (focused, its arrow down)
 			const ui::TextBlock text = m_fonts.Layout(value, row.value, valueRoom, 1);
 			float x = right - (focused ? 34 : 0) - text.width;
 			if (focused)
-			{
-				canvas.Draw(Icon::ChevronRight, {right - 26, centre - 13, 26, 26}, Accent());
-				canvas.Draw(Icon::ChevronLeft, {x - 34, centre - 13, 26, 26}, Accent());
-			}
+				canvas.Draw(Icon::ChevronDown, {right - 26, centre - 13, 26, 26}, Accent());
 			canvas.Text(text, x, centre - text.height * 0.5f, focused ? kText : Secondary());
 			break;
 		}

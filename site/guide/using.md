@@ -11,11 +11,12 @@ This page is how. Each system's own page has what's special about it.
 | **L2 / R2** | The Library, or Settings |
 | **Touchpad click** | The next system |
 | **R3** | Orbit: back to the dial's middle, what you played last |
-| **Cross** | Play the game, or open what's selected |
+| **Cross** | Play the game, or open what's selected; in Settings, change the selected setting (a switch flips, a choice opens its list) |
+| **Left / Right** | In Settings, Left goes to the page list, as in the PS5's own Settings; a slider moves with Left and Right |
 | **Options** | A game's options: its page, its own settings, favourite, hide, home screen tile |
 | **Square** | Sort (Library); back to Default (a game's settings) |
 | **Triangle** | Search (Library); more about the selected setting (Settings) |
-| **Circle** | Back |
+| **Circle** | Back one step, to what you came from |
 
 The app opens on the system a game came back from, or the one you used last, with the game you played
 last selected.

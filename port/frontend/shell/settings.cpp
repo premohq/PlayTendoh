@@ -3852,6 +3852,10 @@ namespace ps5shell
 		const std::string rowKey = std::string(InGameSettings() ? "game/" : "") + ps5launcher::SideName(m_side) + "/" + m_page;
 		if (m_onRows && m_subPage.empty())
 			m_pageRows[rowKey] = m_settingRow;
+		// what the focused row is, for the hints to say what Cross and the arrows do (Hints)
+		m_focusedKind = m_onRows && !rows.empty() ? (int)rows[m_settingRow].kind : -1;
+		m_focusedOpens = m_onRows && !rows.empty() && !rows[m_settingRow].opens.empty();
+		m_focusedChoices = m_onRows && !rows.empty() && rows[m_settingRow].kind == Row::Kind::Hold && !rows[m_settingRow].options.empty();
 		// what is held to confirm
 		if (m_onRows && !rows.empty() && rows[m_settingRow].kind == Row::Kind::Hold)
 		{
@@ -3991,29 +3995,29 @@ namespace ps5shell
 			if (InGameSettings())
 				ResetGameSetting(row);
 			break;
+		// as the PS5's own Settings (the owner's, 1 December 2026): Left goes to the page list from any row, a slider
+		// alone still moved by Left and Right; Cross changes a row (a switch flips, a choice opens its list, a few
+		// options step on); Right opens a › row as Cross does
 		case Button::Left:
-			if (row.kind == Row::Kind::Link || row.kind == Row::Kind::Action || row.kind == Row::Kind::Hold)
-			{
-				if (!m_subPage.empty())
-					CloseSubPage();
-				else
-				{
-					m_onRows = false;
-					m_feedback.Play(ui::Cue::Back);
-				}
-			}
-			else
+			// (and a held row with choices, which account or backup: Left and Right choose)
+			if (row.kind == Row::Kind::Slider || (row.kind == Row::Kind::Hold && !row.options.empty()))
 				ChangeSetting(row, -1, false);
+			else
+			{
+				m_onRows = false; // (a › page open goes with it; its row is the one kept for the page)
+				m_feedback.Play(ui::Cue::Back);
+			}
 			break;
 		case Button::Right:
 		case Button::Cross:
-			// a › row opens its page, Right as Cross
 			if (!row.opens.empty())
 				OpenSubPage(row);
-			else if (b == Button::Right)
+			else if (b == Button::Cross)
+				ChangeSetting(row, 0, true);
+			else if (row.kind == Row::Kind::Slider || (row.kind == Row::Kind::Hold && !row.options.empty()))
 				ChangeSetting(row, 1, false);
 			else
-				ChangeSetting(row, 0, true);
+				m_feedback.Play(ui::Cue::Edge);
 			break;
 		case Button::L2:
 		case Button::R2:

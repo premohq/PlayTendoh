@@ -504,6 +504,10 @@ namespace ps5shell
 		// the press being handled is a held button's repeat: it moves within a list, never out of it (FocusBar, the
 		// Library's rows of games, filters and Recently played)
 		bool m_handlingRepeat = false;
+		int m_focusedKind = -1;		 // the focused Settings row's Row::Kind (-1: none), for its hints
+		bool m_focusedOpens = false; // and whether it opens a › page
+		bool m_focusedChoices = false; // or is held with choices (which account, which backup), Left and Right choosing
+		std::vector<Hint> SettingsRowHints(bool game) const;
 		ScreenId m_startCheckFrom = ScreenId::Settings;
 		float m_startShown = 0;			 // the layout cards, turning to the focused one
 		void WelcomeOpen(); // an update's new options, once
