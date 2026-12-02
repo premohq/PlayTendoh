@@ -12,6 +12,7 @@
 #include "paths.h"
 #include "../eden/library.h"
 #include "../eden/save_transfer.h"
+#include "../retro/registry.h"
 #include "../ps5/log.h"
 
 #include <fmt/format.h>
@@ -45,6 +46,8 @@ namespace ps5saves
 #endif
 		std::string UsbDrive(int index) { return fmt::format("{}/usb{}", PS5CEMU_USB_ROOT, index); }
 		bool SwitchTitle(const GameRef& game) { return game.titleId && (game.titleId >> 56) == 1; }
+		// the Switch's saves (Eden's save folder: user/save, system/save): the one folder's saves/switch, or Eden's NAND
+		std::string SwitchSaves() { return ps5paths::Part("saves/switch", ps5eden::DataFolder() + "/user/nand"); }
 		bool SwitchSave(const GameRef& game, const std::string& relative)
 		{
 			if (!SwitchTitle(game)) return false;
@@ -63,7 +66,7 @@ namespace ps5saves
 		// there are saves (empty: all)
 		struct Set
 		{
-			const char* name;
+			std::string name;
 			std::string source;
 			bool (*keep)(const std::string& relative);
 		};
@@ -79,42 +82,57 @@ namespace ps5saves
 
 		std::vector<Set> Sets()
 		{
-			const std::string root = ps5paths::Root();
 			const std::string retro = PS5ECAM_RETRO_DATA;
-			return {
-				{"wiiu/save", ps5paths::Mlc() + "/usr/save", nullptr},
-				{"3ds/sdmc", ps5paths::Azahar() + "/sdmc/Nintendo 3DS", SdmcSave},
+			std::vector<Set> sets = {
+				{"wiiu/save", ps5paths::WiiUSaves(), nullptr},
+				{"3ds/sdmc", ps5paths::N3dsSaves() + "/Nintendo 3DS", SdmcSave},
 				{"3ds/nand", ps5paths::Azahar() + "/nand/data", nullptr},
-				{"3ds/states", ps5paths::Azahar() + "/states", nullptr},
+				{"3ds/states", ps5paths::N3dsStates(), nullptr},
 				// Backend names are part of the backup format: never restore one core's states into another.
 				{"retro/porpoise/gc", retro + "/porpoise/saves/User/GC", nullptr},
 				{"retro/porpoise/wii", retro + "/porpoise/saves/User/Wii", nullptr},
 				{"retro/porpoise/states", retro + "/porpoise/states", nullptr},
-				{"retro/gbc/saves", retro + "/PS5GBC/saves", nullptr},
-				{"retro/gbc/states", retro + "/PS5GBC/states", nullptr},
-				{"retro/gba/saves", retro + "/PS5GBA/saves", nullptr},
-				{"retro/gba/states", retro + "/PS5GBA/states", nullptr},
-				{"retro/n64xy/saves", retro + "/PS5N64/saves", nullptr},
-				{"retro/nesyx/saves", retro + "/PS5NES/saves", nullptr},
+				{"retro/gbc/saves", ps5paths::RetroSaves("gbc", retro + "/PS5GBC"), nullptr},
+				{"retro/gbc/states", ps5paths::RetroStates("gbc", retro + "/PS5GBC"), nullptr},
+				{"retro/gba/saves", ps5paths::RetroSaves("gba", retro + "/PS5GBA"), nullptr},
+				{"retro/gba/states", ps5paths::RetroStates("gba", retro + "/PS5GBA"), nullptr},
+				{"retro/n64xy/saves", ps5paths::RetroSaves("n64", retro + "/PS5N64"), nullptr},
+				{"retro/nesyx/saves", ps5paths::RetroSaves("nes", retro + "/PS5NES"), nullptr},
 				{"retro/mupen64plus/saves", retro + "/mupen64plus/saves", nullptr},
 				{"retro/mupen64plus/states", retro + "/mupen64plus/states", nullptr},
 				{"retro/fceumm/saves", retro + "/fceumm/saves", nullptr},
 				{"retro/fceumm/states", retro + "/fceumm/states", nullptr},
-				{"ds/saves", ps5paths::MelonDs() + "/saves", nullptr},
-				{"ds/slot2-saves", ps5paths::MelonDs() + "/slot2-saves", nullptr},
-				{"ds/states", ps5paths::MelonDs() + "/states", nullptr},
+				{"ds/saves", ps5paths::NdsSaves(), nullptr},
+				{"ds/slot2-saves", ps5paths::NdsSlot2Saves(), nullptr},
+				{"ds/states", ps5paths::NdsStates(), nullptr},
 				// Eden's selected console directory, shared with its separate executable:
 				// the games' saves, and the system save with its user profiles, whose IDs name the saves'
 				// folders
-				{"switch/save", ps5eden::DataFolder() + "/user/nand/user/save", nullptr},
+				{"switch/save", SwitchSaves() + "/user/save", nullptr},
 				{"switch/profiles", ps5eden::DataFolder() + "/user/nand/system/save/8000000000000010", nullptr},
 				// the settings, so a reinstall or another PS5 starts where this one was: the launcher's (every
 				// side's, each game's own), Cemu's, its controller profiles and the themes. A file is a set too
-				{"settings/ps5cemu.json", root + "/ps5cemu.json", nullptr},
+				{"settings/ps5cemu.json", ps5paths::LauncherSettings(), nullptr},
 				{"settings/settings.xml", ps5paths::CemuRoot() + "/settings.xml", nullptr},
 				{"settings/controllerProfiles", ps5paths::CemuRoot() + "/controllerProfiles", nullptr},
-				{"settings/themes", root + "/themes", nullptr},
+				{"settings/themes", ps5paths::Launcher() + "/themes", nullptr},
 			};
+			// the other classics' (each libretro side's saves and states in the one folder; theirs from before,
+			// those above, keep their names, which old backups have)
+			for (const ps5retro::System& system : ps5retro::kSystems)
+			{
+				if (!*system.core)
+					continue;
+				const std::string key = system.key;
+				for (const auto& [kind, folder] : {std::pair<const char*, std::string>{"saves", ps5paths::RetroSaves(key, system.data)},
+						 std::pair<const char*, std::string>{"states", ps5paths::RetroStates(key, system.data)}})
+				{
+					const std::string name = "retro/" + key + "/" + kind;
+					if (std::none_of(sets.begin(), sets.end(), [&](const Set& set) { return set.source == folder || set.name == name; }))
+						sets.push_back({name, folder, nullptr});
+				}
+			}
+			return sets;
 		}
 
 		bool IsSettings(const std::string& set)
@@ -126,6 +144,9 @@ namespace ps5saves
 		// there; Eden's, in /data/playtendeux's whatever the data folder, as a rename does not cross drives
 		fs::path KeptPath(const std::string& stamp, const fs::path& file)
 		{
+			// in the one folder: launcher/saves-before, the same drive
+			if (ps5paths::OneFolder() && ps5paths::Within(file.string(), ps5paths::Root()))
+				return fs::path(ps5paths::Launcher()) / "saves-before" / stamp / file.lexically_relative(ps5paths::Root());
 			// Each system keeps replaced saves on its own filesystem, including Eden on /data
 			// while the launcher and other systems are on a USB drive.
 			for (const std::string& root : {ps5paths::CemuRoot(), ps5paths::Azahar(), ps5paths::MelonDs(), ps5eden::DataFolder(), std::string(PS5ECAM_RETRO_DATA) + "/porpoise", std::string(PS5ECAM_RETRO_DATA) + "/PS5N64", std::string(PS5ECAM_RETRO_DATA) + "/PS5NES", std::string(PS5ECAM_RETRO_DATA) + "/mupen64plus", std::string(PS5ECAM_RETRO_DATA) + "/fceumm", std::string(PS5ECAM_RETRO_DATA) + "/PS5GBC", std::string(PS5ECAM_RETRO_DATA) + "/PS5GBA", ps5paths::Root()})
@@ -134,7 +155,7 @@ namespace ps5saves
 				if (!relative.empty() && *relative.begin() != "..")
 					return fs::path(root) / "saves-before" / stamp / relative;
 			}
-			return fs::path(ps5paths::Root()) / "saves-before" / stamp / file.filename();
+			return fs::path(ps5paths::Launcher()) / "saves-before" / stamp / file.filename();
 		}
 
 		struct File
@@ -318,7 +339,7 @@ namespace ps5saves
 			std::error_code ec;
 			// restoring: what is there now moves aside first, into saves-before, in the same shape
 			const std::string stamp = Stamp();
-			const fs::path aside = fs::path(ps5paths::Root()) / "saves-before" / stamp;
+			const fs::path aside = fs::path(ps5paths::Launcher()) / "saves-before" / stamp;
 			int moved = 0;
 			for (const File& file : files)
 			{
@@ -437,7 +458,7 @@ namespace ps5saves
 	std::string ResumeState(const GameRef& game)
 	{
 		if (game.side == 1)
-			return fmt::format("{}/states/{:016X}.{:02d}.cst", ps5paths::Azahar(), game.titleId, kResumeSlot);
+			return fmt::format("{}/{:016X}.{:02d}.cst", ps5paths::N3dsStates(), game.titleId, kResumeSlot);
 		if (game.side != 2)
 			return {};
 		// named by the game's file, an archive's by the archive (a .tar.gz's without its .tar), as melonDS's are
@@ -446,7 +467,7 @@ namespace ps5saves
 		std::transform(inner.begin(), inner.end(), inner.begin(), [](unsigned char c) { return (char)std::tolower(c); });
 		if (inner == ".tar")
 			stem = fs::path(stem).stem().string();
-		return fmt::format("{}/states/{}.ml{}", ps5paths::MelonDs(), stem, kResumeSlot);
+		return fmt::format("{}/{}.ml{}", ps5paths::NdsStates(), stem, kResumeSlot);
 	}
 
 	std::vector<GameSave> FindGameSaves(const GameRef& game)
@@ -462,7 +483,7 @@ namespace ps5saves
 		if (game.side == 0)
 		{
 			// mlc01/usr/save/<high>/<low>/user/<account> and user/common
-			const fs::path user = fs::path(ps5paths::Mlc()) / "usr/save" / Hex8((uint32_t)(game.titleId >> 32)) / Hex8((uint32_t)game.titleId) / "user";
+			const fs::path user = fs::path(ps5paths::WiiUSaves()) / Hex8((uint32_t)(game.titleId >> 32)) / Hex8((uint32_t)game.titleId) / "user";
 			std::vector<GameSave> accounts;
 			for (auto it = fs::directory_iterator(user, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 			{
@@ -490,7 +511,7 @@ namespace ps5saves
 		else if (game.side == 1)
 		{
 			// azahar/sdmc/Nintendo 3DS/<id0>/<id1>/title/<high>/<low>/data, and extdata/00000000/<unique ID>
-			const fs::path sdmc = fs::path(ps5paths::Azahar()) / "sdmc/Nintendo 3DS";
+			const fs::path sdmc = fs::path(ps5paths::N3dsSaves()) / "Nintendo 3DS";
 			GameSave data, extra;
 			data.kind = GameSave::Kind::Data;
 			extra.kind = GameSave::Kind::ExtData;
@@ -513,14 +534,14 @@ namespace ps5saves
 			GameSave states;
 			states.kind = GameSave::Kind::States;
 			const std::string prefix = fmt::format("{:016X}.", game.titleId);
-			for (auto it = fs::directory_iterator(fs::path(ps5paths::Azahar()) / "states", ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+			for (auto it = fs::directory_iterator(fs::path(ps5paths::N3dsStates()), ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 				if (it->path().filename().string().rfind(prefix, 0) == 0)
 					states.paths.push_back(it->path().string());
 			keep(std::move(states));
 		}
 		else if (game.side == 3 && SwitchTitle(game))
 		{
-			const fs::path base = fs::path(ps5eden::DataFolder()) / "user/nand/user/save";
+			const fs::path base = fs::path(SwitchSaves()) / "user/save";
 			GameSave save;
 			for (auto user = fs::directory_iterator(base / "0000000000000000", ec); !ec && user != fs::directory_iterator(); user.increment(ec))
 			{
@@ -540,15 +561,15 @@ namespace ps5saves
 			const std::string stem = DsStem(game);
 			GameSave save;
 			save.kind = GameSave::Kind::Data;
-			save.paths = {(fs::path(ps5paths::MelonDs()) / "saves" / (stem + ".sav")).string()};
+			save.paths = {(fs::path(ps5paths::NdsSaves()) / (stem + ".sav")).string()};
 			keep(std::move(save));
 			GameSave slot2;
 			slot2.kind = GameSave::Kind::Slot2;
-			slot2.paths = {(fs::path(ps5paths::MelonDs()) / "slot2-saves" / (stem + ".sav")).string()};
+			slot2.paths = {(fs::path(ps5paths::NdsSlot2Saves()) / (stem + ".sav")).string()};
 			keep(std::move(slot2));
 			GameSave states;
 			states.kind = GameSave::Kind::States;
-			for (auto it = fs::directory_iterator(fs::path(ps5paths::MelonDs()) / "states", ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+			for (auto it = fs::directory_iterator(fs::path(ps5paths::NdsStates()), ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 			{
 				const std::string name = it->path().filename().string();
 				if (name.rfind(stem + ".ml", 0) == 0 && name.size() == stem.size() + 4)
@@ -568,7 +589,7 @@ namespace ps5saves
 		}
 		std::error_code ec;
 		const std::string stamp = Stamp();
-		const fs::path aside = save.paths.empty() ? fs::path(ps5paths::Root()) / "saves-before" / stamp : KeptPath(stamp, save.paths.front()).parent_path();
+		const fs::path aside = save.paths.empty() ? fs::path(ps5paths::Launcher()) / "saves-before" / stamp : KeptPath(stamp, save.paths.front()).parent_path();
 		for (const std::string& path : save.paths)
 		{
 			const fs::path kept = KeptPath(stamp, path);
@@ -732,7 +753,7 @@ namespace ps5saves
 				try
 				{
 					const std::string title = fmt::format("{:016X}", game.titleId);
-					const fs::path base = fs::path(ps5eden::DataFolder()) / "user/nand/user/save/0000000000000000";
+					const fs::path base = fs::path(SwitchSaves()) / "user/save/0000000000000000";
 					const std::string account = (base / profile / title).string();
 					const std::string device = (base / std::string(32, '0') / title).string();
 					std::string why, where;

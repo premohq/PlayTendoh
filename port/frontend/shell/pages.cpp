@@ -1409,7 +1409,7 @@ namespace ps5shell
 			{
 				// Azahar's own keys are built in, and it plays only decrypted games: an aes_keys.txt is
 				// shown only when there, as it then takes the place of all of them
-				if (IsFile(ps5azahar::Root() + "/sysdata/aes_keys.txt"))
+				if (IsFile(ps5paths::N3dsSysData() + "/aes_keys.txt"))
 				{
 					lines[1] = {"aes_keys.txt", Tr("Found")};
 					ready[1] = true;
@@ -1439,14 +1439,14 @@ namespace ps5shell
 			else if (nds)
 			{
 				const bool bios = ps5melonds::OwnBiosFound();
-				lines[1] = {Tr("Your DS's BIOS"), bios ? Tr("Found in melonds/bios") : Tr("Not found (most games run without it)")};
+				lines[1] = {Tr("Your DS's BIOS"), bios ? (ps5paths::OneFolder() ? Tr("Found in system/ds") : Tr("Found in melonds/bios")) : Tr("Not found (most games run without it)")};
 				ready[1] = bios;
 			}
 			else
 			{
 				const bool keys = IsFile(ps5paths::DiscKeys());
 				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-				lines[1] = {"keys.txt", keys ? TrF("Found in {0}", ps5paths::CemuRoot()) : std::string(Tr("Missing (only .wud/.wux need it)"))};
+				lines[1] = {"keys.txt", keys ? TrF("Found in {0}", ps5paths::WiiUSystem()) : std::string(Tr("Missing (only .wud/.wux need it)"))};
 				ready[1] = keys;
 			}
 			lines[2] = {Tr("In use"), ShortPath(GamesFolder(m_filesSide), 40)};

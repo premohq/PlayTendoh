@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shell_internal.h"
+#include "../../app/paths.h"
 #include "../../eden/library.h"
 #include "../../ps5/pad.h"
 #include <algorithm>
@@ -17,6 +18,11 @@ namespace ps5shell
 		context.settings = switch2 ? ps5eden::Switch2FilesFolder() + "/config/eglantineps5.json" : ps5eden::DataFolder() + "/config/prosperoeden.json";
 		context.user = (switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder()) + "/user";
 		context.gameFiles = switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder();
+		if (!switch2)
+		{
+			context.mods = ps5eden::Files("mods");
+			context.cheats = ps5eden::Files("cheats");
+		}
 		context.ps5User = ps5pad::UserId(0);
 		context.updates = switch2;
 		if (InGameSettings() && !ps5eden::IsMadeId(m_gameTitle))

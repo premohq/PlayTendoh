@@ -37,6 +37,8 @@ namespace ps5eden::extras
 		uint64_t title = 0;
 		int ps5User = -1;
 		bool updates = false; // look for an extracted update (the Switch 2 side's updates/<title ID>/<version>)
+		// the mods' and the cheats' folders, when not gameFiles' mods/ and cheats/ (the one folder's mods/switch)
+		std::string mods = {}, cheats = {};
 	};
 	View Read(const Context& context);
 	// Persist only the requested field, preserving unknown keys and other profiles. Invalid JSON

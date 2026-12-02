@@ -743,9 +743,9 @@ namespace ps5shell
 				"frameGeneration");
 			endSub();
 			// ReShade's preset, as a PC's ReShade makes it (port/cemu/ReShadePS5.h)
-			own(toggle("reshade", Tr("ReShade"), settings.reshade, TrF("Your ReShade preset and effects, from {0}.", ps5paths::CemuRoot() + "/reshade"),
+			own(toggle("reshade", Tr("ReShade"), settings.reshade, TrF("Your ReShade preset and effects, from {0}.", ps5paths::ReShade()),
 					TrF("Runs a ReShade preset made on a PC over the game. Put ReShadePreset.ini (or presets/<title ID>.ini for one game) and its Shaders and Textures folders in {0}. Also in the in-game menu.",
-						ps5paths::CemuRoot() + "/reshade")),
+						ps5paths::ReShade())),
 				"reshade");
 			// the performance overlay: whether it shows (a game can have its own), its corner, and what it shows (Cemu's)
 			// tr: Settings > Graphics on the Wii U side: a row that opens the performance overlay's settings
@@ -808,9 +808,12 @@ namespace ps5shell
 			own(choice("filter", Tr("Texture filter"), TextureFilterNames(), FilterIndex(hand.textureFilter), Tr("Smooths textures as they are scaled up."),
 					Tr("Smooths textures as they are scaled up. None keeps them as the 3DS draws them. At high resolutions this is the heaviest setting: if a game stutters, try None first.")),
 				"textureFilter");
-			own(toggle("customtextures", Tr("Custom textures"), hand.customTextures, Tr("Texture packs from azahar/load/textures."),
-					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-					TrF("Texture packs in {0}/azahar/load/textures/<title ID>.", ecam_layout::Parent(ps5paths::Azahar()))),
+			own(toggle("customtextures", Tr("Custom textures"), hand.customTextures,
+					ps5paths::OneFolder() ? Tr("Texture packs from mods/3ds/textures.") : Tr("Texture packs from azahar/load/textures."),
+					// tr: {0} is the 3DS's mods folder: /data/playtendeux/mods/3ds
+					ps5paths::OneFolder() ? TrF("Texture packs in {0}/textures/<title ID>.", ps5paths::N3dsMods()) :
+						// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+						TrF("Texture packs in {0}/azahar/load/textures/<title ID>.", ecam_layout::Parent(ps5paths::Azahar()))),
 				"customTextures");
 			// tr: Settings > Graphics' Shaders row, its value: where the 3DS's vertex shaders run, on the GPU (Hardware) or on the CPU (Software)
 			sub("shaders", Tr("Shaders"), hand.hwShaders ? TrC("shaders", "Hardware") : TrC("shaders", "Software"),
@@ -1259,10 +1262,10 @@ namespace ps5shell
 					Tr("The DS's language, used by many games. Japanese, English, French, German, Italian, Spanish and Chinese; others use English. Applies to the next game.")),
 				"language");
 			const bool found = ps5melonds::OwnBiosFound();
-			own(toggle("dsownbios", Tr("Your DS's BIOS"), hand.dsOwnBios, found ? Tr("Found in melonds/bios.") : Tr("Not found: the built-in BIOS is used."),
+			own(toggle("dsownbios", Tr("Your DS's BIOS"), hand.dsOwnBios, found ? (ps5paths::OneFolder() ? Tr("Found in system/ds.") : Tr("Found in melonds/bios.")) : Tr("Not found: the built-in BIOS is used."),
 					// tr: {0} is the folder for a DS's own BIOS and firmware dumps
 					TrF("Uses bios7.bin, bios9.bin and firmware.bin from your own DS, in {0}. Without them, most games run fine on the built-in BIOS. Applies to the next game.",
-						ps5melonds::Root() + "/bios")),
+						ps5paths::NdsBios())),
 				"dsOwnBios");
 			own(choice("dsmic", Tr("Microphone"), {Tr("Noise"), Tr("Silence"), Tr("A recording")}, hand.dsMicSource,
 				Tr("What the DS hears while R3 is held. Applies to the next game."),
@@ -1280,7 +1283,7 @@ namespace ps5shell
 				ShortPath(IsSwitch() && !IsSwitch2() ? ps5eden::ScanFolder(folder) : folder, 34),
 				Tr("Where your games are. Cross picks another."),
 				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-				IsWiiU() ? TrF("Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt.", ps5paths::CemuRoot()) :
+				IsWiiU() ? TrF("Wii U games: .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Encrypted .wud and .wux need keys in {0}/keys.txt.", ps5paths::WiiUSystem()) :
 				Is3ds()	 ? Tr("3DS games: decrypted .3ds, .cci, .cxi, .3dsx or compressed dumps, or in .zip, .7z or .rar. Install CIA files with Install a CIA file. Encrypted games won't start: decrypt them on your 3DS with GodMode9.") :
 				IsSwitch2() ? Tr("Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them.") :
 				IsSwitch() ? Tr("Switch games: .nsp and .xci files, each alone or in its own folder with its update and DLC.") :
@@ -1342,7 +1345,7 @@ namespace ps5shell
 				action(Kind::Action, "keys", Tr("Wii U disc keys"), keys ? std::string(Tr("keys.txt found")) : std::string(),
 					keys ? Tr("Only encrypted .wud and .wux need them.") : Tr("keys.txt is missing: only encrypted .wud and .wux need it"),
 					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-					TrF("Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none.", ps5paths::CemuRoot()));
+					TrF("Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none.", ps5paths::WiiUSystem()));
 				// tr: Settings > Game files: a row that opens Updates and DLC and Mods from USB
 				sub("installs", Tr("Updates, DLC and mods"), "", Tr("Install from your drives, and add mods."),
 					Tr("Install updates and DLC found on your drives, and copy mods from playtendeux/mods on a USB drive. Press Triangle on each for more."));
@@ -1513,7 +1516,7 @@ namespace ps5shell
 					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Left and Right choose which backup, the newest first."),
 					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					TrF("Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts.",
-						ps5paths::Root()));
+						ps5paths::Launcher()));
 				restore->options = backups;
 				restore->index = chosen;
 				if (backups.empty())
@@ -1679,7 +1682,7 @@ namespace ps5shell
 				choice("theme", Tr("Theme"), names, index,
 					current.id.rfind("user:", 0) == 0 ? current.description : std::string(Tr(current.description.c_str())),
 					TrF("The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. Games and in-game menus don't change.",
-						ps5paths::Root()));
+						ps5paths::Launcher()));
 			}
 			// EmulationStation the third once the app has it: its download is the row below, never a choice
 			// here, which changes as focus passes over it (app/esde_get.h)
@@ -2339,7 +2342,7 @@ namespace ps5shell
 			row.description = Tr("Hold to move to saves-before on the PS5. You can restore it later.");
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			row.help = TrF("Hold Cross to move these files to {0}/saves-before, in a dated folder. The game starts without them next time. Nothing is deleted.",
-				ps5paths::Root());
+				ps5paths::Launcher());
 			rows.push_back(std::move(row));
 		}
 		if (m_gameSaves.empty())
@@ -2380,7 +2383,7 @@ namespace ps5shell
 			restore.value = TrF("Copying: {0}", Percent(status.total ? (int)(status.copied * 100 / status.total) : 0));
 		restore.description = backups.empty() ? Tr("No backup with this game's saves was found.") : Tr("Left and Right choose which backup, the newest first.");
 		// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-		restore.help = TrF("Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost.", ps5paths::Root());
+		restore.help = TrF("Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost.", ps5paths::Launcher());
 		restore.options = backups;
 		restore.index = chosen;
 		if (backups.empty())
@@ -2480,13 +2483,21 @@ namespace ps5shell
 				"/data/playtendeux");
 		if (page == "launcher")
 			return TrF("Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\nbase: a theme to start from (light, link-jack, classic, midnight, eden). colours: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden.",
-				ps5paths::Root());
+				ps5paths::Launcher());
+		if (page == "files" && IsSwitch() && m_side == System::Switch && ps5paths::OneFolder())
+			// tr: the one folder's places: {0} the Switch's saves folder, {1} its updates and DLC folder, {2} its mods folder, {3} Eden's own folder
+			return TrF("Saves: {0}. Updates and DLC: beside a game, in its own folder, or in {1}. Mods and cheats: {2}. Covers and names: {3}/covers.",
+				ps5paths::SwitchSaves() + "/user/save", ps5eden::Files("updates"), ps5eden::Files("mods"), ps5eden::DataFolder());
 		if (page == "files" && IsSwitch())
 			// tr: {0} is Eden's data folder; {1} its game files folder (the same one unless another was chosen)
 			return TrF("Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers.",
 				// the Switch 2's: Lichii's own folder, laid out as Eden's
 				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder(),
 				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder());
+		if (page == "files" && IsDs() && ps5paths::OneFolder())
+			// tr: the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} melonDS's own folder
+			return TrF("Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/slot2/<game file>.gba. DSi games and DS wireless are not supported.",
+				ps5paths::NdsSaves(), ps5paths::NdsStates(), ps5paths::NdsCheats(), ps5paths::MelonDs());
 		if (page == "files" && IsDs())
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported.",
@@ -2496,7 +2507,7 @@ namespace ps5shell
 		if (page == "usb")
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices).",
-				ps5paths::Root());
+				ps5paths::Launcher());
 		if (page == "about")
 			// tr: premohq, JMUtechnologies and Phononenom are GitHub names: keep them as they are
 			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +

@@ -422,9 +422,9 @@ namespace ps5settings
 		if (json.HasMember("nds") && json["nds"].IsObject())
 			ReadN3ds(json["nds"], settings.nds);
 		if (settings.n3ds.gamesFolder == ps5paths::Root() + "/azahar/games")
-			settings.n3ds.gamesFolder = ps5paths::Azahar() + "/games";
+			settings.n3ds.gamesFolder = ps5paths::N3dsGames();
 		if (settings.nds.gamesFolder == ps5paths::Root() + "/melonds/games")
-			settings.nds.gamesFolder = ps5paths::MelonDs() + "/games";
+			settings.nds.gamesFolder = ps5paths::NdsGames();
 		if (json.HasMember("switch") && json["switch"].IsObject())
 			ReadN3ds(json["switch"], settings.nx, false);
 		if (json.HasMember("switch2") && json["switch2"].IsObject())
@@ -459,7 +459,7 @@ namespace ps5settings
 		// or /data/eden before it went beside the others on the app's drive): where Eden's folder is now
 		if (settings.nx.gamesFolder == std::string(ps5paths::kDefaultRoot) + "/eden/roms" ||
 			settings.nx.gamesFolder == ecam_layout::Sibling(ps5paths::kDefaultRoot, "eden") + "/roms")
-			settings.nx.gamesFolder = ps5paths::Eden() + "/roms";
+			settings.nx.gamesFolder = ps5paths::SwitchGames();
 		if (json.HasMember("games") && json["games"].IsObject())
 			for (const auto& game : json["games"].GetObject())
 			{
@@ -848,15 +848,15 @@ namespace ps5settings
 		if (side == "wiiu")
 			return ps5paths::Games();
 		if (side == "3ds")
-			return ps5paths::Azahar() + "/games";
+			return ps5paths::N3dsGames();
 		if (side == "ds")
-			return ps5paths::MelonDs() + "/games";
+			return ps5paths::NdsGames();
 		if (side == "switch")
-			return ps5paths::Eden() + "/roms";
+			return ps5paths::SwitchGames();
 		if (side == "switch2")
 			return Switch2Defaults().gamesFolder;
 		if (const ps5retro::System* system = ps5retro::Find(side))
-			return system->games;
+			return ps5paths::RetroGames(system->key, system->games);
 		return {};
 	}
 

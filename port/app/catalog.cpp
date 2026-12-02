@@ -31,7 +31,7 @@ namespace ps5catalog
 
 		std::string Path()
 		{
-			return ps5paths::Root() + "/library.json";
+			return ps5paths::Launcher() + "/library.json";
 		}
 
 		std::string Hex(uint64_t value)

@@ -348,7 +348,7 @@ namespace ps5shell
 		wiiuKeys.action = discKeyCount > 0 ? "" : Tr("How to");
 		wiiuKeys.aboutTitle = Tr("Keys for encrypted discs");
 		wiiuKeys.about = TrF("Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none.",
-			ps5paths::CemuRoot());
+			ps5paths::WiiUSystem());
 		wiiuKeys.guide = Guide("wii-u#disc-keys");
 		wiiuKeys.guideTitle = Tr("the Wii U page");
 		if (SideShown(System::WiiU))
@@ -443,7 +443,7 @@ namespace ps5shell
 		const std::string edenFiles = ps5eden::GameFilesFolder();
 		const bool nxKeysFile = ps5eden::KeysFound(), nxFirmware = ps5eden::FirmwareFound();
 		struct stat keysInfo{};
-		const bool nxKeysEmpty = nxKeysFile && stat((edenFiles + "/keys/prod.keys").c_str(), &keysInfo) == 0 && keysInfo.st_size == 0;
+		const bool nxKeysEmpty = nxKeysFile && stat(ps5eden::Files("keys/prod.keys").c_str(), &keysInfo) == 0 && keysInfo.st_size == 0;
 		const bool nxKeys = nxKeysFile && !nxKeysEmpty;
 		Check switchKeys{"switch-keys", Tr("Switch keys")};
 		switchKeys.state = nxKeys ? 0 : 1;

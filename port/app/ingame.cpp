@@ -102,7 +102,7 @@ namespace
 
 	void FindAmiibo()
 	{
-		s_amiibo = ps5amiibo::Find(ps5paths::Root() + "/amiibo");
+		s_amiibo = ps5amiibo::Find(ps5paths::Launcher() + "/amiibo");
 		s_amiiboSeries = s_amiibo.empty() ? 0 : std::clamp(s_amiiboSeries, 0, (int)s_amiibo.size() - 1);
 		s_amiiboIndex = s_amiibo.empty() ? 0 : std::clamp(s_amiiboIndex, 0, (int)s_amiibo[s_amiiboSeries].files.size() - 1);
 	}
@@ -322,14 +322,14 @@ namespace
 		// tr: amiibo is Nintendo's name for its figures, as it writes it in the language
 		Row amiibo{"amiibo", Tr("Amiibo"), figure, true,
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-			s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Root()) :
+			s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Launcher()) :
 							   Tr("Left and Right choose an amiibo. Cross scans it when the game asks.")};
 		if (s_amiibo.size() > 1)
 			// dumps in folders, a series each: the series, then the figures in it
 			rows.push_back({"amiibo-page", Tr("Amiibo"), figure, false, amiibo.help, {
 				// tr: a folder of amiibo dumps, as they are shared: Kirby, Metroid...
 				{"amiibo-series", Tr("Amiibo series"), ps5amiibo::SeriesName(s_amiibo[s_amiiboSeries]), true,
-					TrF("Left and Right choose a series (a folder in {0}/amiibo).", ps5paths::Root())},
+					TrF("Left and Right choose a series (a folder in {0}/amiibo).", ps5paths::Launcher())},
 				amiibo,
 			}});
 		else
@@ -489,7 +489,7 @@ namespace
 				const std::string& file = files[s_amiiboIndex];
 				const std::string name = ps5amiibo::FigureName(file);
 				uint32 nfcError = 0;
-				const bool scanned = nfc::TouchTagFromFile(fs::path(ps5paths::Root()) / "amiibo" / file, &nfcError);
+				const bool scanned = nfc::TouchTagFromFile(fs::path(ps5paths::Launcher()) / "amiibo" / file, &nfcError);
 				// tr: {0} is an amiibo dump's file name
 				s_amiiboMessage = scanned ? TrF("Scanned {0}", name) : TrF("Not scanned (error {0})", fmt::format("{:#x}", nfcError));
 				ps5log::Line("[ingame] amiibo {}: {}", file, s_amiiboMessage);

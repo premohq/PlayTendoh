@@ -848,8 +848,8 @@ namespace ps5azahar
 		// Azahar's folders from the first start, so there is somewhere to put games and keys before
 		// a game has run: the default games folder, and sysdata for aes_keys.txt
 		std::error_code ec;
-		for (const char* sub : {"updates", "dlc", "games", "sysdata", "sdmc"})
-			fs::create_directories(fs::path(Root()) / sub, ec);
+		for (const std::string& sub : {ps5paths::N3dsUpdates(), ps5paths::N3dsDlc(), ps5paths::N3dsGames(), ps5paths::N3dsSysData(), Root() + "/sdmc"})
+			fs::create_directories(sub, ec);
 		std::thread([folder] {
 			const auto started = std::chrono::steady_clock::now();
 			std::vector<ps5emu::Game> games;

@@ -25,7 +25,7 @@ namespace ps5settings
 	struct N3ds
 	{
 		int retroBackend = 0; // N64/NES: 0 original donor, 1 optional alternative; no save migration.
-		std::string gamesFolder = ps5paths::Azahar() + "/games";
+		std::string gamesFolder = ps5paths::N3dsGames();
 		int resolution = 6;			  // the internal resolution, times the 3DS's 400x240
 		int layout = 2;				  // the screens' layout (ps5azahar::Layout): the top one large
 		int textureFilter = 0;		  // none
@@ -148,7 +148,7 @@ namespace ps5settings
 	inline N3ds DsDefaults()
 	{
 		N3ds nds;
-		nds.gamesFolder = ps5paths::MelonDs() + "/games";
+		nds.gamesFolder = ps5paths::NdsGames();
 		nds.layout = 0;
 		return nds;
 	}
@@ -158,7 +158,7 @@ namespace ps5settings
 	inline N3ds SwitchDefaults()
 	{
 		N3ds nx;
-		nx.gamesFolder = ps5paths::Eden() + "/roms";
+		nx.gamesFolder = ps5paths::SwitchGames();
 		return nx;
 	}
 
@@ -387,7 +387,7 @@ namespace ps5settings
 		// 2: its texture memory too, where it was still the old default (2 GB, now 1.5 GB)
 		int switch2Defaults = 2;
 		// the other sides', in ps5retro::kSystems' order, each with its default games folder
-		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5paths::OnConsole(ps5retro::kSystems[i].games); return values; }();
+		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5paths::RetroGames(ps5retro::kSystems[i].key, ps5retro::kSystems[i].games); return values; }();
 		// games' own settings, by GameKey: "3ds:0004000000055d00" -> {"resolution": 3}
 		std::map<std::string, GameValues> games;
 		// and a libretro side's games' own core options (Game settings > Emulator), by GameKey:

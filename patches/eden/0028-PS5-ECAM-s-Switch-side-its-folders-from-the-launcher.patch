@@ -1,0 +1,263 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 02:19:51 -0500
+Subject: [PATCH] PS5-ECAM's Switch side: its folders from the launcher's one
+ folder (folders.txt)
+
+Playtendeux 6.0 keeps everything in one folder, by kind (the launcher's app/folders.h): once an install has
+chosen it, folders.txt at the top of the launcher's data folder says where each part is. Eden's program
+reads it as the launcher does (ecam_layout.h, the launcher's app/system_layout.h, byte for byte):
+
+- its own files (settings, logs, covers, the user folder with the NAND) in cores/eden, or where folders.txt
+  keeps them;
+- the game files folder's keys and firmware in system/switch, its games, updates and DLC in roms/switch, its
+  mods and cheats in mods/switch (AssetsPath, ecam_layout::SwitchFiles), unless a folder was chosen in its
+  settings, which is still used as it is (a choice saved before the move, where the move put it);
+- the games' saves in saves/switch: Eden's own save folder setting (EdenPath::SaveDir, user/save and
+  system/save under it). The user profiles stay in the NAND, where Eden reads them.
+
+Without folders.txt (an install from before that has not chosen) nothing changes.
+---
+ headless/assets_dir.h    |  24 ++++++---
+ headless/ecam_layout.h   | 114 +++++++++++++++++++++++++++++++++++++++
+ headless/main.cpp        |  12 +++++
+ headless/storage_paths.h |  15 +++++-
+ 4 files changed, 158 insertions(+), 7 deletions(-)
+
+diff --git a/headless/assets_dir.h b/headless/assets_dir.h
+index a419df0..e40424c 100644
+--- a/headless/assets_dir.h
++++ b/headless/assets_dir.h
+@@ -17,12 +17,16 @@ namespace Eden {
+ inline std::string ResolveAssetsDir() {
+     const std::string legacy = AppFile("assets");
+     if (!FilesystemAccess()) return DataDir();
+-    if (std::string saved = LoadSavedAssetsDir(); !saved.empty())
+-        return saved == std::string{ECAM_SHARED_DATA} + "/eden" || saved == "/data/ps5cemu/eden" ? DataDir() : saved;
++    // Eden's own: in the one folder, system/switch, where its keys and firmware are (AssetsPath has the rest)
++    const std::string own = OneFolder() ? Folders().Of("system/switch") : DataDir();
++    if (std::string saved = LoadSavedAssetsDir(); !saved.empty()) {
++        if (OneFolder()) saved = Folders().Followed(saved);  // saved before the move: where it went
++        return saved == std::string{ECAM_SHARED_DATA} + "/eden" || saved == "/data/ps5cemu/eden" || saved == DataDir() ? own : saved;
++    }
+     const std::string keys = "/keys/prod.keys";
+-    if (!FileExists(DataDir() + keys) && FileExists(legacy + keys)) return legacy;
+-    if (!FileExists(DataDir() + keys) && FileExists(kStandaloneDataDir + keys)) return kStandaloneDataDir;
+-    return DataDir();
++    if (!FileExists(own + keys) && FileExists(legacy + keys)) return legacy;
++    if (!FileExists(own + keys) && FileExists(kStandaloneDataDir + keys)) return kStandaloneDataDir;
++    return own;
+ }
+ 
+ // The game files folder in use by this process.
+@@ -30,5 +34,13 @@ inline const std::string& AssetsDir() {
+     static const std::string directory = ResolveAssetsDir();
+     return directory;
+ }
+-inline std::string AssetsPath(std::string_view child) { return AssetsDir() + "/" + std::string(child); }
++// A child of the game files folder ("keys", "roms/"): in the one folder, unless a folder was chosen, each of
++// Eden's own in its part (ecam_layout::SwitchFiles, as the launcher has them), the others in DataDir()
++inline std::string AssetsPath(std::string_view child) {
++    if (OneFolder() && AssetsDir() == Folders().Of("system/switch")) {
++        const std::string part = ecam_layout::SwitchFiles(Folders(), std::string(child));
++        return part.empty() ? DataDir() + "/" + std::string(child) : part;
++    }
++    return AssetsDir() + "/" + std::string(child);
++}
+ } // namespace Eden
+diff --git a/headless/ecam_layout.h b/headless/ecam_layout.h
+index e68efe5..f8dcd8f 100644
+--- a/headless/ecam_layout.h
++++ b/headless/ecam_layout.h
+@@ -9,6 +9,8 @@
+ #include <initializer_list>
+ #include <string>
+ #include <sys/stat.h>
++#include <utility>
++#include <vector>
+ // ShadowMountPlus's record of the folder the app is mounted from, and where the console mounts drives
+ // (tests give their own)
+ #ifndef ECAM_MOUNT_RECORD
+@@ -152,6 +154,118 @@ namespace ecam_layout
+         // Also discover a nested Cemu layout if a previous development build created one.
+         return Present(shared + "/cemu") ? shared + "/cemu" : target;
+     }
++
++    // 6.0's one folder (the launcher's app/folders.h): everything in the launcher's data folder, the games in
++    // roms/, saves in saves/, mods in mods/, BIOS, keys and firmware in system/ (a folder for each console in
++    // each), each emulator's own files in cores/ (a folder for each), and the launcher's in launcher/.
++    // folders.txt at its top is there once an install has chosen it, a new one at its first start: it names
++    // each part ("saves/wiiu") kept where it was ("at"), each rename the move made ("moved", from and to:
++    // what a path saved before follows, and what Put back undoes), and where each moved part was ("was", what
++    // Put back keeps it at). Every part not kept is in its place in the tree. Without it, an install from
++    // before keeps its folders as they were (the functions above). The launcher writes it; the launcher and
++    // Eden's program read it.
++    inline constexpr const char* kFolders = "folders.txt";
++    inline constexpr const char* kFoldersHeader = "playtendeux-folders 1";
++    // The launcher's data folder for its data on the console (shared) or on the app's drive (driveData,
++    // DriveData's), as the launcher's DecideRoot chooses it: the drive's once it is there
++    inline std::string DataRoot(const std::string& shared, const std::string& driveData)
++    {
++        return driveData.empty() ? shared : driveData;
++    }
++    // A path as folders.txt holds it: under the data folder's parent (/data, a drive's top), relative to it,
++    // so a drive that comes back as another usbN still has its own; else as it is
++    inline std::string Relative(const std::string& root, const std::string& path)
++    {
++        const std::string parent = Parent(root);
++        if (parent != "/" && path.size() > parent.size() + 1 && path.compare(0, parent.size(), parent) == 0 && path[parent.size()] == '/')
++            return path.substr(parent.size() + 1);
++        return path;
++    }
++    inline std::string Absolute(const std::string& root, const std::string& path)
++    {
++        return path.empty() || path[0] == '/' ? path : Parent(root) + "/" + path;
++    }
++    struct Folders
++    {
++        bool decided = false; // folders.txt is there: every part is in the tree, but those it keeps
++        std::string root;
++        // at: a part and where it is kept; was: a moved part and where it was; moved: a folder or file renamed,
++        // from where to where, in the order made
++        std::vector<std::pair<std::string, std::string>> at, was, moved;
++        std::string Of(const std::string& part) const
++        {
++            for (const auto& entry : at)
++                if (entry.first == part) return entry.second;
++            return root + "/" + part;
++        }
++        // Whether the part was kept where it was (or put elsewhere): Of names that place
++        bool Kept(const std::string& part) const
++        {
++            for (const auto& entry : at)
++                if (entry.first == part) return true;
++            return false;
++        }
++        // A path saved before the move, where it is now: by the rename that took the folder or file holding it
++        // (the deepest), as it is otherwise
++        std::string Followed(const std::string& path) const
++        {
++            const std::pair<std::string, std::string>* best = nullptr;
++            for (const auto& entry : moved)
++            {
++                const std::string& from = entry.first;
++                const bool inside = path.compare(0, from.size(), from) == 0 && (path.size() == from.size() || path[from.size()] == '/');
++                if (inside && (!best || from.size() > best->first.size())) best = &entry;
++            }
++            return best ? best->second + path.substr(best->first.size()) : path;
++        }
++    };
++    // folders.txt's lines after its header: "at", "was", "moved", a tab, then two: the part (or the folder
++    // moved from), a tab, the folder (or where it was moved to)
++    inline Folders ReadFolders(const std::string& root)
++    {
++        Folders folders;
++        folders.root = root;
++        FILE* file = std::fopen((root + "/" + kFolders).c_str(), "rb");
++        if (!file) return folders;
++        char line[4352];
++        bool first = true;
++        while (std::fgets(line, sizeof(line), file))
++        {
++            std::string text = line;
++            while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) text.pop_back();
++            if (first)
++            {
++                first = false;
++                if (text != kFoldersHeader) break;
++                folders.decided = true;
++                continue;
++            }
++            const size_t tab = text.find('\t'), second = tab == std::string::npos ? tab : text.find('\t', tab + 1);
++            if (second == std::string::npos || second == tab + 1 || second + 1 >= text.size()) continue;
++            const std::string kind = text.substr(0, tab), first = text.substr(tab + 1, second - tab - 1);
++            const std::string path = Absolute(root, text.substr(second + 1));
++            if (kind == "at") folders.at.emplace_back(first, path);
++            else if (kind == "was") folders.was.emplace_back(first, path);
++            else if (kind == "moved") folders.moved.emplace_back(Absolute(root, first), path);
++        }
++        std::fclose(file);
++        return folders;
++    }
++    // The Switch side's game files (Eden's game files folder's keys/, firmware/, roms/, updates/, dlc/, mods/,
++    // cheats/) in the one folder, for a child of that folder ("keys/prod.keys"): the keys and firmware in
++    // system/switch, the games, updates and DLC in roms/switch, the mods and cheats in mods/switch. Empty for
++    // another child, which stays in Eden's own folder (cores/eden)
++    inline std::string SwitchFiles(const Folders& folders, const std::string& child)
++    {
++        const size_t slash = child.find('/');
++        const std::string first = child.substr(0, slash), rest = slash == std::string::npos ? std::string() : child.substr(slash);
++        if (first == "keys" || first == "firmware") return folders.Of("system/switch") + "/" + first + rest;
++        if (first == "roms") return folders.Of("roms/switch") + rest;
++        if (first == "updates" || first == "dlc") return folders.Of("roms/switch/" + first) + rest;
++        if (first == "mods") return folders.Of("mods/switch") + rest;
++        if (first == "cheats") return folders.Of("mods/switch/cheats") + rest;
++        return {};
++    }
+ }
+ 
+ #endif
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 470f720..7c7eec8 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -411,7 +411,18 @@ static void MigrateSandboxData() {
+ // that replaces the whole folder left the app without its keys and games. Both are on /data, so
+ // it is a rename of each folder. Nothing moves unless all of it can: a folder chosen in Settings,
+ // or anything already in /data/prosperoeden, leaves everything where it is.
++// In the one folder (storage_paths.h), the games' saves in saves/switch: Eden's save folder (its SaveDir, which
++// holds user/save and system/save), the user profiles left in the NAND, where Eden reads them
++static void UseOneFolderSaves() {
++    if (!Eden::OneFolder()) return;
++    const std::string saves = Eden::Folders().Of("saves/switch");
++    std::error_code ec;
++    std::filesystem::create_directories(saves, ec);
++    Common::FS::SetEdenPath(Common::FS::EdenPath::SaveDir, saves);
++}
++
+ static void MoveGameFilesOutOfTheApp() {
++    if (Eden::OneFolder()) return;  // (the launcher finds keys anywhere and copies them in)
+     const std::string from = std::string{Eden::kInstallDir} + "/assets", to = Eden::DataDir();
+     const std::string saved = Eden::LoadSavedAssetsDir();
+     if ((!saved.empty() && saved != from) || !Eden::FileExists(from + "/keys/prod.keys") ||
+@@ -1034,6 +1045,7 @@ int main(int argc, char** argv) {
+         }
+         Common::FS::CreateEdenPaths();
+ #ifdef PS5_NATIVE
++        UseOneFolderSaves();
+         Common::FS::SetEdenPath(Common::FS::EdenPath::KeysDir, Eden::AssetsPath("keys"));
+         // Mods come from the game files folder's mods/ (mods.h). Without that folder Eden's own
+         // load folder stays, where nothing is expected.
+diff --git a/headless/storage_paths.h b/headless/storage_paths.h
+index 44bbb9a..9bba1c6 100644
+--- a/headless/storage_paths.h
++++ b/headless/storage_paths.h
+@@ -39,6 +39,18 @@ inline int& FilesystemAccessStatus() {
+ }
+ inline bool FilesystemAccess() { return FilesystemAccessStatus() == 0; }
+ 
++// 6.0's one folder (the launcher's app/folders.h): the launcher's folders.txt, read once with access. Once an
++// install has chosen it, Eden's own files are in cores/eden, its saves in saves/switch, its keys and firmware in
++// system/switch, its games, updates and DLC in roms/switch, its mods and cheats in mods/switch (assets_dir.h)
++inline const ecam_layout::Folders& Folders() {
++    static const ecam_layout::Folders none;
++    if (!FilesystemAccess()) return none;
++    static const ecam_layout::Folders folders =
++        ecam_layout::ReadFolders(ecam_layout::DataRoot(ECAM_SHARED_DATA, ecam_layout::DriveData()));
++    return folders;
++}
++inline bool OneFolder() { return Folders().decided; }
++
+ // Resolve after elevation, never during static initialization in the sandbox. This is the same
+ // legacy/verified-copy selection used by the host launcher for its launch request and saves.
+ inline const std::string& DataDir() {
+@@ -48,7 +60,8 @@ inline const std::string& DataDir() {
+     }
+     // On the console, or beside the launcher's data on the app's drive (a USB drive, the extended
+     // storage) when the launcher keeps everything there
+-    static const std::string selected = ecam_layout::Eden(ECAM_SHARED_DATA, ecam_layout::DriveData());
++    static const std::string selected =
++        OneFolder() ? Folders().Of("cores/eden") : ecam_layout::Eden(ECAM_SHARED_DATA, ecam_layout::DriveData());
+     return selected;
+ }
+ 

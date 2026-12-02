@@ -473,11 +473,11 @@ namespace ps5emu
 		constexpr long long kRestartSeconds = 30; // a restart that took starts the app well within this
 		std::string RestartRecordFile()
 		{
-			return ps5paths::Root() + "/restart.txt";
+			return ps5paths::Launcher() + "/restart.txt";
 		}
 		std::string RefusedRestartsFile()
 		{
-			return ps5paths::Root() + "/restart-refused.txt";
+			return ps5paths::Launcher() + "/restart-refused.txt";
 		}
 		std::vector<std::string> RefusedRestarts()
 		{
@@ -539,10 +539,10 @@ namespace ps5emu
 		}
 		cemuLog_createLogFile(false); // log.txt in CemuRoot(), beside its settings
 		CreateDirectories(ActiveSettings::GetConfigPath("controllerProfiles"));
-		CreateDirectories(fs::path(ps5paths::Root()) / "amiibo"); // both emulators' in-game menus scan from here
+		CreateDirectories(fs::path(ps5paths::Launcher()) / "amiibo"); // both emulators' in-game menus scan from here
 		CreateDirectories(ps5paths::Games());
-		CreateDirectories(ps5paths::CemuRoot() + "/updates");
-		CreateDirectories(ps5paths::CemuRoot() + "/dlc");
+		CreateDirectories(ps5paths::WiiUUpdates());
+		CreateDirectories(ps5paths::WiiUDlc());
 		CreateDirectories(ps5paths::Logs());
 		ps5log::Line("[emu] app folder: {}", ps5paths::AppDir());
 		ps5log::Line("[emu] Cemu data folder: {}{}", ps5paths::CemuRoot(),
@@ -838,7 +838,7 @@ namespace ps5emu
 				error = ps5lang::Tr("This is not a Wii U game Playtendeux can start.");
 				if (launchTitle.GetInvalidReason() == TitleInfo::InvalidReason::NO_DISC_KEY)
 					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-					error += std::string(" ") + ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::CemuRoot());
+					error += std::string(" ") + ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::WiiUSystem());
 				else if (launchTitle.GetInvalidReason() == TitleInfo::InvalidReason::NO_TITLE_TIK)
 					error += std::string(" ") + ps5lang::Tr("Its title.tik is missing.");
 				return false;

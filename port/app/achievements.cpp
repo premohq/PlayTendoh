@@ -35,7 +35,7 @@ namespace ps5cheevos
 	{
 		std::string AccountFile()
 		{
-			return ps5paths::Root() + "/retroachievements.json";
+			return ps5paths::Launcher() + "/retroachievements.json";
 		}
 
 		std::mutex s_mutex;		// s_account, s_token

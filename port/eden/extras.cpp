@@ -142,7 +142,8 @@ namespace ps5eden::extras
 		}
 		std::vector<Eden::Mods::Mod> Mods(const Context& context)
 		{
-			return context.title ? Eden::Mods::List({context.gameFiles + "/mods", context.gameFiles + "/cheats", context.gameFolder}, context.title) : std::vector<Eden::Mods::Mod>{};
+			return context.title ? Eden::Mods::List({context.mods.empty() ? context.gameFiles + "/mods" : context.mods,
+									context.cheats.empty() ? context.gameFiles + "/cheats" : context.cheats, context.gameFolder}, context.title) : std::vector<Eden::Mods::Mod>{};
 		}
 		void AddPresets(const fs::path& root, std::vector<std::string>& presets)
 		{

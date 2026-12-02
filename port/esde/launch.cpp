@@ -208,7 +208,7 @@ namespace ps5esde
 
 	std::string Home()
 	{
-		return ps5paths::Root() + "/es-de";
+		return ps5paths::Launcher() + "/es-de";
 	}
 
 	bool OwnLauncherHeld()
@@ -253,7 +253,8 @@ namespace ps5esde
 			ps5log::Line("[es-de] {} favourites changed in ES-DE, kept in the library", written.fromEsde.size());
 		}
 		// it comes back here (--return) when it is quit
-		ps5emu::LoadExecApp(kProgram, {"--ecam-root", ps5paths::Root()}, true, ArgumentsFile());
+		// (its home is the root's es-de/: the launcher's own folder's, launcher/ in the one folder, app/folders.h)
+		ps5emu::LoadExecApp(kProgram, {"--ecam-root", ps5paths::Launcher()}, true, ArgumentsFile());
 		ps5log::Line("[es-de] ES-DE did not start: Playtendeux's own launcher instead");
 	}
 

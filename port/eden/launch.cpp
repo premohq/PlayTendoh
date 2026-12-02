@@ -201,7 +201,7 @@ namespace ps5eden
 			line(out, "face", std::to_string(ps5lang::GetMenuFont().face));
 			line(out, "exit", ps5emu::ExitAfterGame() ? "1" : "0"); // a home screen tile's game: its menu quits to the home screen
 			line(out, "game", fmt::format("{:016x}", session.titleId)); // what the menu changes is kept under it (TakeResult)
-			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
+			line(out, "root", ps5paths::Launcher());					 // the launcher's folder, for its amiibo/
 			line(out, "watermark", ps5prerelease::Words());			 // a pre-release's, drawn at all times; none in a release
 			// Settings > Accessibility, for its menu (app/menu_access.h): larger text, high contrast, reduce motion; and
 			// whether the launcher's theme is light, which its sheet follows

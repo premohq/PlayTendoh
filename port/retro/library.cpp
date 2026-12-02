@@ -369,13 +369,15 @@ namespace ps5retro
 		{
 			// a side on its core finds it in the core's own folder (port/libretro/game.cpp: <data>/system)
 			const fs::path data = ps5paths::OnConsole(BackendFor(side, backend).data);
-			const fs::path bios = !*BackendFor(side, backend).runtime ? data / "system/disksys.rom" : backend == 1 ? data / "bios/disksys.rom" : data / "disksys.rom";
+			const fs::path bios = !*BackendFor(side, backend).runtime ? fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) / "disksys.rom" :
+								  backend == 1 ? data / "bios/disksys.rom" : data / "disksys.rom";
 			if (!fs::is_regular_file(bios, ec) || fs::file_size(bios, ec) != 8192 || ec) { error = TrF("Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}.", bios.parent_path().string()); return false; }
 		}
 		else if (ext == ".bs")
 		{
 			// Mesen-S's Satellaview, in the core's own folder
-			const fs::path bios = fs::path(ps5paths::OnConsole(BackendFor(side, backend).data)) / "system/BS-X.bin";
+			const fs::path bios = !*BackendFor(side, backend).runtime ? fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) / "BS-X.bin" :
+								  fs::path(ps5paths::OnConsole(BackendFor(side, backend).data)) / "system/BS-X.bin";
 			if (!fs::is_regular_file(bios, ec) || ec)
 			{
 				// tr: {0} is the folder BS-X.bin goes in

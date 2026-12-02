@@ -23,6 +23,7 @@
 #include "../app/gameinfo.h"
 #include "../app/ingame3ds.h"
 #include "../app/lang.h"
+#include "../app/paths.h"
 #include "../ps5/display.h"
 #include "../ps5/kernel.h"
 #include "../ps5/log.h"
@@ -246,7 +247,7 @@ namespace ps5azahar
 		// Amiibo dumps for both emulators' menus (the Wii U side reads the same folder)
 		std::string AmiiboFolder()
 		{
-			return ps5paths::Root() + "/amiibo";
+			return ps5paths::Launcher() + "/amiibo";
 		}
 		std::vector<std::string> s_amiiboFiles;
 

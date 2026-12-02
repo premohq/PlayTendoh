@@ -299,7 +299,7 @@ namespace ps5emu
 					}
 					const auto started = std::chrono::steady_clock::now();
 					std::vector<Game> games;
-					ps5archive::Probes probes(ps5paths::Root() + "/archives.bin");
+					ps5archive::Probes probes(ps5paths::Launcher() + "/archives.bin");
 					for (const std::string& folder : folders)
 						Scan(folder, 0, games, probes);
 					if (!s_stop)

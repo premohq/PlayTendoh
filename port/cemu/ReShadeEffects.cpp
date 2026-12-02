@@ -573,7 +573,7 @@ namespace ps5reshade
 
 	fs::path Root()
 	{
-		return fs::path(ps5paths::CemuRoot()) / "reshade";
+		return fs::path(ps5paths::ReShade());
 	}
 
 	fs::path PresetFor(const fs::path& root, uint64_t titleId)

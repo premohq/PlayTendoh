@@ -118,12 +118,52 @@ namespace ps5paths
 
 	// The data folder: kDefaultRoot until main has decided it (DecideRoot), then the one decided
 	inline const std::string& Root() { return detail::RootSlot(); }
+
+	// 6.0's one folder (app/folders.h): the data folder's folders.txt, read for the data folder decided, and
+	// again after a start's move (RefreshFolders, from main before any thread)
+	namespace detail
+	{
+		inline ecam_layout::Folders& FoldersSlot()
+		{
+			static ecam_layout::Folders folders;
+			return folders;
+		}
+	}
+	inline const ecam_layout::Folders& Folders()
+	{
+		ecam_layout::Folders& folders = detail::FoldersSlot();
+		if (folders.root != Root())
+			folders = ecam_layout::ReadFolders(Root());
+		return folders;
+	}
+	inline void RefreshFolders() { detail::FoldersSlot() = ecam_layout::ReadFolders(Root()); }
+	// Whether the install has chosen the one folder (a new one has): its parts are where Part says
+	inline bool OneFolder() { return Folders().decided; }
+	// A part of the one folder ("saves/wiiu"): in the tree, or where folders.txt keeps it; before an install
+	// has chosen, legacy, where it was
+	inline std::string Part(const std::string& part, const std::string& legacy) { return OneFolder() ? Folders().Of(part) : legacy; }
+	// The launcher's own files (settings, logs, covers, caches, themes, music, amiibo...): launcher/ in the
+	// one folder, the data folder itself before
+	inline std::string Launcher() { return Part("launcher", Root()); }
+
 	inline std::string CemuFolder() { return ecam_layout::Sibling(Root(), "cemu"); }
-	inline std::string Azahar() { const auto& s = detail::SelectedSystems(); return s.decided ? s.azahar : ecam_layout::System(Root(), "azahar"); }
-	inline std::string MelonDs() { const auto& s = detail::SelectedSystems(); return s.decided ? s.melonds : ecam_layout::System(Root(), "melonds"); }
-	// Eden's separate process shares this exact selection algorithm (ecam_layout::Eden): on /data,
+	inline std::string Azahar()
+	{
+		const auto& s = detail::SelectedSystems();
+		return s.decided ? s.azahar : Part("cores/azahar", ecam_layout::System(Root(), "azahar"));
+	}
+	inline std::string MelonDs()
+	{
+		const auto& s = detail::SelectedSystems();
+		return s.decided ? s.melonds : Part("cores/melonds", ecam_layout::System(Root(), "melonds"));
+	}
+	// Eden's separate process shares this exact selection algorithm (ecam_layout::Eden, folders.txt): on /data,
 	// or beside the data folder on the drive the app is installed on. Before DecideSystemRoots, /data's.
-	inline std::string Eden() { const auto& s = detail::SelectedSystems(); return s.decided ? s.eden : ecam_layout::System(kDefaultRoot, "eden"); }
+	inline std::string Eden()
+	{
+		const auto& s = detail::SelectedSystems();
+		return s.decided ? s.eden : Part("cores/eden", ecam_layout::System(kDefaultRoot, "eden"));
+	}
 	inline std::string EdenRequestFile() { return Eden() + "/launch-request.txt"; }
 	inline std::string& EdenSessionOverride() { static std::string path; return path; }
 	inline bool SetEdenSessionFile(std::string path)
@@ -157,7 +197,7 @@ namespace ps5paths
 	inline const std::string& CemuRoot()
 	{
 		// Used only after DecideRoot and elevation. Cemu's own paths are fixed for the process.
-		static const std::string folder = detail::FindCemuRoot(Root());
+		static const std::string folder = Part("cores/cemu", detail::FindCemuRoot(Root()));
 		return folder;
 	}
 	// Main calls this after elevation and DecideRoot, before any thread. Early settings reads
@@ -166,6 +206,15 @@ namespace ps5paths
 	{
 		auto& s = detail::SelectedSystems();
 		if (s.decided) return;
+		if (OneFolder())
+		{
+			s.azahar = Folders().Of("cores/azahar");
+			s.melonds = Folders().Of("cores/melonds");
+			s.eden = Folders().Of("cores/eden");
+			(void)CemuRoot();
+			s.decided = true;
+			return;
+		}
 		s.azahar = ecam_layout::System(Root(), "azahar");
 		s.melonds = ecam_layout::System(Root(), "melonds");
 		// the Switch's beside the others on the app's drive, unless the console's has its files already;
@@ -179,9 +228,52 @@ namespace ps5paths
 		s.decided = true;
 	}
 	inline std::string Mlc() { return CemuRoot() + "/mlc01"; }
-	inline std::string Games() { return CemuFolder() + "/games"; }
+	inline std::string Games() { return Part("roms/wiiu", CemuFolder() + "/games"); }
 	inline std::string CemuCache() { return CemuRoot() + "/cache"; }
-	inline std::string DiscKeys() { return CemuRoot() + "/keys.txt"; }
+
+	// Each part of the one folder, by console, as each emulator is given it; before an install has chosen,
+	// where it was, in its emulator's folder. The Wii U's:
+	inline std::string WiiUUpdates() { return Part("roms/wiiu/updates", CemuRoot() + "/updates"); }
+	inline std::string WiiUDlc() { return Part("roms/wiiu/dlc", CemuRoot() + "/dlc"); }
+	// the games' saves and the accounts: what Cemu keeps in its MLC's usr/save
+	inline std::string WiiUSaves() { return Part("saves/wiiu", Mlc() + "/usr/save"); }
+	// the graphic packs: the community's (downloadedGraphicPacks), mods (mods/), the player's own
+	inline std::string WiiUMods() { return Part("mods/wiiu", CemuRoot() + "/graphicPacks"); }
+	inline std::string ReShade() { return Part("mods/wiiu/reshade", CemuRoot() + "/reshade"); }
+	// keys.txt, otp.bin, seeprom.bin
+	inline std::string WiiUSystem() { return Part("system/wiiu", CemuRoot()); }
+	inline std::string DiscKeys() { return WiiUSystem() + "/keys.txt"; }
+	// The 3DS's
+	inline std::string N3dsGames() { return Part("roms/3ds", Azahar() + "/games"); }
+	inline std::string N3dsUpdates() { return Part("roms/3ds/updates", Azahar() + "/updates"); }
+	inline std::string N3dsDlc() { return Part("roms/3ds/dlc", Azahar() + "/dlc"); }
+	// the games' save data and extra data, as the 3DS keeps them on its SD card: Nintendo 3DS/<ID>/<ID>/title
+	// and extdata (patches/azahar), with the games installed there left in sdmc
+	inline std::string N3dsSaves() { return Part("saves/3ds", Azahar() + "/sdmc"); }
+	inline std::string N3dsStates() { return Part("saves/3ds/states", Azahar() + "/states"); }
+	// mods/<title ID> and textures/<title ID> (Azahar's load folder), and the cheats
+	inline std::string N3dsMods() { return Part("mods/3ds", Azahar() + "/load"); }
+	inline std::string N3dsCheats() { return Part("mods/3ds/cheats", Azahar() + "/cheats"); }
+	inline std::string N3dsSysData() { return Part("system/3ds", Azahar() + "/sysdata"); }
+	// The DS's
+	inline std::string NdsGames() { return Part("roms/ds", MelonDs() + "/games"); }
+	inline std::string NdsSaves() { return Part("saves/ds", MelonDs() + "/saves"); }
+	inline std::string NdsSlot2Saves() { return Part("saves/ds/slot2", MelonDs() + "/slot2-saves"); }
+	inline std::string NdsStates() { return Part("saves/ds/states", MelonDs() + "/states"); }
+	inline std::string NdsCheats() { return Part("mods/ds/cheats", MelonDs() + "/cheats"); }
+	inline std::string NdsBios() { return Part("system/ds", MelonDs() + "/bios"); }
+	// The Switch's saves: Eden's save folder (its SaveDir: user/save, the games', and system/save), its NAND
+	// before. The user profiles stay in the NAND (Eden reads them there). Its game files: ps5eden::Files
+	inline std::string SwitchSaves() { return Part("saves/switch", Eden() + "/user/nand"); }
+	// the Switch side's own games folder (its game files folder's roms/, when that is Eden's own)
+	inline std::string SwitchGames() { return Part("roms/switch", Eden() + "/roms"); }
+	// A classic's (a libretro side's, ps5retro::kSystems' key): games, saves, states, BIOS and cheats; legacy,
+	// its registry folders (data: its data folder, games: its games folder, in the console's /data: OnConsole)
+	inline std::string RetroGames(const std::string& key, const std::string& games) { return Part("roms/" + key, OnConsole(games)); }
+	inline std::string RetroSaves(const std::string& key, const std::string& data) { return Part("saves/" + key, OnConsole(data) + "/saves"); }
+	inline std::string RetroStates(const std::string& key, const std::string& data) { return Part("saves/" + key + "/states", OnConsole(data) + "/states"); }
+	inline std::string RetroSystem(const std::string& key, const std::string& data) { return Part("system/" + key, OnConsole(data) + "/system"); }
+	inline std::string RetroCheats(const std::string& key, const std::string& data) { return Part("mods/" + key + "/cheats", OnConsole(data) + "/cheats"); }
 
 	inline std::vector<std::string> GameFolders(const std::vector<std::string>& configured)
 	{
@@ -196,9 +288,10 @@ namespace ps5paths
 			if (folder == Games() || folder == legacy || folder == Root() + "/cemu/games")
 			{
 				add(Games());
-				if (Present(legacy) && !ecam_layout::Activated(CemuFolder()))
+				// (an install from before: both its folders; in the one folder, roms/wiiu alone)
+				if (Present(legacy) && !ecam_layout::Activated(CemuFolder()) && !OneFolder())
 					add(legacy);
-				if (Present(Root() + "/cemu/games") && !ecam_layout::Activated(CemuFolder()))
+				if (Present(Root() + "/cemu/games") && !ecam_layout::Activated(CemuFolder()) && !OneFolder())
 					add(Root() + "/cemu/games");
 			}
 			else
@@ -223,17 +316,28 @@ namespace ps5paths
 		auto add = [&](const std::string& base, std::initializer_list<const char*> names) {
 			for (const char* name : names) directories.push_back(base + "/" + name);
 		};
+		if (OneFolder())
+		{
+			// (the Switch's, Eden's game files folder's, are made by its side as it scans)
+			for (const std::string& folder : {WiiUUpdates(), WiiUDlc(), WiiUSaves(), WiiUMods(), N3dsGames(), N3dsUpdates(), N3dsDlc(),
+					 N3dsSaves(), N3dsMods(), N3dsCheats(), N3dsSysData(), NdsGames(), NdsSaves(), NdsStates(), NdsCheats(), NdsBios()})
+				directories.push_back(folder);
+			add(CemuRoot(), {"mlc01", "controllerProfiles"});
+			add(Azahar(), {"nand", "sdmc"});
+			add(Eden(), {"user", "config"});
+			return directories;
+		}
 		add(CemuRoot(), {"updates", "dlc", "mlc01", "graphicPacks", "controllerProfiles"});
 		add(Azahar(), {"games", "updates", "dlc", "sysdata", "nand", "sdmc", "cheats", "load"});
 		add(MelonDs(), {"games", "bios", "saves", "states", "cheats"});
 		add(Eden(), {"roms", "updates", "keys", "firmware", "mods", "user", "config"});
 		return directories;
 	}
-	inline std::string Cache() { return Root() + "/cache"; }
-	inline std::string RadvCache() { return Root() + "/cache/radv"; }
-	inline std::string Logs() { return Root() + "/logs"; }
-	inline std::string LauncherSettings() { return Root() + "/ps5cemu.json"; }
-	inline std::string Covers() { return Root() + "/covers"; }
+	inline std::string Cache() { return Launcher() + "/cache"; }
+	inline std::string RadvCache() { return Launcher() + "/cache/radv"; }
+	inline std::string Logs() { return Launcher() + "/logs"; }
+	inline std::string LauncherSettings() { return Launcher() + "/ps5cemu.json"; }
+	inline std::string Covers() { return Launcher() + "/covers"; }
 
 	// Whether path is folder or inside it. (No starts_with: melonDS's own build, whose frontend has this
 	// header, is C++17.)
@@ -260,10 +364,20 @@ namespace ps5paths
 		return path;
 	}
 
+	// A path saved before the one folder's move (a folder setting, Cemu's MLC, a tile's game), where the move
+	// put it: by folders.txt's renames, the deepest that holds it (a game in /data/cemu/games went to
+	// roms/wiiu, not with the rest of /data/cemu to cores/cemu); as it is otherwise
+	inline std::string Followed(const std::string& path)
+	{
+		return OneFolder() ? Folders().Followed(path) : path;
+	}
+
 	// A path in kDefaultRoot, in Root() instead when the data is elsewhere: a folder setting saved
 	// while the data was in /data follows the data to the drive it was moved to (#52)
 	inline std::string Relocated(const std::string& saved)
 	{
+		if (const std::string followed = Followed(Renamed(saved)); followed != Renamed(saved))
+			return followed;
 		const std::string path = Renamed(saved);
 		if (Root() != kDefaultRoot)
 			for (const char* system : {"cemu", "azahar", "melonds"})
@@ -289,7 +403,7 @@ namespace ps5paths
 	// folder setting), where app/reorganize.h moved it; as it is while it is still there
 	inline std::string Moved(const std::string& saved)
 	{
-		const std::string path = Renamed(saved);
+		const std::string path = Followed(Renamed(saved));
 		if (path.empty() || path[0] != '/' || Present(path))
 			return path;
 		std::string moved;

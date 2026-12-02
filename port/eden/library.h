@@ -33,8 +33,12 @@ namespace ps5eden
 	std::string DefaultGamesFolder(bool switch2Side = false);
 	// The game files folder Eden uses (keys/, firmware/, roms/): its saved choice, else ours, else a
 	// standalone ProsperoEden's when only that has keys
+	// In the one folder (app/folders.h), unless one was chosen: system/switch, where its keys/ and firmware/ are
 	std::string GameFilesFolder();
 	std::string GameFilesFolder(bool switch2Side);
+	// A child of the game files folder ("keys", "roms", "updates", "mods", "cheats/0100..."): where it is, in the
+	// one folder each in its part (ecam_layout::SwitchFiles), else in the game files folder
+	std::string Files(const std::string& child, bool switch2Side = false);
 	// Lichii's own /data/eglantineps5, for Switch 2 keys, firmware, updates, DLC and games
 	std::string Switch2FilesFolder();
 	// The games folder a scan of folder looks in: Eden's roms/ for the default one

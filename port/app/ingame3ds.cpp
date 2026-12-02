@@ -770,7 +770,7 @@ namespace ps5ingame3ds
 				rows.push_back({"amiibos", Tr("Amiibo"), amiibo, false, Tr("Scan an amiibo when the game asks for one."), {
 					{"amiibo", Tr("Amiibo"), amiibo, true,
 						// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-						noAmiibo ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Root()) :
+						noAmiibo ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Launcher()) :
 								   Tr("Left and Right choose an amiibo. Cross scans it.")},
 					{"noamiibo", Tr("Remove amiibo"), amiiboMessage, false, Tr("Takes the amiibo off the reader.")},
 				}});

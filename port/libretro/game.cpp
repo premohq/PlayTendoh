@@ -1093,10 +1093,11 @@ namespace ps5libretro
 		}
 		Configure(settings);
 		Setup setup;
-		const std::string data = ps5paths::OnConsole(system.data);
-		setup.system = data + "/system";
-		setup.saves = data + "/saves";
-		setup.states = data + "/states";
+		// in the one folder (app/folders.h): saves/<console>, its states/, system/<console>; its own data folder before
+		const std::string data = system.data;
+		setup.system = ps5paths::RetroSystem(system.key, data);
+		setup.saves = ps5paths::RetroSaves(system.key, data);
+		setup.states = ps5paths::RetroStates(system.key, data);
 		// what the side always gives its core ("key=value;key=value": the Super Game Boy's model, ps5retro::kSystems)
 		for (std::string_view rest = system.options; !rest.empty();)
 		{

@@ -28,7 +28,8 @@ namespace ps5melonds::slot2
 		{ error = "Slot-2 file could not be read completely: " + path.string(); bytes.clear(); return false; }
 		return true;
 	}
-	inline Cartridge Load(const std::string& root, const std::string& stem, bool enabled)
+	// root: melonDS's folder, whose slot2/ holds the cartridges; saves: where their saves are (ps5paths::NdsSlot2Saves)
+	inline Cartridge Load(const std::string& root, const std::string& saves, const std::string& stem, bool enabled)
 	{
 		Cartridge result;
 		if (!enabled) return result;
@@ -39,7 +40,7 @@ namespace ps5melonds::slot2
 		std::error_code missing;
 		if (ps5files::OwnStatus(rom, missing).type() == std::filesystem::file_type::not_found) return result;
 		if (!Read(rom, 0xC0, 32u << 20, result.rom, result.error)) return result;
-		result.savePath = (std::filesystem::path(root) / "slot2-saves" / (stem + ".sav")).string();
+		result.savePath = (std::filesystem::path(saves) / (stem + ".sav")).string();
 		std::error_code ec;
 		const auto supplied = std::filesystem::path(root) / "slot2" / (stem + ".sav");
 		const auto save = std::filesystem::exists(result.savePath, ec) ? std::filesystem::path(result.savePath) : supplied;

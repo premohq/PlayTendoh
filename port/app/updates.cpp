@@ -281,7 +281,7 @@ namespace ps5update
 		// The release an update replaced: its files as they were, and version.txt (PreviousVersion)
 		fs::path PreviousFolder()
 		{
-			return fs::path(ps5paths::Root()) / "previous-version";
+			return fs::path(ps5paths::Launcher()) / "previous-version";
 		}
 
 		// The release an update installed and where, for the next start to see whether it is that one
@@ -289,7 +289,7 @@ namespace ps5update
 		// again (#72)
 		fs::path InstalledRecord()
 		{
-			return fs::path(ps5paths::Root()) / "update-installed.txt";
+			return fs::path(ps5paths::Launcher()) / "update-installed.txt";
 		}
 
 		// At a fresh start: false when an update installed a release newer than this one, which then

@@ -66,7 +66,7 @@ namespace ps5shell
 		ps5discover::Targets targets;
 		// the classic consoles' BIOS, in the system folder of each side whose emulator reads it (as the Setup
 		// check looks for them): the NES and the SNES play the Disk System's and the Satellaview's games too
-		auto system = [](const char* key) { return OnConsole(std::string(ps5retro::Find(key)->data) + "/system"); };
+		auto system = [](const char* key) { return ps5paths::RetroSystem(key, ps5retro::Find(key)->data); };
 		targets.bios = {
 			{"fds", "disksys.rom", {8192}, {system("fds"), system("nes")}},
 			{"satellaview", "BS-X.bin", {}, {system("satellaview"), system("snes")}},
@@ -76,19 +76,24 @@ namespace ps5shell
 			{"gba", "gba_bios.bin", {16384}, {system("gba")}},
 			{"pokemini", "bios.min", {4096}, {system("pokemini")}},
 			// the DS's own, which melonDS takes over its built-in ones (the sizes it takes)
-			{"ds", "bios7.bin", {16384}, {ps5melonds::Root() + "/bios"}},
-			{"ds", "bios9.bin", {4096}, {ps5melonds::Root() + "/bios"}},
-			{"ds", "firmware.bin", {131072, 262144, 524288}, {ps5melonds::Root() + "/bios"}},
+			{"ds", "bios7.bin", {16384}, {ps5paths::NdsBios()}},
+			{"ds", "bios9.bin", {4096}, {ps5paths::NdsBios()}},
+			{"ds", "firmware.bin", {131072, 262144, 524288}, {ps5paths::NdsBios()}},
 		};
 		// the Switch's keys and firmware, for Eden and for the Switch 2's Lichii alike
-		targets.keys = {ps5eden::GameFilesFolder() + "/keys", OnConsole(ps5eglantine::DataFolder()) + "/keys"};
-		targets.firmware = {ps5eden::GameFilesFolder() + "/firmware", OnConsole(ps5eglantine::DataFolder()) + "/firmware"};
+		targets.keys = {ps5eden::Files("keys"), OnConsole(ps5eglantine::DataFolder()) + "/keys"};
+		targets.firmware = {ps5eden::Files("firmware"), OnConsole(ps5eglantine::DataFolder()) + "/firmware"};
 		targets.discKeys = ps5paths::DiscKeys();
 		// what each game file was at the last look, so this one opens only those that changed
 		targets.cache = ps5paths::Cache() + "/discovery.txt";
 		// the launcher's own: its caches, covers and logs
 		for (const char* own : {"/cache", "/covers", "/logs", "/reports", "/themes", "/music", "/mlc01"})
 			targets.skip.push_back(ps5paths::Root() + own);
+		// and in the one folder, all but its games (app/folders.h): the emulators', the saves, mods, BIOS and keys,
+		// the launcher's
+		if (ps5paths::OneFolder())
+			for (const char* own : {"/cores", "/saves", "/mods", "/system", "/launcher"})
+				targets.skip.push_back(ps5paths::Root() + own);
 		return targets;
 	}
 

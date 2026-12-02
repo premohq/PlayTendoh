@@ -119,7 +119,7 @@ namespace ps5cheats
 			if (file.empty())
 				return {};
 			return KindOf(game.side) == Kind::Switch ? fs::path(file).parent_path().string() :
-				KindOf(game.side) == Kind::Nds		 ? ps5paths::MelonDs() + "/cheats" :
+				KindOf(game.side) == Kind::Nds		 ? ps5paths::NdsCheats() :
 													   fs::path(file).parent_path().string();
 		}
 

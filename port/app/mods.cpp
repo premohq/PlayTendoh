@@ -323,7 +323,7 @@ namespace ps5mods
 
 	std::string Folder()
 	{
-		return ps5paths::CemuRoot() + "/graphicPacks/mods";
+		return ps5paths::WiiUMods() + "/mods";
 	}
 
 	std::vector<std::string> Folders(const std::vector<std::string>& drives)

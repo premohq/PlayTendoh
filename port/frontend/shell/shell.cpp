@@ -147,7 +147,7 @@ namespace ps5shell
 		ps5boxart::SetEnabled(m_settings.boxArt);
 		ps5boxart::SetSpines(m_settings.ui.boxArt3d);
 		// reports to the project: kept in the data folder's reports/, and only with the player's yes
-		ps5reports::SetFolder(ps5paths::Root() + "/reports");
+		ps5reports::SetFolder(ps5paths::Launcher() + "/reports");
 		ps5reports::SetEnabled(ps5reports::Wanted(m_settings.ui.reports, m_settings.ui.reportsAsked, m_settings.ui.reportsAskedPrerelease));
 		ps5catalog::Load();
 		m_start = m_now = m_lastFrame = host.clock();
@@ -813,7 +813,7 @@ namespace ps5shell
 
 	void Shell::ApplyTheme()
 	{
-		const std::string folder = ps5paths::Root() + "/themes";
+		const std::string folder = ps5paths::Launcher() + "/themes";
 		std::error_code ec;
 		std::filesystem::create_directories(folder, ec); // where your own go, there to be found over FTP
 		m_themes = ui::AllThemes(folder);
@@ -2384,7 +2384,7 @@ namespace ps5shell
 		const bool onCore = IsRetro() && ps5libretro::Plays(SideIndex()) && m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend == 0;
 		if (Is3ds() || IsDs() || onCore)
 		{
-			const std::string state = onCore ? ps5paths::OnConsole(ps5retro::Of(SideIndex()).data) + "/states/" + g.entry.game.path.stem().string() + ".state" +
+			const std::string state = onCore ? ps5paths::RetroStates(ps5retro::Of(SideIndex()).key, ps5retro::Of(SideIndex()).data) + "/" + g.entry.game.path.stem().string() + ".state" +
 					std::to_string(ps5saves::kResumeSlot) :
 											   ps5saves::ResumeState({Is3ds() ? 1 : 2, g.entry.game.titleId, g.entry.game.path.string()});
 			std::error_code ec;

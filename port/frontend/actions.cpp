@@ -184,7 +184,7 @@ namespace ps5actions
 		roots.eden = ps5paths::Eden();
 		roots.eglantine = ps5eglantine::DataFolder();
 		roots.porpoise = ps5porpoise::Data();
-		roots.esde = ps5paths::Root() + "/es-de"; // its program's home (port/esde/ps5/main_ecam.cpp)
+		roots.esde = ps5paths::Launcher() + "/es-de"; // its program's home (port/esde/ps5/main_ecam.cpp)
 		roots.sandbox = ps5paths::SandboxDownload();
 		// the sides' programs of their own, but Porpoise (above): by their folder's name, as a report names them
 		auto program = [&](const ps5retro::Backend& backend) {

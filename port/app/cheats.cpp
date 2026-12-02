@@ -96,7 +96,7 @@ namespace ps5cheats
 		// melonDS's: its own folder's file, else one beside the game (port/melonds/core.cpp's CheatPath)
 		std::string NdsFile(const std::string& game)
 		{
-			const std::string own = ps5melonds::Root() + "/cheats/" + Stem(game) + ".mch";
+			const std::string own = ps5paths::NdsCheats() + "/" + Stem(game) + ".mch";
 			const std::string beside = (fs::path(game).parent_path() / (Stem(game) + ".mch")).string();
 			return !Exists(own) && Exists(beside) ? beside : own;
 		}
@@ -124,10 +124,10 @@ namespace ps5cheats
 	{
 		switch (KindOf(game.side))
 		{
-		case Kind::Retro: return ps5paths::OnConsole(ps5retro::Of(game.side).data) + "/cheats/" + Stem(game.file) + ".cht";
+		case Kind::Retro: return ps5paths::RetroCheats(ps5retro::Of(game.side).key, ps5retro::Of(game.side).data) + "/" + Stem(game.file) + ".cht";
 		case Kind::Nds: return NdsFile(game.file);
-		case Kind::N3ds: return game.titleId ? ps5paths::Azahar() + "/cheats/" + Hex16(game.titleId) + ".txt" : std::string();
-		case Kind::Switch: return game.titleId ? ps5eden::GameFilesFolder() + "/cheats/" + Hex16(game.titleId) : std::string();
+		case Kind::N3ds: return game.titleId ? ps5paths::N3dsCheats() + "/" + Hex16(game.titleId) + ".txt" : std::string();
+		case Kind::Switch: return game.titleId ? ps5eden::Files("cheats/" + Hex16(game.titleId)) : std::string();
 		case Kind::Porpoise:
 		{
 			const std::string id = ps5porpoise::GameKey(game.file);

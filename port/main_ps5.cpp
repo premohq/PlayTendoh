@@ -156,7 +156,7 @@ namespace
 	// console does not give the app points where the others it lacks do. Nothing without the file.
 	void DumpImports()
 	{
-		FILE* range = std::fopen((ps5paths::Root() + "/got-range.txt").c_str(), "rb");
+		FILE* range = std::fopen((ps5paths::Launcher() + "/got-range.txt").c_str(), "rb");
 		if (!range)
 			return;
 		char text[128] = {};
@@ -403,7 +403,7 @@ int main(int argc, char* argv[])
 	const TileGame tile = ReadArguments(argc, argv, settings);
 	// reports to the project (app/reports.h), only with the player's yes: the app and the console once,
 	// and the values the scrubber takes out by name
-	ps5reports::SetFolder(ps5paths::Root() + "/reports");
+	ps5reports::SetFolder(ps5paths::Launcher() + "/reports");
 	{
 		const std::string model = HwModel();
 		ps5log::Line("[main] model {}", model.empty() ? "not said" : model);
@@ -473,7 +473,7 @@ int main(int argc, char* argv[])
 	{
 		// the network shares (6.14), as /net/<name>: connected only when a file on one is first read
 		std::vector<ps5netfs::Share> shares;
-		if (ps5netfs::load(ps5paths::Root() + "/network-shares.txt", shares) && !shares.empty())
+		if (ps5netfs::load(ps5paths::Launcher() + "/network-shares.txt", shares) && !shares.empty())
 		{
 			ps5netfs::set_shares(shares);
 			ps5log::Line("[netfs] {} network share(s)", shares.size());
@@ -614,11 +614,11 @@ int main(int argc, char* argv[])
 				ps5lang::TrF("Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys.", eglantine), eglantine + "/keys"},
 			{"switch2-firmware", ps5lang::Tr("Switch 2 firmware"),
 				ps5lang::TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", eglantine), eglantine + "/firmware"},
-			{"amiibo", "Amiibo", "Your amiibo dumps (.bin), for the Wii U and the 3DS.", ps5paths::Root() + "/amiibo"},
+			{"amiibo", "Amiibo", "Your amiibo dumps (.bin), for the Wii U and the 3DS.", ps5paths::Launcher() + "/amiibo"},
 			{"3ds-camera", "3DS camera",
 				"A picture (PNG or JPEG) the 3DS's cameras see, the newest sent: a QR code for a game to scan.",
 				ps5paths::Azahar() + "/camera"},
-			{"music", "Launcher music", "MP3 and WAV files, for Settings > System > Launcher sound.", ps5paths::Root() + "/music"},
+			{"music", "Launcher music", "MP3 and WAV files, for Settings > System > Launcher sound.", ps5paths::Launcher() + "/music"},
 		};
 		std::erase_if(folders, [](const ps5stream::Folder& folder) { return folder.path.empty() || ps5netfs::is_net(folder.path); });
 		return folders;
@@ -901,9 +901,9 @@ int main(int argc, char* argv[])
 			sceSystemServiceHideSplashScreen();
 			const std::string& why = ps5shell::LastFailure();
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-			ps5notify::Send(why.empty() ? ps5lang::TrF("The launcher could not start. See the boot log in {0}/logs.", ps5paths::Root()) :
+			ps5notify::Send(why.empty() ? ps5lang::TrF("The launcher could not start. See the boot log in {0}/logs.", ps5paths::Launcher()) :
 										  // tr: {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
-										  ps5lang::TrF("The launcher could not start: {0}. The boot log in {1}/logs has more.", why, ps5paths::Root()));
+										  ps5lang::TrF("The launcher could not start: {0}. The boot log in {1}/logs has more.", why, ps5paths::Launcher()));
 			for (;;)
 				sceKernelUsleep(1000000);
 		}

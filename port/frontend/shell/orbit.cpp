@@ -6,6 +6,7 @@
 // played last, on every side. The same Library underneath: its order, its search, its game menu.
 
 #include "shell_internal.h"
+#include "../../app/paths.h"
 #include "../collections.h"
 #include "../../app/esde_get.h"
 #include "../../esde/esde.h"
@@ -86,7 +87,7 @@ namespace ps5shell
 		else if (IsRetro() || IsDs())
 		{
 			// ps5shots::SaveStatePicture's, beside each slot and the resume slot
-			const std::string base = IsDs() ? ps5melonds::Root() + "/states/" + stem + ".ml" : ps5paths::OnConsole(ps5retro::Of(SideIndex()).data) + "/states/" + stem + ".state";
+			const std::string base = IsDs() ? ps5paths::NdsStates() + "/" + stem + ".ml" : ps5paths::RetroStates(ps5retro::Of(SideIndex()).key, ps5retro::Of(SideIndex()).data) + "/" + stem + ".state";
 			for (int slot = 1; slot <= ps5saves::kResumeSlot; slot++)
 				pictures.push_back(base + std::to_string(slot) + ".png");
 		}

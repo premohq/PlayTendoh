@@ -9,6 +9,8 @@
 #include <initializer_list>
 #include <string>
 #include <sys/stat.h>
+#include <utility>
+#include <vector>
 // ShadowMountPlus's record of the folder the app is mounted from, and where the console mounts drives
 // (tests give their own)
 #ifndef ECAM_MOUNT_RECORD
@@ -151,6 +153,118 @@ namespace ecam_layout
             if (Present(shared + "/" + name)) return shared;
         // Also discover a nested Cemu layout if a previous development build created one.
         return Present(shared + "/cemu") ? shared + "/cemu" : target;
+    }
+
+    // 6.0's one folder (the launcher's app/folders.h): everything in the launcher's data folder, the games in
+    // roms/, saves in saves/, mods in mods/, BIOS, keys and firmware in system/ (a folder for each console in
+    // each), each emulator's own files in cores/ (a folder for each), and the launcher's in launcher/.
+    // folders.txt at its top is there once an install has chosen it, a new one at its first start: it names
+    // each part ("saves/wiiu") kept where it was ("at"), each rename the move made ("moved", from and to:
+    // what a path saved before follows, and what Put back undoes), and where each moved part was ("was", what
+    // Put back keeps it at). Every part not kept is in its place in the tree. Without it, an install from
+    // before keeps its folders as they were (the functions above). The launcher writes it; the launcher and
+    // Eden's program read it.
+    inline constexpr const char* kFolders = "folders.txt";
+    inline constexpr const char* kFoldersHeader = "playtendeux-folders 1";
+    // The launcher's data folder for its data on the console (shared) or on the app's drive (driveData,
+    // DriveData's), as the launcher's DecideRoot chooses it: the drive's once it is there
+    inline std::string DataRoot(const std::string& shared, const std::string& driveData)
+    {
+        return driveData.empty() ? shared : driveData;
+    }
+    // A path as folders.txt holds it: under the data folder's parent (/data, a drive's top), relative to it,
+    // so a drive that comes back as another usbN still has its own; else as it is
+    inline std::string Relative(const std::string& root, const std::string& path)
+    {
+        const std::string parent = Parent(root);
+        if (parent != "/" && path.size() > parent.size() + 1 && path.compare(0, parent.size(), parent) == 0 && path[parent.size()] == '/')
+            return path.substr(parent.size() + 1);
+        return path;
+    }
+    inline std::string Absolute(const std::string& root, const std::string& path)
+    {
+        return path.empty() || path[0] == '/' ? path : Parent(root) + "/" + path;
+    }
+    struct Folders
+    {
+        bool decided = false; // folders.txt is there: every part is in the tree, but those it keeps
+        std::string root;
+        // at: a part and where it is kept; was: a moved part and where it was; moved: a folder or file renamed,
+        // from where to where, in the order made
+        std::vector<std::pair<std::string, std::string>> at, was, moved;
+        std::string Of(const std::string& part) const
+        {
+            for (const auto& entry : at)
+                if (entry.first == part) return entry.second;
+            return root + "/" + part;
+        }
+        // Whether the part was kept where it was (or put elsewhere): Of names that place
+        bool Kept(const std::string& part) const
+        {
+            for (const auto& entry : at)
+                if (entry.first == part) return true;
+            return false;
+        }
+        // A path saved before the move, where it is now: by the rename that took the folder or file holding it
+        // (the deepest), as it is otherwise
+        std::string Followed(const std::string& path) const
+        {
+            const std::pair<std::string, std::string>* best = nullptr;
+            for (const auto& entry : moved)
+            {
+                const std::string& from = entry.first;
+                const bool inside = path.compare(0, from.size(), from) == 0 && (path.size() == from.size() || path[from.size()] == '/');
+                if (inside && (!best || from.size() > best->first.size())) best = &entry;
+            }
+            return best ? best->second + path.substr(best->first.size()) : path;
+        }
+    };
+    // folders.txt's lines after its header: "at", "was", "moved", a tab, then two: the part (or the folder
+    // moved from), a tab, the folder (or where it was moved to)
+    inline Folders ReadFolders(const std::string& root)
+    {
+        Folders folders;
+        folders.root = root;
+        FILE* file = std::fopen((root + "/" + kFolders).c_str(), "rb");
+        if (!file) return folders;
+        char line[4352];
+        bool first = true;
+        while (std::fgets(line, sizeof(line), file))
+        {
+            std::string text = line;
+            while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) text.pop_back();
+            if (first)
+            {
+                first = false;
+                if (text != kFoldersHeader) break;
+                folders.decided = true;
+                continue;
+            }
+            const size_t tab = text.find('\t'), second = tab == std::string::npos ? tab : text.find('\t', tab + 1);
+            if (second == std::string::npos || second == tab + 1 || second + 1 >= text.size()) continue;
+            const std::string kind = text.substr(0, tab), first = text.substr(tab + 1, second - tab - 1);
+            const std::string path = Absolute(root, text.substr(second + 1));
+            if (kind == "at") folders.at.emplace_back(first, path);
+            else if (kind == "was") folders.was.emplace_back(first, path);
+            else if (kind == "moved") folders.moved.emplace_back(Absolute(root, first), path);
+        }
+        std::fclose(file);
+        return folders;
+    }
+    // The Switch side's game files (Eden's game files folder's keys/, firmware/, roms/, updates/, dlc/, mods/,
+    // cheats/) in the one folder, for a child of that folder ("keys/prod.keys"): the keys and firmware in
+    // system/switch, the games, updates and DLC in roms/switch, the mods and cheats in mods/switch. Empty for
+    // another child, which stays in Eden's own folder (cores/eden)
+    inline std::string SwitchFiles(const Folders& folders, const std::string& child)
+    {
+        const size_t slash = child.find('/');
+        const std::string first = child.substr(0, slash), rest = slash == std::string::npos ? std::string() : child.substr(slash);
+        if (first == "keys" || first == "firmware") return folders.Of("system/switch") + "/" + first + rest;
+        if (first == "roms") return folders.Of("roms/switch") + rest;
+        if (first == "updates" || first == "dlc") return folders.Of("roms/switch/" + first) + rest;
+        if (first == "mods") return folders.Of("mods/switch") + rest;
+        if (first == "cheats") return folders.Of("mods/switch/cheats") + rest;
+        return {};
     }
 }
 
