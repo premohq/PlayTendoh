@@ -6,9 +6,22 @@ starts and when you plug in a drive, and plays them where they are ([how it look
 BIOS files, Switch keys and firmware, and the Wii U's `keys.txt` can go anywhere too: Playtendeux finds them
 and, when you say so, copies each into its emulator's own folder ([copying](setup-check.md#files-to-copy)).
 
-Each system still has a folder of its own in `/data`, the one its emulator reads its BIOS, keys and saves
-from, and Playtendeux's launcher keeps its own in `/data/playtendeux`. The app makes every folder itself the first
-time it starts. This page is the whole map; each system's page has the detail.
+Everything Playtendeux keeps is in **one folder**, `/data/playtendeux`, by kind and then by console. The app
+makes every folder itself the first time it starts. This page is the whole map; each system's page has the
+detail.
+
+```text
+/data/playtendeux/
+├── roms/        your games, a folder for each console (wiiu, 3ds, ds, switch, n64, snes, gba...)
+├── saves/       every console's saves, and save states in each one's states/
+├── mods/        mods, graphic packs, texture packs and cheats, a folder for each console
+├── system/      BIOS, keys and firmware, a folder for each console
+├── cores/       each emulator's own files (cemu, azahar, melonds, eden): nothing to put in by hand
+└── launcher/    Playtendeux's own: its settings, logs, covers, themes, music, amiibo and figures
+```
+
+**Settings > Game files > One folder** shows where every system's saves are. An install from before this
+was asked once ([below](#older-install)).
 
 ## Anywhere, and the drop folder {#anywhere}
 
@@ -27,14 +40,17 @@ games folder you chose in **Settings > Game files** uses that folder only.
 
 | System | Your games | Keys, firmware, BIOS | Updates and DLC |
 |---|---|---|---|
-| [Wii U](wii-u.md) | `/data/cemu/games` | `/data/cemu/keys.txt`: only for encrypted `.wud` and `.wux` | `.wua` has them; unpacked ones in `/data/cemu/updates` and `/data/cemu/dlc`, installed from the app |
-| [3DS](3ds.md) | `/data/azahar/games` | none (games must be decrypted); `/data/azahar/sysdata` optional | `.cia` files, installed from the app |
-| [DS](ds.md) | `/data/melonds/games` | optional: `/data/melonds/bios` | none |
-| [Switch](switch.md) | `/data/eden/roms` | `/data/eden/keys` (`prod.keys`, `title.keys`) and `/data/eden/firmware` | beside the game, in its folder, or in `/data/eden/updates` |
+| [Wii U](wii-u.md) | `roms/wiiu` | `system/wiiu/keys.txt`: only for encrypted `.wud` and `.wux` | `.wua` has them; unpacked ones in `roms/wiiu/updates` and `roms/wiiu/dlc`, installed from the app |
+| [3DS](3ds.md) | `roms/3ds` | none (games must be decrypted); `system/3ds` optional | `.cia` files in `roms/3ds/updates` and `roms/3ds/dlc`, installed from the app |
+| [DS](ds.md) | `roms/ds` | optional: `system/ds` | none |
+| [Switch](switch.md) | `roms/switch` | `system/switch/keys` (`prod.keys`, `title.keys`) and `system/switch/firmware` | beside the game, in its folder, or in `roms/switch/updates` and `roms/switch/dlc` |
 | [Switch 2](switch-2.md) | `/data/eglantineps5/roms`, a folder or `.nup` each | `/data/eglantineps5/keys` and `/data/eglantineps5/firmware` | `/data/eglantineps5/updates` and `/data/eglantineps5/dlc` |
 | [GameCube](gamecube-wii.md) | `/data/porpoise/games/GameCube` | none | none |
 | [Wii](gamecube-wii.md) | `/data/porpoise/games/Wii` | none | none |
-| [The classics](classics.md) | `/data/PS5NES/games`, `/data/PS5SNES/games`... ([every one](classics.md#games)) | a BIOS in the system's `system` folder, for two of them | none |
+| [The classics](classics.md) | `roms/nes`, `roms/snes`... ([every one](classics.md#games)) | a BIOS in `system/<console>`, for a few of them | none |
+
+The folders in `roms/`, `system/` and the rest are in `/data/playtendeux`. The Switch 2's, the GameCube's and
+the Wii's are still their own programs' folders, which those programs read themselves.
 
 **Your own folder instead:** on each system's side, **Settings > Game files**, its first row (the games
 folder) chooses one, on the PS5, a USB drive or the extended storage, and subfolders are searched. While a
@@ -60,20 +76,24 @@ their emulator can't read one.
 
 | What | Where |
 |---|---|
-| Amiibo dumps (`.bin`) | `/data/playtendeux/amiibo` |
-| Skylanders, Disney Infinity and LEGO Dimensions figures (Wii U) | `/data/playtendeux/figures/skylanders`, `infinity`, `dimensions` |
-| Your own launcher music (`.mp3`, `.wav`) | `/data/playtendeux/music` |
-| Your own themes (`.json`) | `/data/playtendeux/themes` |
-| Logs (`boot.log` and the emulators') | `/data/playtendeux/logs`; copy them with **Settings > Diagnostics > Copy logs to USB** |
-| Wii U saves | `/data/cemu/mlc01/usr/save` |
-| 3DS saves | `/data/azahar/sdmc` |
-| DS saves | `/data/melonds/saves` |
-| Switch saves | `/data/eden/user/nand/user/save` |
-| Wii U graphic packs | `/data/cemu/graphicPacks` (the community packs download by themselves) |
+| Amiibo dumps (`.bin`) | `launcher/amiibo` |
+| Skylanders, Disney Infinity and LEGO Dimensions figures (Wii U) | `launcher/figures/skylanders`, `infinity`, `dimensions` |
+| Your own launcher music (`.mp3`, `.wav`) | `launcher/music` |
+| Your own themes (`.json`) | `launcher/themes` |
+| Logs (`boot.log` and the emulators') | `launcher/logs`; copy them with **Settings > Diagnostics > Copy logs to USB** |
+| Wii U saves and accounts | `saves/wiiu` |
+| 3DS saves | `saves/3ds` (as on a 3DS's SD card: `Nintendo 3DS/.../title` and `extdata`), save states in `saves/3ds/states` |
+| DS saves | `saves/ds`, Slot-2 saves in `saves/ds/slot2`, save states in `saves/ds/states` |
+| Switch saves | `saves/switch/user/save` |
+| The classics' saves | `saves/<console>`, save states in `saves/<console>/states` |
+| Wii U graphic packs | `mods/wiiu` (the community packs download by themselves into it) |
 | Wii U mods to add | `playtendeux/mods` on a USB drive ([Wii U mods](wii-u.md#mods)) |
-| 3DS cheats, mods and textures | `/data/azahar/cheats`, `/data/azahar/load` |
-| Switch mods and cheats | `/data/eden/mods` |
-| Pictures the 3DS's cameras see | `/data/azahar/camera` |
+| 3DS mods, textures and cheats | `mods/3ds/mods`, `mods/3ds/textures`, `mods/3ds/cheats` |
+| Switch mods and cheats | `mods/switch`, `mods/switch/cheats` |
+| The DS's and the classics' cheats | `mods/<console>/cheats` |
+| Pictures the 3DS's cameras see | `cores/azahar/camera` |
+
+Every path in this table is in `/data/playtendeux`.
 
 **Back up your saves:** **Settings > Backups > Back up to USB** copies every system's saves, save states
 and Wii U accounts to the first USB drive plugged in (never the games), and **Restore from USB** puts a
@@ -103,19 +123,34 @@ again. Anyone on your network can open the page while it's on: turn it off on a 
 
 ## The app on a USB drive or the extended storage {#app-on-a-drive}
 
-When Playtendeux itself is installed on a drive ([Install](install.md#on-a-drive)), its files are kept there
-instead: a **`Playtendeux-data`** folder at the top of the drive in place of `/data/playtendeux`, and `cemu`,
-`azahar`, `melonds` and `eden` folders beside it in place of `/data`'s. The one exception: Switch keys and
-saves already in `/data/eden` stay there, so nothing is left behind. The Setup check's **Storage** row
-names the folder in use.
+When Playtendeux itself is installed on a drive ([Install](install.md#on-a-drive)), its one folder is there
+instead: a **`Playtendeux-data`** folder at the top of the drive in place of `/data/playtendeux`, laid out the
+same way. A system's files already on the console's own storage (Switch keys and saves in `/data/eden`, the
+classics' saves in `/data`) stay there and are used there, as a move can't take them to another drive without
+copying. The Setup check's **Storage** row names the folder in use.
 
 ## An install from before {#older-install}
 
-An install from a version before the folders were split keeps everything in `/data/playtendeux`, and keeps
-working there: Cemu's files at its top, the 3DS's, DS's and Switch's in its `azahar`, `melonds` and `eden`
-folders. At a start the app offers to give each system its own folder (**Reorganize** or **Later**); it
-moves the files in a moment, copies nothing and deletes nothing, and **Settings > Game files > A folder
-for each system** does the same at any time, or puts them back.
+An install from a version before the one folder keeps its folders where they were (`/data/cemu`,
+`/data/azahar`, `/data/melonds`, `/data/eden`, `/data/PS5SNES` and the rest, or all of them in
+`/data/playtendeux`) and keeps working there. At a start the app asks once, **Everything in one folder**:
+
+- **Move them**: Playtendeux restarts and moves them in as it starts. Each folder is renamed, so it takes a
+  moment whatever its size, needs no free space, copies nothing and deletes nothing. A console with a file
+  in the way, or on another drive, stays where it was, and the start after says so.
+- **Keep as they are**: every folder stays where it is, for good. Only what isn't there yet goes in the one
+  folder.
+- **Not now**: asked again a week later.
+
+What never moves: a games folder you chose in **Settings > Game files**, games anywhere else (a USB drive, the
+extended storage, a folder of your own), and folders other apps use too: `/data/PS5N64`, `PS5NES`, `PS5GBC`
+and `PS5GBA` (the standalone N64, NES and Game Boy apps), `/data/porpoise`, `/data/eglantineps5`,
+`/data/prosperoeden`, `/data/mupen64plus` and `/data/fceumm`. **Settings > Game files > One folder > Move the
+folders other apps use too** moves the first four as well, if you don't play in those apps.
+
+**Settings > Game files > One folder** moves them later, says what couldn't move and why, and **Put the
+folders back** puts every folder back where it was. Go back to an earlier version (Settings > Online) needs
+that first: earlier versions look for the files where they were.
 
 > [!NOTE]
 > Nothing here comes with the app: no games, keys, firmware or BIOS. Dump them from consoles and games you

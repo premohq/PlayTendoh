@@ -45,7 +45,7 @@ work stops before a game starts.
   Each value shows **Default** (its side's) until you change it, Square puts it back, and the in-game
   menu saves its changes to the game's settings when it has some.
 - **Music and menu sounds:** an original setup theme, or your own: put MP3 or WAV files in
-  `/data/playtendeux/music` and choose one, or *Shuffle your music*, in **Settings > System > Launcher
+  `/data/playtendeux/launcher/music` and choose one, or *Shuffle your music*, in **Settings > System > Launcher
   sound**, which also sets its volume or turns it off
 - **The Library:** your recently played games first, then every game on the side as a list, with
   Sort (Square) and Search (Triangle); L2 and R2 go to the Library and Settings. **Settings > Launcher > Library
@@ -62,7 +62,7 @@ work stops before a game starts.
 - **Themes** (**Settings > Launcher > Theme**) change how the launcher looks, never what it does:
   Light (the default), Link Jack (frosted glass over each side's colours), Classic (3.0)'s deep blue,
   Eden (after ProsperoEden's look) and Midnight (true black, for OLED screens). Your own: a JSON file in
-  `/data/playtendeux/themes`; the Theme row's help (Triangle) shows the format. **Settings > Launcher >
+  `/data/playtendeux/launcher/themes`; the Theme row's help (Triangle) shows the format. **Settings > Launcher >
   Sides** hides any side you don't use.
 - **What's new:** on the first start and after an update, the app opens once on what the version
   brings.
@@ -92,7 +92,7 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
   start says why there.
 - **Hold L1** as Playtendeux starts for this launcher instead, or quit EmulationStation (its menu's
   **Quit**): Playtendeux's own launcher opens, with its Settings.
-- ES-DE's settings, game lists and scraped media are in `/data/playtendeux/es-de` (on the app's drive, with
+- ES-DE's settings, game lists and scraped media are in `/data/playtendeux/launcher/es-de` (on the app's drive, with
   the rest of its data, when it is there); its interface is in English.
 
 ## Wii U (Cemu)
@@ -165,10 +165,10 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
 - **Artic Base:** play a game straight from your own 3DS over the network. Start Artic Base on the
   3DS, open **Settings > Online > Artic Base** and enter the address the 3DS shows. The same page runs the Artic Setup Tool, which copies your 3DS's system files.
   The setup needs no keys from you: Azahar's own are built in, as in its official builds. An
-  `aes_keys.txt` in `/data/azahar/sysdata` takes the place of all of them, so leave it out
+  `aes_keys.txt` in `/data/playtendeux/system/3ds` takes the place of all of them, so leave it out
   unless it is complete; when it lacks what the setup needs, the 3DS's screen says so.
 - An on-screen keyboard for games that ask for text.
-- **The cameras see a picture:** put a PNG or JPEG in `/data/azahar/camera`, or send one
+- **The cameras see a picture:** put a PNG or JPEG in `/data/playtendeux/cores/azahar/camera`, or send one
   from a phone with the remote touch screen's **Add files to the PS5** (**3DS camera**), and both of
   the 3DS's cameras see the newest, fitted on white: a QR code for Pokémon's QR Scanner, a Mii or an
   Animal Crossing design to scan. It is read again each time the game turns a camera on. With no
@@ -193,12 +193,12 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
 - Save states (five slots), melonDS's `.mch` cheats and the same in-game menu as the 3DS side's.
 - Games in `.zip`, `.7z`, `.rar` and tar archives play as they are, as in melonDS's own frontend.
 - No BIOS needed: melonDS's own replacements run most games. Your own DS's `bios7.bin`, `bios9.bin`
-  and `firmware.bin` in `/data/melonds/bios` are used when they are there
+  and `firmware.bin` in `/data/playtendeux/system/ds` are used when they are there
   (**Settings > System**).
 - **The microphone** (**Settings > System**, for the side or a game): what the DS hears while R3 is
   held. **Noise** (as before), **Silence**, or **A recording**: a WAV file (16-bit mono PCM, 8,000 to
-  48,000 Hz, up to 16 MB) in `/data/melonds/microphone/<the game's file name>.wav`, or
-  `/data/melonds/microphone.wav` for every game, played over and over while R3 is held. Nothing is
+  48,000 Hz, up to 16 MB) in `/data/playtendeux/cores/melonds/microphone/<the game's file name>.wav`, or
+  `/data/playtendeux/cores/melonds/microphone.wav` for every game, played over and over while R3 is held. Nothing is
   recorded from a real microphone. A recording that cannot be read gives noise, and a notification.
 - **Touch calibration** (**Settings > Screens > Touch**): moves the touchpad's cursor left, right, up or down
   (up to 20%) and scales it (50% to 150%), for a game where touches land off the mark. The remote
@@ -209,8 +209,8 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
   nothing else.
 - **A GBA cartridge in Slot-2** (**Settings > System**, off by default): for the DS games that read a
   GBA game in their second slot, as Pokémon Diamond and Pearl's Pal Park does. Put the GBA game in
-  `/data/melonds/slot2` named as the DS game's file, ending `.gba`, with its `.sav` beside it if it
-  has one; the cartridge's save is then kept in `/data/melonds/slot2-saves` (and in backups), and the
+  `/data/playtendeux/cores/melonds/slot2` named as the DS game's file, ending `.gba`, with its `.sav` beside it if it
+  has one; the cartridge's save is then kept in `/data/playtendeux/saves/ds/slot2` (and in backups), and the
   files you put in `slot2` are never written. A DS game with no cartridge there starts with the slot
   empty. It does not play GBA games.
 - Not there: DSi games and the DS's wireless.
@@ -229,7 +229,7 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
   quality for a game whose textures look blocky), FSR 1's sharpening, **anti-aliasing** (FXAA or
   SMAA; off by default), **frame generation** (ProsperoEden's own: a game at 30 fps shown at 60; off
   by default. It is Lossless Scaling's when your own copy of its `Lossless.dll`, from the Lossless
-  Scaling you bought, is in `/data/eden/user/lossless`, steadier and with fewer artefacts on grass and
+  Scaling you bought, is in `/data/playtendeux/cores/eden/user/lossless`, steadier and with fewer artefacts on grass and
   water; else MihawkGen's, which needs nothing. `boot.log` says which), the performance overlay, the volume, the sticks' deadzone, and in
   **System** docked or handheld, the **controller type** (automatic, Pro Controller, handheld, a
   Joy-Con pair or a single Joy-Con) and the **speed limit** (100% to 300%, or none: a game held to 30
@@ -265,18 +265,18 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
 - **Picture effects** (**Settings > Graphics > Picture effects**, or a game's): FSR sharpening,
   anti-aliasing, and Eden's ReShade looks over the
   picture (Anime, Cinematic, Clean, Dreamy, Retro, Vivid, or Off), or your own: `.fxp` presets in
-  the game's `reshade` folder or in `/data/eden/user/post_presets`.
+  the game's `reshade` folder or in `/data/playtendeux/cores/eden/user/post_presets`.
 - **Players** (**Settings > Players and saves > Players**): Eden's players, each with saves of their own. Choose who plays
   (remembered for each PS5 user), make a new one, rename one, or remove one from the list (their
   saves and settings stay; the list from before is kept as `profiles.dat.ecam-before`).
-- Saves are Eden's, in `/data/eden/user/nand/user/save`. **Back up to USB** takes them, with
+- Saves are Eden's, in `/data/playtendeux/saves/switch/user/save`. **Back up to USB** takes them, with
   Eden's user profiles, as it does every side's saves. A game's **Saves** backs up and restores that
   game's alone, and copies the chosen player's save to a USB drive (`Playtendeux-exports`, as folders
   another emulator can take) or takes one from it: `Playtendeux-imports/<title ID>` with the same
   folders, or a copy of Ryujinx's folder in `Ryujinx` on the drive. **Take a save** also lists the
   standalone ProsperoEden's players on the same PS5 (`/data/prosperoeden/user`), by name, for a game
   started there. Every file is copied and checked before the save is replaced (ProsperoEden's own is
-  left as it was), and the save it replaces is kept in `/data/eden/save-transfer-recovery`.
+  left as it was), and the save it replaces is kept in `/data/playtendeux/cores/eden/save-transfer-recovery`.
 
 ## Game files
 
@@ -289,7 +289,7 @@ after you add games; **Look on network shares at every start** brings back the l
 
 ### Wii U
 
-Put games in `/data/cemu/games`, or pick another folder in **Settings > Game files** on the Wii U side.
+Put games in `/data/playtendeux/roms/wiiu`, or pick another folder in **Settings > Game files** on the Wii U side.
 
 ```text
 <game folder>/
@@ -301,10 +301,9 @@ Put games in `/data/cemu/games`, or pick another folder in **Settings > Game fil
     └── meta/
 ```
 
-Encrypted WUD and WUX dumps also need their disc keys in `/data/cemu/keys.txt` on a new
-install. Existing Cemu installs keep their legacy keys, settings and storage in place; the Setup
-check shows the keys path in use. See [System folders](SYSTEM-FOLDERS.md) before reorganizing an
-existing install. Unpacked update and DLC sources can go in `/data/cemu/updates` and `/data/cemu/dlc`;
+Encrypted WUD and WUX dumps also need their disc keys in `/data/playtendeux/system/wiiu/keys.txt`. An
+install from before that kept its folders keeps its keys, settings and storage where they were; the Setup
+check shows the keys path in use ([One folder](SYSTEM-FOLDERS.md)). Unpacked update and DLC sources can go in `/data/playtendeux/roms/wiiu/updates` and `/data/playtendeux/roms/wiiu/dlc`;
 **Updates and DLC** discovers them and installs them into Cemu's `mlc01` storage.
 
 An unpacked game can also stay in a `.zip`, `.7z` or `.rar` archive, or a `.tar` (`.tar.gz`,
@@ -316,7 +315,7 @@ those names there. A `.zip` has no such limit.
 
 ### Nintendo 3DS
 
-Put games in `/data/azahar/games`, or pick another folder in **Settings > Game files** on the 3DS side.
+Put games in `/data/playtendeux/roms/3ds`, or pick another folder in **Settings > Game files** on the 3DS side.
 
 - `.3ds`, `.cci`, `.cxi` and `.app` dumps, `.3dsx` and `.elf` homebrew, and Azahar's compressed
   formats (`.z3ds`, `.zcci`, `.zcxi`, `.z3dsx`) play directly. The library reads a compressed game's
@@ -331,9 +330,9 @@ Put games in `/data/azahar/games`, or pick another folder in **Settings > Game f
 
 ### Nintendo DS
 
-Put games (`.nds`) in `/data/melonds/games`, or pick another folder in **Settings > Game
+Put games (`.nds`) in `/data/playtendeux/roms/ds`, or pick another folder in **Settings > Game
 files** on the DS side. A save (`.sav`) beside a game is taken the first time it starts; from then on
-saves are in `/data/melonds/saves`.
+saves are in `/data/playtendeux/saves/ds`.
 
 A game can stay in its `.zip`, `.7z` or `.rar` archive, or a `.tar` (`.tar.gz`, `.tar.xz` and the
 like): its first `.nds` by name is the game, read into memory when it starts, and nothing is
@@ -341,18 +340,19 @@ extracted. Its saves are named by the archive, as a game's are by its file.
 
 ### Nintendo Switch
 
-Put games in `/data/eden/roms`, or pick another folder in **Settings > Game files** on the
+Put games in `/data/playtendeux/roms/switch`, or pick another folder in **Settings > Game files** on the
 Switch side (not a network share: Eden cannot read those). With the app installed on a USB drive or
-the extended storage, `eden` is at the top of that drive instead (see
+the extended storage, the one folder is on that drive instead (see
 [Everything on the app's drive](#everything-on-the-apps-drive)); the Setup check names the folder.
 
 ```text
-/data/eden/
-├── keys/
-│   ├── prod.keys                   your Switch's keys: Eden reads no game without them
-│   └── title.keys
-├── firmware/                       your Switch's firmware (its .nca files): many games need it
-└── roms/
+/data/playtendeux/
+├── system/switch/
+│   ├── keys/
+│   │   ├── prod.keys               your Switch's keys: Eden reads no game without them
+│   │   └── title.keys
+│   └── firmware/                   your Switch's firmware (its .nca files): many games need it
+└── roms/switch/
     ├── Game [0100000000010000].nsp # a game, alone
     └── Another Game/               # or a game in a folder of its own,
         ├── Another Game.xci        #   with its update and DLC beside it
@@ -360,7 +360,7 @@ the extended storage, `eden` is at the top of that drive instead (see
 ```
 
 - `.nsp` and `.xci` play directly. An update or DLC goes with its game when it is in the game's
-  folder, beside the game, or in `/data/eden/updates` (or a `/data/eden/dlc` you make). This holds in
+  folder, beside the game, or in `/data/playtendeux/roms/switch/updates` (or a `/data/playtendeux/roms/switch/dlc` you make). This holds in
   any games folder, a USB drive's too: the title ID in a dump's name (`[0100...800]` for an update)
   says whose it is, and a file without one is read to tell. Eden's log says `Update and DLC beside the
   game` for the ones it took from beside a game. A game's page shows its update's version and how
@@ -371,7 +371,7 @@ the extended storage, `eden` is at the top of that drive instead (see
   game with its name (`Game.png` or `Game.jpg`) is its box art instead.
 - A title ID in brackets in the file's name, as dumps have it, keeps the game's settings and its
   place in Recently played whatever the file is called.
-- A standalone ProsperoEden's files in `/data/prosperoeden` are used while `/data/eden` has
+- A standalone ProsperoEden's files in `/data/prosperoeden` are used while `system/switch/keys` has
   no keys.
 
 #### Switch 2 games (experimental)
@@ -415,7 +415,7 @@ read (`archives.bin`, on each side), so that looking for games again reads only 
 changed.
 
 A DS game is read into memory as it starts. A Wii U or 3DS game is unpacked first, the first time it
-starts, into `/data/playtendeux/cache/archives`, with its progress on screen (Circle cancels); the copy
+starts, into `/data/playtendeux/launcher/cache/archives`, with its progress on screen (Circle cancels); the copy
 is kept for the next start and unpacked again only when the archive changes. Unpacking needs the
 game's size, and 256 MB more, free where the data folder is: to make room, the copies used longest
 ago are deleted by themselves. **Settings > Diagnostics > Unpacked games** shows how much the copies
@@ -503,9 +503,9 @@ progress, and goes straight into the app's folder for it:
 |---|---|
 | Wii U, 3DS, DS and Switch games | each side's games folder, as **Settings > Game files** has it (not a network share) |
 | Switch keys, Switch firmware | Eden's `keys/` and `firmware/` |
-| Amiibo | `/data/playtendeux/amiibo` |
-| 3DS camera | `/data/azahar/camera`: the picture the 3DS's cameras see |
-| Launcher music | `/data/playtendeux/music` |
+| Amiibo | `/data/playtendeux/launcher/amiibo` |
+| 3DS camera | `/data/playtendeux/cores/azahar/camera`: the picture the 3DS's cameras see |
+| Launcher music | `/data/playtendeux/launcher/music` |
 
 A file of the same name that is there already is never replaced, and a file cut short (the phone
 slept, the page was left) is removed, so send it again. A new game shows in the library the next time
@@ -515,14 +515,14 @@ WUD or WUX files, or an unpacked game in an archive; a 3DS CIA sent this way is 
 
 ## Amiibo, save states and cheats
 
-- **Amiibo (both).** Put your own amiibo dumps (`.bin`) in `/data/playtendeux/amiibo`. When a game asks
+- **Amiibo (both).** Put your own amiibo dumps (`.bin`) in `/data/playtendeux/launcher/amiibo`. When a game asks
   for one, open the in-game menu: on the Wii U, **Amiibo** (Left and Right choose, Cross scans); on
   the 3DS, **Save states, cheats, amiibo > Amiibo**, then **Take the amiibo away** when the game is
   done. 3DS games can only write to an amiibo with your console's `aes_keys.txt`. No amiibo files
   are included.
 - **Skylanders, Disney Infinity and LEGO Dimensions (Wii U).** **Settings > System > USB devices** switches on
   Cemu's emulated Skylanders Portal of Power, Disney Infinity Base or LEGO Dimensions Toypad; it is
-  plugged in when a game starts. Put your figure dumps in `/data/playtendeux/figures/skylanders`,
+  plugged in when a game starts. Put your figure dumps in `/data/playtendeux/launcher/figures/skylanders`,
   `infinity` or `dimensions`, then in the game open the in-game menu's **USB devices**: Left and Right
   put the next figure on a slot, and **Empty** takes it off. The game saves its progress into the dump,
   as it would on the toy. A real portal plugged into the PS5 isn't supported.
@@ -535,11 +535,11 @@ WUD or WUX files, or an unpacked game in an archive; a 3DS CIA sent this way is 
   (a moment longer), and the game's Options menu then has **Resume where you left off**, which starts
   the game and goes on from there. **Play** starts it as before. Not for Artic Base games.
   States made by earlier Playtendeux builds load too. Keep saving in the game as well.
-- **Cheats (3DS).** Put a game's cheats in `/data/azahar/cheats/<title ID>.txt` (16 hex
+- **Cheats (3DS).** Put a game's cheats in `/data/playtendeux/mods/3ds/cheats/<title ID>.txt` (16 hex
   digits, shown in the in-game menu), in the Gateway format desktop Azahar uses, and turn them on and
   off from the menu.
 - **Custom textures (3DS).** Turn on **Settings > Graphics > Textures > Custom textures** (3DS) and put a pack in
-  `/data/azahar/load/textures/<title ID>/`.
+  `/data/playtendeux/mods/3ds/textures/<title ID>/`.
 - **Mods:** [below](#mods).
 
 ## Mods
@@ -594,14 +594,14 @@ can be written with or without the dash, `00050000-101C9400`). Breath of the Wil
 
 ### Where mods are kept
 
-The paths below are a new install's. An install from before keeps `graphicPacks` and `log.txt` in
-`/data/playtendeux` until it is separated ([System folders](SYSTEM-FOLDERS.md)).
+The paths below are the one folder's. An install from before that kept its folders keeps Cemu's
+`graphicPacks` and `log.txt` where they were ([One folder](SYSTEM-FOLDERS.md)).
 
-Mods added from a drive are copied to `/data/cemu/graphicPacks/mods/`. Cemu finds a pack anywhere
-in `/data/cemu/graphicPacks`, so mods copied there with FTP or a file manager work too, as long as
+Mods added from a drive are copied to `/data/playtendeux/mods/wiiu/mods/`. Cemu finds a pack anywhere
+in `/data/playtendeux/mods/wiiu`, so mods copied there with FTP or a file manager work too, as long as
 each has its `rules.txt` (only mods added from a drive get one written for them).
 
-To remove a mod, turn it off, or delete its folder from `/data/cemu/graphicPacks/mods/` with FTP
+To remove a mod, turn it off, or delete its folder from `/data/playtendeux/mods/wiiu/mods/` with FTP
 or a file manager.
 
 ### Writing a rules.txt
@@ -625,7 +625,7 @@ describes the rest (presets, patches, shaders).
 ### When a mod does not work
 
 - **It is not on the game's Graphic packs page:** its `rules.txt` names another title ID (another
-  region of the game), or is missing. `/data/cemu/log.txt` names the packs Cemu could not read.
+  region of the game), or is missing. `/data/playtendeux/cores/cemu/log.txt` names the packs Cemu could not read.
 - **The game does not change:** the folders inside the mod must be spelt `content`, `aoc` and `code`
   in lower case (mods added from a drive are fixed for you), and directly in the mod's folder.
 - **The game crashes:** the mod may be for another version of the game (update it in **Updates and
@@ -637,8 +637,8 @@ describes the rest (presets, patches, shaders).
 ### 3DS mods
 
 3DS games take LayeredFS mods, as Azahar on a PC does: put a mod's `romfs/` and `exefs/` folders in
-`/data/azahar/load/mods/<title ID>/`. Texture packs go in
-`/data/azahar/load/textures/<title ID>/`, with **Settings > Graphics > Textures > Custom textures** on.
+`/data/playtendeux/mods/3ds/mods/<title ID>/`. Texture packs go in
+`/data/playtendeux/mods/3ds/textures/<title ID>/`, with **Settings > Graphics > Textures > Custom textures** on.
 With the data on the app's drive, these folders are in the `azahar` folder beside its
 `Playtendeux-data` folder instead.
 
@@ -655,7 +655,7 @@ With the data on the app's drive, these folders are in the `azahar` folder besid
 
 - **Box art:** the first time a game shows up, the app downloads its cover from GameTDB
   (`art.gametdb.com`) by the ID on the game's box (a Switch game's is found by its name), in the
-  background, into `/data/playtendeux/covers/boxart`. A failed download is tried again a few seconds
+  background, into `/data/playtendeux/launcher/covers/boxart`. A failed download is tried again a few seconds
   later; a cover GameTDB doesn't have is asked for again after two weeks. **Settings > Online > Box art**
   turns the downloads off, and has *Download missing box art* and *Download all box art again*.
 - **Updates:** when the app starts fresh, it asks GitHub for the latest release. When a newer
@@ -671,7 +671,7 @@ With the data on the app's drive, these folders are in the `azahar` folder besid
   any, they are downloaded in the background into `graphicPacks/downloadedGraphicPacks` (packs you
   copied there yourself count, and are not replaced). **Settings > Online > Community graphic packs**
   fetches a newer release.
-- **Going back:** an update keeps the version it replaces in `/data/playtendeux/previous-version`, until
+- **Going back:** an update keeps the version it replaces in `/data/playtendeux/launcher/previous-version`, until
   the next update. **Settings > Online > Go back to** (held) puts it back and starts it, and the newer
   release is not offered at start again.
 
@@ -679,57 +679,48 @@ Without an internet connection, the libraries just show the game icons.
 
 ## Where files are stored
 
-Each system has a folder of its own in `/data`, and the launcher has `/data/playtendeux` (or the app's
-drive: [below](#everything-on-the-apps-drive)). Your game files are wherever you put them.
+Everything is in **one folder**, `/data/playtendeux` (or on the app's drive:
+[below](#everything-on-the-apps-drive)), by kind and then by console. Your game files can be anywhere else
+too: Playtendeux finds them and plays them where they are.
 
 ```text
-/data/
-├── cemu/                           the Wii U's
-│   ├── games/                      default Wii U game folder
-│   ├── updates/, dlc/              unpacked updates and DLC, for Updates and DLC to install
-│   ├── keys.txt                    disc keys for encrypted Wii U dumps
-│   ├── mlc01/                      Wii U storage: installed games, updates and DLC, saves
-│   ├── settings.xml                Cemu settings
-│   ├── controllerProfiles/         Cemu controller profiles
-│   ├── graphicPacks/               community graphic packs and your own
-│   ├── reshade/                    your ReShade presets and effects
-│   ├── cache/                      Cemu shader and pipeline caches
-│   └── log.txt                     Cemu log
-├── azahar/                         the 3DS's
-│   ├── games/                      default 3DS game folder
-│   ├── updates/, dlc/              CIA files to install (Install a CIA file)
-│   ├── sdmc/                       3DS SD card: installed CIAs, saves, extra data
-│   ├── nand/                       3DS system storage
-│   ├── sysdata/                    aes_keys.txt, if you add it
-│   ├── cheats/                     3DS cheats, <title ID>.txt
-│   ├── load/                       3DS custom textures (textures/) and mods (mods/)
-│   ├── camera/                     the picture the 3DS's cameras see
-│   ├── shaders/                    Azahar shader cache
-│   ├── archives.bin                what the library read of 3DS games in archives
-│   └── log/azahar_log.txt          Azahar log
-├── melonds/                        the DS's
-│   ├── games/                      default DS game folder
-│   ├── saves/                      DS saves, <game file>.sav
-│   ├── states/                     DS save states
-│   ├── cheats/                     DS cheats, <game file>.mch
-│   ├── archives.bin                what the library read of DS games in archives
-│   ├── slot2/, slot2-saves/        GBA games for Slot-2, <game file>.gba (and .sav); their saves
-│   ├── microphone/                 recordings for the microphone, <game file>.wav (or microphone.wav)
-│   └── bios/                       your DS's bios7.bin, bios9.bin and firmware.bin, if you add them
-├── eden/                           the Switch's (on the app's drive with the rest, below, when it has none here)
-│   ├── keys/                       your Switch's prod.keys and title.keys
-│   ├── firmware/                   your Switch's firmware
-│   ├── roms/                       default Switch game folder
-│   ├── updates/, mods/             updates and DLC, mods and cheats
-│   ├── user/                       Eden's storage: saves in user/nand/user/save, your looks in user/post_presets
-│   ├── save-transfer-recovery/     saves a save taken from USB replaced
-│   ├── covers/                     games' icons and names, once Eden has read them
-│   ├── config/prosperoeden.json    ProsperoEden's own settings (mods, cheats, looks and players chosen)
-│   └── logs/                       Eden's logs (Copy logs to USB takes them)
-└── ps5cemu/                        the launcher's
+/data/playtendeux/
+├── roms/                           your games, a folder for each console
+│   ├── wiiu/                       default Wii U game folder
+│   │   └── updates/, dlc/          unpacked updates and DLC, for Updates and DLC to install
+│   ├── 3ds/                        default 3DS game folder
+│   │   └── updates/, dlc/          CIA files to install (Install a CIA file)
+│   ├── ds/, n64/, snes/, gba/...   every other console's (each side's Settings > Game files says)
+│   └── switch/                     default Switch game folder
+│       └── updates/, dlc/          updates and DLC, read where they are
+├── saves/                          every console's saves
+│   ├── wiiu/                       the games' saves and the Wii U accounts (Cemu's usr/save)
+│   ├── 3ds/                        save data and extra data, as on a 3DS's SD card (Nintendo 3DS/...); states/
+│   ├── ds/                         <game file>.sav; slot2/ (Slot-2 saves), states/
+│   ├── switch/                     Eden's save folder: the games' saves in user/save
+│   └── n64/, snes/, gba/...        each classic's saves, and its states/
+├── mods/                           mods, graphic packs, texture packs and cheats
+│   ├── wiiu/                       Cemu's graphic packs: the community's, mods/ (from USB), your own; reshade/
+│   ├── 3ds/                        mods/<title ID>, textures/<title ID>, cheats/<title ID>.txt
+│   ├── ds/cheats/                  <game file>.mch
+│   ├── switch/                     mods/<title ID>/..., cheats/
+│   └── nes/cheats/, snes/cheats/...
+├── system/                         BIOS, keys and firmware
+│   ├── wiiu/                       keys.txt (disc keys for encrypted dumps), otp.bin, seeprom.bin
+│   ├── 3ds/                        aes_keys.txt, if you add it
+│   ├── ds/                         bios7.bin, bios9.bin and firmware.bin, if you add them
+│   ├── switch/                     keys/ (prod.keys, title.keys), firmware/
+│   └── fds/, satellaview/, gba/... a classic's BIOS (disksys.rom, BS-X.bin...), and Mesen's HdPacks/
+├── cores/                          each emulator's own files: nothing here is yours to add
+│   ├── cemu/                       settings.xml, controllerProfiles/, mlc01/ (installed games, updates and DLC,
+│   │                               the system), cache/ (shaders), log.txt
+│   ├── azahar/                     sdmc/ (installed CIAs), nand/ (the 3DS's system), camera/, shaders/, log/
+│   ├── melonds/                    slot2/ (GBA games for Slot-2), microphone/ (recordings), archives.bin
+│   └── eden/                       user/ (its NAND, the user profiles, post_presets/, lossless/), config/,
+│                                   covers/, logs/, save-transfer-recovery/
+└── launcher/                       the launcher's
     ├── ps5cemu.json                launcher settings
     ├── library.json                the library's games and their play time
-    ├── archives.bin                what the library read of Wii U games in archives
     ├── cache/                      RADV's shader cache (radv/), and archives/: the Wii U and 3DS
     │                               games unpacked from archives
     ├── amiibo/                     your amiibo dumps (.bin)
@@ -737,20 +728,28 @@ drive: [below](#everything-on-the-apps-drive)). Your game files are wherever you
     ├── covers/                     game icons and box art (boxart/)
     ├── music/                      your own launcher music (.mp3, .wav)
     ├── themes/                     your own launcher themes (.json)
+    ├── es-de/                      ES-DE's settings, game lists and media
     └── logs/                       app logs: boot.log, and boot.prev.log to boot.4.log for the
                                     four sessions before, each with its Cemu log (cemu.prev.txt...)
 ```
 
-**An install from before** keeps everything where it was, all in `/data/playtendeux` (`/data/ps5cemu` before
-6.0, which its first start renames, as it does a drive's `PS5CEMU-HAR-data` to `Playtendeux-data`): Cemu's files at
-its top, the 3DS's, DS's and Switch's in its `azahar`, `melonds` and `eden` folders. The app finds
-them there and moves nothing; `boot.log`'s `[paths]` line says which folder each system uses. At a
-start it offers to give each system its folder (**Reorganize** or **Later**), and **Settings > Game
-files > A folder for each system** does the same at any time (hold Cross): Playtendeux starts again and
-renames the files into the folders as it starts, so it takes a moment, copies nothing and deletes
-nothing. The same row puts them back, which **Go back** to a version from before needs first.
-[System folders](SYSTEM-FOLDERS.md) has the details, and a way to copy them on a computer instead,
-with a full backup first.
+`folders.txt` at the top says where each part is that is not in its place above (kept where it was), and
+what a move renamed. **Settings > Game files > One folder** shows where every system's saves are.
+
+The Switch 2's program and the GameCube's and the Wii's (Porpoise X) keep their own folders,
+`/data/eglantineps5` and `/data/porpoise`, as do the experimental N64 and NES programs (`/data/mupen64plus`,
+`/data/fceumm`).
+
+**An install from before** keeps its folders where they were (`/data/cemu`, `/data/azahar`, `/data/melonds`,
+`/data/eden`, `/data/PS5SNES` and the classics' others, or all of them in `/data/playtendeux`, as before 5.0)
+and keeps working there. A start asks once, **Everything in one folder**: **Move them** (Playtendeux restarts
+and renames them into the one folder as it starts: a moment, nothing copied, nothing deleted), **Keep as they
+are** (for good: only what is not there yet goes in the one folder) or **Not now** (asked again in a week).
+Never moved: a games folder you chose, games anywhere else, and folders other apps use too (`/data/PS5N64`,
+`PS5NES`, `PS5GBC` and `PS5GBA` unless you ask, `porpoise`, `eglantineps5`, `prosperoeden`, `mupen64plus`,
+`fceumm`). **Settings > Game files > One folder** moves them later, says what could not move and why, and
+**Put the folders back** undoes a move, which **Go back** to a version from before needs first.
+`boot.log`'s `[folders]` lines say what each start did. [One folder](SYSTEM-FOLDERS.md) has the details.
 
 **FTP and file managers:** every file and folder the app makes is open to every user (folders 0777,
 files 0666), so an FTP client or a file manager can change or delete it, installed CIAs included.
@@ -762,48 +761,42 @@ setting `/data/playtendeux` to 777 from a file manager opens them.
 ### Everything on the app's drive
 
 With the app installed on a USB drive or the extended storage (ShadowMountPlus mounting it from
-there), a `Playtendeux-data` folder at the top of that drive takes the place of `/data/playtendeux`, and
-`cemu`, `azahar`, `melonds` and `eden` folders beside it take the place of `/data`'s: the Switch's
-keys, firmware, games, updates, saves and shader cache too. A first start on a drive makes that
-folder itself when there is no `/data/playtendeux` yet.
+there), a `Playtendeux-data` folder at the top of that drive is the one folder, in place of
+`/data/playtendeux`, laid out the same way. A first start on a drive makes that folder itself when there is
+no `/data/playtendeux` yet.
 
-The Switch's files stay in `/data/eden` (or `/data/playtendeux/eden`) while they are there: keys or saves
-already on the console are never left behind. Only its empty folders, which earlier versions made
-at every start, do not count. Once the Switch's folder is on the drive it stays there (its
-`.ecam-separated-v2` file marks it). `boot.log`'s `[paths]` line names the folder in use.
+A system's files already on the console's own storage stay there and are used there: the Switch's keys and
+saves in `/data/eden`, the classics' saves in `/data`. A move only renames, and a rename can't take a folder
+to another drive; **Settings > Game files > One folder** says which stay and why. `boot.log`'s `[paths]`
+line names each system's folder, and the Setup check's **Storage** the one folder in use.
 
-To move an install from before that keeps its data in `/data/playtendeux`: with the app closed, copy
-everything in `/data/playtendeux` but its `eden` folder into a new `Playtendeux-data` folder at the top
-of the app's drive (FTP or a file manager), start the app, check your games and saves are there, then
-delete what you copied from `/data/playtendeux`, leaving `eden`. Game folders inside `/data/playtendeux`
-follow the data to the drive. The Setup check's **Storage** shows the folder in use, as `boot.log`'s
-`[main] data folder` line does. An app installed in `/data`, or mounted from an image, keeps `/data`.
-To bring the Switch's files too: copy `/data/eden` (or `/data/playtendeux/eden`) to an `eden` folder at
-the top of the drive, then rename the one on the console (`eden-old`, say); start the app and check
-a Switch game and its save before deleting it.
+To move an install from before that keeps its data in `/data/playtendeux` to the drive: with the app closed,
+copy everything in `/data/playtendeux` into a new `Playtendeux-data` folder at the top of the app's drive
+(FTP or a file manager), start the app, check your games and saves are there, then delete what you copied
+from `/data/playtendeux`. Game folders inside `/data/playtendeux` follow the data to the drive. An app
+installed in `/data`, or mounted from an image, keeps `/data`.
 
 **An older copy of the app left in `/data/homebrew`** beside one on a drive is not started again
 after a game or an update, nor updated in place of the one you run: the app tells the copies apart
 by their `eboot.bin`.
-The drive's `playtendeux/mods` folder is still where Wii U mods are added from. To separate the systems of
-an install on a drive, see [System folders](SYSTEM-FOLDERS.md#launcher-data-on-an-app-drive).
+The drive's `playtendeux/mods` folder is still where Wii U mods are added from.
 
 **Backups:** **Settings > Accounts and saves > Back up to USB** copies every side's saves, save
 states, the Wii U's accounts and the Switch's user profiles (never the games) to
 `Playtendeux-saves/<date and time>` on the first USB drive plugged in, with the settings:
 `ps5cemu.json` (every side's and each game's own), Cemu's `settings.xml`, the controller profiles and
 your themes. **Restore from USB** puts a backup back, moving what is there now to
-the owning system's `saves-before` folder first; when the backup has settings, Playtendeux then starts again to use
+`launcher/saves-before` first (the owning system's own `saves-before`, for one kept on another drive); when the backup has settings, Playtendeux then starts again to use
 them. A game's own backup (its **Saves** page) holds its saves alone.
 
 **Wii U saves from Cemu on PC:** with the game closed, copy
 `mlc01/usr/save/00050000/<title ID>/user/<account>` from your PC to
-`/data/cemu/mlc01/usr/save/00050000/<title ID>/user/80000001` on a new install
-(or the original `/data/playtendeux/mlc01/...` on a legacy install).
+`/data/playtendeux/saves/wiiu/00050000/<title ID>/user/80000001` (an install that kept its folders: Settings >
+Game files > One folder says where the Wii U's saves are).
 
 **3DS saves from Azahar or Citra on PC:** copy
 `sdmc/Nintendo 3DS/<ID0>/<ID1>/title/00040000/<title ID>/data` to the same path under
-`/data/azahar/sdmc/Nintendo 3DS/`. ID0 and ID1 are all zeros in Azahar, on PC and PS5.
+`/data/playtendeux/saves/3ds/Nintendo 3DS/`. ID0 and ID1 are all zeros in Azahar, on PC and PS5.
 
 ## Reporting problems
 

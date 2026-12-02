@@ -16,13 +16,13 @@ without the keys.
 
 ## Your games {#games}
 
-Put them in **`/data/eden/roms`**, or choose any folder in the Switch side's **Settings > Game files** (its
+Put them in **`/data/playtendeux/roms/switch`**, or choose any folder in the Switch side's **Settings > Game files** (its
 first row), on the PS5 or a drive. Switch games can't play from a network share.
 
 **Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
 
 ```text
-/data/eden/roms/
+/data/playtendeux/roms/switch/
 ├── Game [0100000000010000].nsp        a game on its own
 └── Another Game/                      or a game in a folder of its own,
     ├── Another Game.xci               with its update and DLC beside it
@@ -38,7 +38,7 @@ icon from its file.
 ## Keys and firmware {#keys-and-firmware}
 
 ```text
-/data/eden/
+/data/playtendeux/system/switch/
 ├── keys/
 │   ├── prod.keys
 │   └── title.keys
@@ -56,7 +56,7 @@ icon from its file.
 firmware** rows, say what's found. "prod.keys is empty" means the file is there with nothing in it: copy
 yours again. You can also send keys and firmware from a phone ([how](files.md#from-a-phone)).
 
-A standalone ProsperoEden's files in `/data/prosperoeden` are used while `/data/eden` has no keys.
+A standalone ProsperoEden's files in `/data/prosperoeden` are used while `system/switch/keys` has no keys.
 
 **Or anywhere Playtendeux looks** (a USB drive, `/data/playtendeux`, `/data/homebrew`): it finds your `prod.keys`, `title.keys` and a firmware folder (`.nca` files) and copies them into place when you say yes: **Copy them** on the first start, the Setup check's **Files to copy**, or **Settings > Finding games > Copy found files**. It never writes over a file that's already there.
 
@@ -65,14 +65,14 @@ A standalone ProsperoEden's files in `/data/prosperoeden` are used while `/data/
 No installing needed. Put an update or DLC:
 
 - in the game's own folder, or beside the game, in any games folder (a USB drive's too);
-- or in **`/data/eden/updates`** (or a `/data/eden/dlc` you make).
+- or in **`/data/playtendeux/roms/switch/updates`** (or a `/data/playtendeux/roms/switch/dlc` you make).
 
 The title ID in a dump's name says whose it is. A game's page shows the update's version and how many DLC
 it found (`Update v1.2.0`, `2 DLC`), as the game will run.
 
 ## Mods and cheats {#mods}
 
-Put them in **`/data/eden/mods`**, or in the game's own folder, laid out as Eden on a computer has them.
+Put them in **`/data/playtendeux/mods/switch`**, or in the game's own folder, laid out as Eden on a computer has them.
 A game's **Game settings > Mods** and **Cheats** list them, each on or off, with a switch for all of
 them. Choices apply from the game's next start; the files are never moved.
 
@@ -89,12 +89,12 @@ them. Choices apply from the game's next start; the files are never moved.
 | **Online** | Box art, **Switch covers** (GameTDB's or each game's icon), **Multiplayer** |
 
 **Frame generation** shows a game at 30 fps at 60. It uses Lossless Scaling's when your own copy of its
-`Lossless.dll` (from the Lossless Scaling you bought) is in `/data/eden/user/lossless`, else MihawkGen's.
+`Lossless.dll` (from the Lossless Scaling you bought) is in `/data/playtendeux/cores/eden/user/lossless`, else MihawkGen's.
 
 ## In a game {#in-game}
 
 - **Touchpad click + Options** opens Playtendeux's in-game menu: graphics, speed limit, volume, controls,
-  **amiibo** (from `/data/playtendeux/amiibo`), the multiplayer room, and Quit to the library. The game keeps
+  **amiibo** (from `/data/playtendeux/launcher/amiibo`), the multiplayer room, and Quit to the library. The game keeps
   running behind it.
 - **A game that stops answering**, its menu too: hold **L1** and click the touchpad's left side. That
   leaves the game, and if it won't stop, Playtendeux starts again by itself within half a minute.
@@ -108,7 +108,7 @@ choose Local Wireless in the game to play with the others in the room.
 
 ## Saves {#saves}
 
-Saves are in `/data/eden/user/nand/user/save`, and **Settings > Backups** takes them with every other
+Saves are in `/data/playtendeux/saves/switch/user/save`, and **Settings > Backups** takes them with every other
 system's. A game's **Saves** page backs up and restores that game's alone, and moves a save between
 consoles:
 
@@ -117,7 +117,7 @@ consoles:
 - **From standalone ProsperoEden** on the same PS5: **Take a save** lists its players by name.
 
 Every file is checked before a save is replaced, and the one it replaces is kept in
-`/data/eden/save-transfer-recovery`.
+`/data/playtendeux/cores/eden/save-transfer-recovery`.
 
 ## Known problems {#known-problems}
 
@@ -126,6 +126,6 @@ These are being worked on. Until then:
 - **Mario Kart 8 Deluxe goes back to its loading screen** after the title's voice line, over and over. No
   fix yet; logs from it help ([Getting help](help.md)).
 - **Games on a USB drive or a folder of your own go to a black screen** on some consoles, where the same
-  file plays from the internal storage. Play from `/data/eden/roms` for now.
+  file plays from the internal storage. Play from `/data/playtendeux/roms/switch` for now.
 - **After rest mode, no game starts.** Close Playtendeux and start it again.
 - **With firmware 23 and its keys, games are counted but not listed.** Being looked at.

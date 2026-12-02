@@ -12,7 +12,7 @@ The 3DS side plays on [Azahar](https://github.com/azahar-emu/azahar) with dynarm
 
 ## Your games {#games}
 
-Put them in **`/data/azahar/games`**, or choose any folder in the 3DS side's **Settings > Game files**
+Put them in **`/data/playtendeux/roms/3ds`**, or choose any folder in the 3DS side's **Settings > Game files**
 (its first row), on the PS5, a drive or a [network share](files.md#network-shares).
 
 **Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
@@ -27,8 +27,8 @@ Put them in **`/data/azahar/games`**, or choose any folder in the 3DS side's **S
 
 ## Updates and DLC {#updates}
 
-Updates and DLC come as `.cia` files. Put them anywhere the PS5 can read (`/data/azahar/updates` and
-`/data/azahar/dlc` are there for them), and install each from **Settings > Game files > Install a CIA
+Updates and DLC come as `.cia` files. Put them anywhere the PS5 can read (`/data/playtendeux/roms/3ds/updates` and
+`/data/playtendeux/roms/3ds/dlc` are there for them), and install each from **Settings > Game files > Install a CIA
 file**. Azahar only installs fully decrypted CIAs. An install can be cancelled.
 
 ## The 3DS's own files {#system-files}
@@ -41,7 +41,7 @@ network, with **Artic Setup**:
    files** row takes you there too) and run the setup, entering the address the 3DS shows.
 3. Let it finish. The row then says the Home Menu can start.
 
-It needs no keys from you: Azahar's own are built in. An `aes_keys.txt` in `/data/azahar/sysdata` takes the
+It needs no keys from you: Azahar's own are built in. An `aes_keys.txt` in `/data/playtendeux/system/3ds` takes the
 place of all of them, so leave it out unless it's complete.
 
 **Play from your 3DS:** the same **Artic Base** runs a game straight from your 3DS over the network: start
@@ -79,24 +79,24 @@ clock, speed limit, and **Save states, cheats, amiibo**.
 
 ## Cheats, mods and textures {#cheats}
 
-- **Cheats:** `/data/azahar/cheats/<title ID>.txt`, in the Gateway format desktop Azahar uses. Turn each
+- **Cheats:** `/data/playtendeux/mods/3ds/cheats/<title ID>.txt`, in the Gateway format desktop Azahar uses. Turn each
   on or off in the in-game menu (which also shows the 16-digit title ID).
 - **Custom textures:** turn on **Settings > Graphics > Textures > Custom textures** and put a pack in
-  `/data/azahar/load/textures/<title ID>/`.
-- **Mods:** `/data/azahar/load/mods/<title ID>/`.
+  `/data/playtendeux/mods/3ds/textures/<title ID>/`.
+- **Mods:** `/data/playtendeux/mods/3ds/mods/<title ID>/`.
 - **Amiibo:** in the in-game menu, **Save states, cheats, amiibo > Amiibo**, then **Take the amiibo away**
   when the game is done.
 
 ## The cameras {#camera}
 
-The 3DS's cameras see a picture: put a PNG or JPEG in `/data/azahar/camera`, or send one from a phone
+The 3DS's cameras see a picture: put a PNG or JPEG in `/data/playtendeux/cores/azahar/camera`, or send one from a phone
 ([how](files.md#from-a-phone)). Both cameras see the newest one: a QR code for Pokémon's QR Scanner, a Mii
 or an Animal Crossing design to scan. With no picture there, they see black.
 
 ## Saves from Azahar or Citra on a computer {#pc-saves}
 
 Copy `sdmc/Nintendo 3DS/<ID0>/<ID1>/title/00040000/<title ID>/data` to the same path under
-`/data/azahar/sdmc/Nintendo 3DS/`. ID0 and ID1 are all zeros in Azahar, on a computer and on the PS5.
+`/data/playtendeux/saves/3ds/Nintendo 3DS/`. ID0 and ID1 are all zeros in Azahar, on a computer and on the PS5.
 
 ## Good to know {#good-to-know}
 

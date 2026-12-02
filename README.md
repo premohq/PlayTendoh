@@ -172,48 +172,52 @@ and the fixes for what people run into most. In short:
 4. **Add your games** (below), and start Playtendeux from the home screen. The Setup check shows
    what's ready and what to do about the rest.
 
-Each system keeps its files in a folder of its own (`/data/cemu`, `/data/azahar`, `/data/melonds`,
-`/data/eden`, `/data/eglantineps5`, `/data/porpoise` and one for each classic), with the launcher's settings,
-covers and logs in `/data/playtendeux`.
+Everything is in **one folder**, `/data/playtendeux`, by kind and then by console: `roms/<console>` (your
+games), `saves/<console>`, `mods/<console>` (graphic packs, texture packs, cheats), `system/<console>` (BIOS,
+keys, firmware), `cores/<emulator>` (each emulator's own files) and `launcher/` (the launcher's settings,
+logs, covers, themes, music, amiibo). The Switch 2's, the GameCube's and the Wii's programs still keep their
+own folders, `/data/eglantineps5` and `/data/porpoise`.
 
 Updating, from PS5CEMU-HAR too: the app offers new releases itself, and the title ID stays
 `PPSA99360`. An install from before keeps everything it had: its first start as Playtendeux moves
 `/data/ps5cemu` to `/data/playtendeux` (and a drive's `PS5CEMU-HAR-data` to `Playtendeux-data`), renaming,
-never copying or writing over, and paths saved before follow. The app offers to give each system its folder (**Reorganize**, or later from **Settings >
-Game files**): the files are moved in a moment, never copied or deleted, and can be put back.
-[System folders](docs/SYSTEM-FOLDERS.md) has the details.
+never copying or writing over, and paths saved before follow. It then asks once whether to move the folders it
+had in `/data` (`cemu`, `azahar`, `melonds`, `eden`, the classics') into the one folder (**Move them**, **Keep
+as they are**, **Not now**, and later **Settings > Game files > One folder**): renamed in a moment, never
+copied or deleted, and they can be put back. Folders other apps use too and games you keep elsewhere never
+move. [One folder](docs/SYSTEM-FOLDERS.md) has the details.
 
-Installed on a USB drive or the extended storage? A `Playtendeux-data` folder at the top of that drive
-keeps the launcher's files there instead of in
-`/data`, with `cemu`, `azahar`, `melonds` and `eden` beside it (the Switch's stay in `/data/eden` when
-they are there already).
+Installed on a USB drive or the extended storage? A `Playtendeux-data` folder at the top of that drive is
+the one folder there instead of `/data/playtendeux`, laid out the same way (a system's files already on the
+console's storage, as Switch keys and saves in `/data/eden`, stay there and are used there).
 [The guide](docs/GUIDE.md#everything-on-the-apps-drive) says how.
 
 ## Your games
 
 **Put them anywhere** on a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any
 folders: Playtendeux finds them and plays them where they are ([how](https://premohq.github.io/Playtendeux/guide/files.html#anywhere)).
-Keys, firmware and BIOS files can go anywhere too: it copies them into each emulator's folder below, with
-your OK. Each system's own folders, for those who like to put things in place themselves:
+Keys, firmware and BIOS files can go anywhere too: it copies them into place, with your OK. Each system's own
+folders, in `/data/playtendeux`, for those who like to put things in place themselves:
 
 | | Games folder | Also needs |
 |---|---|---|
-| **Wii U** | `/data/cemu/games` | disc keys in `/data/cemu/keys.txt` for encrypted `.wud` and `.wux` |
-| **3DS** | `/data/azahar/games` | nothing: games must be decrypted dumps; `.cia` files install from Settings |
-| **DS** | `/data/melonds/games` | nothing: your own BIOS and firmware in `/data/melonds/bios` are optional |
-| **Switch** | `/data/eden/roms` | your Switch's `prod.keys` (and `title.keys`) in `/data/eden/keys`, and its firmware in `/data/eden/firmware` |
+| **Wii U** | `roms/wiiu` | disc keys in `system/wiiu/keys.txt` for encrypted `.wud` and `.wux` |
+| **3DS** | `roms/3ds` | nothing: games must be decrypted dumps; `.cia` files install from Settings |
+| **DS** | `roms/ds` | nothing: your own BIOS and firmware in `system/ds` are optional |
+| **Switch** | `roms/switch` | your Switch's `prod.keys` (and `title.keys`) in `system/switch/keys`, and its firmware in `system/switch/firmware` |
 | **Switch 2** | `/data/eglantineps5/roms`, a folder per game | `prod.keys` in `/data/eglantineps5/keys`, firmware in `/data/eglantineps5/firmware` |
 | **GameCube**, **Wii** | `/data/porpoise/games/GameCube`, `/data/porpoise/games/Wii` | nothing |
-| **The classics** | `/data/PS5NES/games`, `/data/PS5SNES/games`, `/data/PS5GBC/games` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`) and Satellaview (`BS-X.bin`) |
+| **The classics** | `roms/nes`, `roms/snes`, `roms/gb` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`) and Satellaview (`BS-X.bin`) in `system/fds` and `system/satellaview` |
 
-An install from before has these in `/data/playtendeux` (`games`, `keys.txt`, `azahar/games`, and so on)
-until it is separated. [System folders](docs/SYSTEM-FOLDERS.md) has each system's whole folder.
+An install from before that kept its folders has them where they were (`/data/cemu/games`,
+`/data/PS5NES/games` and so on): **Settings > Game files > One folder** shows where. [One
+folder](docs/SYSTEM-FOLDERS.md) has the whole tree.
 
 **NES HD packs** (Mesen's texture packs) work as in Mesen: unzip a pack into
-`/data/PS5NES/system/HdPacks/<the game file's name>/` (its `hires.txt` directly in there), for a game named
+`/data/playtendeux/system/nes/HdPacks/<the game file's name>/` (its `hires.txt` directly in there), for a game named
 `Super Mario Bros. (World).nes` that is `HdPacks/Super Mario Bros. (World)/hires.txt`. A pack's `.zip` (or
 `.hdn`) can also go in `HdPacks` as it is: Mesen finds it by the game's name or the pack's own list of games. The
-folder is made the first time an NES game starts; a Famicom Disk System pack goes in `/data/PS5FDS/system/HdPacks/`.
+folder is made the first time an NES game starts; a Famicom Disk System pack goes in `/data/playtendeux/system/fds/HdPacks/`.
 
 Any other folder, a USB drive or a network share (not for Switch games) works too: **Settings > Game
 files** on each system. No games, keys or firmware are included. Use dumps of games and hardware you own.

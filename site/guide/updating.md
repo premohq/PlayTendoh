@@ -43,9 +43,9 @@ from any of them is the same as above, and your games, saves and settings come w
   and nothing already there is written over), and settings, home screen tiles and backups made before
   still find everything. `boot.log`'s `[renamed]` lines say what it did.
 
-- An install from before keeps all its files in `/data/playtendeux`, and goes on working there. A start then
-  offers to give each system its own folder (**Reorganize**, or **Later**); see
-  [an install from before](files.md#older-install).
+- **Everything in one folder:** an install from before keeps its folders where they were, and goes on working
+  there. A start then asks once whether to move them into `/data/playtendeux`, by kind and by console
+  (**Move them**, **Keep as they are** or **Not now**); see [an install from before](files.md#older-install).
 - **Updating to 6.0:** at its first start Playtendeux looks for games on your drives and in `/data`, and the
   new systems it finds games for (GameCube, Wii and the classics) appear in the bar by themselves; a system
   you had hidden stays hidden. A folder you chose for a system before is kept as it is. **Settings >

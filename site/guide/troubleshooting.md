@@ -13,7 +13,7 @@ nothing here helps, [ask for help](help.md) with your logs.
 2. Your HEN must be loaded, with `PPSA99360` on its app jailbreak list, or an ELF loader on port 9021
    ([Let Playtendeux in](jailbreak.md#app-jailbreak)).
 3. Update ShadowMountPlus, restart the PS5, run the exploit and load the HEN again.
-4. Still nothing: send `boot.log` from `/data/playtendeux/logs` ([Getting help](help.md)).
+4. Still nothing: send `boot.log` from `/data/playtendeux/launcher/logs` ([Getting help](help.md)).
 
 ### "/data can't be reached" {#cannot-reach-data}
 
@@ -76,7 +76,7 @@ Still missing? Send `cemu.log`: it says why a game was left out.
 ### Wii U: encrypted games vanished, or keys.txt is empty {#wii-u-keys}
 
 Version 5.1.0 could empty `keys.txt` as it started, and then every encrypted `.wud` and `.wux` left the
-Library. Copy your keys back into `/data/cemu/keys.txt`, and keep a copy on your computer
+Library. Copy your keys back into `/data/playtendeux/system/wiiu/keys.txt`, and keep a copy on your computer
 ([disc keys](wii-u.md#disc-keys)).
 
 ### Switch: games are counted but not listed {#switch-not-listed}
@@ -92,7 +92,7 @@ known problem being looked at.
 Your keys and firmware don't match: keys from an older system version than the firmware. Dump **both**
 again from your own Switch, at the same time ([keys and firmware](switch.md#keys-and-firmware)). Playtendeux
 copies keys and firmware it finds only where none are yet, so it never replaces a pair that doesn't match:
-take the old ones out of `/data/eden/keys` and `/data/eden/firmware`, put the new dump anywhere, and the
+take the old ones out of `/data/playtendeux/system/switch/keys` and `/data/playtendeux/system/switch/firmware`, put the new dump anywhere, and the
 Setup check's **Find games and files**, then **Files to copy**, puts it in place.
 
 ### Breath of the Wild asks for a system update {#botw-update}
@@ -108,7 +108,7 @@ side.
 ### Switch: a black screen from a USB drive {#switch-usb}
 
 On some consoles, Switch games on a USB drive or in a folder of your own go to a black screen, where the
-same file plays from `/data/eden/roms`. Play from there for now.
+same file plays from `/data/playtendeux/roms/switch`. Play from there for now.
 
 ### Nothing starts after rest mode {#rest-mode}
 

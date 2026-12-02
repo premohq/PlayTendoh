@@ -12,7 +12,7 @@ PS5's 4K output and 120 Hz on a TV that has it.
 
 ## Your games {#games}
 
-Put them in **`/data/cemu/games`**, or choose any folder in the Wii U side's **Settings > Game files**
+Put them in **`/data/playtendeux/roms/wiiu`**, or choose any folder in the Wii U side's **Settings > Game files**
 (its first row), on the PS5, a USB drive, the extended storage or a [network share](files.md#network-shares).
 Subfolders are searched.
 
@@ -26,7 +26,7 @@ Subfolders are searched.
 | `.zip`, `.7z`, `.rar`, `.tar` | An unpacked game in an archive, one game an archive. |
 
 ```text
-/data/cemu/games/
+/data/playtendeux/roms/wiiu/
 ├── Game.wua
 ├── Another Game.wux
 └── A Third Game/
@@ -36,7 +36,7 @@ Subfolders are searched.
 ```
 
 **Games in archives** are unpacked the first time they start, with the progress on screen (Circle
-cancels), into `/data/playtendeux/cache/archives`, and kept for the next start. Unpacking needs the game's
+cancels), into `/data/playtendeux/launcher/cache/archives`, and kept for the next start. Unpacking needs the game's
 size plus 256 MB free. **Settings > Diagnostics > Unpacked games** shows how much they take, and holding
 Cross deletes them. In a `.7z` or `.rar`, give the game's folder a name without accents or symbols such
 as ™.
@@ -48,7 +48,7 @@ as ™.
 
 ## Disc keys {#disc-keys}
 
-Encrypted `.wud` and `.wux` dumps need their disc key, in **`/data/cemu/keys.txt`**, one per line: 32
+Encrypted `.wud` and `.wux` dumps need their disc key, in **`/data/playtendeux/system/wiiu/keys.txt`**, one per line: 32
 letters and digits, then the game's name if you like.
 
 ```text
@@ -67,7 +67,7 @@ the file holds.
 ## Updates, DLC and mods {#updates}
 
 - **A `.wua`** already holds them: nothing to do.
-- **Unpacked** updates and DLC: put them in `/data/cemu/updates` and `/data/cemu/dlc` (or on a USB drive),
+- **Unpacked** updates and DLC: put them in `/data/playtendeux/roms/wiiu/updates` and `/data/playtendeux/roms/wiiu/dlc` (or on a USB drive),
   then open **Settings > Game files > Updates, DLC and mods > Updates and DLC**. It looks on every drive,
   the games folder and `/data`, lists what it finds by game with what's installed now, and installs one
   with **Cross**, or every new one with **Square**; **Triangle** picks a folder by hand.
@@ -135,7 +135,7 @@ Cemu doesn't play Wii games, and that includes the Wii titles sold on the Wii U'
 ## Saves from Cemu on a computer {#pc-saves}
 
 With the game closed, copy `mlc01/usr/save/00050000/<title ID>/user/<account>` from your computer to
-`/data/cemu/mlc01/usr/save/00050000/<title ID>/user/80000001`.
+`/data/playtendeux/saves/wiiu/00050000/<title ID>/user/80000001`.
 
 ## Good to know {#good-to-know}
 

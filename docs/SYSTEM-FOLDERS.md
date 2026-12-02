@@ -1,175 +1,143 @@
-# Four separate system folders
+# One folder
 
-The four systems are `WiiU`, `N3ds`, `Nds`, and `Switch` in `port/app/catalog.h`.
-Their saved catalogue keys remain `wiiu`, `3ds`, `ds`, and `switch`. Their backends are Cemu,
-Azahar, melonDS, and Eden.
-
-New installations use four **top-level sibling directories**, outside the launcher's folder:
+Playtendeux keeps everything in **one folder**, `/data/playtendeux` (or `Playtendeux-data` at the top of the
+drive the app is installed on), by kind and then by console (`port/app/folders.h`):
 
 ```text
-/data/
-├── cemu/                    Wii U
-│   ├── games/               WUA, WUD/WUX and unpacked games
-│   ├── updates/             unpacked update sources
-│   ├── dlc/                 unpacked DLC sources
-│   ├── keys.txt             your disc keys, one per line
-│   ├── mlc01/               installed games, updates, DLC, Wii U system files and saves
-│   ├── settings.xml, controllerProfiles/
-│   └── graphicPacks/, reshade/, cache/, log.txt
-├── azahar/                  Nintendo 3DS
-│   ├── games/               decrypted ROMs
-│   ├── updates/, dlc/       decrypted CIA sources, installed through Install a CIA file
-│   ├── sysdata/             optional aes_keys.txt and other supported system dumps
-│   ├── sdmc/                installed CIA games, updates, DLC and saves
-│   ├── nand/                native 3DS system storage
-│   └── cheats/, load/       native cheats, texture packs and mods
-├── melonds/                 Nintendo DS
-│   ├── games/               NDS ROMs
-│   ├── bios/                optional bios7.bin, bios9.bin and firmware.bin
-│   └── saves/, states/, cheats/
-├── eden/                    Nintendo Switch
-│   ├── roms/                NSP/XCI games; a game may have its own add-ons beside it
-│   ├── updates/             NSP/XCI updates and DLC
-│   ├── keys/                your prod.keys and title.keys
-│   ├── firmware/            your firmware's NCA files
-│   ├── user/                native NAND, saves and profiles
-│   └── config/, mods/, covers/, logs/
-└── ps5cemu/                 shared launcher settings, logs, covers, amiibo and downloads
+/data/playtendeux/
+├── roms/<console>          the games: wiiu, 3ds, ds, switch, n64, ique, nes, fds, vs, snes, satellaview,
+│                           gb, gbc, sgb, gba, vb, pokemini, gw (the launcher's keys, as ps5cemu.json has them)
+│   wiiu/, 3ds/, switch/    each with updates/ and dlc/
+├── saves/<console>         the saves, and save states in each one's states/
+├── mods/<console>          mods, graphic packs, texture packs and cheats (cheats/)
+├── system/<console>        BIOS, keys and firmware
+├── cores/<emulator>        each emulator's own files: cemu, azahar, melonds, eden
+├── launcher/               the launcher's own: ps5cemu.json, logs, covers, caches, themes, music, amiibo,
+│                           figures, es-de, reports, saves-before, previous-version...
+└── folders.txt             where each part is that is not in its place (below)
 ```
 
-The launcher creates the input/storage directories at startup. `keys.txt` is created with a
-comment only if it does not exist. No keys, games, BIOS or firmware are supplied. An empty
-3DS `aes_keys.txt` is deliberately not created: that would override working built-in keys.
+What each emulator is given:
 
-Each backend keeps its required formats. Wii U system files belong in the MLC; 3DS titles and
-system files use `sdmc`, `nand` and `sysdata`; DS firmware belongs in `bios`; Switch firmware
-belongs in `firmware`. The current DS backend has no update/DLC installer and needs no key
-folder. Switch updates and DLC need no install: Eden reads them where they are, in `updates`, in a
-`dlc` folder if you make one, in a game's own folder, or beside the game, in any games folder
-(`patches/eden/0018`), and any the launcher found for the game elsewhere in its games folder, such
-as an `Updates` folder beside a `Games` one (`patches/eden/0024`). Staging folders do not automatically install content: use the existing
-Wii U installer or 3DS CIA installer.
+| Part | Wii U (Cemu) | 3DS (Azahar) | DS (melonDS) | Switch (Eden) | A classic (libretro) |
+|---|---|---|---|---|---|
+| `roms/` | its games folder; `updates/`, `dlc/` to install | games; `updates/`, `dlc/` (CIAs to install) | games | games; `updates/`, `dlc/` read in place | games |
+| `saves/` | the MLC's `usr/save`: the games' saves and the accounts (`patches/cemu` 0055) | the SD card's save data and extra data, `Nintendo 3DS/<ID>/<ID>/title/*/*/data` and `extdata` (`patches/azahar` 0039); `states/` | `.sav`, `slot2/`, `states/` | Eden's save folder (`EdenPath::SaveDir`): `user/save`, `system/save` | `.srm` and the like; `states/` |
+| `mods/` | the graphic packs (`downloadedGraphicPacks/`, `mods/`, the player's), `reshade/` | Azahar's load folder (`mods/`, `textures/`), `cheats/` | `cheats/` | Eden's load folder, `cheats/` | `cheats/` |
+| `system/` | `keys.txt`, `otp.bin`, `seeprom.bin` | `sysdata` (`aes_keys.txt`) | `bios7.bin`, `bios9.bin`, `firmware.bin` | `keys/`, `firmware/` | the core's system folder (BIOS, Mesen's `HdPacks/`) |
+| `cores/` | `settings.xml`, `controllerProfiles/`, `mlc01/` (installed games, updates, DLC, the system), `cache/`, `log.txt` | `sdmc/` (installed CIAs), `nand/`, `camera/`, shaders, log | `slot2/` (GBA cartridges), `microphone/` | `user/` (the NAND, with the user profiles, which Eden reads there), `config/`, `covers/`, `logs/` | none: the cores are in the app |
 
-## Existing installations are preserved
+`ps5paths` (`port/app/paths.h`) has a function for each part (`WiiUSaves`, `N3dsMods`, `NdsBios`,
+`SwitchSaves`, `RetroSaves(key, data)`...), which every caller goes through: where `folders.txt` says, or,
+before an install has chosen, where the part was.
 
-Without a verified migration marker, existing system storage is used in place:
+**Not in it:** the Switch 2's program (EglantinePS5, `/data/eglantineps5`), the GameCube's and the Wii's
+(Porpoise X, `/data/porpoise`) and the experimental N64 and NES programs (`/data/mupen64plus`,
+`/data/fceumm`) keep their own folders, which they read themselves; and the folders other apps share stay
+where they are (below).
 
-| Backend | Legacy location |
+## folders.txt
+
+At the top of the one folder once an install has chosen it (a new install at its first start). Its first
+line is `playtendeux-folders 1`; then, a tab between each field:
+
+| Line | Says |
 |---|---|
-| Cemu | `/data/playtendeux` when it contains `settings.xml`, `mlc01`, `keys.txt`, `controllerProfiles`, `graphicPacks` or `reshade`; a nested `ps5cemu/cemu` is also discovered |
-| Azahar | `/data/playtendeux/azahar` |
-| melonDS | `/data/playtendeux/melonds` |
-| Eden | `/data/playtendeux/eden` |
+| `at <part> <folder>` | the part is kept in that folder, not in its place in the tree (a folder from before kept in use, or a folder two consoles share) |
+| `moved <from> <to>` | a rename a move made, in the order made: a path saved before follows it (`ps5paths::Followed`, in `Moved` and `Relocated`), and Put back undoes it |
+| `was <part> <folder>` | where a moved part was, which Put back keeps it at |
 
-Legacy storage wins an unactivated conflict. Unreadable entries and dangling links are not
-treated as missing installations. Custom game folders and genuinely custom MLC/game-files
-settings remain explicit choices. Former default paths are mapped to the selected system root
-after migration, including Cemu's saved MLC path and Eden's saved `game_files` default.
+A folder under the one folder's parent (`/data`, a drive's top) is written relative to it, so a drive that
+comes back as another `usbN` still finds its own. `app/system_layout.h` reads it (`ecam_layout::ReadFolders`,
+`Folders::Of`, `Followed`, `SwitchFiles`), and Eden's program has the same header byte for byte
+(`headless/ecam_layout.h`, `patches/eden` 0028, checked by `tools/tests/test-eden-paths.sh`), so the
+launcher and Eden's program can't disagree about Eden's folder, its game files or its saves.
 
-Before migration, both old and new default Wii U game folders are discoverable. After verified
-activation, only the new default is scanned, so retained original copies do not reappear as
-duplicate content. Catalogue IDs and save-backup archive keys are unchanged. Old save backups
-can restore into the separate layout. Files replaced by restore are kept under the owning
-system's `saves-before/<time>` on the same filesystem.
+## Moving an install from before
 
-Eden's separate executable is updated too (`patches/eden/0010-...`). It uses exactly the same
-selection code as the launcher, resolving after elevation, so its launch requests, keys,
-firmware, saves, settings and diagnostics agree on `/data/eden` or the discovered legacy root
-(or, with the app's data on its drive, that drive's `eden`, `patches/eden/0019`).
-The launcher no longer points at one folder while Eden uses another.
+`ps5folders::Start`, from `main`, at each start: after the renames of the app's old names (`/data/ps5cemu`)
+and `DecideRoot`, and after a Reorganize asked for before, before any emulator's folder is decided or a file
+of theirs opened (the boot log opens after it, in `launcher/logs`).
 
-## Separating an install from before, on the PS5
+- **A new install**, or one with nothing of a system's to move, has the one folder at once, unasked: the
+  launcher's own files go in `launcher/`, the empty folders earlier starts made are removed, and the folders
+  kept (below) are written down where they are.
+- **An install from before** is asked once (the launcher's sheet, *Everything in one folder*): **Move them**,
+  **Keep as they are**, **Not now** (asked again in a week). Settings > Game files > **One folder** has Move,
+  Move the folders other apps use too, Put back, where every system's saves are, and what cannot move and
+  why. The choice is written in `folders-request.txt`; the move is made as the app next starts.
+- **A move** goes by consoles (`ps5folders::Look`'s groups: the Wii U's, the 3DS's, the DS's, the Switch's,
+  each classic folder's, the launcher's). Each console's parts are renamed together, on one drive: a folder
+  whatever its size, in a moment, nothing copied and no room needed. Before anything moves every rename is
+  checked (a file already where one would go, or another drive), and a console that fails the check stays
+  where it is. `folders-moving.txt` is written first and says what is under way; each rename can be made
+  again, so the start after a power cut finishes it. A console whose rename fails half way is put back whole
+  and kept. Nothing is written over or deleted: a folder that is there already is merged into entry by entry,
+  and only folders the move empties are removed. `boot.log`'s `[folders]` lines say each rename.
+- **Keep** writes every part where it is, for good; a part that isn't there yet goes in the tree.
+- **Put back** undoes a move by `folders.txt`'s renames, the last first, with the same checks, and keeps every
+  part where it was. **Go back** to a version from before (Settings > Online) needs it first, as earlier
+  versions look for the files where they were.
 
-At a start of the app, an install from before is asked once: **A folder for each system**,
-**Reorganize** or **Later**. **Later** asks again a week on; **Settings > Game files > A folder for
-each system** (hold Cross) does the same at any time. Playtendeux then starts again, and moves the files
-as it starts, before anything opens them (`port/app/reorganize.h`):
+**Never moved:**
 
-- Each system's files are **renamed** into its folder: Cemu's files at the top of `/data/playtendeux`
-  (`settings.xml`, `mlc01`, `games`, `keys.txt`, `graphicPacks`, its shader cache and the rest), and
-  the `azahar`, `melonds` and `eden` folders whole. On the same drive a rename moves a folder whatever
-  its size, so it takes a moment, needs no free space, and nothing is copied or deleted.
-- Before anything moves, every file is checked: if one is already where it would go, or the folder
-  would be on another drive, nothing moves and the row says what is in the way.
-- `reorganize.txt` in the launcher's folder says what is under way, so the start after a power cut
-  finishes it. A system whose move fails part way is put back whole where it was, and keeps working
-  there; the next start says which, and `boot.log`'s `[reorganize]` lines say why.
-- Each system moved gets its `.ecam-separated-v2` marker. Paths saved before follow: the games
-  folders in the settings, Cemu's game folders and MLC, home screen tiles made before (a tile's game
-  is looked for where it moved).
+- a games folder the player chose in Settings > Game files, and games anywhere else (USB drives, the extended
+  storage, `/data/homebrew`, folders of the player's own, network shares): discovery finds them there;
+- the folders other apps read too: `/data/PS5N64`, `PS5NES`, `PS5GBC` and `PS5GBA` (Yahballon's standalone
+  PS5N64X, PS5NESX, PS5GBCX and PS5GBAX, `tools/retro/sources.json`) unless the player asks (**Move the
+  folders other apps use too**: the Game Boy Color's, which shares `PS5GBC` with the Game Boy, then stays with
+  the Game Boy's); `/data/porpoise`, `/data/eglantineps5`, `/data/prosperoeden`, `/data/mupen64plus`,
+  `/data/fceumm`;
+- a Switch game files folder chosen in Eden's settings, or a standalone ProsperoEden's, still used as it is;
+- Cemu's MLC when its settings name one elsewhere (its saves stay in it);
+- anything on another drive than the one folder (the app on a drive with the Switch's or the classics'
+  files on the console's storage): used where it is.
 
-The same row then puts them back (hold Cross), with the same checks: **Go back** to a version from
-before (Settings > Online) needs that first, as that version looks for the files in `/data/playtendeux`,
-and is not offered until then.
+## What is moved from where
 
-## Or: back up, verify and copy, on a computer
+Each emulator's folder from before: Cemu's (`/data/cemu`, the data folder's `cemu/`, or the top of the data
+folder before 5.0), Azahar's, melonDS's and Eden's (in `/data`, beside the data folder on the app's drive, or
+in the data folder), each classic's (`/data/PS5SNES` and the rest, `/data/PS5iQue` for the iQue's games).
 
-For a full verified backup and copies instead of moves, `tools/separate-systems.py` defaults to a
-**read-only plan**. Run it on a computer with a mounted
-or copied console data tree. Python does not need to run on the PS5. Close the launcher and
-Eden before taking the source snapshot and keep them closed through transfer and verification.
+| From (in the emulator's folder) | To |
+|---|---|
+| Cemu `games/`, `updates/`, `dlc/` | `roms/wiiu/`, `roms/wiiu/updates/`, `roms/wiiu/dlc/` |
+| Cemu `mlc01/usr/save/` | `saves/wiiu/` |
+| Cemu `graphicPacks/`, `reshade/` | `mods/wiiu/`, `mods/wiiu/reshade/` |
+| Cemu `keys.txt`, `otp.bin`, `seeprom.bin` | `system/wiiu/` |
+| Cemu's folder (before 5.0: its files at the top, one by one, its shader cache from `cache/`) | `cores/cemu/` |
+| Azahar `games/`, `updates/`, `dlc/` | `roms/3ds/` (+ `updates/`, `dlc/`) |
+| Azahar `sdmc/Nintendo 3DS/<ID>/<ID>/title/*/*/data`, `.../extdata` | the same under `saves/3ds/` |
+| Azahar `states/`, `load/`, `cheats/`, `sysdata/` | `saves/3ds/states/`, `mods/3ds/`, `mods/3ds/cheats/`, `system/3ds/` |
+| Azahar's folder | `cores/azahar/` |
+| melonDS `games/`, `saves/`, `slot2-saves/`, `states/`, `cheats/`, `bios/` | `roms/ds/`, `saves/ds/`, `saves/ds/slot2/`, `saves/ds/states/`, `mods/ds/cheats/`, `system/ds/` |
+| melonDS's folder | `cores/melonds/` |
+| Eden `roms/`, `updates/`, `dlc/`, `mods/`, `cheats/` | `roms/switch/` (+ `updates/`, `dlc/`), `mods/switch/`, `mods/switch/cheats/` |
+| Eden `keys/`, `firmware/` | `system/switch/keys/`, `system/switch/firmware/` |
+| Eden `user/nand/user/save/`, `user/nand/system/save/*` (but the user profiles, `8000000000000010`) | `saves/switch/user/save/`, `saves/switch/system/save/` |
+| Eden's folder | `cores/eden/` |
+| A classic's `games/`, `saves/`, `states/`, `system/`, `cheats/` | `roms/<console>/`, `saves/<console>/`, `saves/<console>/states/`, `system/<console>/`, `mods/<console>/cheats/` |
+| The launcher's files at the top of the data folder (a list: `ps5cemu.json`, `logs`, `covers`, `cache`, `themes`, `music`, `amiibo`, `figures`, `es-de`, `reports`, `saves-before`, `previous-version`...) | `launcher/` |
 
-```sh
-python3 tools/separate-systems.py --legacy-root /mounted/data/playtendeux
-```
+Anything else at the top of the data folder, a game dropped there included, stays.
 
-To apply, name a new independent backup directory:
+## Old layouts
 
-```sh
-python3 tools/separate-systems.py --legacy-root /mounted/data/playtendeux \
-  --apply --backup /backup-drive/ECAM-before-separation
-```
+An install that has not chosen, or kept its folders, keeps working as before: the code that found each
+system's folder before (`ecam_layout::System`, `::Cemu`, `::Eden`, the `.ecam-separated-v2` markers, Cemu's
+files at the top) still answers while there is no `folders.txt`, and fills it once. A Reorganize asked for
+before the update (`reorganize.txt`) is finished first; *A folder for each system* is no longer a choice.
+Save backups keep their format (`wiiu/save`, `3ds/sdmc`, `retro/gbc/saves`...): only where they are read
+from and restored to follows the one folder, so older backups restore into it. A file a restore replaces is
+kept in `launcher/saves-before`, or, for a part kept on another drive, in that system's own `saves-before`.
 
-The tool:
+`tools/separate-systems.py`, the computer copy into a folder for each system, is for 5.x installs only.
 
-1. Rejects symlinks, special files, conflicting populated destinations, mixed Cemu layouts and
-   backups overlapping the source or destination. Empty directory scaffolding from startup
-   can be reused; existing files are never overwritten.
-2. Makes a full independent backup of the shared legacy root, not just saves. If Eden lives
-   outside it, backs that up too. Verifies paths, empty directories, sizes and SHA-256 hashes,
-   and writes `manifest.json` to the backup.
-3. Copies Cemu's content into sibling `cemu`, and the complete Azahar, melonDS and Eden trees
-   into sibling `azahar`, `melonds`, and `eden`. Verifies each copy and prepares native input
-   folders. Launcher settings and shared assets stay in `ps5cemu`. Rebuildable Cemu title-list
-   metadata is omitted to prevent stale paths. Transient Eden launch/session/result files are
-   backed up but not copied into the active targets, so stale requests are not replayed. Custom
-   paths are not rewritten in place.
-4. Checks that the source did not change while copying. Only after all copies are verified,
-   writes `.ecam-separated-v2` with the exact version token into each target. The launcher
-   and Eden recognize these as explicit activation of the verified copies.
+## Tests
 
-**No original file or directory is moved or deleted.** A failed run keeps originals, backup
-and partial copies for inspection; never retry by deleting originals. A full independent
-backup and the separate copies require additional storage space.
-
-When staging on a computer, transfer all four complete sibling directories back to their
-corresponding locations under `/data`, including their hidden activation markers. Verify the
-transferred content against the staged copies or hashes before starting the app. The tool
-verifies the local copies; it cannot verify a later FTP transfer. `boot.log` records all four
-selected roots. Verify a game, its add-ons, keys/firmware and save on every system before
-retiring any old copy.
-
-For rollback, close both programs, back up any newer data from the separate folders, then
-rename their activation markers to a different name. The original legacy storage is selected
-again at next launch. Retain the old and new saves and the independent backup for comparison.
-Do not merge or overwrite them automatically.
-
-## Launcher data on an app drive
-
-When `Playtendeux-data` is used on a USB or extended-storage drive, the three in-process systems
-use **siblings** such as `/mnt/usb0/cemu`, `/mnt/usb0/azahar` and `/mnt/usb0/melonds`. The shared
-launcher folder stays `/mnt/usb0/Playtendeux-data`. The Switch's is `/mnt/usb0/eden` too
-(`patches/eden/0019`), unless the console's `/data/eden` (or the discovered `/data/playtendeux/eden`
-legacy directory) holds files: Switch keys and saves already there stay in use, and only the empty
-folders earlier versions made at every start do not count. Both programs choose with the same code
-(`ecam_layout::Eden`), from ShadowMountPlus's record of where the app is mounted from, and the
-launcher marks the drive's `eden` with `.ecam-separated-v2` when it chooses it, so a file put on the
-console later does not take the Switch side back. Its existing custom game-files setting and
-standalone ProsperoEden discovery continue to work.
-
-**Reorganize** works the same there: the three move within the app's drive, and the Switch's within
-`/data` when it is there. For the copying tool in this arrangement, provide `--eden-legacy` pointing to a mounted/copied
-`/data/playtendeux/eden` tree in addition to `--legacy-root` for the app-drive launcher tree. The
-Eden target is a sibling of that console tree's `ps5cemu` directory. Back up and transfer each
-volume to its corresponding location; do not copy an entire `/data/playtendeux` and delete it on
-the assumption that it still owns all four systems.
+`tools/tests/test-folders.sh` (the Tests workflow): a new install, 6.0's empty folders, 5.x's folders in
+`/data`, an install from before 5.0, a file in the way, Keep, the shared folders, a chosen Switch folder,
+Put back giving every file back as it was, a power cut before each rename finished by the next start as an
+uncut move, `ps5paths` answering from `folders.txt`, and the same with `lstat` refused as in an app without a
+HEN. `test-eden-paths.sh` checks Eden's program and the launcher choose alike from `folders.txt`;
+`test-saves.sh` and `test-saves-paths.sh` the backups.

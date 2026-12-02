@@ -10,19 +10,19 @@ screens at 4K, and the touchpad as the touch screen.
 
 ## Your games {#games}
 
-Put them in **`/data/melonds/games`**, or choose any folder in the DS side's **Settings > Game files**
+Put them in **`/data/playtendeux/roms/ds`**, or choose any folder in the DS side's **Settings > Game files**
 (its first row), on the PS5, a drive or a [network share](files.md#network-shares). A game can stay in its
 `.zip`, `.7z`, `.rar` or `.tar`: it's read into memory as it starts, and nothing is unpacked.
 
 **Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
 
 **Saves:** a `.sav` beside a game is taken the first time the game starts. From then on, its saves are in
-`/data/melonds/saves`.
+`/data/playtendeux/saves/ds`.
 
 ## Your DS's BIOS {#bios}
 
 Most games are fine with the built-in BIOS and firmware. For the few that aren't, put these files, dumped
-from your own DS, in **`/data/melonds/bios`**:
+from your own DS, in **`/data/playtendeux/system/ds`**:
 
 - `bios7.bin`
 - `bios9.bin`
@@ -69,19 +69,19 @@ while held) or **Touch at the cursor**.
 ## The microphone {#microphone}
 
 What the DS hears while **R3** is held, in **Settings > System**: **Noise**, **Silence**, or **A
-recording**: a WAV file (16-bit mono, up to 16 MB) in `/data/melonds/microphone/<the game's file
-name>.wav`, or `/data/melonds/microphone.wav` for every game.
+recording**: a WAV file (16-bit mono, up to 16 MB) in `/data/playtendeux/cores/melonds/microphone/<the game's file
+name>.wav`, or `/data/playtendeux/cores/melonds/microphone.wav` for every game.
 
 ## Game Boy Advance games in Slot-2 {#slot-2}
 
 For the DS games that read a GBA cartridge in their second slot (Pokémon Diamond and Pearl's Pal Park):
-turn on **Settings > System > Slot-2**, and put the GBA game in `/data/melonds/slot2`, named as the DS
+turn on **Settings > System > Slot-2**, and put the GBA game in `/data/playtendeux/cores/melonds/slot2`, named as the DS
 game's file but ending `.gba`, with its `.sav` beside it if it has one. It doesn't play GBA games: those
 are on the [Game Boy Advance side](classics.md).
 
 ## Cheats {#cheats}
 
-melonDS's `.mch` cheats: `/data/melonds/cheats/<the game's file name>.mch`, turned on or off in the in-game
+melonDS's `.mch` cheats: `/data/playtendeux/mods/ds/cheats/<the game's file name>.mch`, turned on or off in the in-game
 menu.
 
 ## Good to know {#good-to-know}
