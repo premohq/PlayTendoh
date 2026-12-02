@@ -77,6 +77,7 @@ namespace ps5shell
 			target.height = (uint32_t)height;
 			target.instanceExtensions = ps5vk::SurfaceExtensions();
 			target.createSurface = [](VkInstance instance, std::string& error) { return ps5vk::CreateDisplaySurface(instance, error); };
+			target.size = [](uint32_t& width, uint32_t& height) { ps5desktop::SizeInPixels(width, height); };
 			std::error_code ec;
 			std::filesystem::create_directories(ps5paths::Cache(), ec);
 			target.pipelineCache = ps5paths::Cache() + "/ui-pipelines.bin";
@@ -87,7 +88,14 @@ namespace ps5shell
 		host.clock = [] { return sceKernelGetProcessTime() / 1e6; };
 		host.afterFrame = [] {
 			if (ps5desktop::PumpEvents())
+			{
+				// minimized: nothing is drawn (ui::Gfx), so the frames wait here rather than spin
+				uint32_t width = 0, height = 0;
+				ps5desktop::SizeInPixels(width, height);
+				if (!width || !height)
+					SDL_Delay(50);
 				return;
+			}
 			// the window closed: the library's counts and play times kept, then gone (the GPU's work and the
 			// window with the process: a swapchain is still up on it)
 			ps5log::Line("[desktop] the window closed");

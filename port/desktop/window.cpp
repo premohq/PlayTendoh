@@ -2,14 +2,16 @@
 // Playtendeux on the desktop: the window, and VideoOut's calls answered with it (ps5vk, ps5display). The
 // launcher and the DS's and the classics' screens each make their own Vulkan instance and a surface on
 // it, as on the console, one after the other: here those surfaces are the app's one window's, through
-// the system's Vulkan loader and its driver (Nvidia's, Mesa's RADV or ANV, MoltenVK). Their swapchains
-// take the window's size; the window keeps it, so none goes out of date while one is up.
+// the system's Vulkan loader and its driver (Nvidia's, Mesa's RADV or ANV, MoltenVK). The window can be
+// resized, and F11 or Alt+Enter makes it full screen and back; the launcher's swapchain follows it
+// (ui::Target::size). The mouse pointer shows while it moves, and hides again after a moment.
 #include "platform.h"
 #include "../ps5/display.h"
 #include "../ps5/vulkan_display.h"
 
 #include <SDL3/SDL_vulkan.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <filesystem>
@@ -39,7 +41,7 @@ namespace ps5desktop
 			error = std::string("no Vulkan driver: ") + SDL_GetError();
 			return false;
 		}
-		SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+		SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_RESIZABLE;
 		if (fullscreen)
 			flags |= SDL_WINDOW_FULLSCREEN;
 		s_window = SDL_CreateWindow("Playtendeux", width, height, flags);
@@ -48,6 +50,7 @@ namespace ps5desktop
 			error = SDL_GetError();
 			return false;
 		}
+		SDL_SetWindowMinimumSize(s_window, 640, 360);
 		if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(s_window)); mode && mode->refresh_rate > 0)
 			s_refreshMillihertz = (uint32_t)(mode->refresh_rate * 1000.0f);
 		SDL_HideCursor();
@@ -68,11 +71,39 @@ namespace ps5desktop
 
 	bool PumpEvents()
 	{
+		static uint64_t s_pointerMoved = 0;
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
+		{
 			if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
 				s_closed = true;
+			else if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat &&
+				(event.key.scancode == SDL_SCANCODE_F11 || (event.key.scancode == SDL_SCANCODE_RETURN && (event.key.mod & SDL_KMOD_ALT))))
+				SDL_SetWindowFullscreen(s_window, !(SDL_GetWindowFlags(s_window) & SDL_WINDOW_FULLSCREEN));
+			else if (event.type == SDL_EVENT_MOUSE_MOTION)
+			{
+				s_pointerMoved = SDL_GetTicks();
+				SDL_ShowCursor();
+			}
+			else if (event.type == SDL_EVENT_WINDOW_DISPLAY_CHANGED)
+				if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(s_window)); mode && mode->refresh_rate > 0)
+					s_refreshMillihertz = (uint32_t)(mode->refresh_rate * 1000.0f);
+		}
+		if (s_pointerMoved && SDL_GetTicks() - s_pointerMoved > 2000)
+		{
+			s_pointerMoved = 0;
+			SDL_HideCursor();
+		}
 		return !s_closed;
+	}
+
+	void SizeInPixels(uint32_t& width, uint32_t& height)
+	{
+		int w = 0, h = 0;
+		if (s_window && !(SDL_GetWindowFlags(s_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)))
+			SDL_GetWindowSizeInPixels(s_window, &w, &h);
+		width = (uint32_t)std::max(w, 0);
+		height = (uint32_t)std::max(h, 0);
 	}
 
 	std::string DataFolder()

@@ -9,6 +9,7 @@
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -303,6 +304,35 @@ namespace ui
 		m_textures[0].pending.assign(white, white + 4);
 		m_textures[0].live = true;
 		Log("[ui] gfx: ready, " + std::to_string(m_width) + "x" + std::to_string(m_height));
+		return true;
+	}
+
+	// The window's new size: what MakeTarget made for the old one, made again (the pipelines stay: the
+	// render pass made again is the same, so compatible with them)
+	bool Gfx::Resize(std::string& error)
+	{
+		vk::vkDeviceWaitIdle(m_device);
+		for (VkFramebuffer framebuffer : m_framebuffers)
+			vk::vkDestroyFramebuffer(m_device, framebuffer, nullptr);
+		for (VkImageView view : m_views)
+			vk::vkDestroyImageView(m_device, view, nullptr);
+		for (VkSemaphore semaphore : m_rendered)
+			vk::vkDestroySemaphore(m_device, semaphore, nullptr);
+		m_framebuffers.clear();
+		m_views.clear();
+		m_rendered.clear();
+		m_images.clear();
+		if (m_renderPass)
+			vk::vkDestroyRenderPass(m_device, m_renderPass, nullptr);
+		m_renderPass = VK_NULL_HANDLE;
+		m_grab.reset();
+		if (m_swapchain)
+			vk::vkDestroySwapchainKHR(m_device, m_swapchain, nullptr);
+		m_swapchain = VK_NULL_HANDLE;
+		m_resize = false;
+		if (!MakeTarget(error))
+			return false;
+		Log("[ui] gfx: resized to " + std::to_string(m_width) + "x" + std::to_string(m_height));
 		return true;
 	}
 
@@ -1104,7 +1134,31 @@ namespace ui
 		uint32_t image = 0;
 		if (m_swapchain)
 		{
+			// a computer's window, resized or made full screen: the swapchain again at its size; hidden, nothing drawn
+			if (m_target.size)
+			{
+				uint32_t width = m_width, height = m_height;
+				m_target.size(width, height);
+				if (width == 0 || height == 0)
+					return true;
+				if (m_resize || width != m_width || height != m_height)
+				{
+					m_target.width = width;
+					m_target.height = height;
+					std::string why;
+					if (!Resize(why))
+					{
+						Log("[ui] gfx: the window's new size: " + why);
+						return false;
+					}
+				}
+			}
 			result = vk::vkAcquireNextImageKHR(m_device, m_swapchain, UINT64_MAX, slot.acquired, VK_NULL_HANDLE, &image);
+			if (m_target.size && result == VK_ERROR_OUT_OF_DATE_KHR)
+			{
+				m_resize = true;
+				return true;
+			}
 			if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 			{
 				Log("[ui] gfx: vkAcquireNextImageKHR: " + Describe(result));
@@ -1166,12 +1220,21 @@ namespace ui
 		pass.clearValueCount = 1;
 		pass.pClearValues = &clear;
 		vk::vkCmdBeginRenderPass(commands, &pass, VK_SUBPASS_CONTENTS_INLINE);
-		VkViewport viewport{0.0f, 0.0f, (float)m_width, (float)m_height, 0.0f, 1.0f};
-		VkRect2D scissor{{0, 0}, {m_width, m_height}};
+		// the layout's 16:9, the whole image on the console; in a window of another shape, as large as fits
+		// in the middle, the rest the clear colour
+		uint32_t drawnWidth = m_width, drawnHeight = m_height;
+		if (m_target.size)
+		{
+			drawnWidth = std::min(m_width, (uint32_t)std::lround(m_height * 16.0 / 9.0));
+			drawnHeight = std::min(m_height, (uint32_t)std::lround(drawnWidth * 9.0 / 16.0));
+		}
+		const int32_t drawnX = (int32_t)(m_width - drawnWidth) / 2, drawnY = (int32_t)(m_height - drawnHeight) / 2;
+		VkViewport viewport{(float)drawnX, (float)drawnY, (float)drawnWidth, (float)drawnHeight, 0.0f, 1.0f};
+		VkRect2D scissor{{drawnX, drawnY}, {drawnWidth, drawnHeight}};
 		vk::vkCmdSetViewport(commands, 0, 1, &viewport);
 		vk::vkCmdSetScissor(commands, 0, 1, &scissor);
 		vk::vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipeline);
-		const float constants[4] = {1920.0f, 1080.0f, m_width / 1920.0f, time};
+		const float constants[4] = {1920.0f, 1080.0f, drawnWidth / 1920.0f, time};
 		vk::vkCmdPushConstants(commands, m_layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(constants), constants);
 		const VkDeviceSize offset = 0;
 		vk::vkCmdBindVertexBuffers(commands, 0, 1, &slot.instances.buffer, &offset);
@@ -1221,7 +1284,9 @@ namespace ui
 			else
 #endif
 				result = vk::vkQueuePresentKHR(m_queue, &present);
-			if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
+			if (m_target.size && (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR))
+				m_resize = true;
+			else if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 			{
 				Log("[ui] gfx: vkQueuePresentKHR: " + Describe(result));
 				return false;
