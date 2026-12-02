@@ -260,6 +260,8 @@ namespace ps5paths
 	inline std::string NdsGames() { return Part("roms/ds", MelonDs() + "/games"); }
 	inline std::string NdsSaves() { return Part("saves/ds", MelonDs() + "/saves"); }
 	inline std::string NdsSlot2Saves() { return Part("saves/ds/slot2", MelonDs() + "/slot2-saves"); }
+	// the GBA games for Slot-2, <the DS game's file>.gba (and the .sav it came with)
+	inline std::string NdsSlot2() { return Part("roms/ds/slot2", MelonDs() + "/slot2"); }
 	inline std::string NdsStates() { return Part("saves/ds/states", MelonDs() + "/states"); }
 	inline std::string NdsCheats() { return Part("mods/ds/cheats", MelonDs() + "/cheats"); }
 	inline std::string NdsBios() { return Part("system/ds", MelonDs() + "/bios"); }

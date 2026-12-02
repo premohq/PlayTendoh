@@ -9,6 +9,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include <dirent.h>
 #include <pthread.h>
@@ -127,10 +128,11 @@ namespace ps5filemodes
 			for (const std::string& root : {ps5paths::CemuRoot(), ps5paths::Azahar(), ps5paths::MelonDs(), ps5paths::Eden()})
 				for (const char* sub : {"/games", "/roms", "/updates", "/dlc", "/keys", "/firmware", "/bios", "/mods"})
 					if (path == root + sub) return true;
-			// in the one folder (app/folders.h): the games, mods, BIOS and keys, each console's
+			// in the one folder (app/folders.h): the games, mods, BIOS and keys, each console's and the folders in it
+			// (roms/wiiu/updates, roms/ds/slot2, system/switch/keys...)
 			if (ps5paths::OneFolder())
 				for (const char* kind : {"/roms/", "/mods/", "/system/"})
-					if (path.starts_with(ps5paths::Root() + kind) && path.find('/', ps5paths::Root().size() + std::strlen(kind)) == std::string::npos)
+					if (path.starts_with(ps5paths::Root() + kind) && std::count(path.begin() + (long)(ps5paths::Root().size() + std::strlen(kind)), path.end(), '/') <= 1)
 						return true;
 			return false;
 		}

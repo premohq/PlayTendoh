@@ -52,6 +52,11 @@ namespace ps5folders
 			group.consoles = consoles;
 			return group;
 		}
+		bool IsFolder(const std::string& path)
+		{
+			struct stat info{};
+			return ecam_layout::Status(path, info) == 0 && S_ISDIR(info.st_mode);
+		}
 		bool IsFile(const std::string& path)
 		{
 			struct stat info{};
@@ -343,6 +348,45 @@ namespace ps5folders
 				group.emptied.push_back(from);
 		};
 
+		// The launcher's own, first: the Switch's covers and logs go in its folders once it has moved, and Put back,
+		// the last first, takes them out before it. Its cache/ child by child: before 5.0 Cemu's shader cache was in
+		// it, which the Wii U's takes
+		std::string launcher = tree("launcher"); // where the launcher's own are once this plan is made
+		{
+			Group group = Made("launcher", {});
+			if (const std::string from = now("launcher", root); !from.empty())
+			{
+				bool any = false;
+				for (const char* item : kLauncherItems)
+				{
+					const std::string path = from + "/" + item;
+					if (std::strcmp(item, "cache") == 0 && IsFolder(path))
+					{
+						for (const std::string& name : Names(path))
+							if (name != "shaderCache")
+							{
+								group.renames.push_back({path + "/" + name, tree("launcher") + "/cache/" + name});
+								any = true;
+							}
+						group.emptied.push_back(path);
+					}
+					else if (Present(path))
+					{
+						group.renames.push_back({path, tree("launcher") + "/" + item});
+						any = true;
+					}
+				}
+				if (any)
+					group.places.push_back({"launcher", from});
+				for (const Rename& rename : group.renames)
+					if (!Check(rename.from, rename.to, group))
+						break;
+				if (!group.blocked.empty())
+					launcher = from;
+			}
+			plan.groups.push_back(std::move(group));
+		}
+
 		// The Wii U's: Cemu's folder (its own, the data folder's cemu/, or the data folder itself before 5.0)
 		{
 			Group group = Made("wiiu", {"wiiu"});
@@ -400,6 +444,7 @@ namespace ps5folders
 					}
 				if (any)
 					group.places.push_back({"cores/cemu", root});
+				group.emptied.push_back(root + "/cache");
 			}
 			else
 				core(group, "cores/cemu", cemu);
@@ -451,6 +496,7 @@ namespace ps5folders
 			Group group = Made("ds", {"ds"});
 			const std::string melonds = folders.decided ? now("cores/melonds", "") : ecam_layout::System(root, "melonds");
 			whole(group, "roms/ds", melonds + "/games");
+			whole(group, "roms/ds/slot2", melonds + "/slot2");
 			whole(group, "saves/ds", melonds + "/saves");
 			whole(group, "saves/ds/slot2", melonds + "/slot2-saves");
 			whole(group, "saves/ds/states", melonds + "/states");
@@ -514,6 +560,13 @@ namespace ps5folders
 				if (any)
 					group.places.push_back({"saves/switch", from});
 			}
+			// its covers and logs, with the launcher's once its own folder is in the one folder (ecam_layout::EdenCovers,
+			// EdenLogs); kept with it otherwise
+			if (const std::string from = now("cores/eden", eden); !from.empty() && Holds(from))
+				for (const auto& [child, to] : {std::pair<const char*, std::string>{"covers", launcher + "/covers/switch"},
+						 std::pair<const char*, std::string>{"logs", launcher + "/logs/eden"}})
+					if (Holds(from + "/" + child))
+						group.renames.push_back({from + "/" + child, to});
 			core(group, "cores/eden", eden);
 			plan.groups.push_back(std::move(group));
 		}
@@ -554,27 +607,9 @@ namespace ps5folders
 			}
 		}
 
-		// The launcher's own, last (before 5.0 Cemu's shader cache was in its cache/, which the Wii U's took)
-		{
-			Group group = Made("launcher", {});
-			if (const std::string from = now("launcher", root); !from.empty())
-			{
-				bool any = false;
-				for (const char* item : kLauncherItems)
-					if (Present(from + "/" + item))
-					{
-						group.renames.push_back({from + "/" + item, tree("launcher") + "/" + item});
-						any = true;
-					}
-				if (any)
-					group.places.push_back({"launcher", from});
-			}
-			plan.groups.push_back(std::move(group));
-		}
-
-		// what keeps each where it is: a file in the way, another drive
+		// what keeps each where it is: a file in the way, another drive (the launcher's checked already)
 		for (Group& group : plan.groups)
-			for (const Rename& rename : group.renames)
+			for (const Rename& rename : group.name == "launcher" ? std::vector<Rename>{} : group.renames)
 				if (!Check(rename.from, rename.to, group))
 					break;
 		return plan;

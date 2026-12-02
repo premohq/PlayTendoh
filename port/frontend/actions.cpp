@@ -7,6 +7,7 @@
 #include "../app/log_places.h"
 #include "../app/netfs.h"
 #include "../app/paths.h"
+#include "../eden/library.h"
 #include "../eglantine/launch.h"
 #include "../retro/porpoise_settings.h"
 #include "../retro/registry.h"
@@ -182,6 +183,7 @@ namespace ps5actions
 		roots.cemu = ps5paths::CemuRoot();
 		roots.azahar = ps5paths::Azahar();
 		roots.eden = ps5paths::Eden();
+		roots.edenLogs = ps5eden::LogsFolder();
 		roots.eglantine = ps5eglantine::DataFolder();
 		roots.porpoise = ps5porpoise::Data();
 		roots.esde = ps5paths::Launcher() + "/es-de"; // its program's home (port/esde/ps5/main_ecam.cpp)

@@ -92,8 +92,12 @@ namespace ps5shell
 		// and in the one folder, all but its games (app/folders.h): the emulators', the saves, mods, BIOS and keys,
 		// the launcher's
 		if (ps5paths::OneFolder())
+		{
 			for (const char* own : {"/cores", "/saves", "/mods", "/system", "/launcher"})
 				targets.skip.push_back(ps5paths::Root() + own);
+			// (the GBA games for the DS's Slot-2 are the DS side's: not the GBA side's to list)
+			targets.skip.push_back(ps5paths::NdsSlot2());
+		}
 		return targets;
 	}
 

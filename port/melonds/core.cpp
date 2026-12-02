@@ -980,7 +980,7 @@ namespace ps5melonds
 
 		// a GBA cartridge in Slot-2, when it is on and the game has one (melonds/slot2/<game>.gba): a game
 		// without one starts with the slot empty, and so does one whose cartridge cannot be read, saying why
-		auto slot = slot2::Load(Root(), ps5paths::NdsSlot2Saves(), s_stem, settings.dsSlot2);
+		auto slot = slot2::Load(ps5paths::NdsSlot2(), ps5paths::NdsSlot2Saves(), s_stem, settings.dsSlot2);
 		std::unique_ptr<melonDS::GBACart::CartCommon> gba;
 		if (!slot.rom.empty())
 		{

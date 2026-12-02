@@ -266,6 +266,17 @@ namespace ecam_layout
         if (first == "cheats") return folders.Of("mods/switch/cheats") + rest;
         return {};
     }
+    // Eden's covers (the games' icons and names it has read) and logs: in Eden's own folder (eden) before an install
+    // has chosen, or while folders.txt keeps it where it was; in the one folder, with the launcher's
+    // (launcher/covers/switch, launcher/logs/eden)
+    inline std::string EdenCovers(const Folders& folders, const std::string& eden)
+    {
+        return !folders.decided || folders.Kept("cores/eden") ? eden + "/covers" : folders.Of("launcher") + "/covers/switch";
+    }
+    inline std::string EdenLogs(const Folders& folders, const std::string& eden)
+    {
+        return !folders.decided || folders.Kept("cores/eden") ? eden + "/logs" : folders.Of("launcher") + "/logs/eden";
+    }
 }
 
 #endif

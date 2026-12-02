@@ -29,6 +29,10 @@ namespace ps5eden
 {
 	// Eden's data folder (keys/, firmware/, roms/, covers/, config/), as its program has it
 	std::string DataFolder();
+	// Eden's covers and logs: in DataFolder before an install has chosen the one folder, with the launcher's in it
+	// (ecam_layout::EdenCovers, EdenLogs, as Eden's program has them)
+	std::string CoversFolder();
+	std::string LogsFolder();
 	// The Switch side's default games folder: Eden's roms/
 	std::string DefaultGamesFolder(bool switch2Side = false);
 	// The game files folder Eden uses (keys/, firmware/, roms/): its saved choice, else ours, else a

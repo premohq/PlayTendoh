@@ -78,7 +78,7 @@ namespace ps5eden
 		{
 			char name[24];
 			std::snprintf(name, sizeof(name), "/%08x.%s", HashPath(CoverKey(path)), extension);
-			return DataFolder() + "/covers" + name;
+			return CoversFolder() + name;
 		}
 
 		// A title ID in a dump's name (Switch IDs begin 01, Switch 2 IDs begin 04), else 0
@@ -208,7 +208,7 @@ namespace ps5eden
 			if (name.empty() || !SavedTitle(path).empty())
 				return;
 			std::error_code ec;
-			fs::create_directories(DataFolder() + "/covers", ec);
+			fs::create_directories(CoversFolder(), ec);
 			const std::string file = CoverFile(path, "name"), staged = file + ".new";
 			{
 				std::ofstream out(staged, std::ios::binary | std::ios::trunc);
@@ -414,7 +414,7 @@ namespace ps5eden
 			nx::Keys keys;
 			const bool keyed = nx::LoadKeys(Files("keys"), keys);
 			std::error_code ec;
-			fs::create_directories(DataFolder() + "/covers", ec);
+			fs::create_directories(CoversFolder(), ec);
 			size_t made = 0;
 			for (const fs::path& path : paths)
 			{
@@ -440,6 +440,16 @@ namespace ps5eden
 	std::string DataFolder()
 	{
 		return ps5paths::Eden();
+	}
+
+	std::string CoversFolder()
+	{
+		return ecam_layout::EdenCovers(ps5paths::Folders(), DataFolder());
+	}
+
+	std::string LogsFolder()
+	{
+		return ecam_layout::EdenLogs(ps5paths::Folders(), DataFolder());
 	}
 
 	std::string DefaultGamesFolder(bool switch2Side)

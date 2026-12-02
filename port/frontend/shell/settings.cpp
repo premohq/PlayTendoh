@@ -2511,9 +2511,9 @@ namespace ps5shell
 				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder(),
 				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder());
 		if (page == "files" && IsDs() && ps5paths::OneFolder())
-			// tr: the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} melonDS's own folder
-			return TrF("Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/slot2/<game file>.gba. DSi games and DS wireless are not supported.",
-				ps5paths::NdsSaves(), ps5paths::NdsStates(), ps5paths::NdsCheats(), ps5paths::MelonDs());
+			// tr: the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
+			return TrF("Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DSi games and DS wireless are not supported.",
+				ps5paths::NdsSaves(), ps5paths::NdsStates(), ps5paths::NdsCheats(), ps5paths::NdsSlot2());
 		if (page == "files" && IsDs())
 			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 			return TrF("Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported.",

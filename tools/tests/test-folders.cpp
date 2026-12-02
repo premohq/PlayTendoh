@@ -116,6 +116,7 @@ static void Separate(const fs::path& data)
 	Put(melonds / "states/Mario.ml1", "ds state");
 	Put(melonds / "bios/bios7.bin", "bios7");
 	Put(melonds / "cheats/Mario.mch", "ds cheat");
+	Put(melonds / "slot2/Mario.gba", "slot-2 cartridge");
 	Put(eden / "roms/Mario Odyssey.nsp", "nsp");
 	Put(eden / "updates/Mario Odyssey v1.3.nsp", "switch update");
 	Put(eden / "keys/prod.keys", "prod");
@@ -125,6 +126,8 @@ static void Separate(const fs::path& data)
 	Put(eden / "user/nand/system/save/8000000000000050/x", "switch system save");
 	Put(eden / "config/prosperoeden.json", "{\"theme\": 1}");
 	Put(eden / "mods/0100000000010000/60fps/exefs/x", "switch mod");
+	Put(eden / "covers/12345678.tga", "switch cover");
+	Put(eden / "logs/stderr.log", "switch log");
 	Put(data / "PS5SNES/games/Mario World.sfc", "sfc");
 	Put(data / "PS5SNES/saves/Mario World.srm", "snes save");
 	Put(data / "PS5SNES/states/Mario World.state", "snes state");
@@ -201,6 +204,7 @@ static void Moved(const fs::path& data, const std::string& what)
 		{"saves/ds/states/Mario.ml1", "ds state"},
 		{"system/ds/bios7.bin", "bios7"},
 		{"mods/ds/cheats/Mario.mch", "ds cheat"},
+		{"roms/ds/slot2/Mario.gba", "slot-2 cartridge"},
 		{"roms/switch/Mario Odyssey.nsp", "nsp"},
 		{"roms/switch/updates/Mario Odyssey v1.3.nsp", "switch update"},
 		{"system/switch/keys/prod.keys", "prod"},
@@ -209,6 +213,8 @@ static void Moved(const fs::path& data, const std::string& what)
 		{"cores/eden/user/nand/system/save/8000000000000010/su/avators/profiles.dat", "profiles"},
 		{"saves/switch/system/save/8000000000000050/x", "switch system save"},
 		{"mods/switch/0100000000010000/60fps/exefs/x", "switch mod"},
+		{"launcher/covers/switch/12345678.tga", "switch cover"},
+		{"launcher/logs/eden/stderr.log", "switch log"},
 		{"roms/snes/Mario World.sfc", "sfc"},
 		{"saves/snes/Mario World.srm", "snes save"},
 		{"saves/snes/states/Mario World.state", "snes state"},
@@ -262,6 +268,9 @@ static void Scenario(const std::string& mode, const fs::path& data)
 				  ecam_layout::SwitchFiles(ps5paths::Folders(), "updates") == rootText + "/roms/switch/updates" &&
 				  ecam_layout::SwitchFiles(ps5paths::Folders(), "cheats") == rootText + "/mods/switch/cheats",
 			"the Switch's game files (Eden's program reads the same) in system/, roms/, mods/");
+		Check(ecam_layout::EdenCovers(ps5paths::Folders(), ps5paths::Eden()) == rootText + "/launcher/covers/switch" &&
+				  ecam_layout::EdenLogs(ps5paths::Folders(), ps5paths::Eden()) == rootText + "/launcher/logs/eden" && ps5paths::NdsSlot2() == rootText + "/roms/ds/slot2",
+			"Eden's covers and logs with the launcher's, the DS's Slot-2 games with its games");
 	}
 	else if (mode == "scaffolding")
 	{

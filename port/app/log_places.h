@@ -26,6 +26,7 @@ namespace ps5logplaces
 		std::string cemu;	   // Cemu's data folder: its log.txt
 		std::string azahar;	   // Azahar's: log/
 		std::string eden;	   // the Switch's program: logs/ and its core's user/log/
+		std::string edenLogs;  // its logs/ when elsewhere (the one folder's launcher/logs/eden); empty: eden's
 		std::string eglantine; // the Switch 2's (Lichii), laid out as Eden's
 		std::string porpoise;  // the GameCube and Wii's data folder: logs/ and debug/
 		std::string esde;	   // EmulationStation's home: its own log and ES-DE's
@@ -90,7 +91,8 @@ namespace ps5logplaces
 			// logs/ (stderr, the crash, hang, thread and stop reports, the boot trace), the core's own log in
 			// user/log/, and what the program keeps in the app's sandbox until it reaches /data
 			const std::string data = emulator == "eden" ? r.eden : r.eglantine, tag = emulator + "-";
-			return {{data + "/logs", tag, true}, {data + "/user/log", tag + "core-", true}, {r.sandbox + "/boot-trace.txt", "sandbox-"},
+			const std::string logs = emulator == "eden" && !r.edenLogs.empty() ? r.edenLogs : data + "/logs";
+			return {{logs, tag, true}, {data + "/user/log", tag + "core-", true}, {r.sandbox + "/boot-trace.txt", "sandbox-"},
 				{r.sandbox + "/boot-trace.prev.txt", "sandbox-"}, {r.sandbox + "/eden-headless-g7", "sandbox-", true}};
 		}
 		if (emulator == "porpoise")

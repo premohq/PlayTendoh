@@ -311,7 +311,7 @@ namespace ps5eden
 			return switch2 ?
 				// tr: a Switch 2 game crashed or was closed by the console; {0} is Lichii's logs folder
 				TrF("The Switch 2 game stopped unexpectedly. Logs are in {0}.", files + "/logs") :
-				TrF("The Switch game stopped unexpectedly. Logs are in {0}.", DataFolder() + "/logs");
+				TrF("The Switch game stopped unexpectedly. Logs are in {0}.", LogsFolder());
 		if (result.state != "failed" || result.error.empty())
 			return {};
 		// a room that could not be joined: "room:" its name, a tab, Eden's words
