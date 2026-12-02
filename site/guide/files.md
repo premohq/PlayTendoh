@@ -42,7 +42,7 @@ games folder you chose in **Settings > Game files** uses that folder only.
 |---|---|---|---|
 | [Wii U](wii-u.md) | `roms/wiiu` | `system/wiiu/keys.txt`: only for encrypted `.wud` and `.wux` | `.wua` has them; unpacked ones in `roms/wiiu/updates` and `roms/wiiu/dlc`, installed from the app |
 | [3DS](3ds.md) | `roms/3ds` | none (games must be decrypted); `system/3ds` optional | `.cia` files in `roms/3ds/updates` and `roms/3ds/dlc`, installed from the app |
-| [DS](ds.md) | `roms/ds` | optional: `system/ds` | none |
+| [DS](ds.md) | `roms/ds` (GBA games for Slot-2 in `roms/ds/slot2`) | optional: `system/ds` | none |
 | [Switch](switch.md) | `roms/switch` | `system/switch/keys` (`prod.keys`, `title.keys`) and `system/switch/firmware` | beside the game, in its folder, or in `roms/switch/updates` and `roms/switch/dlc` |
 | [Switch 2](switch-2.md) | `/data/eglantineps5/roms`, a folder or `.nup` each | `/data/eglantineps5/keys` and `/data/eglantineps5/firmware` | `/data/eglantineps5/updates` and `/data/eglantineps5/dlc` |
 | [GameCube](gamecube-wii.md) | `/data/porpoise/games/GameCube` | none | none |

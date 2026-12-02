@@ -75,7 +75,7 @@ name>.wav`, or `/data/playtendeux/cores/melonds/microphone.wav` for every game.
 ## Game Boy Advance games in Slot-2 {#slot-2}
 
 For the DS games that read a GBA cartridge in their second slot (Pokémon Diamond and Pearl's Pal Park):
-turn on **Settings > System > Slot-2**, and put the GBA game in `/data/playtendeux/cores/melonds/slot2`, named as the DS
+turn on **Settings > System > Slot-2**, and put the GBA game in `/data/playtendeux/roms/ds/slot2`, named as the DS
 game's file but ending `.gba`, with its `.sav` beside it if it has one. It doesn't play GBA games: those
 are on the [Game Boy Advance side](classics.md).
 

@@ -59,6 +59,13 @@ upstream path.
 pins. Windows (Visual Studio's clang-cl, or MinGW) and macOS (Xcode's clang, MoltenVK) build from the same
 file once each part above has its desktop answer; nothing of theirs is built yet.
 
+## Its folders
+
+The same as the console's, in the platform's data folder (`PLAYTENDEUX_HOME` for another): its `data/playtendeux`
+is the one folder (`roms/`, `saves/`, `mods/`, `system/`, `cores/`, `launcher/`: [One folder](SYSTEM-FOLDERS.md)),
+made at the first start, and a computer's disks, its own folders of games (ROMs, Games, Emulation,
+Downloads...) and other emulators' keys and BIOS folders are where finding games looks.
+
 ## Where it stands
 
 - [x] This plan.

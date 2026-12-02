@@ -209,7 +209,7 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
   nothing else.
 - **A GBA cartridge in Slot-2** (**Settings > System**, off by default): for the DS games that read a
   GBA game in their second slot, as Pokémon Diamond and Pearl's Pal Park does. Put the GBA game in
-  `/data/playtendeux/cores/melonds/slot2` named as the DS game's file, ending `.gba`, with its `.sav` beside it if it
+  `/data/playtendeux/roms/ds/slot2` named as the DS game's file, ending `.gba`, with its `.sav` beside it if it
   has one; the cartridge's save is then kept in `/data/playtendeux/saves/ds/slot2` (and in backups), and the
   files you put in `slot2` are never written. A DS game with no cartridge there starts with the slot
   empty. It does not play GBA games.
@@ -690,7 +690,9 @@ too: Playtendeux finds them and plays them where they are.
 │   │   └── updates/, dlc/          unpacked updates and DLC, for Updates and DLC to install
 │   ├── 3ds/                        default 3DS game folder
 │   │   └── updates/, dlc/          CIA files to install (Install a CIA file)
-│   ├── ds/, n64/, snes/, gba/...   every other console's (each side's Settings > Game files says)
+│   ├── ds/                         default DS game folder
+│   │   └── slot2/                  GBA games for Slot-2, <the DS game's file>.gba (and .sav)
+│   ├── n64/, snes/, gba/...        every other console's (each side's Settings > Game files says)
 │   └── switch/                     default Switch game folder
 │       └── updates/, dlc/          updates and DLC, read where they are
 ├── saves/                          every console's saves
@@ -715,9 +717,9 @@ too: Playtendeux finds them and plays them where they are.
 │   ├── cemu/                       settings.xml, controllerProfiles/, mlc01/ (installed games, updates and DLC,
 │   │                               the system), cache/ (shaders), log.txt
 │   ├── azahar/                     sdmc/ (installed CIAs), nand/ (the 3DS's system), camera/, shaders/, log/
-│   ├── melonds/                    slot2/ (GBA games for Slot-2), microphone/ (recordings), archives.bin
+│   ├── melonds/                    microphone/ (recordings), archives.bin
 │   └── eden/                       user/ (its NAND, the user profiles, post_presets/, lossless/), config/,
-│                                   covers/, logs/, save-transfer-recovery/
+│                                   save-transfer-recovery/
 └── launcher/                       the launcher's
     ├── ps5cemu.json                launcher settings
     ├── library.json                the library's games and their play time
@@ -725,12 +727,13 @@ too: Playtendeux finds them and plays them where they are.
     │                               games unpacked from archives
     ├── amiibo/                     your amiibo dumps (.bin)
     ├── figures/                    Skylanders, Disney Infinity and LEGO Dimensions dumps (Wii U)
-    ├── covers/                     game icons and box art (boxart/)
+    ├── covers/                     game icons and box art (boxart/); switch/: the Switch's icons and names
     ├── music/                      your own launcher music (.mp3, .wav)
     ├── themes/                     your own launcher themes (.json)
     ├── es-de/                      ES-DE's settings, game lists and media
     └── logs/                       app logs: boot.log, and boot.prev.log to boot.4.log for the
-                                    four sessions before, each with its Cemu log (cemu.prev.txt...)
+                                    four sessions before, each with its Cemu log (cemu.prev.txt...);
+                                    eden/: the Switch's program's
 ```
 
 `folders.txt` at the top says where each part is that is not in its place above (kept where it was), and

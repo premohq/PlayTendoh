@@ -21,11 +21,15 @@ What each emulator is given:
 
 | Part | Wii U (Cemu) | 3DS (Azahar) | DS (melonDS) | Switch (Eden) | A classic (libretro) |
 |---|---|---|---|---|---|
-| `roms/` | its games folder; `updates/`, `dlc/` to install | games; `updates/`, `dlc/` (CIAs to install) | games | games; `updates/`, `dlc/` read in place | games |
+| `roms/` | its games folder; `updates/`, `dlc/` to install | games; `updates/`, `dlc/` (CIAs to install) | games; `slot2/` (GBA games for Slot-2) | games; `updates/`, `dlc/` read in place | games |
 | `saves/` | the MLC's `usr/save`: the games' saves and the accounts (`patches/cemu` 0055) | the SD card's save data and extra data, `Nintendo 3DS/<ID>/<ID>/title/*/*/data` and `extdata` (`patches/azahar` 0039); `states/` | `.sav`, `slot2/`, `states/` | Eden's save folder (`EdenPath::SaveDir`): `user/save`, `system/save` | `.srm` and the like; `states/` |
 | `mods/` | the graphic packs (`downloadedGraphicPacks/`, `mods/`, the player's), `reshade/` | Azahar's load folder (`mods/`, `textures/`), `cheats/` | `cheats/` | Eden's load folder, `cheats/` | `cheats/` |
 | `system/` | `keys.txt`, `otp.bin`, `seeprom.bin` | `sysdata` (`aes_keys.txt`) | `bios7.bin`, `bios9.bin`, `firmware.bin` | `keys/`, `firmware/` | the core's system folder (BIOS, Mesen's `HdPacks/`) |
-| `cores/` | `settings.xml`, `controllerProfiles/`, `mlc01/` (installed games, updates, DLC, the system), `cache/`, `log.txt` | `sdmc/` (installed CIAs), `nand/`, `camera/`, shaders, log | `slot2/` (GBA cartridges), `microphone/` | `user/` (the NAND, with the user profiles, which Eden reads there), `config/`, `covers/`, `logs/` | none: the cores are in the app |
+| `cores/` | `settings.xml`, `controllerProfiles/`, `mlc01/` (installed games, updates, DLC, the system), `cache/`, `log.txt` | `sdmc/` (installed CIAs), `nand/`, `camera/`, shaders, log | `microphone/` | `user/` (the NAND, with the user profiles, which Eden reads there), `config/` | none: the cores are in the app |
+
+Eden's covers and logs are with the launcher's, `launcher/covers/switch` and `launcher/logs/eden`
+(`ecam_layout::EdenCovers`, `EdenLogs`, read alike by Eden's program, `patches/eden` 0029); while
+`folders.txt` keeps Eden's folder where it was, they stay in it.
 
 `ps5paths` (`port/app/paths.h`) has a function for each part (`WiiUSaves`, `N3dsMods`, `NdsBios`,
 `SwitchSaves`, `RetroSaves(key, data)`...), which every caller goes through: where `folders.txt` says, or,
@@ -59,15 +63,16 @@ launcher and Eden's program can't disagree about Eden's folder, its game files o
 and `DecideRoot`, and after a Reorganize asked for before, before any emulator's folder is decided or a file
 of theirs opened (the boot log opens after it, in `launcher/logs`).
 
-- **A new install**, or one with nothing of a system's to move, has the one folder at once, unasked: the
-  launcher's own files go in `launcher/`, the empty folders earlier starts made are removed, and the folders
-  kept (below) are written down where they are.
+- **A new install**, or one with nothing to move at all, has the one folder at once, unasked: its data folder
+  is made if it isn't there yet, the empty folders earlier starts made are removed, and the folders kept
+  (below) are written down where they are. One with anything to move, the launcher's own files alone
+  included, is asked.
 - **An install from before** is asked once (the launcher's sheet, *Everything in one folder*): **Move them**,
   **Keep as they are**, **Not now** (asked again in a week). Settings > Game files > **One folder** has Move,
   Move the folders other apps use too, Put back, where every system's saves are, and what cannot move and
   why. The choice is written in `folders-request.txt`; the move is made as the app next starts.
-- **A move** goes by consoles (`ps5folders::Look`'s groups: the Wii U's, the 3DS's, the DS's, the Switch's,
-  each classic folder's, the launcher's). Each console's parts are renamed together, on one drive: a folder
+- **A move** goes by consoles (`ps5folders::Look`'s groups: the launcher's first, then the Wii U's, the 3DS's,
+  the DS's, the Switch's, each classic folder's). Each console's parts are renamed together, on one drive: a folder
   whatever its size, in a moment, nothing copied and no room needed. Before anything moves every rename is
   checked (a file already where one would go, or another drive), and a console that fails the check stays
   where it is. `folders-moving.txt` is written first and says what is under way; each rename can be made
@@ -110,14 +115,15 @@ in the data folder), each classic's (`/data/PS5SNES` and the rest, `/data/PS5iQu
 | Azahar `sdmc/Nintendo 3DS/<ID>/<ID>/title/*/*/data`, `.../extdata` | the same under `saves/3ds/` |
 | Azahar `states/`, `load/`, `cheats/`, `sysdata/` | `saves/3ds/states/`, `mods/3ds/`, `mods/3ds/cheats/`, `system/3ds/` |
 | Azahar's folder | `cores/azahar/` |
-| melonDS `games/`, `saves/`, `slot2-saves/`, `states/`, `cheats/`, `bios/` | `roms/ds/`, `saves/ds/`, `saves/ds/slot2/`, `saves/ds/states/`, `mods/ds/cheats/`, `system/ds/` |
+| melonDS `games/`, `slot2/`, `saves/`, `slot2-saves/`, `states/`, `cheats/`, `bios/` | `roms/ds/`, `roms/ds/slot2/`, `saves/ds/`, `saves/ds/slot2/`, `saves/ds/states/`, `mods/ds/cheats/`, `system/ds/` |
 | melonDS's folder | `cores/melonds/` |
 | Eden `roms/`, `updates/`, `dlc/`, `mods/`, `cheats/` | `roms/switch/` (+ `updates/`, `dlc/`), `mods/switch/`, `mods/switch/cheats/` |
 | Eden `keys/`, `firmware/` | `system/switch/keys/`, `system/switch/firmware/` |
 | Eden `user/nand/user/save/`, `user/nand/system/save/*` (but the user profiles, `8000000000000010`) | `saves/switch/user/save/`, `saves/switch/system/save/` |
+| Eden `covers/`, `logs/` | `launcher/covers/switch/`, `launcher/logs/eden/` |
 | Eden's folder | `cores/eden/` |
 | A classic's `games/`, `saves/`, `states/`, `system/`, `cheats/` | `roms/<console>/`, `saves/<console>/`, `saves/<console>/states/`, `system/<console>/`, `mods/<console>/cheats/` |
-| The launcher's files at the top of the data folder (a list: `ps5cemu.json`, `logs`, `covers`, `cache`, `themes`, `music`, `amiibo`, `figures`, `es-de`, `reports`, `saves-before`, `previous-version`...) | `launcher/` |
+| The launcher's files at the top of the data folder (a list: `ps5cemu.json`, `logs`, `covers`, `cache` (what is in it, but a Cemu shader cache from before 5.0, which goes to Cemu's), `themes`, `music`, `amiibo`, `figures`, `es-de`, `reports`, `saves-before`, `previous-version`...) | `launcher/` |
 
 Anything else at the top of the data folder, a game dropped there included, stays.
 
