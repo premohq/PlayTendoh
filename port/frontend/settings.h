@@ -220,7 +220,8 @@ namespace ps5settings
 		// a release the start does not offer (the update's Skip this version, or one gone back from), as
 		// ps5update::Readable writes it; Settings > Online still finds it
 		std::string skipVersion;
-		// the day (since 1970) A folder for each system was put off (Not now): asked again a week later
+		// the day (since 1970) the one folder's sheet was put off (Not now): asked again a week later (it was A
+		// folder for each system's, whose name the settings keep)
 		int reorganizeAsked = 0;
 		std::string theme;			 // the launcher's look (ui/theme.h): a built-in theme's id, or user:<file> in themes/; empty: the default
 		bool libraryFilters = false;		 // the Library's filter row (Settings > Launcher); off: every game, as All

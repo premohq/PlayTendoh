@@ -292,7 +292,26 @@ namespace ps5shell
 		m_layout = ps5reorganize::Look(ps5paths::Root(), ps5paths::kDefaultRoot);
 		if (!m_status.reorganized.moved.empty())
 			Toast(Tr("The folders have moved"));
-		// (an install from before is given its folders at the start itself now, main_ps5.cpp: nothing to offer)
+		// the one folder (app/folders.h): what this start did, said once; or, to an install from before with
+		// something to move, the sheet that asks, once a side's library is up, unless Not now was chosen less than
+		// a week ago (Settings > Game files > One folder has it meanwhile)
+		m_folders = ps5folders::Look(ps5paths::Root(), ps5paths::kDefaultRoot);
+		const ps5folders::Outcome& folders = m_status.folders;
+		if (folders.request == ps5folders::Request::PutBack && folders.blocked.empty() && !folders.moved.empty())
+			Toast(Tr("The folders are back as they were"));
+		else if (folders.request == ps5folders::Request::PutBack && !folders.blocked.empty())
+			// tr: {0} is a file or folder already where one would be put back
+			OpenHelp(Tr("The folders could not go back"), TrF("Nothing moved: {0} is in the way.", folders.blocked));
+		else if (!folders.kept.empty() && !folders.moved.empty())
+			OpenHelp(Tr("Everything else is in one folder"),
+				// tr: {0} is the data folder, /data/playtendeux
+				TrF("Some files stayed where they were, and nothing was lost: Settings > Game files > One folder says which, and why. The rest is in {0}.",
+					ps5paths::Root()));
+		else if (!folders.moved.empty() && folders.request != ps5folders::Request::None)
+			Toast(Tr("Everything is in one folder now"));
+		else if (!ps5paths::OneFolder() && !FolderSystems(m_folders).empty() && ps5folders::Asked(ps5paths::Root()) == ps5folders::Request::None &&
+				 Today() - m_settings.ui.reorganizeAsked >= 7)
+			m_reorganize.offer = true;
 		ps5log::Line("[ui] the new launcher is up in {:.0f} ms", (host.clock() - started) * 1000);
 
 		while (!m_done && !m_failed)
@@ -503,6 +522,7 @@ namespace ps5shell
 			!m_keyboard.open && !m_unpack.open && !m_launch.active)
 		{
 			m_reorganize = {};
+			ps5log::Line("[folders] asked: one folder, or the folders as they are");
 			m_reorganize.open = true;
 			m_reorganize.at = m_now;
 		}
@@ -536,7 +556,7 @@ namespace ps5shell
 			m_update.restartAt = -1;
 			ps5update::Restart();
 		}
-		// and a folder for each system's, made as the app starts (app/reorganize.h)
+		// and the one folder's, made as the app starts (app/folders.h)
 		if (m_reorganize.restartAt >= 0 && m_now - m_reorganize.restartAt > 0.15)
 		{
 			m_reorganize.restartAt = -1;
@@ -1925,11 +1945,22 @@ namespace ps5shell
 		canvas.PopAlpha();
 	}
 
-	std::string Shell::SystemFolders()
+	std::string Shell::FolderSystems(const ps5folders::Plan& plan, bool shared)
 	{
-		const std::string& root = ps5paths::Root();
-		return ecam_layout::Sibling(root, "cemu") + ", " + ecam_layout::Sibling(root, "azahar") + ", " + ecam_layout::Sibling(root, "melonds") + ", " +
-			ecam_layout::Sibling(ps5paths::kDefaultRoot, "eden");
+		std::vector<std::string> names;
+		auto add = [&](const std::string& key) {
+			const std::string name = SideTitle(ps5launcher::SideNamed(key));
+			if (std::find(names.begin(), names.end(), name) == names.end())
+				names.push_back(name);
+		};
+		for (const ps5folders::Group& group : plan.groups)
+			if (group.Moves(shared) && (shared || !group.shared))
+				for (const std::string& key : group.consoles)
+					add(key);
+		std::string text;
+		for (const std::string& name : names)
+			text += (text.empty() ? "" : ", ") + name;
+		return text;
 	}
 
 	int Shell::Today()
@@ -2527,31 +2558,46 @@ namespace ps5shell
 		}
 		if (m_reorganize.open)
 		{
-			// Reorganize or Later; once it could not, OK
-			const int choices = m_reorganize.restartAt >= 0 ? 0 : m_reorganize.message.empty() ? 2 : 1;
+			// the one folder (app/folders.h): Move them, Keep as they are, Not now; once it could not, OK
+			const int choices = m_reorganize.restartAt >= 0 ? 0 : m_reorganize.message.empty() ? 3 : 1;
 			if ((b == Button::Left || b == Button::Right) && choices > 1)
 			{
-				m_reorganize.choice = 1 - m_reorganize.choice;
-				m_feedback.Play(ui::Cue::Focus);
+				const int next = m_reorganize.choice + (b == Button::Right ? 1 : -1);
+				if (next < 0 || next >= choices)
+					m_feedback.Play(ui::Cue::Edge);
+				else
+				{
+					m_reorganize.choice = next;
+					m_feedback.Play(ui::Cue::Focus);
+				}
 			}
-			else if (choices > 0 && (b == Button::Circle || (b == Button::Cross && (m_reorganize.choice == 1 || choices == 1))))
+			else if (choices > 0 && (b == Button::Circle || (b == Button::Cross && (m_reorganize.choice == 2 || choices == 1))))
 			{
-				// Later: asked again in a week, and Settings > Game files has it meanwhile
-				if (choices == 2)
+				// Not now: asked again in a week, and Settings > Game files > One folder has it meanwhile
+				if (choices == 3)
 				{
 					m_settings.ui.reorganizeAsked = Today();
 					SaveSettings();
-					ps5log::Line("[reorganize] put off: asked again in a week");
+					ps5log::Line("[folders] put off: asked again in a week");
 				}
 				m_reorganize.open = false;
 				m_feedback.Play(b == Button::Circle ? ui::Cue::Back : ui::Cue::Select);
 			}
-			else if (b == Button::Cross && choices == 2)
+			else if (b == Button::Cross && choices == 3)
 			{
-				if (ps5reorganize::Ask(ps5paths::Root(), ps5reorganize::Request::Separate))
+				// Move them: made as the app starts again; Keep as they are: written down at the next start, which then
+				// uses every folder where it is
+				const bool move = m_reorganize.choice == 0;
+				if (ps5folders::Ask(ps5paths::Root(), move ? ps5folders::Request::Move : ps5folders::Request::Keep))
 				{
-					ps5log::Line("[reorganize] asked for: the folders move as the app starts again");
-					m_reorganize.restartAt = m_now; // once a frame has said so (Frame)
+					ps5log::Line("[folders] {}", move ? "Move them: the folders move as the app starts again" : "Keep as they are: from the next start");
+					if (move)
+						m_reorganize.restartAt = m_now; // once a frame has said so (Frame)
+					else
+					{
+						m_reorganize.open = false;
+						Toast(Tr("Your folders stay as they are"));
+					}
 				}
 				else
 					m_reorganize.message = TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
@@ -3206,7 +3252,7 @@ namespace ps5shell
 			canvas.PopAlpha();
 		}
 
-		// a folder for each system, offered to an install from before (app/reorganize.h)
+		// the one folder, offered to an install from before (app/folders.h)
 		if (m_reorganize.open)
 		{
 			const float a = appear(m_reorganize.at);
@@ -3214,19 +3260,20 @@ namespace ps5shell
 			const bool restarting = m_reorganize.restartAt >= 0;
 			const std::string text = restarting					 ? std::string(Tr("Restarting Playtendeux…")) :
 				!m_reorganize.message.empty() ? m_reorganize.message :
-												// tr: {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-												TrF("Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendeux restarts to do it.",
-													SystemFolders());
+												// tr: {0} is the data folder (/data/playtendeux); {1} names the systems whose files move: "Wii U, Nintendo 3DS, Super Nintendo"
+												TrF("Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. {1} move. Nothing is copied or deleted, games you keep elsewhere stay where they are, and so do folders other apps use. Playtendeux restarts to do it.",
+													ps5paths::Root(), FolderSystems(m_folders));
 			std::vector<std::string> choices;
 			if (!restarting)
-				choices = m_reorganize.message.empty() ? std::vector<std::string>{Tr("Reorganize"), Tr("Later")} : std::vector<std::string>{Tr("OK")};
-			const Box sheet{960 - 520, 280, 1040, 480};
+				choices = m_reorganize.message.empty() ? std::vector<std::string>{Tr("Move them"), Tr("Keep as they are"), Tr("Not now")} :
+														 std::vector<std::string>{Tr("OK")};
+			const Box sheet{960 - 520, 250, 1040, 540};
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
 			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Game files"), Secondary(), sheet.w - 96, 1);
-			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, Tr("A folder for each system"), kText, sheet.w - 96, 1);
-			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140, text, Secondary(), sheet.w - 96, 6);
+			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, Tr("Everything in one folder"), kText, sheet.w - 96, 1);
+			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140, text, Secondary(), sheet.w - 96, 8);
 			m_reorganize.choice = std::min<int>(m_reorganize.choice, std::max<int>(0, (int)choices.size() - 1));
 			float x = sheet.x + 48;
 			for (int i = 0; i < (int)choices.size(); i++)
@@ -3236,7 +3283,7 @@ namespace ps5shell
 			}
 			DrawFocusRing(canvas);
 			if (choices.size() > 1)
-				DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}, {Icon::Cross, Tr("Select")}, {Icon::Circle, Tr("Later")}});
+				DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}, {Icon::Cross, Tr("Select")}, {Icon::Circle, Tr("Not now")}});
 			else if (!choices.empty())
 				DrawHints(canvas, {{Icon::Cross, Tr("OK")}});
 			canvas.PopOffset();

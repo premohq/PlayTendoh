@@ -1358,54 +1358,70 @@ namespace ps5shell
 			else if (Is3ds())
 				action(Kind::Link, "installcia", Tr("Install a CIA file"), "", Tr("A game, an update or DLC."),
 					Tr("Installs a CIA file. Updates and DLC join their game; games join the library. Circle cancels."));
-			// every system's own folder, each of the 20-odd: where its saves, BIOS files and settings are. An
-			// install from before is moved into them as the app starts (app/reorganize.h, main_ps5.cpp); what
-			// could not be is offered again here, and putting the first four back, which Go back to an earlier
-			// version needs
+			// the one folder (app/folders.h): where each system's saves are, and an install from before moved into it,
+			// or put back as it was (which Go back to an earlier version needs), as the app starts again
 			{
 				struct Place
 				{
 					std::string name, folder;
-					const char* system = nullptr; // one the player can move: reorganize.h's name for it
 				};
 				const std::string& root = ps5paths::Root();
-				std::vector<Place> places{{SideTitle(System::WiiU), ps5paths::CemuRoot(), "cemu"}, {SideTitle(System::N3ds), ps5paths::Azahar(), "azahar"},
-					{SideTitle(System::Nds), ps5paths::MelonDs(), "melonds"}, {SideTitle(System::Switch), ps5paths::Eden(), "eden"},
+				std::vector<Place> places{{SideTitle(System::WiiU), ps5paths::WiiUSaves()}, {SideTitle(System::N3ds), ps5paths::N3dsSaves()},
+					{SideTitle(System::Nds), ps5paths::NdsSaves()}, {SideTitle(System::Switch), ps5paths::SwitchSaves()},
 					{SideTitle(System::Switch2), ps5eglantine::DataFolder()}};
 				for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
-					places.push_back({SideTitle((System)(ps5retro::kFirst + i)), ps5retro::kSystems[i].data});
-				std::vector<std::string> pending;
-				const ps5reorganize::Request asked = ps5reorganize::Asked(root, pending);
-				int own = 0;
-				for (const Place& place : places)
-					own += !place.system || std::find(m_layout.separated.begin(), m_layout.separated.end(), place.system) != m_layout.separated.end();
-				// tr: Settings > Game files: a row opening the list of every system's folder; {0} how many have a folder of their own, {1} how many systems
-				sub("systemfolders", Tr("A folder for each system"), TrF("{0} of {1} on their own", own, (int)places.size()),
-					Tr("Keep a system's files together with the rest, or in a folder of its own."),
-					TrF("Saves, BIOS files and settings for every system are kept together in {0}, unless you give a system its own folder. Moving is quick and nothing is deleted. Playtendeux restarts to do it. Some emulators always use their own folder.",
+				{
+					const ps5retro::System& system = ps5retro::kSystems[i];
+					places.push_back({SideTitle((System)(ps5retro::kFirst + i)), *system.core ? ps5paths::RetroSaves(system.key, system.data) : system.data});
+				}
+				const ps5folders::Request asked = ps5folders::Asked(root);
+				const ecam_layout::Folders& folders = ps5paths::Folders();
+				// tr: Settings > Game files > One folder's value: a move or a choice made, for the next start
+				const std::string value = asked != ps5folders::Request::None ? std::string(Tr("At the next start")) :
+					// tr: Settings > Game files > One folder's value: an install from before that has not chosen yet
+					!folders.decided ? std::string(Tr("Not yet")) :
+					// tr: Settings > Game files > One folder's value: Keep as they are was chosen
+					folders.moved.empty() && !folders.at.empty() ? std::string(Tr("Kept as they were")) : std::string(Tr("On"));
+				sub("onefolder", Tr("One folder"), value, Tr("Where every system's saves are, and everything in one folder."),
+					// tr: {0} is the data folder, /data/playtendeux
+					TrF("Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. Moving is quick and nothing is copied or deleted. Playtendeux restarts to do it.",
 						root));
 				for (const Place& place : places)
 				{
-					if (!place.system)
-					{
-						// tr: Settings > Game files: a system whose emulator always keeps a folder of its own
-						Row* row = action(Kind::Action, "systemfolder", place.name, place.folder, Tr("Its emulator always keeps its own folder."), "");
-						row->dimmed = true;
-						continue;
-					}
-					const bool on = std::find(m_layout.separated.begin(), m_layout.separated.end(), place.system) != m_layout.separated.end();
-					const bool moving = asked != ps5reorganize::Request::None && std::find(pending.begin(), pending.end(), place.system) != pending.end();
-					Row* row = toggle((std::string("ownfolder-") + place.system).c_str(), place.name, on,
-						moving ? std::string(Tr("Moves the next time Playtendeux starts.")) : place.folder,
-						Tr("On: this system's files get their own folder. Off: kept with the rest."));
-					row->value = on ? Tr("Own folder") : Tr("Together");
-				}
-				if (!m_layout.blocked.empty())
-				{
-					// tr: {0} is a file or folder already where one would be moved to
-					Row* row = action(Kind::Action, "systemfolder", Tr("Cannot move"), m_layout.blocked, TrF("In the way: {0}", m_layout.blocked), "");
+					// tr: Settings > Game files > One folder: a system's row, its value where its saves are
+					Row* row = action(Kind::Action, "systemfolder", place.name, place.folder, Tr("Where its saves are."), "");
 					row->dimmed = true;
 				}
+				if (m_folders.Moves(false))
+					// tr: Settings > Game files > One folder: {0} names the systems whose files move: "Wii U, Nintendo 3DS"
+					action(Kind::Hold, "onefolder-move", Tr("Move into one folder"), m_message.empty() ? Tr("Hold Cross") : m_message,
+						FolderSystems(m_folders).empty() ? std::string(Tr("Playtendeux restarts to do it.")) :
+														   TrF("{0} move. Playtendeux restarts to do it.", FolderSystems(m_folders)),
+						Tr("Hold Cross to move the folders. Nothing is copied or deleted, and games you keep elsewhere stay where they are."));
+				if (m_folders.Shared())
+				{
+					std::string names;
+					for (const ps5folders::Group& group : m_folders.groups)
+						if (group.shared && group.Moves(true))
+							names += (names.empty() ? "" : ", ") + group.name;
+					// tr: Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
+					action(Kind::Hold, "onefolder-shared", Tr("Move the folders other apps use too"), m_message.empty() ? Tr("Hold Cross") : m_message,
+						TrF("{0} too. Apps that use them then start without them.", names),
+						Tr("Hold Cross to move these folders too. Leave them if you play in those apps."));
+				}
+				for (const ps5folders::Group& group : m_folders.groups)
+					if (!group.blocked.empty() && !group.renames.empty())
+					{
+						// tr: {0} is a file or folder already where one would be moved to
+						Row* row = action(Kind::Action, "systemfolder", Tr("Cannot move"), group.blocked,
+							// tr: Settings > Game files > One folder: {0} is a folder on another drive than the one folder, which a move cannot take
+							group.otherDrive ? TrF("On another drive: {0}", group.blocked) : TrF("In the way: {0}", group.blocked), "");
+						row->dimmed = true;
+					}
+				if (!folders.moved.empty())
+					action(Kind::Hold, "onefolder-back", Tr("Put the folders back"), m_message.empty() ? Tr("Hold Cross") : m_message,
+						Tr("Every folder back where it was, as a version from before needs."),
+						Tr("Hold Cross to put every folder back where it was before the move. Playtendeux restarts to do it."));
 				endSub();
 			}
 		}
@@ -1656,11 +1672,11 @@ namespace ps5shell
 					Row* goback = action(Kind::Hold, "goback", TrF("Go back to {0}", ps5update::Readable(previous)), m_message.empty() ? Tr("Hold Cross") : m_message,
 						Tr("The version before the last update."),
 						Tr("Hold Cross to go back to the version before the last update. Playtendeux restarts. Your games, saves and settings are kept."));
-					// a version from before a folder for each system looks for the files where they were (app/reorganize.h)
-					if (!m_layout.separated.empty())
+					// a version from before the one folder looks for the files where they were (app/folders.h)
+					if (!m_layout.separated.empty() || !ps5paths::Folders().moved.empty())
 					{
 						goback->dimmed = true;
-						goback->description = Tr("Put each system's files back first: Settings > Game files > A folder for each system.");
+						goback->description = Tr("Put the folders back first: Settings > Game files > One folder.");
 					}
 				}
 			}
@@ -2725,20 +2741,6 @@ namespace ps5shell
 				return false;
 			}
 			const bool on = !row.on;
-			if (id.rfind("ownfolder-", 0) == 0)
-			{
-				// one system into a folder of its own, or back with the rest: written down, made as the app starts again
-				const std::string system = id.substr(10);
-				if (!ps5reorganize::Ask(ps5paths::Root(), on ? ps5reorganize::Request::Separate : ps5reorganize::Request::PutBack, {system}))
-				{
-					Toast(TrF("Playtendeux cannot write to {0}", ps5paths::Root()));
-					return false;
-				}
-				ps5log::Line("[reorganize] {} {} asked for in Settings", system, on ? "into its own folder" : "back with the rest");
-				Toast(Tr("Playtendeux restarts to move the files"));
-				m_reorganize.restartAt = m_now;
-				return true;
-			}
 			if (id.rfind("side-", 0) == 0)
 			{
 				const int bit = 1 << (int)ps5launcher::SideNamed(id.substr(5));
@@ -3730,21 +3732,17 @@ namespace ps5shell
 			// tr: a held row's result: the covers are on their way
 			m_message = Tr("Downloading in the background");
 		}
-		else if (id == "separate" || id == "putback")
+		else if (id == "onefolder-move" || id == "onefolder-shared" || id == "onefolder-back")
 		{
-			// a folder for each system, or back as before: written down, and made as the app starts again
-			if (!m_layout.blocked.empty())
-			{
-				m_feedback.Play(ui::Cue::Denied);
-				return;
-			}
-			const auto request = id == "separate" ? ps5reorganize::Request::Separate : ps5reorganize::Request::PutBack;
-			if (!ps5reorganize::Ask(ps5paths::Root(), request))
+			// the one folder, or back as it was: written down, and made as the app starts again (app/folders.h)
+			const auto request = id == "onefolder-move" ? ps5folders::Request::Move : id == "onefolder-shared" ? ps5folders::Request::MoveShared :
+																										   ps5folders::Request::PutBack;
+			if (!ps5folders::Ask(ps5paths::Root(), request))
 			{
 				m_message = TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
 				return;
 			}
-			ps5log::Line("[reorganize] {} asked for in Settings: as the app starts again", id == "separate" ? "a folder for each system" : "putting back");
+			ps5log::Line("[folders] {} asked for in Settings: as the app starts again", id);
 			ps5update::Restart();
 			m_message = ps5update::GetStatus().message; // back only when the PS5 did not start it again
 			if (m_message.empty())
@@ -3753,8 +3751,8 @@ namespace ps5shell
 		else if (id == "goback")
 		{
 			// the release the last update replaced back in place, and not offered again at start; not while
-			// the systems are in folders of their own, which a version from before would not find
-			if (!m_layout.separated.empty())
+			// the systems are in folders of their own, or the one folder, which a version from before would not find
+			if (!m_layout.separated.empty() || !ps5paths::Folders().moved.empty())
 			{
 				m_feedback.Play(ui::Cue::Denied);
 				return;

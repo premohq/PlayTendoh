@@ -1172,17 +1172,21 @@ namespace ps5shell
 		// a folder for each system (app/reorganize.h): what can be done, looked at as the launcher starts
 		// (Settings > Game files' row), and the sheet that offers it to an install from before, once a start
 		ps5reorganize::Layout m_layout;
+		// the one folder (app/folders.h): what a move would do, looked at as the launcher starts, for the sheet that
+		// asks an install from before (m_reorganize's) and Settings > Game files > One folder
+		ps5folders::Plan m_folders;
 		struct ReorganizeSheet
 		{
 			bool offer = false; // to open once a side's library is up and nothing else asks
 			bool open = false;
 			int choice = 0;
 			double at = 0;
-			double restartAt = -1; // Reorganize chosen: the app starts again a few frames after
+			double restartAt = -1; // Move them chosen: the app starts again a few frames after
 			std::string message;   // why it did not: the request not written, or the PS5 not starting the app again
 		} m_reorganize;
-		// the four systems' own folders, for the texts that name them
-		static std::string SystemFolders();
+		// the systems whose files a one-folder move takes (its plan's, but the folders other apps use): "Wii U, Nintendo
+		// 3DS, Super Nintendo"
+		static std::string FolderSystems(const ps5folders::Plan& plan, bool shared = false);
 		static int Today(); // days since 1970
 		struct Unpacking
 		{
