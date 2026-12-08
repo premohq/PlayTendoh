@@ -59,12 +59,20 @@ made-up personal data and fails if any of it is left.
 ## Where it goes
 
 To the project's intake, a small service the owner runs (`tools/log-intake`). It keeps the reports
-in a private database for 180 days, keeps nothing about the sender (its network address is used only
-to limit how many reports it takes), and publishes one thing: a table with one row a game (how many
-consoles and sessions, how they ended, the firmware and models seen), with no install ID and no log.
+in a private database for 180 days. Of the sender it keeps one thing, beside the report: a tag of four
+hex digits made from the first part of its network address, which some 256 networks share, so it names
+none. The address itself is used only to limit how many reports it takes and is never kept. The tag lets
+the table count networks rather than install IDs, which anyone can make up, and lets the intake take only
+so many reports a day from one network. It publishes one thing: a table with one row a game (how many
+consoles and sessions, how they ended, the firmware and models seen), with no install ID, no tag and no log.
 That table is on the project's site, [premohq.github.io/Playtendeux/compatibility.html](https://premohq.github.io/Playtendeux/compatibility.html),
 rebuilt every hour. With the owner's own statuses (`tools/compat-list.json`) it also makes `status.json` there
 (`tools/compat_feed.py`): Playable, Issues or Not playable for each game, which the app fetches as it
 starts and shows on each game (Settings > Launcher > How games run turns the badges off). A game only the
 reports know gets a status once two of its sessions ended from its menu, did not start or crashed: four in
 five ended well, Playable; none did, Not playable; else Issues. The list's own say comes first.
+
+A game's name in a report is whatever its sender wrote, so the site and `status.json` name a game only as
+the owner's list does, or GameTDB or the LaunchBox Games Database (the databases the app carries) for
+its system, or, for a Switch 2 game none of them has, as the reports from three networks or more name it;
+any other game is left out of both, and its reports stay in the private database.

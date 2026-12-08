@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playtendeux: compatibility</title>
 <meta name="description" content="Which games run in Playtendeux: the games played through on real consoles, and the reports players chose to send: how each game's sessions ended, on which PS5 models and firmware.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' %REPORTS_ORIGIN%; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="reports-url" content="%REPORTS_ORIGIN%">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
@@ -22,7 +21,9 @@
     other row is made from the reports players chose to send from Playtendeux's launcher: how each session of a game
     ended, on which PS5 models and firmware. It is rebuilt every hour. No report names a player or a console;
     <a href="https://github.com/premohq/Playtendeux/blob/HEAD/docs/REPORTS.md">this page lists every field a report has</a>.
-    A game with few reports may run better or worse than its row says.</p>
+    A game with few reports may run better or worse than its row says. A reported game is shown under its name in GameTDB or the
+    LaunchBox Games Database, or, on the Switch 2, the name reports from three networks or more give it; any other is
+    left out.</p>
   <div class="compat-tools">
     <label>Search <input id="search" type="search" autocomplete="off" placeholder="A game's name or ID"></label>
     <label>System <select id="side"><option value="">All</option></select></label>

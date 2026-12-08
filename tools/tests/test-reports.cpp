@@ -317,6 +317,7 @@ static void EmulatorLogs(const std::string& root)
 	Session session = Game(now - 30);
 	session.side = "gamecube";
 	session.emulator = "porpoise";
+	session.titleId = 0x6a1b2c3d4e5f6071; // as the libretro sides' library makes them (port/retro/library.cpp)
 	session.logs = {data + "/debug", folder + "/cemu.prev.txt", folder + "/not-there.log"};
 	Begin(session);
 	Check(Close({"SIGSEGV in Dolphin's JIT", "", ""}, now + 5), "a crashed game with logs of its emulator's own");

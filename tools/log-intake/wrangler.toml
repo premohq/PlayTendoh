@@ -30,6 +30,16 @@ namespace_id = "2002"
   limit = 30
   period = 60
 
+# What the intake takes a day (src/index.js's limits): reports from one network (its tag: four hex digits of its
+# address's first part, which some 256 networks share), reports from everyone, and bytes of logs, past which a report is
+# kept without its logs. A report past a limit is kept by the app and sent another day. BLOCKED_NETWORKS: tags turned
+# away (the reports' net column), separated by commas; each blocks some 256 networks' reports with the one it is for.
+[vars]
+NETWORK_DAILY_REPORTS = "50"
+DAILY_REPORTS = "5000"
+DAILY_LOG_BYTES = "26214400"
+BLOCKED_NETWORKS = ""
+
 # Reports older than 180 days are deleted once a day.
 [triggers]
-crons = ["17 3 * * *", "41 * * * *"] # the first: old reports deleted (src/index.js DAILY); the second: the site rebuilt
+crons = ["17 3 * * *", "41 * * * *"] # the first: old reports deleted (src/index.js DAILY); the second: the table made, the site rebuilt

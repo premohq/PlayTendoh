@@ -22,10 +22,18 @@ A game the owner gave a status keeps it; the reports give it their counts. A gam
 reports have gets a status from them once two of its sessions said something: one that ended from the
 game's menu went well, one that did not start or crashed did not (closed under it says nothing). Four in
 five went well: playable; none did: broken; else issues.
+
+A report's name is whatever its sender wrote, so a reported game is named only as the project can stand behind
+(named): the list's name for it, else GameTDB's for its side, else, on the libretro sides, its file's name when the
+LaunchBox Games Database has that game (port/app/gametdb, the databases the app carries); on a side none of them covers
+(the Switch 2's), its reports' name once AGREED networks or more reported it. A game none of them knows is left out,
+here and on the site; its reports stay in the intake's private database.
 """
 
 import argparse
 import datetime
+import functools
+import gzip
 import json
 import os
 import re
@@ -33,14 +41,150 @@ import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIST = os.path.join(REPO_ROOT, "tools", "compat-list.json")
+DATABASES = os.path.join(REPO_ROOT, "port", "app", "gametdb")
 
 STATUSES = ("playable", "issues", "broken")
 TITLE_ID = re.compile(r"[0-9a-f]{16}")
+
+# The databases a side's games are named from (port/app/gametdb): GameTDB's (tools/render-gametdb.py; its Wii one has
+# the GameCube's discs) by the side, and the LaunchBox Games Database's cartridge table (tools/render-carts.py) by its
+# systems for the libretro sides, a side that plays another's games looking in that one's too
+GAMETDB = {"wiiu": "wiiu", "3ds": "3ds", "ds": "ds", "switch": "switch", "switch2": "switch", "gamecube": "wii", "wii": "wii"}
+CARTS = {"nes": ("nes",), "vs": ("nes",), "fds": ("nes",), "snes": ("snes",), "satellaview": ("snes",), "gb": ("gb", "gbc"),
+         "gbc": ("gb", "gbc"), "sgb": ("gb", "gbc"), "gba": ("gba",), "n64": ("n64",), "ique": ("n64",), "vb": ("vb",),
+         "pokemini": ("mini",), "gw": ("gw",)}
+LEFT_OUT = {"the", "version", "edition", "a", "and", "of"}
+# The sides whose games the databases have few of (GameTDB's Switch database, the Switch 2's): a game of theirs none
+# has is named as its reports name it (the name the most networks gave, tools/log-intake/src/report.js) once this many
+# networks or more reported it, what is in its brackets left out and a title's characters only
+UNCOVERED = {"switch2"}
+AGREED = 3
+# what a game file's name may still hold once what is in brackets is left out: letters, digits, spaces and a title's
+# punctuation; anything else (another script, symbols, emoji) is not a name any database has
+FILE_TITLE = re.compile(r"[A-Za-z0-9 .,:;'\u2019!?&+/\-\u00e9\u00c9]+")
 
 
 def key(name):
     """A name as the console compares it: lower case letters and digits only (compatibility.cpp's Key)."""
     return "".join(c for c in name.lower() if c.isalnum() and c.isascii())
+
+
+def words(name):
+    """A name as the databases are matched (tools/render-carts.py's words, boxart.cpp's Words): lower case, what is in
+    brackets left out, letters and digits run together, without "the", "of", "and", "a", "version", "edition"."""
+    for old, new in (("é", "e"), ("É", "e"), ("&", " and ")):
+        name = name.replace(old, new)
+    out, word, depth = [], "", 0
+
+    def flush():
+        nonlocal word
+        if word and word not in LEFT_OUT:
+            out.append(word)
+        word = ""
+
+    for byte in name.encode("utf-8"):
+        c = chr(byte)
+        if c in "([":
+            flush()
+            depth += 1
+        elif c in ")]" and depth:
+            depth -= 1
+        elif not depth and byte < 0x80 and c.isalnum():
+            word += c.lower()
+        else:
+            flush()
+    flush()
+    return "".join(out)
+
+
+@functools.lru_cache(maxsize=None)
+def gametdb(system):
+    """GameTDB's titles of a system by their words: of several, one with nothing in brackets (not a demo's), for every
+    region or America's, else the first by ID."""
+    titles, ranks = {}, {}
+    try:
+        with gzip.open(os.path.join(DATABASES, system + ".tsv.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                fields = line.rstrip("\n").split("\t")
+                if len(fields) < 3:
+                    continue
+                title = " ".join(re.sub(r"\\(.)", lambda m: " " if m.group(1) in "tn" else m.group(1), fields[1]).split())
+                plain = words(title)
+                region = fields[2]
+                rank = ("(" in title or "[" in title) * 2 + (region not in ("ALL", "NTSC-U") and "USA" not in region)
+                if plain and (plain not in ranks or rank < ranks[plain]):
+                    titles[plain], ranks[plain] = title, rank
+    except OSError as e:
+        print(f"compat_feed.py: no {system} titles ({e})", file=sys.stderr)
+    return titles
+
+
+@functools.lru_cache(maxsize=None)
+def carts():
+    """The cartridge table's names (their words) by system: nes, snes, gb, gbc, gba, n64, vb, mini, gw."""
+    names = {}
+    try:
+        with gzip.open(os.path.join(DATABASES, "launchbox-carts.tsv.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                fields = line.split("\t", 2)
+                if len(fields) >= 2:
+                    names.setdefault(fields[0], set()).add(fields[1])
+    except OSError as e:
+        print(f"compat_feed.py: no cartridge names ({e})", file=sys.stderr)
+    return names
+
+
+def file_title(name):
+    """A game file's name as the table shows it: what is in brackets left out (regions, revisions, a dump's marks),
+    underscores as spaces; None when what is left holds anything but letters, digits and a title's punctuation."""
+    out, depth = "", 0
+    for c in name.replace("\u2122", "").replace("\u00ae", "").replace("\u00a9", ""):
+        if c in "([":
+            depth += 1
+        elif c in ")]" and depth:
+            depth -= 1
+        elif not depth:
+            out += " " if c == "_" else c
+    out = " ".join(out.split()).strip(" -")
+    return out if FILE_TITLE.fullmatch(out or "-") and words(out) else None
+
+
+def trusted(side, name, listed, consoles=0):
+    """The name the table may show for a game a report names, or None: the list's (listed: {(side, words): name}), else
+    GameTDB's for the side, else, on a libretro side, the file's own name when the cartridge table has that game, else,
+    on an UNCOVERED side, the reports' own when AGREED networks (consoles) or more gave the game reports."""
+    if not isinstance(side, str) or not isinstance(name, str):
+        return None
+    plain = words(name)
+    if not plain:
+        return None
+    if (side, plain) in listed:
+        return listed[(side, plain)]
+    if side in GAMETDB:
+        found = gametdb(GAMETDB[side]).get(plain)
+        return found or (file_title(name) if side in UNCOVERED and consoles >= AGREED else None)
+    if any(plain in carts().get(system, ()) for system in CARTS.get(side, ())):
+        shown = file_title(name)
+        return shown if shown and words(shown) == plain else None
+    return None
+
+
+def named(games, list_text=None):
+    """The reports' games the table may show, each under the name trusted gives it, and how many were left out."""
+    listed = {}
+    for g in from_list(list_text) if list_text else []:
+        listed.setdefault((g["side"], words(g["name"])), g["name"])
+    kept, left = [], 0
+    for game in games:
+        if not isinstance(game, dict):
+            continue
+        consoles = game.get("consoles")
+        name = trusted(game.get("side"), game.get("name"), listed, consoles if isinstance(consoles, int) else 0)
+        if name:
+            kept.append({**game, "name": name})
+        else:
+            left += 1
+    return kept, left
 
 
 def from_list(text):
@@ -92,7 +236,9 @@ def merge(listed, reported):
 
 def feed(list_text, reports=None, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
-    games = merge(from_list(list_text), from_reports(reports or {}))
+    given = (reports or {}).get("games")
+    reported, _ = named(given if isinstance(given, list) else [], list_text)
+    games = merge(from_list(list_text), from_reports({"games": reported}))
     return {"schema": 1, "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "games": games}
 
 

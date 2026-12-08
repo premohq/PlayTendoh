@@ -2,8 +2,9 @@
 #
 # It is built again when site/ changes, by hand, when a release is published, with the latest
 # release's notes in the page (site/build.py) for readers GitHub's API turns away, and every hour, with
-# the table players' reports make (compatibility.html) from the report intake (tools/log-intake): its
-# address is the repository variable REPORTS_URL (Settings > Secrets and variables > Actions > Variables).
+# the table players' reports make (compatibility.html) from the report intake (tools/log-intake), which the page
+# reads from here only: its address is the repository variable REPORTS_URL (Settings > Secrets and variables > Actions >
+# Variables).
 
 name: Pages
 
@@ -62,9 +63,7 @@ jobs:
             echo '{}' > compatibility.json
           fi
       - name: Build
-        env:
-          REPORTS_URL: ${{ vars.REPORTS_URL }}
-        run: python3 site/build.py --release latest.json --compat compatibility.json --reports-url "$REPORTS_URL" --out _site
+        run: python3 site/build.py --release latest.json --compat compatibility.json --out _site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

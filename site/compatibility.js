@@ -1,8 +1,9 @@
 // Playtendeux's site: how games run. The owner's games (list.json beside this page, from
-// tools/compat-list.json: site/build.py) keep the owner's status; the reports' table, read live from the report
-// intake (tools/log-intake), which rebuilds it at most once an hour, gives every game its counts, and the games the list
-// does not have a status of their own, as the console reads them (tools/compat_feed.py). compatibility.json beside this
-// page when the intake can't be reached. Every value goes into the page as text, never as HTML.
+// tools/compat-list.json: site/build.py) keep the owner's status; the reports' table (compatibility.json beside this
+// page: the report intake's, tools/log-intake, made every hour, with each game named as the list or a database names it,
+// site/build.py) gives every game its counts, and the games the list does not have a status of their own, as the console
+// reads them (tools/compat_feed.py). The page never asks the intake itself. Every value goes into the page as text,
+// never as HTML.
 'use strict';
 
 const SIDES = { wiiu: 'Wii U', '3ds': '3DS', ds: 'DS', switch: 'Switch', switch2: 'Switch 2', gamecube: 'GameCube', wii: 'Wii', n64: 'N64', nes: 'NES',
@@ -88,12 +89,7 @@ async function fetchTable(url, ms) {
 }
 
 async function load() {
-	const intake = (document.querySelector('meta[name="reports-url"]') || {}).content || '';
-	const [live, list] = await Promise.all([
-		intake.startsWith('https://') ? fetchTable(intake + '/v1/compatibility.json', 8000) : null,
-		fetchTable('list.json', 15000),
-	]);
-	const table = live || (await fetchTable('compatibility.json', 15000));
+	const [table, list] = await Promise.all([fetchTable('compatibility.json', 15000), fetchTable('list.json', 15000)]);
 	// the list's games first, by side and name; a report of one gives it its counts (the list's one row adds up a game's
 	// regions, and keeps the first title ID), the others are rows of their own
 	games = list ? list.games.filter((g) => g && ['side', 'name', 'status'].every((k) => typeof g[k] === 'string')).map((g) => ({ ...g })) : [];

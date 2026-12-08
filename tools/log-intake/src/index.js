@@ -2,17 +2,73 @@
 // Playtendeux's report intake, a Cloudflare Worker (README.md):
 //   POST /v1/report               one report from the app (application/json, 64 KB at most): checked,
 //                                 rate-limited, scrubbed again and kept in D1. 201, or 400 (dropped by the
-//                                 app), 413, 415 or 429 (kept by the app and sent later).
-//   GET  /v1/compatibility.json   the table GitHub Pages shows: one row a game, no install ID, no log.
+//                                 app), 403, 413, 415 or 429 (kept by the app and sent later).
+//   GET  /v1/compatibility.json   the table GitHub Pages shows: one row a game, no install ID, no log. Made once an
+//                                 hour (publish), never for a request, so no request makes the intake read every report.
 //   GET  /v1/reports              the reports themselves, logs and all, for the owner's triage
 //                                 (tools/triage/fetch_reports.py), with the READ_TOKEN secret alone: none
 //                                 set, it answers 404 as if it were not there. No install ID: a console.
-// Nothing about the sender is kept: its network address is only the rate limiter's key.
+// Of the sender one thing is kept, a four-digit tag of its network that some 256 networks share (networkTag); its
+// address itself is only the rate limiter's key.
 
 import { MAX_BYTES, validate, compatibility } from './report.js';
 
 const json = (body, status = 200, headers = {}) =>
 	new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+
+// How much the intake takes (wrangler.toml's vars, else these): reports from one network a day, and from everyone
+// a day, and bytes of logs a day. Past a day's logs a report is kept without its logs; past a day's reports, or a
+// network's, the app keeps it and sends it another day.
+function limits(env) {
+	return {
+		network: Number(env.NETWORK_DAILY_REPORTS) || 50,
+		reports: Number(env.DAILY_REPORTS) || 5000,
+		logs: Number(env.DAILY_LOG_BYTES) || 25 * 1024 * 1024,
+	};
+}
+
+// The sender's network as four hex digits: SHA-256 of an IPv4 address's first three numbers, or an IPv6 one's first
+// three groups, cut to 16 bits, so some 256 networks have each tag and it names none. The table counts networks with
+// it rather than install IDs, which anyone can make up, and it limits what one network sends (BLOCKED_NETWORKS: tags
+// turned away, the owner's to set).
+export async function networkTag(address) {
+	let prefix = 'unknown';
+	const v4 = /(?:^|:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.\d{1,3}$/.exec(address);
+	if (v4) prefix = v4.slice(1, 4).map(Number).join('.');
+	else if (address.includes(':')) {
+		const [head, tail] = address.toLowerCase().split('::');
+		const front = head ? head.split(':') : [], back = tail ? tail.split(':') : [];
+		const groups = [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill('0'), ...back];
+		prefix = groups.slice(0, 3).map((g) => (parseInt(g, 16) || 0).toString(16)).join(':');
+	}
+	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('playtendoh network ' + prefix)));
+	return [...digest.slice(0, 2)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// The body as text, or null past most bytes: one that gives no length is read only that far
+async function readBody(request, most) {
+	if (!request.body) return '';
+	const reader = request.body.getReader();
+	const parts = [];
+	let size = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > most) {
+			await reader.cancel();
+			return null;
+		}
+		parts.push(value);
+	}
+	const bytes = new Uint8Array(size);
+	let at = 0;
+	for (const part of parts) {
+		bytes.set(part, at);
+		at += part.byteLength;
+	}
+	return new TextDecoder().decode(bytes);
+}
 
 async function take(request, env) {
 	if (!(request.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) return json({ error: 'json only' }, 415);
@@ -20,8 +76,10 @@ async function take(request, env) {
 	if (declared > MAX_BYTES) return json({ error: 'size' }, 413);
 	const address = request.headers.get('cf-connecting-ip') || 'unknown';
 	if (env.ADDRESS_LIMITER && !(await env.ADDRESS_LIMITER.limit({ key: address })).success) return json({ error: 'later' }, 429);
-	const body = await request.text();
-	if (!body || body.length > MAX_BYTES) return json({ error: 'size' }, 413);
+	const net = await networkTag(address);
+	if (String(env.BLOCKED_NETWORKS || '').toLowerCase().split(/[\s,]+/).includes(net)) return json({ error: 'not taken' }, 403);
+	const body = await readBody(request, MAX_BYTES);
+	if (!body) return json({ error: 'size' }, 413);
 	let report;
 	try {
 		report = JSON.parse(body);
@@ -31,25 +89,63 @@ async function take(request, env) {
 	const { row, error } = validate(report);
 	if (error) return json({ error }, 400);
 	if (env.INSTALL_LIMITER && !(await env.INSTALL_LIMITER.limit({ key: row.install })).success) return json({ error: 'later' }, 429);
+	const now = Math.floor(Date.now() / 1000);
+	const most = limits(env);
+	const sent = await env.DB.prepare('SELECT COUNT(*) AS count FROM reports WHERE net = ? AND received > ?').bind(net, now - 86400).first();
+	if (sent && sent.count >= most.network) return json({ error: 'later' }, 429);
+	const day = await env.DB.prepare('INSERT INTO days (day, reports, bytes) VALUES (?, 1, ?) ' +
+		'ON CONFLICT (day) DO UPDATE SET reports = reports + 1, bytes = bytes + excluded.bytes RETURNING reports, bytes')
+		.bind(Math.floor(now / 86400), (row.log || '').length + (row.emulator_logs || '').length)
+		.first();
+	if (day && day.reports > most.reports) return json({ error: 'later' }, 429);
+	if (day && day.bytes > most.logs) row.log = row.emulator_logs = null;
+	row.net = net;
 	const columns = Object.keys(row);
 	await env.DB.prepare(`INSERT INTO reports (received, ${columns.join(', ')}) VALUES (?, ${columns.map(() => '?').join(', ')})`)
-		.bind(Math.floor(Date.now() / 1000), ...columns.map((c) => row[c]))
+		.bind(now, ...columns.map((c) => row[c]))
 		.run();
 	return json({ ok: true }, 201);
 }
 
-async function table(env, ctx, request) {
-	const cache = caches.default;
-	const hit = await cache.match(request);
-	if (hit) return hit;
+// characters of the table a row of `published` holds: D1 keeps 2 MB a row at most, and a character is 4 bytes at most
+const PART = 480000;
+
+// The table made from every report and kept (the hourly cron's, and the first request's before there is one)
+export async function publish(env, now = Math.floor(Date.now() / 1000)) {
 	const { results } = await env.DB.prepare(
-		'SELECT received, install, app, side, title_id, name, result, error, seconds, firmware, model FROM reports'
+		'SELECT received, install, net, app, side, title_id, name, result, error, seconds, firmware, model FROM reports'
 	).all();
-	const response = json(compatibility(results, Math.floor(Date.now() / 1000)), 200, {
-		'cache-control': 'public, max-age=3600',
-		'access-control-allow-origin': '*',
+	const body = JSON.stringify(compatibility(results, now));
+	const parts = [];
+	for (let at = 0; at < body.length; ) {
+		let end = Math.min(at + PART, body.length);
+		if (end < body.length && /[\uD800-\uDBFF]/.test(body[end - 1])) end--; // never half a character
+		parts.push(body.slice(at, end));
+		at = end;
+	}
+	await env.DB.batch([
+		env.DB.prepare('DELETE FROM published'),
+		...parts.map((part, i) => env.DB.prepare('INSERT INTO published (part, generated, body) VALUES (?, ?, ?)').bind(i, now, part)),
+	]);
+	return body;
+}
+
+// The kept table. A plain request gets the edge's copy, ten minutes old at most; one with a query (the Pages
+// workflow's ?run=) the kept one, a few rows read whatever the query
+async function table(env, ctx, request) {
+	const url = new URL(request.url);
+	const plain = !url.search;
+	const key = new Request(url.origin + url.pathname);
+	if (plain) {
+		const hit = await caches.default.match(key);
+		if (hit) return hit;
+	}
+	const { results } = await env.DB.prepare('SELECT body FROM published ORDER BY part').all();
+	const body = results.length ? results.map((r) => r.body).join('') : await publish(env);
+	const response = new Response(body, {
+		headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600', 'access-control-allow-origin': '*' },
 	});
-	ctx.waitUntil(cache.put(request, response.clone()));
+	if (plain) ctx.waitUntil(caches.default.put(key, response.clone()));
 	return response;
 }
 
@@ -192,13 +288,17 @@ export default {
 			return json({ error: 'intake error' }, 500);
 		}
 	},
-	// once a day (wrangler.toml's first cron): reports over 180 days old go. Every hour (its second): the site
-	// built again, as GitHub runs the Pages workflow's own hourly schedule only every few hours
+	// once a day (wrangler.toml's first cron): reports over 180 days old go, and the days' counts before yesterday.
+	// Every hour (its second): the table made again, then the site built from it, as GitHub runs the Pages workflow's
+	// own hourly schedule only every few hours
 	async scheduled(event, env, ctx) {
+		const now = Math.floor(Date.now() / 1000);
 		if (event.cron === DAILY) {
-			await env.DB.prepare('DELETE FROM reports WHERE received < ?').bind(Math.floor(Date.now() / 1000) - 180 * 86400).run();
+			await env.DB.prepare('DELETE FROM reports WHERE received < ?').bind(now - 180 * 86400).run();
+			await env.DB.prepare('DELETE FROM days WHERE day < ?').bind(Math.floor(now / 86400) - 1).run();
 			return;
 		}
+		await publish(env, now);
 		await rebuildSite(env);
 	},
 };

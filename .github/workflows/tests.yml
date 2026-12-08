@@ -15,6 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # node:sqlite, for the report intake's checks over SQLite (tools/log-intake/test.mjs)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Packages
         run: |
           sudo apt-get update

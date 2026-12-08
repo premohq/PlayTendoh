@@ -7,6 +7,14 @@
 export const MAX_BYTES = 64 * 1024;
 const RESULTS = ['ended', 'failed', 'crashed', 'closed'];
 const MODELS = ['base', 'slim', 'pro', 'unknown'];
+// The sides (port/frontend/launcher.h's SideName) and the title IDs the app's libraries give their games: a game's own
+// (a Wii U one 0005..., a 3DS one 0004..., a Switch one 01..., a Switch 2 one 0...), else one made from its file (a 3DS
+// game's f..., a DS game's d5..., a Switch or Switch 2 game's 5a..., a libretro side's and the GameCube's and Wii's 6...).
+// Anything else no copy of the app sends.
+const RETRO = ['gamecube', 'wii', 'n64', 'nes', 'gb', 'gbc', 'gba', 'snes', 'vb', 'pokemini', 'fds', 'sgb', 'gw', 'satellaview', 'vs', 'ique'];
+const TITLE_IDS = {
+	wiiu: /^0005/, '3ds': /^(0004|f)/, ds: /^d5/, switch: /^(01|5a)/, switch2: /^(0|5a)/, ...Object.fromEntries(RETRO.map((side) => [side, /^6/])),
+};
 
 // The app scrubs before it sends (port/app/reports.cpp); these are the patterns again, so a report from
 // an older or altered app is no worse.
@@ -50,11 +58,11 @@ export function validate(report) {
 	if (report.schema !== 1) return { error: 'unknown schema' };
 	const install = text(report.install, 32);
 	if (!install || !/^[0-9a-f]{32}$/.test(install)) return { error: 'bad install id' };
-	const titleId = text(report.titleId, 16);
-	if (!titleId || !/^[0-9a-f]{16}$/.test(titleId)) return { error: 'bad title id' };
-	if (!RESULTS.includes(report.result)) return { error: 'bad result' };
 	const side = text(report.side, 24);
-	if (!side || !/^[a-z0-9]+$/.test(side)) return { error: 'bad side' };
+	if (!side || !Object.hasOwn(TITLE_IDS, side)) return { error: 'bad side' };
+	const titleId = text(report.titleId, 16);
+	if (!titleId || !/^[0-9a-f]{16}$/.test(titleId) || !(TITLE_IDS[side].test(titleId) || titleId === '0'.repeat(16))) return { error: 'bad title id' };
+	if (!RESULTS.includes(report.result)) return { error: 'bad result' };
 	const settings = {};
 	if (report.settings && typeof report.settings === 'object')
 		for (const [name, value] of Object.entries(report.settings).slice(0, 40))
@@ -63,7 +71,7 @@ export function validate(report) {
 	return {
 		row: {
 			install,
-			app: text(report.app, 24) || 'unknown',
+			app: /^[0-9A-Za-z.+-]{1,24}$/.test(report.app) ? report.app : 'unknown',
 			commit_id: (text(report.commit, 16) || '').replace(/[^0-9a-f]/g, '') || 'unknown',
 			side,
 			emulator: (text(report.emulator, 32) || 'unknown').replace(/[^a-z0-9-]/g, ''),
@@ -89,41 +97,56 @@ function median(values) {
 	return sorted[Math.floor(sorted.length / 2)];
 }
 
+// A network's say in a game: its newest sessions, at most this many, however many reports it sent
+export const SESSIONS_A_NETWORK = 5;
+
 // What works: one row a game, from the reports' rows (as the database gives them). It names no install
-// ID and holds no log: it is what GitHub Pages shows (site/compatibility.html).
+// ID and holds no log: it is what GitHub Pages shows (site/compatibility.html), which names a game only as the
+// databases the app carries do (tools/compat_feed.py's named). Install IDs are the sender's to make up, so the table
+// counts networks (a report's net, index.js's networkTag; a report from before there were any: its install): consoles
+// are networks, each counts its newest SESSIONS_A_NETWORK sessions of a game, a game's name is the one the most
+// networks gave it (the first given of as many), and its common error one two networks or more gave.
 export function compatibility(rows, now) {
 	const games = new Map();
-	for (const row of rows) {
+	for (const row of [...rows].sort((a, b) => b.received - a.received)) {
 		const key = row.side + ':' + row.title_id;
+		const network = row.net || row.install;
 		let game = games.get(key);
 		if (!game) {
-			game = { side: row.side, titleId: row.title_id, name: row.name, consoles: new Set(), sessions: 0, ended: 0, failed: 0, crashed: 0, closed: 0,
+			game = { side: row.side, titleId: row.title_id, names: new Map(), networks: new Map(), sessions: 0, ended: 0, failed: 0, crashed: 0, closed: 0,
 				minutes: [], firmware: new Set(), models: new Set(), errors: new Map(), apps: new Set(), lastSeen: 0 };
 			games.set(key, game);
 		}
-		game.consoles.add(row.install);
+		const told = game.networks.get(network) || 0;
+		game.networks.set(network, told + 1);
+		if (row.name) {
+			const name = game.names.get(row.name) || { networks: new Set(), first: row.received };
+			name.networks.add(network);
+			name.first = Math.min(name.first, row.received);
+			game.names.set(row.name, name);
+		}
+		if (told >= SESSIONS_A_NETWORK) continue;
 		game.sessions++;
 		game[row.result]++;
 		if (row.result === 'ended' && row.seconds != null) game.minutes.push(Math.round(row.seconds / 60));
 		if (row.firmware !== 'unknown') game.firmware.add(row.firmware);
 		if (row.model !== 'unknown') game.models.add(row.model);
-		if (row.error) game.errors.set(row.error, (game.errors.get(row.error) || 0) + 1);
+		if (row.error) game.errors.set(row.error, (game.errors.get(row.error) || new Set()).add(network));
 		game.apps.add(row.app);
-		if (row.received >= game.lastSeen) {
-			game.lastSeen = row.received;
-			if (row.name) game.name = row.name;
-		}
+		game.lastSeen = Math.max(game.lastSeen, row.received);
 	}
+	const most = (map) => [...map.entries()].sort((a, b) => b[1].networks.size - a[1].networks.size || a[1].first - b[1].first)[0];
 	const list = [...games.values()].map((g) => {
+		const named = most(g.names);
 		const worked = g.ended / g.sessions;
 		// works: four in five times or more, on however many consoles (the table says how many)
 		const status = g.ended === 0 ? 'fails' : worked >= 0.8 ? 'works' : 'mixed';
-		const error = [...g.errors.entries()].sort((a, b) => b[1] - a[1])[0];
+		const error = [...g.errors.entries()].sort((a, b) => b[1].size - a[1].size)[0];
 		return {
-			side: g.side, titleId: g.titleId, name: g.name, status, consoles: g.consoles.size, sessions: g.sessions,
+			side: g.side, titleId: g.titleId, name: named ? named[0] : '', status, consoles: g.networks.size, sessions: g.sessions,
 			ended: g.ended, failed: g.failed, crashed: g.crashed, closed: g.closed, medianMinutes: median(g.minutes),
 			firmware: [...g.firmware].sort(), models: [...g.models].sort(), apps: [...g.apps].sort(),
-			commonError: error ? error[0] : null, lastSeen: new Date(g.lastSeen * 1000).toISOString().slice(0, 10),
+			commonError: error && error[1].size >= 2 ? error[0] : null, lastSeen: new Date(g.lastSeen * 1000).toISOString().slice(0, 10),
 		};
 	});
 	list.sort((a, b) => a.side.localeCompare(b.side) || a.name.localeCompare(b.name));
