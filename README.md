@@ -30,6 +30,7 @@
   <a href="https://github.com/premohq/Playtendeux/releases/tag/v6.0.0">Release notes</a> ·
   <a href="https://premohq.github.io/Playtendeux/">Website</a> ·
   <a href="#install">Install</a> ·
+  <a href="#desktop-versions-preview">Desktop (preview)</a> ·
   <a href="docs/GUIDE.md">Guide</a> ·
   <a href="https://premohq.github.io/Playtendeux/compatibility.html">Compatibility</a> ·
   <a href="#credits">Credits</a> ·
@@ -236,11 +237,43 @@ files** on each system. No games, keys or firmware are included. Use dumps of ga
 
 Every shortcut, the in-game menu and the rest are in the [guide](docs/GUIDE.md).
 
+## Desktop versions (preview)
+
+The nightly branch has the start of **Playtendeux for Linux, Windows and macOS**: the same launcher,
+library, settings and one folder as on the PS5, in a window, built from the same code with the PS5's own
+parts answered by SDL3 ([how, and the plan](docs/DESKTOP.md)). The PS5's app is built as before and never
+through it.
+
+**It is a preview for testers and developers.** No system plays games on it yet: each side lists its games
+and says its emulator is not in the desktop version yet, and the games, settings and saves stay as they are.
+There is no download or package: build it yourself (below). Builds for other platforms come to the
+[Ko-fi Early Access tier](https://ko-fi.com/premohq/tiers) first.
+
+| | |
+|---|---|
+| **Platforms** | Linux now. Windows (clang-cl or MinGW) and macOS (Xcode's clang, MoltenVK) build from the same `desktop/CMakeLists.txt` once their parts are done |
+| **Graphics** | Vulkan 1.1 on the system's own driver: Nvidia's, AMD's and Intel's (Mesa's RADV and ANV on Linux), MoltenVK on a Mac. With several GPUs (a laptop's), the one that shows the window, a discrete one first; `PLAYTENDEUX_GPU` picks another, by its place in the list (`0`, `1`...) or part of its name (`nvidia`) |
+| **Window** | Resizes, with the picture kept 16:9 in the middle. **F11** or **Alt+Enter** for full screen, or start it with `--fullscreen` or `--window 1920x1080` |
+| **Controllers** | Any gamepad SDL3 knows (DualSense and DualShock 4, Xbox, Switch Pro and Joy-Cons, 8BitDo, the Steam Deck's), others through a `gamecontrollerdb.txt` in the data folder. The hints name the buttons as the pad in your hands does (A B X Y, a Nintendo pad's by place). Without a touchpad, **Guide/Home** or **Back + Start** opens the in-game menu |
+| **Keyboard** | **Enter**, **Space** or **Z** confirm; **Esc**, **Backspace** or **X** go back; the arrows move; **W A S D** and **I J K L** are the sticks; **Tab** is Options; in a game **Esc** or **F1** opens its menu |
+| **Your files** | The one folder, laid out as on the PS5, in `data/playtendeux` inside the app's data folder: `~/.local/share/playtendeux` on Linux, `%APPDATA%\Playtendeux` on Windows, `~/Library/Application Support/Playtendeux` on a Mac. `PLAYTENDEUX_HOME` names another |
+| **Finding games** | The computer's disks and USB drives stand in for the console's drives, and finding games also looks in your own ROMs, Games, Emulation and Downloads folders and in other emulators' and frontends' keys and BIOS folders (RetroArch's system folder, Eden's, yuzu's and its forks', Ryujinx's, Cemu's, their Flatpaks' too) |
+| **Not there yet** | The emulators (the classics first, then the DS, the 3DS and the Wii U, then the Switch, GameCube and Wii, Switch 2 and ES-DE as programs of their own), downloads (updates, box art, cheats), network shares, the remote touch screen and a package for each platform |
+
+To build it on Linux, with clang or gcc, CMake 3.24 or later, Ninja and Vulkan's headers:
+
+    make desktop                       # fetches the pinned SDL3, builds build/desktop/playtendeux
+    build/desktop/playtendeux          # or with --fullscreen, or --window 1920x1080
+
+[docs/DESKTOP.md](docs/DESKTOP.md) has how each PS5 call is answered on a computer, each emulator's plan and
+where it stands.
+
 ## Documentation
 
 - [Setup guide](https://premohq.github.io/Playtendeux/guide/): step by step, from a PS5 to playing, with troubleshooting ([its pages](site/guide))
 - [Guide](docs/GUIDE.md): the launcher, each system, controls, saves, mods, the remote touch screen and where files are kept
 - [Firmware and setup](docs/HEN-SETUP.md) · [Mods](docs/GUIDE.md#mods) · [Compatibility](https://premohq.github.io/Playtendeux/compatibility.html)
+- [Desktop versions](docs/DESKTOP.md): Playtendeux on Linux, Windows and macOS, the plan and where it stands
 - [Building from source](docs/BUILDING.md) · [Driver performance](docs/DRIVER-PERFORMANCE.md) · [Roadmap](docs/ROADMAP.md) · [Reports](docs/REPORTS.md)
 - [Contributing](CONTRIBUTING.md): where the app is going, its look and voice, and how to send a change
 - Problems: [Troubleshooting](https://premohq.github.io/Playtendeux/guide/troubleshooting.html) first, then **Settings > Diagnostics > Copy logs to USB** and [open an issue](https://github.com/premohq/Playtendeux/issues/new/choose)
@@ -250,7 +283,8 @@ Every shortcut, the in-game menu and the rest are in the [guide](docs/GUIDE.md).
 `make release` on Ubuntu 24.04 (WSL and distrobox work) downloads every dependency at its pinned version,
 builds the emulators, the libretro cores and the launcher (Eden and EglantinePS5 as programs of their own,
 `eden/eboot.bin` and `eglantine/eboot.bin`), and writes the app to `build/app/PPSA99360` and a ZIP to
-`dist/`. See [docs/BUILDING.md](docs/BUILDING.md).
+`dist/`. See [docs/BUILDING.md](docs/BUILDING.md). `make desktop` builds the [desktop version](#desktop-versions-preview)
+instead, `build/desktop/playtendeux`.
 
 ## Join the Discord
 
