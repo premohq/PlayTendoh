@@ -5,7 +5,8 @@ release, then the console checks and stability work still open from the October 
 gives each emulator a folder of its own, and the longer list of ideas to pick from. Written 23 October
 2026; on 9 November 2026 brought up to 6.0, and what was done taken out; on 24 November 2026 the
 problems players still report added, and on 25 November all of them, with what 6.0 waits on
-([Players' reports still open](#players-reports-still-open)).
+([Players' reports still open](#players-reports-still-open)); on 9 December the GitHub issues opened
+since ([On GitHub](#on-github)).
 
 ## 6.0: Playtendeux
 
@@ -219,7 +220,10 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
 One report each and no log yet: ask for one before anything else.
 
 9. **Stops and freezes:** on the Switch, Tears of the Kingdom in the Depths
-   ([#92](https://github.com/premohq/Playtendeux/issues/92), waiting on its Eden logs), a Final Fantasy
+   ([#92](https://github.com/premohq/Playtendeux/issues/92), waiting on its Eden logs) and again after 12 and
+   26 minutes on 5.1.0 ([#122](https://github.com/premohq/Playtendeux/issues/122): the launcher's boot logs
+   only; most likely #97's fence-thread crash, which Eden then starts the game again after, and 6.0 has
+   `patches/eden` 0020 for: wanted, Eden's `crash-*.txt` from the logs copied to USB), a Final Fantasy
    game that freezes every time where the PC plays it, and This War of Mine: Complete Edition's scavenger
    screen (the background blurs, nothing to pick, only Back works); on the Wii U, Mario & Sonic at the
    Rio 2016 Olympic Games, whose campaign stops with an error where single events play, and whose Mii has
@@ -276,7 +280,8 @@ plays Nintendo's.
 **Fixed in code, in no public build yet:** the Wii U installs stuck at 0% (#96; six players hit it on the
 Discord, its most common Wii U complaint), the crash on reaching Settings > Play time (`724f692`; 2), the
 Switch 2's own settings (`59f7245`; 2), Switch updates and DLC on an external drive (#106) and the
-Switch's shaders built again at every start (#105), Wii U mods stuck at 0% (`b171274`, #96's fix,
+Switch's shaders built again at every start (#105), the player's own launcher music read as Off after a
+game that starts the app again (#120, `711681e`), Wii U mods stuck at 0% (`b171274`, #96's fix,
 which rewrote the mods copier too, a day after 5.1.0), and a large library's scrolling: a held direction
 goes faster the longer it is held, a thousand games ten seconds away, not ninety (`11d9948`). A release
 with them answers those players.
@@ -289,24 +294,48 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
 
 ### On GitHub
 
-**The open issues on 9 November 2026**, each with what is left:
+**The open issues on 9 November 2026**, and those opened since, to 9 December, each with what is left:
 
 - **Fixed in 6.0's code, to close once it has run on a console:** #103 (120 Hz kept while the display
   settles), #104 (a save from standalone ProsperoEden), #105 (a stop's teardown time), #106 (update and
   DLC from any folder), #107 (the DS's RetroAchievements hash), #108 (Loader status 28 in words), #93
   (the touchpad's shortcuts with a Pro Controller), #94 (frame generation leaves the corner screen and
   menus alone), #96 (installs finish), #88 (real Wii Remotes through a DolphinBar), #82 (GameCube and Wii
-  through Porpoise), #81 (Lossless Scaling's frame generation on the Switch).
+  through Porpoise), #81 (Lossless Scaling's frame generation on the Switch), #120 (the player's own
+  launcher music kept after a game, `711681e`).
 - **Waiting on a console run:** #97 (a run past ten minutes, `patches/eden` 0020), #92 (Tears of the
-  Kingdom in the Depths: its Eden logs).
+  Kingdom in the Depths: its Eden logs), #122 (Tears of the Kingdom again, on 5.1.0, which has no 0020:
+  its Eden `crash-*.txt`).
 - **Planned:** #101 (Switch games on a share: [N0](#n0)), #100 (the DS's 3D above its resolution:
   [D5](#d5)), #99 (Lossless Scaling on the other sides: [F1](#f1)), #102 (a controller profile for each
-  game: [G7](#g7); 6.0's in-game Buttons set them for the side), #110 (two players on a left and a right
-  Joy-Con: the Controller type is one for every player, `headless/controller_applet.h`), #95 (the second
-  screen's transparency).
+  game: [G7](#g7); 6.0's in-game Buttons set them for the side), #110 and #95 (below).
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
-- **Opened since:** #119 (A Link Between Worlds closes after a random time: above), #117 (6.0's
-  download, which comes with its release).
+- **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
+  library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
+  on the owner's yes (CONTRIBUTING.md); #123 (empty, a duplicate: to close); #125 (the report intake:
+  its fix under way).
+
+**#95, the second screen's opacity.** More than a row. Of the sides, only the Wii U draws one screen over
+the other (its corner screen, `patches/cemu` 0008): the 3DS's and DS's layouts keep their screens apart,
+and the cores that have two (the Game & Watch's, the VS. System's) draw both in their own picture. The
+corner is Cemu's backbuffer quad, drawn with a pipeline that has blending off
+(`VulkanRenderer::DrawBackbufferQuad`). So: a Cemu patch that gives that quad an opacity (a pipeline
+with blending on, its constant alpha set for each draw); a row in the Wii U's in-game Screens, under its
+corner screen and shown while that is on, 10% to 100% in steps of 10, Left and Right changing it as
+Volume does; and `cornerOpacity` with the Wii U's game settings (`GameSettingNames`), 100 by default. A
+side that one day draws a screen over another takes the same row and setting.
+
+**#110, two players on a left and a right Joy-Con.** Eden's Controller type is one for every player,
+applied in four places in ProsperoEdenX: the session's start (`headless/main.cpp`, each player's
+`controller_type`), the in-game menu (`EcamControllers`), a controller that joins during a game, and the
+game's own controller screen (`headless/controller_applet.h`), where, with no type chosen, a game that
+takes single Joy-Cons and no pair already gets a left one for players 1 and 3 and a right one for 2 and 4.
+The smallest change, for the owner to agree to as it changes what the setting means: with Left or Right
+Joy-Con chosen, player 1 gets that one and player 2 the other, as two people share a pair (3 and 4 the
+same again), in all four places, by a patch in `patches/eden`, and the row's help saying so in every
+language. A type for each player would be four rows. First, from the reporter: Eden's log at
+1-2-Switch's joining screen (its `Game asks for ... players` and `EDEN_PLAYER` lines), which tells the
+game's own screen failing from the second DualSense's player.
 
 ### Launcher 6.0: what is left of its pictures
 
