@@ -986,7 +986,9 @@ namespace ps5libretro
 			retro_system_info info{};
 			core.getSystemInfo(&info);
 			unpacked = archivePath;
-			if (CoreReads(info, archivePath))
+			// ParaLLEl-N64 opens a .zip itself, but the check made before it loads anything (session.cpp: the
+			// first word of an N64 ROM or a 64DD disk) reads the file it is given: its game is unpacked here too
+			if (CoreReads(info, archivePath) && std::string_view(core.name) != "paralleln64")
 				return true;
 			namespace fs = std::filesystem;
 			std::unique_ptr<archive, int (*)(archive*)> reader(archive_read_new(), archive_read_free);
