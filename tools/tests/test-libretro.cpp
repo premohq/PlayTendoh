@@ -171,7 +171,7 @@ namespace testcore
 
 	const ps5libretro::Core core{"testcore", Init, Deinit, Api, SystemInfo, AvInfo, SetEnvironment, SetVideo, SetSample, SetSamples, SetPoll,
 		SetInput, SetPort, Reset, Run, SerializeSize, Serialize, Unserialize, LoadGame, UnloadGame, MemoryData, MemorySize,
-		nullptr, nullptr}; // (no cheats: as a core built without retro_cheat_reset and retro_cheat_set)
+		nullptr, nullptr, nullptr}; // (no cheats: as a core built without retro_cheat_reset and retro_cheat_set; no e-Reader)
 }
 
 static void Frames(int count, const ps5libretro::Pad (&pads)[ps5libretro::kPlayers])

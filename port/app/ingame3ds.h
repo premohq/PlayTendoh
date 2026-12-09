@@ -162,6 +162,10 @@ namespace ps5ingame3ds
 	void SetExtrasMessage(const std::string& message);
 	// A libretro core's game: whether the page has Cheats (its core takes them); after Start
 	void SetCheatsShown(bool shown);
+	// The GBA's e-Reader cartridge in a libretro core: the page's e-Reader cards (names in
+	// /data/playtendeux/ereader; shown false for every other game) and what came of the last scan; after Start
+	void SetCards(bool shown, const std::vector<std::string>& cards);
+	void SetCardMessage(const std::string& message);
 	struct ExtrasRequest
 	{
 		enum Kind
@@ -170,6 +174,7 @@ namespace ps5ingame3ds
 			Amiibo,		  // scan amiibo[index]
 			RemoveAmiibo,
 			Cheat,		  // turn cheats[index] on or off
+			Card,		  // give the e-Reader cards[index] (SetCards)
 		} kind = None;
 		int index = 0;
 	};

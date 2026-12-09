@@ -522,7 +522,7 @@ msgid "The Vulkan renderer did not start: {0}"
 msgstr "Η απόδοση Vulkan δεν ξεκίνησε: {0}"
 
 #. the PS5's notification as a Wii U game starts
-#: port/app/emulator.cpp:923 port/libretro/game.cpp:1240
+#: port/app/emulator.cpp:923 port/libretro/game.cpp:1305
 msgid "Touchpad click + Options opens the in-game menu"
 msgstr "Κλικ στην επιφάνεια αφής + OPTIONS: το μενού του παιχνιδιού (οθόνες, εικόνα, ένταση, χειρισμός, βιβλιοθήκη)"
 
@@ -1157,7 +1157,7 @@ msgstr "Διγραμμικό"
 #. how a game's picture is scaled: the methods' names
 #. texture filters: None, then the filters' own names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:202 port/app/ingame3ds.cpp:264 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:69 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:202 port/app/ingame3ds.cpp:268 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:69 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bicubic"
 msgstr "Δικυβικό"
@@ -1185,7 +1185,7 @@ msgstr "AMD FSR 1"
 #. the quick action that puts a gap between the two screens, and its state
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:216 port/app/ingame.cpp:288 port/app/ingame.cpp:288 port/app/ingame3ds.cpp:603 port/app/ingame3ds.cpp:906 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/app/side_menu.h:465 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:742 port/frontend/shell/pages.cpp:613 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:1384 port/frontend/shell/settings.cpp:1982 port/frontend/shell/switch_extras.cpp:66
+#: port/app/ingame.cpp:216 port/app/ingame.cpp:288 port/app/ingame.cpp:288 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/app/side_menu.h:465 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:742 port/frontend/shell/pages.cpp:613 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:1384 port/frontend/shell/settings.cpp:1982 port/frontend/shell/switch_extras.cpp:66
 #, menu
 msgid "On"
 msgstr "Ενεργό"
@@ -1196,7 +1196,7 @@ msgstr "Ενεργό"
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:216 port/app/ingame.cpp:288 port/app/ingame.cpp:288 port/app/ingame.cpp:314 port/app/ingame3ds.cpp:603 port/app/ingame3ds.cpp:906 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/eden/ingame.cpp:86 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:742 port/frontend/shell/pages.cpp:613 port/frontend/shell/pages.cpp:621 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:83 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:863 port/frontend/shell/settings.cpp:1558 port/frontend/shell/settings.cpp:1960 port/frontend/shell/settings.cpp:1982 port/frontend/shell/settings.cpp:2021 port/frontend/shell/settings.cpp:2029 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
+#: port/app/ingame.cpp:216 port/app/ingame.cpp:288 port/app/ingame.cpp:288 port/app/ingame.cpp:314 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/eden/ingame.cpp:86 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:742 port/frontend/shell/pages.cpp:613 port/frontend/shell/pages.cpp:621 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:83 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:863 port/frontend/shell/settings.cpp:1558 port/frontend/shell/settings.cpp:1960 port/frontend/shell/settings.cpp:1982 port/frontend/shell/settings.cpp:2021 port/frontend/shell/settings.cpp:2029 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
 #, menu
 msgid "Off"
 msgstr "Ανενεργό"
@@ -1214,7 +1214,7 @@ msgid "GamePad"
 msgstr "GamePad"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:219 port/app/ingame.cpp:398 port/app/ingame3ds.cpp:904 port/frontend/shell/settings.cpp:279
+#: port/app/ingame.cpp:219 port/app/ingame.cpp:398 port/app/ingame3ds.cpp:924 port/frontend/shell/settings.cpp:279
 #, menu
 msgid "Screens"
 msgstr "Οθόνες"
@@ -1238,7 +1238,7 @@ msgid "Which screen to show, and how it fits."
 msgstr "Οι εικόνες της TV και του GamePad και πώς γεμίζουν την οθόνη."
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame.cpp:221 port/app/ingame3ds.cpp:626
+#: port/app/ingame.cpp:221 port/app/ingame3ds.cpp:635
 #, menu
 msgid "Main screen"
 msgstr "Κύρια οθόνη"
@@ -1264,7 +1264,7 @@ msgid "Shows the other screen small in the bottom-right corner. In the game, tou
 msgstr "Η άλλη οθόνη, μικρή στην κάτω δεξιά γωνία. Μέσα στο παιχνίδι: κλικ στην επιφάνεια αφής + R1."
 
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:225 port/app/ingame3ds.cpp:649 port/frontend/shell/settings.cpp:719
+#: port/app/ingame.cpp:225 port/app/ingame3ds.cpp:658 port/frontend/shell/settings.cpp:719
 #, menu
 msgid "Picture"
 msgstr "Εικόνα"
@@ -1274,7 +1274,7 @@ msgstr "Εικόνα"
 msgid "Original keeps the game's proportions with bars at the sides. Stretched fills the screen."
 msgstr "Το δικό της σχήμα κρατά τις αναλογίες της εικόνας, με λωρίδες όπου διαφέρουν από της οθόνης· η Τεντωμένη τη γεμίζει."
 
-#: port/app/ingame.cpp:228 port/app/ingame3ds.cpp:672 port/app/ingame3ds.cpp:685 port/app/ingame3ds.cpp:693 port/eden/ingame.cpp:576 port/frontend/shell/settings.cpp:249 port/frontend/shell/settings.cpp:277 port/frontend/shell/settings.cpp:329
+#: port/app/ingame.cpp:228 port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694 port/app/ingame3ds.cpp:702 port/eden/ingame.cpp:576 port/frontend/shell/settings.cpp:249 port/frontend/shell/settings.cpp:277 port/frontend/shell/settings.cpp:329
 #, menu
 msgid "Graphics"
 msgstr "Γραφικά"
@@ -1324,12 +1324,12 @@ msgstr "Ομαλός ρυθμός καρέ"
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr "Κρατά το παιχνίδι σε σταθερό ρυθμό: 60 fps για 4K στα 120 Hz, 30 για 8K στα 60 Hz. Ανενεργό δείχνει κάθε καρέ μόλις είναι έτοιμο."
 
-#: port/app/ingame.cpp:238 port/app/ingame3ds.cpp:699 port/eden/ingame.cpp:588 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:727 port/frontend/shell/settings.cpp:741 port/frontend/shell/settings.cpp:837 port/frontend/shell/settings.cpp:896 port/frontend/shell/settings.cpp:911
+#: port/app/ingame.cpp:238 port/app/ingame3ds.cpp:708 port/eden/ingame.cpp:588 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:727 port/frontend/shell/settings.cpp:741 port/frontend/shell/settings.cpp:837 port/frontend/shell/settings.cpp:896 port/frontend/shell/settings.cpp:911
 #, menu
 msgid "Frame generation"
 msgstr "Δημιουργία καρέ"
 
-#: port/app/ingame.cpp:239 port/app/ingame3ds.cpp:700 port/eden/ingame.cpp:589
+#: port/app/ingame.cpp:239 port/app/ingame3ds.cpp:709 port/eden/ingame.cpp:589
 #, menu
 msgid "Adds a frame between each pair, so 30 fps games play at 60."
 msgstr "Ένα καρέ δημιουργείται ανάμεσα σε κάθε δύο καρέ ενός παιχνιδιού στα 30 fps, ώστε να εμφανίζεται στα 60. Αλλάζει αμέσως."
@@ -1345,7 +1345,7 @@ msgid "Applies your ReShade preset. Settings > Graphics shows where to put it."
 msgstr "Το preset ReShade σας πάνω στην εικόνα του παιχνιδιού (οι Ρυθμίσεις > Γραφικά λένε πού μπαίνει). Αλλάζει αμέσως."
 
 #. Settings > Graphics on the Wii U side: a row that opens the performance overlay's settings
-#: port/app/ingame.cpp:242 port/app/ingame3ds.cpp:675 port/app/ingame3ds.cpp:688 port/app/ingame3ds.cpp:701 port/eden/ingame.cpp:590 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:754 port/frontend/shell/settings.cpp:843 port/frontend/shell/settings.cpp:918 port/frontend/shell/settings.cpp:932
+#: port/app/ingame.cpp:242 port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/app/ingame3ds.cpp:710 port/eden/ingame.cpp:590 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:754 port/frontend/shell/settings.cpp:843 port/frontend/shell/settings.cpp:918 port/frontend/shell/settings.cpp:932
 #, menu
 msgid "Performance overlay"
 msgstr "Ένδειξη απόδοσης"
@@ -1411,7 +1411,7 @@ msgid "Graphic packs"
 msgstr "Πακέτα γραφικών"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
-#: port/app/ingame.cpp:277 port/app/ingame.cpp:321 port/app/ingame.cpp:399 port/app/ingame3ds.cpp:593 port/eden/ingame.cpp:547 port/eden/ingame.cpp:669 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1662 port/frontend/shell/settings.cpp:1920
+#: port/app/ingame.cpp:277 port/app/ingame.cpp:321 port/app/ingame.cpp:399 port/app/ingame3ds.cpp:597 port/app/ingame3ds.cpp:604 port/eden/ingame.cpp:547 port/eden/ingame.cpp:669 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1662 port/frontend/shell/settings.cpp:1920
 #, menu
 msgid "None"
 msgstr "Κανένα"
@@ -1439,7 +1439,7 @@ msgstr "Το παιχνίδι βλέπει την αλλαγή στην επόμ
 msgid "Connects the portal when a game starts. Its figures are listed below."
 msgstr "Συνδέεται όταν ξεκινά ένα παιχνίδι, όπως στο Cemu. Οι φιγούρες της είναι από κάτω όσο είναι ενεργή."
 
-#: port/app/ingame.cpp:295 port/app/ingame3ds.cpp:865 port/frontend/shell/porpoise_rows.cpp:1941
+#: port/app/ingame.cpp:295 port/app/ingame3ds.cpp:885 port/frontend/shell/porpoise_rows.cpp:1941
 #, menu
 msgid "Empty"
 msgstr "Κενό"
@@ -1476,24 +1476,24 @@ msgstr "Συσκευές USB"
 msgid "Skylanders, Disney Infinity and LEGO Dimensions figures."
 msgstr "Φιγούρες Skylanders, Disney Infinity και LEGO Dimensions στις εξομοιωμένες πύλες του Cemu, όπως σαρώνονται τα amiibo."
 
-#: port/app/ingame.cpp:317 port/app/ingame3ds.cpp:720 port/eden/ingame.cpp:597 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:695
+#: port/app/ingame.cpp:317 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:695
 #, menu
 msgid "Volume"
 msgstr "Ένταση"
 
-#: port/app/ingame.cpp:317 port/app/ingame3ds.cpp:720 port/eden/ingame.cpp:597 port/frontend/shell/settings.cpp:695
+#: port/app/ingame.cpp:317 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/settings.cpp:695
 #, menu
 msgid "The game's sound. Left and Right change it by 10%."
 msgstr "Ο ήχος του παιχνιδιού. Αριστερά και δεξιά τον αλλάζουν κατά 10%."
 
 #. amiibo is Nintendo's name for its figures, as it writes it in the language
-#: port/app/ingame.cpp:323 port/app/ingame.cpp:329 port/app/ingame.cpp:399 port/app/ingame3ds.cpp:770 port/app/ingame3ds.cpp:771 port/eden/ingame.cpp:617 port/eden/ingame.cpp:623 port/eden/ingame.cpp:669
+#: port/app/ingame.cpp:323 port/app/ingame.cpp:329 port/app/ingame.cpp:399 port/app/ingame3ds.cpp:779 port/app/ingame3ds.cpp:780 port/eden/ingame.cpp:617 port/eden/ingame.cpp:623 port/eden/ingame.cpp:669
 #, menu
 msgid "Amiibo"
 msgstr "amiibo"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame.cpp:325 port/app/ingame3ds.cpp:773 port/eden/ingame.cpp:619
+#: port/app/ingame.cpp:325 port/app/ingame3ds.cpp:782 port/eden/ingame.cpp:619
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
 msgstr "Βάλτε dump amiibo (.bin) στο {0}/amiibo για να τα σαρώνετε εδώ."
@@ -1515,7 +1515,7 @@ msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr "Το Αριστερά και το Δεξιά επιλέγουν μια σειρά: έναν φάκελο με dumps στο {0}/amiibo."
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:338 port/app/ingame3ds.cpp:794 port/app/ingame3ds.cpp:802 port/app/ingame3ds.cpp:813 port/eden/ingame.cpp:602 port/frontend/shell/pages.cpp:934 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:282 port/frontend/shell/settings.cpp:330
+#: port/app/ingame.cpp:338 port/app/ingame3ds.cpp:814 port/app/ingame3ds.cpp:822 port/app/ingame3ds.cpp:833 port/eden/ingame.cpp:602 port/frontend/shell/pages.cpp:934 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:282 port/frontend/shell/settings.cpp:330
 #, menu
 msgid "Controls"
 msgstr "Χειρισμός"
@@ -1555,7 +1555,7 @@ msgstr "Εξομοιωμένο χειριστήριο"
 msgid "The controller the game sees. Most games want the GamePad for player 1."
 msgstr "Τι βλέπει το παιχνίδι στα χέρια αυτού του παίκτη. Τα περισσότερα παιχνίδια θέλουν το GamePad για τον παίκτη 1."
 
-#: port/app/ingame.cpp:345 port/app/ingame3ds.cpp:814 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:613 port/frontend/shell/settings.cpp:1043
+#: port/app/ingame.cpp:345 port/app/ingame3ds.cpp:834 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:613 port/frontend/shell/settings.cpp:1043
 #, menu
 msgid "Motion controls"
 msgstr "Χειρισμός με κίνηση"
@@ -1565,7 +1565,7 @@ msgstr "Χειρισμός με κίνηση"
 msgid "None on this one"
 msgstr "Αυτό δεν έχει"
 
-#: port/app/ingame.cpp:346 port/app/ingame3ds.cpp:815
+#: port/app/ingame.cpp:346 port/app/ingame3ds.cpp:835
 #, menu
 msgid "Use DualSense motion to aim or steer by tilting."
 msgstr "Το γυροσκόπιο και το επιταχυνσιόμετρο του DualSense ως του 3DS, για παιχνίδια όπου σημαδεύετε ή οδηγείτε γέρνοντας."
@@ -1600,17 +1600,17 @@ msgstr "Νεκρή ζώνη δεξιού μοχλού"
 msgid "How far the right stick moves before the game sees it. Raise it if the camera drifts."
 msgstr "Πόσο κινείται ο δεξιός μοχλός πριν το καταλάβει το παιχνίδι. Αυξήστε την αν η κάμερα κινείται μόνη της."
 
-#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:797 port/app/ingame3ds.cpp:808 port/app/ingame3ds.cpp:818 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:70
+#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:817 port/app/ingame3ds.cpp:828 port/app/ingame3ds.cpp:838 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:70
 #, menu
 msgid "A and B"
 msgstr "A και B"
 
-#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:792 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
 #, menu
 msgid "A on Circle"
 msgstr "A στον Κύκλο"
 
-#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:792 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
 #, menu
 msgid "A on Cross"
 msgstr "A στον Σταυρό"
@@ -1687,29 +1687,29 @@ msgstr "Τα προεπιλεγμένα κουμπιά, δόνηση, κίνησ
 msgid "The GamePad's screen"
 msgstr "Η οθόνη του GamePad"
 
-#: port/app/ingame.cpp:383 port/app/ingame3ds.cpp:858 port/eden/ingame.cpp:652
+#: port/app/ingame.cpp:383 port/app/ingame3ds.cpp:878 port/eden/ingame.cpp:652
 #, menu
 msgid "Quit to the home screen"
 msgstr "Έξοδος στην αρχική οθόνη"
 
-#: port/app/ingame.cpp:384 port/app/ingame3ds.cpp:859 port/eden/ingame.cpp:653
+#: port/app/ingame.cpp:384 port/app/ingame3ds.cpp:879 port/eden/ingame.cpp:653
 #, menu
 msgid "Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross."
 msgstr "Αφήνει το παιχνίδι και κλείνει το Playtendeux, όπως ζητά το εικονίδιό του στην αρχική οθόνη. Ό,τι δεν έχει αποθηκευτεί στο παιχνίδι χάνεται, γι’ αυτό ο Σταυρός κρατιέται πατημένος."
 
-#: port/app/ingame.cpp:385 port/app/ingame3ds.cpp:860 port/eden/ingame.cpp:654
+#: port/app/ingame.cpp:385 port/app/ingame3ds.cpp:880 port/eden/ingame.cpp:654
 #, menu
 msgid "Quit to the library"
 msgstr "Έξοδος στη βιβλιοθήκη"
 
-#: port/app/ingame.cpp:386 port/app/ingame3ds.cpp:861 port/eden/ingame.cpp:655
+#: port/app/ingame.cpp:386 port/app/ingame3ds.cpp:881 port/eden/ingame.cpp:655
 #, menu
 msgid "Closes the game and goes to the library. Unsaved progress is lost. Hold Cross."
 msgstr "Αφήνει το παιχνίδι για τη βιβλιοθήκη. Ό,τι δεν έχει αποθηκευτεί στο παιχνίδι χάνεται, γι’ αυτό ο Σταυρός κρατιέται πατημένος."
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
 #. the quick actions: big tiles at the top of the in-game menu, a word or two each
-#: port/app/ingame.cpp:398 port/app/ingame3ds.cpp:901 port/eden/ingame.cpp:667
+#: port/app/ingame.cpp:398 port/app/ingame3ds.cpp:921 port/eden/ingame.cpp:667
 #, menu
 msgid "Resume"
 msgstr "Συνέχεια"
@@ -1732,7 +1732,7 @@ msgid "Scan"
 msgstr "Σάρωση"
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:494 port/azahar/core.cpp:295 port/eden/ingame.cpp:560
+#: port/app/ingame.cpp:494 port/azahar/core.cpp:295 port/eden/ingame.cpp:560 port/libretro/game.cpp:923
 #, menu
 msgid "Scanned {0}"
 msgstr "Σαρώθηκε: {0}"
@@ -1749,23 +1749,23 @@ msgstr "Δεν σαρώθηκε (σφάλμα {0})"
 msgid "Running"
 msgstr "Εκτελείται"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:484 port/frontend/shell/orbit.cpp:850 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1987 port/frontend/shell/shell.cpp:1991 port/frontend/shell/shell.cpp:2035 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2064 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2100 port/frontend/shell/shell.cpp:2105 port/frontend/shell/shell.cpp:3247 port/frontend/shell/shell.cpp:3288
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:484 port/frontend/shell/orbit.cpp:850 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1987 port/frontend/shell/shell.cpp:1991 port/frontend/shell/shell.cpp:2035 port/frontend/shell/shell.cpp:2044 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2064 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2100 port/frontend/shell/shell.cpp:2105 port/frontend/shell/shell.cpp:3247 port/frontend/shell/shell.cpp:3288
 #, menu
 msgid "Choose"
 msgstr "Επιλογή"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2000 port/frontend/shell/shell.cpp:2064 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2078 port/frontend/shell/shell.cpp:2094 port/frontend/shell/shell.cpp:2107
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2000 port/frontend/shell/shell.cpp:2064 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2078 port/frontend/shell/shell.cpp:2094 port/frontend/shell/shell.cpp:2107
 #, menu
 msgid "Change"
 msgstr "Αλλαγή"
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846
 #, menu
 msgid "Back to the game"
 msgstr "Πίσω στο παιχνίδι"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2060 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2071 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2079 port/frontend/shell/shell.cpp:2111 port/frontend/shell/timeline.cpp:1347
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2060 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2071 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2079 port/frontend/shell/shell.cpp:2111 port/frontend/shell/timeline.cpp:1347
 #, menu
 msgid "Back"
 msgstr "Πίσω"
@@ -1777,721 +1777,747 @@ msgid "{0}'s saves"
 msgstr "Αποθηκεύσεις του {0}"
 
 #. the Buttons page's Controller row: the game's own choice, the console's pad, a special controller
-#: port/app/ingame3ds.cpp:207
+#: port/app/ingame3ds.cpp:211
 #, menu
 msgid "Auto"
 msgstr ""
 
 #. the Buttons page's Controller row: the game's own choice, the console's pad, a special controller
-#: port/app/ingame3ds.cpp:207 port/frontend/shell/porpoise_rows.cpp:292
+#: port/app/ingame3ds.cpp:211 port/frontend/shell/porpoise_rows.cpp:292
 #, menu
 msgid "Standard"
 msgstr ""
 
 #. the Buttons page's Controller row: the game's own choice, the console's pad, a special controller
-#: port/app/ingame3ds.cpp:207
+#: port/app/ingame3ds.cpp:211
 #, menu
 msgid "Arkanoid paddle"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:210
+#: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Turn the knob"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:210
+#: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Fire"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:210
+#: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Aim"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:210
+#: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Aim at the middle"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:210
+#: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Shoot away from the screen"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:211
+#: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Cursor"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:211
+#: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Turbo"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:211
+#: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Pause"
 msgstr ""
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame3ds.cpp:211 port/frontend/shell/firststart.cpp:386 port/frontend/shell/firststart.cpp:388 port/frontend/shell/shell.cpp:1993 port/frontend/shell/shell.cpp:2041 port/frontend/shell/shell.cpp:2060
+#: port/app/ingame3ds.cpp:215 port/frontend/shell/firststart.cpp:386 port/frontend/shell/firststart.cpp:388 port/frontend/shell/shell.cpp:1993 port/frontend/shell/shell.cpp:2041 port/frontend/shell/shell.cpp:2060
 #, menu
 msgid "Move"
 msgstr "Μετακίνηση"
 
-#: port/app/ingame3ds.cpp:211
+#: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Left button"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:211
+#: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Right button"
 msgstr ""
 
 #. {0} is a number on the Power Pad's mat
-#: port/app/ingame3ds.cpp:213 port/app/ingame3ds.cpp:220
+#: port/app/ingame3ds.cpp:217 port/app/ingame3ds.cpp:224
 #, menu
 msgid "Mat {0}"
 msgstr ""
 
 #. {0} is a number on the Power Pad's mat
-#: port/app/ingame3ds.cpp:213
+#: port/app/ingame3ds.cpp:217
 #, menu
 msgid "Tilt"
 msgstr ""
 
 #. the DualSense's inputs for a special controller
-#: port/app/ingame3ds.cpp:215
+#: port/app/ingame3ds.cpp:219
 #, menu
 msgid "Touchpad, left stick or D-pad"
 msgstr ""
 
 #. the DualSense's inputs for a special controller
-#: port/app/ingame3ds.cpp:215
+#: port/app/ingame3ds.cpp:219
 #, menu
 msgid "Touchpad, motion or right stick"
 msgstr ""
 
 #. the DualSense's inputs for a special controller
-#: port/app/ingame3ds.cpp:215
+#: port/app/ingame3ds.cpp:219
 #, menu
 msgid "Touchpad or left stick"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:216
+#: port/app/ingame3ds.cpp:220
 #, menu
 msgid "Cross or R2"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:216
+#: port/app/ingame3ds.cpp:220
 #, menu
 msgid "Circle or L2"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:216
+#: port/app/ingame3ds.cpp:220
 #, menu
 msgid "Tilt or turn the DualSense"
 msgstr ""
 
 #. the 3DS's screen layouts
-#: port/app/ingame3ds.cpp:262 port/frontend/shell/settings.cpp:67
+#: port/app/ingame3ds.cpp:266 port/frontend/shell/settings.cpp:67
 #, menu
 msgid "Top above bottom"
 msgstr "Πάνω πάνω από κάτω"
 
 #. the 3DS's screen layouts
-#: port/app/ingame3ds.cpp:262 port/frontend/shell/settings.cpp:67
+#: port/app/ingame3ds.cpp:266 port/frontend/shell/settings.cpp:67
 #, menu
 msgid "Top screen only"
 msgstr "Μόνο η πάνω οθόνη"
 
 #. the 3DS's screen layouts
-#: port/app/ingame3ds.cpp:262 port/frontend/shell/settings.cpp:67
+#: port/app/ingame3ds.cpp:266 port/frontend/shell/settings.cpp:67
 #, menu
 msgid "Large top screen"
 msgstr "Μεγάλη πάνω οθόνη"
 
 #. the 3DS's screen layouts
-#: port/app/ingame3ds.cpp:262 port/frontend/shell/settings.cpp:67
+#: port/app/ingame3ds.cpp:266 port/frontend/shell/settings.cpp:67
 #, menu
 msgid "Side by side"
 msgstr "Δίπλα δίπλα"
 
 #. texture filters: None, then the filters' own names
-#: port/app/ingame3ds.cpp:264 port/frontend/shell/settings.cpp:69
+#: port/app/ingame3ds.cpp:268 port/frontend/shell/settings.cpp:69
 #, menu
 msgctxt "texture filter"
 msgid "None"
 msgstr "Κανένα"
 
-#: port/app/ingame3ds.cpp:616
+#: port/app/ingame3ds.cpp:625
 #, menu
 msgid "Screen and border"
 msgstr "Οθόνη και πλαίσιο"
 
-#: port/app/ingame3ds.cpp:616
+#: port/app/ingame3ds.cpp:625
 #, menu
 msgid "The border around the screen."
 msgstr "Το πλαίσιο γύρω από την οθόνη."
 
-#: port/app/ingame3ds.cpp:617 port/app/ingame3ds.cpp:628 port/frontend/shell/porpoise_rows.cpp:136 port/frontend/shell/settings.cpp:692 port/frontend/shell/settings.cpp:955
+#: port/app/ingame3ds.cpp:626 port/app/ingame3ds.cpp:637 port/frontend/shell/porpoise_rows.cpp:136 port/frontend/shell/settings.cpp:692 port/frontend/shell/settings.cpp:955
 #, menu
 msgid "Border"
 msgstr "Πλαίσιο"
 
-#: port/app/ingame3ds.cpp:617 port/frontend/shell/settings.cpp:692 port/frontend/shell/settings.cpp:693
+#: port/app/ingame3ds.cpp:626 port/frontend/shell/settings.cpp:692 port/frontend/shell/settings.cpp:693
 #, menu
 msgid "Artwork around the screen."
 msgstr "Εικόνα γύρω από την οθόνη, ποτέ πάνω της."
 
-#: port/app/ingame3ds.cpp:621
+#: port/app/ingame3ds.cpp:630
 #, menu
 msgid "Screens and border"
 msgstr "Οθόνες και πλαίσιο"
 
-#: port/app/ingame3ds.cpp:622
+#: port/app/ingame3ds.cpp:631
 #, menu
 msgid "Screen layout, main screen and border."
 msgstr "Η διάταξη των οθονών, ποια είναι η κύρια, και το πλαίσιο."
 
 #. the first start's steps, as the bar at the top right names them
-#: port/app/ingame3ds.cpp:623 port/frontend/shell/firststart.cpp:31 port/frontend/shell/pages.cpp:787 port/frontend/shell/porpoise_rows.cpp:704 port/frontend/shell/settings.cpp:1709
+#: port/app/ingame3ds.cpp:632 port/frontend/shell/firststart.cpp:31 port/frontend/shell/pages.cpp:787 port/frontend/shell/porpoise_rows.cpp:704 port/frontend/shell/settings.cpp:1709
 #, menu
 msgid "Layout"
 msgstr "Διάταξη"
 
-#: port/app/ingame3ds.cpp:624
+#: port/app/ingame3ds.cpp:633
 #, menu
 msgid "How the two screens fit on the TV. In the game, touchpad click + R1 changes it."
 msgstr "Πώς μοιράζονται οι δύο οθόνες την τηλεόραση. Μέσα στο παιχνίδι, κλικ στην επιφάνεια αφής + R1 πηγαίνει στην επόμενη."
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame3ds.cpp:626
+#: port/app/ingame3ds.cpp:635
 #, menu
 msgid "Bottom"
 msgstr "Κάτω"
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame3ds.cpp:626
+#: port/app/ingame3ds.cpp:635
 #, menu
 msgid "Top"
 msgstr "Πάνω"
 
-#: port/app/ingame3ds.cpp:627
+#: port/app/ingame3ds.cpp:636
 #, menu
 msgid "Which screen goes on top. In the game, touchpad click + L1 swaps them."
 msgstr "Ποια οθόνη παίρνει τη θέση της πάνω. Μέσα στο παιχνίδι, κλικ στην επιφάνεια αφής + L1 τις εναλλάσσει."
 
-#: port/app/ingame3ds.cpp:629
+#: port/app/ingame3ds.cpp:638
 #, menu
 msgid "Artwork around the screens. Also in Settings > Screens."
 msgstr "Γραφικά γύρω από τις οθόνες, ποτέ πάνω τους. Και στις Ρυθμίσεις > Οθόνες του launcher."
 
-#: port/app/ingame3ds.cpp:633 port/frontend/shell/settings.cpp:941
+#: port/app/ingame3ds.cpp:642 port/frontend/shell/settings.cpp:941
 #, menu
 msgid "Screen rotation"
 msgstr "Περιστροφή οθονών"
 
-#: port/app/ingame3ds.cpp:634
+#: port/app/ingame3ds.cpp:643
 #, menu
 msgid "For games played with the DS held sideways, like a book. Both screens turn together."
 msgstr "Για τα παιχνίδια όπου το DS κρατιέται στο πλάι, σαν βιβλίο (Hotel Dusk): οι δύο οθόνες περιστρέφονται μαζί."
 
-#: port/app/ingame3ds.cpp:635
+#: port/app/ingame3ds.cpp:644
 #, menu
 msgid "For games played with the 3DS held sideways, like a book. Both screens and touch turn together."
 msgstr "Για τα παιχνίδια όπου το 3DS κρατιέται στο πλάι, σαν βιβλίο: οι δύο οθόνες περιστρέφονται μαζί, και η οθόνη αφής μαζί τους."
 
 #. the quick action that puts a gap between the two screens, and its state
-#: port/app/ingame3ds.cpp:638 port/app/ingame3ds.cpp:906 port/frontend/shell/settings.cpp:947
+#: port/app/ingame3ds.cpp:647 port/app/ingame3ds.cpp:926 port/frontend/shell/settings.cpp:947
 #, menu
 msgid "Screen gap"
 msgstr "Κενό οθονών"
 
-#: port/app/ingame3ds.cpp:639
+#: port/app/ingame3ds.cpp:648
 #, menu
 msgid "Adds a gap between the two screens, like the console's hinge."
 msgstr "Ένα κενό ανάμεσα στις δύο οθόνες όπου φαίνονται και οι δύο, όπως το κάνει ο μεντεσές της κονσόλας: η μία πάνω από την άλλη, δίπλα δίπλα ή γυρισμένες σαν βιβλίο."
 
-#: port/app/ingame3ds.cpp:642 port/frontend/shell/settings.cpp:951
+#: port/app/ingame3ds.cpp:651 port/frontend/shell/settings.cpp:951
 #, menu
 msgid "Touch without the bottom screen"
 msgstr "Αφή χωρίς την κάτω οθόνη"
 
-#: port/app/ingame3ds.cpp:643
+#: port/app/ingame3ds.cpp:652
 #, menu
 msgid "With only the top screen shown, the touchpad still touches the bottom screen, with a cursor on the top one."
 msgstr "Με μόνη την επάνω οθόνη, η επιφάνεια αφής αγγίζει όμως την κάτω, με τον δείκτη πάνω από την επάνω (Star Fox 64 3D)."
 
-#: port/app/ingame3ds.cpp:650
+#: port/app/ingame3ds.cpp:659
 #, menu
 msgid "How big the picture is on the TV, and its shape."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:651 port/frontend/shell/settings.cpp:686
+#: port/app/ingame3ds.cpp:660 port/frontend/shell/settings.cpp:686
 #, menu
 msgid "Size"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:652 port/frontend/shell/settings.cpp:687
+#: port/app/ingame3ds.cpp:661 port/frontend/shell/settings.cpp:687
 #, menu
 msgid "Fit makes it as large as the screen allows. Whole pixels keeps every pixel the same size, with a frame around it. Fill screen stretches it edge to edge."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:653 port/frontend/shell/settings.cpp:689
+#: port/app/ingame3ds.cpp:662 port/frontend/shell/settings.cpp:689
 #, menu
 msgid "Shape"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:654 port/frontend/shell/settings.cpp:690
+#: port/app/ingame3ds.cpp:663 port/frontend/shell/settings.cpp:690
 #, menu
 msgid "Original is the console's own. 4:3 is an old TV's. Square pixels shows them as the game draws them."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:664 port/frontend/shell/settings.cpp:266 port/frontend/shell/settings.cpp:344 port/frontend/shell/settings.cpp:557 port/frontend/shell/settings.cpp:2113
+#: port/app/ingame3ds.cpp:673 port/frontend/shell/settings.cpp:266 port/frontend/shell/settings.cpp:344 port/frontend/shell/settings.cpp:557 port/frontend/shell/settings.cpp:2113
 #, menu
 msgid "Emulator"
 msgstr "Εξομοιωτής"
 
 #. a group of an emulator's options in Settings: how many it holds, and how many are not the emulator's own values
-#: port/app/ingame3ds.cpp:664 port/frontend/shell/settings.cpp:2178 port/frontend/shell/settings.cpp:2204
+#: port/app/ingame3ds.cpp:673 port/frontend/shell/settings.cpp:2178 port/frontend/shell/settings.cpp:2204
 #, menu
 msgid "{0} option"
 msgid_plural "{0} options"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/app/ingame3ds.cpp:665
+#: port/app/ingame3ds.cpp:674
 #, menu
 msgid "Every option of this console's emulator. Changes apply now and are kept for every game on it."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:672 port/app/ingame3ds.cpp:685
+#: port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694
 #, menu
 msgid "The screen filter and the performance overlay."
 msgstr "Το φίλτρο οθόνης και η ένδειξη απόδοσης."
 
-#: port/app/ingame3ds.cpp:673 port/app/ingame3ds.cpp:686 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/settings.cpp:682 port/frontend/shell/settings.cpp:923
+#: port/app/ingame3ds.cpp:682 port/app/ingame3ds.cpp:695 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/settings.cpp:682 port/frontend/shell/settings.cpp:923
 #, menu
 msgid "Screen filter"
 msgstr "Φίλτρο οθόνης"
 
-#: port/app/ingame3ds.cpp:674 port/frontend/shell/settings.cpp:684
+#: port/app/ingame3ds.cpp:683 port/frontend/shell/settings.cpp:684
 #, menu
 msgid "Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too."
 msgstr "Το Ευκρινές κρατά τα pixel καθαρά και ομοιόμορφα. Το Απαλό τα αναμειγνύει. Το CRT δείχνει τις γραμμές και τα χρώματα μιας τηλεόρασης με καθοδικό σωλήνα, το Κυρτό CRT και το κυρτό της γυαλί."
 
-#: port/app/ingame3ds.cpp:676 port/app/ingame3ds.cpp:689 port/app/ingame3ds.cpp:702 port/frontend/shell/settings.cpp:843 port/frontend/shell/settings.cpp:844 port/frontend/shell/settings.cpp:918 port/frontend/shell/settings.cpp:919 port/frontend/shell/settings.cpp:932 port/frontend/shell/settings.cpp:933
+#: port/app/ingame3ds.cpp:685 port/app/ingame3ds.cpp:698 port/app/ingame3ds.cpp:711 port/frontend/shell/settings.cpp:843 port/frontend/shell/settings.cpp:844 port/frontend/shell/settings.cpp:918 port/frontend/shell/settings.cpp:919 port/frontend/shell/settings.cpp:932 port/frontend/shell/settings.cpp:933
 #, menu
 msgid "Shows frame rate and speed in the top-left corner."
 msgstr "Ο ρυθμός καρέ και η ταχύτητα της εξομοίωσης, στην πάνω αριστερή γωνία."
 
-#: port/app/ingame3ds.cpp:687
+#: port/app/ingame3ds.cpp:696
 #, menu
 msgid "How the DS screens are scaled. Sharp keeps pixels crisp and even, Smooth blends them, Square pixels can look uneven."
 msgstr "Πώς κλιμακώνονται στην τηλεόραση οι οθόνες 256 x 192 του DS. Το Ευκρινές κρατά κάθε pixel τετράγωνο και ίσο· το Απαλό τα αναμειγνύει· τα Τετράγωνα pixel παίρνουν το πλησιέστερο, άνισα στα περισσότερα μεγέθη."
 
-#: port/app/ingame3ds.cpp:694
+#: port/app/ingame3ds.cpp:703
 #, menu
 msgid "Internal resolution, texture filter and the performance overlay."
 msgstr "Εσωτερική ανάλυση, φίλτρο υφών και η ένδειξη απόδοσης."
 
-#: port/app/ingame3ds.cpp:695 port/frontend/shell/porpoise_rows.cpp:98 port/frontend/shell/settings.cpp:798 port/frontend/shell/settings.cpp:848
+#: port/app/ingame3ds.cpp:704 port/frontend/shell/porpoise_rows.cpp:98 port/frontend/shell/settings.cpp:798 port/frontend/shell/settings.cpp:848
 #, menu
 msgid "Internal resolution"
 msgstr "Εσωτερική ανάλυση"
 
-#: port/app/ingame3ds.cpp:696
+#: port/app/ingame3ds.cpp:705
 #, menu
 msgid "Higher draws 3D scenes sharper but needs more power."
 msgstr "Σε τι μέγεθος σχεδιάζονται οι 3D σκηνές πριν κλιμακωθούν στην τηλεόραση. Μεγαλύτερη είναι πιο καθαρή και ζητά περισσότερα από τη GPU."
 
-#: port/app/ingame3ds.cpp:697 port/frontend/shell/settings.cpp:808
+#: port/app/ingame3ds.cpp:706 port/frontend/shell/settings.cpp:808
 #, menu
 msgid "Texture filter"
 msgstr "Φίλτρο υφών"
 
-#: port/app/ingame3ds.cpp:698
+#: port/app/ingame3ds.cpp:707
 #, menu
 msgid "Smooths textures. If a game stutters, try None first."
 msgstr "Λειαίνει τις υφές όταν μεγεθύνονται. Η πιο απαιτητική ρύθμιση εδώ: αν ένα παιχνίδι κολλάει, δοκιμάστε πρώτα το Κανένα."
 
 #. no speed limit
-#: port/app/ingame3ds.cpp:706 port/eden/ingame.cpp:594 port/frontend/shell/settings.cpp:1129
+#: port/app/ingame3ds.cpp:715 port/eden/ingame.cpp:594 port/frontend/shell/settings.cpp:1129
 #, menu
 msgid "Speed limit"
 msgstr "Όριο ταχύτητας"
 
 #. no speed limit
-#: port/app/ingame3ds.cpp:706 port/app/ingame3ds.cpp:709 port/eden/ingame.cpp:536 port/frontend/shell/settings.cpp:1128
+#: port/app/ingame3ds.cpp:715 port/app/ingame3ds.cpp:718 port/eden/ingame.cpp:536 port/frontend/shell/settings.cpp:1128
 #, menu
 msgctxt "speed limit"
 msgid "None"
 msgstr "Κανένα"
 
-#: port/app/ingame3ds.cpp:707 port/eden/ingame.cpp:595
+#: port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:595
 #, menu
 msgid "Above 100% speeds through slow parts. None runs as fast as possible. This game only."
 msgstr "Πάνω από 100% επιταχύνει τις αργές σκηνές· το Κανένα τρέχει όσο γρήγορα μπορεί το PS5. Μόνο για αυτό το παιχνίδι."
 
-#: port/app/ingame3ds.cpp:711 port/app/ingame3ds.cpp:714 port/eden/ingame.cpp:593
+#: port/app/ingame3ds.cpp:720 port/app/ingame3ds.cpp:723 port/eden/ingame.cpp:593
 #, menu
 msgid "Speed"
 msgstr "Ταχύτητα"
 
-#: port/app/ingame3ds.cpp:711 port/eden/ingame.cpp:593 port/frontend/shell/settings.cpp:1129
+#: port/app/ingame3ds.cpp:720 port/eden/ingame.cpp:593 port/frontend/shell/settings.cpp:1129
 #, menu
 msgid "How fast the game may run."
 msgstr "Πόσο γρήγορα μπορεί να τρέξει το παιχνίδι."
 
-#: port/app/ingame3ds.cpp:714
+#: port/app/ingame3ds.cpp:723
 #, menu
 msgid "CPU clock and speed limit."
 msgstr "Το ρολόι της εξομοιωμένης CPU και πόσο γρήγορα μπορεί να τρέξει το παιχνίδι."
 
-#: port/app/ingame3ds.cpp:715 port/frontend/shell/porpoise_rows.cpp:341 port/frontend/shell/settings.cpp:1097
+#: port/app/ingame3ds.cpp:724 port/frontend/shell/porpoise_rows.cpp:341 port/frontend/shell/settings.cpp:1097
 #, menu
 msgid "CPU clock"
 msgstr "Ρολόι CPU"
 
-#: port/app/ingame3ds.cpp:716
+#: port/app/ingame3ds.cpp:725
 #, menu
 msgid "Lower can help a slow game reach full speed. Higher smooths games that dropped frames on the 3DS."
 msgstr "Κάτω από 100% μπορεί να φέρει ένα αργό παιχνίδι σε πλήρη ταχύτητα· πάνω από αυτό εξομαλύνει παιχνίδια που έχαναν καρέ στο 3DS."
 
-#: port/app/ingame3ds.cpp:722
+#: port/app/ingame3ds.cpp:731
 #, menu
 msgid "Save states"
 msgstr "Αποθηκευμένες καταστάσεις"
 
-#: port/app/ingame3ds.cpp:722 port/app/ingame3ds.cpp:902 port/app/ingame3ds.cpp:903
+#: port/app/ingame3ds.cpp:731 port/app/ingame3ds.cpp:922 port/app/ingame3ds.cpp:923
 #, menu
 msgid "Slot {0}"
 msgstr "Θέση {0}"
 
-#: port/app/ingame3ds.cpp:723
+#: port/app/ingame3ds.cpp:732
 #, menu
 msgid "Save exactly where you are and come back later. Five slots per game."
 msgstr "Πέντε θέσεις για αυτό το παιχνίδι: αποθηκεύστε ακριβώς εκεί που βρίσκεστε και επιστρέψτε εκεί."
 
 #. a save state slot's number, then when it was saved (or empty)
-#: port/app/ingame3ds.cpp:725
+#: port/app/ingame3ds.cpp:734
 #, menu
 msgid "Slot"
 msgstr "Θέση"
 
 #. a save state slot's number, then when it was saved (or empty)
-#: port/app/ingame3ds.cpp:725
+#: port/app/ingame3ds.cpp:734
 #, menu
 msgid "(empty)"
 msgstr "(κενή)"
 
-#: port/app/ingame3ds.cpp:726
+#: port/app/ingame3ds.cpp:735
 #, menu
 msgid "The slot to save to or load from. In the game, touchpad click + Square saves, and holding touchpad click + Triangle loads."
 msgstr "Σε ποια από τις πέντε θέσεις του παιχνιδιού θα αποθηκεύετε ή από ποια θα φορτώνετε. Μέσα στο παιχνίδι, κλικ στην επιφάνεια αφής + Τετράγωνο αποθηκεύει σε αυτή, και κλικ στην επιφάνεια αφής + Τρίγωνο κρατημένο φορτώνει από αυτή."
 
-#: port/app/ingame3ds.cpp:727
+#: port/app/ingame3ds.cpp:736
 #, menu
 msgid "Save to this slot"
 msgstr "Αποθήκευση σε αυτή τη θέση"
 
-#: port/app/ingame3ds.cpp:728
+#: port/app/ingame3ds.cpp:737
 #, menu
 msgid "Saves now, replacing what is in the slot. Keep saving in the game too: updates may not load old states."
 msgstr "Αποθηκεύει το παιχνίδι όπως είναι τώρα, αντικαθιστώντας ό,τι είχε η θέση. Νεότερες εκδόσεις της εφαρμογής ίσως να μην το φορτώνουν: συνεχίστε να αποθηκεύετε και μέσα στο παιχνίδι."
 
-#: port/app/ingame3ds.cpp:730 port/frontend/shell/porpoise_rows.cpp:360 port/frontend/shell/settings.cpp:349 port/frontend/shell/settings.cpp:360 port/frontend/shell/settings.cpp:364
+#: port/app/ingame3ds.cpp:739 port/frontend/shell/porpoise_rows.cpp:360 port/frontend/shell/settings.cpp:349 port/frontend/shell/settings.cpp:360 port/frontend/shell/settings.cpp:364
 #, menu
 msgid "Cheats"
 msgstr "Κωδικοί"
 
-#: port/app/ingame3ds.cpp:731
+#: port/app/ingame3ds.cpp:740
 #, menu
 msgid "The game's cheats, from cheats/<game file>.cht in its system's folder (RetroArch's format)."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:732
+#: port/app/ingame3ds.cpp:741
 #, menu
 msgid "The game's cheats, from melonds/cheats/<game file>.mch (melonDS's format)."
 msgstr "Οι κωδικοί του παιχνιδιού, από το melonds/cheats/<αρχείο παιχνιδιού>.mch (μορφή του melonDS)."
 
-#: port/app/ingame3ds.cpp:733
+#: port/app/ingame3ds.cpp:742
 #, menu
 msgid "The game's cheats, from azahar/cheats/<title ID>.txt (Gateway format)."
 msgstr "Οι κωδικοί του παιχνιδιού, από το azahar/cheats/<ID τίτλου>.txt (μορφή Gateway)."
 
-#: port/app/ingame3ds.cpp:736
+#: port/app/ingame3ds.cpp:745
 #, menu
 msgid "Cross, Left or Right turns it on or off. It is remembered."
 msgstr "Ο Σταυρός, το αριστερά ή το δεξιά τον ενεργοποιεί ή τον απενεργοποιεί αμέσως· κρατιέται για την επόμενη φορά."
 
-#: port/app/ingame3ds.cpp:738
+#: port/app/ingame3ds.cpp:747
 #, menu
 msgid "No cheats for this game"
 msgstr "Κανένας κωδικός για αυτό το παιχνίδι"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame3ds.cpp:740
+#: port/app/ingame3ds.cpp:749
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:741
+#: port/app/ingame3ds.cpp:750
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
 msgstr ""
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame3ds.cpp:743
+#: port/app/ingame3ds.cpp:752
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
 msgstr ""
 
 #. how many of the game's cheats are on: {0} of {1}
-#: port/app/ingame3ds.cpp:746
+#: port/app/ingame3ds.cpp:755
 #, menu
 msgid "{0} of {1} on"
 msgstr "Ενεργοί: {0} από {1}"
 
-#: port/app/ingame3ds.cpp:753
+#: port/app/ingame3ds.cpp:762
 #, menu
 msgid "Achievements"
 msgstr "Επιτεύγματα"
 
-#: port/app/ingame3ds.cpp:753 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:328 port/frontend/shell/pages.cpp:945 port/frontend/shell/pages.cpp:1347 port/frontend/shell/shell.cpp:3317
+#: port/app/ingame3ds.cpp:762 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:328 port/frontend/shell/pages.cpp:945 port/frontend/shell/pages.cpp:1347 port/frontend/shell/shell.cpp:3317
 #, menu
 msgid "{0} of {1}"
 msgstr "{0} από {1}"
 
-#: port/app/ingame3ds.cpp:754
+#: port/app/ingame3ds.cpp:763
 #, menu
 msgid "This game's RetroAchievements."
 msgstr "Τα RetroAchievements αυτού του παιχνιδιού."
 
-#: port/app/ingame3ds.cpp:760
+#: port/app/ingame3ds.cpp:769
 #, menu
 msgid "Earned"
 msgstr "Κερδήθηκε"
 
-#: port/app/ingame3ds.cpp:760
+#: port/app/ingame3ds.cpp:769
 #, menu
 msgid "Earned {0}"
 msgstr "Κερδήθηκε στις {0}"
 
-#: port/app/ingame3ds.cpp:760
+#: port/app/ingame3ds.cpp:769
 #, menu
 msgid "{0} point"
 msgid_plural "{0} points"
 msgstr[0] "{0} πόντος"
 msgstr[1] "{0} πόντοι"
 
-#: port/app/ingame3ds.cpp:764
+#: port/app/ingame3ds.cpp:773
 #, menu
 msgid "No achievements"
 msgstr "Κανένα επίτευγμα"
 
-#: port/app/ingame3ds.cpp:765
+#: port/app/ingame3ds.cpp:774
 #, menu
 msgid "RetroAchievements has no set for this game yet."
 msgstr "Το RetroAchievements δείχνει τα επιτεύγματα ενός παιχνιδιού μόλις υπάρξει σετ για αυτό."
 
-#: port/app/ingame3ds.cpp:770
+#: port/app/ingame3ds.cpp:779
 #, menu
 msgid "Scan an amiibo when the game asks for one."
 msgstr "Ακουμπήστε ένα dump amiibo στον αναγνώστη του 3DS όταν το ζητήσει το παιχνίδι."
 
-#: port/app/ingame3ds.cpp:774
+#: port/app/ingame3ds.cpp:783
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it."
 msgstr "Αριστερά και δεξιά επιλέγουν ένα dump amiibo· ο Σταυρός το ακουμπά στον αναγνώστη."
 
-#: port/app/ingame3ds.cpp:775
+#: port/app/ingame3ds.cpp:784
 #, menu
 msgid "Remove amiibo"
 msgstr "Απομάκρυνση του amiibo"
 
-#: port/app/ingame3ds.cpp:775
+#: port/app/ingame3ds.cpp:784
 #, menu
 msgid "Takes the amiibo off the reader."
 msgstr "Απομακρύνει το amiibo από τον αναγνώστη, σαν να το σηκώνατε."
 
-#: port/app/ingame3ds.cpp:787 port/frontend/shell/settings.cpp:252 port/frontend/shell/settings.cpp:331
+#: port/app/ingame3ds.cpp:790 port/main_ps5.cpp:629
+#, menu
+msgid "e-Reader cards"
+msgstr "Κάρτες e-Reader"
+
+#: port/app/ingame3ds.cpp:791
+#, menu
+msgid "Scan a card when the e-Reader asks for one."
+msgstr "Σαρώστε μια κάρτα όταν τη ζητήσει το e-Reader."
+
+#: port/app/ingame3ds.cpp:792
+#, menu
+msgid "Card"
+msgstr "Κάρτα"
+
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+#: port/app/ingame3ds.cpp:794
+#, menu
+msgid "Put e-Reader cards (.raw or .bin) in {0}/ereader to scan them here."
+msgstr "Βάλτε κάρτες e-Reader (.raw ή .bin) στο {0}/ereader για να τις σαρώνετε εδώ."
+
+#: port/app/ingame3ds.cpp:795
+#, menu
+msgid "Left and Right choose a card. Cross scans it."
+msgstr "Αριστερά και δεξιά επιλέγουν μια κάρτα· ο Σταυρός τη σαρώνει."
+
+#: port/app/ingame3ds.cpp:807 port/frontend/shell/settings.cpp:252 port/frontend/shell/settings.cpp:331
 #, menu
 msgid "Sound"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:787
+#: port/app/ingame3ds.cpp:807
 #, menu
 msgid "The game's sound, and the emulator's sound options."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:794
+#: port/app/ingame3ds.cpp:814
 #, menu
 msgid "Stick deadzone and button layout."
 msgstr "Η νεκρή ζώνη του αριστερού μοχλού και πού βρίσκονται τα A και B."
 
-#: port/app/ingame3ds.cpp:795 port/app/ingame3ds.cpp:806 port/app/ingame3ds.cpp:816 port/eden/ingame.cpp:610 port/frontend/shell/settings.cpp:993 port/frontend/shell/settings.cpp:1045
+#: port/app/ingame3ds.cpp:815 port/app/ingame3ds.cpp:826 port/app/ingame3ds.cpp:836 port/eden/ingame.cpp:610 port/frontend/shell/settings.cpp:993 port/frontend/shell/settings.cpp:1045
 #, menu
 msgid "Stick deadzone"
 msgstr "Νεκρή ζώνη μοχλού"
 
-#: port/app/ingame3ds.cpp:796 port/app/ingame3ds.cpp:807 port/frontend/shell/settings.cpp:1047
+#: port/app/ingame3ds.cpp:816 port/app/ingame3ds.cpp:827 port/frontend/shell/settings.cpp:1047
 #, menu
 msgid "How far the left stick moves before it presses the D-pad. Raise it if there is drift."
 msgstr "Πόσο κινείται ο αριστερός μοχλός πριν πατήσει τα κατευθυντικά του DS. Αυξήστε το αν μια κατεύθυνση μένει πατημένη όταν αφήνετε τον μοχλό."
 
-#: port/app/ingame3ds.cpp:798
+#: port/app/ingame3ds.cpp:818
 #, menu
 msgid "A on Circle and B on Cross like Nintendo's layout, or swapped, with X and Y swapped too."
 msgstr "A στον Κύκλο και B στο Χ, όπου τα βάζει η Nintendo, ή ανάποδα, με τα X και Y αντεστραμμένα αντίστοιχα."
 
 #. the DS's lid, closed or open
-#: port/app/ingame3ds.cpp:802
+#: port/app/ingame3ds.cpp:822
 #, menu
 msgid "Lid closed"
 msgstr "Καπάκι κλειστό"
 
-#: port/app/ingame3ds.cpp:803
+#: port/app/ingame3ds.cpp:823
 #, menu
 msgid "Lid, stick deadzone and button layout. Hold R3 to blow into the mic."
 msgstr "Το καπάκι, η νεκρή ζώνη του αριστερού μοχλού και πού βρίσκονται τα A και B. Κρατήστε πατημένο το R3 για να φυσήξετε στο μικρόφωνο."
 
-#: port/app/ingame3ds.cpp:804
+#: port/app/ingame3ds.cpp:824
 #, menu
 msgid "Lid"
 msgstr "Καπάκι"
 
-#: port/app/ingame3ds.cpp:804
+#: port/app/ingame3ds.cpp:824
 #, menu
 msgid "Closed"
 msgstr "Κλειστό"
 
-#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:482 port/frontend/shell/shell.cpp:1993 port/frontend/shell/shell.cpp:2031 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2050 port/frontend/shell/shell.cpp:2056 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2096 port/frontend/shell/timeline.cpp:496 port/frontend/shell/timeline.cpp:1343
+#: port/app/ingame3ds.cpp:824 port/frontend/shell/orbit.cpp:482 port/frontend/shell/shell.cpp:1993 port/frontend/shell/shell.cpp:2031 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2050 port/frontend/shell/shell.cpp:2056 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2096 port/frontend/shell/timeline.cpp:496 port/frontend/shell/timeline.cpp:1343
 #, menu
 msgid "Open"
 msgstr "Άνοιγμα"
 
-#: port/app/ingame3ds.cpp:805
+#: port/app/ingame3ds.cpp:825
 #, menu
 msgid "Closes the DS lid for games that ask you to. Choose it again to open it."
 msgstr "Κλείνει το καπάκι του DS, για τα παιχνίδια που το ζητούν· το DS κοιμάται μέχρι να ανοίξει. Επιλέξτε το ξανά για να ανοίξει."
 
-#: port/app/ingame3ds.cpp:809
+#: port/app/ingame3ds.cpp:829
 #, menu
 msgid "A on Circle and B on Cross as on the DS, or swapped, with X and Y swapped too."
 msgstr "Το A στον Κύκλο και το B στον Σταυρό, όπου τα έχει το DS, ή αντίστροφα, με τα X και Y ανάλογα εναλλαγμένα."
 
-#: port/app/ingame3ds.cpp:813
+#: port/app/ingame3ds.cpp:833
 #, menu
 msgid "Motion controls, stick deadzone and button layout."
 msgstr "Χειρισμός με κίνηση, νεκρή ζώνη των μοχλών και πού είναι τα A και B."
 
-#: port/app/ingame3ds.cpp:817
+#: port/app/ingame3ds.cpp:837
 #, menu
 msgid "How far a stick moves before the game sees it. Raise it if there is drift."
 msgstr "Πόσο κινείται ένας μοχλός πριν το καταλάβει το παιχνίδι. Αυξήστε την αν κάτι μετακινείται μόνο του όταν τον αφήνετε."
 
-#: port/app/ingame3ds.cpp:819
+#: port/app/ingame3ds.cpp:839
 #, menu
 msgid "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapped too."
 msgstr "A στον Κύκλο και B στον Σταυρό, όπου τα έχει το 3DS, ή αντίστροφα, με τα X και Y ανάλογα εναλλαγμένα."
 
-#: port/app/ingame3ds.cpp:825 port/eden/ingame.cpp:615
+#: port/app/ingame3ds.cpp:845 port/eden/ingame.cpp:615
 #, menu
 msgid "Puts every button back to default. Hold Cross to confirm."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:841
+#: port/app/ingame3ds.cpp:861
 #, menu
 msgid "Auto: {0}"
 msgstr ""
 
 #. the Buttons page's row that plugs a special controller in, for this game: Auto, Standard, the Zapper...
-#: port/app/ingame3ds.cpp:843 port/frontend/shell/porpoise_rows.cpp:308
+#: port/app/ingame3ds.cpp:863 port/frontend/shell/porpoise_rows.cpp:308
 #, menu
 msgid "Controller"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:844
+#: port/app/ingame3ds.cpp:864
 #, menu
 msgid "The controller plugged into the console for this game. Auto picks the one the game was made for, such as the Zapper for Duck Hunt."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:848
+#: port/app/ingame3ds.cpp:868
 #, menu
 msgid "What the DualSense does for the controller plugged in."
 msgstr ""
 
 #. a row that takes how the DualSense is held now as level, for a game played by tilting it
-#: port/app/ingame3ds.cpp:851
+#: port/app/ingame3ds.cpp:871
 #, menu
 msgid "Level the motion"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:852
+#: port/app/ingame3ds.cpp:872
 #, menu
 msgid "Hold the DualSense as you like to play, then press Cross. The game sees it as held level from there."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:865
+#: port/app/ingame3ds.cpp:885
 #, menu
 msgid "Load this slot"
 msgstr "Φόρτωση αυτής της θέσης"
 
-#: port/app/ingame3ds.cpp:866
+#: port/app/ingame3ds.cpp:886
 #, menu
 msgid "Goes back to when the slot was saved. Progress since then is lost. Hold Cross."
 msgstr "Επιστρέφει στη στιγμή που αποθηκεύτηκε η θέση. Ό,τι έγινε από τότε χάνεται, γι’ αυτό ο Σταυρός κρατιέται πατημένος."
 
-#: port/app/ingame3ds.cpp:869
+#: port/app/ingame3ds.cpp:889
 #, menu
 msgid "Undo the last load"
 msgstr "Αναίρεση της τελευταίας φόρτωσης"
 
-#: port/app/ingame3ds.cpp:870
+#: port/app/ingame3ds.cpp:890
 #, menu
 msgid "Goes back to just before the last load. Progress since that load is lost. Hold Cross."
 msgstr "Επιστρέφει στη στιγμή πριν από την τελευταία φόρτωση, σαν να μην είχε γίνει. Ό,τι έγινε από τη φόρτωση και μετά χάνεται, γι’ αυτό ο Σταυρός κρατιέται πατημένος."
 
-#: port/app/ingame3ds.cpp:880 port/frontend/shell/settings.cpp:1978
+#: port/app/ingame3ds.cpp:900 port/frontend/shell/settings.cpp:1978
 #, menu
 msgid "The touch screen"
 msgstr "Η οθόνη αφής"
 
-#: port/app/ingame3ds.cpp:880 port/frontend/shell/settings.cpp:1978
+#: port/app/ingame3ds.cpp:900 port/frontend/shell/settings.cpp:1978
 #, menu
 msgid "The bottom screen"
 msgstr "Η κάτω οθόνη"
 
-#: port/app/ingame3ds.cpp:883
+#: port/app/ingame3ds.cpp:903
 #, menu
 msgid "Settings for this game only"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:884
+#: port/app/ingame3ds.cpp:904
 #, menu
 msgid "On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:902
+#: port/app/ingame3ds.cpp:922
 #, menu
 msgid "Save state"
 msgstr "Αποθήκευση κατάστασης"
 
-#: port/app/ingame3ds.cpp:903
+#: port/app/ingame3ds.cpp:923
 #, menu
 msgid "Load state"
 msgstr "Φόρτωση κατάστασης"
 
-#: port/app/ingame3ds.cpp:903
+#: port/app/ingame3ds.cpp:923
 #, menu
 msgid "Slot {0} empty"
 msgstr "Θέση {0} κενή"
 
-#: port/app/ingame3ds.cpp:911
+#: port/app/ingame3ds.cpp:931
 #, menu
 msgid "Reset"
 msgstr ""
@@ -2500,38 +2526,38 @@ msgstr ""
 #. Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
 #. {0} is the version the last update replaced, as in 5.0.0
 #. no save of this Switch game in standalone ProsperoEden or on a USB drive
-#: port/app/ingame3ds.cpp:911 port/frontend/shell/pages.cpp:650 port/frontend/shell/pages.cpp:1665 port/frontend/shell/pages.cpp:1667 port/frontend/shell/porpoise_rows.cpp:1639 port/frontend/shell/settings.cpp:531 port/frontend/shell/settings.cpp:1015 port/frontend/shell/settings.cpp:1065 port/frontend/shell/settings.cpp:1397 port/frontend/shell/settings.cpp:1408 port/frontend/shell/settings.cpp:1422 port/frontend/shell/settings.cpp:1473 port/frontend/shell/settings.cpp:1528 port/frontend/shell/settings.cpp:1570 port/frontend/shell/settings.cpp:1672 port/frontend/shell/settings.cpp:1892 port/frontend/shell/settings.cpp:1947 port/frontend/shell/settings.cpp:1950 port/frontend/shell/settings.cpp:2080 port/frontend/shell/settings.cpp:2091 port/frontend/shell/settings.cpp:2214 port/frontend/shell/settings.cpp:2357 port/frontend/shell/settings.cpp:2397 port/frontend/shell/settings.cpp:2423 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
+#: port/app/ingame3ds.cpp:931 port/frontend/shell/pages.cpp:650 port/frontend/shell/pages.cpp:1665 port/frontend/shell/pages.cpp:1667 port/frontend/shell/porpoise_rows.cpp:1639 port/frontend/shell/settings.cpp:531 port/frontend/shell/settings.cpp:1015 port/frontend/shell/settings.cpp:1065 port/frontend/shell/settings.cpp:1397 port/frontend/shell/settings.cpp:1408 port/frontend/shell/settings.cpp:1422 port/frontend/shell/settings.cpp:1473 port/frontend/shell/settings.cpp:1528 port/frontend/shell/settings.cpp:1570 port/frontend/shell/settings.cpp:1672 port/frontend/shell/settings.cpp:1892 port/frontend/shell/settings.cpp:1947 port/frontend/shell/settings.cpp:1950 port/frontend/shell/settings.cpp:2080 port/frontend/shell/settings.cpp:2091 port/frontend/shell/settings.cpp:2214 port/frontend/shell/settings.cpp:2357 port/frontend/shell/settings.cpp:2397 port/frontend/shell/settings.cpp:2423 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
 #, menu
 msgid "Hold Cross"
 msgstr "Κρατήστε τον Σταυρό"
 
-#: port/app/ingame3ds.cpp:912
+#: port/app/ingame3ds.cpp:932
 #, menu
 msgid "Restarts the game, as the console's reset button does. What isn't saved is lost."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:918
+#: port/app/ingame3ds.cpp:938
 #, menu
 msgid "Slot {0}: {1}"
 msgstr "Θέση {0}: {1}"
 
-#: port/app/ingame3ds.cpp:1055 port/app/ingame3ds.cpp:1431
+#: port/app/ingame3ds.cpp:1075 port/app/ingame3ds.cpp:1470
 #, menu
 msgid "Slot {0} is empty"
 msgstr "Η θέση {0} είναι κενή"
 
-#: port/app/ingame3ds.cpp:1063 port/app/ingame3ds.cpp:1436
+#: port/app/ingame3ds.cpp:1083 port/app/ingame3ds.cpp:1475
 #, menu
 msgid "Saving…"
 msgstr "Αποθήκευση…"
 
-#: port/app/ingame3ds.cpp:1063 port/app/ingame3ds.cpp:1069 port/app/ingame3ds.cpp:1436 port/app/loading_screen.h:76
+#: port/app/ingame3ds.cpp:1083 port/app/ingame3ds.cpp:1089 port/app/ingame3ds.cpp:1475 port/app/loading_screen.h:76
 #, menu
 msgid "Loading…"
 msgstr "Φόρτωση…"
 
 #. the in-game menu's badge: the game waits behind the menu
-#: port/app/ingame3ds.cpp:1143
+#: port/app/ingame3ds.cpp:1167
 #, menu
 msgid "Paused"
 msgstr "Σε παύση"
@@ -2601,33 +2627,33 @@ msgid "Fill screen"
 msgstr ""
 
 #. the 3DS borders' names (artwork around the screens)
-#: port/app/ingame3ds.h:182 port/frontend/shell/settings.cpp:54
+#: port/app/ingame3ds.h:187 port/frontend/shell/settings.cpp:54
 #, menu
 msgctxt "border"
 msgid "None"
 msgstr "Κανένα"
 
 #. the 3DS borders' names (artwork around the screens)
-#: port/app/ingame3ds.h:182 port/frontend/shell/settings.cpp:54
+#: port/app/ingame3ds.h:187 port/frontend/shell/settings.cpp:54
 #, menu
 msgctxt "border"
 msgid "Midnight"
 msgstr "Μεσάνυχτα"
 
 #. the 3DS borders' names (artwork around the screens)
-#: port/app/ingame3ds.h:183 port/frontend/shell/settings.cpp:54
+#: port/app/ingame3ds.h:188 port/frontend/shell/settings.cpp:54
 #, menu
 msgctxt "border"
 msgid "Waves"
 msgstr "Κύματα"
 
-#: port/app/ingame3ds.h:183 port/frontend/shell/settings.cpp:55
+#: port/app/ingame3ds.h:188 port/frontend/shell/settings.cpp:55
 #, menu
 msgctxt "border"
 msgid "Aurora"
 msgstr "Σέλας"
 
-#: port/app/ingame3ds.h:183 port/frontend/shell/settings.cpp:55
+#: port/app/ingame3ds.h:188 port/frontend/shell/settings.cpp:55
 #, menu
 msgctxt "border"
 msgid "Shell"
@@ -3467,25 +3493,25 @@ msgid "Not an amiibo dump"
 msgstr "Δεν είναι dump amiibo"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:308 port/libretro/game.cpp:1322
+#: port/azahar/core.cpp:308 port/libretro/game.cpp:1398
 #, menu
 msgid "{0}: on"
 msgstr "{0}: ενεργό"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:308 port/libretro/game.cpp:1322
+#: port/azahar/core.cpp:308 port/libretro/game.cpp:1398
 #, menu
 msgid "{0}: off"
 msgstr "{0}: ανενεργό"
 
 #. how a save state's save or load went
-#: port/azahar/core.cpp:344 port/libretro/game.cpp:838 port/melonds/core.cpp:592
+#: port/azahar/core.cpp:344 port/libretro/game.cpp:875 port/melonds/core.cpp:592
 #, menu
 msgid "Loaded slot {0}"
 msgstr "Η θέση {0} φορτώθηκε"
 
 #. how a save state's save or load went
-#: port/azahar/core.cpp:344 port/libretro/game.cpp:832 port/melonds/core.cpp:575
+#: port/azahar/core.cpp:344 port/libretro/game.cpp:869 port/melonds/core.cpp:575
 #, menu
 msgid "Saved slot {0}"
 msgstr "Αποθηκεύτηκε στη θέση {0}"
@@ -3495,18 +3521,18 @@ msgstr "Αποθηκεύτηκε στη θέση {0}"
 msgid "Made by another version"
 msgstr "Φτιάχτηκε από άλλη έκδοση"
 
-#: port/azahar/core.cpp:346 port/libretro/game.cpp:822 port/libretro/game.cpp:832 port/libretro/game.cpp:837 port/melonds/core.cpp:562 port/melonds/core.cpp:576 port/melonds/core.cpp:584 port/melonds/core.cpp:586
+#: port/azahar/core.cpp:346 port/libretro/game.cpp:859 port/libretro/game.cpp:869 port/libretro/game.cpp:874 port/libretro/game.cpp:923 port/melonds/core.cpp:562 port/melonds/core.cpp:576 port/melonds/core.cpp:584 port/melonds/core.cpp:586
 #, menu
 msgid "It did not work"
 msgstr "Δεν πέτυχε"
 
 #. how undoing the last load went
-#: port/azahar/core.cpp:348 port/libretro/game.cpp:822 port/melonds/core.cpp:557
+#: port/azahar/core.cpp:348 port/libretro/game.cpp:859 port/melonds/core.cpp:557
 #, menu
 msgid "Load undone"
 msgstr "Πίσω πριν από τη φόρτωση"
 
-#: port/azahar/core.cpp:351 port/libretro/game.cpp:838 port/melonds/core.cpp:592
+#: port/azahar/core.cpp:351 port/libretro/game.cpp:875 port/melonds/core.cpp:592
 #, menu
 msgid "Back where you left off"
 msgstr "Πίσω εκεί που σταματήσατε"
@@ -11086,7 +11112,7 @@ msgstr "Χωρίς μνήμη JIT ή εκτελέσιμη: τα παιχνίδι
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "Ούτε η μνήμη JIT του HEN σας ούτε εκτελέσιμη μνήμη ήταν δυνατό να δημιουργηθούν, οπότε τα παιχνίδια Wii U περνούν στον διερμηνέα του Cemu. Προσθέστε το PPSA99360 στη λίστα app jailbreak του HEN σας και ξεκινήστε ξανά το Playtendeux· οι Ρυθμίσεις > Διαγνωστικά λένε τι πήρε."
 
-#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:965 port/libretro/game.cpp:1081 port/main_ps5.cpp:800 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:965 port/libretro/game.cpp:1129 port/main_ps5.cpp:802 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "Ο εξομοιωτής αυτής της πλευράς δεν υπάρχει σε αυτό το αντίγραφο του Playtendeux."
 
@@ -12701,12 +12727,12 @@ msgid "This game"
 msgstr "Αυτό το παιχνίδι"
 
 #. a notification as a game on a libretro core stops because the PS5's GPU stopped drawing it
-#: port/libretro/game.cpp:961
+#: port/libretro/game.cpp:1009
 msgid "The game's graphics stopped working."
 msgstr "Η εικόνα του παιχνιδιού σταμάτησε (η συσκευή της GPU χάθηκε)."
 
 #. why a game in a .zip or .7z archive did not start: no file in it the system's emulator reads
-#: port/libretro/game.cpp:1031
+#: port/libretro/game.cpp:1079
 msgid "There is no game for this system in this archive, or the archive could not be read."
 msgstr "Δεν υπάρχει παιχνίδι για αυτό το σύστημα σε αυτό το αρχείο, ή το αρχείο δεν ήταν δυνατό να διαβαστεί."
 
@@ -12722,33 +12748,37 @@ msgstr "Αρχεία καταγραφής: {0}, {1}/log.txt"
 msgid "Boot log not written (/data is unreachable)"
 msgstr "Δεν γράφτηκε το αρχείο καταγραφής εκκίνησης (το /data δεν είναι προσβάσιμο)"
 
-#: port/main_ps5.cpp:687
+#: port/main_ps5.cpp:629
+msgid "Your e-Reader card dumps (.raw or .bin), for the GBA's e-Reader."
+msgstr "Τα dump των καρτών e-Reader σας (.raw ή .bin), για το e-Reader του GBA."
+
+#: port/main_ps5.cpp:689
 msgid "Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux."
 msgstr "Το Playtendeux δεν έχει πρόσβαση στο /data. Φορτώστε ένα HEN με το PPSA99360 στη λίστα app jailbreak του, ή το elfldr, και μετά ξεκινήστε ξανά το Playtendeux."
 
-#: port/main_ps5.cpp:807
+#: port/main_ps5.cpp:809
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "Αυτή η συνεδρία: Azahar (3DS)· το εξομοιωμένο Wii U του Cemu δεν έχει ξεκινήσει"
 
-#: port/main_ps5.cpp:832
+#: port/main_ps5.cpp:834
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "Αυτή η συνεδρία: melonDS (DS)· το εξομοιωμένο Wii U του Cemu δεν έχει ξεκινήσει"
 
-#: port/main_ps5.cpp:839
+#: port/main_ps5.cpp:841
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "Αυτή η συνεδρία: Cemu (Wii U)· ο πυρήνας του Azahar δεν έχει ξεκινήσει"
 
-#: port/main_ps5.cpp:849
+#: port/main_ps5.cpp:851
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "Χωρίς μνήμη JIT: τα παιχνίδια Wii U τρέχουν στον διερμηνέα, πολύ πιο αργά. Είναι το PPSA99360 στη λίστα app jailbreak του HEN σας;"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/main_ps5.cpp:916
+#: port/main_ps5.cpp:918
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "Το launcher δεν μπόρεσε να ξεκινήσει. Το αρχείο καταγραφής εκκίνησης στο {0}/logs λέει γιατί."
 
 #. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
-#: port/main_ps5.cpp:918
+#: port/main_ps5.cpp:920
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "Το launcher δεν μπόρεσε να ξεκινήσει: {0}. Το αρχείο καταγραφής εκκίνησης στο {1}/logs έχει περισσότερα."
 

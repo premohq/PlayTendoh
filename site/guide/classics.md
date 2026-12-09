@@ -83,6 +83,12 @@ The DualSense stands in for the NES's **Arkanoid paddle**, **Zapper** and **Powe
 and **Super Scope**, and **tilt** for the Game Boy games that read it, each plugged in for the games that
 use it.
 
+## e-Reader cards {#e-reader}
+
+Play the e-Reader's own cartridge on the GBA side, and its cards scan from the in-game menu: put your card
+dumps (`.raw` or `.bin`) in **`/data/playtendeux/launcher/ereader`**. When the e-Reader asks for a card,
+open the menu, **e-Reader cards > Card**, choose one with Left and Right and press Cross.
+
 ## RetroAchievements {#achievements}
 
 Sign in once in **Settings > Accounts and updates > RetroAchievements**, and the N64, SNES, NES, Game Boys,

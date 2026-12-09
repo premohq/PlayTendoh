@@ -914,6 +914,11 @@ namespace ps5libretro
 
 	bool TakesCheats() { return s.loaded && s.core->cheatReset && s.core->cheatSet; }
 
+	bool QueueEReaderCard(const std::vector<uint8_t>& card)
+	{
+		return s.loaded && s.core->ereaderQueueCard && !card.empty() && s.core->ereaderQueueCard(card.data(), card.size());
+	}
+
 	void SetCheats(const std::vector<std::string>& codes)
 	{
 		if (!TakesCheats())

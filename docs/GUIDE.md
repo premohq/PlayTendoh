@@ -504,6 +504,7 @@ progress, and goes straight into the app's folder for it:
 | Wii U, 3DS, DS and Switch games | each side's games folder, as **Settings > Game files** has it (not a network share) |
 | Switch keys, Switch firmware | Eden's `keys/` and `firmware/` |
 | Amiibo | `/data/playtendeux/launcher/amiibo` |
+| e-Reader cards (GBA) | `/data/playtendeux/launcher/ereader` |
 | 3DS camera | `/data/playtendeux/cores/azahar/camera`: the picture the 3DS's cameras see |
 | Launcher music | `/data/playtendeux/launcher/music` |
 
@@ -726,6 +727,7 @@ too: Playtendeux finds them and plays them where they are.
     ├── cache/                      RADV's shader cache (radv/), and archives/: the Wii U and 3DS
     │                               games unpacked from archives
     ├── amiibo/                     your amiibo dumps (.bin)
+    ├── ereader/                    your e-Reader card dumps (.raw, .bin), for the GBA's e-Reader
     ├── figures/                    Skylanders, Disney Infinity and LEGO Dimensions dumps (Wii U)
     ├── covers/                     game icons and box art (boxart/); switch/: the Switch's icons and names
     ├── music/                      your own launcher music (.mp3, .wav)

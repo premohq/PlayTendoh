@@ -82,6 +82,10 @@ namespace ps5ingame3ds
 		std::vector<std::string> s_amiibo; // under s_mutex, with the four below
 		std::vector<std::pair<std::string, bool>> s_cheats;
 		bool s_cheatsShown = true; // a libretro core's: only one that takes cheats has the page (SetCheatsShown)
+		bool s_cardsShown = false; // the GBA's e-Reader in a libretro core, under s_mutex with the three below (SetCards)
+		std::vector<std::string> s_cards;
+		std::string s_cardMessage;
+		int s_cardIndex = 0;
 		bool s_cheevosShown = false; // RetroAchievements, under s_mutex with the two below
 		std::string s_cheevosSummary;
 		std::vector<Achievement> s_cheevos;
@@ -573,9 +577,9 @@ namespace ps5ingame3ds
 		std::vector<ps5menu::Row> MenuRows(const Settings& settings)
 		{
 			using Row = ps5menu::Row;
-			std::string time, stateMessage, amiibo, amiiboMessage;
+			std::string time, stateMessage, amiibo, amiiboMessage, card, cardMessage;
 			std::vector<std::pair<std::string, bool>> cheats;
-			bool noAmiibo, undo, cheatsShown;
+			bool noAmiibo, undo, cheatsShown, cardsShown, noCards;
 			bool cheevosShown;
 			std::string cheevosSummary;
 			std::vector<Achievement> cheevos;
@@ -594,6 +598,11 @@ namespace ps5ingame3ds
 				amiiboMessage = s_extrasMessage;
 				cheats = s_cheats;
 				cheatsShown = s_cheatsShown;
+				s_cardIndex = s_cards.empty() ? 0 : std::clamp(s_cardIndex, 0, (int)s_cards.size() - 1);
+				cardsShown = s_cardsShown;
+				noCards = s_cards.empty();
+				card = noCards ? Tr("None") : s_cards[s_cardIndex];
+				cardMessage = s_cardMessage;
 			}
 			const int resolution = std::clamp(settings.resolution, 1, 10);
 			const bool ds = s_console == Console::Nds;
@@ -773,6 +782,17 @@ namespace ps5ingame3ds
 						noAmiibo ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Launcher()) :
 								   Tr("Left and Right choose an amiibo. Cross scans it.")},
 					{"noamiibo", Tr("Remove amiibo"), amiiboMessage, false, Tr("Takes the amiibo off the reader.")},
+				}});
+			}
+			if (single && cardsShown)
+			{
+				// the GBA's e-Reader: a card's dump given to it, read when it scans, as the amiibo above are
+				rows.push_back({"cards", Tr("e-Reader cards"), cardMessage.empty() ? card : cardMessage, false,
+					Tr("Scan a card when the e-Reader asks for one."), {
+					{"card", Tr("Card"), card, true,
+						// tr: {0} is the launcher's folder: /data/playtendeux/launcher
+						noCards ? TrF("Put e-Reader cards (.raw or .bin) in {0}/ereader to scan them here.", ps5paths::Launcher()) :
+								  Tr("Left and Right choose a card. Cross scans it.")},
 				}});
 			}
 			// the volume alone, or with the emulator's own sound options behind one row
@@ -1074,6 +1094,10 @@ namespace ps5ingame3ds
 					s_extrasRequest = {ExtrasRequest::Amiibo, s_amiiboIndex};
 				else if (id == "noamiibo")
 					s_extrasRequest = {ExtrasRequest::RemoveAmiibo, 0};
+				else if (id == "card" && !chosen && !s_cards.empty())
+					s_cardIndex = (s_cardIndex + change + (int)s_cards.size()) % (int)s_cards.size();
+				else if (id == "card" && !s_cards.empty())
+					s_extrasRequest = {ExtrasRequest::Card, s_cardIndex};
 				else if (id.rfind("cheat", 0) == 0 && id.size() > 5 && std::isdigit((unsigned char)id[5]))
 					s_extrasRequest = {ExtrasRequest::Cheat, std::atoi(id.c_str() + 5)};
 				else if (id == "library")
@@ -1221,6 +1245,8 @@ namespace ps5ingame3ds
 		s_titleId = titleId;
 		s_console = console;
 		s_cheatsShown = console != Console::Retro; // a libretro core's says so (SetCheatsShown)
+		s_cardsShown = false;					  // and the e-Reader's (SetCards)
+		s_cardMessage.clear();
 		s_system = system;
 		// its colour, and the dark of it for what is written on it (as the sides' palettes have)
 		const uint32_t ink = (colour >> 16 & 0xff) * 12 / 100 << 16 | (colour >> 8 & 0xff) * 12 / 100 << 8 | (colour & 0xff) * 12 / 100;
@@ -1358,6 +1384,19 @@ namespace ps5ingame3ds
 	{
 		std::lock_guard lock(s_mutex);
 		s_cheatsShown = shown;
+	}
+
+	void SetCards(bool shown, const std::vector<std::string>& cards)
+	{
+		std::lock_guard lock(s_mutex);
+		s_cardsShown = shown;
+		s_cards = cards;
+	}
+
+	void SetCardMessage(const std::string& message)
+	{
+		std::lock_guard lock(s_mutex);
+		s_cardMessage = message;
 	}
 
 	void SetAchievements(bool shown, const std::string& summary, const std::vector<Achievement>& achievements)

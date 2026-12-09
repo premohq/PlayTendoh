@@ -13,7 +13,7 @@ drive the app is installed on), by kind and then by console (`port/app/folders.h
 ├── system/<console>        BIOS, keys and firmware
 ├── cores/<emulator>        each emulator's own files: cemu, azahar, melonds, eden
 ├── launcher/               the launcher's own: ps5cemu.json, logs, covers, caches, themes, music, amiibo,
-│                           figures, es-de, reports, saves-before, previous-version...
+│                           ereader, figures, es-de, reports, saves-before, previous-version...
 └── folders.txt             where each part is that is not in its place (below)
 ```
 

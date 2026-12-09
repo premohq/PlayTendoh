@@ -626,6 +626,8 @@ int main(int argc, char* argv[])
 			{"switch2-firmware", ps5lang::Tr("Switch 2 firmware"),
 				ps5lang::TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", eglantine), eglantine + "/firmware"},
 			{"amiibo", "Amiibo", "Your amiibo dumps (.bin), for the Wii U and the 3DS.", ps5paths::Launcher() + "/amiibo"},
+			{"ereader", ps5lang::Tr("e-Reader cards"), ps5lang::Tr("Your e-Reader card dumps (.raw or .bin), for the GBA's e-Reader."),
+				ps5paths::Launcher() + "/ereader"},
 			{"3ds-camera", "3DS camera",
 				"A picture (PNG or JPEG) the 3DS's cameras see, the newest sent: a QR code for a game to scan.",
 				ps5paths::Azahar() + "/camera"},

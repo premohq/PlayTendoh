@@ -128,6 +128,9 @@ namespace ps5libretro
 	// taken back. Between two frames, on the emulation's thread
 	bool TakesCheats();
 	void SetCheats(const std::vector<std::string>& codes);
+	// An e-Reader card's dump given to the e-Reader cartridge, read at its next scan: false when the core
+	// or the game has none. Between two frames, on the emulation's thread
+	bool QueueEReaderCard(const std::vector<uint8_t>& card);
 
 	// What the core asked of the frontend, taken once: to stop (RETRO_ENVIRONMENT_SHUTDOWN), a message
 	// for the player (SET_MESSAGE)
