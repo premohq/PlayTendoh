@@ -412,7 +412,8 @@ namespace ps5shell
 			const int index = system ? ps5retro::kFirst + (int)(system - ps5retro::kSystems.data()) : -1;
 			if (index < 0 || !SideShown((System)index) || !ps5libretro::Plays(index) || Handheld((System)index).retroBackend != 0)
 				continue;
-			const std::filesystem::path folder = std::filesystem::path(system->data) / "system";
+			// where the core reads it (libretro/game.cpp): system/<console> in the one folder, its own data folder's before
+			const std::filesystem::path folder = ps5paths::RetroSystem(bios.key, system->data);
 			std::error_code ec;
 			const bool found = std::filesystem::is_regular_file(folder / bios.file, ec) && !ec &&
 				(bios.size == 0 || (std::filesystem::file_size(folder / bios.file, ec) == bios.size && !ec));
