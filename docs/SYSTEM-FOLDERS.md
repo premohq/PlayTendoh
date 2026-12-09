@@ -5,7 +5,7 @@ drive the app is installed on), by kind and then by console (`port/app/folders.h
 
 ```text
 /data/playtendeux/
-├── roms/<console>          the games: wiiu, 3ds, ds, switch, n64, ique, nes, fds, vs, snes, satellaview,
+├── roms/<console>          the games: wiiu, 3ds, ds, switch, n64, n64dd, ique, nes, fds, vs, snes, satellaview,
 │                           gb, gbc, sgb, gba, vb, pokemini, gw (the launcher's keys, as ps5cemu.json has them)
 │   wiiu/, 3ds/, switch/    each with updates/ and dlc/
 ├── saves/<console>         the saves, and save states in each one's states/

@@ -522,7 +522,7 @@ msgid "The Vulkan renderer did not start: {0}"
 msgstr "Der Vulkan-Renderer ist nicht gestartet: {0}"
 
 #. the PS5's notification as a Wii U game starts
-#: port/app/emulator.cpp:923 port/libretro/game.cpp:1238
+#: port/app/emulator.cpp:923 port/libretro/game.cpp:1240
 msgid "Touchpad click + Options opens the in-game menu"
 msgstr "Touchpad-Klick + OPTIONS: das Spielmenü (Bildschirme, Bild, Lautstärke, Steuerung, Bibliothek)"
 
@@ -1765,7 +1765,7 @@ msgid "Back to the game"
 msgstr "Zurück zum Spiel"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2060 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2071 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2079 port/frontend/shell/shell.cpp:2111 port/frontend/shell/timeline.cpp:1335
+#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1152 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2019 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2060 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2067 port/frontend/shell/shell.cpp:2071 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2079 port/frontend/shell/shell.cpp:2111 port/frontend/shell/timeline.cpp:1347
 #, menu
 msgid "Back"
 msgstr "Zurück"
@@ -2369,7 +2369,7 @@ msgstr "Deckel"
 msgid "Closed"
 msgstr "Geschlossen"
 
-#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:482 port/frontend/shell/shell.cpp:1993 port/frontend/shell/shell.cpp:2031 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2050 port/frontend/shell/shell.cpp:2056 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2096 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1331
+#: port/app/ingame3ds.cpp:804 port/frontend/shell/orbit.cpp:482 port/frontend/shell/shell.cpp:1993 port/frontend/shell/shell.cpp:2031 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2050 port/frontend/shell/shell.cpp:2056 port/frontend/shell/shell.cpp:2075 port/frontend/shell/shell.cpp:2096 port/frontend/shell/timeline.cpp:496 port/frontend/shell/timeline.cpp:1343
 #, menu
 msgid "Open"
 msgstr "Öffnen"
@@ -3146,7 +3146,7 @@ msgid "A save could not be moved: {0}"
 msgstr "Ein Spielstand konnte nicht beiseitegelegt werden: {0}"
 
 #. {0} says what could not be copied, with the system's own words
-#: port/app/saves.cpp:365 port/frontend/shell/discover.cpp:171
+#: port/app/saves.cpp:365 port/frontend/shell/discover.cpp:172
 msgid "A file could not be copied: {0}"
 msgstr "Eine Datei konnte nicht kopiert werden: {0}"
 
@@ -3467,13 +3467,13 @@ msgid "Not an amiibo dump"
 msgstr "Kein amiibo-Dump"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:308 port/libretro/game.cpp:1320
+#: port/azahar/core.cpp:308 port/libretro/game.cpp:1322
 #, menu
 msgid "{0}: on"
 msgstr "{0}: an"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:308 port/libretro/game.cpp:1320
+#: port/azahar/core.cpp:308 port/libretro/game.cpp:1322
 #, menu
 msgid "{0}: off"
 msgstr "{0}: aus"
@@ -3853,11 +3853,11 @@ msgstr "Lichii konnte die Datei des Spiels nicht finden. Ist das Laufwerk damit 
 msgid "Eden could not find the game's file. Is the drive with it plugged in?"
 msgstr "Eden konnte die Datei des Spiels nicht finden. Ist das Laufwerk damit angeschlossen?"
 
-#: port/eden/launch.cpp:334 port/frontend/shell/settings.cpp:1307 port/frontend/shell/setup.cpp:476
+#: port/eden/launch.cpp:334 port/frontend/shell/settings.cpp:1307 port/frontend/shell/setup.cpp:478
 msgid "prod.keys is missing: Lichii needs your own Switch keys"
 msgstr "prod.keys fehlt: Lichii benötigt deine eigenen Switch-Schlüssel"
 
-#: port/eden/launch.cpp:334 port/frontend/shell/settings.cpp:1324 port/frontend/shell/setup.cpp:452
+#: port/eden/launch.cpp:334 port/frontend/shell/settings.cpp:1324 port/frontend/shell/setup.cpp:454
 msgid "prod.keys is missing: Switch games need it"
 msgstr "prod.keys fehlt: Ohne sie kann Eden keine Switch-Spiele lesen"
 
@@ -4090,57 +4090,57 @@ msgstr ""
 msgid "The cheat could not be saved: {0}"
 msgstr ""
 
-#: port/frontend/shell/discover.cpp:122 port/frontend/shell/installs.cpp:351
+#: port/frontend/shell/discover.cpp:123 port/frontend/shell/installs.cpp:351
 msgid "Looking in {0}…"
 msgstr "Suche in {0} …"
 
-#: port/frontend/shell/discover.cpp:169
+#: port/frontend/shell/discover.cpp:170
 msgid "Copied {0} file into place"
 msgid_plural "Copied {0} files into place"
 msgstr[0] ""
 msgstr[1] ""
 
 #. a toast after Playtendeux found games by itself: {1} is a console, {2} where ("USB drive 1 / roms")
-#: port/frontend/shell/discover.cpp:262
+#: port/frontend/shell/discover.cpp:263
 msgid "Found {0} {1} game in {2}"
 msgid_plural "Found {0} {1} games in {2}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/discover.cpp:265
+#: port/frontend/shell/discover.cpp:266
 msgid "Found {0} file to copy into place: see Settings > Finding games"
 msgid_plural "Found {0} files to copy into place: see Settings > Finding games"
 msgstr[0] ""
 msgstr[1] ""
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
-#: port/frontend/shell/discover.cpp:287
+#: port/frontend/shell/discover.cpp:288
 msgid "Switch title keys"
 msgstr ""
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
-#: port/frontend/shell/discover.cpp:287 port/frontend/shell/setup.cpp:448
+#: port/frontend/shell/discover.cpp:288 port/frontend/shell/setup.cpp:450
 msgid "Switch keys"
 msgstr "Switch-Schlüssel"
 
-#: port/frontend/shell/discover.cpp:288
+#: port/frontend/shell/discover.cpp:289
 msgid "Switch firmware ({0} file)"
 msgid_plural "Switch firmware ({0} files)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/discover.cpp:289 port/frontend/shell/settings.cpp:1345 port/frontend/shell/setup.cpp:341
+#: port/frontend/shell/discover.cpp:290 port/frontend/shell/settings.cpp:1345 port/frontend/shell/setup.cpp:341
 msgid "Wii U disc keys"
 msgstr "Wii U-Disc-Schlüssel"
 
 #. a console's BIOS file found to copy: {0} is the console, {1} its file's name
-#: port/frontend/shell/discover.cpp:294
+#: port/frontend/shell/discover.cpp:295
 msgid "{0} BIOS ({1})"
 msgstr ""
 
 #. after the first three of what was found: "Switch keys, GBA BIOS, DS BIOS and 2 more"
 #. Settings > Game files: where Playtendeux found a system's games, and how many places besides
-#: port/frontend/shell/discover.cpp:304 port/frontend/shell/discover.cpp:338 port/frontend/shell/firststart.cpp:857
+#: port/frontend/shell/discover.cpp:305 port/frontend/shell/discover.cpp:339 port/frontend/shell/firststart.cpp:857
 msgid "and {0} more"
 msgid_plural "and {0} more"
 msgstr[0] ""
@@ -4149,17 +4149,17 @@ msgstr[1] ""
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/frontend/shell/discover.cpp:340 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
+#: port/frontend/shell/discover.cpp:341 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
 msgid "Found in {0}"
 msgstr "In {0} gefunden"
 
 #. {0} is the system's own games folder
-#: port/frontend/shell/discover.cpp:342
+#: port/frontend/shell/discover.cpp:343
 msgid "Its own folder, {0}, and where Playtendeux found its games. Cross picks one folder of your own instead."
 msgstr ""
 
 #. a toast after the player asked Playtendeux to stop using a place: {0} is a console, {1} where
-#: port/frontend/shell/discover.cpp:374
+#: port/frontend/shell/discover.cpp:375
 msgid "{0}: not looking in {1} any more"
 msgstr ""
 
@@ -4188,7 +4188,7 @@ msgid "Files"
 msgstr ""
 
 #. the Setup check's folded groups: optional checks and ready ones
-#: port/frontend/shell/firststart.cpp:32 port/frontend/shell/setup.cpp:783 port/frontend/shell/setup.cpp:845
+#: port/frontend/shell/firststart.cpp:32 port/frontend/shell/setup.cpp:785 port/frontend/shell/setup.cpp:847
 msgid "Ready"
 msgstr ""
 
@@ -4503,7 +4503,7 @@ msgid "Put your games anywhere on a USB drive or in {0}, in any folders: each co
 msgstr ""
 
 #. how many games the Library has
-#: port/frontend/shell/firststart.cpp:924 port/frontend/shell/library.cpp:801 port/frontend/shell/orbit.cpp:340 port/frontend/shell/pages.cpp:1407 port/frontend/shell/settings.cpp:1851 port/frontend/shell/shell.cpp:1923 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:967 port/frontend/shell/timeline.cpp:1124 port/frontend/shell/timeline.cpp:1369
+#: port/frontend/shell/firststart.cpp:924 port/frontend/shell/library.cpp:801 port/frontend/shell/orbit.cpp:340 port/frontend/shell/pages.cpp:1407 port/frontend/shell/settings.cpp:1851 port/frontend/shell/shell.cpp:1923 port/frontend/shell/timeline.cpp:490 port/frontend/shell/timeline.cpp:979 port/frontend/shell/timeline.cpp:1136 port/frontend/shell/timeline.cpp:1381
 msgid "{0} game"
 msgid_plural "{0} games"
 msgstr[0] "{0} Spiel"
@@ -4530,7 +4530,7 @@ msgid "Storage and game speed are fine"
 msgstr ""
 
 #. the first start's summary, while the files found are copied into place: {0} is how far, "40%"
-#: port/frontend/shell/firststart.cpp:971 port/frontend/shell/settings.cpp:1819 port/frontend/shell/setup.cpp:580 port/frontend/shell/setup.cpp:819
+#: port/frontend/shell/firststart.cpp:971 port/frontend/shell/settings.cpp:1819 port/frontend/shell/setup.cpp:582 port/frontend/shell/setup.cpp:821
 msgid "Copying your files into place: {0}"
 msgstr ""
 
@@ -4567,7 +4567,7 @@ msgstr "Experimentell"
 msgid "Favourite"
 msgstr "Favorit"
 
-#: port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:786 port/frontend/shell/orbit.cpp:377 port/frontend/shell/orbit.cpp:493 port/frontend/shell/shell.cpp:2041 port/frontend/shell/shell.cpp:2042 port/frontend/shell/shell.cpp:2412 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
+#: port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:786 port/frontend/shell/orbit.cpp:377 port/frontend/shell/orbit.cpp:493 port/frontend/shell/shell.cpp:2041 port/frontend/shell/shell.cpp:2042 port/frontend/shell/shell.cpp:2412 port/frontend/shell/timeline.cpp:1274 port/frontend/shell/timeline.cpp:1334 port/frontend/shell/timeline.cpp:1345
 msgid "Play"
 msgstr "Spielen"
 
@@ -4634,7 +4634,7 @@ msgid "Format"
 msgstr "Format"
 
 #. under a QR code on the Timeline's museum label: it opens the game's manual on a phone
-#: port/frontend/shell/hub.cpp:310 port/frontend/shell/hub.cpp:316 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/timeline.cpp:1203 port/frontend/shell/timeline.cpp:1377
+#: port/frontend/shell/hub.cpp:310 port/frontend/shell/hub.cpp:316 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/timeline.cpp:1215 port/frontend/shell/timeline.cpp:1389
 msgid "Manual"
 msgstr "Manuell"
 
@@ -4929,11 +4929,11 @@ msgstr "Lege deine DS-Spiele (.nds, einzeln oder in .zip-, .7z- oder .rar-Archiv
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "Lege Switch-2-Spielordner unter {0} ab; jeder benötigt exefs/main und romfs/ (oder base/exefs/main und romfs/). Updates bleiben im Spielordner."
 
-#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:479 port/main_ps5.cpp:625
+#: port/frontend/shell/library.cpp:212 port/frontend/shell/setup.cpp:481 port/main_ps5.cpp:625
 msgid "Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys."
 msgstr "Lege deine eigene prod.keys in {0}/keys. Playtendeux und Lichii enthalten keine Schlüssel."
 
-#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:487 port/main_ps5.cpp:627
+#: port/frontend/shell/library.cpp:213 port/frontend/shell/setup.cpp:489 port/main_ps5.cpp:627
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware."
 msgstr "Lege deine eigenen Switch-Firmwaredateien in {0}/firmware. Weder Playtendeux noch Lichii bringt Firmware mit."
 
@@ -5073,14 +5073,14 @@ msgstr "Konsole {0} von {1}"
 msgid "Recently played on every console"
 msgstr "Deine zuletzt gespielten Spiele, auf jeder Konsole"
 
-#: port/frontend/shell/orbit.cpp:342 port/frontend/shell/shell.cpp:1173 port/frontend/shell/timeline.cpp:1302 port/frontend/shell/timeline.cpp:1366
+#: port/frontend/shell/orbit.cpp:342 port/frontend/shell/shell.cpp:1173 port/frontend/shell/timeline.cpp:1314 port/frontend/shell/timeline.cpp:1378
 msgid "{0} h played"
 msgid_plural "{0} h played"
 msgstr[0] "{0} Std. gespielt"
 msgstr[1] "{0} Std. gespielt"
 
 #. a game's chip in Orbit: {0} is when, as "yesterday" or "3 days ago"
-#: port/frontend/shell/orbit.cpp:370 port/frontend/shell/timeline.cpp:1224 port/frontend/shell/timeline.cpp:1418
+#: port/frontend/shell/orbit.cpp:370 port/frontend/shell/timeline.cpp:1236 port/frontend/shell/timeline.cpp:1430
 msgid "Last played {0}"
 msgstr "Zuletzt gespielt: {0}"
 
@@ -5864,7 +5864,7 @@ msgstr "Arcade-CRT"
 msgid "Soft VHS"
 msgstr "Weiches VHS"
 
-#: port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/timeline.cpp:140
+#: port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/timeline.cpp:142
 msgid "8-bit"
 msgstr "8 Bit"
 
@@ -5880,7 +5880,7 @@ msgstr "Scanlines"
 msgid "Shadow mask"
 msgstr "Lochmaske"
 
-#: port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/timeline.cpp:141
+#: port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/timeline.cpp:143
 msgid "16-bit"
 msgstr "16 Bit"
 
@@ -6735,7 +6735,7 @@ msgstr "Aufrecht, Trigger zum TV"
 msgid "Upright, facing you"
 msgstr "Aufrecht, zu dir gewandt"
 
-#: port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/timeline.cpp:144
+#: port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/timeline.cpp:146
 msgid "Motion"
 msgstr "Bewegung"
 
@@ -9377,7 +9377,7 @@ msgstr "Fehlt"
 msgid "Keys and firmware"
 msgstr "Schlüssel und Firmware"
 
-#: port/frontend/shell/settings.cpp:1308 port/frontend/shell/setup.cpp:484
+#: port/frontend/shell/settings.cpp:1308 port/frontend/shell/setup.cpp:486
 msgid "Firmware is missing: some games need it"
 msgstr "Firmware fehlt: Einige Spiele benötigen sie."
 
@@ -9393,7 +9393,7 @@ msgstr "Lege deine eigene prod.keys in {0}/keys. Weder Playtendeux noch Lichii e
 msgid "Put your own Switch firmware files in {0}/firmware. Neither app includes firmware."
 msgstr "Lege deine eigenen Switch-Firmwaredateien unter {0}/firmware ab. Keine der Apps enthält Firmware."
 
-#: port/frontend/shell/settings.cpp:1325 port/frontend/shell/setup.cpp:462
+#: port/frontend/shell/settings.cpp:1325 port/frontend/shell/setup.cpp:464
 msgid "No firmware yet: many games need it to start"
 msgstr "Noch keine Firmware: Viele Spiele brauchen sie zum Starten"
 
@@ -9401,11 +9401,11 @@ msgstr "Noch keine Firmware: Viele Spiele brauchen sie zum Starten"
 msgid "Your keys are ready."
 msgstr "Eden kann deine Spiele lesen."
 
-#: port/frontend/shell/settings.cpp:1327 port/frontend/shell/setup.cpp:455
+#: port/frontend/shell/settings.cpp:1327 port/frontend/shell/setup.cpp:457
 msgid "Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendeux does not include keys."
 msgstr "Eden liest Switch-Spiele mit den Schlüsseln deiner eigenen Konsole: prod.keys (und title.keys), von deiner Switch ausgelesen, in {0}/keys. Playtendeux enthält keine Schlüssel."
 
-#: port/frontend/shell/settings.cpp:1330 port/frontend/shell/setup.cpp:465
+#: port/frontend/shell/settings.cpp:1330 port/frontend/shell/setup.cpp:467
 msgid "Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendeux does not include firmware."
 msgstr "Viele Switch-Spiele brauchen die eigenen Systemdateien der Konsole: die .nca-Dateien ihrer Firmware, von deiner Switch ausgelesen, in {0}/firmware. Playtendeux enthält keine Firmware."
 
@@ -9703,7 +9703,7 @@ msgid "Restores the chosen backup's saves and settings. Current saves are moved 
 msgstr "Legt die Spielstände der gewählten Sicherung dorthin zurück, wo sie herkamen. Die jetzigen Spielstände dort werden zuerst nach {0}/saves-before verschoben, es geht also nichts verloren; Spielstände, die die Sicherung nicht hat, bleiben, wie sie sind. Ihre Einstellungen kommen auch zurück, und Playtendeux startet neu, um sie zu verwenden."
 
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
-#: port/frontend/shell/settings.cpp:1558 port/frontend/shell/settings.cpp:1566 port/frontend/shell/setup.cpp:497
+#: port/frontend/shell/settings.cpp:1558 port/frontend/shell/settings.cpp:1566 port/frontend/shell/setup.cpp:499
 msgid "Box art"
 msgstr "Cover"
 
@@ -10229,7 +10229,7 @@ msgid_plural "{0} games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/settings.cpp:1815 port/frontend/shell/setup.cpp:557
+#: port/frontend/shell/settings.cpp:1815 port/frontend/shell/setup.cpp:559
 msgid "Look now"
 msgstr ""
 
@@ -11088,7 +11088,7 @@ msgstr "Kein JIT- oder ausführbarer Speicher: Wii U-Spiele laufen im viel langs
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "Weder der JIT-Speicher deines HEN noch ausführbarer Speicher ließ sich anlegen, daher weichen Wii U-Spiele auf Cemus Interpreter aus. Füge PPSA99360 der App-Jailbreak-Liste deines HEN hinzu und starte Playtendeux dann neu; Einstellungen > Diagnose zeigt, was es bekommen hat."
 
-#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:965 port/libretro/game.cpp:1079 port/main_ps5.cpp:800 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:965 port/libretro/game.cpp:1081 port/main_ps5.cpp:800 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "Der Emulator dieser Seite ist nicht in dieser Kopie von Playtendeux."
 
@@ -11103,7 +11103,7 @@ msgstr[1] "{0} Spiele in {1}"
 msgid "None in {0} yet"
 msgstr "Noch keine in {0}"
 
-#: port/frontend/shell/setup.cpp:265 port/frontend/shell/setup.cpp:306 port/retro/library.cpp:408
+#: port/frontend/shell/setup.cpp:265 port/frontend/shell/setup.cpp:306 port/retro/library.cpp:430
 msgid "{0} cannot be read"
 msgstr "{0} ist nicht lesbar"
 
@@ -11122,7 +11122,7 @@ msgid "the GameCube and Wii page"
 msgstr ""
 
 #. what the QR code opens: "Scan it for the GameCube and Wii page"
-#: port/frontend/shell/setup.cpp:275 port/frontend/shell/setup.cpp:437
+#: port/frontend/shell/setup.cpp:275 port/frontend/shell/setup.cpp:439
 msgid "the classic consoles page"
 msgstr ""
 
@@ -11173,7 +11173,7 @@ msgid "the DS page"
 msgstr "die DS-Seite"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:325 port/frontend/shell/setup.cpp:458
+#: port/frontend/shell/setup.cpp:325 port/frontend/shell/setup.cpp:460
 msgid "the Switch page"
 msgstr "die Switch-Seite"
 
@@ -11186,7 +11186,7 @@ msgstr ""
 msgid "Where your Switch 2 games go"
 msgstr "Speicherort deiner Switch-2-Spiele"
 
-#: port/frontend/shell/setup.cpp:332 port/frontend/shell/setup.cpp:481
+#: port/frontend/shell/setup.cpp:332 port/frontend/shell/setup.cpp:483
 msgid "the Switch 2 page"
 msgstr "die Switch-2-Seite"
 
@@ -11200,7 +11200,7 @@ msgid_plural "keys.txt found · {0} keys"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/setup.cpp:348 port/frontend/shell/setup.cpp:381 port/frontend/shell/setup.cpp:428 port/frontend/shell/setup.cpp:453 port/frontend/shell/setup.cpp:463 port/frontend/shell/setup.cpp:477 port/frontend/shell/setup.cpp:485
+#: port/frontend/shell/setup.cpp:348 port/frontend/shell/setup.cpp:381 port/frontend/shell/setup.cpp:430 port/frontend/shell/setup.cpp:455 port/frontend/shell/setup.cpp:465 port/frontend/shell/setup.cpp:479 port/frontend/shell/setup.cpp:487
 msgid "How to"
 msgstr "Anleitung"
 
@@ -11245,287 +11245,287 @@ msgid "DS games run on a built-in BIOS and firmware, which most games are fine w
 msgstr "melonDS führt DS-Spiele mit seinem eigenen BIOS (FreeBIOS) und seiner eigenen Firmware aus, mit denen die meisten Spiele zurechtkommen. Die wenigen anderen laufen mit denen deines eigenen DS: bios7.bin, bios9.bin und firmware.bin, aus ihm ausgelesen, in {0}/bios. Bei Playtendeux ist kein BIOS dabei."
 
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
-#: port/frontend/shell/setup.cpp:425
+#: port/frontend/shell/setup.cpp:427
 msgid "{0} found"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:426
+#: port/frontend/shell/setup.cpp:428
 msgid "{0} is missing: {1} games need it"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:427
+#: port/frontend/shell/setup.cpp:429
 msgid "Using the built-in BIOS. {0} is optional"
 msgstr ""
 
 #. the Setup check's panel for a console's BIOS file
-#: port/frontend/shell/setup.cpp:430
+#: port/frontend/shell/setup.cpp:432
 msgid "The console's own BIOS"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:433
+#: port/frontend/shell/setup.cpp:435
 msgid "{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendeux does not include a BIOS."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:434
+#: port/frontend/shell/setup.cpp:436
 msgid "{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendeux does not include a BIOS."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:450
+#: port/frontend/shell/setup.cpp:452
 msgid "prod.keys found"
 msgstr "prod.keys gefunden: Eden kann deine Spiele lesen"
 
-#: port/frontend/shell/setup.cpp:451
+#: port/frontend/shell/setup.cpp:453
 msgid "prod.keys is empty: Switch games need your keys in it"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:454
+#: port/frontend/shell/setup.cpp:456
 msgid "Your Switch's keys"
 msgstr "Die Schlüssel deiner Switch"
 
-#: port/frontend/shell/setup.cpp:459
+#: port/frontend/shell/setup.cpp:461
 msgid "Switch firmware"
 msgstr "Switch-Firmware"
 
-#: port/frontend/shell/setup.cpp:461
+#: port/frontend/shell/setup.cpp:463
 msgid "Firmware found"
 msgstr "Firmware gefunden: Spiele, die die Systemdateien brauchen, starten"
 
-#: port/frontend/shell/setup.cpp:464
+#: port/frontend/shell/setup.cpp:466
 msgid "Your Switch's firmware"
 msgstr "Die Firmware deiner Switch"
 
-#: port/frontend/shell/setup.cpp:474 port/main_ps5.cpp:624
+#: port/frontend/shell/setup.cpp:476 port/main_ps5.cpp:624
 msgid "Switch 2 keys"
 msgstr "Switch-2-Schlüssel"
 
-#: port/frontend/shell/setup.cpp:476
+#: port/frontend/shell/setup.cpp:478
 msgid "prod.keys found for Lichii"
 msgstr "prod.keys für Lichii gefunden"
 
-#: port/frontend/shell/setup.cpp:478
+#: port/frontend/shell/setup.cpp:480
 msgid "Your Switch 2 keys"
 msgstr "Schlüssel deines Switch-2-Emulators"
 
-#: port/frontend/shell/setup.cpp:482 port/main_ps5.cpp:626
+#: port/frontend/shell/setup.cpp:484 port/main_ps5.cpp:626
 msgid "Switch 2 firmware"
 msgstr "Switch-2-Firmware"
 
-#: port/frontend/shell/setup.cpp:484
+#: port/frontend/shell/setup.cpp:486
 msgid "Firmware found for Lichii"
 msgstr "Firmware für Lichii gefunden"
 
-#: port/frontend/shell/setup.cpp:486
+#: port/frontend/shell/setup.cpp:488
 msgid "Your Switch 2 firmware"
 msgstr "Firmware deines Switch-2-Emulators"
 
-#: port/frontend/shell/setup.cpp:499
+#: port/frontend/shell/setup.cpp:501
 msgid "what Playtendeux fetches online"
 msgstr "was Playtendeux online abruft"
 
-#: port/frontend/shell/setup.cpp:500
+#: port/frontend/shell/setup.cpp:502
 msgid "Covers from GameTDB"
 msgstr "Cover von GameTDB"
 
-#: port/frontend/shell/setup.cpp:501
+#: port/frontend/shell/setup.cpp:503
 msgid "Covers for new games come from GameTDB. Offline, game icons are shown and Playtendeux tries again next time."
 msgstr "Wenn ein Spiel zum ersten Mal auftaucht, kommt sein Cover anhand der ID auf seiner Hülle von GameTDB (art.gametdb.com). Ohne Verbindung werden die Symbole der Spiele gezeigt, und der nächste Start versucht es erneut."
 
-#: port/frontend/shell/setup.cpp:506
+#: port/frontend/shell/setup.cpp:508
 msgid "Off: the games' icons are shown instead"
 msgstr "Aus: Stattdessen werden die Symbole der Spiele gezeigt"
 
-#: port/frontend/shell/setup.cpp:507
+#: port/frontend/shell/setup.cpp:509
 msgid "Turn on"
 msgstr "Einschalten"
 
-#: port/frontend/shell/setup.cpp:512
+#: port/frontend/shell/setup.cpp:514
 msgid "GameTDB did not answer: the games' icons are shown instead"
 msgstr "GameTDB hat nicht geantwortet: Stattdessen werden die Symbole der Spiele gezeigt"
 
-#: port/frontend/shell/setup.cpp:517
+#: port/frontend/shell/setup.cpp:519
 msgid "GameTDB is reachable · {0} cover"
 msgid_plural "GameTDB is reachable · {0} covers"
 msgstr[0] "GameTDB ist erreichbar · {0} Cover"
 msgstr[1] "GameTDB ist erreichbar · {0} Cover"
 
-#: port/frontend/shell/setup.cpp:518
+#: port/frontend/shell/setup.cpp:520
 msgid "On · {0} cover"
 msgid_plural "On · {0} covers"
 msgstr[0] "An · {0} Cover"
 msgstr[1] "An · {0} Cover"
 
-#: port/frontend/shell/setup.cpp:519
+#: port/frontend/shell/setup.cpp:521
 msgid "On: covers download as games are added"
 msgstr "An: Cover kommen, sobald deine Spiele auftauchen"
 
-#: port/frontend/shell/setup.cpp:539
+#: port/frontend/shell/setup.cpp:541
 msgid "Another copy of Playtendeux"
 msgstr ""
 
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
-#: port/frontend/shell/setup.cpp:542
+#: port/frontend/shell/setup.cpp:544
 msgid "In {0}: the home screen may start it instead"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:543
+#: port/frontend/shell/setup.cpp:545
 msgid "{0} in {1}: the home screen may start it instead"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:544
+#: port/frontend/shell/setup.cpp:546
 msgid "Why an old version comes back"
 msgstr ""
 
 #. {0} is where the other copies are
-#: port/frontend/shell/setup.cpp:546
+#: port/frontend/shell/setup.cpp:548
 msgid "Playtendeux is also in {0}. The PS5's home screen can start that copy instead of this one, so an older version seems to come back after a restart. Keep one: delete the copy you don't use, with FTP or a file manager."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:550
+#: port/frontend/shell/setup.cpp:552
 msgid "the troubleshooting page"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:556
+#: port/frontend/shell/setup.cpp:558
 msgid "Find games and files"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:564
+#: port/frontend/shell/setup.cpp:566
 msgid "Found {0} game on your drives and the PS5"
 msgid_plural "Found {0} games on your drives and the PS5"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/setup.cpp:565
+#: port/frontend/shell/setup.cpp:567
 msgid "Looks on your USB drives and in /data for games, BIOS and keys"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:566
+#: port/frontend/shell/setup.cpp:568
 msgid "Put your games anywhere"
 msgstr ""
 
 #. {0} is the drop folder, /data/playtendeux
-#: port/frontend/shell/setup.cpp:568
+#: port/frontend/shell/setup.cpp:570
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is."
 msgstr ""
 
 #. what the QR code opens: "Scan it for the Setup check page"
-#: port/frontend/shell/setup.cpp:572 port/frontend/shell/setup.cpp:593
+#: port/frontend/shell/setup.cpp:574 port/frontend/shell/setup.cpp:595
 msgid "the Setup check page"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:576
+#: port/frontend/shell/setup.cpp:578
 msgid "Files to copy"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:578
+#: port/frontend/shell/setup.cpp:580
 msgid "Copy"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:582
+#: port/frontend/shell/setup.cpp:584
 msgid "Found, and not in place yet"
 msgstr ""
 
 #. a file found and where it goes: "Switch keys: from USB drive 1 / switch / prod.keys to /data/eden/keys"
-#: port/frontend/shell/setup.cpp:588
+#: port/frontend/shell/setup.cpp:590
 msgid "{0}: from {1} to {2}"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:590
+#: port/frontend/shell/setup.cpp:592
 msgid "Their emulators only read these from folders of their own. Cross copies them there: yours stay where they are, and nothing already there is replaced."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:678
+#: port/frontend/shell/setup.cpp:680
 msgid "Checked again"
 msgstr "Erneut geprüft"
 
-#: port/frontend/shell/setup.cpp:712
+#: port/frontend/shell/setup.cpp:714
 msgid "Welcome to Playtendeux"
 msgstr "Willkommen bei Playtendeux"
 
-#: port/frontend/shell/setup.cpp:712
+#: port/frontend/shell/setup.cpp:714
 msgid "Help"
 msgstr "Hilfe"
 
-#: port/frontend/shell/setup.cpp:713
+#: port/frontend/shell/setup.cpp:715
 msgid "Let’s check your setup"
 msgstr "Prüfen wir deine Einrichtung"
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
-#: port/frontend/shell/setup.cpp:723
+#: port/frontend/shell/setup.cpp:725
 msgid "{0} thing needs you"
 msgid_plural "{0} things need you"
 msgstr[0] ""
 msgstr[1] ""
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
-#: port/frontend/shell/setup.cpp:723
+#: port/frontend/shell/setup.cpp:725
 msgid "Everything is ready"
 msgstr ""
 
 #. the Setup check's summary, after how many things need the player: what fixing them does
-#: port/frontend/shell/setup.cpp:726
+#: port/frontend/shell/setup.cpp:728
 msgid "Fix these and your games can play."
 msgstr ""
 
 #. the Setup check's summary, after how many things need the player: what fixing them does
-#: port/frontend/shell/setup.cpp:726
+#: port/frontend/shell/setup.cpp:728
 msgid "Your games can play."
 msgstr ""
 
 #. the Setup check: above what needs the player; {0} how many
-#: port/frontend/shell/setup.cpp:768
+#: port/frontend/shell/setup.cpp:770
 msgid "Needs you · {0}"
 msgstr ""
 
 #. the Setup check's folded groups: optional checks and ready ones
-#: port/frontend/shell/setup.cpp:783 port/frontend/shell/setup.cpp:845
+#: port/frontend/shell/setup.cpp:785 port/frontend/shell/setup.cpp:847
 msgid "Optional"
 msgstr ""
 
 #. beside the Setup check's folded groups' names: {0} how many checks each holds
-#: port/frontend/shell/setup.cpp:785
+#: port/frontend/shell/setup.cpp:787
 msgid "{0} thing works"
 msgid_plural "{0} things work"
 msgstr[0] ""
 msgstr[1] ""
 
 #. beside the Setup check's folded groups' names: {0} how many checks each holds
-#: port/frontend/shell/setup.cpp:785
+#: port/frontend/shell/setup.cpp:787
 msgid "{0} thing only some games need"
 msgid_plural "{0} things only some games need"
 msgstr[0] ""
 msgstr[1] ""
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:788 port/frontend/shell/shell.cpp:1983 port/frontend/shell/shell.cpp:2013
+#: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:1983 port/frontend/shell/shell.cpp:2013
 msgid "Hide"
 msgstr "Ausblenden"
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:788 port/frontend/shell/shell.cpp:1983 port/frontend/shell/shell.cpp:2013
+#: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:1983 port/frontend/shell/shell.cpp:2013
 msgid "Show"
 msgstr "Anzeigen"
 
-#: port/frontend/shell/setup.cpp:846
+#: port/frontend/shell/setup.cpp:848
 msgid "Nothing to do"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:846
+#: port/frontend/shell/setup.cpp:848
 msgid "Only for some games"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:848
+#: port/frontend/shell/setup.cpp:850
 msgid "Each of these works as it is. Cross shows them, with what was found: your games, keys and box art."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:849
+#: port/frontend/shell/setup.cpp:851
 msgid "These matter only to a few games or features: a console's own BIOS, the 3DS's system files and the like. Cross shows them."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:916
+#: port/frontend/shell/setup.cpp:918
 msgid "The guide, on your phone"
 msgstr "Die Anleitung, auf deinem Handy"
 
-#: port/frontend/shell/setup.cpp:919
+#: port/frontend/shell/setup.cpp:921
 msgid "Scan it for {0}: {1}"
 msgstr "Scanne ihn für {0}: {1}"
 
@@ -11826,7 +11826,7 @@ msgstr ""
 msgid "The Wii U emulator did not start: {0}"
 msgstr "Cemu ist nicht gestartet: {0}"
 
-#: port/frontend/shell/shell.cpp:1172 port/frontend/shell/timeline.cpp:1302 port/frontend/shell/timeline.cpp:1366
+#: port/frontend/shell/shell.cpp:1172 port/frontend/shell/timeline.cpp:1314 port/frontend/shell/timeline.cpp:1378
 msgid "{0} min played"
 msgid_plural "{0} min played"
 msgstr[0] "{0} Min. gespielt"
@@ -11932,7 +11932,7 @@ msgstr "Einstellungen"
 
 #. the Timeline's name under it in the console lists
 #. the view of every console's games on one shelf, a stop of its own in the console lists
-#: port/frontend/shell/shell.cpp:1918 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:961
+#: port/frontend/shell/shell.cpp:1918 port/frontend/shell/timeline.cpp:485 port/frontend/shell/timeline.cpp:973
 msgid "Timeline"
 msgstr "Zeitleiste"
 
@@ -12368,196 +12368,204 @@ msgstr ""
 msgid "12 cm disc"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:108
+#: port/frontend/shell/timeline.cpp:74
+msgid "Disk"
+msgstr "Disk"
+
+#: port/frontend/shell/timeline.cpp:109
 msgid "One game in each, and a clock. The cross pad began here."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:109
+#: port/frontend/shell/timeline.cpp:110
 msgid "The Famicom, then the NES: it brought games back to living rooms."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:110
+#: port/frontend/shell/timeline.cpp:111
 msgid "Arcade cabinets that ran NES games, some with two screens."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:111
+#: port/frontend/shell/timeline.cpp:112
 msgid "Games on disks, written again at shop kiosks in Japan."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:112
+#: port/frontend/shell/timeline.cpp:113
 msgid "Four shades of green on AA batteries, and Tetris for two by cable."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:113
+#: port/frontend/shell/timeline.cpp:114
 msgid "Mode 7, and chips in the cartridges that drew in 3D."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:114
+#: port/frontend/shell/timeline.cpp:115
 msgid "Game Boy games on the TV, with colours and borders."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:115
+#: port/frontend/shell/timeline.cpp:116
 msgid "Games sent by satellite to Super Famicoms in Japan."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:116
+#: port/frontend/shell/timeline.cpp:117
 msgid "3D in red and black, in a visor on a stand."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:117
+#: port/frontend/shell/timeline.cpp:118
 msgid "The analog stick, the Rumble Pak and four controller ports."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:118
+#: port/frontend/shell/timeline.cpp:119
 msgid "The Game Boy in colour, and it still plays the old games."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:119
+#: port/frontend/shell/timeline.cpp:120
+msgid "A disk drive under the N64, in Japan, with disks a game could write to."
+msgstr "Ein Laufwerk unter dem N64, in Japan, mit Disks, auf die ein Spiel schreiben konnte."
+
+#: port/frontend/shell/timeline.cpp:121
 msgid "A 32-bit Game Boy, with shoulder buttons."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:120
+#: port/frontend/shell/timeline.cpp:122
 msgid "8 cm discs, and a handle on the back."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:121
+#: port/frontend/shell/timeline.cpp:123
 msgid "The smallest cartridges, with rumble and a shake sensor."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:122
+#: port/frontend/shell/timeline.cpp:124
 msgid "The N64 inside a controller, for China, its games on a card."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:123
+#: port/frontend/shell/timeline.cpp:125
 msgid "Two screens, the lower one touched with a stylus."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:124
+#: port/frontend/shell/timeline.cpp:126
 msgid "A remote to point and swing, in every hand."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:125
+#: port/frontend/shell/timeline.cpp:127
 msgid "3D without glasses, and a camera that sees in 3D too."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:126
+#: port/frontend/shell/timeline.cpp:128
 msgid "A second screen in the controller."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:127
+#: port/frontend/shell/timeline.cpp:129
 msgid "On the TV or in your hands: the same console."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:128
+#: port/frontend/shell/timeline.cpp:130
 msgid "A bigger Switch, with Joy-Con that work as a mouse."
 msgstr ""
 
 #. an era on the Timeline's ruler (the years its consoles came out in), and its one line over the shelves
-#: port/frontend/shell/timeline.cpp:139
+#: port/frontend/shell/timeline.cpp:141
 msgid "Pocket games"
 msgstr ""
 
 #. an era on the Timeline's ruler (the years its consoles came out in), and its one line over the shelves
-#: port/frontend/shell/timeline.cpp:139
+#: port/frontend/shell/timeline.cpp:141
 msgid "Games on LCD screens, small enough for a pocket."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:140
+#: port/frontend/shell/timeline.cpp:142
 msgid "Cartridges brought games home, and the screens began to scroll."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:141
+#: port/frontend/shell/timeline.cpp:143
 msgid "More colours, richer sound, and Mode 7."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:142
+#: port/frontend/shell/timeline.cpp:144
 msgid "3D"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:142
+#: port/frontend/shell/timeline.cpp:144
 msgid "Worlds in polygons, the analog stick and rumble."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:143
+#: port/frontend/shell/timeline.cpp:145
 msgid "Discs and pockets"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:143
+#: port/frontend/shell/timeline.cpp:145
 msgid "Small discs at home, a 32-bit Game Boy on the go."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:144
+#: port/frontend/shell/timeline.cpp:146
 msgid "Games played by pointing, swinging and touching."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:145
+#: port/frontend/shell/timeline.cpp:147
 msgid "HD"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:145
+#: port/frontend/shell/timeline.cpp:147
 msgid "High definition, and a screen in the controller."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:146
+#: port/frontend/shell/timeline.cpp:148
 msgid "Hybrid"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:146
+#: port/frontend/shell/timeline.cpp:148
 msgid "One console, on the TV or in your hands."
 msgstr ""
 
 #. the overline of the Timeline's card in the console lists: it is the library's museum
-#: port/frontend/shell/timeline.cpp:472
+#: port/frontend/shell/timeline.cpp:484
 msgid "Museum"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:478
+#: port/frontend/shell/timeline.cpp:490
 msgid "{0} console"
 msgid_plural "{0} consoles"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/timeline.cpp:482
+#: port/frontend/shell/timeline.cpp:494
 msgid "Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:973
+#: port/frontend/shell/timeline.cpp:985
 msgid "{0} of your games"
 msgid_plural "{0} of your games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/timeline.cpp:1141 port/frontend/shell/timeline.cpp:1369
+#: port/frontend/shell/timeline.cpp:1153 port/frontend/shell/timeline.cpp:1381
 msgid "No games yet"
 msgstr "Noch keine Spiele"
 
 #. on a game's museum label in the Timeline: {0} is the day it came out
-#: port/frontend/shell/timeline.cpp:1215 port/frontend/shell/timeline.cpp:1413
+#: port/frontend/shell/timeline.cpp:1227 port/frontend/shell/timeline.cpp:1425
 msgid "Released {0}"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:1225 port/frontend/shell/timeline.cpp:1419
+#: port/frontend/shell/timeline.cpp:1237 port/frontend/shell/timeline.cpp:1431
 msgid "Not played yet"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:1272
+#: port/frontend/shell/timeline.cpp:1284
 msgid "An empty shelf"
 msgstr "Ein leeres Regal"
 
-#: port/frontend/shell/timeline.cpp:1273 port/frontend/shell/timeline.cpp:1371
+#: port/frontend/shell/timeline.cpp:1285 port/frontend/shell/timeline.cpp:1383
 msgid "Put its games in {0}, on the PS5 or a USB drive."
 msgstr "Lege seine Spiele in {0}, auf der PS5 oder einem USB-Laufwerk."
 
-#: port/frontend/shell/timeline.cpp:1326
+#: port/frontend/shell/timeline.cpp:1338
 msgid "Previous or next console"
 msgstr "Vorherige oder nächste Konsole"
 
-#: port/frontend/shell/timeline.cpp:1327
+#: port/frontend/shell/timeline.cpp:1339
 msgid "Previous or next era"
 msgstr ""
 
 #. the Timeline's hint for Up and Down: up to the ruler of years, down to the game's label, manual and console
-#: port/frontend/shell/timeline.cpp:1329
+#: port/frontend/shell/timeline.cpp:1341
 msgid "Years or details"
 msgstr ""
 
@@ -12700,7 +12708,7 @@ msgid "The game's graphics stopped working."
 msgstr "Das Bild des Spiels wurde beendet (das Gerät der GPU ging verloren)."
 
 #. why a game in a .zip or .7z archive did not start: no file in it the system's emulator reads
-#: port/libretro/game.cpp:1029
+#: port/libretro/game.cpp:1031
 msgid "There is no game for this system in this archive, or the archive could not be read."
 msgstr "In diesem Archiv ist kein Spiel für dieses System, oder das Archiv konnte nicht gelesen werden."
 
@@ -12830,47 +12838,52 @@ msgstr "Dieses Spiel ist nicht mehr dort, wo es war, oder keines, das diese Seit
 msgid "This game's folder or name can't be used. Move or rename it."
 msgstr "Ordner oder Name dieses Spiels können seinem Emulator nicht übergeben werden: Verschiebe es oder benenne es um."
 
-#: port/retro/library.cpp:316
+#: port/retro/library.cpp:317
 msgid "This system can't start this game."
 msgstr "Das ist kein Spiel, das diese Seite starten kann."
 
-#: port/retro/library.cpp:319 port/retro/library.cpp:341
+#: port/retro/library.cpp:320 port/retro/library.cpp:363
 msgid "The game file is empty or cannot be read."
 msgstr "Die Spieldatei ist leer oder nicht lesbar."
 
-#: port/retro/library.cpp:322
+#: port/retro/library.cpp:323
 msgid "This disc is not a {0} game, or it cannot be read."
 msgstr "Diese Disc ist kein {0}-Spiel oder nicht lesbar."
 
-#: port/retro/library.cpp:325
+#: port/retro/library.cpp:326
 msgid "This game's file is damaged or incomplete."
 msgstr "Die Datei dieses Spiels ist beschädigt oder unvollständig: Ihr Header ist nicht der eines Moduls."
 
-#: port/retro/library.cpp:326
+#: port/retro/library.cpp:327
 msgid "This game is too large for this system's emulator."
 msgstr "Dieses Spiel ist größer, als der Emulator dieser Seite laden kann."
 
-#: port/retro/library.cpp:345
-msgid "This emulator can't read this kind of file. Choose the other emulator in this system's Settings."
-msgstr "Der erste Emulator dieser Seite kann diese Art von Datei nicht lesen: Der andere, in ihren Einstellungen gewählt, kann es."
-
-#: port/retro/library.cpp:351 port/retro/library.cpp:356
+#: port/retro/library.cpp:340 port/retro/library.cpp:373 port/retro/library.cpp:378
 msgid "This {0} archive is damaged or too large."
 msgstr "Dieses {0}-Archiv ist beschädigt oder zu groß."
 
-#: port/retro/library.cpp:374
+#. {0} is the folder 64DD_IPL.bin goes in
+#: port/retro/library.cpp:346
+msgid "64DD games need its BIOS, 64DD_IPL.bin, in {0}."
+msgstr "64DD-Spiele brauchen sein BIOS, 64DD_IPL.bin, in {0}."
+
+#: port/retro/library.cpp:367
+msgid "This emulator can't read this kind of file. Choose the other emulator in this system's Settings."
+msgstr "Der erste Emulator dieser Seite kann diese Art von Datei nicht lesen: Der andere, in ihren Einstellungen gewählt, kann es."
+
+#: port/retro/library.cpp:396
 msgid "Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}."
 msgstr "Spiele für das Famicom Disk System brauchen dessen BIOS, disksys.rom (8192 Bytes), in {0}."
 
 #. {0} is the folder BS-X.bin goes in
-#: port/retro/library.cpp:384
+#: port/retro/library.cpp:406
 msgid "Satellaview games need its BIOS, BS-X.bin, in {0}."
 msgstr "Satellaview-Spiele brauchen sein BIOS, BS-X.bin, in {0}."
 
-#: port/retro/library.cpp:413
+#: port/retro/library.cpp:435
 msgid "Only the first {0} files in {1} were searched. Choose a folder with fewer files."
 msgstr "Nur die ersten {0} Dateien in {1} wurden durchsucht: Wähle einen Ordner mit weniger."
 
-#: port/retro/library.cpp:432
+#: port/retro/library.cpp:454
 msgid "Not all of {0} could be read: {1}"
 msgstr "Nicht alles in {0} konnte gelesen werden: {1}"

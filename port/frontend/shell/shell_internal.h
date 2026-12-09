@@ -202,11 +202,11 @@ namespace ps5shell
 		static int SideIndex(System side) { return (int)side; } // 0 Wii U, 1 3DS, 2 DS, 3 Switch: its bit in ui.sides, its catalogue
 		int SideIndex() const { return SideIndex(m_side); }
 		// the bar's order (the owner's, 2026-10-22): Wii U, Switch, DS, 3DS; m_barFocus counts in it
-		// (a later side beside its family's: Switch 2 after the Switch, the iQue Player after the N64, Satellaview
-		// after the SNES, the Famicom Disk System and VS. System after the NES, the Super Game Boy after the
-		// Game Boy, Game & Watch last)
+		// (a later side beside its family's: Switch 2 after the Switch, the 64DD and the iQue Player after the N64,
+		// Satellaview after the SNES, the Famicom Disk System and VS. System after the NES, the Super Game Boy after
+		// the Game Boy, Game & Watch last)
 		static constexpr System kBarOrder[kSides] = {System::WiiU, System::Switch, System::Switch2, System::Nds, System::N3ds, System::GameCube,
-			System::Wii, System::N64, System::Ique, System::Snes, System::Satellaview, System::Nes, System::Fds, System::VsSystem, System::Gba,
+			System::Wii, System::N64, System::N64dd, System::Ique, System::Snes, System::Satellaview, System::Nes, System::Fds, System::VsSystem, System::Gba,
 			System::Gbc, System::Gb, System::Sgb, System::VirtualBoy, System::PokemonMini, System::GameWatch};
 		static int BarIndex(System side)
 		{

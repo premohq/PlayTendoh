@@ -77,7 +77,7 @@ start.
 | [Switch](switch.md) | **Keys and firmware**, from your own Switch |
 | [Switch 2](switch-2.md) | **Keys and firmware**, from your own console |
 | [GameCube and Wii](gamecube-wii.md) | Nothing |
-| [The classics](classics.md) | A BIOS only for the Famicom Disk System and the Satellaview |
+| [The classics](classics.md) | A BIOS only for the Famicom Disk System, the Satellaview and the 64DD |
 
 > [!NOTE]
 > **The jailbreak is tethered.** It doesn't survive turning the PS5 off. After every full power-off you run

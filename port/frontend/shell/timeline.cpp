@@ -42,7 +42,7 @@ namespace ps5shell
 		enum MediaKind
 		{
 			kWatch, kNesCart, kVsBoard, kDiskCard, kGbPak, kGbcPak, kSnesCart, kMemoryPak, kVbPak, kN64Cart, kGbaPak, kMiniDisc,
-			kMiniPak, kIqueCard, kDsCard, kWiiDisc, k3dsCard, kWiiUDisc, kSwitchCard, kSwitch2Card
+			kMiniPak, kIqueCard, kDsCard, kWiiDisc, k3dsCard, kWiiUDisc, kSwitchCard, kSwitch2Card, kDdDisk
 		};
 		struct Media
 		{
@@ -71,6 +71,7 @@ namespace ps5shell
 			{120, 120, TrMark("12 cm disc")},
 			{21, 31, TrMark("Game Card")},
 			{21, 31, TrMark("Game Card")},
+			{101, 104, TrMark("Disk")},
 		};
 		bool Round(int kind) { return kind == kMiniDisc || kind == kWiiDisc || kind == kWiiUDisc; }
 
@@ -116,6 +117,7 @@ namespace ps5shell
 			{System::VirtualBoy, 1995, "VB", kVbPak, TrMark("3D in red and black, in a visor on a stand.")},
 			{System::N64, 1996, "N64", kN64Cart, TrMark("The analog stick, the Rumble Pak and four controller ports.")},
 			{System::Gbc, 1998, "GBC", kGbcPak, TrMark("The Game Boy in colour, and it still plays the old games.")},
+			{System::N64dd, 1999, "64DD", kDdDisk, TrMark("A disk drive under the N64, in Japan, with disks a game could write to.")},
 			{System::Gba, 2001, "GBA", kGbaPak, TrMark("A 32-bit Game Boy, with shoulder buttons.")},
 			{System::GameCube, 2001, "GC", kMiniDisc, TrMark("8 cm discs, and a handle on the back.")},
 			{System::PokemonMini, 2001, "mini", kMiniPak, TrMark("The smallest cartridges, with rumble and a shake sensor.")},
@@ -356,6 +358,16 @@ namespace ps5shell
 				rect(0, 0, 21, 31, 2, body);
 				rect(6, 27, 9, 1.4f, 0.7f, ui::Mix(body, 0xffffffff, 0.2f));
 				return label(2, 2, 17, 23, 1);
+			}
+			case kDdDisk:
+			{
+				// a 64DD disk: grey, its label at the top, the metal shutter across the foot and its write tab
+				const uint32_t body = Rgb(0x4b4d55);
+				rect(0, 0, 101, 104, 4, body);
+				rect(14, 62, 73, 38, 2, Rgb(0xb7bac2));
+				rect(18, 66, 65, 30, 1.5f, darker(Rgb(0xb7bac2), 0.12f));
+				rect(4, 92, 6, 8, 1, darker(body, 0.3f));
+				return label(8, 6, 85, 50, 2);
 			}
 			default:
 			{

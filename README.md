@@ -54,9 +54,9 @@
 - **A new name and a new look:** Playtendeux, with a mark of every console's controller in a ring, on the
   PS5's home screen and at the launcher's top left. The consoles' marks are RetroArch's XMB Monochrome icons;
   the Switch 2's is the Switch's with a raised 2.
-- **Twenty-one systems** (below): the GameCube and the Wii on Dolphin (Porpoise X), the iQue Player, and
-  thirteen classics on libretro cores inside the app (the NES, SNES, Game Boys, N64, Virtual Boy, Pokémon
-  mini, Famicom Disk System, Super Game Boy, Game &amp; Watch, Satellaview and VS. System), each a side of
+- **Twenty-two systems** (below): the GameCube and the Wii on Dolphin (Porpoise X), the iQue Player, and
+  fourteen classics on libretro cores inside the app (the NES, SNES, Game Boys, N64, Virtual Boy, Pokémon
+  mini, Famicom Disk System, Super Game Boy, Game &amp; Watch, Satellaview, VS. System and the 64DD), each a side of
   its own with its colour, its controller and its backdrop.
 - **Switch 2 (experimental), Phononenom's:** a side of its own on [EglantinePS5](https://github.com/heydemoura/EglantinePS5)
   with [Lichii](https://github.com/zortos293/Lichii)'s newest core, which [Phononenom](https://github.com/Phononenom)
@@ -138,7 +138,7 @@ Playtendeux is free. If it brings your games back, you can support it:
 | **Nintendo Switch** | Eden (ProsperoEden), its own program | `.nsp`, `.xci`, each alone or with its update and DLC |
 | **Switch 2** (experimental) | EglantinePS5 on Lichii, its own program | game folders with ExeFS and RomFS, NUP |
 | **GameCube**, **Wii** | Dolphin (Porpoise X), its own program | `.iso`, `.gcm`, `.rvz`, `.ciso`, `.gcz`, `.wia`; Wii `.wbfs`, `.wad` |
-| **Nintendo 64** | ParaLLEl-N64 core | `.z64`, `.n64`, `.v64` |
+| **Nintendo 64**, **64DD** | ParaLLEl-N64 core | `.z64`, `.n64`, `.v64`; the 64DD's disks `.ndd` |
 | **NES**, **Famicom Disk System**, **VS. System** | Mesen core | `.nes`, `.unf`, `.fds` |
 | **Super Nintendo**, **Satellaview** | Mesen-S core | `.sfc`, `.smc`, `.bs` |
 | **Game Boy**, **Game Boy Color**, **Game Boy Advance**, **Super Game Boy** | mGBA core | `.gb`, `.gbc`, `.gba` |
@@ -208,7 +208,7 @@ folders, in `/data/playtendeux`, for those who like to put things in place thems
 | **Switch** | `roms/switch` | your Switch's `prod.keys` (and `title.keys`) in `system/switch/keys`, and its firmware in `system/switch/firmware` |
 | **Switch 2** | `/data/eglantineps5/roms`, a folder per game | `prod.keys` in `/data/eglantineps5/keys`, firmware in `/data/eglantineps5/firmware` |
 | **GameCube**, **Wii** | `/data/porpoise/games/GameCube`, `/data/porpoise/games/Wii` | nothing |
-| **The classics** | `roms/nes`, `roms/snes`, `roms/gb` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`) and Satellaview (`BS-X.bin`) in `system/fds` and `system/satellaview` |
+| **The classics** | `roms/nes`, `roms/snes`, `roms/gb` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`), Satellaview (`BS-X.bin`) and 64DD (`64DD_IPL.bin`) in `system/fds`, `system/satellaview` and `system/n64dd` |
 
 An install from before that kept its folders has them where they were (`/data/cemu/games`,
 `/data/PS5NES/games` and so on): **Settings > Game files > One folder** shows where. [One

@@ -57,6 +57,7 @@ namespace ps5esde
 			{"gw", "gameandwatch", "Nintendo Game and Watch", ".mgw .MGW"},
 			{"satellaview", "satellaview", "Nintendo Satellaview", ".bs .BS"},
 			{"vs", "arcade", "Arcade", ".nes .zip .7z .NES .ZIP .7Z"}, // the VS. System's
+			{"n64dd", "n64dd", "Nintendo 64DD", ".ndd .zip .NDD .ZIP"},
 		};
 		// The first four launcher sides predate ps5retro::kSystems. All later sides use their registry
 		// keys. ES-DE metadata is looked up by key so adding a side never changes another side's mapping.

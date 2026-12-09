@@ -169,6 +169,10 @@ namespace ps5discover
 				const bool magic = (head[0] == 0x80 && head[1] == 0x37) || (head[0] == 0x37 && head[1] == 0x80) || (head[0] == 0x40 && head[1] == 0x12);
 				return magic ? key : "";
 			}
+			// a 64DD disk by its region's first word (Japan's, America's), as the N64's core tells one
+			if (key == "n64dd" && is({".ndd"}))
+				return ReadAt(path, 0, head, 4) && ((head[0] == 0xe8 && head[1] == 0x48 && head[2] == 0xd3 && head[3] == 0x16) ||
+						   (head[0] == 0x22 && head[1] == 0x63 && head[2] == 0xee && head[3] == 0x56)) ? key : "";
 			if (key == "gb" || key == "gbc")
 				return ReadAt(path, 0x104, head, 4) && head[0] == 0xce && head[1] == 0xed && head[2] == 0x66 && head[3] == 0x66 ? key : "";
 			if (key == "gba")

@@ -6,7 +6,7 @@
 # would shimmer). Every pixel white, so a tint is the console's colour and its edges never darken. The
 # Switch 2's is the Switch's with a raised 2 at its top right, as a square is written (Lexend's, the app's
 # type); a side with no icon of its own in the set (the Super Game Boy, the Satellaview, VS. System, the
-# iQue Player) keeps its drawing.
+# iQue Player, the 64DD) keeps its drawing.
 #
 #   git clone https://github.com/libretro/retroarch-assets && git -C retroarch-assets checkout COMMIT
 #   tools/render-console-icons.py retroarch-assets port/ui/consoles

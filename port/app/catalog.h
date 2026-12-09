@@ -20,8 +20,8 @@ namespace ps5catalog
 		N3ds,
 		Nds,
 		Switch,
-		GameCube, Wii, N64, Nes, Gb, Gbc, Gba, Snes, VirtualBoy, PokemonMini, Fds, Sgb, GameWatch, Satellaview, VsSystem, Ique, // ps5retro::kSystems' order
-		Switch2, // appended to preserve every existing side index
+		GameCube, Wii, N64, Nes, Gb, Gbc, Gba, Snes, VirtualBoy, PokemonMini, Fds, Sgb, GameWatch, Satellaview, VsSystem, Ique, N64dd, // ps5retro::kSystems' order
+		Switch2, // after every ps5retro::kSystems side (library.json keeps each side by its name)
 	};
 
 	struct Entry

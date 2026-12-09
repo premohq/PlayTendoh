@@ -20,7 +20,7 @@ namespace ps5retro
 		const char* key; const char* name; const char* runtime; const char* games; const char* data; const char* core = "";
 		uint32_t colour = 0xbca375; const char* options = "";
 	};
-	inline constexpr std::array<System, 16> kSystems{{
+	inline constexpr std::array<System, 17> kSystems{{
 		{"gamecube", "GameCube", "retro/porpoise/eboot.bin", "/data/porpoise/games/GameCube", "/data/porpoise", "", 0x6f6cff}, // indigo
 		{"wii", "Wii", "retro/porpoise/eboot.bin", "/data/porpoise/games/Wii", "/data/porpoise", "", 0x3fcff0},                // the Wii Menu's sky
 		{"n64", "Nintendo 64", "", "/data/PS5N64/games", "/data/PS5N64", "paralleln64", 0x2bc994},          // jungle green
@@ -39,6 +39,8 @@ namespace ps5retro
 		{"vs", "VS. System", "", "/data/PS5VS/games", "/data/PS5VS", "mesen", 0x22c2b3},                                       // the cabinets' teal
 		// the N64's core plays its decrypted games, as an N64's emulator can (its own folder, the N64's data)
 		{"ique", "iQue Player", "", "/data/PS5iQue/games", "/data/PS5N64", "paralleln64", 0xff6f91},                   // its logo's red
+		// the N64's core plays its disks too, with the drive's own IPL (64DD_IPL.bin) in the side's system folder
+		{"n64dd", "Nintendo 64DD", "", "/data/PS5N64DD/games", "/data/PS5N64DD", "paralleln64", 0x93a7c4},              // the disks' steel grey
 	}};
 	// the launcher's sides: the first four, then these
 	inline constexpr int kFirst = 4;
@@ -64,6 +66,7 @@ namespace ps5retro
 			key == "gbc"					? "Nintendo - Game Boy Color" :
 			key == "gba"					? "Nintendo - Game Boy Advance" :
 			key == "n64" || key == "ique"	? "Nintendo - Nintendo 64" :
+			key == "n64dd"					? "Nintendo - Nintendo 64DD" :
 			key == "vb"						? "Nintendo - Virtual Boy" :
 			key == "pokemini"				? "Nintendo - Pokemon Mini" :
 			key == "gw"						? "Handheld Electronic Game" : "";

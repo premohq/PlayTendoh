@@ -534,6 +534,19 @@ namespace ps5settings
 			ReadBool(ui, "reportsAskedPrerelease", out.reportsAskedPrerelease);
 			ReadBool(ui, "setupDone", out.setupDone);
 			ReadInt(ui, "sides", out.sides, 1, (1 << (ps5retro::kSideCount + 1)) - 1);
+			// what is kept by a side's number, from a build with fewer ps5retro::kSystems sides (sideCount: the
+			// sides it had; 21 before it was written, from the Switch 2's side to the 64DD's): the Switch 2's,
+			// the side after them all, moves to its number now, and the sides added since start hidden, as
+			// every later side does
+			int sideCount = 21;
+			ReadInt(ui, "sideCount", sideCount, 21, ps5retro::kSideCount + 1);
+			const int switch2Then = sideCount - 1, switch2Now = ps5retro::kSideCount;
+			auto moveSwitch2 = [&](int& mask) {
+				const int then = 1 << switch2Then;
+				if (switch2Then != switch2Now && (mask & then))
+					mask = (mask & ~then) | 1 << switch2Now;
+			};
+			moveSwitch2(out.sides);
 			// sides chosen before the Switch had one (4.0.1 and earlier): it is shown once, as a new side
 			bool switchOffered = false;
 			ReadBool(ui, "switchOffered", switchOffered);
@@ -548,7 +561,10 @@ namespace ps5settings
 			// the sides the player hid; from before 6.0 kept it, a side shown by default and hidden now (the others
 			// started hidden, so their being hidden says nothing)
 			if (ui.HasMember("sidesHidden"))
+			{
 				ReadInt(ui, "sidesHidden", out.sidesHidden, 0, (1 << (ps5retro::kSideCount + 1)) - 1);
+				moveSwitch2(out.sidesHidden);
+			}
 			else
 				out.sidesHidden = Ui{}.sides & ~out.sides;
 			ReadBool(ui, "discover", out.discover);
@@ -583,6 +599,14 @@ namespace ps5settings
 			};
 			readSides("libraryFilter", out.libraryFilter, 3, 2);
 			readSides("librarySort", out.librarySort, 3, 3);
+			// and the Switch 2's filter and sort, from its number then (the sides added since: their defaults)
+			if (switch2Then != switch2Now)
+				for (int* values : {out.libraryFilter, out.librarySort})
+				{
+					values[switch2Now] = values[switch2Then];
+					for (int side = switch2Then; side < switch2Now; side++)
+						values[side] = 0;
+				}
 		}
 		return settings;
 	}
@@ -783,6 +807,8 @@ namespace ps5settings
 		writer.Bool(settings.ui.setupDone);
 		writer.Key("sides");
 		writer.Int(settings.ui.sides);
+		writer.Key("sideCount");
+		writer.Int(ps5retro::kSideCount + 1);
 		writer.Key("switchOffered");
 		writer.Bool(settings.ui.switchOffered);
 		writer.Key("switch2Offered");

@@ -29,9 +29,9 @@ int main(int argc, char** argv)
 	if (argc != 2) return 2;
 	fs::create_directories(argv[1]); const auto root = fs::canonical(argv[1]);
 	std::string error;
-	Check(ps5launcher::kSideCount == 21 && (int)ps5launcher::System::PokemonMini == 13 && (int)ps5launcher::System::Ique == 19 &&
-			  (int)ps5launcher::System::Switch2 == 20,
-		"twenty-one stable side indices: the later ones after the first fourteen, then Switch 2 appended");
+	Check(ps5launcher::kSideCount == 22 && (int)ps5launcher::System::PokemonMini == 13 && (int)ps5launcher::System::Ique == 19 &&
+			  (int)ps5launcher::System::N64dd == 20 && (int)ps5launcher::System::Switch2 == 21,
+		"twenty-two stable side indices: the later ones after the first fourteen, then Switch 2 after them all");
 	for (int i = 0; i < ps5launcher::kSideCount; i++) Check((int)ps5launcher::SideNamed(ps5launcher::SideName((ps5launcher::System)i)) == i, "side names round-trip without changing existing indices");
 	Put(root / "roms/A.NES", std::string("NES\x1a", 4) + std::string(12, '\0')); Put(root / "roms/B.z64"); Put(root / "roms/C.iso", DiscHeader(false)); Put(root / "roms/D.wad"); Put(root / "roms/not-a-game.txt");
 	Put(root / "roms/nested/E.unif"); Put(root / "roms/one/two/three/four/five/too-deep.nes"); fs::create_directory_symlink(root / "roms", root / "roms/loop");
@@ -178,6 +178,21 @@ int main(int argc, char** argv)
 	settings.ui.sides = 2047; settings.ui.librarySort[10] = 2; settings.retro[6].gamesFolder = "/games/gba"; settings.retro[4].gamesFolder = "/games/gb"; ps5settings::Save(settings);
 	const auto eleven = ps5settings::Load();
 	Check(eleven.ui.sides == 2047 && eleven.ui.librarySort[10] == 2 && eleven.retro[6].gamesFolder == "/games/gba" && eleven.retro[4].gamesFolder == "/games/gb", "eleven-side visibility and independent handheld settings persist");
+	// from a build with the Switch 2 one side earlier (21 sides, no sideCount written): its shown bit, hidden
+	// bit, filter and sort move with it, and the 64DD starts hidden
+	{
+		const int then = 20, now = (int)ps5launcher::System::Switch2;
+		std::string sort = "[";
+		for (int i = 0; i < 21; i++) sort += std::string(i ? "," : "") + (i == then ? "2" : "0");
+		Put(ps5paths::LauncherSettings(), "{\"ui\":{\"sides\":" + std::to_string(15 | 1 << then) + ",\"switchOffered\":true,\"switch2Offered\":true,\"sidesHidden\":" +
+			std::to_string(1 << then) + ",\"librarySort\":" + sort + "]}}");
+		const auto moved = ps5settings::Load();
+		Check(moved.ui.sides == (15 | 1 << now) && moved.ui.sidesHidden == 1 << now && moved.ui.librarySort[now] == 2 && moved.ui.librarySort[then] == 0,
+			"the Switch 2's side, shown or hidden, its filter and its sort move to its number when a side comes before it");
+		ps5settings::Save(moved);
+		const auto again = ps5settings::Load();
+		Check(again.ui.sides == moved.ui.sides && again.ui.librarySort[now] == 2, "and stay there once saved with the count of sides");
+	}
 	Put(ps5paths::LauncherSettings(), "{\"ui\":{\"sides\":255,\"librarySort\":[1,2,3,0,1,2,3,1]},\"n64\":{\"retroBackend\":1}}");
 	const auto eight = ps5settings::Load();
 	Check(eight.ui.sides == (255 | 1 << (int)ps5launcher::System::Switch2) && eight.ui.librarySort[7] == 1 && eight.ui.librarySort[10] == 0 &&
@@ -215,7 +230,22 @@ int main(int argc, char** argv)
 	Put(root / "ique/Game.z64");
 	ps5retro::StartScan((int)ps5launcher::System::Ique, (root / "ique").string());
 	ps5retro::FinishScans();
-	Check(ps5retro::ListGames((int)ps5launcher::System::Ique).size() == 1, "the last side has a scanner slot of its own");
+	Check(ps5retro::ListGames((int)ps5launcher::System::Ique).size() == 1, "the iQue Player has a scanner slot of its own");
+	// the 64DD: its disks (.ndd, by their region's first word), the drive's IPL asked for, and its own slot
+	const int dd = (int)ps5launcher::System::N64dd;
+	Put(root / "n64dd/Mario Artist.ndd", std::string("\xe8\x48\xd3\x16", 4) + std::string(0x1000, '\0'));
+	Put(root / "n64dd/Not a disk.ndd", std::string(0x1000, '\0'));
+	ps5retro::StartScan(dd, (root / "n64dd").string());
+	ps5retro::FinishScans();
+	Check(ps5retro::ListGames(dd).size() == 2, "the last side has a scanner slot of its own");
+	Check(ps5retro::HasExtension("n64dd", "Mario Artist.NDD") && !ps5retro::HasExtension("n64", "Mario Artist.ndd") && ps5retro::IdentifySystem("/games/Game.ndd") == dd &&
+			  std::string(ps5retro::Of(dd).core) == "paralleln64" && std::string(ps5retro::Thumbnails(dd)) == "Nintendo - Nintendo 64DD",
+		"a 64DD disk is its side's, on the N64's core, with its own covers");
+	Check(!ps5retro::ValidateRom(dd, (root / "n64dd/Mario Artist.ndd").string(), error) && error.find("64DD_IPL.bin") != std::string::npos &&
+			  error.find(std::string(ps5retro::Of(dd).data) + "/system") != std::string::npos,
+		"a 64DD disk asks for the drive's IPL in its side's folder");
+	Check(!ps5retro::ValidateRom(dd, (root / "n64dd/Not a disk.ndd").string(), error) && error.find("64DD_IPL.bin") == std::string::npos,
+		"an .ndd that does not start as a disk does is turned down as damaged");
 	// the later sides: their files, the older side keeping a file both read, their BIOS, their core's options
 	const int fds = (int)ps5launcher::System::Fds, sgb = (int)ps5launcher::System::Sgb, gw = (int)ps5launcher::System::GameWatch;
 	const int bsx = (int)ps5launcher::System::Satellaview, vs = (int)ps5launcher::System::VsSystem;

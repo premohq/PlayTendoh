@@ -642,16 +642,17 @@ namespace ps5libretro
 			return false;
 		}
 		// ParaLLEl-N64 reads a ROM's header as it loads and ends the process on one that is not a Nintendo 64
-		// ROM: what is not one is turned down first, by the first word every byte order of one starts with
+		// ROM: what is not one is turned down first, by the first word every byte order of one starts with, or
+		// a 64DD disk's (an .ndd: Japan's or America's region, as the core tells a disk by)
 		if (std::string_view(core.name) == "paralleln64")
 		{
 			unsigned char magic[4] = {};
 			std::ifstream file(game, std::ios::binary);
 			file.read((char*)magic, 4);
 			const uint32_t word = uint32_t(magic[0]) << 24 | magic[1] << 16 | magic[2] << 8 | magic[3];
-			if (!file || (word != 0x80371240 && word != 0x37804012 && word != 0x40123780))
+			if (!file || (word != 0x80371240 && word != 0x37804012 && word != 0x40123780 && word != 0xe848d316 && word != 0x2263ee56))
 			{
-				error = "not a Nintendo 64 ROM (.z64, .v64 or .n64), or a damaged one";
+				error = "not a Nintendo 64 ROM (.z64, .v64 or .n64) or 64DD disk (.ndd), or a damaged one";
 				return false;
 			}
 		}

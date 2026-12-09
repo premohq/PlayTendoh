@@ -14,7 +14,7 @@ one, **Settings > Launcher > Systems** has a switch for each (N64, NES, GB, GBC,
 ## What you need {#what-you-need}
 
 - **Your games**, dumped from your own cartridges and disks.
-- A **BIOS** only for the Famicom Disk System and the Satellaview ([below](#bios)).
+- A **BIOS** only for the Famicom Disk System, the Satellaview and the 64DD ([below](#bios)).
 
 ## Every system's folder {#games}
 
@@ -22,6 +22,7 @@ one, **Settings > Launcher > Systems** has a switch for each (N64, NES, GB, GBC,
 |---|---|---|---|
 | Nintendo 64 | `/data/playtendeux/roms/n64` | `.z64`, `.n64`, `.v64`, `.rom`, `.zip` | ParaLLEl-N64 |
 | iQue Player | `/data/playtendeux/roms/ique` | decrypted iQue games: `.z64`, `.n64`, `.v64`, `.zip` | ParaLLEl-N64 |
+| 64DD | `/data/playtendeux/roms/n64dd` | disks: `.ndd`, `.zip` | ParaLLEl-N64 |
 | NES | `/data/playtendeux/roms/nes` | `.nes`, `.unf`, `.unif`, `.fds`, `.zip`, `.7z` | Mesen |
 | Famicom Disk System | `/data/playtendeux/roms/fds` | `.fds` | Mesen |
 | VS. System | `/data/playtendeux/roms/vs` | `.nes`, `.zip`, `.7z` | Mesen |
@@ -52,6 +53,7 @@ Each goes in that system's folder in **`/data/playtendeux/system`**, dumped from
 |---|---|---|
 | Famicom Disk System | `disksys.rom` (8 KB) in `/data/playtendeux/system/fds` | **Yes** |
 | Satellaview | `BS-X.bin` in `/data/playtendeux/system/satellaview` | **Yes** |
+| 64DD | `64DD_IPL.bin` (4 MB, the drive's IPL) in `/data/playtendeux/system/n64dd` | **Yes** |
 | Game Boy | `gb_bios.bin` in `/data/playtendeux/system/gb` | Optional |
 | Game Boy Color | `gbc_bios.bin` in `/data/playtendeux/system/gbc` | Optional |
 | Super Game Boy | `sgb_bios.bin` in `/data/playtendeux/system/sgb` | Optional |

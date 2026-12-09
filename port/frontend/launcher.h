@@ -25,11 +25,12 @@ namespace ps5launcher
 		Nds,	// melonDS
 		Switch, // Eden, in a program of its own (eden/eboot.bin: port/eden)
 		// the others, in ps5retro::kSystems' order
-		GameCube, Wii, N64, Nes, Gb, Gbc, Gba, Snes, VirtualBoy, PokemonMini, Fds, Sgb, GameWatch, Satellaview, VsSystem, Ique, Switch2,
+		GameCube, Wii, N64, Nes, Gb, Gbc, Gba, Snes, VirtualBoy, PokemonMini, Fds, Sgb, GameWatch, Satellaview, VsSystem, Ique, N64dd, Switch2,
 	};
-	// the sides, in the bar's order (their numbers)
+	// the sides, in the bar's order (their numbers). A side added to ps5retro::kSystems moves the Switch 2's
+	// number: what is kept by number (ui.sides, its filters and sorts) moves with it as it is read (settings.cpp)
 	constexpr int kSideCount = ps5retro::kSideCount + 1;
-	static_assert((int)System::Ique + 1 == ps5retro::kSideCount && (int)System::Switch2 + 1 == kSideCount,
+	static_assert((int)System::N64dd + 1 == ps5retro::kSideCount && (int)System::Switch2 + 1 == kSideCount,
 		"retro sides keep their stable indices; Switch 2 is appended");
 
 	// The side's name in ps5cemu.json ("wiiu", "3ds", "ds", "switch", ps5retro::kSystems' keys) and the one players read
@@ -51,7 +52,7 @@ namespace ps5launcher
 	inline const char* SideTitle(System side)
 	{
 		static constexpr const char* kRetroTitles[] = {"GameCube", "Wii", "N64", "NES", "GB", "GBC", "GBA", "SNES", "Virtual Boy", "Pokémon mini",
-			"FDS", "SGB", "Game & Watch", "Satellaview", "VS. System", "iQue"};
+			"FDS", "SGB", "Game & Watch", "Satellaview", "VS. System", "iQue", "64DD"};
 		static_assert(std::size(kRetroTitles) == ps5retro::kSystems.size());
 		if (ps5retro::IsRetro((int)side))
 			return kRetroTitles[(int)side - ps5retro::kFirst];

@@ -400,6 +400,7 @@ namespace ps5shell
 		static constexpr BiosFile kBiosFiles[] = {
 			{"fds", "disksys.rom", true, 8192},		   // Mesen's Disk System
 			{"satellaview", "BS-X.bin", true, 0},	   // Mesen-S's
+			{"n64dd", "64DD_IPL.bin", true, 4194304},  // the drive's IPL, for ParaLLEl-N64's disks
 			{"gb", "gb_bios.bin", false, 0},		   // mGBA's boot ROMs: its own stand-in without
 			{"gbc", "gbc_bios.bin", false, 0},
 			{"sgb", "sgb_bios.bin", false, 0},

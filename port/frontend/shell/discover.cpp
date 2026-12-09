@@ -70,6 +70,7 @@ namespace ps5shell
 		targets.bios = {
 			{"fds", "disksys.rom", {8192}, {system("fds"), system("nes")}},
 			{"satellaview", "BS-X.bin", {}, {system("satellaview"), system("snes")}},
+			{"n64dd", "64DD_IPL.bin", {4194304}, {system("n64dd")}},
 			{"gb", "gb_bios.bin", {256}, {system("gb")}},
 			{"gbc", "gbc_bios.bin", {2304}, {system("gbc")}},
 			{"sgb", "sgb_bios.bin", {256}, {system("sgb")}},

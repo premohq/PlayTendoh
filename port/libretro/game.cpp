@@ -102,7 +102,7 @@ namespace ps5libretro
 			if (key == "gb" || key == "sgb") return 4;
 			if (key == "gbc") return 6;
 			if (key == "gba") return 5;
-			if (key == "n64" || key == "ique") return 2;
+			if (key == "n64" || key == "ique" || key == "n64dd") return 2; // a 64DD disk's sets are the N64's
 			if (key == "vb") return 28;
 			if (key == "pokemini") return 24;
 			return 0;

@@ -219,6 +219,14 @@ namespace ps5shell
 			shape(0.36f, 0.0f, 0.09f, 0.09f, 0.045f, cut);
 			shape(0, 0.14f, 0.1f, 0.1f, 0.05f, cut);
 		}
+		else if (key == "n64dd")
+		{
+			// the drive the N64 sat on: a flat box, the disk's slot across its front and the eject button beside it
+			shape(0, -0.2f, 0.74f, 0.16f, 0.05f, body);
+			shape(0, 0.1f, 1.0f, 0.46f, 0.08f, body);
+			shape(-0.1f, 0.06f, 0.6f, 0.1f, 0.05f, cut);
+			shape(0.34f, 0.06f, 0.12f, 0.1f, 0.04f, cut);
+		}
 		else
 		{
 			// a system with no drawing of its own yet: a pad
@@ -256,7 +264,7 @@ namespace ps5shell
 								side == System::N3ds ? "3ds" : side == System::Nds ? "ds" : "";
 		if (ps5retro::IsRetro((int)side))
 			name = ps5retro::Of((int)side).key;
-		static constexpr std::string_view kDrawn[] = {"sgb", "satellaview", "vs", "ique"};
+		static constexpr std::string_view kDrawn[] = {"sgb", "satellaview", "vs", "ique", "n64dd"};
 		if (name.empty() || std::find(std::begin(kDrawn), std::end(kDrawn), name) != std::end(kDrawn) || m_consoleIcons.empty())
 			return nullptr;
 		const ui::Picture& picture = m_images->Get(m_consoleIcons + "/" + std::string(name) + (size < 48 ? "-small.png" : ".png"));
@@ -660,6 +668,21 @@ namespace ps5shell
 				canvas.Line(x - a, y, x, y - a, 2.5f, edge);
 				canvas.Rect({x - a * 0.18f, y - a * 0.18f, a * 0.36f, a * 0.36f}, a * 0.18f, edge);
 			}
+		}
+		else if (key == "n64dd")
+		{
+			// a disk turning in the lower right: its tracks in rings, a lit mark on each going round under the head
+			const float cx = 1560, cy = 860;
+			const float turn = still ? 0.8f : t * 0.45f;
+			for (int k = 0; k < 6; k++)
+			{
+				const float r = 130 + k * 72;
+				canvas.Ring({cx - r, cy - r, r * 2, r * 2}, r, 3, ui::SetAlpha(colour, 0.07f * alpha));
+				const float angle = turn + k * 0.42f;
+				const float x = cx + std::cos(angle) * r, y = cy + std::sin(angle) * r;
+				canvas.Rect({x - 9, y - 9, 18, 18}, 9, ui::SetAlpha(colour, 0.3f * alpha));
+			}
+			canvas.Rect({cx - 40, cy - 40, 80, 80}, 40, ui::SetAlpha(colour, 0.12f * alpha));
 		}
 		else
 		{

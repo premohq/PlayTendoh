@@ -189,6 +189,7 @@ namespace ps5retro
 		if (side == "satellaview") return ".bs";
 		if (side == "vs") return ".nes .zip .7z";
 		if (side == "ique") return ".z64 .n64 .v64 .zip";
+		if (side == "n64dd") return ".ndd .zip";
 		if (side == "n64") return ".z64 .n64 .v64 .zip .rom";
 		if (side == "gamecube") return ".iso .gcm .rvz .ciso .gcz .wia";
 		if (side == "wii") return ".iso .gcm .rvz .ciso .gcz .wia .wbfs .wad .dol .elf";
@@ -326,6 +327,27 @@ namespace ps5retro
 		const char* tooLarge = Tr("This game is too large for this system's emulator.");
 		std::string ext = fs::path(path).extension().string();
 		for (char& c : ext) c = char(std::tolower((unsigned char)c));
+		if (Is(side, "n64dd"))
+		{
+			// a 64DD disk: an .ndd no larger than a disk (0x435B0C0 bytes), its first word its region's (Japan's
+			// or America's), which is how the N64's core tells a disk from a cartridge; or a .zip of one
+			unsigned char h[4]{};
+			std::ifstream in(path, std::ios::binary);
+			in.read(reinterpret_cast<char*>(h), sizeof(h));
+			const bool disk = (h[0] == 0xe8 && h[1] == 0x48 && h[2] == 0xd3 && h[3] == 0x16) || (h[0] == 0x22 && h[1] == 0x63 && h[2] == 0xee && h[3] == 0x56);
+			if (ext == ".ndd" && size > 0x435b0c0ull) { error = tooLarge; return false; }
+			if (ext == ".ndd" && (!in || !disk)) { error = damaged; return false; }
+			if (ext == ".zip" && (size < 22 || size > 512ull * 1024 * 1024 || h[0] != 'P' || h[1] != 'K' || h[2] != 3 || h[3] != 4)) { error = TrF("This {0} archive is damaged or too large.", "ZIP"); return false; }
+			// the drive's own IPL, which the core reads from the side's system folder (libretro/game.cpp)
+			const fs::path ipl = fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) / "64DD_IPL.bin";
+			if (!fs::is_regular_file(ipl, ec) || ec)
+			{
+				// tr: {0} is the folder 64DD_IPL.bin goes in
+				error = TrF("64DD games need its BIOS, 64DD_IPL.bin, in {0}.", ipl.parent_path().string());
+				return false;
+			}
+			error.clear(); return true;
+		}
 		// the N64's and the NES's emulators have their limits below (the iQue Player's is the N64's); the
 		// others' are a handheld's
 		const bool n64 = Is(side, "n64") || Is(side, "ique");

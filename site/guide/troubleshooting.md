@@ -114,9 +114,9 @@ same file plays from `/data/playtendeux/roms/switch`. Play from there for now.
 
 Close Playtendeux and start it again.
 
-### A Famicom Disk System or Satellaview game won't start {#bios}
+### A Famicom Disk System, Satellaview or 64DD game won't start {#bios}
 
-They need their console's BIOS: `disksys.rom` or `BS-X.bin` ([the classics' BIOS](classics.md#bios)).
+They need their console's BIOS: `disksys.rom`, `BS-X.bin` or the 64DD's `64DD_IPL.bin` ([the classics' BIOS](classics.md#bios)).
 
 ## Speed, freezes and crashes
 
