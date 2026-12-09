@@ -10,11 +10,13 @@ const MODELS = ['base', 'slim', 'pro', 'unknown'];
 // The sides (port/frontend/launcher.h's SideName) and the title IDs the app's libraries give their games: a game's own
 // (a Wii U one 0005..., a 3DS one 0004..., a Switch one 01..., a Switch 2 one 0...), else one made from its file (a 3DS
 // game's f..., a DS game's d5..., a Switch or Switch 2 game's 5a..., a libretro side's and the GameCube's and Wii's 6...).
-// Anything else no copy of the app sends.
-const RETRO = ['gamecube', 'wii', 'n64', 'nes', 'gb', 'gbc', 'gba', 'snes', 'vb', 'pokemini', 'fds', 'sgb', 'gw', 'satellaview', 'vs', 'ique'];
+// Anything else no copy of the app sends. A side added to port/retro/registry.h goes here too, before a build with it
+// is out (test.mjs checks): the app drops a report turned away for good. n64dd: the 64DD's, coming.
+const RETRO = ['gamecube', 'wii', 'n64', 'nes', 'gb', 'gbc', 'gba', 'snes', 'vb', 'pokemini', 'fds', 'sgb', 'gw', 'satellaview', 'vs', 'ique', 'n64dd'];
 const TITLE_IDS = {
 	wiiu: /^0005/, '3ds': /^(0004|f)/, ds: /^d5/, switch: /^(01|5a)/, switch2: /^(0|5a)/, ...Object.fromEntries(RETRO.map((side) => [side, /^6/])),
 };
+export const SIDES = Object.keys(TITLE_IDS);
 
 // The app scrubs before it sends (port/app/reports.cpp); these are the patterns again, so a report from
 // an older or altered app is no worse.

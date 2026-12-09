@@ -4,7 +4,7 @@
 // then the Worker itself (src/index.js) over SQLite made from schema.sql as D1 is (node:sqlite, Node 22.13 or
 // newer), given a report the app wrote when there is one (argv), and the reports read back for the owner's triage.
 import { readFileSync } from 'node:fs';
-import { scrub, validate, compatibility, SESSIONS_A_NETWORK } from './src/report.js';
+import { scrub, validate, compatibility, SESSIONS_A_NETWORK, SIDES } from './src/report.js';
 import worker, { rebuildSite, readQuery, READ_MOST, networkTag } from './src/index.js';
 import { webcrypto } from 'node:crypto';
 
@@ -131,6 +131,13 @@ for (const [what, text] of [['a word for a number', 'after=x'], ['an unknown res
 	check(!!q(text).error, `read: turned away: ${what}`);
 const older = q('before=500&limit=10');
 check(older.sql.includes('id < ?') && older.sql.endsWith('ORDER BY id DESC LIMIT ?') && older.values.join() === '500,10', 'read: before an id, newest first');
+
+// -- every side the app has is taken: port/retro/registry.h's kSystems, after the launcher's own (launcher.h's SideName) --
+const registry = readFileSync(new URL('../../port/retro/registry.h', import.meta.url), 'utf8');
+const systems = registry.slice(registry.indexOf('kSystems{{'), registry.indexOf('}};', registry.indexOf('kSystems{{')));
+const sides = ['wiiu', '3ds', 'ds', 'switch', 'switch2', ...[...systems.matchAll(/^\s*\{"([a-z0-9]+)", "/gm)].map((m) => m[1])];
+check(sides.length > 15 && sides.every((side) => SIDES.includes(side)),
+	`every side the app has is taken (src/report.js's sides; missing: ${sides.filter((side) => !SIDES.includes(side)).join(', ') || 'none'})`);
 
 // -- the Worker, over SQLite made from schema.sql as the intake's D1 is ----------------------------------
 let sqlite = null;
