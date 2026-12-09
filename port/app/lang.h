@@ -57,6 +57,15 @@ namespace ps5lang
 	std::string Tr(const std::string& english);
 	const char* TrC(const char* context, const char* english);
 	std::string TrC(const char* context, const std::string& english);
+	// Whether the app runs on a PS5. Its words name the PS5 and the DualSense there; on a computer and on the
+	// Switch 2 (docs/DESKTOP.md, docs/SWITCH2.md) the same sentence names "this system" and "your controller",
+	// written beside the PS5's so both are translated: kOnPs5 ? Tr("... the PS5 ...") : Tr("... this system ...")
+#if defined(PLAYTENDEUX_DESKTOP) || defined(PLAYTENDEUX_SWITCH2)
+	constexpr bool kOnPs5 = false;
+#else
+	constexpr bool kOnPs5 = true;
+#endif
+
 	constexpr const char* TrMark(const char* english) { return english; }
 	constexpr const char* TrMarkC(const char*, const char* english) { return english; }
 

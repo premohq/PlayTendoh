@@ -58,6 +58,7 @@ namespace ps5shell
 	using ui::Button;
 	using ui::Canvas;
 	using ui::Icon;
+	using ps5lang::kOnPs5;
 	using ps5lang::Tr;
 	using ps5lang::TrC;
 	using ps5lang::TrF;

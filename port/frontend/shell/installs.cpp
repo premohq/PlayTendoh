@@ -59,7 +59,7 @@ namespace ps5shell
 
 		std::string DriveWords(const std::string& drive)
 		{
-			return drive.starts_with("/mnt/") ? DriveName(drive) : std::string(Tr("The PS5"));
+			return drive.starts_with("/mnt/") ? DriveName(drive) : std::string(kOnPs5 ? Tr("The PS5") : Tr("This system"));
 		}
 	}
 

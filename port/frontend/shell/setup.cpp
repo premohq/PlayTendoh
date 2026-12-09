@@ -563,7 +563,7 @@ namespace ps5shell
 			look.state = m_discovery.ran || ps5discover::Busy() ? 0 : 2;
 			// tr: the Setup check's row for the look for games: what the last look found
 			look.detail = ps5discover::Busy() ? DiscoverStatus() :
-				m_discovery.ran				 ? TrP(found, "Found {0} game on your drives and the PS5", "Found {0} games on your drives and the PS5") :
+				m_discovery.ran				 ? (kOnPs5 ? TrP(found, "Found {0} game on your drives and the PS5", "Found {0} games on your drives and the PS5") : TrP(found, "Found {0} game on your drives and this system", "Found {0} games on your drives and this system")) :
 											   std::string(Tr("Looks on your USB drives and in /data for games, BIOS and keys"));
 			look.aboutTitle = Tr("Put your games anywhere");
 			// tr: {0} is the drop folder, /data/playtendeux

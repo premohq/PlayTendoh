@@ -18,7 +18,7 @@ msgid_plural "{0} seconds left, or nothing changes. Touchpad click can be chosen
 msgstr[0] "Encore {0} seconde; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 msgstr[1] "Encore {0} secondes; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 
-#: port/app/emulator.cpp:541 port/frontend/shell/settings.cpp:3761 port/frontend/shell/shell.cpp:2603
+#: port/app/emulator.cpp:541 port/frontend/shell/settings.cpp:3761 port/frontend/shell/shell.cpp:2604
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux ne peut pas écrire dans {0}. Le HEN est-il chargé?"
 
@@ -70,7 +70,7 @@ msgctxt "genre"
 msgid "Wrestling"
 msgstr "Lutte"
 
-#: port/app/ingame.cpp:164 port/frontend/actions.cpp:495
+#: port/app/ingame.cpp:164 port/frontend/actions.cpp:510
 #, menu
 msgid "Wii U Pro Controller"
 msgstr "Manette Pro Wii U"
@@ -147,7 +147,7 @@ msgstr "Azahar s’est arrêté en cours de route; {0}/azahar/log/azahar_log.txt
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:463 port/frontend/shell/shell.cpp:2450 port/frontend/shell/shell.cpp:2470 port/frontend/shell/shell.cpp:2496 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2451 port/frontend/shell/shell.cpp:2471 port/frontend/shell/shell.cpp:2497 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Collections"
 
@@ -311,16 +311,16 @@ msgid "Turn on file sharing for a folder on your computer or NAS, then add it he
 msgstr "Activez le partage de fichiers pour un dossier de votre ordinateur ou NAS, puis ajoutez-le ici. La PS5 y lit les jeux; elle n’y écrit jamais. Pour les jeux Wii U, un câble vaut mieux que le Wi-Fi."
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2480 port/frontend/shell/shell.cpp:2499
+#: port/frontend/shell/shell.cpp:2481 port/frontend/shell/shell.cpp:2500
 msgid "New collection"
 msgstr "Nouvelle collection"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2487
+#: port/frontend/shell/shell.cpp:2488
 msgid "Could not save the collection"
 msgstr "Impossible d’enregistrer la collection"
 
-#: port/frontend/shell/shell.cpp:3183
+#: port/frontend/shell/shell.cpp:3184
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Vous avez {0}. Télécharger et installer la nouvelle version maintenant? Vos jeux, sauvegardes et paramètres restent tels quels."
 

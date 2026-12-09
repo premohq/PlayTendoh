@@ -493,11 +493,8 @@ namespace ps5shell
 		case StartStep::Language:
 		{
 			// tr: the first start's first question
-#ifdef PLAYTENDEUX_DESKTOP
-			StartHeader(canvas, Tr("Which language?"), Tr("Playtendeux speaks your system's language. Pick another if you like."));
-#else
-			StartHeader(canvas, Tr("Which language?"), Tr("Playtendeux speaks your PS5's language. Pick another if you like."));
-#endif
+			StartHeader(canvas, Tr("Which language?"),
+				kOnPs5 ? Tr("Playtendeux speaks your PS5's language. Pick another if you like.") : Tr("Playtendeux speaks your system's language. Pick another if you like."));
 			const std::vector<std::string> codes = StartLanguages();
 			constexpr int kColumns = 6;
 			constexpr float kGap = 16, kHeight = 72;
@@ -517,11 +514,7 @@ namespace ps5shell
 				if (codes[i].empty())
 				{
 					// tr: the first start's languages: a tag on the PS5's own language (on a computer or a phone, the system's)
-#ifdef PLAYTENDEUX_DESKTOP
-					const std::string tag = Tr("System");
-#else
-					const std::string tag = Tr("PS5");
-#endif
+					const std::string tag = kOnPs5 ? Tr("PS5") : Tr("System");
 					const ui::TextBlock text = m_fonts.Layout(Style({16, ui::Weight::SemiBold, 1.0f}), tag);
 					const Box pill{right - text.width - 20, drawn.CentreY() - 14, text.width + 20, 28};
 					canvas.Rect(pill, 14, ui::SetAlpha(Accent(), 0.18f));
@@ -755,7 +748,7 @@ namespace ps5shell
 	{
 		// tr: the first start, while Playtendeux looks for games on the drives and in /data
 		StartHeader(canvas, Tr("Looking for your games"),
-			Tr("On your USB drives and the PS5's storage, in any folder. It takes a moment the first time."));
+			kOnPs5 ? Tr("On your USB drives and the PS5's storage, in any folder. It takes a moment the first time.") : Tr("On your drives and this system's storage, in any folder. It takes a moment the first time."));
 		const float slide = (m_startForward ? 1 : -1) * 60.0f;
 		canvas.PushAlpha(Enter(2));
 		canvas.PushOffset((1 - Enter(2)) * slide, 0);
@@ -778,7 +771,7 @@ namespace ps5shell
 			canvas.Rect(icon, 26, Wash(0.08f));
 			canvas.Draw(drive ? (folder.find("/usb") != std::string::npos ? Icon::Usb : Icon::Drive) : Icon::Folder, icon.Inset(13), kText);
 			// tr: the first start's look: the PS5's own storage, as a row of where it looks
-			const std::string name = drive ? DriveName(folder) : folder == data ? std::string(Tr("The PS5's storage (/data)")) : PlaceName(folder);
+			const std::string name = drive ? DriveName(folder) : folder == data ? std::string(kOnPs5 ? Tr("The PS5's storage (/data)") : Tr("This system's storage")) : PlaceName(folder);
 			canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), icon.Right() + 20, y + 26, name, kText, 640, 1);
 			// how far it is: looked through, being looked through, next
 			const Box state{panel.Right() - 32 - 40, y + 20, 40, 40};

@@ -214,12 +214,12 @@ namespace ps5shell
 		// every side (the owner's, 2026-11-11: "a separate cut-off Playtendeux settings that stays consistent")
 		std::vector<SettingsPage> pages = SidePages();
 		// the menus' language first, with a globe, which reads in any language
-		pages.push_back({"ui-language", Tr("Language"), Tr("The menu language. Uses the PS5's unless you choose another."), Icon::Globe, true});
+		pages.push_back({"ui-language", Tr("Language"), kOnPs5 ? Tr("The menu language. Uses the PS5's unless you choose another.") : Tr("The menu language. Uses your system's unless you choose another."), Icon::Globe, true});
 		// tr: Settings: the page of larger text, high contrast, reduced motion and the hold to confirm
 		pages.push_back({"accessibility", Tr("Accessibility"), Tr("Larger text, high contrast, less motion and the hold to confirm."), Icon::Access, true});
 		pages.push_back({"launcher", Tr("Launcher"), Tr("Theme, layout, systems and music."), Icon::Sparkle, true});
 		// tr: Settings: the page of the look for games, BIOS and keys on the drives and the PS5 (discover.cpp)
-		pages.push_back({"finding", Tr("Finding games"), Tr("Games, BIOS and keys put anywhere on your drives or the PS5."), Icon::Search, true});
+		pages.push_back({"finding", Tr("Finding games"), kOnPs5 ? Tr("Games, BIOS and keys put anywhere on your drives or the PS5.") : Tr("Games, BIOS and keys put anywhere on your drives or this system."), Icon::Search, true});
 		// RetroAchievements, reports and the app's updates: one account and one app for every side (and the
 		// cheats' downloads, when the app has them)
 		pages.push_back({"accounts", Tr("Accounts and updates"), Tr("RetroAchievements, reports and Playtendeux's updates."), Icon::Download, true});
@@ -248,7 +248,7 @@ namespace ps5shell
 			const bool wiiSide = ps5retro::Is(SideIndex(), "wii");
 			pages.push_back({"graphics", Tr("Graphics"), Tr("For every GameCube and Wii game."), Icon::Monitor});
 			pages.push_back({"controls", Tr("Controls"),
-				wiiSide ? Tr("The DualSense as the Wii Remote, or as the GameCube controller.") : Tr("The DualSense as the GameCube controller."), Icon::Pad});
+				wiiSide ? (kOnPs5 ? Tr("The DualSense as the Wii Remote, or as the GameCube controller.") : Tr("Your controller as the Wii Remote, or as the GameCube controller.")) : (kOnPs5 ? Tr("The DualSense as the GameCube controller.") : Tr("Your controller as the GameCube controller.")), Icon::Pad});
 			pages.push_back({"sound", Tr("Sound"), Tr("Game sound, and how it handles slowdowns."), Icon::Chip});
 			if (!wiiSide)
 				pages.push_back({"gba", Tr("GBA"), Tr("A Game Boy Advance on a GameCube port: set one in Controls, under Ports."), Icon::Pad});
@@ -280,9 +280,9 @@ namespace ps5shell
 		// the remote touch screen is on the 3DS's and the DS's Controls, behind a row (on the Wii U's System; a
 		// Switch game runs in Eden's program, which has none)
 		pages.push_back({"controls", Tr("Controls"), IsWiiU() ? Tr("Each player's controller for the Wii U.") :
-				Is3ds()										  ? Tr("The DualSense as the 3DS, and the remote touch screen.") :
-				IsSwitch()									  ? Tr("The DualSense as the Switch.") :
-																Tr("The DualSense as the DS, and the remote touch screen."),
+				Is3ds()										  ? (kOnPs5 ? Tr("The DualSense as the 3DS, and the remote touch screen.") : Tr("Your controller as the 3DS, and the remote touch screen.")) :
+				IsSwitch()									  ? (kOnPs5 ? Tr("The DualSense as the Switch.") : Tr("Your controller as the Switch.")) :
+																(kOnPs5 ? Tr("The DualSense as the DS, and the remote touch screen.") : Tr("Your controller as the DS, and the remote touch screen.")),
 			Icon::Pad});
 		// the emulated console and the sound, one page (the owner's, 2026-10-27: fewer pages down the left); the
 		// Wii U's has its USB portals and the remote touch screen behind rows
@@ -704,7 +704,7 @@ namespace ps5shell
 			// Cross, Left or Right opens the list
 			int index = 0;
 			choice("ui-language", Tr("Language"), LanguageOptions(index), index, Tr("The menu language, and game names where available."),
-				Tr("Playtendeux uses the PS5's language unless you choose another. Game names follow it where the game has one in that language, otherwise they are in English. Descriptions from GameTDB are in English."));
+				kOnPs5 ? Tr("Playtendeux uses the PS5's language unless you choose another. Game names follow it where the game has one in that language, otherwise they are in English. Descriptions from GameTDB are in English.") : Tr("Playtendeux uses your system's language unless you choose another. Game names follow it where the game has one in that language, otherwise they are in English. Descriptions from GameTDB are in English."));
 		}
 		else if (page == "graphics" && IsWiiU())
 		{
@@ -986,7 +986,7 @@ namespace ps5shell
 		}
 		else if (page == "controls")
 		{
-			toggle("rumble", Tr("Vibration"), settings.rumble, Tr("DualSense rumble, in games and the launcher."),
+			toggle("rumble", Tr("Vibration"), settings.rumble, kOnPs5 ? Tr("DualSense rumble, in games and the launcher.") : Tr("Controller rumble, in games and the launcher."),
 				Tr("Off: no rumble in games or the launcher. Applies to every system."));
 			if (IsSwitch() || IsSwitch2())
 			{
@@ -1008,10 +1008,10 @@ namespace ps5shell
 				const std::string set = TrP((int)ps5eden::ListMappings(hand).size(), "{0} button set", "{0} buttons set");
 				// tr: Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
 				sub("buttons", Tr("Buttons"), set, Tr("Each button, and the defaults."),
-					Tr("Choose the DualSense button for each Switch button, or reset to default."));
+					kOnPs5 ? Tr("Choose the DualSense button for each Switch button, or reset to default.") : Tr("Choose the controller button for each Switch button, or reset to default."));
 				// tr: Settings > Controls > Buttons: the row that opens the list of every button and the DualSense button on it
-				action(Kind::Link, "buttons", Tr("Each button"), set, Tr("Choose the DualSense button for each button."),
-					Tr("Choose the DualSense button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click."));
+				action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
+					kOnPs5 ? Tr("Choose the DualSense button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click.") : Tr("Choose the controller button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click."));
 				action(Kind::Hold, "resetcontrols", Tr("Reset to defaults"), m_message.empty() ? Tr("Hold Cross") : m_message,
 					Tr("Default buttons and deadzone."), Tr("Default buttons and deadzone."));
 				endSub();
@@ -1040,8 +1040,8 @@ namespace ps5shell
 					Tr("A on Circle and B on Cross as on the console, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. Also in the in-game menu."),
 					Kind::Segmented);
 				if (Is3ds())
-					toggle("motion", Tr("Motion controls"), hand.motion, Tr("Use DualSense motion."),
-						Tr("Use DualSense motion for games that aim or steer by tilting the 3DS."));
+					toggle("motion", Tr("Motion controls"), hand.motion, kOnPs5 ? Tr("Use DualSense motion.") : Tr("Use the controller's motion."),
+						kOnPs5 ? Tr("Use DualSense motion for games that aim or steer by tilting the 3DS.") : Tr("Use the controller's motion for games that aim or steer by tilting the 3DS."));
 				slider("deadzone", Tr("Stick deadzone"), hand.deadzone, 50, Tr("How far a stick moves before it counts."),
 					Is3ds() ? Tr("How far a stick moves before the game sees it, for the circle pad and C-stick. Raise it if there is drift; lower it for finer control.") :
 							  Tr("How far the left stick moves before it presses the D-pad. Raise it if there is drift."))
@@ -1057,10 +1057,10 @@ namespace ps5shell
 						mapped += ps5azahar::MappedInput(hand, button) != ps5emu::PadInput::None;
 				const std::string set = TrP(mapped, "{0} button set", "{0} buttons set");
 				sub("buttons", Tr("Buttons"), set, Tr("Each button, the turbo button, and the defaults."),
-					Tr("Choose the DualSense button for each button, set a turbo button, or reset to default."));
-				action(Kind::Link, "buttons", Tr("Each button"), set, Tr("Choose the DualSense button for each button."),
-					Is3ds() ? Tr("Choose the DualSense button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.") :
-							  Tr("Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."));
+					kOnPs5 ? Tr("Choose the DualSense button for each button, set a turbo button, or reset to default.") : Tr("Choose the controller button for each button, set a turbo button, or reset to default."));
+				action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
+					Is3ds() ? (kOnPs5 ? Tr("Choose the DualSense button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.") : Tr("Choose the controller button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.")) :
+							  (kOnPs5 ? Tr("Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic.") : Tr("Choose the controller button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic.")));
 				turbo();
 				action(Kind::Hold, "resetcontrols", Tr("Reset to defaults"), m_message.empty() ? Tr("Hold Cross") : m_message,
 					Is3ds() ? Tr("Default buttons, motion and deadzone.") : Tr("Default buttons and deadzone."), Tr("The default buttons, motion and deadzone."));
@@ -1803,7 +1803,7 @@ namespace ps5shell
 		{
 			// the look for games, BIOS and keys everywhere (discover.cpp): on or off, now, what it found to copy, and where
 			// tr: Settings > Finding games: Playtendeux looks for games, BIOS and keys on the drives and in /data by itself
-			toggle("discover", Tr("Find games by itself"), settings.ui.discover, Tr("On your drives and the PS5, at each start and when a drive is plugged in."),
+			toggle("discover", Tr("Find games by itself"), settings.ui.discover, kOnPs5 ? Tr("On your drives and the PS5, at each start and when a drive is plugged in.") : Tr("On your drives and this system, at each start and when a drive is plugged in."),
 				// tr: {0} is the drop folder, /data/playtendeux
 				TrF("Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now.",
 					"/data/playtendeux"));
@@ -1812,7 +1812,7 @@ namespace ps5shell
 				found += place.games;
 			// tr: Settings > Finding games: what the last look found
 			const std::string status = ps5discover::Busy() ? DiscoverStatus() : m_discovery.ran ? TrP(found, "{0} game found", "{0} games found") : std::string();
-			action(Kind::Action, "lookfornow", Tr("Look now"), status, Tr("On your USB drives and the PS5's storage."),
+			action(Kind::Action, "lookfornow", Tr("Look now"), status, kOnPs5 ? Tr("On your USB drives and the PS5's storage.") : Tr("On your drives and this system's storage."),
 				Tr("Looks on your USB drives, the extended storage and /data for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are."));
 			const std::vector<ps5discover::File>& files = m_discovery.found.files;
 			Row* copy = action(Kind::Action, "copyfound", Tr("Copy found files"),
@@ -2567,7 +2567,7 @@ namespace ps5shell
 	std::vector<std::string> Shell::LanguageOptions(int& index) const
 	{
 		// tr: the first choice in the language list: the PS5's own ({0}, in its own words)
-		std::vector<std::string> options{TrF("The PS5's language: {0}", ps5lang::NameOf(ps5lang::SystemLanguage()))};
+		std::vector<std::string> options{kOnPs5 ? TrF("The PS5's language: {0}", ps5lang::NameOf(ps5lang::SystemLanguage())) : TrF("Your system's language: {0}", ps5lang::NameOf(ps5lang::SystemLanguage()))};
 		index = 0;
 		for (const ps5lang::Language& language : ps5lang::Languages())
 		{

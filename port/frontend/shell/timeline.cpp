@@ -1282,7 +1282,7 @@ namespace ps5shell
 		{
 			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, 690, std::string(SystemName(shelf.side)) + " · " + std::to_string(shelf.year), kInk3, width, 1);
 			const ui::TextBlock title = canvas.Text(Style({68, ui::Weight::Bold, 1.04f}), x, 718, Tr("An empty shelf"), kInk, width, 1);
-			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, 730 + title.height, TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)), kInk2, width, 2);
+			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, 730 + title.height, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), kInk2, width, 2);
 		}
 
 		// the console: its placard is the machine the game goes in, its slot on top
@@ -1380,7 +1380,7 @@ namespace ps5shell
 				canvas.Text(Style({22, ui::Weight::SemiBold, 1.2f}), tx + 24, y,
 					Joined({shelf.games.empty() ? std::string(Tr("No games yet")) : TrP((int)shelf.games.size(), "{0} game", "{0} games"), hours}), white, tw - 24, 1);
 				if (shelf.games.empty())
-					canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), tx, y + 44, TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)), soft, tw, 2);
+					canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), tx, y + 44, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), soft, tw, 2);
 			}
 			else if (m_timelineCard == 1 && !manual.empty())
 			{
