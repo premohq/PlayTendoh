@@ -140,7 +140,7 @@ Playtendeux is free. If it brings your games back, you can support it:
 | **GameCube**, **Wii** | Dolphin (Porpoise X), its own program | `.iso`, `.gcm`, `.rvz`, `.ciso`, `.gcz`, `.wia`; Wii `.wbfs`, `.wad` |
 | **Nintendo 64**, **64DD** | ParaLLEl-N64 core | `.z64`, `.n64`, `.v64`; the 64DD's disks `.ndd` |
 | **NES**, **Famicom Disk System**, **VS. System** | Mesen core | `.nes`, `.unf`, `.fds` |
-| **Super Nintendo**, **Satellaview** | Mesen-S core | `.sfc`, `.smc`, `.bs` |
+| **Super Nintendo**, **Satellaview**, **Sufami Turbo** | Mesen-S core | `.sfc`, `.smc`, `.bs`, `.st` |
 | **Game Boy**, **Game Boy Color**, **Game Boy Advance**, **Super Game Boy** | mGBA core | `.gb`, `.gbc`, `.gba` |
 | **Virtual Boy** | Beetle VB core | `.vb`, `.vboy` |
 | **Pokémon mini** | PokeMini core | `.min` |
@@ -208,7 +208,7 @@ folders, in `/data/playtendeux`, for those who like to put things in place thems
 | **Switch** | `roms/switch` | your Switch's `prod.keys` (and `title.keys`) in `system/switch/keys`, and its firmware in `system/switch/firmware` |
 | **Switch 2** | `/data/eglantineps5/roms`, a folder per game | `prod.keys` in `/data/eglantineps5/keys`, firmware in `/data/eglantineps5/firmware` |
 | **GameCube**, **Wii** | `/data/porpoise/games/GameCube`, `/data/porpoise/games/Wii` | nothing |
-| **The classics** | `roms/nes`, `roms/snes`, `roms/gb` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`), Satellaview (`BS-X.bin`) and 64DD (`64DD_IPL.bin`) in `system/fds`, `system/satellaview` and `system/n64dd` |
+| **The classics** | `roms/nes`, `roms/snes`, `roms/gb` and so on: each side's **Settings > Game files** says where | a BIOS for the Famicom Disk System (`disksys.rom`), Satellaview (`BS-X.bin`), 64DD (`64DD_IPL.bin`) and Sufami Turbo (`STBIOS.bin`) in `system/fds`, `system/satellaview`, `system/n64dd` and `system/snes` |
 
 An install from before that kept its folders has them where they were (`/data/cemu/games`,
 `/data/PS5NES/games` and so on): **Settings > Game files > One folder** shows where. [One

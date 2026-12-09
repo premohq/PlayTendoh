@@ -158,7 +158,7 @@ files, and **Circle** goes on to the Library.
 | **Wii U disc keys** | Only encrypted `.wud` and `.wux` need them. It says how many keys `keys.txt` holds; "no keys" on a file you filled before means it was emptied: put your copy back ([disc keys](wii-u.md#disc-keys)). |
 | **3DS system files** | Optional: for the 3DS Home Menu and a few games ([system files](3ds.md#system-files)). |
 | **DS BIOS** | Optional: most games run on the built-in one ([DS BIOS](ds.md#bios)). |
-| ***Console* BIOS** | The Famicom Disk System, the Satellaview and the 64DD need theirs; for the others it's optional ([the classics' BIOS](classics.md#bios)). |
+| ***Console* BIOS** | The Famicom Disk System, the Satellaview and the 64DD need theirs; for the others it's optional, and the Sufami Turbo's has no row ([the classics' BIOS](classics.md#bios)). |
 | **Switch keys**, **Switch firmware** | Switch games need both, from your own Switch. "prod.keys is empty" means the file is there with nothing in it ([keys and firmware](switch.md#keys-and-firmware)). |
 | **Switch 2 keys**, **Switch 2 firmware** | The same for the Switch 2 side ([its keys and firmware](switch-2.md#keys-and-firmware)). |
 | **Box art** | Covers download from GameTDB ([box art](#box-art), below). |

@@ -258,6 +258,9 @@ int main(int argc, char** argv)
 	Check(!ps5retro::ValidateRom(fds, (root / "carts/Disk.fds").string(), error) && error.find("disksys.rom") != std::string::npos &&
 		error.find(std::string(ps5retro::Of(fds).data) + "/system") != std::string::npos, "an FDS game on its core asks for its BIOS in the core's folder");
 	Check(!ps5retro::ValidateRom(bsx, (root / "carts/Broadcast.bs").string(), error) && error.find("BS-X.bin") != std::string::npos, "a Satellaview game asks for BS-X.bin");
+	Put(root / "carts/Poipoi.st", std::string(0x80000, '\0'));
+	Check(!ps5retro::ValidateRom((int)ps5launcher::System::Snes, (root / "carts/Poipoi.st").string(), error) && error.find("STBIOS.bin") != std::string::npos,
+		"a Sufami Turbo game on the SNES side asks for STBIOS.bin");
 	Check(std::string(ps5retro::Of(sgb).core) == "mgba" && std::string(ps5retro::Of(sgb).options).find("mgba_gb_model=Super Game Boy") != std::string::npos &&
 		std::string(ps5retro::Of(vs).core) == "mesen" && std::string(ps5retro::Of(gw).core) == "gw" && !*ps5retro::Of(fds).options,
 		"the Super Game Boy is mGBA's Super Game Boy; VS. System Mesen's; Game & Watch gw-libretro's");

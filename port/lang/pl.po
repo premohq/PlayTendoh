@@ -2340,7 +2340,7 @@ msgstr "Zeskanuj kartę, gdy e-Reader o nią poprosi."
 msgid "Card"
 msgstr "Karta"
 
-#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+#. {0} is the launcher's folder: /data/playtendeux/launcher
 #: port/app/ingame3ds.cpp:794
 #, menu
 msgid "Put e-Reader cards (.raw or .bin) in {0}/ereader to scan them here."
@@ -3179,7 +3179,7 @@ msgid "A save could not be moved: {0}"
 msgstr "Nie udało się odłożyć zapisu: {0}"
 
 #. {0} says what could not be copied, with the system's own words
-#: port/app/saves.cpp:365 port/frontend/shell/discover.cpp:172
+#: port/app/saves.cpp:365 port/frontend/shell/discover.cpp:174
 msgid "A file could not be copied: {0}"
 msgstr "Nie udało się skopiować pliku: {0}"
 
@@ -4128,11 +4128,11 @@ msgstr ""
 msgid "The cheat could not be saved: {0}"
 msgstr ""
 
-#: port/frontend/shell/discover.cpp:123 port/frontend/shell/installs.cpp:351
+#: port/frontend/shell/discover.cpp:125 port/frontend/shell/installs.cpp:351
 msgid "Looking in {0}…"
 msgstr "Szukanie w {0}…"
 
-#: port/frontend/shell/discover.cpp:170
+#: port/frontend/shell/discover.cpp:172
 msgid "Copied {0} file into place"
 msgid_plural "Copied {0} files into place"
 msgstr[0] ""
@@ -4140,14 +4140,14 @@ msgstr[1] ""
 msgstr[2] ""
 
 #. a toast after Playtendeux found games by itself: {1} is a console, {2} where ("USB drive 1 / roms")
-#: port/frontend/shell/discover.cpp:263
+#: port/frontend/shell/discover.cpp:265
 msgid "Found {0} {1} game in {2}"
 msgid_plural "Found {0} {1} games in {2}"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: port/frontend/shell/discover.cpp:266
+#: port/frontend/shell/discover.cpp:268
 msgid "Found {0} file to copy into place: see Settings > Finding games"
 msgid_plural "Found {0} files to copy into place: see Settings > Finding games"
 msgstr[0] ""
@@ -4155,34 +4155,34 @@ msgstr[1] ""
 msgstr[2] ""
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
-#: port/frontend/shell/discover.cpp:288
+#: port/frontend/shell/discover.cpp:290
 msgid "Switch title keys"
 msgstr ""
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
-#: port/frontend/shell/discover.cpp:288 port/frontend/shell/setup.cpp:450
+#: port/frontend/shell/discover.cpp:290 port/frontend/shell/setup.cpp:450
 msgid "Switch keys"
 msgstr "Klucze Switcha"
 
-#: port/frontend/shell/discover.cpp:289
+#: port/frontend/shell/discover.cpp:291
 msgid "Switch firmware ({0} file)"
 msgid_plural "Switch firmware ({0} files)"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: port/frontend/shell/discover.cpp:290 port/frontend/shell/settings.cpp:1345 port/frontend/shell/setup.cpp:341
+#: port/frontend/shell/discover.cpp:292 port/frontend/shell/settings.cpp:1345 port/frontend/shell/setup.cpp:341
 msgid "Wii U disc keys"
 msgstr "Klucze płyt Wii U"
 
 #. a console's BIOS file found to copy: {0} is the console, {1} its file's name
-#: port/frontend/shell/discover.cpp:295
+#: port/frontend/shell/discover.cpp:297
 msgid "{0} BIOS ({1})"
 msgstr ""
 
 #. after the first three of what was found: "Switch keys, GBA BIOS, DS BIOS and 2 more"
 #. Settings > Game files: where Playtendeux found a system's games, and how many places besides
-#: port/frontend/shell/discover.cpp:305 port/frontend/shell/discover.cpp:339 port/frontend/shell/firststart.cpp:857
+#: port/frontend/shell/discover.cpp:307 port/frontend/shell/discover.cpp:341 port/frontend/shell/firststart.cpp:857
 msgid "and {0} more"
 msgid_plural "and {0} more"
 msgstr[0] ""
@@ -4192,17 +4192,17 @@ msgstr[2] ""
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/frontend/shell/discover.cpp:341 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
+#: port/frontend/shell/discover.cpp:343 port/frontend/shell/pages.cpp:1429 port/frontend/shell/pages.cpp:1449
 msgid "Found in {0}"
 msgstr "Znaleziono w {0}"
 
 #. {0} is the system's own games folder
-#: port/frontend/shell/discover.cpp:343
+#: port/frontend/shell/discover.cpp:345
 msgid "Its own folder, {0}, and where Playtendeux found its games. Cross picks one folder of your own instead."
 msgstr ""
 
 #. a toast after the player asked Playtendeux to stop using a place: {0} is a console, {1} where
-#: port/frontend/shell/discover.cpp:375
+#: port/frontend/shell/discover.cpp:377
 msgid "{0}: not looking in {1} any more"
 msgstr ""
 
@@ -11177,7 +11177,7 @@ msgstr[2] "{0} gier w {1}"
 msgid "None in {0} yet"
 msgstr "Na razie brak gier w {0}"
 
-#: port/frontend/shell/setup.cpp:265 port/frontend/shell/setup.cpp:306 port/retro/library.cpp:430
+#: port/frontend/shell/setup.cpp:265 port/frontend/shell/setup.cpp:306 port/retro/library.cpp:443
 msgid "{0} cannot be read"
 msgstr "Nie można odczytać {0}"
 
@@ -12972,10 +12972,15 @@ msgstr "Gry na Famicom Disk System potrzebują jego BIOS-u, disksys.rom (8192 ba
 msgid "Satellaview games need its BIOS, BS-X.bin, in {0}."
 msgstr "Gry na Satellaview wymagają jego BIOS-u, BS-X.bin, w {0}."
 
-#: port/retro/library.cpp:435
+#. {0} is the folder STBIOS.bin goes in
+#: port/retro/library.cpp:419
+msgid "Sufami Turbo games need its BIOS, STBIOS.bin, in {0}."
+msgstr "Gry na Sufami Turbo wymagają jego BIOS-u, STBIOS.bin, w {0}."
+
+#: port/retro/library.cpp:448
 msgid "Only the first {0} files in {1} were searched. Choose a folder with fewer files."
 msgstr "Przejrzano tylko pierwsze {0} plików w {1}: wybierz folder z mniejszą ich liczbą."
 
-#: port/retro/library.cpp:454
+#: port/retro/library.cpp:467
 msgid "Not all of {0} could be read: {1}"
 msgstr "Nie udało się odczytać całego {0}: {1}"

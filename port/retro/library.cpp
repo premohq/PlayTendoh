@@ -407,6 +407,19 @@ namespace ps5retro
 				return false;
 			}
 		}
+		else if (ext == ".st")
+		{
+			// the Sufami Turbo's, in Mesen-S's folder too (patches/libretro/Mesen-S: STBIOS.bin, or Mesen 2's name for it)
+			const fs::path folder = !*BackendFor(side, backend).runtime ? fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) :
+									fs::path(ps5paths::OnConsole(BackendFor(side, backend).data)) / "system";
+			const auto there = [&](const char* name) { return fs::is_regular_file(folder / name, ec) && fs::file_size(folder / name, ec) == 0x40000 && !ec; };
+			if (!there("STBIOS.bin") && !there("SufamiTurbo.sfc"))
+			{
+				// tr: {0} is the folder STBIOS.bin goes in
+				error = TrF("Sufami Turbo games need its BIOS, STBIOS.bin, in {0}.", folder.string());
+				return false;
+			}
+		}
 		error.clear(); return true;
 	}
 	namespace

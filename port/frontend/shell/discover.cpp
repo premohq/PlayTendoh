@@ -65,11 +65,13 @@ namespace ps5shell
 	{
 		ps5discover::Targets targets;
 		// the classic consoles' BIOS, in the system folder of each side whose emulator reads it (as the Setup
-		// check looks for them): the NES and the SNES play the Disk System's and the Satellaview's games too
+		// check looks for them): the NES and the SNES play the Disk System's and the Satellaview's games too, and
+		// the SNES the Sufami Turbo's
 		auto system = [](const char* key) { return ps5paths::RetroSystem(key, ps5retro::Find(key)->data); };
 		targets.bios = {
 			{"fds", "disksys.rom", {8192}, {system("fds"), system("nes")}},
 			{"satellaview", "BS-X.bin", {}, {system("satellaview"), system("snes")}},
+			{"snes", "STBIOS.bin", {262144}, {system("snes")}}, // the Sufami Turbo's, for its games on the SNES side
 			{"n64dd", "64DD_IPL.bin", {4194304}, {system("n64dd")}},
 			{"gb", "gb_bios.bin", {256}, {system("gb")}},
 			{"gbc", "gbc_bios.bin", {2304}, {system("gbc")}},

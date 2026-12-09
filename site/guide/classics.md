@@ -14,7 +14,7 @@ one, **Settings > Launcher > Systems** has a switch for each (N64, NES, GB, GBC,
 ## What you need {#what-you-need}
 
 - **Your games**, dumped from your own cartridges and disks.
-- A **BIOS** only for the Famicom Disk System, the Satellaview and the 64DD ([below](#bios)).
+- A **BIOS** only for the Famicom Disk System, the Satellaview, the 64DD and the Sufami Turbo ([below](#bios)).
 
 ## Every system's folder {#games}
 
@@ -54,6 +54,7 @@ Each goes in that system's folder in **`/data/playtendeux/system`**, dumped from
 | Famicom Disk System | `disksys.rom` (8 KB) in `/data/playtendeux/system/fds` | **Yes** |
 | Satellaview | `BS-X.bin` in `/data/playtendeux/system/satellaview` | **Yes** |
 | 64DD | `64DD_IPL.bin` (4 MB, the drive's IPL) in `/data/playtendeux/system/n64dd` | **Yes** |
+| Sufami Turbo (its `.st` games, on the SNES side) | `STBIOS.bin` (256 KB) in `/data/playtendeux/system/snes` | **Yes** |
 | Game Boy | `gb_bios.bin` in `/data/playtendeux/system/gb` | Optional |
 | Game Boy Color | `gbc_bios.bin` in `/data/playtendeux/system/gbc` | Optional |
 | Super Game Boy | `sgb_bios.bin` in `/data/playtendeux/system/sgb` | Optional |
