@@ -562,6 +562,33 @@ namespace ps5eden
 	{
 		if (s_scanning.exchange(true))
 			return;
+#ifdef PLAYTENDEUX_SWITCH2
+		// the console's own games: both sides' at once (ListGames takes each its own), their icons as covers
+		std::thread([] {
+			const auto started = std::chrono::steady_clock::now();
+			std::vector<ps5emu::Game> games;
+			std::error_code ec;
+			fs::create_directories(CoversFolder(), ec);
+			for (InstalledGame& installed : InstalledGames())
+			{
+				const std::string cover = CoverFile(installed.game.path, "tga");
+				if (!installed.icon.empty() && !Exists(cover) && nx::WriteIconTga(installed.icon, cover))
+					s_coverArrivals++;
+				installed.game.gameId = ps5gameinfo::FindByTitle(ps5boxart::System::Switch, installed.game.name);
+				games.push_back(std::move(installed.game));
+			}
+			std::sort(games.begin(), games.end(), [](const ps5emu::Game& a, const ps5emu::Game& b) { return Lower(a.name) < Lower(b.name); });
+			ps5log::Line("[switch] {} games installed on the console ({} ms)", games.size(),
+				(long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
+			{
+				std::lock_guard lock(s_mutex);
+				s_games = std::move(games);
+				s_addOns.clear();
+			}
+			s_scanning = false;
+		}).detach();
+		return;
+#endif
 		// Eden's folders from the first start, so there is somewhere to put keys, firmware and games
 		std::error_code ec;
 		for (const char* sub : {"keys", "firmware", "roms", "updates", "dlc"})

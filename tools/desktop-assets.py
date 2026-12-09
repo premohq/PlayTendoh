@@ -7,7 +7,7 @@
 writes APP_FOLDER/assets: ui/ (the launcher's font, its marks and wordmark, its sounds, the sides' tiles),
 lang/ (the menus' translations), gametdb/ (the games' details), borders/ (the 3DS side's), and
 compatibility.json (how games run, the list's). The desktop build runs it after linking, and its install
-puts the folder in share/playtendeux.
+puts the folder in share/playtendeux; the Switch 2's build (switch2/CMakeLists.txt) puts it in its RomFS.
 """
 
 import os

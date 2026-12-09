@@ -188,6 +188,13 @@ namespace ps5shell
 		}
 		kicker = Tr("Welcome");
 		title = Tr("Your games go here");
+		// the console's own games (on a Switch 2, eden/library.h): those it has installed, nothing to put anywhere
+		if (IsSwitch() && ps5eden::kConsoleGames)
+		{
+			// tr: the Switch and Switch 2 Library with no games, where the app runs on a Switch 2
+			text = Tr("The games installed on this system show here, and start as they do from its home screen.");
+			return true;
+		}
 		// the side's folder still its own: anywhere is fine, Playtendeux finds them
 		if (!ps5settings::ChoseGamesFolder(m_settings, SideName(m_side)))
 		{

@@ -1,8 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "nx_files.h"
 
+// A game's own files are decrypted for its name and icon with OpenSSL: on the PS5 and a computer. The PC
+// preview and the Switch 2 (no OpenSSL in its portlibs) name a game by its file instead. An icon becomes a
+// cover with TurboJPEG everywhere but the preview: on the Switch 2, an installed game's (port/switch2/installed.cpp).
+#if !defined(PS5CEMU_LAUNCHER_PREVIEW) && !defined(PLAYTENDEUX_SWITCH2)
+#define NX_FILES_DECRYPT 1
+#endif
 #ifndef PS5CEMU_LAUNCHER_PREVIEW
+#define NX_FILES_ICONS 1
+#endif
+
+#ifdef NX_FILES_DECRYPT
 #include <openssl/evp.h>
+#endif
+#ifdef NX_FILES_ICONS
 #include <turbojpeg.h>
 #endif
 
@@ -123,7 +135,7 @@ namespace ps5eden::nx
 			}
 		};
 
-#ifndef PS5CEMU_LAUNCHER_PREVIEW
+#ifdef NX_FILES_DECRYPT
 		// One AES-128 decryption (ECB, XTS or CTR), the whole of in to out
 		bool Decrypt(const EVP_CIPHER* cipher, const uint8_t* key, const uint8_t* iv, const uint8_t* in, uint8_t* out, size_t size)
 		{
@@ -247,7 +259,7 @@ namespace ps5eden::nx
 		bool ReadControl(const File& file, const Nca& nca, const Keys& keys, const std::map<std::string, Key>& tickets, bool icon, Info& info,
 			std::string& why)
 		{
-#ifdef PS5CEMU_LAUNCHER_PREVIEW
+#ifndef NX_FILES_DECRYPT
 			return false;
 #else
 			const uint8_t* h = nca.header.data();
@@ -411,8 +423,8 @@ namespace ps5eden::nx
 	bool Read(const std::string& path, const Keys& keys, bool icon, Info& info, std::string& why)
 	{
 		info = Info{};
-#ifdef PS5CEMU_LAUNCHER_PREVIEW
-		why = "not read in the preview";
+#ifndef NX_FILES_DECRYPT
+		why = "not read in this build"; // the preview, the Switch 2
 		return false;
 #else
 		if (!keys.hasHeader)
@@ -586,7 +598,7 @@ namespace ps5eden::nx
 
 	bool WriteIconTga(const std::vector<uint8_t>& jpeg, const std::string& path)
 	{
-#ifdef PS5CEMU_LAUNCHER_PREVIEW
+#ifndef NX_FILES_ICONS
 		return false;
 #else
 		tjhandle decoder = tjInitDecompress();

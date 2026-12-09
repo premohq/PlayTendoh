@@ -4918,6 +4918,11 @@ msgstr "Ti diamo il benvenuto"
 msgid "Your games go here"
 msgstr "Qui andranno i tuoi giochi"
 
+#. the Switch and Switch 2 Library with no games, where the app runs on a Switch 2
+#: port/frontend/shell/library.cpp:195
+msgid "The games installed on this system show here, and start as they do from its home screen."
+msgstr ""
+
 #. the Library of a system with no games yet; {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/library.cpp:195
 msgid "Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendeux finds them each time it starts and when you plug in a drive. Or choose a folder of your own."
@@ -12922,3 +12927,7 @@ msgstr "Sono stati esaminati solo i primi {0} file in {1}: scegli una cartella c
 #: port/retro/library.cpp:467
 msgid "Not all of {0} could be read: {1}"
 msgstr "Non è stato possibile leggere tutto {0}: {1}"
+
+#: port/switch2/main.cpp:38
+msgid "This system's emulator is not in the Switch 2 version of Playtendeux yet. Its games, settings and saves stay as they are."
+msgstr ""

@@ -1271,8 +1271,9 @@ namespace ps5shell
 			return;
 		}
 		const ps5emu::Game& game = m_games[index].entry.game;
-		// a Switch game: Eden reads none without the keys of the player's own Switch
-		if (IsSwitch() && !ps5eden::KeysFound())
+		// a Switch game: Eden reads none without the keys of the player's own Switch (the console's own
+		// games, on a Switch 2, need none)
+		if (IsSwitch() && !ps5eden::KeysFound() && !ps5eden::ConsolePlays(game))
 		{
 			m_feedback.Play(ui::Cue::Denied);
 			OpenHelp(Tr("The game could not start"),

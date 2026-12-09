@@ -274,6 +274,7 @@ where it stands.
 - [Guide](docs/GUIDE.md): the launcher, each system, controls, saves, mods, the remote touch screen and where files are kept
 - [Firmware and setup](docs/HEN-SETUP.md) · [Mods](docs/GUIDE.md#mods) · [Compatibility](https://premohq.github.io/Playtendeux/compatibility.html)
 - [Desktop versions](docs/DESKTOP.md): Playtendeux on Linux, Windows and macOS, the plan and where it stands
+- [Switch 2 version](docs/SWITCH2.md): Playtendeux as Switch 2 homebrew, the plan and where it stands
 - [Building from source](docs/BUILDING.md) · [Driver performance](docs/DRIVER-PERFORMANCE.md) · [Roadmap](docs/ROADMAP.md) · [Reports](docs/REPORTS.md)
 - [Contributing](CONTRIBUTING.md): where the app is going, its look and voice, and how to send a change
 - Problems: [Troubleshooting](https://premohq.github.io/Playtendeux/guide/troubleshooting.html) first, then **Settings > Diagnostics > Copy logs to USB** and [open an issue](https://github.com/premohq/Playtendeux/issues/new/choose)

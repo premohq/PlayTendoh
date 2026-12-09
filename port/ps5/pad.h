@@ -143,7 +143,8 @@ namespace ps5pad
 
 	// What the controller in hand calls its buttons, for the launcher's hints: the PlayStation's shapes on
 	// the console; on a computer an Xbox pad's A B X Y, a Nintendo pad's (by place: its B is Cross's), or the
-	// keyboard's keys when it was pressed last (port/desktop/pad.cpp)
+	// keyboard's keys when it was pressed last (port/desktop/pad.cpp); on the Switch 2 its own controllers',
+	// as a Nintendo pad's (port/switch2/pad.cpp)
 	enum class Labels
 	{
 		PlayStation,

@@ -88,4 +88,24 @@ namespace ps5eden
 	// A picture of the game's own beside it (<its name>.png or .jpg, or cover.png or .jpg in its
 	// folder), the box art the launcher shows; else empty
 	std::string BoxArt(const ps5emu::Game& game);
+
+	// Where the app runs on a Switch 2 (docs/SWITCH2.md) the console plays the Switch's games and its own:
+	// the two sides list those it has installed (port/switch2/installed.cpp), each by its title ID
+	// ("installed:/0100ABCD12345000"), named as the console names it and with its icon as its cover, and
+	// start them as the console's HOME Menu does, with no keys and no Eden or Lichii. Elsewhere there are none
+#ifdef PLAYTENDEUX_SWITCH2
+	constexpr bool kConsoleGames = true;
+#else
+	constexpr bool kConsoleGames = false;
+#endif
+	constexpr const char* kInstalled = "installed:/";
+	inline bool ConsolePlays(const ps5emu::Game& game) { return kConsoleGames && game.path.string().rfind(kInstalled, 0) == 0; }
+#ifdef PLAYTENDEUX_SWITCH2
+	struct InstalledGame
+	{
+		ps5emu::Game game;
+		std::vector<uint8_t> icon; // a JPEG
+	};
+	std::vector<InstalledGame> InstalledGames();
+#endif
 }

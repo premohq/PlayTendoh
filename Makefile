@@ -50,7 +50,7 @@ export PLAYTENDEUX_CHANNEL := $(CHANNEL)
 export PLAYTENDEUX_PRERELEASE_LETTER := $(if $(filter nightly,$(CHANNEL)),$(PRERELEASE))
 DIST_NAME := v$(VERSION)$(if $(filter nightly,$(CHANNEL)),-pre-$(PRERELEASE))$(if $(filter ON,$(PLAYTENDEUX_DEBUG)),-debug)
 
-.PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip desktop
+.PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip desktop switch2 ouncevk
 
 test-retro: ## Host verification for the additional system integration
 	bash tools/tests/test-retro.sh
@@ -70,7 +70,7 @@ test-contribution: ## Host checks for standalone integrations, transfers, Slot-2
 help: ## List the targets
 	@echo 'PS5-ECAM build - make [target] [VARIABLE=value]'
 	@echo
-	@awk 'BEGIN { FS = ":.*## " } /^[a-z][a-z-]*:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN { FS = ":.*## " } /^[a-z][a-z0-9-]*:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo
 	@echo 'Variables:'
 	@echo '  JOBS=$(JOBS)                parallel compile jobs'
@@ -134,6 +134,15 @@ esde-zip: esde ## dist/ES-DE-PS5.zip: EmulationStation, the app's download of it
 
 libretro: deps ## Build the libretro cores the other systems play on in the app (NES, SNES, Game Boys, N64, Virtual Boy, Pokemon mini; CORES's): build/libretro
 	python3 tools/build-libretro.py $(call core,$(CORES_LIBRETRO))
+
+# Playtendeux for the Switch 2 (docs/SWITCH2.md), with devkitPro (DEVKITPRO) and libounce and OunceVK at their
+# pins; neither needs the PS5's dependencies
+switch2: ## Playtendeux for the Switch 2 (docs/SWITCH2.md), as homebrew: build/switch2/app/playtendeux.nro
+	bash tools/build-switch2.sh
+
+ouncevk: ## Build OunceVK, the Switch 2's Vulkan driver (NVK), with its own recipe: build/switch2/ouncevk
+	python3 -B tools/deps.py fetch ouncevk
+	bash tools/build-ouncevk.sh
 
 # the emulators linked into the app's program, as CORES names them
 linked := $(call core,azahar melonds) $(if $(call core,$(CORES_LIBRETRO)),libretro)

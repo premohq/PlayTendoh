@@ -350,6 +350,30 @@ namespace ps5actions
 			std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return Lower(a) < Lower(b); });
 			return names;
 		}
+		// an entry, by its name and its type as the folder gives it
+		auto take = [&](const std::string& entry, uint8_t type) {
+			if (entry.empty() || entry == "." || entry == "..")
+				return;
+			bool isFolder = type == DT_DIR, isFile = type == DT_REG;
+			if (type == DT_UNKNOWN || type == DT_LNK)
+			{
+				const std::string full = JoinPath(path, entry);
+				isFolder = IsFolder(full);
+				isFile = IsFile(full);
+			}
+			if (folders ? isFolder : isFile)
+				names.push_back(entry);
+		};
+#ifdef PLAYTENDEUX_SWITCH2
+		// the Switch 2's C library reads a folder with readdir, and has no sceKernelGetdents (switch2/system.cpp)
+		DIR* dir = opendir(path.c_str());
+		if (!dir)
+			return names;
+		while (const dirent* entry = readdir(dir))
+			take(entry->d_name, entry->d_type);
+		closedir(dir);
+		ok = true;
+#else
 		const int fd = open(path.c_str(), O_RDONLY | O_DIRECTORY);
 		if (fd < 0)
 			return names;
@@ -375,20 +399,11 @@ namespace ps5actions
 				const char* name = buffer.data() + offset + offsetof(dirent, d_name);
 				const std::string entry(name, strnlen(name, length - offsetof(dirent, d_name)));
 				offset += length;
-				if (entry.empty() || entry == "." || entry == "..")
-					continue;
-				bool isFolder = type == DT_DIR, isFile = type == DT_REG;
-				if (type == DT_UNKNOWN || type == DT_LNK)
-				{
-					const std::string full = JoinPath(path, entry);
-					isFolder = IsFolder(full);
-					isFile = IsFile(full);
-				}
-				if (folders ? isFolder : isFile)
-					names.push_back(entry);
+				take(entry, type);
 			}
 		}
 		close(fd);
+#endif
 		std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return Lower(a) < Lower(b); });
 		return names;
 	}

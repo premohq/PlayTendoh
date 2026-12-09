@@ -640,8 +640,8 @@ The owner, 4 November 2026: **builds of the app for other platforms, down the ro
 (UWP), PC (Windows), Linux, macOS, iOS and Android, and the Switch and Switch 2 themselves. The same
 app on each, its launcher, library, in-game menus, settings and saves as they are here, its emulators
 the ones each platform can run. The owner, 9 November 2026: **PC, Mac, Linux and Android with the 6.0
-release, if possible**, started only once a 6.0 build is confirmed good on a console. Nothing is
-started yet. What it needs, to look at when it starts:
+release, if possible**, started only once a 6.0 build is confirmed good on a console. Only the Switch
+2's is started ([below](#the-switch-2-started)). What it needs, to look at when it starts:
 
 - **The launcher and menus away from the PS5's own calls:** its Vulkan drawing (port/ui), the
   DualSense, the PS5's sound, files and notifications behind one small layer per platform, as
@@ -651,6 +651,25 @@ started yet. What it needs, to look at when it starts:
   executable memory, the Switches have their own homebrew toolchains, and the PS4 has less memory and
   an older GPU.
 - **A package for each**, and the update check and its releases per platform.
+
+### The Switch 2: started
+
+Started 9 December 2026, ahead of the order above, as the desktop's is: [SWITCH2.md](SWITCH2.md) has
+how each PS5 call is answered there, the plan and where it stands. **Nothing of it has run on a console
+yet.**
+
+- **Built:** the app as homebrew, `make switch2` (`switch2/CMakeLists.txt`, `port/switch2`):
+  `build/switch2/app/playtendeux.nro`, for the Homebrew Menu, laid out as the desktop's. Every side is
+  there; the Switch and Switch 2 sides list and start the games installed on the console, and the others
+  list their games and keep their settings, and say their emulator is not in this version yet.
+- **The Vulkan driver:** there is one already, so Mihawk's RADV is not ported: the Switch 2's GPU is
+  NVIDIA's, and ouncebrew's [OunceVK](https://github.com/ouncebrew/ouncevk) is NVK with a Switch 2
+  backend, pinned in `tools/deps.json` with [libounce](https://github.com/ouncebrew/libounce).
+- **Next, in order:** the launcher on a console; the classics' libretro cores; melonDS, Azahar and
+  Porpoise with kaiHEN's JIT memory; the Wii U last.
+- **For the owner:** the buttons by place as on the desktop (B chooses, as Cross does), the words for the
+  console ("this system", "your controller"), the font for what Lexend lacks (the console's shared fonts),
+  and where this goes against 6.0 and the PC builds.
 
 ## Ideas
 

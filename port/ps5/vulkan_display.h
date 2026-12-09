@@ -21,12 +21,13 @@ namespace ps5vk
 	// The driver's vkGetInstanceProcAddr (the desktop's: the system's Vulkan loader, port/desktop).
 	PFN_vkGetInstanceProcAddr GetInstanceProcAddr();
 
-#ifndef PLAYTENDEUX_DESKTOP
+#if !defined(PLAYTENDEUX_DESKTOP) && !defined(PLAYTENDEUX_SWITCH2)
 	// Instance extensions a display surface needs.
 	constexpr const char* kSurfaceExtensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_DISPLAY_EXTENSION_NAME};
 	inline std::vector<const char*> SurfaceExtensions() { return {std::begin(kSurfaceExtensions), std::end(kSurfaceExtensions)}; }
 #else
-	// on the desktop, the window system's, as SDL names them (port/desktop/window.cpp)
+	// on the desktop, the window system's, as SDL names them (port/desktop/window.cpp); on the Switch 2,
+	// its window's (port/switch2/window.cpp)
 	std::vector<const char*> SurfaceExtensions();
 #endif
 

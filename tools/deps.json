@@ -314,6 +314,26 @@
       "commit": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
       "path": ".deps/SDL3",
       "creates": ".deps/SDL3/include/SDL3/SDL.h"
+    },
+    {
+      "name": "libounce",
+      "about": "libounce 20261127 (ISC), ouncebrew's libnx for the Switch 2: the Switch 2 build's system library, built into build/switch2/devkitpro by tools/build-switch2.sh. Fetched for it alone (for: switch2)",
+      "for": "switch2",
+      "kind": "git",
+      "url": "https://github.com/ouncebrew/libounce.git",
+      "commit": "00c83479fa023404d71736eaa9afe95fbfc303e8",
+      "path": ".deps/libounce",
+      "creates": ".deps/libounce/nx/switch2_rules"
+    },
+    {
+      "name": "ouncevk",
+      "about": "OunceVK 20261123.1 (Mesa 26.2.2, mostly MIT; its Switch 2 backend MIT): NVK, Mesa's Vulkan driver for NVIDIA's GPUs, with a Switch 2 backend, linked into the Switch 2 build as RADV is into the PS5's. tools/build-ouncevk.sh builds it with its own recipe (switch2/toolchain). Fetched for it alone (for: switch2)",
+      "for": "switch2",
+      "kind": "git",
+      "url": "https://github.com/ouncebrew/ouncevk.git",
+      "commit": "97d70925dcd8ccab07f308e9dfd0ee5812e4a01c",
+      "path": ".deps/ouncevk",
+      "creates": ".deps/ouncevk/switch2/build/configure-native-headless.sh"
     }
   ]
 }
