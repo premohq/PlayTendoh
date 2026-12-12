@@ -58,6 +58,7 @@ namespace
 	std::atomic<bool> s_menuOpen{false};
 	std::atomic<uint64_t> s_menuOpenedAt{0}; // sceKernelGetProcessTime
 	std::atomic<bool> s_cornerScreen{false};
+	std::atomic<int> s_cornerOpacity{100}; // its opacity, in percent (SetCornerOpacity)
 	std::atomic<bool> s_saveRequested{false};
 	std::atomic<bool> s_libraryRequested{false};
 
@@ -216,15 +217,26 @@ namespace
 		const std::string on = Tr("On"), off = Tr("Off");
 		// tr: the screens in the Wii U's menu: the TV's picture and the GamePad's
 		const std::string tv = Tr("TV"), gamePad = Tr("GamePad");
-		rows.push_back({"screens", Tr("Screens"), fmt::format("{} \u00b7 {}", gamePadMain ? gamePad : tv, stretch ? Tr("Stretched") : Tr("Original")), false,
+		Row screens{"screens", Tr("Screens"), fmt::format("{} \u00b7 {}", gamePadMain ? gamePad : tv, stretch ? Tr("Stretched") : Tr("Original")), false,
 			Tr("Which screen to show, and how it fits."), {
 			{"main", Tr("Main screen"), gamePadMain ? gamePad : tv, true,
 				Tr("The screen shown full size. In the game, touchpad click + L1 swaps them.")},
 			{"corner", gamePadMain ? Tr("TV in a corner") : Tr("GamePad in a corner"), s_cornerScreen ? on : off, true,
 				Tr("Shows the other screen small in the bottom-right corner. In the game, touchpad click + R1.")},
-			{"scaling", Tr("Picture"), stretch ? Tr("Stretched") : Tr("Original"), true,
-				Tr("Original keeps the game's proportions with bars at the sides. Stretched fills the screen.")},
-		}});
+		}};
+		// while there is one, how much of the game shows through it (#95)
+		if (s_cornerScreen)
+		{
+			const int percent = s_cornerOpacity;
+			// tr: how solid the small screen in the corner is: at 100% it hides the game behind it
+			Row opacity{"opacity", Tr("Corner opacity"), Percent(percent), true,
+				Tr("Lower lets the game show through the corner screen. Left and Right change it by 10%.")};
+			opacity.slider = percent / 100.0f;
+			screens.rows.push_back(opacity);
+		}
+		screens.rows.push_back({"scaling", Tr("Picture"), stretch ? Tr("Stretched") : Tr("Original"), true,
+			Tr("Original keeps the game's proportions with bars at the sides. Stretched fills the screen.")});
+		rows.push_back(screens);
 		rows.push_back({"graphics", Tr("Graphics"), Tr(kFilters[filter]), false,
 			Tr("Upscaling, accuracy and the performance overlay. Applies to all games."), {
 			{"upscaling", Tr("Upscaling to 4K"), Tr(kFilters[filter]), true,
@@ -425,6 +437,9 @@ namespace
 			ps5ingame::SwapScreens();
 		else if (id == "corner")
 			ps5ingame::ToggleCornerScreen();
+		else if (id == "opacity")
+			// Cross goes up by 10, and from 100 back to 10
+			ps5ingame::SetCornerOpacity(chosen && s_cornerOpacity >= 100 ? 10 : s_cornerOpacity + change * 10);
 		else if (id == "upscaling")
 			config.upscale_filter = (std::clamp((int)config.upscale_filter, 0, 4) + (change < 0 ? 4 : 1)) % 5; // the five of kFilters
 		else if (id == "scaling")
@@ -820,6 +835,16 @@ namespace ps5ingame
 		s_cornerScreen = !s_cornerScreen;
 	}
 
+	void SetCornerOpacity(int percent)
+	{
+		s_cornerOpacity = std::clamp(percent, 10, 100);
+	}
+
+	int CornerOpacity()
+	{
+		return s_cornerOpacity;
+	}
+
 	bool TakeSaveRequest()
 	{
 		return s_saveRequested.exchange(false);
@@ -1017,6 +1042,12 @@ bool PS5Cemu_DrawKeyboard(std::u16string& text, sint32 maxLength, bool counted, 
 bool PS5Cemu_SecondScreenInCorner(bool /*gamePadIsPrimary*/)
 {
 	return s_cornerScreen;
+}
+
+// How opaque it is there, 0.1 to 1: the menu's Corner opacity.
+float PS5Cemu_SecondScreenOpacity()
+{
+	return s_cornerOpacity / 100.0f;
 }
 
 // Where the GamePad's picture is this frame, whole or in the corner, or that it is not shown.

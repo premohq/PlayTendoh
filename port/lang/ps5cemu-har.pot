@@ -478,55 +478,55 @@ msgstr ""
 msgid "the PS5 Vulkan driver did not start"
 msgstr ""
 
-#: port/app/emulator.cpp:541 port/frontend/shell/settings.cpp:3761 port/frontend/shell/shell.cpp:2604
+#: port/app/emulator.cpp:543 port/frontend/shell/settings.cpp:3761 port/frontend/shell/shell.cpp:2604
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr ""
 
-#: port/app/emulator.cpp:567
+#: port/app/emulator.cpp:569
 msgid "Playtendeux cannot create the folder {0}"
 msgstr ""
 
 #. why a Wii U game did not start
-#: port/app/emulator.cpp:822
+#: port/app/emulator.cpp:824
 msgid "The game's base files were not found."
 msgstr ""
 
-#: port/app/emulator.cpp:828
+#: port/app/emulator.cpp:830
 msgid "The game could not be mounted. Check that its files are still in the game files folder."
 msgstr ""
 
-#: port/app/emulator.cpp:833 port/azahar/core.cpp:655 port/retro/launch.cpp:57
+#: port/app/emulator.cpp:835 port/azahar/core.cpp:655 port/retro/launch.cpp:57
 #, menu
 msgid "The game could not be started."
 msgstr ""
 
-#: port/app/emulator.cpp:842
+#: port/app/emulator.cpp:844
 msgid "This is not a Wii U game Playtendeux can start."
 msgstr ""
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/emulator.cpp:845
+#: port/app/emulator.cpp:847
 msgid "Its disc key is missing from {0}/keys.txt."
 msgstr ""
 
-#: port/app/emulator.cpp:847
+#: port/app/emulator.cpp:849
 msgid "Its title.tik is missing."
 msgstr ""
 
-#: port/app/emulator.cpp:852
+#: port/app/emulator.cpp:854
 msgid "The executable could not be started."
 msgstr ""
 
-#: port/app/emulator.cpp:865 port/melonds/core.cpp:1074
+#: port/app/emulator.cpp:867 port/melonds/core.cpp:1074
 msgid "The Vulkan renderer did not start: {0}"
 msgstr ""
 
 #. the PS5's notification as a Wii U game starts
-#: port/app/emulator.cpp:923 port/libretro/game.cpp:1305
+#: port/app/emulator.cpp:925 port/libretro/game.cpp:1305
 msgid "Touchpad click + Options opens the in-game menu"
 msgstr ""
 
-#: port/app/emulator.cpp:1161
+#: port/app/emulator.cpp:1163
 msgid "Playtendeux could not restart. Start it again from the home screen."
 msgstr ""
 
@@ -1106,50 +1106,50 @@ msgid "Wrestling"
 msgstr ""
 
 #. the Wii U's controllers, by the names Nintendo gave them in the language
-#: port/app/ingame.cpp:163 port/frontend/actions.cpp:509
+#: port/app/ingame.cpp:164 port/frontend/actions.cpp:509
 #, menu
 msgid "Wii U GamePad"
 msgstr ""
 
-#: port/app/ingame.cpp:164 port/frontend/actions.cpp:510
+#: port/app/ingame.cpp:165 port/frontend/actions.cpp:510
 #, menu
 msgid "Wii U Pro Controller"
 msgstr ""
 
-#: port/app/ingame.cpp:165 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:248
+#: port/app/ingame.cpp:166 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:248
 #, menu
 msgid "Classic Controller"
 msgstr ""
 
-#: port/app/ingame.cpp:166 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
+#: port/app/ingame.cpp:167 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
 #, menu
 msgid "Wii Remote"
 msgstr ""
 
-#: port/app/ingame.cpp:167 port/frontend/actions.cpp:513
+#: port/app/ingame.cpp:168 port/frontend/actions.cpp:513
 #, menu
 msgid "Wii Remote + Nunchuk"
 msgstr ""
 
 #. an original Wii Remote through a DolphinBar, not the DualSense playing one
-#: port/app/ingame.cpp:168 port/frontend/actions.cpp:515
+#: port/app/ingame.cpp:169 port/frontend/actions.cpp:515
 #, menu
 msgid "Real Wii Remote"
 msgstr ""
 
-#: port/app/ingame.cpp:169 port/frontend/actions.cpp:516
+#: port/app/ingame.cpp:170 port/frontend/actions.cpp:516
 #, menu
 msgid "Real Wii Remote + Nunchuk"
 msgstr ""
 
-#: port/app/ingame.cpp:172 port/frontend/actions.cpp:519
+#: port/app/ingame.cpp:173 port/frontend/actions.cpp:519
 #, menu
 msgid "No controller"
 msgstr ""
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:202 port/eden/ingame.cpp:82 port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:203 port/eden/ingame.cpp:82 port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bilinear"
 msgstr ""
@@ -1157,27 +1157,27 @@ msgstr ""
 #. how a game's picture is scaled: the methods' names
 #. texture filters: None, then the filters' own names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:202 port/app/ingame3ds.cpp:268 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:69 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:203 port/app/ingame3ds.cpp:268 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:69 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bicubic"
 msgstr ""
 
 #. how a game's picture is scaled: the methods' names
-#: port/app/ingame.cpp:202 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:203 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bicubic Hermite"
 msgstr ""
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:202 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:203 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Nearest neighbour"
 msgstr ""
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:202 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:203 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "AMD FSR 1"
 msgstr ""
@@ -1185,7 +1185,7 @@ msgstr ""
 #. the quick action that puts a gap between the two screens, and its state
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:216 port/app/ingame.cpp:288 port/app/ingame.cpp:288 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/app/side_menu.h:465 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:613 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:1384 port/frontend/shell/settings.cpp:1982 port/frontend/shell/switch_extras.cpp:66
+#: port/app/ingame.cpp:217 port/app/ingame.cpp:300 port/app/ingame.cpp:300 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/app/side_menu.h:465 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:613 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:1384 port/frontend/shell/settings.cpp:1982 port/frontend/shell/switch_extras.cpp:66
 #, menu
 msgid "On"
 msgstr ""
@@ -1196,448 +1196,459 @@ msgstr ""
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:216 port/app/ingame.cpp:288 port/app/ingame.cpp:288 port/app/ingame.cpp:314 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/eden/ingame.cpp:86 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:613 port/frontend/shell/pages.cpp:621 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:83 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:863 port/frontend/shell/settings.cpp:1558 port/frontend/shell/settings.cpp:1960 port/frontend/shell/settings.cpp:1982 port/frontend/shell/settings.cpp:2021 port/frontend/shell/settings.cpp:2029 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
+#: port/app/ingame.cpp:217 port/app/ingame.cpp:300 port/app/ingame.cpp:300 port/app/ingame.cpp:326 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/eden/ingame.cpp:86 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:613 port/frontend/shell/pages.cpp:621 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:83 port/frontend/shell/settings.cpp:575 port/frontend/shell/settings.cpp:608 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:863 port/frontend/shell/settings.cpp:1558 port/frontend/shell/settings.cpp:1960 port/frontend/shell/settings.cpp:1982 port/frontend/shell/settings.cpp:2021 port/frontend/shell/settings.cpp:2029 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
 #, menu
 msgid "Off"
 msgstr ""
 
 #. the screens in the Wii U's menu: the TV's picture and the GamePad's
-#: port/app/ingame.cpp:218
+#: port/app/ingame.cpp:219
 #, menu
 msgid "TV"
 msgstr ""
 
 #. the screens in the Wii U's menu: the TV's picture and the GamePad's
-#: port/app/ingame.cpp:218
+#: port/app/ingame.cpp:219
 #, menu
 msgid "GamePad"
 msgstr ""
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:219 port/app/ingame.cpp:398 port/app/ingame3ds.cpp:924 port/frontend/shell/settings.cpp:279
+#: port/app/ingame.cpp:220 port/app/ingame.cpp:410 port/app/ingame3ds.cpp:924 port/frontend/shell/settings.cpp:279
 #, menu
 msgid "Screens"
 msgstr ""
 
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:219 port/app/ingame.cpp:225 port/frontend/shell/settings.cpp:719
+#: port/app/ingame.cpp:220 port/app/ingame.cpp:237 port/frontend/shell/settings.cpp:719
 #, menu
 msgid "Stretched"
 msgstr ""
 
 #. a libretro game's picture's shape: the console's own, a 4:3 TV's, each pixel square, a 16:9 TV's
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:219 port/app/ingame.cpp:225 port/app/ingame3ds.h:87 port/frontend/shell/settings.cpp:719
+#: port/app/ingame.cpp:220 port/app/ingame.cpp:237 port/app/ingame3ds.h:87 port/frontend/shell/settings.cpp:719
 #, menu
 msgid "Original"
 msgstr ""
 
-#: port/app/ingame.cpp:220
+#: port/app/ingame.cpp:221
 #, menu
 msgid "Which screen to show, and how it fits."
 msgstr ""
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame.cpp:221 port/app/ingame3ds.cpp:635
+#: port/app/ingame.cpp:222 port/app/ingame3ds.cpp:635
 #, menu
 msgid "Main screen"
 msgstr ""
 
-#: port/app/ingame.cpp:222
+#: port/app/ingame.cpp:223
 #, menu
 msgid "The screen shown full size. In the game, touchpad click + L1 swaps them."
 msgstr ""
 
-#: port/app/ingame.cpp:223
+#: port/app/ingame.cpp:224
 #, menu
 msgid "TV in a corner"
 msgstr ""
 
-#: port/app/ingame.cpp:223
+#: port/app/ingame.cpp:224
 #, menu
 msgid "GamePad in a corner"
 msgstr ""
 
-#: port/app/ingame.cpp:224
+#: port/app/ingame.cpp:225
 #, menu
 msgid "Shows the other screen small in the bottom-right corner. In the game, touchpad click + R1."
 msgstr ""
 
-#. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:225 port/app/ingame3ds.cpp:658 port/frontend/shell/settings.cpp:719
+#. how solid the small screen in the corner is: at 100% it hides the game behind it
+#: port/app/ingame.cpp:232
 #, menu
-msgid "Picture"
-msgstr ""
-
-#: port/app/ingame.cpp:226
-#, menu
-msgid "Original keeps the game's proportions with bars at the sides. Stretched fills the screen."
-msgstr ""
-
-#: port/app/ingame.cpp:228 port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694 port/app/ingame3ds.cpp:702 port/eden/ingame.cpp:576 port/frontend/shell/settings.cpp:249 port/frontend/shell/settings.cpp:277 port/frontend/shell/settings.cpp:329
-#, menu
-msgid "Graphics"
-msgstr ""
-
-#: port/app/ingame.cpp:229
-#, menu
-msgid "Upscaling, accuracy and the performance overlay. Applies to all games."
-msgstr ""
-
-#: port/app/ingame.cpp:230 port/eden/ingame.cpp:578 port/frontend/shell/settings.cpp:714 port/frontend/shell/settings.cpp:856
-#, menu
-msgid "Upscaling to 4K"
-msgstr ""
-
-#: port/app/ingame.cpp:231
-#, menu
-msgid "Bicubic is sharpest, Hermite softer, Bilinear softest."
-msgstr ""
-
-#: port/app/ingame.cpp:232 port/frontend/shell/settings.cpp:788
-#, menu
-msgid "Accurate barriers"
+msgid "Corner opacity"
 msgstr ""
 
 #: port/app/ingame.cpp:233
 #, menu
+msgid "Lower lets the game show through the corner screen. Left and Right change it by 10%."
+msgstr ""
+
+#. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
+#: port/app/ingame.cpp:237 port/app/ingame3ds.cpp:658 port/frontend/shell/settings.cpp:719
+#, menu
+msgid "Picture"
+msgstr ""
+
+#: port/app/ingame.cpp:238
+#, menu
+msgid "Original keeps the game's proportions with bars at the sides. Stretched fills the screen."
+msgstr ""
+
+#: port/app/ingame.cpp:240 port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694 port/app/ingame3ds.cpp:702 port/eden/ingame.cpp:576 port/frontend/shell/settings.cpp:249 port/frontend/shell/settings.cpp:277 port/frontend/shell/settings.cpp:329
+#, menu
+msgid "Graphics"
+msgstr ""
+
+#: port/app/ingame.cpp:241
+#, menu
+msgid "Upscaling, accuracy and the performance overlay. Applies to all games."
+msgstr ""
+
+#: port/app/ingame.cpp:242 port/eden/ingame.cpp:578 port/frontend/shell/settings.cpp:714 port/frontend/shell/settings.cpp:856
+#, menu
+msgid "Upscaling to 4K"
+msgstr ""
+
+#: port/app/ingame.cpp:243
+#, menu
+msgid "Bicubic is sharpest, Hermite softer, Bilinear softest."
+msgstr ""
+
+#: port/app/ingame.cpp:244 port/frontend/shell/settings.cpp:788
+#, menu
+msgid "Accurate barriers"
+msgstr ""
+
+#: port/app/ingame.cpp:245
+#, menu
 msgid "Off can raise the frame rate, but some games may flicker or show wrong shadows."
 msgstr ""
 
-#: port/app/ingame.cpp:234 port/frontend/shell/settings.cpp:775 port/frontend/shell/settings.cpp:833 port/frontend/shell/settings.cpp:1174
+#: port/app/ingame.cpp:246 port/frontend/shell/settings.cpp:775 port/frontend/shell/settings.cpp:833 port/frontend/shell/settings.cpp:1174
 #, menu
 msgid "Async shader compile"
 msgstr ""
 
-#: port/app/ingame.cpp:235
+#: port/app/ingame.cpp:247
 #, menu
 msgid "Builds shaders in the background. Less stutter, but some things may appear late."
 msgstr ""
 
-#: port/app/ingame.cpp:236 port/frontend/shell/settings.cpp:737
+#: port/app/ingame.cpp:248 port/frontend/shell/settings.cpp:737
 #, menu
 msgid "Frame pacing"
 msgstr ""
 
-#: port/app/ingame.cpp:237
+#: port/app/ingame.cpp:249
 #, menu
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr ""
 
-#: port/app/ingame.cpp:238 port/app/ingame3ds.cpp:708 port/eden/ingame.cpp:588 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:727 port/frontend/shell/settings.cpp:741 port/frontend/shell/settings.cpp:837 port/frontend/shell/settings.cpp:896 port/frontend/shell/settings.cpp:911
+#: port/app/ingame.cpp:250 port/app/ingame3ds.cpp:708 port/eden/ingame.cpp:588 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:727 port/frontend/shell/settings.cpp:741 port/frontend/shell/settings.cpp:837 port/frontend/shell/settings.cpp:896 port/frontend/shell/settings.cpp:911
 #, menu
 msgid "Frame generation"
 msgstr ""
 
-#: port/app/ingame.cpp:239 port/app/ingame3ds.cpp:709 port/eden/ingame.cpp:589
+#: port/app/ingame.cpp:251 port/app/ingame3ds.cpp:709 port/eden/ingame.cpp:589
 #, menu
 msgid "Adds a frame between each pair, so 30 fps games play at 60."
 msgstr ""
 
-#: port/app/ingame.cpp:240 port/frontend/shell/settings.cpp:746 port/frontend/shell/switch_extras.cpp:97
+#: port/app/ingame.cpp:252 port/frontend/shell/settings.cpp:746 port/frontend/shell/switch_extras.cpp:97
 #, menu
 msgid "ReShade"
 msgstr ""
 
-#: port/app/ingame.cpp:241
+#: port/app/ingame.cpp:253
 #, menu
 msgid "Applies your ReShade preset. Settings > Graphics shows where to put it."
 msgstr ""
 
 #. Settings > Graphics on the Wii U side: a row that opens the performance overlay's settings
-#: port/app/ingame.cpp:242 port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/app/ingame3ds.cpp:710 port/eden/ingame.cpp:590 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:754 port/frontend/shell/settings.cpp:843 port/frontend/shell/settings.cpp:918 port/frontend/shell/settings.cpp:932
+#: port/app/ingame.cpp:254 port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/app/ingame3ds.cpp:710 port/eden/ingame.cpp:590 port/frontend/shell/settings.cpp:752 port/frontend/shell/settings.cpp:754 port/frontend/shell/settings.cpp:843 port/frontend/shell/settings.cpp:918 port/frontend/shell/settings.cpp:932
 #, menu
 msgid "Performance overlay"
 msgstr ""
 
-#: port/app/ingame.cpp:243
+#: port/app/ingame.cpp:255
 #, menu
 msgid "Shows the frame rate, CPU and memory use in a corner. Settings > Graphics chooses which corner and what it shows."
 msgstr ""
 
-#: port/app/ingame.cpp:244 port/frontend/shell/settings.cpp:778
+#: port/app/ingame.cpp:256 port/frontend/shell/settings.cpp:778
 #, menu
 msgid "Shader notices"
 msgstr ""
 
-#: port/app/ingame.cpp:245
+#: port/app/ingame.cpp:257
 #, menu
 msgid "Shows a notice while shaders are being built."
 msgstr ""
 
-#: port/app/ingame.cpp:258 port/app/ingame.cpp:288
+#: port/app/ingame.cpp:270 port/app/ingame.cpp:300
 #, menu
 msgid "{0} (next start)"
 msgstr ""
 
-#: port/app/ingame.cpp:259
+#: port/app/ingame.cpp:271
 #, menu
 msgid "This pack replaces textures. Restart the game to see it."
 msgstr ""
 
-#: port/app/ingame.cpp:260
+#: port/app/ingame.cpp:272
 #, menu
 msgid "Cross turns it on or off."
 msgstr ""
 
-#: port/app/ingame.cpp:268 port/frontend/shell/pages.cpp:284 port/frontend/shell/pages.cpp:373
+#: port/app/ingame.cpp:280 port/frontend/shell/pages.cpp:284 port/frontend/shell/pages.cpp:373
 #, menu
 msgid "Preset"
 msgstr ""
 
-#: port/app/ingame.cpp:270
+#: port/app/ingame.cpp:282
 #, menu
 msgid "Left and Right choose another."
 msgstr ""
 
-#: port/app/ingame.cpp:274
+#: port/app/ingame.cpp:286
 #, menu
 msgid "None for this game"
 msgstr ""
 
-#: port/app/ingame.cpp:274
+#: port/app/ingame.cpp:286
 #, menu
 msgid "Reading the packs…"
 msgstr ""
 
-#: port/app/ingame.cpp:275
+#: port/app/ingame.cpp:287
 #, menu
 msgid "There are no graphic packs for this game."
 msgstr ""
 
-#: port/app/ingame.cpp:277 port/app/ingame.cpp:399 port/frontend/shell/hub.cpp:244 port/frontend/shell/pages.cpp:308 port/frontend/shell/shell.cpp:2438
+#: port/app/ingame.cpp:289 port/app/ingame.cpp:411 port/frontend/shell/hub.cpp:244 port/frontend/shell/pages.cpp:308 port/frontend/shell/shell.cpp:2438
 #, menu
 msgid "Graphic packs"
 msgstr ""
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
-#: port/app/ingame.cpp:277 port/app/ingame.cpp:321 port/app/ingame.cpp:399 port/app/ingame3ds.cpp:597 port/app/ingame3ds.cpp:604 port/eden/ingame.cpp:547 port/eden/ingame.cpp:669 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1662 port/frontend/shell/settings.cpp:1920
+#: port/app/ingame.cpp:289 port/app/ingame.cpp:333 port/app/ingame.cpp:411 port/app/ingame3ds.cpp:597 port/app/ingame3ds.cpp:604 port/eden/ingame.cpp:547 port/eden/ingame.cpp:669 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1662 port/frontend/shell/settings.cpp:1920
 #, menu
 msgid "None"
 msgstr ""
 
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
-#: port/app/ingame.cpp:277 port/app/ingame.cpp:314 port/frontend/shell/settings.cpp:1960
+#: port/app/ingame.cpp:289 port/app/ingame.cpp:326 port/frontend/shell/settings.cpp:1960
 #, menu
 msgid "{0} on"
 msgid_plural "{0} on"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/app/ingame.cpp:278
+#: port/app/ingame.cpp:290
 #, menu
 msgid "Community packs for resolution, frame rate and mods."
 msgstr ""
 
-#: port/app/ingame.cpp:289
+#: port/app/ingame.cpp:301
 #, menu
 msgid "Restart the game for this to take effect."
 msgstr ""
 
-#: port/app/ingame.cpp:290
+#: port/app/ingame.cpp:302
 #, menu
 msgid "Connects the portal when a game starts. Its figures are listed below."
 msgstr ""
 
-#: port/app/ingame.cpp:295 port/app/ingame3ds.cpp:885 port/frontend/shell/porpoise_rows.cpp:1941
+#: port/app/ingame.cpp:307 port/app/ingame3ds.cpp:885 port/frontend/shell/porpoise_rows.cpp:1941
 #, menu
 msgid "Empty"
 msgstr ""
 
-#: port/app/ingame.cpp:304
+#: port/app/ingame.cpp:316
 #, menu
 msgid "{0} (Cross to place)"
 msgstr ""
 
 #. {0} is a folder of figure dumps
-#: port/app/ingame.cpp:306
+#: port/app/ingame.cpp:318
 #, menu
 msgid "Put figure dumps in {0} to use them here."
 msgstr ""
 
-#: port/app/ingame.cpp:307
+#: port/app/ingame.cpp:319
 #, menu
 msgid "Left and Right choose a figure. Cross places it; Empty removes it."
 msgstr ""
 
-#: port/app/ingame.cpp:312
+#: port/app/ingame.cpp:324
 #, menu
 msgid "The figure could not be placed."
 msgstr ""
 
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
-#: port/app/ingame.cpp:314 port/frontend/shell/settings.cpp:1960
+#: port/app/ingame.cpp:326 port/frontend/shell/settings.cpp:1960
 #, menu
 msgid "USB devices"
 msgstr ""
 
-#: port/app/ingame.cpp:315
+#: port/app/ingame.cpp:327
 #, menu
 msgid "Skylanders, Disney Infinity and LEGO Dimensions figures."
 msgstr ""
 
-#: port/app/ingame.cpp:317 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:695
+#: port/app/ingame.cpp:329 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:695
 #, menu
 msgid "Volume"
 msgstr ""
 
-#: port/app/ingame.cpp:317 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/settings.cpp:695
+#: port/app/ingame.cpp:329 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/settings.cpp:695
 #, menu
 msgid "The game's sound. Left and Right change it by 10%."
 msgstr ""
 
 #. amiibo is Nintendo's name for its figures, as it writes it in the language
-#: port/app/ingame.cpp:323 port/app/ingame.cpp:329 port/app/ingame.cpp:399 port/app/ingame3ds.cpp:779 port/app/ingame3ds.cpp:780 port/eden/ingame.cpp:617 port/eden/ingame.cpp:623 port/eden/ingame.cpp:669
+#: port/app/ingame.cpp:335 port/app/ingame.cpp:341 port/app/ingame.cpp:411 port/app/ingame3ds.cpp:779 port/app/ingame3ds.cpp:780 port/eden/ingame.cpp:617 port/eden/ingame.cpp:623 port/eden/ingame.cpp:669
 #, menu
 msgid "Amiibo"
 msgstr ""
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame.cpp:325 port/app/ingame3ds.cpp:782 port/eden/ingame.cpp:619
+#: port/app/ingame.cpp:337 port/app/ingame3ds.cpp:782 port/eden/ingame.cpp:619
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
 msgstr ""
 
-#: port/app/ingame.cpp:326
+#: port/app/ingame.cpp:338
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it when the game asks."
 msgstr ""
 
 #. a folder of amiibo dumps, as they are shared: Kirby, Metroid...
-#: port/app/ingame.cpp:331 port/eden/ingame.cpp:625
+#: port/app/ingame.cpp:343 port/eden/ingame.cpp:625
 #, menu
 msgid "Amiibo series"
 msgstr ""
 
-#: port/app/ingame.cpp:332 port/eden/ingame.cpp:626
+#: port/app/ingame.cpp:344 port/eden/ingame.cpp:626
 #, menu
 msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr ""
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:338 port/app/ingame3ds.cpp:814 port/app/ingame3ds.cpp:822 port/app/ingame3ds.cpp:833 port/eden/ingame.cpp:602 port/frontend/shell/pages.cpp:934 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:282 port/frontend/shell/settings.cpp:330
+#: port/app/ingame.cpp:350 port/app/ingame3ds.cpp:814 port/app/ingame3ds.cpp:822 port/app/ingame3ds.cpp:833 port/eden/ingame.cpp:602 port/frontend/shell/pages.cpp:934 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:282 port/frontend/shell/settings.cpp:330
 #, menu
 msgid "Controls"
 msgstr ""
 
-#: port/app/ingame.cpp:339
+#: port/app/ingame.cpp:351
 #, menu
 msgid "Each player's controller, motion, vibration and buttons."
 msgstr ""
 
-#: port/app/ingame.cpp:340 port/frontend/shell/switch_extras.cpp:112
+#: port/app/ingame.cpp:352 port/frontend/shell/switch_extras.cpp:112
 #, menu
 msgid "Player"
 msgstr ""
 
-#: port/app/ingame.cpp:341
+#: port/app/ingame.cpp:353
 #, menu
 msgid "{0} (no Wii Remote found)"
 msgstr ""
 
-#: port/app/ingame.cpp:341
+#: port/app/ingame.cpp:353
 #, menu
 msgid "{0} (no DualSense)"
 msgstr ""
 
-#: port/app/ingame.cpp:342
+#: port/app/ingame.cpp:354
 #, menu
 msgid "Left and Right choose which player to set up."
 msgstr ""
 
-#: port/app/ingame.cpp:343 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:497 port/frontend/shell/pages.cpp:612
+#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:497 port/frontend/shell/pages.cpp:612
 #, menu
 msgid "Emulated controller"
 msgstr ""
 
-#: port/app/ingame.cpp:344
+#: port/app/ingame.cpp:356
 #, menu
 msgid "The controller the game sees. Most games want the GamePad for player 1."
 msgstr ""
 
-#: port/app/ingame.cpp:345 port/app/ingame3ds.cpp:834 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:613 port/frontend/shell/settings.cpp:1043
+#: port/app/ingame.cpp:357 port/app/ingame3ds.cpp:834 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:613 port/frontend/shell/settings.cpp:1043
 #, menu
 msgid "Motion controls"
 msgstr ""
 
-#: port/app/ingame.cpp:345 port/frontend/shell/pages.cpp:613
+#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:613
 #, menu
 msgid "None on this one"
 msgstr ""
 
-#: port/app/ingame.cpp:346 port/app/ingame3ds.cpp:835
+#: port/app/ingame.cpp:358 port/app/ingame3ds.cpp:835
 #, menu
 msgid "Use DualSense motion to aim or steer by tilting."
 msgstr ""
 
-#: port/app/ingame.cpp:347 port/eden/ingame.cpp:608 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:621 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/settings.cpp:989
+#: port/app/ingame.cpp:359 port/eden/ingame.cpp:608 port/frontend/shell/pages.cpp:449 port/frontend/shell/pages.cpp:621 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/settings.cpp:989
 #, menu
 msgid "Vibration"
 msgstr ""
 
-#: port/app/ingame.cpp:348
+#: port/app/ingame.cpp:360
 #, menu
 msgid "How strongly the DualSense rumbles. Left and Right change it by 10%."
 msgstr ""
 
-#: port/app/ingame.cpp:349 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:624
+#: port/app/ingame.cpp:361 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:624
 #, menu
 msgid "Left stick deadzone"
 msgstr ""
 
-#: port/app/ingame.cpp:350
+#: port/app/ingame.cpp:362
 #, menu
 msgid "How far the left stick moves before the game sees it. Raise it if a character drifts."
 msgstr ""
 
-#: port/app/ingame.cpp:351 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:627
+#: port/app/ingame.cpp:363 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:627
 #, menu
 msgid "Right stick deadzone"
 msgstr ""
 
-#: port/app/ingame.cpp:352
+#: port/app/ingame.cpp:364
 #, menu
 msgid "How far the right stick moves before the game sees it. Raise it if the camera drifts."
 msgstr ""
 
-#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:817 port/app/ingame3ds.cpp:828 port/app/ingame3ds.cpp:838 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:70
+#: port/app/ingame.cpp:365 port/app/ingame3ds.cpp:817 port/app/ingame3ds.cpp:828 port/app/ingame3ds.cpp:838 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:70
 #, menu
 msgid "A and B"
 msgstr ""
 
-#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:365 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
 #, menu
 msgid "A on Circle"
 msgstr ""
 
-#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:365 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:635 port/frontend/shell/settings.cpp:1038 port/frontend/shell/welcome.cpp:71
 #, menu
 msgid "A on Cross"
 msgstr ""
 
-#: port/app/ingame.cpp:354
+#: port/app/ingame.cpp:366
 #, menu
 msgid "A on Circle as on the Wii U, or on Cross with X and Y swapped. Other buttons are in Settings > Controls."
 msgstr ""
 
-#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:643 port/frontend/shell/welcome.cpp:86
+#: port/app/ingame.cpp:367 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:643 port/frontend/shell/welcome.cpp:86
 #, menu
 msgid "Touchpad click"
 msgstr ""
 
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:356 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:368 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
 #, menu
 msgid "Touches the screen"
 msgstr ""
 
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:369 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
 #, menu
 msgid "Presses a button"
 msgstr ""
 
-#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:644
+#: port/app/ingame.cpp:369 port/frontend/shell/pages.cpp:644
 #, menu
 msgid "{0}: {1}"
 msgstr ""
@@ -1646,132 +1657,132 @@ msgstr ""
 #. the languages the emulated 3DS can be set to
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:357 port/eden/ingame.cpp:92 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:135 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/porpoise_rows.cpp:373 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:383 port/frontend/shell/porpoise_rows.cpp:385 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:395 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:409 port/frontend/shell/settings.cpp:56 port/frontend/shell/settings.cpp:59 port/frontend/shell/settings.cpp:134 port/frontend/shell/settings.cpp:1133 port/frontend/shell/settings.cpp:1201 port/frontend/shell/settings.cpp:1226 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:369 port/eden/ingame.cpp:92 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:135 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/porpoise_rows.cpp:373 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:383 port/frontend/shell/porpoise_rows.cpp:385 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:395 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:409 port/frontend/shell/settings.cpp:56 port/frontend/shell/settings.cpp:59 port/frontend/shell/settings.cpp:134 port/frontend/shell/settings.cpp:1133 port/frontend/shell/settings.cpp:1201 port/frontend/shell/settings.cpp:1226 port/frontend/shell/welcome.cpp:25
 #, menu
 msgid "Automatic"
 msgstr ""
 
-#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:644
+#: port/app/ingame.cpp:369 port/frontend/shell/pages.cpp:644
 #, menu
 msgid "a button"
 msgstr ""
 
-#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:644
+#: port/app/ingame.cpp:369 port/frontend/shell/pages.cpp:644
 #, menu
 msgid "a touch"
 msgstr ""
 
-#: port/app/ingame.cpp:359
+#: port/app/ingame.cpp:371
 #, menu
 msgid "Touches the GamePad screen, or presses the button set for Touchpad click (- if none). Shortcuts still work."
 msgstr ""
 
-#: port/app/ingame.cpp:366 port/frontend/shell/pages.cpp:656
+#: port/app/ingame.cpp:378 port/frontend/shell/pages.cpp:656
 #, menu
 msgid "Its own"
 msgstr ""
 
-#: port/app/ingame.cpp:368 port/frontend/shell/pages.cpp:657
+#: port/app/ingame.cpp:380 port/frontend/shell/pages.cpp:657
 #, menu
 msgid "This setting is for the DualSense. A real Wii Remote uses its own buttons, pointer, motion and rumble."
 msgstr ""
 
-#: port/app/ingame.cpp:377 port/frontend/shell/pages.cpp:447
+#: port/app/ingame.cpp:389 port/frontend/shell/pages.cpp:447
 #, menu
 msgid "Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm."
 msgstr ""
 
 #. the remote touch screen's row: which screen a phone or a tablet shows
-#: port/app/ingame.cpp:380 port/frontend/shell/settings.cpp:1978
+#: port/app/ingame.cpp:392 port/frontend/shell/settings.cpp:1978
 #, menu
 msgid "The GamePad's screen"
 msgstr ""
 
-#: port/app/ingame.cpp:383 port/app/ingame3ds.cpp:878 port/eden/ingame.cpp:652
+#: port/app/ingame.cpp:395 port/app/ingame3ds.cpp:878 port/eden/ingame.cpp:652
 #, menu
 msgid "Quit to the home screen"
 msgstr ""
 
-#: port/app/ingame.cpp:384 port/app/ingame3ds.cpp:879 port/eden/ingame.cpp:653
+#: port/app/ingame.cpp:396 port/app/ingame3ds.cpp:879 port/eden/ingame.cpp:653
 #, menu
 msgid "Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross."
 msgstr ""
 
-#: port/app/ingame.cpp:385 port/app/ingame3ds.cpp:880 port/eden/ingame.cpp:654
+#: port/app/ingame.cpp:397 port/app/ingame3ds.cpp:880 port/eden/ingame.cpp:654
 #, menu
 msgid "Quit to the library"
 msgstr ""
 
-#: port/app/ingame.cpp:386 port/app/ingame3ds.cpp:881 port/eden/ingame.cpp:655
+#: port/app/ingame.cpp:398 port/app/ingame3ds.cpp:881 port/eden/ingame.cpp:655
 #, menu
 msgid "Closes the game and goes to the library. Unsaved progress is lost. Hold Cross."
 msgstr ""
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
 #. the quick actions: big tiles at the top of the in-game menu, a word or two each
-#: port/app/ingame.cpp:398 port/app/ingame3ds.cpp:921 port/eden/ingame.cpp:667
+#: port/app/ingame.cpp:410 port/app/ingame3ds.cpp:921 port/eden/ingame.cpp:667
 #, menu
 msgid "Resume"
 msgstr ""
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:398
+#: port/app/ingame.cpp:410
 #, menu
 msgid "GamePad main"
 msgstr ""
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:398
+#: port/app/ingame.cpp:410
 #, menu
 msgid "TV main"
 msgstr ""
 
-#: port/app/ingame.cpp:399 port/eden/ingame.cpp:669
+#: port/app/ingame.cpp:411 port/eden/ingame.cpp:669
 #, menu
 msgid "Scan"
 msgstr ""
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:494 port/azahar/core.cpp:295 port/eden/ingame.cpp:560 port/libretro/game.cpp:923
+#: port/app/ingame.cpp:509 port/azahar/core.cpp:295 port/eden/ingame.cpp:560 port/libretro/game.cpp:923
 #, menu
 msgid "Scanned {0}"
 msgstr ""
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:494
+#: port/app/ingame.cpp:509
 #, menu
 msgid "Not scanned (error {0})"
 msgstr ""
 
 #. the in-game menu's badge: the game goes on behind the menu (Cemu cannot pause it)
-#: port/app/ingame.cpp:717 port/eden/ingame.cpp:837
+#: port/app/ingame.cpp:732 port/eden/ingame.cpp:837
 #, menu
 msgid "Running"
 msgstr ""
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:484 port/frontend/shell/orbit.cpp:850 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1988 port/frontend/shell/shell.cpp:1992 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2053 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2068 port/frontend/shell/shell.cpp:2101 port/frontend/shell/shell.cpp:2106 port/frontend/shell/shell.cpp:3248 port/frontend/shell/shell.cpp:3289
+#: port/app/ingame.cpp:744 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:484 port/frontend/shell/orbit.cpp:850 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:1988 port/frontend/shell/shell.cpp:1992 port/frontend/shell/shell.cpp:2036 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2053 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2068 port/frontend/shell/shell.cpp:2101 port/frontend/shell/shell.cpp:2106 port/frontend/shell/shell.cpp:3248 port/frontend/shell/shell.cpp:3289
 #, menu
 msgid "Choose"
 msgstr ""
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2001 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2068 port/frontend/shell/shell.cpp:2079 port/frontend/shell/shell.cpp:2095 port/frontend/shell/shell.cpp:2108
+#: port/app/ingame.cpp:744 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2001 port/frontend/shell/shell.cpp:2065 port/frontend/shell/shell.cpp:2068 port/frontend/shell/shell.cpp:2079 port/frontend/shell/shell.cpp:2095 port/frontend/shell/shell.cpp:2108
 #, menu
 msgid "Change"
 msgstr ""
 
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846
+#: port/app/ingame.cpp:744 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846
 #, menu
 msgid "Back to the game"
 msgstr ""
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:729 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2020 port/frontend/shell/shell.cpp:2046 port/frontend/shell/shell.cpp:2053 port/frontend/shell/shell.cpp:2061 port/frontend/shell/shell.cpp:2066 port/frontend/shell/shell.cpp:2068 port/frontend/shell/shell.cpp:2072 port/frontend/shell/shell.cpp:2076 port/frontend/shell/shell.cpp:2080 port/frontend/shell/shell.cpp:2112 port/frontend/shell/timeline.cpp:1347
+#: port/app/ingame.cpp:744 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2020 port/frontend/shell/shell.cpp:2046 port/frontend/shell/shell.cpp:2053 port/frontend/shell/shell.cpp:2061 port/frontend/shell/shell.cpp:2066 port/frontend/shell/shell.cpp:2068 port/frontend/shell/shell.cpp:2072 port/frontend/shell/shell.cpp:2076 port/frontend/shell/shell.cpp:2080 port/frontend/shell/shell.cpp:2112 port/frontend/shell/timeline.cpp:1347
 #, menu
 msgid "Back"
 msgstr ""
 
 #. the in-game menu's top: the Wii U account the game runs on ({0}: its name)
-#: port/app/ingame.cpp:774
+#: port/app/ingame.cpp:789
 #, menu
 msgid "{0}'s saves"
 msgstr ""

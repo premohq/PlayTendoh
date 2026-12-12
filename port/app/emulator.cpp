@@ -405,6 +405,7 @@ namespace ps5emu
 			after.framePacing = ps5display::FramePacing();
 			after.frameGeneration = FrameGeneration();
 			after.reshade = ReShade();
+			after.cornerOpacity = ps5ingame::CornerOpacity();
 			ps5settings::SaveChanges("wiiu", s_gameTitle, before, after);
 			// what was saved is what the game now has: the next change is measured from it
 			s_gameSettings = std::make_unique<ps5settings::Launcher>(after);
@@ -523,6 +524,7 @@ namespace ps5emu
 	{
 		s_gameTitle = titleId;
 		s_gameSettings = std::make_unique<ps5settings::Launcher>(settings);
+		ps5ingame::SetCornerOpacity(settings.cornerOpacity);
 	}
 
 	bool InitializeCore(std::string& error)

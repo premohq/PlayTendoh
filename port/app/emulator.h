@@ -100,7 +100,7 @@ namespace ps5emu
 
 	// The game about to start and the settings it starts with (its side's, with its own over them:
 	// ps5settings::ForGame), so that what its menu changes is saved where it belongs
-	// (ps5settings::SaveChanges).
+	// (ps5settings::SaveChanges); the corner screen's opacity is set from them here.
 	void SetGameSettings(uint64_t titleId, const ps5settings::Launcher& settings);
 
 	// How many draws Cemu records in a command buffer before it submits it, from the process's start

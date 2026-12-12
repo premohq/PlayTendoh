@@ -110,8 +110,9 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
   players. Each player can be a GamePad, Pro Controller, Classic Controller, or Wii Remote with or
   without a Nunchuk, with motion controls, rumble, stick deadzones and button mapping. In a game, each
   player's light bar has a colour of its own, as the PS5 lights them: 1 blue, 2 red, 3 green, 4 pink.
-- The TV or the GamePad screen as the main picture, with the other one in a corner if you want; the
-  touchpad works as the GamePad's touch screen.
+- The TV or the GamePad screen as the main picture, with the other one in a corner if you want, the
+  game showing through it as much as you like (Screens > Corner opacity); the touchpad works as the
+  GamePad's touch screen.
 - Updates and DLC: **Settings > Game files > Updates, DLC and mods** looks on every USB drive, extended
   storage, the games folder and `/data`, lists what it finds by game with what is installed now, and
   installs one with Cross or every new one with Square (Triangle picks a folder by hand). A game's own

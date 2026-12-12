@@ -1,0 +1,137 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 22:38:26 -0800
+Subject: [PATCH] PS5: the second screen in its corner drawn as opaque as the
+ port says
+
+The GamePad's (or the TV's) screen in the bottom right corner was drawn with blending off, so it hid
+the game's picture under it: a HUD, a minimap or text there (issue 95). The port gives an opacity,
+0.1 to 1 (PS5Cemu_SecondScreenOpacity, its in-game menu's Corner opacity), and below 1 that quad is
+drawn with a pipeline of its own that blends it over the picture by its opacity, the blend constants
+set for each draw (PS5Cemu_SetQuadOpacity). Every other backbuffer quad is drawn as before, and the
+game's own draws set their blend constants again before each draw that takes them.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp  |  6 +++
+ .../Latte/Renderer/Vulkan/VulkanRenderer.cpp  | 47 +++++++++++++++++++
+ 2 files changed, 53 insertions(+)
+
+diff --git a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
+index 84f7038..0c3116a 100644
+--- a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
+@@ -899,6 +899,10 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
+ // PS5Cemu (ps5cemu/port/app/ingame.cpp): whether the screen not shown whole goes in a corner, where
+ // the GamePad's picture is (for the touchpad's cursor), and its overlays: the cursor and the menu
+ bool PS5Cemu_SecondScreenInCorner(bool gamePadIsPrimary);
++// how opaque it is there, 0.1 to 1: the game's setting (issue 95); the renderer's quad drawn so
++// (VulkanRenderer.cpp)
++float PS5Cemu_SecondScreenOpacity();
++void PS5Cemu_SetQuadOpacity(float opacity);
+ void PS5Cemu_SetGamePadArea(bool visible, sint32 x, sint32 y, sint32 width, sint32 height);
+ void PS5Cemu_RenderOverlay();
+ // ReShade's preset on the TV's picture (port/cemu/ReShadePS5.h), before anything goes over it
+@@ -941,7 +945,9 @@ static void LatteRenderTarget_ps5DrawSecondScreen(sint32 imageX, sint32 imageY,
+ 	const sint32 height = width * std::max(sourceHeight, 1) / std::max(sourceWidth, 1);
+ 	const sint32 margin = screenHeight / 40;
+ 	const sint32 x = screenWidth - width - margin, y = screenHeight - height - margin;
++	PS5Cemu_SetQuadOpacity(PS5Cemu_SecondScreenOpacity());
+ 	g_renderer->DrawBackbufferQuad(view, RendererOutputShader::s_copy_shader, true, x, y, width, height, false, false);
++	PS5Cemu_SetQuadOpacity(1.0f);
+ 	if (!s_ps5GamePadIsPrimary)
+ 		PS5Cemu_SetGamePadArea(true, x, y, width, height);
+ }
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+index 10871c6..716cf3c 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+@@ -16,6 +16,10 @@ uint32 PS5Cemu_SubmitDraws();
+ extern bool g_ps5StandardBorderColors; // below
+ // The remote touch screen (port/stream): the GamePad's picture, as RGB rows
+ void PS5Cemu_StreamFrame(const uint8* rgb, int width, int height);
++// How opaque the next DrawBackbufferQuad is (PS5Cemu_SetQuadOpacity, below): under 1 for the second
++// screen in its corner, which the picture under it then shows through (issue 95); 1, as Cemu draws,
++// for every other
++static float s_ps5QuadOpacity = 1.0f;
+ #endif
+ #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
+ #include "Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h"
+@@ -3019,6 +3023,12 @@ VkPipeline VulkanRenderer::backbufferBlit_createGraphicsPipeline(VkDescriptorSet
+ 	hash += (uint64)vertexRendererShader;
+ 	hash += (uint64)fragmentRendererShader;
+ 	hash += ((uint64)padView) << 1;
++#if defined(CEMU_PS5)
++	// PS5: a quad less than opaque is blended over what is drawn, by its opacity (the blend constants,
++	// set for each draw in DrawBackbufferQuad)
++	const bool ps5Blend = s_ps5QuadOpacity < 1.0f;
++	hash += ((uint64)ps5Blend) << 2;
++#endif
+ 
+ 	const auto it = m_backbufferBlitPipelineCache.find(hash);
+ 	if (it != m_backbufferBlitPipelineCache.cend())
+@@ -3052,6 +3062,14 @@ VkPipeline VulkanRenderer::backbufferBlit_createGraphicsPipeline(VkDescriptorSet
+ 	dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+ 	dynamicState.dynamicStateCount = std::size(dynamicStates);
+ 	dynamicState.pDynamicStates = dynamicStates;
++#if defined(CEMU_PS5)
++	const VkDynamicState ps5BlendStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_BLEND_CONSTANTS };
++	if (ps5Blend)
++	{
++		dynamicState.dynamicStateCount = std::size(ps5BlendStates);
++		dynamicState.pDynamicStates = ps5BlendStates;
++	}
++#endif
+ 
+ 	VkPipelineRasterizationStateCreateInfo rasterizer{};
+ 	rasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+@@ -3071,6 +3089,20 @@ VkPipeline VulkanRenderer::backbufferBlit_createGraphicsPipeline(VkDescriptorSet
+ 	VkPipelineColorBlendAttachmentState colorBlendAttachment{};
+ 	colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+ 	colorBlendAttachment.blendEnable = VK_FALSE;
++#if defined(CEMU_PS5)
++	// its colour the opacity's share of the quad's and the rest the picture's under it; its alpha the
++	// quad's, as unblended
++	if (ps5Blend)
++	{
++		colorBlendAttachment.blendEnable = VK_TRUE;
++		colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_CONSTANT_ALPHA;
++		colorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_CONSTANT_ALPHA;
++		colorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
++		colorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
++		colorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
++		colorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
++	}
++#endif
+ 
+ 	VkPipelineColorBlendStateCreateInfo colorBlending{};
+ 	colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+@@ -3397,6 +3429,14 @@ void PS5Cemu_PostEffects()
+ 	if (VulkanRenderer* renderer = VulkanRenderer::GetInstance())
+ 		renderer->PS5_PostEffects();
+ }
++
++// PS5: how opaque the next backbuffer quad is, 0 to 1 (LatteRenderTarget.cpp's second screen, and 1 again
++// after it). The blend constants set for it reach no game draw: one whose pipeline takes them sets the
++// game's again first (draw_updateVkBlendConstants).
++void PS5Cemu_SetQuadOpacity(float opacity)
++{
++	s_ps5QuadOpacity = std::clamp(opacity, 0.0f, 1.0f);
++}
+ #endif
+ 
+ void VulkanRenderer::Flush(bool waitIdle)
+@@ -3564,6 +3604,13 @@ void VulkanRenderer::DrawBackbufferQuad(LatteTextureView* texView, RendererOutpu
+ 
+ 	vkCmdBindPipeline(m_state.currentCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+ 	m_state.currentPipeline = pipeline;
++#if defined(CEMU_PS5)
++	if (s_ps5QuadOpacity < 1.0f)
++	{
++		const float opacity[4] = { s_ps5QuadOpacity, s_ps5QuadOpacity, s_ps5QuadOpacity, s_ps5QuadOpacity };
++		vkCmdSetBlendConstants(m_state.currentCommandBuffer, opacity);
++	}
++#endif
+ 
+ 	auto outputUniforms = shader->FillUniformBlockBuffer(*texView, {imageWidth, imageHeight}, padView);
+ 

@@ -372,6 +372,7 @@ namespace ps5settings
 		ReadInt(json, "framePacing", settings.framePacing, 1, 3);
 		ReadBool(json, "frameGeneration", settings.frameGeneration);
 		ReadBool(json, "reshade", settings.reshade);
+		ReadInt(json, "cornerOpacity", settings.cornerOpacity, 10, 100);
 		ReadBool(json, "overlay", settings.overlay);
 		ReadInt(json, "overlayCorner", settings.overlayCorner, 0, 3);
 		ReadBool(json, "rumble", settings.rumble);
@@ -628,6 +629,8 @@ namespace ps5settings
 		writer.Bool(settings.frameGeneration);
 		writer.Key("reshade");
 		writer.Bool(settings.reshade);
+		writer.Key("cornerOpacity");
+		writer.Int(settings.cornerOpacity);
 		writer.Key("overlay");
 		writer.Bool(settings.overlay);
 		writer.Key("overlayCorner");
@@ -950,6 +953,7 @@ namespace ps5settings
 				{"framePacing", &Launcher::framePacing, nullptr, nullptr, nullptr, 1, 3},
 				{"frameGeneration", nullptr, &Launcher::frameGeneration},
 				{"reshade", nullptr, &Launcher::reshade},
+				{"cornerOpacity", &Launcher::cornerOpacity, nullptr, nullptr, nullptr, 10, 100},
 				{"overlay", nullptr, &Launcher::overlay},
 				{"asyncShaders", nullptr, &Launcher::asyncShaders},
 				{"volume", &Launcher::volume, nullptr, nullptr, nullptr, 0, 100},
@@ -1065,7 +1069,7 @@ namespace ps5settings
 	const std::vector<std::string>& GameSettingNames(const std::string& side)
 	{
 		static const std::vector<std::string> wiiu = {"upscaleFilter", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
-			"volume"};
+			"volume", "cornerOpacity"};
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
 			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",
 			"audioStretching", "accurateSound"};

@@ -29,6 +29,10 @@ namespace ps5ingame
 	void ToggleMenu();
 	void SwapScreens();
 	void ToggleCornerScreen();
+	// How opaque the screen in the corner is, in percent, 10 to 100: the game's setting as it starts
+	// (ps5settings::Launcher::cornerOpacity, #95), and the menu's Screens while it runs.
+	void SetCornerOpacity(int percent);
+	int CornerOpacity();
 
 	// What the menu asks for, once each: its settings saved, the library.
 	bool TakeSaveRequest();

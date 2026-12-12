@@ -303,13 +303,13 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   menus alone), #96 (installs finish), #88 (real Wii Remotes through a DolphinBar), #82 (GameCube and Wii
   through Porpoise), #81 (Lossless Scaling's frame generation on the Switch), #120 (the player's own
   launcher music kept after a game, `711681e`), #110 (a single Joy-Con chosen shared by two players,
-  below).
+  below), #95 (the Wii U's corner screen as opaque as the player likes, below).
 - **Waiting on a console run:** #97 (a run past ten minutes, `patches/eden` 0020), #92 (Tears of the
   Kingdom in the Depths: its Eden logs), #122 (Tears of the Kingdom again, on 5.1.0, which has no 0020:
   its Eden `crash-*.txt`).
 - **Planned:** #101 (Switch games on a share: [N0](#n0)), #100 (the DS's 3D above its resolution:
   [D5](#d5)), #99 (Lossless Scaling on the other sides: [F1](#f1)), #102 (a controller profile for each
-  game: [G7](#g7); 6.0's in-game Buttons set them for the side), #95 (below).
+  game: [G7](#g7); 6.0's in-game Buttons set them for the side).
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
@@ -320,15 +320,15 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   Worker's log now says when it is missing. #128 (5.1.0 emptying the Wii U's `keys.txt`) is closed, its
   fix (`166e5af`) in 6.0.
 
-**#95, the second screen's opacity.** More than a row. Of the sides, only the Wii U draws one screen over
-the other (its corner screen, `patches/cemu` 0008): the 3DS's and DS's layouts keep their screens apart,
-and the cores that have two (the Game & Watch's, the VS. System's) draw both in their own picture. The
-corner is Cemu's backbuffer quad, drawn with a pipeline that has blending off
-(`VulkanRenderer::DrawBackbufferQuad`). So: a Cemu patch that gives that quad an opacity (a pipeline
-with blending on, its constant alpha set for each draw); a row in the Wii U's in-game Screens, under its
-corner screen and shown while that is on, 10% to 100% in steps of 10, Left and Right changing it as
-Volume does; and `cornerOpacity` with the Wii U's game settings (`GameSettingNames`), 100 by default. A
-side that one day draws a screen over another takes the same row and setting.
+**#95, the second screen's opacity. Done** (`patches/cemu` 0056). Of the sides, only the Wii U draws one
+screen over the other (its corner screen, `patches/cemu` 0008): the 3DS's and DS's layouts keep their
+screens apart, and the cores that have two (the Game & Watch's, the VS. System's) draw both in their own
+picture. The corner is Cemu's backbuffer quad: below 100% it is drawn with a pipeline of its own that
+blends it by its opacity, set for each draw. **Corner opacity**, in the Wii U's in-game Screens under its
+corner screen and shown while that is on, goes 10% to 100% in steps of 10, Left and Right changing it as
+Volume does; `cornerOpacity` is with the Wii U's game settings (`GameSettingNames`), 100 by default, and
+left out of the reports as Volume is. Not built or run here. A side that one day draws a screen over
+another takes the same row and setting.
 
 **#110, two players on a left and a right Joy-Con.** Eden's Controller type is one for every player,
 applied in four places in ProsperoEdenX: the session's start (`headless/main.cpp`, each player's

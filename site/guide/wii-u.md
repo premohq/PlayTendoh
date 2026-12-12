@@ -118,7 +118,8 @@ has more.
 | Touchpad click + **R1** | Shows or hides the other screen in a corner |
 
 The in-game menu's quick actions are **Resume**, **Screens**, **Graphic packs** and **Amiibo**; its
-Graphics page has Cemu's Accurate barriers and Async shader compile.
+Graphics page has Cemu's Accurate barriers and Async shader compile. While the other screen is in its
+corner, **Screens > Corner opacity** lets the game show through it.
 
 ## Graphic packs {#graphic-packs}
 
