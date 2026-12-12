@@ -302,13 +302,14 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   (the touchpad's shortcuts with a Pro Controller), #94 (frame generation leaves the corner screen and
   menus alone), #96 (installs finish), #88 (real Wii Remotes through a DolphinBar), #82 (GameCube and Wii
   through Porpoise), #81 (Lossless Scaling's frame generation on the Switch), #120 (the player's own
-  launcher music kept after a game, `711681e`).
+  launcher music kept after a game, `711681e`), #110 (a single Joy-Con chosen shared by two players,
+  below).
 - **Waiting on a console run:** #97 (a run past ten minutes, `patches/eden` 0020), #92 (Tears of the
   Kingdom in the Depths: its Eden logs), #122 (Tears of the Kingdom again, on 5.1.0, which has no 0020:
   its Eden `crash-*.txt`).
 - **Planned:** #101 (Switch games on a share: [N0](#n0)), #100 (the DS's 3D above its resolution:
   [D5](#d5)), #99 (Lossless Scaling on the other sides: [F1](#f1)), #102 (a controller profile for each
-  game: [G7](#g7); 6.0's in-game Buttons set them for the side), #110 and #95 (below).
+  game: [G7](#g7); 6.0's in-game Buttons set them for the side), #95 (below).
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
@@ -334,12 +335,12 @@ applied in four places in ProsperoEdenX: the session's start (`headless/main.cpp
 `controller_type`), the in-game menu (`EcamControllers`), a controller that joins during a game, and the
 game's own controller screen (`headless/controller_applet.h`), where, with no type chosen, a game that
 takes single Joy-Cons and no pair already gets a left one for players 1 and 3 and a right one for 2 and 4.
-The smallest change, for the owner to agree to as it changes what the setting means: with Left or Right
-Joy-Con chosen, player 1 gets that one and player 2 the other, as two people share a pair (3 and 4 the
-same again), in all four places, by a patch in `patches/eden`, and the row's help saying so in every
-language. A type for each player would be four rows. First, from the reporter: Eden's log at
-1-2-Switch's joining screen (its `Game asks for ... players` and `EDEN_PLAYER` lines), which tells the
-game's own screen failing from the second DualSense's player.
+**Done, the owner agreeing** (`patches/eden` 0030): with Left or Right Joy-Con chosen, player 1 gets
+that one and player 2 the other, as two people share a pair (3 and 4 the same again), in all four
+places; a game that takes only the one chosen still gives it to every player; the row's help says so
+in every language. A type for each player would have been four rows. Not built or run here: if
+1-2-Switch still takes the second DualSense as player 1, Eden's log at its joining screen (its `Game
+asks for ... players` and `EDEN_PLAYER` lines) tells the game's own screen from that DualSense's player.
 
 ### Launcher 6.0: what is left of its pictures
 

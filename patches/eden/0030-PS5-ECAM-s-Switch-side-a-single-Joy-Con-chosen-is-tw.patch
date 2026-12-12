@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 22:26:08 -0800
+Subject: [PATCH] PS5-ECAM's Switch side: a single Joy-Con chosen is two people
+ sharing a pair, player 2 the other one
+
+The Controller type was one for every player, so with Left Joy-Con chosen every player had a left
+one, and a game that has two people share a pair (1-2-Switch, issue 110) had no right one to give.
+Now Left or Right Joy-Con is player 1's (and 3's), and players 2 and 4 get the other, as on a
+Switch: at the session's start, from the in-game menu, for a controller that joins during the game,
+and on the game's own controller screen, where a game that takes only the one chosen still gives it
+to every player. Any other type is every player's, as before. devices_check.cpp checks it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ headless/controller_applet.h | 15 +++++++++++++--
+ headless/devices_check.cpp   | 13 +++++++++++++
+ headless/main.cpp            | 22 +++++++++++++---------
+ 3 files changed, 39 insertions(+), 11 deletions(-)
+
+diff --git a/headless/controller_applet.h b/headless/controller_applet.h
+index f2cdfe8..4da4789 100755
+--- a/headless/controller_applet.h
++++ b/headless/controller_applet.h
+@@ -29,6 +29,15 @@ namespace Eden {
+ // do not work with it. -1 is no choice. Set when a session starts.
+ inline std::atomic<int> session_controller{-1};
+ 
++// One player's Controller type. A single Joy-Con chosen is two people sharing a pair, as on a
++// Switch: players 1 and 3 get the one chosen, 2 and 4 the other (issue 110, 1-2-Switch). Any
++// other type is every player's.
++inline int PlayerController(int controller, std::size_t index) {
++    constexpr int kLeft = 3, kRight = 4;  // kControllerKeys
++    if (index % 2 == 0 || (controller != kLeft && controller != kRight)) return controller;
++    return controller == kLeft ? kRight : kLeft;
++}
++
+ inline std::optional<Core::HID::NpadStyleIndex> ChosenStyle(int controller) {
+     using Core::HID::NpadStyleIndex;
+     static constexpr NpadStyleIndex kStyles[] = {NpadStyleIndex::Fullkey, NpadStyleIndex::Handheld,
+@@ -59,8 +68,10 @@ inline bool TakesStyle(const Core::Frontend::ControllerParameters& parameters, C
+ inline std::optional<Core::HID::NpadStyleIndex> ControllerStyle(
+     const Core::Frontend::ControllerParameters& parameters, std::size_t index, int controller = -1) {
+     using Core::HID::NpadStyleIndex;
+-    if (const auto chosen = ChosenStyle(controller); chosen && TakesStyle(parameters, *chosen))
+-        return *chosen != NpadStyleIndex::Handheld || index == 0 ? chosen : std::nullopt;
++    // the player's own, else, in a game that takes only the Joy-Con chosen, that one for every player
++    for (const int choice : {PlayerController(controller, index), controller})
++        if (const auto chosen = ChosenStyle(choice); chosen && TakesStyle(parameters, *chosen))
++            return *chosen != NpadStyleIndex::Handheld || index == 0 ? chosen : std::nullopt;
+     if (parameters.allow_pro_controller) return NpadStyleIndex::Fullkey;
+     if (parameters.allow_dual_joycons) return NpadStyleIndex::JoyconDual;
+     if (parameters.allow_left_joycon && parameters.allow_right_joycon)
+diff --git a/headless/devices_check.cpp b/headless/devices_check.cpp
+index 65e9c46..bb0ff63 100644
+--- a/headless/devices_check.cpp
++++ b/headless/devices_check.cpp
+@@ -96,6 +96,19 @@ void CheckControllerStyle() {
+               Eden::ControllerSetting(1) == Settings::ControllerType::Handheld &&
+               Eden::ControllerSetting(4) == Settings::ControllerType::RightJoycon);
+     }
++    // A single Joy-Con chosen is two people sharing a pair: players 1 and 3 the one chosen, 2 and 4
++    // the other, when the game takes both (issue 110); any other type is every player's.
++    {
++        Core::Frontend::ControllerParameters singles{};
++        singles.allow_left_joycon = singles.allow_right_joycon = true;
++        CHECK(Eden::ControllerStyle(singles, 0, 4) == NpadStyleIndex::JoyconRight);
++        CHECK(Eden::ControllerStyle(singles, 1, 4) == NpadStyleIndex::JoyconLeft);
++        CHECK(Eden::ControllerStyle(singles, 2, 3) == NpadStyleIndex::JoyconLeft);
++        CHECK(Eden::ControllerStyle(singles, 3, 3) == NpadStyleIndex::JoyconRight);
++        CHECK(Eden::PlayerController(3, 1) == 4 && Eden::PlayerController(4, 3) == 3 && Eden::PlayerController(3, 2) == 3);
++        CHECK(Eden::PlayerController(-1, 1) == -1 && Eden::PlayerController(0, 1) == 0 && Eden::PlayerController(2, 1) == 2);
++        CHECK(Eden::ControllerSetting(Eden::PlayerController(3, 1)) == Settings::ControllerType::RightJoycon);
++    }
+     // A game that names none of the styles: a Pro Controller for every player.
+     CHECK(Eden::ControllerStyle(allowed, 0) == NpadStyleIndex::Fullkey);
+     CHECK(Eden::ControllerStyle(allowed, 3) == NpadStyleIndex::Fullkey);
+diff --git a/headless/main.cpp b/headless/main.cpp
+index d3e32d2..66ba20b 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -176,22 +176,23 @@ static ps5ingamenx::Settings EcamSettings(const Eden::Pad* pad) {
+ 
+ // The players' controllers as the menu's Controller type has them, while the game runs, as Eden's
+ // desktop input settings do: each one disconnected, given the type, connected again; the handheld is
+-// a controller of its own, player 1's alone. Automatic is a Pro Controller here.
++// a controller of its own, player 1's alone. Automatic is a Pro Controller here. A single Joy-Con is
++// each player's own (Eden::PlayerController).
+ static void EcamControllers(Core::System& system, const Eden::Pad& pad, int controller) {
+     using Core::HID::NpadStyleIndex;
+     Eden::session_controller = controller;
+-    const NpadStyleIndex style = Eden::ChosenStyle(controller).value_or(NpadStyleIndex::Fullkey);
+-    const bool handheld = style == NpadStyleIndex::Handheld;
++    const bool handheld = Eden::ChosenStyle(controller) == NpadStyleIndex::Handheld;
+     const unsigned connected = pad.ConnectedPlayers() | 1u;
+     for (std::size_t index = 0; index < Eden::Pad::kMaxPlayers; ++index) {
+         auto* emulated = system.HIDCore().GetEmulatedControllerByIndex(index);
+         auto& player = Settings::values.players.GetValue()[index];
+         const bool present = !handheld && (connected & (1u << index)) != 0;
++        const int own = Eden::PlayerController(controller, index);
+         emulated->Disconnect();
+         player.connected = present;
+-        player.controller_type = Eden::ControllerSetting(controller < 0 || handheld ? 0 : controller);
++        player.controller_type = Eden::ControllerSetting(controller < 0 || handheld ? 0 : own);
+         if (!present) continue;
+-        emulated->SetNpadStyleIndex(style);
++        emulated->SetNpadStyleIndex(Eden::ChosenStyle(own).value_or(NpadStyleIndex::Fullkey));
+         emulated->Connect(true);
+     }
+     auto* emulated_handheld = system.HIDCore().GetEmulatedController(Core::HID::NpadIdType::Handheld);
+@@ -1750,7 +1751,8 @@ int main(int argc, char** argv) {
+             const unsigned connected = pad->ConnectedPlayers();
+             (void)pad->TakeConnectionChanges();
+             // The game's own Controller type (Game settings > Controls), a Pro Controller without
+-            // one. The handheld is a controller of its own, for player 1 only.
++            // one, a single Joy-Con each player's own (Eden::PlayerController). The handheld is a
++            // controller of its own, for player 1 only.
+             Eden::session_controller = controls.controller;
+             const bool handheld = Eden::ControllerSetting(controls.controller) == Settings::ControllerType::Handheld;
+             Eden::handheld_in_use = handheld;
+@@ -1758,7 +1760,7 @@ int main(int argc, char** argv) {
+                 auto& player = Settings::values.players.GetValue()[index];
+                 player.connected = handheld ? false : index == 0 || (connected & (1u << index)) != 0;
+                 player.controller_type = handheld ? Settings::ControllerType::ProController :
+-                                                    Eden::ControllerSetting(controls.controller);
++                                                    Eden::ControllerSetting(Eden::PlayerController(controls.controller, index));
+                 // DualSense rumble (headless/pad.cpp) at the strength of Settings > Controls: a
+                 // percentage of what the game asks for.
+                 player.vibration_enabled = true;
+@@ -2286,8 +2288,10 @@ int main(int argc, char** argv) {
+                                 const bool present = (connected & (1u << index)) != 0;
+                                 Settings::values.players.GetValue()[index].connected = present;
+                                 auto* controller = system.HIDCore().GetEmulatedControllerByIndex(index);
+-                                // With the handheld chosen, the game has one player.
+-                                const auto chosen = Eden::ChosenStyle(Eden::session_controller.load());
++                                // With the handheld chosen, the game has one player; a single Joy-Con is
++                                // the player's own (Eden::PlayerController).
++                                const auto chosen =
++                                    Eden::ChosenStyle(Eden::PlayerController(Eden::session_controller.load(), index));
+                                 if (present && chosen == Core::HID::NpadStyleIndex::Handheld) continue;
+                                 if (present) {
+                                     controller->SetNpadStyleIndex(chosen.value_or(Core::HID::NpadStyleIndex::Fullkey));

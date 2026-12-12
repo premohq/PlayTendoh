@@ -1119,7 +1119,7 @@ namespace ps5shell
 			for (const char* name : kNxControllers)
 				controllers.push_back(Tr(name));
 			own(choice("nx-controller", Tr("Controller type"), controllers, hand.nxController + 1, Tr("The controller the game sees."),
-					Tr("Automatic gives each game the controller it expects, usually a Pro Controller. If a game doesn't work with it, try a Joy-Con pair. Handheld is player 1 only. Also in the in-game menu.")),
+					Tr("Automatic gives each game the controller it expects, usually a Pro Controller. If a game doesn't work with it, try a Joy-Con pair. Handheld is player 1 only. Also in the in-game menu. With a Left or Right Joy-Con, player 2 gets the other one.")),
 				"nxController");
 			// Eden's speed limit, as ProsperoEden's Settings > Performance has it
 			std::vector<std::string> speeds;

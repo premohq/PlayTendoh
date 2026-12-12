@@ -604,7 +604,7 @@ namespace ps5ingamenx
 				{"docked", Tr("Console mode"), mode, true,
 					Tr("Docked looks sharpest. Handheld draws at a lower resolution and runs lighter. It switches at once.")},
 				{"controller", Tr("Controller type"), ControllerName(settings.controller), true,
-					Tr("The controller the game sees. Automatic is a Pro Controller. Handheld needs Handheld mode and is player 1 only. Some games ask you to press a button to confirm.")},
+					Tr("The controller the game sees. Automatic is a Pro Controller. Handheld needs Handheld mode and is player 1 only. With a Left or Right Joy-Con, player 2 gets the other one. Some games ask you to press a button to confirm.")},
 				{"vibration", Tr("Vibration"), settings.vibration ? on : off, true,
 					Tr("DualSense rumble. Applies to every system, as in Settings > Controls.")},
 				{"deadzone", Tr("Stick deadzone"), Percent(settings.deadzone), true,
