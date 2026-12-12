@@ -312,8 +312,12 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
-  on the owner's yes (CONTRIBUTING.md); #123 (empty, a duplicate: to close); #125 (the report intake:
-  its fix under way).
+  on the owner's yes (CONTRIBUTING.md); #123 (empty, a duplicate: to close). The report intake's:
+  #125 (anyone's reports on the table), #126 (the table read whole for a request) and #129 (a closed
+  session counted as a failure by the intake alone) are fixed in `tools/log-intake`, live once it is
+  deployed (its README's upgrade); #127 (no hourly site rebuild) wants the `PAGES_TOKEN` secret, and the
+  Worker's log now says when it is missing. #128 (5.1.0 emptying the Wii U's `keys.txt`) is closed, its
+  fix (`166e5af`) in 6.0.
 
 **#95, the second screen's opacity.** More than a row. Of the sides, only the Wii U draws one screen over
 the other (its corner screen, `patches/cemu` 0008): the 3DS's and DS's layouts keep their screens apart,
