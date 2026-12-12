@@ -957,11 +957,10 @@ int main(int argc, char* argv[])
 		if (choice->system != ps5launcher::System::WiiU)
 			for (int player = 0; player < ps5pad::kMaxPlayers; player++)
 				ps5pad::SetTouchpadButton(player, false);
-		// the side's turbo button, held, presses again and again in the game (Settings > Controls)
+		// the side's turbo button, held, presses again and again in the game (Settings > Controls): its own, a
+		// classic's never the Wii U's
 		{
-			const std::string& turbo = choice->system == ps5launcher::System::N3ds ? forGame.n3ds.turbo :
-				choice->system == ps5launcher::System::Nds						   ? forGame.nds.turbo :
-																					 forGame.turbo;
+			const std::string& turbo = choice->system == ps5launcher::System::WiiU ? forGame.turbo : ps5settings::Handheld(forGame, side).turbo;
 			ps5pad::SetTurbo(ps5pad::ButtonNamed(turbo));
 			if (!turbo.empty())
 				ps5log::Line("[main] turbo button: {}", turbo);
