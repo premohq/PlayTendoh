@@ -257,9 +257,13 @@ async function read(request, env) {
 const DAILY = '17 3 * * *';
 
 // The Pages workflow started on the default branch, with PAGES_TOKEN (a fine-grained token for this repository
-// alone, Actions: read and write; `npx wrangler secret put PAGES_TOKEN`). None: nothing is started.
+// alone, Actions: read and write; `npx wrangler secret put PAGES_TOKEN`). None: nothing is started, and the Worker's
+// log says so each hour, as it says what GitHub answered when it is not a start
 export async function rebuildSite(env, fetcher = fetch) {
-	if (!env.PAGES_TOKEN) return false;
+	if (!env.PAGES_TOKEN) {
+		console.log('pages dispatch: no PAGES_TOKEN, the site is not built again (README.md, Every hour, for sure)');
+		return false;
+	}
 	const repository = env.PAGES_REPOSITORY || 'premohq/Playtendeux';
 	const response = await fetcher(`https://api.github.com/repos/${repository}/actions/workflows/pages.yml/dispatches`, {
 		method: 'POST',
