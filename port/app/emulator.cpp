@@ -381,6 +381,7 @@ namespace ps5emu
 		// the game playing and the settings it started with (SetGameSettings)
 		uint64_t s_gameTitle = 0;
 		std::unique_ptr<ps5settings::Launcher> s_gameSettings;
+		bool s_gameOnly = false; // the game has settings of its own, as saved (the menu's: ps5ingame::GameOnly)
 		// the performance overlay's corner (Options::overlayCorner), as Cemu's ScreenPosition has the four
 		int s_overlayCorner = 0;
 		constexpr ScreenPosition kCorners[] = {ScreenPosition::kTopLeft, ScreenPosition::kTopRight, ScreenPosition::kBottomLeft,
@@ -406,6 +407,16 @@ namespace ps5emu
 			after.frameGeneration = FrameGeneration();
 			after.reshade = ReShade();
 			after.cornerOpacity = ps5ingame::CornerOpacity();
+			// Settings for this game only, turned on or off: every setting a game can have is its own as it is
+			// now, or none is (its controllers: KeepGameControllers, at once)
+			if (const bool own = ps5ingame::GameOnly(); own != s_gameOnly)
+			{
+				s_gameOnly = own;
+				ps5settings::SetGameOwn("wiiu", s_gameTitle, own, after);
+			}
+			// its own controllers are in Cemu's profiles: this only says that it has some
+			if (GameControllersSaved())
+				after.gameButtons.try_emplace(ps5settings::GameKey("wiiu", s_gameTitle));
 			ps5settings::SaveChanges("wiiu", s_gameTitle, before, after);
 			// what was saved is what the game now has: the next change is measured from it
 			s_gameSettings = std::make_unique<ps5settings::Launcher>(after);
@@ -525,6 +536,9 @@ namespace ps5emu
 		s_gameTitle = titleId;
 		s_gameSettings = std::make_unique<ps5settings::Launcher>(settings);
 		ps5ingame::SetCornerOpacity(settings.cornerOpacity);
+		s_gameOnly = ps5settings::HasOwn(settings, "wiiu", titleId);
+		ps5ingame::SetGameOnly(titleId, s_gameOnly);
+		UseGameControllers(titleId, s_gameOnly, settings.gameButtons.count(ps5settings::GameKey("wiiu", titleId)) != 0);
 	}
 
 	bool InitializeCore(std::string& error)

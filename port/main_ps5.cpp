@@ -1084,8 +1084,8 @@ int main(int argc, char* argv[])
 			continue;
 		}
 
+		ps5emu::SetGameSettings(game.titleId, forGame); // its own controllers first, for their touchpad clicks
 		ps5emu::ApplyOptions(Options(forGame));
-		ps5emu::SetGameSettings(game.titleId, forGame);
 		SetHighFrameRate(forGame.highFrameRate);
 		ps5display::SetFramePacing(forGame.framePacing);
 		ps5emu::SetFrameGeneration(forGame.frameGeneration);
@@ -1105,6 +1105,7 @@ int main(int argc, char* argv[])
 		ps5log::Line("[main] {} did not start: {}", game.name, error);
 		if (!ps5emu::RendererStarted())
 		{
+			ps5emu::UseGameControllers(0, false, false); // the launcher's Controls are every game's
 			status.launchError = error;
 			settings.side = "wiiu";
 			continue;

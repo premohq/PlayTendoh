@@ -100,7 +100,8 @@ namespace ps5emu
 
 	// The game about to start and the settings it starts with (its side's, with its own over them:
 	// ps5settings::ForGame), so that what its menu changes is saved where it belongs
-	// (ps5settings::SaveChanges); the corner screen's opacity is set from them here.
+	// (ps5settings::SaveChanges); the corner screen's opacity is set from them here, and its own controllers
+	// (UseGameControllers): before ApplyOptions, whose touchpad clicks are for those.
 	void SetGameSettings(uint64_t titleId, const ps5settings::Launcher& settings);
 
 	// How many draws Cemu records in a command buffer before it submits it, from the process's start
@@ -263,6 +264,17 @@ namespace ps5emu
 	// disconnected.
 	void DetachAbsentPlayers();
 	void AttachJoinedPlayers();
+	// A game's own controllers (#102): while a game with settings of its own plays, what its menu changes of a
+	// player's controller is saved to a profile of the game's, beside the side's, which stays as it is. Before
+	// the game starts: titleId, whether it has settings of its own, and whether controllers are among them
+	// (ps5settings::Launcher::gameButtons names it then), which the players get; a player without one keeps the
+	// side's. 0: no game, every player's the side's again.
+	void UseGameControllers(uint64_t titleId, bool own, bool saved);
+	// Settings for this game only, changed in the game's menu: on, the controllers are the game's as they are
+	// now; off, it has none, and what changes next is the side's
+	void KeepGameControllers(uint64_t titleId, bool own);
+	// Whether the game playing has any of its own
+	bool GameControllersSaved();
 
 	// What a mapping can be: a DualSense input. Sticks and triggers count in one direction each.
 	enum class PadInput

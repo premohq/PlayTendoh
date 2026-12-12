@@ -44,8 +44,8 @@ work stops before a game starts.
 - **Game settings:** Options on a game, then **Game settings**: the same pages for that game alone.
   Each value shows **Default** (its side's) until you change it, Square puts it back, and the in-game
   menu saves its changes to the game's settings when it has some. **Controls** gives a 3DS, DS or Switch
-  game buttons of its own; in a classic's game, turn on **Settings for this game only** in the in-game
-  menu, then change its **Buttons**.
+  game buttons of its own; in a classic's or a Wii U game, turn on **Settings for this game only** in the
+  in-game menu, then change its **Buttons** (on the Wii U, each player's whole controller is the game's).
 - **Music and menu sounds:** an original setup theme, or your own: put MP3 or WAV files in
   `/data/playtendeux/launcher/music` and choose one, or *Shuffle your music*, in **Settings > System > Launcher
   sound**, which also sets its volume or turns it off

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "frontend/settings.h"
 #include <algorithm>
+#include <array>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -198,5 +199,30 @@ int main()
 	Check(ForGame(turbo, "wiiu", title).turbo.empty() && ForGame(turbo, "wiiu", title + 1).turbo == "Cross", "a Wii U game's own can be none");
 	Check(Handheld(ForGame(turbo, "snes", title), "snes").turbo.empty(), "the Wii U's is not a classic's");
 	Check(Value(turbo, "3ds", "turbo", value) && value == 8 && std::string(kTurboInputs[value - 1]) == "R2", "read as a number, its place in the list");
+	// a Wii U game's own controllers are in Cemu's profiles: the settings say that it has some, and keep what
+	// each player's touchpad click is for it
+	const uint64_t wiiuGame = 0x0005000010143500, wiiuOther = 0x0005000010145d00;
+	const auto click = [&](uint64_t game, std::array<int, 4> clicks, bool controllers) {
+		const Launcher before = ForGame(Load(), "wiiu", game);
+		Launcher after = before;
+		std::copy(clicks.begin(), clicks.end(), std::begin(after.touchpadClick));
+		if (controllers)
+			after.gameButtons.try_emplace(GameKey("wiiu", game));
+		SaveChanges("wiiu", game, before, after);
+	};
+	const auto clicksOf = [](const Launcher& settings) { return std::to_array(settings.touchpadClick); };
+	const auto has = [](uint64_t game) { return Load().gameButtons.count(GameKey("wiiu", game)) != 0; };
+	const std::array<int, 4> every = {2, 0, 0, 1}, own = {1, 2, 0, 2};
+	click(wiiuGame, every, true);
+	Check(clicksOf(Load()) == every && !has(wiiuGame) && !HasOwn(Load(), "wiiu", wiiuGame),
+		"a Wii U game with no settings of its own has no controllers of its own, its touchpad clicks every game's");
+	SetGameOwn("wiiu", wiiuGame, true, ForGame(Load(), "wiiu", wiiuGame));
+	Check(!has(wiiuGame), "settings of its own, its controllers every game's until saved");
+	click(wiiuGame, own, true);
+	Check(has(wiiuGame) && clicksOf(ForGame(Load(), "wiiu", wiiuGame)) == own && clicksOf(Load()) == every && clicksOf(ForGame(Load(), "wiiu", wiiuOther)) == every,
+		"its own controllers and touchpad clicks, every other game's as they were");
+	Check(ForGame(Load(), "wiiu", wiiuGame).n3ds.buttons == Load().n3ds.buttons, "which are no 3DS buttons");
+	SetGameOwn("wiiu", wiiuGame, false, Load());
+	Check(!has(wiiuGame) && clicksOf(ForGame(Load(), "wiiu", wiiuGame)) == every, "given up: every game's again");
 	return failures ? 1 : 0;
 }

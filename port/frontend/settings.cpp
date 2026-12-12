@@ -1094,7 +1094,7 @@ namespace ps5settings
 	const std::vector<std::string>& GameSettingNames(const std::string& side)
 	{
 		static const std::vector<std::string> wiiu = {"upscaleFilter", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
-			"volume", "cornerOpacity", "turbo"};
+			"volume", "cornerOpacity", "turbo", "touchpadClick"};
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
 			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",
 			"audioStretching", "accurateSound", "turbo"};
@@ -1122,6 +1122,14 @@ namespace ps5settings
 			value = found == std::end(kTurboInputs) ? 0 : (int)(found - std::begin(kTurboInputs)) + 1;
 			return true;
 		}
+		if (name == "touchpadClick" && side == "wiiu")
+		{
+			// the four players' together, a digit each in threes, player 1's the last
+			value = 0;
+			for (int player = 3; player >= 0; player--)
+				value = value * 3 + std::clamp(settings.touchpadClick[player], 0, 2);
+			return true;
+		}
 		const Field* field = FindField(side, name);
 		if (!field)
 			return false;
@@ -1141,6 +1149,16 @@ namespace ps5settings
 		if (name == "turbo")
 		{
 			(side == "wiiu" ? settings.turbo : Handheld(settings, side).turbo) = value < 1 || value > (int)std::size(kTurboInputs) ? "" : kTurboInputs[value - 1];
+			return;
+		}
+		if (name == "touchpadClick" && side == "wiiu")
+		{
+			value = std::clamp(value, 0, 80);
+			for (int& click : settings.touchpadClick)
+			{
+				click = value % 3;
+				value /= 3;
+			}
 			return;
 		}
 		const Field* field = FindField(side, name);
@@ -1259,7 +1277,9 @@ namespace ps5settings
 		{
 			merged.gamePadSpeaker = after.gamePadSpeaker;
 			merged.shaderNotices = after.shaderNotices;
-			std::copy(std::begin(after.touchpadClick), std::end(after.touchpadClick), std::begin(merged.touchpadClick));
+			// its own controllers, once saved (app/controllers.cpp's UseGameControllers)
+			if (hasOwn && after.gameButtons.count(key))
+				merged.gameButtons.try_emplace(key);
 		}
 		else
 		{

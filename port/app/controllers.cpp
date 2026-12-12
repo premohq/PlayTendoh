@@ -5,7 +5,8 @@
 // fed by that player's DualSense (cemu/PS5PadController.h), or a real Wii Remote through a DolphinBar
 // (Cemu's NativeWiimoteController, on cemu/PS5HidWiimote.h). What Cemu's Input Settings window sets
 // for it is set here the same way, on the emulated controller and the controller under it, and saved
-// to the player's profile in controllerProfiles/, which Cemu loads at start.
+// to the player's profile in controllerProfiles/, which Cemu loads at start, or to one of the game's
+// own there while a game with settings of its own plays (UseGameControllers).
 
 #include "emulator.h"
 #include "../ps5/log.h"
@@ -18,8 +19,13 @@
 #include "input/emulated/ProController.h"
 #include "input/emulated/VPADController.h"
 #include "input/emulated/WiimoteController.h"
+#include "config/ActiveSettings.h"
+
+#include <pugixml.hpp>
 
 #include <array>
+#include <atomic>
+#include <filesystem>
 #include <mutex>
 #include <span>
 
@@ -210,10 +216,38 @@ namespace ps5emu
 			return PadInput::None;
 		}
 
+		// The game playing while it has settings of its own (UseGameControllers), 0: none; and whether it has
+		// controllers of its own saved
+		std::atomic<uint64_t> s_ownTitle{0};
+		std::atomic<bool> s_ownSaved{false};
+
+		std::string OwnProfile(uint64_t titleId, int player)
+		{
+			return fmt::format("game-{:016x}-player{}", titleId, player + 1);
+		}
+
+		std::filesystem::path ProfileFile(const std::string& profile)
+		{
+			return ActiveSettings::GetConfigPath("controllerProfiles/{}.xml", profile);
+		}
+
 		void Save(int player)
 		{
-			if (!InputManager::instance().save((size_t)player))
+			const uint64_t title = s_ownTitle;
+			const std::string profile = title ? OwnProfile(title, player) : std::string();
+			if (!InputManager::instance().save((size_t)player, profile))
+			{
 				ps5log::Line("[controls] player {}'s profile could not be saved", player + 1);
+				return;
+			}
+			if (title)
+				s_ownSaved = true;
+			// Cemu names a controller after the profile it was saved to, in the file too, and shows the name as a
+			// game starts: the game's own would read as a file's name, in the side's profile as well from then on
+			const std::filesystem::path file = ProfileFile(title ? profile : fmt::format("controller{}", player));
+			pugi::xml_document document;
+			if (document.load_file(file.c_str()) && document.document_element().remove_child("profile"))
+				document.save_file(file.c_str());
 		}
 
 		// The default buttons: Cemu's for the GamePad and the Pro Controller (patches/cemu), and
@@ -313,6 +347,58 @@ namespace ps5emu
 		}
 		// each player's touchpad click setting (ApplyTouchpadClick), for when their controller changes
 		std::array<int, ps5pad::kMaxPlayers> s_touchpadClick{};
+	}
+
+	void UseGameControllers(uint64_t titleId, bool own, bool saved)
+	{
+		auto& input = InputManager::instance();
+		// those of a game that did not start, this process going on: the side's again
+		bool changed = s_ownTitle != 0;
+		if (changed)
+			input.load();
+		s_ownTitle = own ? titleId : 0;
+		s_ownSaved = own && saved;
+		for (int player = 0; titleId && player < ps5pad::kMaxPlayers; player++)
+		{
+			const std::string profile = OwnProfile(titleId, player);
+			std::error_code ec;
+			if (!s_ownSaved)
+				std::filesystem::remove(ProfileFile(profile), ec); // left from settings of its own given up since
+			else if (std::filesystem::exists(ProfileFile(profile), ec) && input.load((size_t)player, profile))
+			{
+				changed = true;
+				ps5log::Line("[controls] player {}: the game's own {}", player + 1, input.get_controller((size_t)player)->type_string());
+			}
+		}
+		if (!changed)
+			return;
+		NumberRealRemotes();
+		for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+		{
+			// the DualSense points as a Wii Remote; a real one points itself
+			const auto emulated = input.get_controller((size_t)player);
+			PS5PadController::SetWiiRemote(player, emulated && emulated->type() == EmulatedController::Type::Wiimote && !RealRemoteOf(emulated));
+		}
+	}
+
+	void KeepGameControllers(uint64_t titleId, bool own)
+	{
+		s_ownTitle = own ? titleId : 0;
+		s_ownSaved = false;
+		for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+		{
+			std::error_code ec;
+			std::filesystem::remove(ProfileFile(OwnProfile(titleId, player)), ec);
+			// (a player away has none now: the side's when they join, until theirs is changed)
+			if (own && InputManager::instance().get_controller((size_t)player))
+				Save(player);
+		}
+		ps5log::Line("[controls] the controllers are {} now", own ? "the game's own" : "the Wii U's for every game");
+	}
+
+	bool GameControllersSaved()
+	{
+		return s_ownTitle != 0 && s_ownSaved;
 	}
 
 	PlayerControls GetPlayerControls(int player)

@@ -1353,7 +1353,8 @@ namespace ps5shell
 		for (const std::string& name : ps5settings::GameSettingNames(session.side))
 		{
 			if (name == "volume" || name == "cornerOpacity" || name == "language" || name == "nxLanguage" || name == "region" || name == "nxController" ||
-				name == "nxDeadzone" || name == "turbo" || name.rfind("dsTouch", 0) == 0 || name == "dsMicSource")
+				name == "nxDeadzone" || name == "turbo" || name == "touchpadClick" ||
+				name.rfind("dsTouch", 0) == 0 || name == "dsMicSource")
 				continue;
 			int value = 0;
 			if (ps5settings::Value(forGame, session.side, name, value))

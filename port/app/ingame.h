@@ -33,6 +33,11 @@ namespace ps5ingame
 	// (ps5settings::Launcher::cornerOpacity, #95), and the menu's Screens while it runs.
 	void SetCornerOpacity(int percent);
 	int CornerOpacity();
+	// The menu's Settings for this game only: whether the game has settings of its own as it starts, then as
+	// the menu last left it. What it means is done as the menu's settings are saved (ps5emu's
+	// SaveInGameSettings), but for the controllers, the game's or every game's at once.
+	void SetGameOnly(uint64_t titleId, bool own);
+	bool GameOnly();
 
 	// What the menu asks for, once each: its settings saved, the library.
 	bool TakeSaveRequest();

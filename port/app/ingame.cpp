@@ -59,6 +59,8 @@ namespace
 	std::atomic<uint64_t> s_menuOpenedAt{0}; // sceKernelGetProcessTime
 	std::atomic<bool> s_cornerScreen{false};
 	std::atomic<int> s_cornerOpacity{100}; // its opacity, in percent (SetCornerOpacity)
+	std::atomic<bool> s_gameOnly{false}; // Settings for this game only (SetGameOnly), and the game
+	std::atomic<uint64_t> s_gameTitle{0};
 	std::atomic<bool> s_saveRequested{false};
 	std::atomic<bool> s_libraryRequested{false};
 
@@ -390,6 +392,9 @@ namespace
 		}
 		// tr: the remote touch screen's row: which screen a phone or a tablet shows
 		rows.push_back(ps5menu::RemoteRow(Tr("The GamePad's screen")));
+		// what the menu changes, kept for this game alone or for every Wii U game, as on the other sides
+		rows.push_back({"gameonly", Tr("Settings for this game only"), s_gameOnly ? on : off, true,
+			Tr("On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start.")});
 		// a home screen tile's game closes the app instead, as the row says (#48)
 		Row library = ps5emu::ExitAfterGame() ?
 			Row{"library", Tr("Quit to the home screen"), "", false,
@@ -440,6 +445,11 @@ namespace
 		else if (id == "opacity")
 			// Cross goes up by 10, and from 100 back to 10
 			ps5ingame::SetCornerOpacity(chosen && s_cornerOpacity >= 100 ? 10 : s_cornerOpacity + change * 10);
+		else if (id == "gameonly")
+		{
+			s_gameOnly = !s_gameOnly;
+			ps5emu::KeepGameControllers(s_gameTitle, s_gameOnly); // before another button is changed
+		}
 		else if (id == "upscaling")
 			config.upscale_filter = (std::clamp((int)config.upscale_filter, 0, 4) + (change < 0 ? 4 : 1)) % 5; // the five of kFilters
 		else if (id == "scaling")
@@ -843,6 +853,17 @@ namespace ps5ingame
 	int CornerOpacity()
 	{
 		return s_cornerOpacity;
+	}
+
+	void SetGameOnly(uint64_t titleId, bool own)
+	{
+		s_gameTitle = titleId;
+		s_gameOnly = own;
+	}
+
+	bool GameOnly()
+	{
+		return s_gameOnly;
 	}
 
 	bool TakeSaveRequest()

@@ -259,6 +259,7 @@ namespace ps5settings
 		std::string turbo;			  // the Wii U's turbo button: a DualSense input that presses again and again while held; empty: none
 		// what each Wii U player's touchpad click is (#37): 0 as their controller suits (it touches the
 		// GamePad's screen, a button on the others), 1 it touches the screen, 2 it presses a button
+		// (a game's own as one number, the four a digit each in threes: Value)
 		int touchpadClick[4] = {0, 0, 0, 0};
 		// A and B for every Wii U player, chosen before Cemu was up (Make it yours): 1 on Circle, 2 on Cross,
 		// made the players' as the Wii U side next opens; 0: nothing waiting
@@ -397,8 +398,9 @@ namespace ps5settings
 		// "nes:60..." -> {"mesen_aspect_ratio": "4:3"}; an empty value is the core's own, whatever the side's
 		std::map<std::string, std::map<std::string, std::string>> gameCoreOptions;
 		// and a game's own buttons, by GameKey: the whole of them, as N3ds::buttons has its side's, so a game of
-		// its own with every button where the console has it is here with none. Not the Wii U's, which are Cemu's
-		// controller profiles, nor the GameCube's and Wii's, which are Porpoise's.
+		// its own with every button where the console has it is here with none. A Wii U game is here with none when it has
+		// controllers of its own, which are in Cemu's profiles (app/controllers.cpp); the GameCube's and Wii's are
+		// Porpoise's.
 		std::map<std::string, std::map<std::string, std::string>> gameButtons;
 		// The launcher's own sound, on both sides (frontend/sound.h): its music ("setup" or "off") and the music's volume in percent, and the menu's sounds.
 		std::string music = "setup";

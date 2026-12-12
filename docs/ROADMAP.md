@@ -818,13 +818,16 @@ A DualSense button that touches one fixed point of the touch screen: a game's ma
 A game can have its own picture, sound and speed (`GameSettingNames`), but not its own buttons, turbo or
 A/B. Dolphin and Cemu on a PC both have per-game controller profiles.
 
-**Written for the 3DS, the DS, the Switch and the classics** (#102), not yet built or run: a game's own
+**Written** (#102), not yet built or run. On the 3DS, the DS, the Switch and the classics a game's own
 buttons are in `gameButtons` in ps5cemu.json, all of them together (one swap is two of them), and its
 turbo button is with its other settings (`GameSettingNames`). In the game, what its **Buttons** change is
 the game's when it has settings of its own (**Settings for this game only**), else its system's; in the
 launcher, **Game settings > Controls** has A and B, each button and the turbo button, with the Switch's
-deadzone, as the GameCube's and Wii's games had already. Left: the Wii U's, whose buttons are Cemu's
-controller profiles (its games have their own turbo button).
+deadzone, as the GameCube's and Wii's games had already. A Wii U game's are each player's whole
+controller, as Cemu's profiles keep it: **Settings for this game only**, now in its in-game menu too, saves
+them as `controllerProfiles/game-<title ID>-player<1 to 4>.xml` beside the side's, loaded as the game starts
+(`UseGameControllers`, `port/app/controllers.cpp`), and each player's touchpad click is the game's as well.
+To try on a console: a button changed for one Wii U game, then another game and the first again.
 
 <a id="g8"></a>**G8. Screenshots** (M)
 A quick action or a hotkey that saves a PNG to `/data/playtendeux/screenshots/<game>/`, a gallery on the
