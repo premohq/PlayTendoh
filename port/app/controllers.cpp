@@ -347,6 +347,18 @@ namespace ps5emu
 		}
 		// each player's touchpad click setting (ApplyTouchpadClick), for when their controller changes
 		std::array<int, ps5pad::kMaxPlayers> s_touchpadClick{};
+
+		// After profiles were loaded over the players' controllers: what goes by the controller each has now
+		void ProfilesLoaded()
+		{
+			NumberRealRemotes();
+			for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+			{
+				// the DualSense points as a Wii Remote; a real one points itself
+				const auto emulated = InputManager::instance().get_controller((size_t)player);
+				PS5PadController::SetWiiRemote(player, emulated && emulated->type() == EmulatedController::Type::Wiimote && !RealRemoteOf(emulated));
+			}
+		}
 	}
 
 	void UseGameControllers(uint64_t titleId, bool own, bool saved)
@@ -370,19 +382,13 @@ namespace ps5emu
 				ps5log::Line("[controls] player {}: the game's own {}", player + 1, input.get_controller((size_t)player)->type_string());
 			}
 		}
-		if (!changed)
-			return;
-		NumberRealRemotes();
-		for (int player = 0; player < ps5pad::kMaxPlayers; player++)
-		{
-			// the DualSense points as a Wii Remote; a real one points itself
-			const auto emulated = input.get_controller((size_t)player);
-			PS5PadController::SetWiiRemote(player, emulated && emulated->type() == EmulatedController::Type::Wiimote && !RealRemoteOf(emulated));
-		}
+		if (changed)
+			ProfilesLoaded();
 	}
 
 	void KeepGameControllers(uint64_t titleId, bool own)
 	{
+		const bool had = s_ownSaved;
 		s_ownTitle = own ? titleId : 0;
 		s_ownSaved = false;
 		for (int player = 0; player < ps5pad::kMaxPlayers; player++)
@@ -392,6 +398,25 @@ namespace ps5emu
 			// (a player away has none now: the side's when they join, until theirs is changed)
 			if (own && InputManager::instance().get_controller((size_t)player))
 				Save(player);
+		}
+		if (!own && had)
+		{
+			// the side's back at once, not at the next start as the other settings: a profile is saved whole, so
+			// one button changed now would save all of the game's over every game's. A player away gets theirs
+			// too, and stays away
+			auto& input = InputManager::instance();
+			{
+				std::lock_guard lock(s_detachedMutex);
+				for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+				{
+					const bool away = s_detached[player] != nullptr;
+					if ((away || input.get_controller((size_t)player)) && input.load((size_t)player) && away)
+						s_detached[player] = input.delete_controller((size_t)player);
+				}
+			}
+			ProfilesLoaded();
+			for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+				ApplyTouchpadClick(player, s_touchpadClick[player]); // an automatic one follows the controller
 		}
 		ps5log::Line("[controls] the controllers are {} now", own ? "the game's own" : "the Wii U's for every game");
 	}

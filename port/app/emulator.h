@@ -271,7 +271,7 @@ namespace ps5emu
 	// side's. 0: no game, every player's the side's again.
 	void UseGameControllers(uint64_t titleId, bool own, bool saved);
 	// Settings for this game only, changed in the game's menu: on, the controllers are the game's as they are
-	// now; off, it has none, and what changes next is the side's
+	// now; off, it has none, and the players have the side's again at once
 	void KeepGameControllers(uint64_t titleId, bool own);
 	// Whether the game playing has any of its own
 	bool GameControllersSaved();
