@@ -19,12 +19,12 @@ spec.loader.exec_module(prepare)
 
 def paths_for(kind):
     if kind == 'porpoise':
-        return ['src/porpoise_main.cpp', 'src/porpoise_paths.hpp']
+        return ['src/porpoise_main.cpp', 'src/porpoise_paths.hpp', 'src/porpoise_vk.cpp', 'tools/build-porpoise.sh']
     if kind in ('mupen64plus', 'fceumm'):
         paths = ['ps5/coreorbis/main-boot.cpp', 'ps5/coreorbis/orbis-shims/ProsperoJailbreak.h']
         if kind == 'mupen64plus':
             paths += ['ps5/frontend/fe_update.cpp']
-        return paths
+        return paths + ['ps5/Makefile', 'ps5/coreorbis/orbis-shims/ProsperoVideo.cpp']
     return [f'{kind}/src/main_shelf.cpp', 'ps5/frontend/fe_ps5.cpp', f'{kind}/tools/build_shelf.py']
 
 

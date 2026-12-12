@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The app's libretro frontend (port/libretro/session.cpp, cores.cpp) with a core of the test's own.
-# Needs a C++20 compiler and libretro-common's libretro.h (python3 -B tools/deps.py fetch
-# libretro-common). Prints PASS lines; exits 1 on a failure.
+# Needs a C++20 compiler, libretro-common's libretro.h and rcheevos (python3 -B tools/deps.py fetch
+# libretro-common rcheevos). Prints PASS lines; exits 1 on a failure.
 set -euo pipefail
 root=$(cd "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 work=$(mktemp -d)

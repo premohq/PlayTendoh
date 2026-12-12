@@ -180,7 +180,7 @@ int main(int argc, char** argv)
 	{
 		std::ofstream(ps5paths::LauncherSettings()) << "{\"ui\": {\"sides\": 1, \"switchOffered\": true, \"switch2Offered\": true}}";
 		const ps5settings::Launcher before = ps5settings::Load();
-		Check(before.ui.sidesHidden == ((2 | 4 | 8 | 1 << 20)) && before.ui.discover,
+		Check(before.ui.sidesHidden == (2 | 4 | 8 | 1 << ps5retro::kSideCount) && before.ui.discover, // the Switch 2 after every ps5retro::kSystems side
 			"from before 6.0: the 3DS, DS, Switch and Switch 2 hidden there count as hidden by the player, the classics not");
 	}
 	return failures ? 1 : 0;
