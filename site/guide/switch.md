@@ -17,7 +17,8 @@ without the keys.
 ## Your games {#games}
 
 Put them in **`/data/playtendeux/roms/switch`**, or choose any folder in the Switch side's **Settings > Game files** (its
-first row), on the PS5 or a drive. Switch games can't play from a network share.
+first row), on the PS5, a drive or a [network share](files.md#network-shares). A game on a share is copied to
+the PS5 the first time it starts, with its newest update and its DLC.
 
 **Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).
 
@@ -84,7 +85,7 @@ them. Choices apply from the game's next start; the files are never moved.
 | **Controls** | The DualSense as the Switch, the sticks' deadzone, vibration |
 | **System** | **Docked or handheld**, the **controller type** (automatic, Pro Controller, handheld, Joy-Con pair or one), the **speed limit**, language and sound |
 | **Performance** | Speed, accuracy and memory |
-| **Game files** | The games folder, Look for games now, **Keys and firmware** |
+| **Game files** | The games folder, Look for games now, **Keys and firmware**, network shares |
 | **Players** | Eden's players, each with their own saves |
 | **Online** | Box art, **Switch covers** (GameTDB's or each game's icon), **Multiplayer** |
 

@@ -2,8 +2,9 @@
 // A PC test of games in archives (tools/tests/test-archives.sh): port/app/game_archives.cpp's walk and
 // unpacking, and what the 3DS side's library (port/azahar/library.cpp) and the Wii U side's
 // (port/app/wiiu_archives.cpp) list of the archives the script made, against stand-ins for the boot log,
-// the menus' words and covers.cpp; and a .zip on a network share, through the /net layer
-// (port/ps5/netfs_files.cpp, linked with the app's --wrap list) over a stand-in share as test-netfs.cpp's.
+// the menus' words and covers.cpp; and a .zip on a network share, and a Switch game's files copied from one
+// (#101), through the /net layer (port/ps5/netfs_files.cpp, linked with the app's --wrap list) over a
+// stand-in share as test-netfs.cpp's.
 // Prints "ok" at the end.
 
 #include "../../port/app/game_archives.h"
@@ -90,6 +91,7 @@ namespace ps5emu
 
 // the stand-in share: /net/test is the 3DS side's folder of archives (s_share)
 static std::string s_share;
+static int s_answers = -1; // how many files it still says the size of before it is gone; -1: it stays
 
 static std::string Local(const std::string& path)
 {
@@ -103,6 +105,11 @@ namespace ps5netfs
 	{
 		const std::string local = Local(path);
 		struct ::stat st{};
+		if (!local.empty() && s_answers >= 0 && s_answers-- == 0)
+		{
+			s_answers = 0;
+			return false;
+		}
 		if (local.empty() || ::stat(local.c_str(), &st) != 0) // a local path: the C library's own, past the layer
 			return false;
 		if (is_dir)
@@ -214,7 +221,7 @@ static uint64_t FolderBytes(const std::string& folder)
 
 static bool Partials()
 {
-	for (const auto& entry : fs::directory_iterator(ps5archive::UnpackedRoot()))
+	for (const auto& entry : fs::recursive_directory_iterator(ps5archive::UnpackedRoot()))
 		if (entry.path().extension() == ".partial")
 			return true;
 	return false;
@@ -438,9 +445,98 @@ int main(int argc, char* argv[])
 		CHECK(ps5archive::Unpacked(shared).empty() && ps5archive::Unpack(shared, nullptr, path, error));
 		CHECK(ReadFile(path) == ReadFile(samples + "/Super Mario 3D Land.3ds") && ps5archive::Unpacked(shared) == path);
 
+		// a Switch game's files on a network share, copied (#101): its own, its update and a DLC
+		const std::string nas = work + "/nas";
+		const auto write = [](const std::string& file, const std::string& data) {
+			fs::create_directories(fs::path(file).parent_path());
+			std::ofstream(file, std::ios::binary).write(data.data(), (std::streamsize)data.size());
+		};
+		std::string big(3u << 20, 'g'); // three of the copy's blocks
+		big[1 << 20] = 'b';
+		write(nas + "/Games/Zelda [0100].nsp", big);
+		write(nas + "/Updates/Zelda: 1.1|.nsp", "update one");
+		write(nas + "/DLC/Zelda.nsp", "dlc");
+		s_share = nas;
+		const std::string zelda = "/net/test/Games/Zelda [0100].nsp";
+		std::vector<ps5archive::Shared> files{{zelda, "", false}, {"/net/test/Updates/Zelda: 1.1|.nsp", "", true}, {"/net/test/DLC/Zelda.nsp", "", true}};
+		std::vector<std::string> copies;
+		ps5archive::Progress copying;
+		CHECK(ps5archive::Copy(zelda, files, &copying, copies, error) && error.empty() && copies.size() == 3 && !Partials());
+		CHECK(copying.total == big.size() + 13 && copying.done == copying.total);
+		CHECK(ReadFile(copies[0]) == big && ReadFile(copies[1]) == "update one" && ReadFile(copies[2]) == "dlc");
+		// named as there, without what a drive or Eden's list of files refuses; all in one folder of the cache's,
+		// the game's own, where Eden finds them (patches/eden 0018)
+		CHECK(fs::path(copies[0]).filename() == "Zelda [0100].nsp" && fs::path(copies[1]).filename() == "Zelda_ 1.1_.nsp");
+		const std::string gameFolder = copies[0].substr(0, copies[0].find('/', ps5archive::UnpackedRoot().size() + 1));
+		CHECK(copies[1].rfind(gameFolder + "/", 0) == 0 && copies[2].rfind(gameFolder + "/", 0) == 0);
+
+		// again: nothing copied
+		std::vector<std::string> again;
+		ps5archive::Progress none;
+		CHECK(ps5archive::Copy(zelda, files, &none, again, error) && again == copies && none.total == 0 && none.done == 0);
+
+		// another update in its place, and the DLC gone from the share: the one copied, the others' copies removed
+		write(nas + "/Updates/Zelda 1.2.nsp", "update two!");
+		fs::remove(nas + "/DLC/Zelda.nsp");
+		files[1].file = "/net/test/Updates/Zelda 1.2.nsp";
+		ps5archive::Progress second;
+		CHECK(ps5archive::Copy(zelda, files, &second, again, error) && second.total == 11 && again[0] == copies[0] && ReadFile(again[1]) == "update two!" && again[2].empty());
+		CHECK(!fs::exists(copies[1]) && !fs::exists(copies[2]));
+
+		// the computer off: what was copied, the game's update with it
+		const uint64_t bytes = ps5archive::UnpackedBytes();
+		s_share = work + "/off";
+		copies = again;
+		CHECK(ps5archive::Copy(zelda, files, nullptr, again, error) && again == copies && ps5archive::UnpackedBytes() == bytes);
+		// the computer gone once it has said the game is there: its update's copy stays, and is the game's
+		s_share = nas;
+		s_answers = 1;
+		CHECK(ps5archive::Copy(zelda, files, nullptr, again, error) && again == copies && fs::exists(copies[1]));
+		s_answers = -1;
+		s_share = work + "/off";
+		// and a game with no copy: why
+		CHECK(!ps5archive::Copy("/net/test/Games/Mario.xci", {{"/net/test/Games/Mario.xci", "", false}}, nullptr, again, error) &&
+			error.find("network share") != std::string::npos);
+		s_share = nas;
+
+		// the same file with other contents: copied again
+		write(nas + "/Games/Zelda [0100].nsp", "smaller");
+		CHECK(ps5archive::Copy(zelda, files, nullptr, again, error) && again[0] != copies[0] && ReadFile(again[0]) == "smaller" && !fs::exists(copies[0]));
+		CHECK(ps5archive::UnpackedBytes() == bytes - big.size() + 7);
+
+		// stopped: nothing half copied, nothing said, and nothing removed of another game's
+		write(nas + "/Games/Mario.xci", big);
+		ps5archive::Progress halted;
+		halted.cancel = true;
+		CHECK(!ps5archive::Copy("/net/test/Games/Mario.xci", {{"/net/test/Games/Mario.xci", "", false}}, &halted, again, error) && error.empty() && !Partials());
+		CHECK(again.size() == 1 && again[0].empty() && ps5archive::Copy(zelda, files, nullptr, again, error) && !again[0].empty());
+		// what a copy stopped with the app left in its game's folder: gone at the next
+		fs::create_directories(gameFolder + "/0123456789abcdef.partial");
+		CHECK(ps5archive::Copy(zelda, files, nullptr, again, error) && !fs::exists(gameFolder + "/0123456789abcdef.partial"));
+
+		// a game in a folder (an ExeFS and a RomFS): the folder copied whole, its own name kept
+		write(nas + "/Games/Kart World/exefs/main", "main");
+		write(nas + "/Games/Kart World/exefs/main.npdm", "npdm");
+		write(nas + "/Games/Kart World/romfs/data/a/b.bin", "deep");
+		write(nas + "/Games/Kart World/romfs/empty.bin", "");
+		const std::string kart = "/net/test/Games/Kart World/exefs/main";
+		CHECK(ps5archive::Copy(kart, {{kart, "/net/test/Games/Kart World", false}}, nullptr, again, error));
+		const std::string kartCopy = "/Kart World/exefs/main";
+		CHECK(again[0].size() > kartCopy.size() && again[0].compare(again[0].size() - kartCopy.size(), kartCopy.size(), kartCopy) == 0);
+		const std::string kartFolder = again[0].substr(0, again[0].size() - std::string("/exefs/main").size());
+		CHECK(ReadFile(kartFolder + "/exefs/main.npdm") == "npdm" && ReadFile(kartFolder + "/romfs/data/a/b.bin") == "deep" &&
+			fs::is_regular_file(kartFolder + "/romfs/empty.bin"));
+
+		// a game on the PS5 whose update alone is on the share: without it while the computer is off
+		const std::vector<ps5archive::Shared> update{{"/net/test/Updates/Zelda 1.2.nsp", "", true}};
+		s_share = work + "/off";
+		CHECK(ps5archive::Copy("/data/switch/Zelda.nsp", update, nullptr, again, error) && again.size() == 1 && again[0].empty());
+		s_share = nas;
+		CHECK(ps5archive::Copy("/data/switch/Zelda.nsp", update, nullptr, again, error) && ReadFile(again[0]) == "update two!");
+
 		// Settings > Diagnostics
 		CHECK(ps5archive::UnpackedBytes() > 0);
-		CHECK(ps5archive::ClearUnpacked() == (seven ? 7 : 5) && ps5archive::UnpackedBytes() == 0 && ps5archive::Unpacked(mario).empty());
+		CHECK(ps5archive::ClearUnpacked() == (seven ? 10 : 8) && ps5archive::UnpackedBytes() == 0 && ps5archive::Unpacked(mario).empty());
 	}
 	ps5emu::archives::Stop();
 	std::printf("ok\n");

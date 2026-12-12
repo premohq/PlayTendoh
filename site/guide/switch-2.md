@@ -15,7 +15,9 @@ loading screen and in-game menu.
 
 ## Your games {#games}
 
-Put them in **`/data/eglantineps5/roms`**, or choose any folder in the side's **Settings > Game files**.
+Put them in **`/data/eglantineps5/roms`**, or choose any folder in the side's **Settings > Game files**, on the
+PS5, a drive or a [network share](files.md#network-shares): a game on a share is copied to the PS5 the first
+time it starts.
 Each game is either **a `.nup` file**, or **a folder of its own** holding its ExeFS and RomFS:
 
 **Or anywhere:** a USB drive, the extended storage, `/data/playtendeux` or `/data/homebrew`, in any folders. Playtendeux finds them and lists them here, the games played where they are ([how](files.md#anywhere)).

@@ -18,6 +18,8 @@
 //    lacks), into <key>.partial, then renamed: a copy stopped part-way is never taken for a whole one.
 //    A copy is kept for the next start and found again by the archive's path, size and time; the
 //    oldest are removed to make room, and Settings > Diagnostics clears them all.
+//  - A Switch game on a network share is copied into the same cache before it starts (Copy, #101): Eden
+//    and Lichii are programs of their own, which /net is not for.
 //
 // The header stays C++17 (melonDS's own build includes it, through melonds/archive.h).
 
@@ -175,6 +177,22 @@ namespace ps5archive
 	// on a thread of the caller's. False with a reason in error, in the menus' language (or empty when
 	// progress->cancel stopped it), and nothing of it left behind
 	bool Unpack(const Source& source, Progress* progress, std::string& path, std::string& error);
+
+	// A file on a network share to copy (#101)
+	struct Shared
+	{
+		std::string file;	   // its path there
+		std::string folder;	   // the folder it is in to copy whole (a game as an ExeFS and a RomFS); empty: the file alone
+		bool optional = false; // a game's update or DLC: one no longer there is done without
+	};
+
+	// Copies a game's files from a network share into the cache, the game's own first when it is there too,
+	// each in a folder of its own in the game's (game: its path, what that folder is named by); a file copied
+	// before, with the size and time it has now, is not copied again, and one the game has no more is removed.
+	// Where each is then, in copies, in their order (empty: an optional one that is not there). While the
+	// computer does not answer, what was copied before is what there is. progress, the room made and the
+	// failures as Unpack's; run on a thread of the caller's, every time: only it asks the share
+	bool Copy(const std::string& game, const std::vector<Shared>& files, Progress* progress, std::vector<std::string>& copies, std::string& error);
 
 	// The folder the unpacked copies are in (the data folder's cache/archives), so a list of games can
 	// leave out a copy that Cemu's title cache picked up when it started one

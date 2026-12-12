@@ -105,7 +105,8 @@ New sides, each with its own settings, saves and in-game menu:
 - Leaving a game no longer cuts off its shader cache's write (#105).
 - A save taken from standalone ProsperoEden on the same PS5 (#104).
 - A game that needs newer keys says so, not "Loader status 28" (#108).
-- A game on a network share says Eden cannot read it (#101).
+- A game on a network share plays: it is copied to the PS5 the first time it starts, with its update and
+  DLC (#101).
 - eShop pictures load even when the console's DNS cannot find the eShop's server.
 
 ## Switch 2

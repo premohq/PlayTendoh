@@ -58,6 +58,23 @@ int main()
 			  std::vector<std::string>{"/mnt/usb0/Switch/Updates/Zelda v1.2.0.nsp", "/mnt/usb0/Switch/DLC/Zelda DLC.nsp"},
 		"a game's own files for Eden, updates first, each once; none in its own folders or with a '|'");
 	Check(FilesOf(zelda + 0x800, placed, 1000).size() == 2, "found by the game's base title ID");
+
+	// those on a network share, copied to the PS5 for the game (#101)
+	const std::vector<File> shared{
+		{0x0100ABCDEF125001, false, "", "/net/NAS/Switch/DLC/Zelda DLC.nsp"},
+		{0x0100ABCDEF124800, true, "1.2.0", "/net/NAS/Switch/Updates/Zelda v1.2.0.nsp"},
+		{0x0100ABCDEF124800, true, "1.10.1", "/net/NAS/Switch/Updates/Zelda v1.10.1.nsp"}, // the newest alone
+		{0x0100ABCDEF124800, true, "1.9.0", "/net/NAS/Switch/Updates/Zelda v1.9.0.nsp"},
+		{0x0100ABCDEF124800, true, "2.0.0", "/mnt/usb0/Switch/Updates/Zelda v2.0.0.nsp"}, // Eden reads it there
+		{0x0100ABCDEF125001, false, "", "/net/NAS/Switch/DLC/Zelda DLC.nsp"},			 // read twice
+		{0x0100000000011001, false, "", "/net/NAS/Switch/DLC/Mario DLC.nsp"},
+	};
+	Check(SharedOf(zelda, shared) ==
+			  std::vector<std::string>{"/net/NAS/Switch/Updates/Zelda v1.10.1.nsp", "/net/NAS/Switch/DLC/Zelda DLC.nsp"},
+		"a game's files on a network share: its newest update there and each DLC once");
+	Check(FilesOf(zelda, shared, 1000) == std::vector<std::string>{"/mnt/usb0/Switch/Updates/Zelda v2.0.0.nsp"},
+		"none of them handed to Eden, which cannot read a share");
+	Check(SharedOf(0, shared).empty() && SharedOf(mario, placed).empty(), "none for a game with no title ID or with none there");
 	Check(FilesOf(zelda, placed, 45) == std::vector<std::string>{"/mnt/usb0/Switch/Updates/Zelda v1.2.0.nsp"}, "as many as fit the length");
 	Check(FilesOf(0, placed, 1000).empty() && FilesOf(0x0100777700002000, placed, 1000).empty(), "none for a game with none");
 

@@ -316,7 +316,7 @@ namespace ps5shell
 		void FetchBoxArt();
 		void RememberCount();
 		// a game of the side's chosen: a 3DS or Wii U game in an archive unpacked first (StartUnpacking),
-		// unless its copy is kept from before
+		// unless its copy is kept from before, and a Switch game on a network share copied (StartCopying)
 		void Launch(int index, bool resume = false); // resume: Resume where you left off (Choice::resume)
 		void LaunchChosen(int index, const std::string& launchPath); // launchPath: its unpacked copy, or empty
 		bool m_resumeNext = false; // the launch on its way resumes (an archive unpacking first keeps it)
@@ -324,6 +324,9 @@ namespace ps5shell
 		// a game in an archive unpacked on a thread of its own (app/game_archives.h), its sheet over the
 		// launcher, Circle stopping it; started once it is done
 		void StartUnpacking(int index);
+		// a Switch game's files on a network share copied to the PS5 the same way (#101). Every time, as only
+		// that thread asks the share: with nothing new to copy the game starts before its sheet is seen
+		void StartCopying(int index, std::vector<ps5archive::Shared> files);
 		void PollUnpacking();
 		void StopUnpacking(); // and joins its thread
 		void Toast(const std::string& text);
@@ -1200,6 +1203,9 @@ namespace ps5shell
 			std::atomic<bool> finished{false};
 			bool ok = false; // the thread's, read once finished
 			std::string path, error;
+			bool share = false; // StartCopying's: path is empty for a game that is not on the share itself
+			bool seen = false; // its sheet has come in
+			std::vector<std::string> addOns; // the copies of its update and DLC
 		} m_unpack;
 		struct ToastItem
 		{

@@ -1062,11 +1062,10 @@ namespace ps5shell
 		std::vector<std::string> tabs{"/data"};
 		for (const std::string& drive : ConnectedDrives())
 			tabs.push_back(drive);
-		// each network share after the drives (6.14), as /net/<its name>; not for the Switch side's games,
-		// which Eden, a program of its own, cannot read there (#101)
-		if (m_filesSide != System::Switch && m_filesSide != System::Switch2)
-			for (const ps5netfs::Share& share : ps5netfs::shares())
-				tabs.push_back(ps5netfs::root_of(share));
+		// each network share after the drives (6.14), as /net/<its name>: a Switch game there is copied to the PS5
+		// before it starts, as Eden and Lichii, programs of their own, cannot read it (StartCopying, #101)
+		for (const ps5netfs::Share& share : ps5netfs::shares())
+			tabs.push_back(ps5netfs::root_of(share));
 		return tabs;
 	}
 

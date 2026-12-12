@@ -66,11 +66,16 @@ once you choose one, that folder is the system's only one.
 ## Games on a computer or NAS {#network-shares}
 
 Games can stay on a computer or a NAS on your network, shared over SMB or NFS: **Settings > Game files >
-Network shares** adds one, on every system but the Switch and Switch 2. With a big library, a share is only
+Network shares** adds one, on every system. With a big library, a share is only
 looked through when you ask (**Look for games now**), and the side shows the games it found there last
 time at once; **Look on network shares at every start** brings the look back at every start. The list of
-shares scrolls, and L1 and R1 go a page at a time. Switch and Switch 2 games can't be played from a share:
-their emulator can't read one.
+shares scrolls, and L1 and R1 go a page at a time.
+
+**Switch and Switch 2 games** are copied to the PS5 the first time they start, as their emulators can't read a
+share: the progress is on screen, and Circle cancels. A Switch game's newest update and its DLC come with it.
+After that only what changed is copied, and the game starts from its copy even with the computer off. A copy
+needs the game's size plus 256 MB free; the ones played longest ago make room for new ones, and **Settings >
+Diagnostics > Game copies** deletes them.
 
 ## Everything else {#everything-else}
 

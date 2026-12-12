@@ -1334,12 +1334,14 @@ namespace ps5shell
 							files));
 				}
 			}
-			else
+			if (!IsSwitch() || !ps5eden::kConsoleGames)
 			{
 				// network shares (6.14): a folder on one can be this side's
 				const size_t shares = ps5netfs::shares().size();
 				action(Kind::Link, "shares", Tr("Network shares"), shares ? TrP((long long)shares, "{0} share", "{0} shares") : std::string(),
-					Tr("Games on a computer or a NAS, over SMB or NFS."),
+					// tr: Settings > Game files > Network shares, on the Switch side: its emulator cannot read a share itself
+					IsSwitch() ? Tr("Games on a computer or a NAS. Each is copied to the PS5 the first time it starts.") :
+								 Tr("Games on a computer or a NAS, over SMB or NFS."),
 					Tr("Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."));
 			}
 			if (IsWiiU())
@@ -1881,22 +1883,22 @@ namespace ps5shell
 				Tr("Goes through the first start again: the language, larger text and the other ways to make Playtendeux easier to see, the layout, the A button and reports, then a look for your games and files, with what to copy. What you choose is kept and nothing is erased. The Setup check has it too, on Square."));
 			action(Kind::Action, "copylogs", Tr("Copy logs to USB"), m_diagnosticsDone[0], Tr("Copy logs to a USB drive for a bug report."),
 				Tr("Copies the last five sessions' logs and the settings into a dated folder on a USB drive, to attach to a report."));
-			// the 3DS's and the Wii U's games unpacked from archives (app/game_archives.h): one cache for both, on
-			// every side's Diagnostics
+			// the 3DS's and the Wii U's games unpacked from archives, and the Switch's copied from a network share
+			// (app/game_archives.h): one cache for all, on every side's Diagnostics
 			{
 				if (m_now - m_unpackedAt > 3)
 				{
 					m_unpackedBytes = ps5archive::UnpackedBytes();
 					m_unpackedAt = m_now;
 				}
-				// tr: Settings > Diagnostics: the copies of games unpacked from their archives (.zip, .7z...), kept for their next start
-				action(Kind::Hold, "clearunpacked", Tr("Unpacked games"),
+				// tr: Settings > Diagnostics: the copies of games unpacked from their archives (.zip, .7z...) or copied from a network share, kept for their next start
+				action(Kind::Hold, "clearunpacked", Tr("Game copies"),
 					!m_unpackedDone.empty() ? m_unpackedDone :
 					m_unpackedBytes			? SizeWords(m_unpackedBytes) + "  ·  " + Tr("Hold Cross") :
 											  std::string(Tr("None to delete")),
-					Tr("Games unpacked from archives, kept for faster starts."),
+					Tr("Games unpacked from archives or copied from a network share, kept for faster starts."),
 					// tr: {0} is the folder they are kept in
-					TrF("Deletes unpacked copies of archived games in {0}. They unpack again next time. Old copies are removed automatically when space runs low.",
+					TrF("Deletes the copies in {0}, not your games. Each is made again the next time its game starts. Old copies are removed automatically when space runs low.",
 						ps5archive::UnpackedRoot()));
 			}
 		}

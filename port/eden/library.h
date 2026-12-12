@@ -20,6 +20,7 @@
 #pragma once
 
 #include "../app/emulator.h"
+#include "../app/game_archives.h"
 
 #include <cstdint>
 #include <string>
@@ -76,6 +77,11 @@ namespace ps5eden
 	// The update and DLC files the last scan gave a game, in its games folder (Eden's updates/ and dlc/
 	// it reads by itself), updates first: '|' between them, at most maxLength characters (addons.h)
 	std::vector<std::string> AddOnFiles(const ps5emu::Game& game, size_t maxLength);
+	// The files of a game that are on a network share, which its program cannot read: to copy to the PS5
+	// before it starts (ps5archive::Copy, #101). The game's own first, when it is there, then on the Switch
+	// side its newest update and its DLC (Lichii takes those from its own folders). folder: the side's games
+	// folder, whose list may be its last look's. Empty: the game starts from where it is
+	std::vector<ps5archive::Shared> SharedFiles(const ps5emu::Game& game, const std::string& folder, bool switch2Side);
 	// The games in a folder, as the scan finds them: -1 when it cannot be read
 	int CountGames(const std::string& folder, bool switch2Only = false);
 

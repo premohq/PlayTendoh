@@ -18,7 +18,7 @@ msgid_plural "{0} seconds left, or nothing changes. Touchpad click can be chosen
 msgstr[0] "Encore {0} seconde; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 msgstr[1] "Encore {0} secondes; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 
-#: port/app/emulator.cpp:557 port/frontend/shell/settings.cpp:3798 port/frontend/shell/shell.cpp:2605
+#: port/app/emulator.cpp:557 port/frontend/shell/settings.cpp:3800 port/frontend/shell/shell.cpp:2655
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux ne peut pas écrire dans {0}. Le HEN est-il chargé?"
 
@@ -147,7 +147,7 @@ msgstr "Azahar s’est arrêté en cours de route; {0}/azahar/log/azahar_log.txt
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2452 port/frontend/shell/shell.cpp:2472 port/frontend/shell/shell.cpp:2498 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2502 port/frontend/shell/shell.cpp:2522 port/frontend/shell/shell.cpp:2548 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Collections"
 
@@ -177,11 +177,11 @@ msgstr ""
 "Automatique : un toucher avec le GamePad, une touche avec les autres manettes, qui n’ont pas d’écran.\n"
 "Dans tous les cas, clic du pavé tactile + OPTIONS, L1 ou R1 restent les raccourcis."
 
-#: port/frontend/shell/porpoise_rows.cpp:1613 port/frontend/shell/settings.cpp:1555
+#: port/frontend/shell/porpoise_rows.cpp:1613 port/frontend/shell/settings.cpp:1557
 msgid "GameTDB did not answer: is the PS5 online?"
 msgstr "GameTDB n’a pas répondu : la PS5 est-elle en ligne?"
 
-#: port/frontend/shell/settings.cpp:579 port/frontend/shell/settings.cpp:1343
+#: port/frontend/shell/settings.cpp:579 port/frontend/shell/settings.cpp:1345
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
 msgstr "Un dossier partagé par un ordinateur Windows, macOS ou Linux ou par un NAS, lu là où il est : ajoutez-le ici, puis choisissez-y un dossier de jeux avec le navigateur de dossiers, où chaque partage est un onglet. Rien n’y est jamais écrit; sauvegardes et installations restent sur la PS5. Pour les jeux Wii U, un câble vaut mieux que le Wi-Fi."
 
@@ -233,36 +233,31 @@ msgstr "La vitesse du CPU émulé, par rapport à celui d’une 3DS : plus haut
 msgid "The DS's language, used by many games. Japanese, English, French, German, Italian, Spanish and Chinese; others use English. Applies to the next game."
 msgstr "La langue propre à la DS, que suivent beaucoup de jeux. La DS propose le japonais, l’anglais, le français, l’allemand, l’italien, l’espagnol et le chinois; toute autre langue donne l’anglais. S’applique au jeu suivant."
 
-#: port/frontend/shell/settings.cpp:1356
+#: port/frontend/shell/settings.cpp:1358
 msgid "Searches USB drives, extended storage, the games folder and /data for updates, DLC and games (folders with code, content and meta), listed by game. Cross installs one, Square installs all new ones. Triangle chooses another folder."
 msgstr "Cherche sur chaque clé USB et stockage étendu branchés, dans le dossier des jeux et dans /data des mises à jour, DLC et jeux (dossiers avec code, content et meta), et les liste par jeu avec ce qui est installé maintenant. Croix en installe un, Carré tous les nouveaux; chacun va dans le stockage de la Wii U (mlc01), comme avec « Install game title, update or DLC » de Cemu. Triangle y choisit n’importe quel autre dossier."
 
-#: port/frontend/shell/settings.cpp:1454
+#: port/frontend/shell/settings.cpp:1456
 msgid "Each Wii U account has its own saves, as on a Wii U. The next game you start uses this one."
 msgstr "Chaque compte Wii U a ses propres sauvegardes pour chaque jeu, comme sur une Wii U. Le prochain jeu que vous lancez utilise celui affiché ici; un jeu déjà lancé garde celui avec lequel il a démarré."
 
-#: port/frontend/shell/settings.cpp:1478
+#: port/frontend/shell/settings.cpp:1480
 msgid "Removes the account. Its saves stay in the Wii U's storage and backups. You can't delete the account games start on."
 msgstr "Le compte est supprimé; ses sauvegardes restent dans le stockage de la Wii U (et dans toute copie), donc rien n’est perdu. Le compte sur lequel les jeux démarrent ne peut pas être supprimé : choisissez-en d’abord un autre."
 
-#: port/frontend/shell/settings.cpp:1583
+#: port/frontend/shell/settings.cpp:1585
 msgid "Artic Base plays a game from your 3DS over the network; saves stay on the 3DS. Artic Setup copies your 3DS's system files, for the Home Menu and games that need them."
 msgstr "Artic Base joue à un jeu depuis une 3DS de votre réseau, ses sauvegardes restant sur la 3DS; Artic Setup copie les fichiers système d’une 3DS dans Azahar, pour le menu HOME et les jeux qui en ont besoin."
 
-#: port/frontend/shell/settings.cpp:1780
+#: port/frontend/shell/settings.cpp:1782
 msgid "Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}."
 msgstr "La musique du lanceur, l’une des vôtres ou aucune. Pour la vôtre, placez des fichiers MP3 ou WAV dans {0}; ils apparaissent ici. Tous les côtés jouent la même."
 
-#: port/frontend/shell/settings.cpp:1796
+#: port/frontend/shell/settings.cpp:1798
 msgid "Animations become short fades, and the background stays still."
 msgstr "Les ressorts deviennent de courts fondus; rien ne flotte, ne respire ou ne monte derrière les menus."
 
-#. {0} is the folder they are kept in
-#: port/frontend/shell/settings.cpp:1899
-msgid "Deletes unpacked copies of archived games in {0}. They unpack again next time. Old copies are removed automatically when space runs low."
-msgstr "Supprime les copies des jeux décompressés de leurs archives, gardées dans {0}. Chacun est décompressé à nouveau à son prochain lancement; quand il faut de la place, les copies utilisées il y a le plus longtemps partent d’elles-mêmes."
-
-#: port/frontend/shell/settings.cpp:1982
+#: port/frontend/shell/settings.cpp:1984
 msgid ""
 "Shows {0} in a browser on a phone, tablet or computer on your network, with touch. Scan the code or open the address. Buttons and sound stay on the PS5.\n"
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
@@ -272,11 +267,11 @@ msgstr ""
 "Tant qu’un navigateur l’affiche, la PS5 copie cet écran jusqu’à 30 fois par seconde, ce qui peut ralentir un peu un jeu; sans navigateur, cela ne coûte rien. Tout appareil de votre réseau peut ouvrir la page : désactivez-le sur un réseau partagé.\n"
 "Un seul interrupteur pour tous les côtés (l’écran du GamePad est celui du joueur 1), aussi dans le menu d’un jeu (clic du pavé tactile + OPTIONS). D’après l’idée et le prototype de dolphin78 (#38)."
 
-#: port/frontend/shell/settings.cpp:2527
+#: port/frontend/shell/settings.cpp:2529
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Activé, un QR code ici ouvre le second écran du jeu dans le navigateur d’un téléphone. Rien à installer; le téléphone doit être sur le réseau de la PS5."
 
-#: port/frontend/shell/settings.cpp:3847
+#: port/frontend/shell/settings.cpp:3849
 msgid "{0} deleted. Its saves are kept."
 msgstr "{0} est supprimé; ses sauvegardes restent"
 
@@ -311,16 +306,16 @@ msgid "Turn on file sharing for a folder on your computer or NAS, then add it he
 msgstr "Activez le partage de fichiers pour un dossier de votre ordinateur ou NAS, puis ajoutez-le ici. La PS5 y lit les jeux; elle n’y écrit jamais. Pour les jeux Wii U, un câble vaut mieux que le Wi-Fi."
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2482 port/frontend/shell/shell.cpp:2501
+#: port/frontend/shell/shell.cpp:2532 port/frontend/shell/shell.cpp:2551
 msgid "New collection"
 msgstr "Nouvelle collection"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2489
+#: port/frontend/shell/shell.cpp:2539
 msgid "Could not save the collection"
 msgstr "Impossible d’enregistrer la collection"
 
-#: port/frontend/shell/shell.cpp:3185
+#: port/frontend/shell/shell.cpp:3235
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Vous avez {0}. Télécharger et installer la nouvelle version maintenant? Vos jeux, sauvegardes et paramètres restent tels quels."
 

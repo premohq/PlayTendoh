@@ -1281,6 +1281,13 @@ namespace ps5shell
 					ps5eden::GameFilesFolder()));
 			return;
 		}
+		// a Switch game's files on a network share, which its program cannot read: copied to the PS5 first (#101)
+		if (IsSwitch() && !ps5eden::ConsolePlays(game))
+			if (std::vector<ps5archive::Shared> files = ps5eden::SharedFiles(game, GamesFolder(m_side), IsSwitch2()); !files.empty())
+			{
+				StartCopying(index, std::move(files));
+				return;
+			}
 		if (!game.Archived())
 		{
 			LaunchChosen(index, {});
@@ -1396,6 +1403,8 @@ namespace ps5shell
 		m_unpack.progress.done = 0;
 		m_unpack.progress.total = game.archiveSize;
 		m_unpack.progress.cancel = false;
+		m_unpack.share = false;
+		m_unpack.addOns.clear();
 		const ps5archive::Source source{game.path.string(), game.archiveMember, game.archiveIndex, game.archiveSize, game.archiveFolder};
 		m_unpack.thread = std::thread([this, source] {
 			m_unpack.ok = ps5archive::Unpack(source, &m_unpack.progress, m_unpack.path, m_unpack.error);
@@ -1405,17 +1414,58 @@ namespace ps5shell
 		ps5log::Line("[launcher] {} is in an archive: unpacked first", game.name);
 	}
 
+	void Shell::StartCopying(int index, std::vector<ps5archive::Shared> files)
+	{
+		const ps5emu::Game& game = m_games[index].entry.game;
+		StopUnpacking();
+		m_unpack.open = true;
+		m_unpack.at = m_now + 0.5; // when its sheet comes in: not for a game copied before
+		m_unpack.titleId = game.titleId;
+		m_unpack.name = game.name;
+		m_unpack.finished = false;
+		m_unpack.progress.done = 0;
+		m_unpack.progress.total = 0; // once the share has said what there is
+		m_unpack.progress.cancel = false;
+		m_unpack.share = true;
+		m_unpack.seen = false;
+		m_unpack.path.clear();
+		m_unpack.addOns.clear();
+		ps5log::Line("[launcher] {} has {} files on a network share: copied to the PS5 first", game.name, files.size());
+		m_unpack.thread = std::thread([this, path = game.path.string(), files = std::move(files)] {
+			std::vector<std::string> copies;
+			m_unpack.ok = ps5archive::Copy(path, files, &m_unpack.progress, copies, m_unpack.error);
+			for (size_t i = 0; i < copies.size(); i++)
+				if (files[i].file == path)
+					m_unpack.path = copies[i];
+				else if (!copies[i].empty())
+					m_unpack.addOns.push_back(copies[i]);
+			m_unpack.finished = true;
+		});
+	}
+
 	void Shell::PollUnpacking()
 	{
-		if (!m_unpack.open || !m_unpack.finished)
+		if (!m_unpack.open)
 			return;
+		if (!m_unpack.finished)
+		{
+			if (m_unpack.share && !m_unpack.seen && m_now >= m_unpack.at)
+			{
+				m_unpack.seen = true;
+				m_feedback.Play(ui::Cue::Sheet);
+			}
+			return;
+		}
 		m_unpack.thread.join();
 		m_unpack.open = false;
 		if (m_unpack.ok)
 		{
 			// the game by its title: the list may have been read again meanwhile
 			if (const int index = FindGame(m_unpack.titleId); index >= 0)
+			{
 				LaunchChosen(index, m_unpack.path);
+				m_choice->launchAddOns = m_unpack.addOns;
+			}
 		}
 		else if (!m_unpack.error.empty())
 		{
@@ -3294,10 +3344,11 @@ namespace ps5shell
 			canvas.PopAlpha();
 		}
 
-		// a game in an archive being unpacked before it starts: how far it is, and Circle to stop it
+		// a game in an archive being unpacked before it starts, or one on a network share copied: how far it is,
+		// and Circle to stop it
 		if (m_unpack.open)
 		{
-			const float a = appear(m_unpack.at);
+			const float a = m_now < m_unpack.at ? 0.0f : appear(m_unpack.at);
 			Scrim(canvas, 0.8f * a);
 			const uint64_t done = m_unpack.progress.done, total = m_unpack.progress.total;
 			const bool stopping = m_unpack.progress.cancel;
@@ -3308,15 +3359,19 @@ namespace ps5shell
 			DrawSheet(canvas, sheet, a);
 			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Is3ds() ? Tr("Starting the 3DS") : Tr("Getting ready"), Secondary(), sheet.w - 96, 1);
 			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, m_unpack.name, kText, sheet.w - 96, 1);
-			// tr: under an archived game's name while it is unpacked, the first time it starts
-			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140, Tr("Unpacking the game. This only happens once."),
+			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140,
+				// tr: under a Switch game's name while it is copied from a network share, the first time it starts
+				m_unpack.share ? Tr("Copying the game to the PS5. This only happens once.") :
+				// tr: under an archived game's name while it is unpacked, the first time it starts
+								 Tr("Unpacking the game. This only happens once."),
 				Secondary(), sheet.w - 96, 2);
 			const Box bar{sheet.x + 48, sheet.y + 248, sheet.w - 96, 12};
 			canvas.Rect(bar, 6, Wash(0.14f));
 			canvas.Rect({bar.x, bar.y, bar.w * fraction, bar.h}, 6, Accent());
 			ui::TextStyle figures = Style(kBodyStyle);
 			figures.tabular = true;
-			canvas.Text(figures, bar.x, bar.y + 30, stopping ? std::string(Tr("Stopping…")) : TrF("{0} of {1}", SizeWords(done), SizeWords(total)),
+			canvas.Text(figures, bar.x, bar.y + 30, stopping ? std::string(Tr("Stopping…")) :
+				total ? TrF("{0} of {1}", SizeWords(done), SizeWords(total)) : std::string(Tr("Looking…")), // a share not heard from yet
 				Secondary(), bar.w - 160, 1);
 			canvas.Text(figures, bar.Right() - 150, bar.y + 30, ps5lang::Percent((long long)(fraction * 100)), kText, 150, 1, ui::Align::Right);
 			if (!stopping)

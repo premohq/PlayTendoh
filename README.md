@@ -220,7 +220,7 @@ folder](docs/SYSTEM-FOLDERS.md) has the whole tree.
 `.hdn`) can also go in `HdPacks` as it is: Mesen finds it by the game's name or the pack's own list of games. The
 folder is made the first time an NES game starts; a Famicom Disk System pack goes in `/data/playtendeux/system/fds/HdPacks/`.
 
-Any other folder, a USB drive or a network share (not for Switch games) works too: **Settings > Game
+Any other folder, a USB drive or a network share works too: **Settings > Game
 files** on each system. No games, keys or firmware are included. Use dumps of games and hardware you own.
 
 ## Controls

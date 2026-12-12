@@ -23,11 +23,13 @@
 namespace ps5eden
 {
 	// The arguments a game starts with: its path, and the side's settings with the game's own over them
-	// (ps5settings::ForGame's), as Eden names them
-	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame);
+	// (ps5settings::ForGame's), as Eden names them. copies: its update and DLC copied from a network share
+	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies,
+		bool exitAfterGame);
 	// Eden's program in place of this one, the game started at once. Returns only when it could not
 	// start, with why
-	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame, std::string& error);
+	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies, bool exitAfterGame,
+		std::string& error);
 
 	// What Eden's drawing of the loading screen and the in-game menu needs of the game (ingame.h): its
 	// name, GameTDB's publisher and year, its cover's TGA, and the menus' language and second font

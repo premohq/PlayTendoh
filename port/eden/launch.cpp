@@ -3,6 +3,7 @@
 #include "ingame.h"
 #include "library.h"
 #include "load_status.h"
+#include "../app/game_archives.h"
 #include "../app/menu_access.h"
 #include "../app/lang.h"
 #include "../app/netfs.h"
@@ -68,26 +69,30 @@ namespace ps5eden
 		}
 	}
 
-	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame)
+	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies,
+		bool exitAfterGame)
 	{
 		const ps5settings::N3ds& nx = forGame.nx;
 		std::vector<std::string> args = {"--rom", game.path.string()};
 		if (exitAfterGame)
 			args.push_back("--exit-after-game");
 		// where the side lists its games from: a game in a folder of its own there brings that folder's
-		// update, DLC and mods, as one in Eden's roms/ does (patches/eden 0018)
-		Set(args, "games_folder=" + ScanFolder(nx.gamesFolder));
+		// update, DLC and mods, as one in Eden's roms/ does (patches/eden 0018). A game copied from a network
+		// share has such a folder among the copies, however many DLC files are in it (#101)
+		const std::string copied = ps5archive::UnpackedRoot();
+		Set(args, "games_folder=" + (game.path.string().rfind(copied + "/", 0) == 0 ? copied : ScanFolder(nx.gamesFolder)));
 		// and the update and DLC files the library gave the game there, which Eden takes wherever they
 		// are: one in a folder other than the game's (Games/ and Updates/ side by side) showed on the
 		// game's page and was never applied (#106, patches/eden 0024). LoadExec carries them too: a
 		// game with many DLC files gets as many as fit
-		if (const std::vector<std::string> files = AddOnFiles(game, kAddOnFilesLength); !files.empty())
-		{
-			std::string listed;
-			for (const std::string& file : files)
+		std::string listed;
+		for (const std::string& file : copies)
+			if (listed.size() + 1 + file.size() <= kAddOnFilesLength)
 				listed += (listed.empty() ? "" : "|") + file;
+		for (const std::string& file : AddOnFiles(game, kAddOnFilesLength - std::min(listed.size() + 1, kAddOnFilesLength)))
+			listed += (listed.empty() ? "" : "|") + file;
+		if (!listed.empty())
 			Set(args, "addon_files=" + listed);
-		}
 		Set(args, std::string("resolution=") + kResolutions[std::clamp(nx.nxResolution, 0, 6)]);
 		Set(args, std::string("upscaling_filter=") + kFilters[std::clamp(nx.nxFilter, 0, 3)]);
 		Set(args, std::string("astc_textures=") + kAstc[std::clamp(nx.nxAstc, 0, 1)]);
@@ -134,14 +139,16 @@ namespace ps5eden
 		return args;
 	}
 
-	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame, std::string& error)
+	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies, bool exitAfterGame,
+		std::string& error)
 	{
 		if (!Available())
 		{
 			error = ps5lang::Tr("This copy has no Switch emulator: eden/eboot.bin is missing.");
 			return;
 		}
-		// a network share (/net/...) is the launcher's own: Eden, a program of its own, cannot read it (#101)
+		// a network share (/net/...) is the launcher's own: Eden, a program of its own, cannot read it, and the
+		// launcher copies such a game to the PS5 first (SharedFiles, #101)
 		if (ps5netfs::is_net(game.path.string()))
 		{
 			ps5log::Line("[switch] {} is on a network share, which Eden cannot read: {}", game.name, game.path.string());
@@ -151,7 +158,7 @@ namespace ps5eden
 		ps5log::Line("[switch] starting {} in Eden ({})", game.name, game.path.string());
 		if (forGame.nx.nxFrameGeneration)
 			ps5log::Line("[switch] frame generation: {} {}", LosslessFound() ? "Lossless Scaling, from" : "MihawkGen, no Lossless.dll at", LosslessFile());
-		ps5emu::LoadExecApp(kProgram, GameArguments(game, forGame, exitAfterGame), true, RequestFile());
+		ps5emu::LoadExecApp(kProgram, GameArguments(game, forGame, copies, exitAfterGame), true, RequestFile());
 		error = ps5lang::Tr("The PS5 did not start Eden. See the boot log for details.");
 	}
 

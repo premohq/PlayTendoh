@@ -393,6 +393,12 @@ namespace ps5archive
 		error = "archives are not read in this copy yet";
 		return false;
 	}
+	bool Copy(const std::string&, const std::vector<Shared>& files, Progress*, std::vector<std::string>& copies, std::string& error)
+	{
+		copies.assign(files.size(), {});
+		error = "network shares are not read in this copy yet";
+		return false;
+	}
 	std::string UnpackedRoot() { return ps5paths::Cache() + "/archives"; }
 	uint64_t UnpackedBytes() { return 0; }
 	int ClearUnpacked() { return 0; }

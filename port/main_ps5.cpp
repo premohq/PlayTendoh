@@ -922,13 +922,13 @@ int main(int argc, char* argv[])
 				sceKernelUsleep(1000000);
 		}
 		const ps5emu::Game& game = choice->game;
-		// what the emulator starts: an archived game's unpacked copy (app/game_archives.h); the game's
-		// settings, saves and tile stay the archive's
+		// what the emulator starts: an archived game's unpacked copy, or a Switch game's from a network share
+		// (app/game_archives.h); the game's settings, saves and tile stay the archive's, or the share's
 		ps5emu::Game launched = game;
 		if (!choice->launchPath.empty())
 		{
 			launched.path = choice->launchPath;
-			ps5log::Line("[main] {} starts from its copy unpacked from {}", game.name, game.path.string());
+			ps5log::Line("[main] {} starts from its copy of {}", game.name, game.path.string());
 		}
 		const char* side = ps5launcher::SideName(choice->system);
 		// a game on another emulator than the one whose game ran here: from a fresh process, where every
@@ -1009,7 +1009,7 @@ int main(int argc, char* argv[])
 		if (choice->system == ps5launcher::System::Switch2)
 		{
 			RememberSide("switch2");
-			ps5eglantine::LaunchGame(game, forGame, error);
+			ps5eglantine::LaunchGame(launched, forGame, error);
 			ps5log::Line("[main] {} did not start: {}", game.name, error);
 			status.launchErrorSwitch2 = error;
 			settings.side = "switch2";
@@ -1023,7 +1023,7 @@ int main(int argc, char* argv[])
 			// Eden draws PS5-ECAM's loading screen and in-game menu over the game (port/eden/ingame.h),
 			// from what the launcher left it (ps5eden::WriteSession).
 			RememberSide("switch");
-			ps5eden::LaunchGame(game, forGame, ps5emu::ExitAfterGame(), error);
+			ps5eden::LaunchGame(launched, forGame, choice->launchAddOns, ps5emu::ExitAfterGame(), error);
 			ps5log::Line("[main] {} did not start: {}", game.name, error);
 			status.launchErrorSwitch = error;
 			settings.side = "switch"; // Shell::Run clears it, and says why on the Switch side

@@ -97,9 +97,10 @@ namespace ps5launcher
 	{
 		System system;
 		ps5emu::Game game;
-		// an archived game's unpacked copy, which its emulator starts (app/game_archives.h); empty: the
-		// game's own path
+		// an archived game's unpacked copy, or a Switch game's from a network share, which its emulator starts
+		// (app/game_archives.h); empty: the game's own path
 		std::string launchPath;
+		std::vector<std::string> launchAddOns; // and the copies of its update and DLC from a share
 		// Resume where you left off: the 3DS or DS game's state from its last quit loaded as it starts
 		// (ps5saves::ResumeState)
 		bool resume = false;

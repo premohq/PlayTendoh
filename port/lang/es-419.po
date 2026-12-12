@@ -11,6 +11,11 @@ msgstr ""
 msgid "RetroAchievements did not answer. Is the PS5 online?"
 msgstr "RetroAchievements no responde. ¿La PS5 está conectada a internet?"
 
+#. why a game on a network share could not be copied to the PS5 to start
+#: port/app/game_archives.cpp:1093
+msgid "The game could not be read from the network share. Check that the computer or NAS is on, then try again."
+msgstr "No se pudo leer el juego del recurso compartido de red. Comprueba que la computadora o el NAS esté encendido e inténtalo de nuevo."
+
 #: port/app/gameinfo.cpp:248
 msgctxt "genre"
 msgid "Basketball"
@@ -126,7 +131,7 @@ msgid "A phone or tablet on the PS5's network. Sound stays on the PS5."
 msgstr "Un celular o una tableta en la red de la PS5. El sonido se queda en la PS5."
 
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:341
+#: port/eden/launch.cpp:348
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
 msgstr "Tus claves no pudieron descifrar este juego: a prod.keys en {0}/keys le faltan claves para él o son incorrectas, o el archivo del juego está dañado. Vuelve a extraer prod.keys de tu propia Switch y revisa el archivo del juego en una computadora."
 
@@ -136,7 +141,7 @@ msgstr "Se están cargando sus ajustes, paquetes gráficos y controles, y despu�
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2452 port/frontend/shell/shell.cpp:2472 port/frontend/shell/shell.cpp:2498 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2502 port/frontend/shell/shell.cpp:2522 port/frontend/shell/shell.cpp:2548 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Colecciones"
 
@@ -220,11 +225,11 @@ msgstr "El {0} no tiene sensores de movimiento. Para el movimiento, elige el Gam
 msgid "The Wii Remote's buttons are under Buttons."
 msgstr "Los botones del Control remoto Wii están en Botones."
 
-#: port/frontend/shell/settings.cpp:578 port/frontend/shell/settings.cpp:1342
+#: port/frontend/shell/settings.cpp:578 port/frontend/shell/settings.cpp:1344
 msgid "Games on a computer or a NAS, over SMB or NFS."
 msgstr "Juegos en una computadora o un NAS, por SMB o NFS."
 
-#: port/frontend/shell/settings.cpp:579 port/frontend/shell/settings.cpp:1343
+#: port/frontend/shell/settings.cpp:579 port/frontend/shell/settings.cpp:1345
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
 msgstr "Una carpeta compartida por una computadora con Windows, macOS o Linux o por un NAS, leída donde está: agrégala aquí y elige después una carpeta de juegos en ella con el explorador de carpetas, donde cada recurso compartido es una pestaña. Nunca se escribe nada en ella; las partidas guardadas y las instalaciones se quedan en la PS5. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
@@ -241,7 +246,12 @@ msgstr "Elige un botón del DualSense: mientras lo mantengas pulsado en un juego
 msgid "Cross sets this player's controller, motion and buttons."
 msgstr "Cruz: el control, el movimiento y los botones de este jugador."
 
-#: port/frontend/shell/settings.cpp:1982
+#. Settings > Game files > Network shares, on the Switch side: its emulator cannot read a share itself
+#: port/frontend/shell/settings.cpp:1343
+msgid "Games on a computer or a NAS. Each is copied to the PS5 the first time it starts."
+msgstr "Juegos en una computadora o un NAS. Cada uno se copia a la PS5 la primera vez que se inicia."
+
+#: port/frontend/shell/settings.cpp:1984
 msgid ""
 "Shows {0} in a browser on a phone, tablet or computer on your network, with touch. Scan the code or open the address. Buttons and sound stay on the PS5.\n"
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
@@ -252,11 +262,11 @@ msgstr ""
 "Un solo interruptor para todos los lados (la pantalla del GamePad es la del jugador 1), también en el menú de cada juego (clic en el panel táctil + OPTIONS). A partir de la idea y el prototipo de dolphin78 (#38)."
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/frontend/shell/settings.cpp:1985 port/frontend/shell/settings.cpp:1987
+#: port/frontend/shell/settings.cpp:1987 port/frontend/shell/settings.cpp:1989
 msgid "Show {0} on a phone or tablet, with touch."
 msgstr "{0} en el navegador de un celular o una tableta, con control táctil."
 
-#: port/frontend/shell/settings.cpp:2527
+#: port/frontend/shell/settings.cpp:2529
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Activado, un código QR aquí abre la segunda pantalla del juego en el navegador de un celular. No hay que instalar nada; el celular debe estar en la red de la PS5."
 
@@ -339,12 +349,12 @@ msgid "Turn on file sharing for a folder on your computer or NAS, then add it he
 msgstr "Activa el uso compartido de archivos para una carpeta de tu computadora o NAS y agrégala aquí. La PS5 lee los juegos de ella; nunca escribe en ella. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2482 port/frontend/shell/shell.cpp:2501
+#: port/frontend/shell/shell.cpp:2532 port/frontend/shell/shell.cpp:2551
 msgid "New collection"
 msgstr "Nueva colección"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2489
+#: port/frontend/shell/shell.cpp:2539
 msgid "Could not save the collection"
 msgstr "No se pudo guardar la colección"
 

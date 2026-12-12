@@ -84,10 +84,13 @@ namespace ps5eden::addons
 		}
 	}
 
+	// A path on a network share, which the launcher reads and Eden does not (#101)
+	inline bool OnShare(const std::string& path) { return path.rfind("/net/", 0) == 0; }
+
 	// The files of a game's update and DLC among those found, updates first, for Eden to take wherever
 	// they are (patches/eden 0024, #106): together at most maxLength characters with a '|' between
 	// them, as the launch hands them over. A path with a '|' in it is left out (FAT and exFAT names
-	// cannot have one).
+	// cannot have one), and one on a network share (SharedOf's).
 	inline std::vector<std::string> FilesOf(uint64_t titleId, const std::vector<File>& files, size_t maxLength)
 	{
 		std::vector<std::string> paths;
@@ -97,7 +100,7 @@ namespace ps5eden::addons
 		for (const bool update : {true, false})
 			for (const File& file : files)
 			{
-				if (file.update != update || file.path.empty() || BaseOf(file.titleId) != BaseOf(titleId) ||
+				if (file.update != update || file.path.empty() || OnShare(file.path) || BaseOf(file.titleId) != BaseOf(titleId) ||
 					file.path.find('|') != std::string::npos || std::find(paths.begin(), paths.end(), file.path) != paths.end())
 					continue;
 				if (length + file.path.size() + !paths.empty() > maxLength)
@@ -105,6 +108,35 @@ namespace ps5eden::addons
 				length += file.path.size() + !paths.empty();
 				paths.push_back(file.path);
 			}
+		return paths;
+	}
+
+	// And those on a network share, to copy to the PS5 for it (#101): the newest of each update alone, then
+	// the DLC
+	inline std::vector<std::string> SharedOf(uint64_t titleId, const std::vector<File>& files)
+	{
+		std::vector<const File*> updates;
+		std::vector<std::string> dlc;
+		for (const File& file : files)
+		{
+			if (!titleId || !OnShare(file.path) || BaseOf(file.titleId) != BaseOf(titleId))
+				continue;
+			if (!file.update)
+			{
+				if (std::find(dlc.begin(), dlc.end(), file.path) == dlc.end())
+					dlc.push_back(file.path);
+				continue;
+			}
+			const auto same = std::find_if(updates.begin(), updates.end(), [&](const File* update) { return update->titleId == file.titleId; });
+			if (same == updates.end())
+				updates.push_back(&file);
+			else if (Older((*same)->version, file.version))
+				*same = &file;
+		}
+		std::vector<std::string> paths;
+		for (const File* update : updates)
+			paths.push_back(update->path);
+		paths.insert(paths.end(), dlc.begin(), dlc.end());
 		return paths;
 	}
 }

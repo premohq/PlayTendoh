@@ -654,6 +654,29 @@ namespace ps5eden
 		return addons::FilesOf(game.titleId, s_addOns, maxLength);
 	}
 
+	std::vector<ps5archive::Shared> SharedFiles(const ps5emu::Game& game, const std::string& folder, bool switch2Side)
+	{
+		std::vector<ps5archive::Shared> files;
+		const std::string path = game.path.string();
+		if (addons::OnShare(path))
+			files.push_back({path, IsExeFsMain(path) ? game.path.parent_path().parent_path().string() : std::string(), false});
+		if (switch2Side || IsMadeId(game.titleId))
+			return files;
+		std::vector<addons::File> found;
+		{
+			std::lock_guard lock(s_mutex);
+			found = s_addOns;
+		}
+		// a share's folder not looked through this session (Settings > Game files): as the last look read it
+		if (found.empty() && addons::OnShare(folder))
+			for (const auto& [file, known] : LoadKnown())
+				if (file.rfind(folder + "/", 0) == 0 && (known.kind == nx::Kind::Update || known.kind == nx::Kind::Dlc))
+					found.push_back({known.titleId, known.kind == nx::Kind::Update, known.version, file});
+		for (std::string& file : addons::SharedOf(game.titleId, found))
+			files.push_back({std::move(file), {}, true});
+		return files;
+	}
+
 	int CountGames(const std::string& folder, bool switch2Only)
 	{
 		std::error_code ec;

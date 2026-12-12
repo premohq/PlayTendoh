@@ -284,7 +284,7 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
 ## Game files
 
 A side's games folder can be on the PS5, a USB drive, or a network share (a computer or NAS over SMB
-or NFS: **Settings > Game files > Network shares**; not the Switch side). Each side looks through its
+or NFS: **Settings > Game files > Network shares**). Each side looks through its
 folder for new games when it opens, except a folder on a network share: with a large library that is
 a long wait at every start, so the side shows the games it found there last time at once ("As found
 last time" beside the Library's count). **Settings > Game files > Look for games now** looks again
@@ -344,9 +344,16 @@ extracted. Its saves are named by the archive, as a game's are by its file.
 ### Nintendo Switch
 
 Put games in `/data/playtendeux/roms/switch`, or pick another folder in **Settings > Game files** on the
-Switch side (not a network share: Eden cannot read those). With the app installed on a USB drive or
+Switch side. With the app installed on a USB drive or
 the extended storage, the one folder is on that drive instead (see
 [Everything on the app's drive](#everything-on-the-apps-drive)); the Setup check names the folder.
+
+A folder on a network share works too, for the Switch 2 as well. Their emulators cannot read a share
+themselves, so a game there is copied to the PS5 the first time it starts, with its progress on screen
+(Circle cancels); a Switch game's newest update and its DLC on the share come with it. The next start
+copies only what has changed, and with the computer off the game starts from its copy. The copies are kept
+with the [games unpacked from archives](#games-in-archives) and make room the same way: each needs the
+game's size, and 256 MB more, free. A Switch game's mods are not copied: put them in `/data/playtendeux/mods/switch`.
 
 ```text
 /data/playtendeux/
@@ -421,7 +428,7 @@ A DS game is read into memory as it starts. A Wii U or 3DS game is unpacked firs
 starts, into `/data/playtendeux/launcher/cache/archives`, with its progress on screen (Circle cancels); the copy
 is kept for the next start and unpacked again only when the archive changes. Unpacking needs the
 game's size, and 256 MB more, free where the data folder is: to make room, the copies used longest
-ago are deleted by themselves. **Settings > Diagnostics > Unpacked games** shows how much the copies
+ago are deleted by themselves. **Settings > Diagnostics > Game copies** shows how much the copies
 take, and holding Cross deletes them. Saves stay: they go by the game's title ID, as they do for a
 game outside an archive.
 

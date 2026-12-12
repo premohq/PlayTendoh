@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PS5-ECAM: games in archives (game_archives.h): an archive's files walked with libzip (a .zip) or
 // libarchive (the rest), what the libraries' scans read of each kept by the archive's size and time,
-// and the 3DS's and the Wii U's games unpacked into the data folder's cache/archives.
+// and the 3DS's and the Wii U's games unpacked into the data folder's cache/archives, and the Switch's on
+// a network share copied there.
 
 #include "game_archives.h"
 #include "lang.h"
@@ -18,6 +19,7 @@
 #include <climits>
 #include <cstdio>
 #include <cstdlib>
+#include <dirent.h>
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
@@ -486,6 +488,14 @@ namespace ps5archive
 			return hash;
 		}
 
+		// The name of the folder in the cache for a copy of what
+		std::string Named(const std::string& what)
+		{
+			char name[17];
+			std::snprintf(name, sizeof(name), "%016llx", (unsigned long long)Hash(what));
+			return name;
+		}
+
 		// The folder a source's copy is kept in, named by what it is a copy of: the archive's path, size
 		// and time, and its entry or its folder in it. Empty when the archive is not there
 		std::string CopyFolder(const Source& source)
@@ -497,9 +507,7 @@ namespace ps5archive
 			const std::string what = source.archive + '\n' + std::to_string(size) + '\n' + std::to_string(time) + '\n' +
 				(source.folder ? "folder\n" + source.member :
 								 "rom\n" + std::to_string(source.index) + '\n' + source.member + '\n' + std::to_string(source.size));
-			char name[17];
-			std::snprintf(name, sizeof(name), "%016llx", (unsigned long long)Hash(what));
-			return UnpackedRoot() + "/" + name;
+			return UnpackedRoot() + "/" + Named(what);
 		}
 
 		// An archived ROM's name in its copy: the entry's own, without its folders; game.3ds for one whose
@@ -529,6 +537,26 @@ namespace ps5archive
 			const std::string text = std::to_string(size);
 			(void)!write(fd, text.data(), text.size());
 			close(fd);
+		}
+
+		// A copy's size, as its .used file says, else what its files add up to
+		uint64_t CopyBytes(const std::string& copy)
+		{
+			const std::string used = [&] {
+				std::ifstream file(copy + "/.used");
+				return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+			}();
+			char* end = nullptr;
+			const unsigned long long size = std::strtoull(used.c_str(), &end, 10);
+			if (!used.empty() && end && *end == '\0')
+				return size;
+			uint64_t bytes = 0;
+			std::error_code ec;
+			for (auto it = fs::recursive_directory_iterator(copy, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
+				if (std::error_code sized; it->is_regular_file(sized))
+					if (const uintmax_t file = it->file_size(sized); !sized)
+						bytes += file;
+			return bytes;
 		}
 
 		// When a copy was last used: its .used file's time, else its folder's
@@ -565,6 +593,48 @@ namespace ps5archive
 				if (entry.is_directory(ec) && entry.path().extension() != ".partial" && entry.path().string() != except)
 					copies.push_back(entry.path().string());
 			return copies;
+		}
+
+		// What an unpacking or a copy stopped part-way left (the app closed meanwhile), in the cache and in a
+		// shared game's folder there: never taken for a whole one
+		void RemovePartials()
+		{
+			std::error_code ec;
+			std::vector<fs::path> stale;
+			std::vector<std::string> folders = Copies({});
+			folders.push_back(UnpackedRoot());
+			for (const std::string& folder : folders)
+				for (const fs::directory_entry& entry : fs::directory_iterator(folder, ec))
+					if (entry.path().extension() == ".partial")
+						stale.push_back(entry.path());
+			for (const fs::path& leftover : stale)
+				fs::remove_all(leftover, ec);
+		}
+
+		// Room for needed bytes on the cache's drive: the copies used longest ago removed first, while it lacks
+		// it, but the one given. False when there is not, and what is free: none is removed when all of them
+		// would not be enough
+		bool MakeRoom(uint64_t needed, const std::string& except, uint64_t& free)
+		{
+			std::vector<std::pair<int64_t, std::string>> oldest;
+			for (const std::string& copy : Copies(except))
+				oldest.emplace_back(LastUsed(copy), copy);
+			std::sort(oldest.begin(), oldest.end());
+			free = FreeBytes(UnpackedRoot());
+			uint64_t most = free;
+			for (const auto& [used, copy] : oldest)
+				most += std::min(CopyBytes(copy), UINT64_MAX - most);
+			for (size_t i = 0; free < needed && most >= needed && i < oldest.size(); i++)
+			{
+				ps5log::Line("[archives] {} removed, the copy used longest ago, to make room", oldest[i].second);
+				std::error_code ec;
+				fs::remove_all(oldest[i].second, ec);
+				free = FreeBytes(UnpackedRoot());
+			}
+			if (free >= needed)
+				return true;
+			ps5log::Line("[archives] {} MiB free in {}, {} MiB needed", free >> 20, UnpackedRoot(), needed >> 20);
+			return false;
 		}
 
 		// An entry's path in a title's copy, from its path under the title's folder: no part of it empty,
@@ -656,6 +726,102 @@ namespace ps5archive
 				failure = Failure::Changed;
 			return failure;
 		}
+
+		// A file read from its start, for CopyEntry: one on a network share opens as any other
+		class FileStream : public Stream
+		{
+		public:
+			explicit FileStream(const std::string& path) : m_fd(open(path.c_str(), O_RDONLY)), m_errno(m_fd < 0 ? errno : 0) {}
+			~FileStream() override
+			{
+				if (m_fd >= 0)
+					close(m_fd);
+			}
+			int64_t Read(void* out, size_t bytes) override
+			{
+				if (m_fd < 0)
+					return -1;
+				ssize_t got = 0;
+				do
+					got = read(m_fd, out, bytes);
+				while (got < 0 && errno == EINTR);
+				if (got < 0)
+					m_errno = errno;
+				else
+					m_position += (uint64_t)got;
+				return got;
+			}
+			std::string Error() const override { return std::strerror(m_errno); }
+
+		private:
+			int m_fd;
+			int m_errno;
+		};
+
+		// A path's last part, with the characters a drive's file system may refuse (a share's may not) and
+		// the '|' between the files Eden is handed as '_'
+		std::string NameOf(const std::string& path)
+		{
+			std::string name = path.substr(path.find_last_of('/') + 1);
+			for (char& c : name)
+				if ((unsigned char)c < 0x20 || std::strchr("<>:\"|?*\\", c))
+					c = '_';
+			return name;
+		}
+
+		// Where a shared file is in the folder of its copy: the file, or in the folder copied whole
+		std::string InCopy(const Shared& shared)
+		{
+			return shared.folder.empty() ? NameOf(shared.file) : NameOf(shared.folder) + shared.file.substr(shared.folder.size());
+		}
+
+		bool IsRegular(const std::string& path)
+		{
+			struct stat info{};
+			return stat(path.c_str(), &info) == 0 && S_ISREG(info.st_mode);
+		}
+
+		// The folders in a shared game's folder in the cache, one for each file copied
+		std::vector<std::string> Parts(const std::string& folder)
+		{
+			std::vector<std::string> parts;
+			std::error_code ec;
+			for (const fs::directory_entry& entry : fs::directory_iterator(folder, ec))
+				if (entry.is_directory(ec))
+					parts.push_back(entry.path().string());
+			return parts;
+		}
+
+		struct Piece
+		{
+			std::string from, to; // its path, and where it goes in its copy's folder
+			uint64_t size = 0;
+		};
+
+		// The files in a folder and the folders in it, each to its place under to. With the C library's calls,
+		// which answer for a share's folder wherever this is linked. False when one could not be read
+		bool Walk(const std::string& folder, const std::string& to, int depth, const Progress* progress, std::vector<Piece>& pieces)
+		{
+			DIR* dir = depth < 32 ? opendir(folder.c_str()) : nullptr;
+			if (!dir)
+				return false;
+			std::vector<std::string> names;
+			while (const dirent* entry = readdir(dir))
+				if (std::strcmp(entry->d_name, ".") != 0 && std::strcmp(entry->d_name, "..") != 0)
+					names.emplace_back(entry->d_name);
+			closedir(dir);
+			for (const std::string& name : names)
+			{
+				struct stat info{};
+				if ((progress && progress->cancel) || stat((folder + "/" + name).c_str(), &info) != 0)
+					return false;
+				if (S_ISREG(info.st_mode))
+					pieces.push_back({folder + "/" + name, to + "/" + name, (uint64_t)info.st_size});
+				else if (S_ISDIR(info.st_mode) && !Walk(folder + "/" + name, to + "/" + name, depth + 1, progress, pieces))
+					return false;
+			}
+			return true;
+		}
 	}
 
 	std::string Unpacked(const Source& source)
@@ -684,37 +850,16 @@ namespace ps5archive
 		}
 		std::error_code ec;
 		fs::create_directories(UnpackedRoot(), ec);
-		// what an unpacking stopped part-way left (the app closed meanwhile), and a copy of this one that
-		// is not whole: never taken for one
-		std::vector<fs::path> stale;
-		for (const fs::directory_entry& entry : fs::directory_iterator(UnpackedRoot(), ec))
-			if (entry.path().extension() == ".partial")
-				stale.push_back(entry.path());
-		stale.push_back(folder);
-		for (const fs::path& leftover : stale)
-			fs::remove_all(leftover, ec);
+		// what an unpacking stopped part-way left, and a copy of this one that is not whole
+		RemovePartials();
+		fs::remove_all(folder, ec);
 
-		// room: the copies used longest ago removed first, while the drive lacks it
 		const uint64_t needed = source.size + kSpare;
-		for (uint64_t free = FreeBytes(UnpackedRoot()); free < needed; free = FreeBytes(UnpackedRoot()))
+		if (uint64_t free = 0; !MakeRoom(needed, folder, free))
 		{
-			std::string oldest;
-			int64_t oldestUsed = INT64_MAX;
-			for (const std::string& copy : Copies(folder))
-				if (const int64_t used = LastUsed(copy); used < oldestUsed)
-				{
-					oldest = copy;
-					oldestUsed = used;
-				}
-			if (oldest.empty())
-			{
-				ps5log::Line("[archives] {} MiB free in {}, {} MiB needed", free >> 20, UnpackedRoot(), needed >> 20);
-				// tr: why an archived game could not start; {0} and {1} are sizes, as in 2.4 GB
-				error = ps5lang::TrF("Unpacking the game needs {0} of free space, and {1} is free.", SizeText(needed), SizeText(free));
-				return false;
-			}
-			ps5log::Line("[archives] {} removed, the copy used longest ago, to make room", oldest);
-			fs::remove_all(oldest, ec);
+			// tr: why an archived game could not start; {0} and {1} are sizes, as in 2.4 GB
+			error = ps5lang::TrF("Unpacking the game needs {0} of free space, and {1} is free.", SizeText(needed), SizeText(free));
+			return false;
 		}
 
 		const std::string partial = folder + ".partial";
@@ -814,29 +959,154 @@ namespace ps5archive
 		return true;
 	}
 
+	bool Copy(const std::string& game, const std::vector<Shared>& files, Progress* progress, std::vector<std::string>& copies, std::string& error)
+	{
+		copies.assign(files.size(), {});
+		error.clear();
+		if (progress)
+			progress->done = 0;
+		std::error_code ec;
+		fs::create_directories(UnpackedRoot(), ec);
+		RemovePartials();
+		const std::string folder = UnpackedRoot() + "/" + Named("shared\n" + game);
+		const std::vector<std::string> before = Parts(folder);
+
+		// each file's own folder there, named by its path, size and time: whole when it is there, as a copy
+		// stopped part-way has another name
+		struct Missing
+		{
+			size_t index;
+			std::string part;
+			std::vector<Piece> pieces;
+		};
+		std::vector<Missing> missing;
+		std::set<std::string> current;
+		uint64_t total = 0;
+		Failure failure = Failure::None;
+		std::string why;
+		bool reached = true; // the computer answers, as its first file says: the others' waits for it are not added to that
+		for (size_t i = 0; i < files.size() && failure == Failure::None; i++)
+		{
+			const Shared& file = files[i];
+			uint64_t size = 0, first = 0;
+			int64_t time = 0, firstTime = 0;
+			const bool there = reached && Probes::Stamp(file.file, size, time);
+			// one that is not there: gone from the share, or the share gone since its first file answered
+			if (!there && reached)
+				reached = i > 0 && Probes::Stamp(files[0].file, first, firstTime);
+			if (!there)
+			{
+				if (!reached)
+					for (const std::string& part : before)
+						if (IsRegular(part + "/" + InCopy(file)))
+							copies[i] = part + "/" + InCopy(file);
+				ps5log::Line("[archives] {} could not be reached{}", file.file, copies[i].empty() ? "" : ": its copy from before");
+				if (copies[i].empty() && !file.optional)
+				{
+					why = "not there, and no copy of it";
+					failure = Failure::Read;
+				}
+				continue;
+			}
+			const std::string part = folder + "/" + Named(file.file + '\n' + std::to_string(size) + '\n' + std::to_string(time) + '\n' + file.folder);
+			current.insert(part);
+			if (IsRegular(part + "/" + InCopy(file)))
+			{
+				copies[i] = part + "/" + InCopy(file);
+				continue;
+			}
+			Missing& one = missing.emplace_back(Missing{i, part, {}});
+			if (file.folder.empty())
+				one.pieces.push_back({file.file, InCopy(file), size});
+			else if (!Walk(file.folder, NameOf(file.folder), 0, progress, one.pieces))
+			{
+				why = "the folder " + file.folder;
+				failure = progress && progress->cancel ? Failure::Cancelled : Failure::Read;
+			}
+			for (const Piece& piece : one.pieces)
+				total += piece.size;
+		}
+		if (progress)
+			progress->total = total;
+
+		// the copies of files the game has no more, or of what they were: gone before the new ones need the room
+		bool changed = !missing.empty();
+		if (reached && failure == Failure::None)
+			for (const std::string& part : before)
+				if (!current.count(part))
+				{
+					fs::remove_all(part, ec);
+					changed = true;
+				}
+
+		const auto started = std::chrono::steady_clock::now();
+		if (!missing.empty() && failure == Failure::None)
+		{
+			const uint64_t needed = total + kSpare;
+			if (uint64_t free = 0; !MakeRoom(needed, folder, free))
+			{
+				// tr: why a game on a network share could not be copied to the PS5 to start; {0} and {1} are sizes, as in 2.4 GB
+				error = ps5lang::TrF("Copying the game needs {0} of free space, and {1} is free.", SizeText(needed), SizeText(free));
+				return false;
+			}
+			std::vector<uint8_t> block(kBlock);
+			for (const Missing& one : missing)
+			{
+				const std::string partial = one.part + ".partial";
+				ps5log::Line("[archives] copying {} into {}", files[one.index].file, one.part);
+				for (const Piece& piece : one.pieces)
+				{
+					const std::string to = partial + "/" + piece.to;
+					if (!fs::create_directories(fs::path(to).parent_path(), ec) && ec)
+					{
+						why = ec.message();
+						failure = Failure::Write;
+						break;
+					}
+					FileStream stream(piece.from);
+					if (failure = CopyEntry(stream, to, piece.size, progress, block, why); failure != Failure::None)
+						break;
+				}
+				if (failure == Failure::None && rename(partial.c_str(), one.part.c_str()) != 0)
+				{
+					why = std::strerror(errno);
+					failure = Failure::Write;
+				}
+				if (failure != Failure::None)
+				{
+					fs::remove_all(partial, ec); // the files before it stay, whole: the next start goes on from them
+					break;
+				}
+				copies[one.index] = one.part + "/" + InCopy(files[one.index]);
+			}
+		}
+		if (changed)
+			fs::remove(folder + "/.used", ec); // its size is another now
+		const long long seconds = (long long)std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count();
+		if (failure != Failure::None)
+		{
+			fs::remove(folder, ec); // with nothing whole in it, empty
+			if (failure == Failure::Write)
+				error = ps5lang::TrF("The game could not be written to {0}.", UnpackedRoot());
+			else if (failure != Failure::Cancelled)
+				// tr: why a game on a network share could not be copied to the PS5 to start
+				error = ps5lang::Tr("The game could not be read from the network share. Check that the computer or NAS is on, then try again.");
+			ps5log::Line("[archives] the copy {} after {} s: {}", failure == Failure::Cancelled ? "stopped" : "failed", seconds,
+				failure == Failure::Cancelled ? "asked to" : why.empty() ? "a file is not the size it was" : why);
+			return false;
+		}
+		if (fs::is_directory(folder, ec))
+			MarkUsed(folder, CopyBytes(folder));
+		if (!missing.empty())
+			ps5log::Line("[archives] {} of {} files copied in {} s ({} MiB)", missing.size(), files.size(), seconds, total >> 20);
+		return true;
+	}
+
 	uint64_t UnpackedBytes()
 	{
 		uint64_t bytes = 0;
 		for (const std::string& copy : Copies({}))
-		{
-			// the size its .used file says, else what its files add up to
-			const std::string used = [&] {
-				std::ifstream file(copy + "/.used");
-				return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-			}();
-			char* end = nullptr;
-			const unsigned long long size = std::strtoull(used.c_str(), &end, 10);
-			if (!used.empty() && end && *end == '\0')
-			{
-				bytes += size;
-				continue;
-			}
-			std::error_code ec;
-			for (auto it = fs::recursive_directory_iterator(copy, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
-				if (std::error_code sized; it->is_regular_file(sized))
-					if (const uintmax_t file = it->file_size(sized); !sized)
-						bytes += file;
-		}
+			bytes += CopyBytes(copy);
 		return bytes;
 	}
 

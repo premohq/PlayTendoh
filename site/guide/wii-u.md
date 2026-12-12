@@ -37,7 +37,7 @@ Subfolders are searched.
 
 **Games in archives** are unpacked the first time they start, with the progress on screen (Circle
 cancels), into `/data/playtendeux/launcher/cache/archives`, and kept for the next start. Unpacking needs the game's
-size plus 256 MB free. **Settings > Diagnostics > Unpacked games** shows how much they take, and holding
+size plus 256 MB free. **Settings > Diagnostics > Game copies** shows how much they take, and holding
 Cross deletes them. In a `.7z` or `.rar`, give the game's folder a name without accents or symbols such
 as ™.
 

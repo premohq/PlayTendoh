@@ -173,8 +173,8 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
 4. **Network shares** (6.0 test build). **Fix written** for three: a share with ES-DE's `covers`,
    `manuals` or `videos` folders beside the games was looked through forever and froze the app; a share
    could be added only on the Wii U, DS and 3DS pages; the list of shares stopped at seven, with no
-   scrolling and no L1/R1. Left: the Switch and the Switch 2 cannot read a share at all
-   ([#101](https://github.com/premohq/Playtendeux/issues/101), [N0](#n0)), and shares move to the
+   scrolling and no L1/R1. Written since: a Switch or Switch 2 game on a share is copied to the PS5 first
+   ([#101](https://github.com/premohq/Playtendeux/issues/101), [N0](#n0)). Left: shares move to the
    system-wide settings.
 5. **Breath of the Wild closes on entering a Champions' Ballad shrine** (Kamia Omuna; 2 players, 5.1.0;
    one got past it with a save backup). Wanted: `cemu.log` from it.
@@ -250,7 +250,7 @@ it, the link.
 - **The DS's 3D above its own resolution, at 60 fps** (3 players, #100): [D5](#d5).
 - **Settings that suit each game, picked for it** (3): [Settings for each game, picked by the
   app](#settings-for-each-game-picked-by-the-app).
-- **Network shares for the Switch and the Switch 2** (2, #101): [N0](#n0), then [N5](#n5).
+- **Network shares for the Switch and the Switch 2** (2, #101): [N0](#n0), written.
 - **The Wii Balance Board** (2): it pairs through the DolphinBar and the games do not see it. For Porpoise
   X; Phononenom has it on their list.
 - **Netplay on the classics, and RetroAchievements' hardcore mode** (2 between them): hardcore is
@@ -307,9 +307,10 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
 - **Waiting on a console run:** #97 (a run past ten minutes, `patches/eden` 0020), #92 (Tears of the
   Kingdom in the Depths: its Eden logs), #122 (Tears of the Kingdom again, on 5.1.0, which has no 0020:
   its Eden `crash-*.txt`).
-- **Planned:** #101 (Switch games on a share: [N0](#n0)), #100 (the DS's 3D above its resolution:
-  [D5](#d5)), #99 (Lossless Scaling on the other sides: [F1](#f1)).
-- **Written, waiting on a build and a console run:** #102 (a controller profile for each game: [G7](#g7)).
+- **Planned:** #100 (the DS's 3D above its resolution: [D5](#d5)), #99 (Lossless Scaling on the other
+  sides: [F1](#f1)).
+- **Written, waiting on a build and a console run:** #102 (a controller profile for each game: [G7](#g7)),
+  #101 (Switch games on a share: [N0](#n0)).
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
@@ -839,19 +840,26 @@ Since ProsperoEden's launcher is no longer opened from the app (`1579f25`), thes
 
 <a id="n0"></a>**N0. Games on a network share** (M, #101)
 The other sides play from an SMB or NFS share because their emulators run in the app, whose file
-calls go through `port/ps5/netfs_files.cpp`. Eden is a program of its own, so a `/net/...` game is out
-of its reach: the Switch side's folder picker no longer offers shares, and starting such a game says
-to copy it to the PS5 or a USB drive. To play from a share: link the same netfs layer into Eden's
-program (`headless/ecam.cmake` already builds Playtendeux sources into it), or have the launcher copy the
-game to the PS5 before Eden starts, with its progress shown. Either needs a console to try on.
+calls go through `port/ps5/netfs_files.cpp`. Eden and Lichii are programs of their own, so a `/net/...`
+game is out of their reach.
+
+**Written** (the owner's choice, 2026-12-11), not yet built or run: the launcher copies the game to the PS5
+before it starts (`ps5archive::Copy`, `port/app/game_archives.cpp`), into the cache the games unpacked from
+archives are in, under the same sheet. Each game has a folder there: its file, or its ExeFS and RomFS, and on
+the Switch side its newest update and its DLC on the share (`ps5eden::SharedFiles`), which Eden finds as in
+any game's folder of its own. A file is copied again only when its size or time changes; with the computer
+off, the copy plays. To try on a console: how long a 15 GB game takes over a cable and over Wi-Fi, Circle in
+the middle of one, an update added on the share after, and a start with the computer off. Left: a game's mods
+beside it on the share are not copied.
 
 <a id="n3"></a>**N3. Updates and DLC, shown** (S to M) · **Done** for the Switch (`port/eden/addons.h`): the update's version as the game shows it and the DLC count, on its page and in Recently played
 The library pairs a game with the update and DLC beside it, but does not show it. Show which version
 will run and which DLC is there, on the game's page.
 
 <a id="n5"></a>**N5. Switch games from a network share** (L)
-Eden cannot read shares, so the Switch side refuses them. Either Eden reads through the app's `/net`
-layer (`port/ps5/netfs_files.cpp`), or the share's game gets a **Copy to the PS5** action.
+A game on a share is copied to the PS5 first ([N0](#n0)). To play it from the share itself, with no copy to
+wait for or keep, Eden would read through the app's `/net` layer (`port/ps5/netfs_files.cpp`), linked into
+its program as `headless/ecam.cmake` links other Playtendeux sources. Only if the copies prove a nuisance.
 
 ### New features for each system
 
