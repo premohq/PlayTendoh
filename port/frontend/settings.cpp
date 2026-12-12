@@ -495,6 +495,17 @@ namespace ps5settings
 				if (!options.empty())
 					settings.gameCoreOptions[game.name.GetString()] = std::move(options);
 			}
+		if (json.HasMember("gameButtons") && json["gameButtons"].IsObject())
+			for (const auto& game : json["gameButtons"].GetObject())
+			{
+				if (!game.value.IsObject())
+					continue;
+				// none of them: a game whose own are the console's, whatever its side's
+				std::map<std::string, std::string>& buttons = settings.gameButtons[game.name.GetString()];
+				for (const auto& member : game.value.GetObject())
+					if (member.value.IsString())
+						buttons[member.name.GetString()] = member.value.GetString();
+			}
 		ReadString(json, "music", settings.music);
 		// the setup theme is the launcher's only music now: the shop theme's players get it. The player's
 		// own (frontend/sound.h: a file of theirs, or every one shuffled) stays as chosen: read as off, it
@@ -752,6 +763,20 @@ namespace ps5settings
 			{
 				writer.Key(name.c_str());
 				writer.String(value.c_str());
+			}
+			writer.EndObject();
+		}
+		writer.EndObject();
+		writer.Key("gameButtons");
+		writer.StartObject();
+		for (const auto& [key, buttons] : settings.gameButtons)
+		{
+			writer.Key(key.c_str());
+			writer.StartObject();
+			for (const auto& [button, input] : buttons)
+			{
+				writer.Key(button.c_str());
+				writer.String(input.c_str());
 			}
 			writer.EndObject();
 		}
@@ -1069,12 +1094,12 @@ namespace ps5settings
 	const std::vector<std::string>& GameSettingNames(const std::string& side)
 	{
 		static const std::vector<std::string> wiiu = {"upscaleFilter", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
-			"volume", "cornerOpacity"};
+			"volume", "cornerOpacity", "turbo"};
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
 			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",
-			"audioStretching", "accurateSound"};
+			"audioStretching", "accurateSound", "turbo"};
 		static const std::vector<std::string> nds = {"dsFilter", "dsRotation", "screenGap", "hiddenTouch", "dsJit", "layout", "border", "volume", "language", "dsOwnBios",
-			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus", "dsInterpolation"};
+			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus", "dsInterpolation", "turbo"};
 		static const std::vector<std::string> nx = {"nxResolution", "nxFilter", "nxAstc", "nxFrameGeneration", "nxDocked", "nxSpeedLimit", "volume",
 			"nxAntiAliasing", "nxSharpening", "nxController", "nxDeadzone", "performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxMemory", "nxAsyncShaders", "nxFastGpu",
 			"nxUnsafeCpu", "nxUnsafeDma", "nxReactiveFlushing", "nxSkipInvalidation", "nxBlockList", "nxCompactMemory"};
@@ -1090,6 +1115,13 @@ namespace ps5settings
 
 	bool Value(const Launcher& settings, const std::string& side, const std::string& name, int& value)
 	{
+		if (name == "turbo")
+		{
+			const std::string& turbo = side == "wiiu" ? settings.turbo : Handheld(settings, side).turbo;
+			const auto found = std::find(std::begin(kTurboInputs), std::end(kTurboInputs), turbo);
+			value = found == std::end(kTurboInputs) ? 0 : (int)(found - std::begin(kTurboInputs)) + 1;
+			return true;
+		}
 		const Field* field = FindField(side, name);
 		if (!field)
 			return false;
@@ -1106,6 +1138,11 @@ namespace ps5settings
 
 	void SetValue(Launcher& settings, const std::string& side, const std::string& name, int value)
 	{
+		if (name == "turbo")
+		{
+			(side == "wiiu" ? settings.turbo : Handheld(settings, side).turbo) = value < 1 || value > (int)std::size(kTurboInputs) ? "" : kTurboInputs[value - 1];
+			return;
+		}
 		const Field* field = FindField(side, name);
 		if (!field)
 			return;
@@ -1156,6 +1193,9 @@ namespace ps5settings
 				else
 					chosen[key] = value;
 			}
+		// and its own buttons, all of them, in place of its side's
+		if (const auto buttons = settings.gameButtons.find(GameKey(side, titleId)); buttons != settings.gameButtons.end() && side != "wiiu")
+			Handheld(game, side).buttons = buttons->second;
 		if (side == "switch2")
 			game.nx = game.nx2; // Keep the Switch 2 option values separate for the runtime launch.
 		return game;
@@ -1169,7 +1209,7 @@ namespace ps5settings
 		// (a libretro game's controller alone is not settings of its own: the Buttons page's, kept either way)
 		const bool own = values != settings.games.end() &&
 			std::any_of(values->second.begin(), values->second.end(), [](const auto& value) { return value.first != "retroController"; });
-		return own || (options != settings.gameCoreOptions.end() && !options->second.empty());
+		return own || settings.gameButtons.count(key) || (options != settings.gameCoreOptions.end() && !options->second.empty());
 	}
 
 	void SetGameOwn(const std::string& side, uint64_t titleId, bool own, const Launcher& current)
@@ -1188,6 +1228,9 @@ namespace ps5settings
 			if (ps5retro::Find(side))
 				for (const auto& [option, value] : Handheld(current, side).coreOptions)
 					all.gameCoreOptions[key][option] = value;
+			// and its buttons (not a Wii U game's, Cemu's)
+			if (side != "wiiu")
+				all.gameButtons[key] = Handheld(current, side).buttons;
 		}
 		else
 		{
@@ -1199,6 +1242,7 @@ namespace ps5settings
 					all.games.erase(game);
 			}
 			all.gameCoreOptions.erase(key);
+			all.gameButtons.erase(key);
 		}
 		Save(all);
 	}
@@ -1209,8 +1253,8 @@ namespace ps5settings
 		Launcher merged = all;
 		const std::string key = GameKey(side, titleId);
 		const bool hasOwn = HasOwn(all, side, titleId);
-		// what the menu changes that no game has its own of: as after has it (the buttons, motion,
-		// the deadzone, the performance overlay of a handheld), all else the launcher's as it is
+		// what the menu changes that no game has its own of: as after has it (motion, the deadzone, the
+		// performance overlay of a handheld), all else the launcher's as it is
 		if (side == "wiiu")
 		{
 			merged.gamePadSpeaker = after.gamePadSpeaker;
@@ -1223,7 +1267,10 @@ namespace ps5settings
 			const N3ds& from = Handheld(after, side);
 			to.motion = from.motion;
 			to.deadzone = from.deadzone;
-			to.buttons = from.buttons;
+			// the buttons, changed: all of them together, one swap being two of them, the game's own when it has
+			// settings of its own, else its side's (unchanged, a game's own stay out of its side's)
+			if (Handheld(before, side).buttons != from.buttons)
+				(hasOwn ? merged.gameButtons[key] : to.buttons) = from.buttons;
 			// a libretro side's emulator options, from its in-game menu: each one changed, the game's own when it
 			// has settings of its own (empty: the core's value), else its side's
 			const N3ds& was = Handheld(before, side);

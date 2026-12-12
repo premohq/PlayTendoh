@@ -43,7 +43,9 @@ work stops before a game starts.
   (Multiplayer) and the 3DS's Artic Base on Online; the Switch's players on Players and saves.
 - **Game settings:** Options on a game, then **Game settings**: the same pages for that game alone.
   Each value shows **Default** (its side's) until you change it, Square puts it back, and the in-game
-  menu saves its changes to the game's settings when it has some.
+  menu saves its changes to the game's settings when it has some. **Controls** gives a 3DS, DS or Switch
+  game buttons of its own; in a classic's game, turn on **Settings for this game only** in the in-game
+  menu, then change its **Buttons**.
 - **Music and menu sounds:** an original setup theme, or your own: put MP3 or WAV files in
   `/data/playtendeux/launcher/music` and choose one, or *Shuffle your music*, in **Settings > System > Launcher
   sound**, which also sets its volume or turns it off

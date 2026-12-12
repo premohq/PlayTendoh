@@ -151,15 +151,12 @@ namespace ps5shell
 			});
 		}
 
-		// the DualSense buttons a turbo can be on, by the names the settings keep them by (ps5pad::ButtonNamed)
-		constexpr const char* kTurboInputs[] = {"Cross", "Circle", "Square", "Triangle", "L1", "R1", "L2", "R2", "L3", "R3", "Create"};
-
 		std::vector<std::string> TurboOptions(const std::string& turbo, int& index)
 		{
 			// tr: the turbo button's first choice: no button is one
 			std::vector<std::string> options{TrC("turbo", "None")};
 			index = 0;
-			for (const char* input : kTurboInputs)
+			for (const char* input : ps5settings::kTurboInputs)
 			{
 				if (turbo == input)
 					index = (int)options.size();
@@ -349,10 +346,10 @@ namespace ps5shell
 				pages.push_back({"cheats", Tr("Cheats"), Tr("Get this game's cheats, and turn each on or off."), Icon::Chip});
 			return pages;
 		}
-		// SideRows' rows with a setting: Graphics, Screens, System and the Switch's Performance; the Switch's
-		// Picture effects, Eden's own, are behind a row on its Graphics
+		// SideRows' rows with a setting: Graphics, Screens, Controls, System and the Switch's Performance; the
+		// Switch's Picture effects, Eden's own, are behind a row on its Graphics
 		for (const SettingsPage& page : SidePages())
-			if (page.id == "graphics" || page.id == "screens" || page.id == "system" || page.id == "performance")
+			if (page.id == "graphics" || page.id == "screens" || page.id == "controls" || page.id == "system" || page.id == "performance")
 				pages.push_back({page.id, page.title, game, page.icon});
 		// its saves alone (6.15), whatever settings it has of its own (a Switch game's are Eden's)
 		pages.push_back({"gamesaves", Tr("Saves"), TrF("{0}'s saves only. Settings has every system's.", m_gameName), Icon::Save});
@@ -999,19 +996,22 @@ namespace ps5shell
 			auto turbo = [&] {
 				int index = 0;
 				auto options = TurboOptions(IsWiiU() ? settings.turbo : hand.turbo, index);
-				choice("turbo", Tr("Turbo button"), std::move(options), index, Tr("Hold it to press repeatedly."),
-					Tr("Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."));
+				own(choice("turbo", Tr("Turbo button"), std::move(options), index, Tr("Hold it to press repeatedly."),
+						Tr("Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player.")),
+					"turbo");
 			};
 			// a Switch game's buttons, as Eden maps them (port/eden/eden.h)
 			if (IsSwitch())
 			{
 				const std::string set = TrP((int)ps5eden::ListMappings(hand).size(), "{0} button set", "{0} buttons set");
 				// tr: Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
-				sub("buttons", Tr("Buttons"), set, Tr("Each button, and the defaults."),
-					kOnPs5 ? Tr("Choose the DualSense button for each Switch button, or reset to default.") : Tr("Choose the controller button for each Switch button, or reset to default."));
+				if (!InGameSettings()) // a game's few rows are on the page itself
+					sub("buttons", Tr("Buttons"), set, Tr("Each button, and the defaults."),
+						kOnPs5 ? Tr("Choose the DualSense button for each Switch button, or reset to default.") : Tr("Choose the controller button for each Switch button, or reset to default."));
 				// tr: Settings > Controls > Buttons: the row that opens the list of every button and the DualSense button on it
-				action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
-					kOnPs5 ? Tr("Choose the DualSense button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click.") : Tr("Choose the controller button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click."));
+				own(action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
+						kOnPs5 ? Tr("Choose the DualSense button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click.") : Tr("Choose the controller button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click.")),
+					"buttons");
 				action(Kind::Hold, "resetcontrols", Tr("Reset to defaults"), m_message.empty() ? Tr("Hold Cross") : m_message,
 					Tr("Default buttons and deadzone."), Tr("Default buttons and deadzone."));
 				endSub();
@@ -1035,10 +1035,11 @@ namespace ps5shell
 			else if (!IsSwitch())
 			{
 				const bool aOnCircle = ps5azahar::MappedInput(hand, ps5azahar::Button::A) == ps5emu::PadInput::Circle;
-				choice("abbuttons", Tr("A and B"), {Tr("A on Circle"), Tr("A on Cross")}, aOnCircle ? 0 : 1,
-					Tr("A on Circle as on the console, or on Cross."),
-					Tr("A on Circle and B on Cross as on the console, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. Also in the in-game menu."),
-					Kind::Segmented);
+				own(choice("abbuttons", Tr("A and B"), {Tr("A on Circle"), Tr("A on Cross")}, aOnCircle ? 0 : 1,
+						Tr("A on Circle as on the console, or on Cross."),
+						Tr("A on Circle and B on Cross as on the console, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. Also in the in-game menu."),
+						Kind::Segmented),
+					"buttons");
 				if (Is3ds())
 					toggle("motion", Tr("Motion controls"), hand.motion, kOnPs5 ? Tr("Use DualSense motion.") : Tr("Use the controller's motion."),
 						kOnPs5 ? Tr("Use DualSense motion for games that aim or steer by tilting the 3DS.") : Tr("Use the controller's motion for games that aim or steer by tilting the 3DS."));
@@ -1056,11 +1057,13 @@ namespace ps5shell
 					for (ps5azahar::Button button : ps5azahar::DsButtons())
 						mapped += ps5azahar::MappedInput(hand, button) != ps5emu::PadInput::None;
 				const std::string set = TrP(mapped, "{0} button set", "{0} buttons set");
-				sub("buttons", Tr("Buttons"), set, Tr("Each button, the turbo button, and the defaults."),
-					kOnPs5 ? Tr("Choose the DualSense button for each button, set a turbo button, or reset to default.") : Tr("Choose the controller button for each button, set a turbo button, or reset to default."));
-				action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
+				if (!InGameSettings())
+					sub("buttons", Tr("Buttons"), set, Tr("Each button, the turbo button, and the defaults."),
+						kOnPs5 ? Tr("Choose the DualSense button for each button, set a turbo button, or reset to default.") : Tr("Choose the controller button for each button, set a turbo button, or reset to default."));
+				own(action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
 					Is3ds() ? (kOnPs5 ? Tr("Choose the DualSense button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.") : Tr("Choose the controller button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.")) :
-							  (kOnPs5 ? Tr("Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic.") : Tr("Choose the controller button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic.")));
+							  (kOnPs5 ? Tr("Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic.") : Tr("Choose the controller button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."))),
+					"buttons");
 				turbo();
 				action(Kind::Hold, "resetcontrols", Tr("Reset to defaults"), m_message.empty() ? Tr("Hold Cross") : m_message,
 					Is3ds() ? Tr("Default buttons, motion and deadzone.") : Tr("Default buttons and deadzone."), Tr("The default buttons, motion and deadzone."));
@@ -2063,6 +2066,8 @@ namespace ps5shell
 				const auto options = m_settings.gameCoreOptions.find(ps5settings::GameKey(side, m_gameTitle));
 				row.fromSide = options == m_settings.gameCoreOptions.end() || !options->second.count(row.setting.substr(5));
 			}
+			else if (row.setting == "buttons")
+				row.fromSide = !m_settings.gameButtons.count(ps5settings::GameKey(side, m_gameTitle));
 			else if (!IsPorpoise())
 				row.fromSide = found == m_settings.games.end() || !found->second.count(row.setting);
 			rows.push_back(std::move(row));
@@ -2733,7 +2738,7 @@ namespace ps5shell
 			}
 		}
 		else if (id == "turbo")
-			(IsWiiU() ? settings.turbo : hand.turbo) = index <= 0 || index > (int)std::size(kTurboInputs) ? "" : kTurboInputs[index - 1];
+			ps5settings::SetValue(settings, ps5launcher::SideName(m_side), "turbo", index);
 		else if (id == "abbuttons")
 		{
 			using ps5azahar::Button;
@@ -3020,6 +3025,14 @@ namespace ps5shell
 			m_gameView = ps5settings::ForGame(m_settings, side, m_gameTitle);
 			return;
 		}
+		if (setting == "buttons")
+		{
+			// its buttons, all of them (ps5settings::Launcher::gameButtons)
+			m_settings.gameButtons[ps5settings::GameKey(side, m_gameTitle)] = ps5settings::Handheld(view, side).buttons;
+			SaveSettings();
+			m_gameView = ps5settings::ForGame(m_settings, side, m_gameTitle);
+			return;
+		}
 		int value = 0;
 		if (setting.empty() || !ps5settings::Value(view, side, setting, value))
 			return;
@@ -3069,6 +3082,19 @@ namespace ps5shell
 			}
 			if (options->second.empty())
 				m_settings.gameCoreOptions.erase(options);
+			SaveSettings();
+			m_gameView = ps5settings::ForGame(m_settings, side, m_gameTitle);
+			m_feedback.Play(ui::Cue::Back);
+			return;
+		}
+		if (row.setting == "buttons")
+		{
+			// its own buttons: the side's again
+			if (!m_settings.gameButtons.erase(ps5settings::GameKey(side, m_gameTitle)))
+			{
+				m_feedback.Play(ui::Cue::Edge);
+				return;
+			}
 			SaveSettings();
 			m_gameView = ps5settings::ForGame(m_settings, side, m_gameTitle);
 			m_feedback.Play(ui::Cue::Back);
@@ -3355,6 +3381,17 @@ namespace ps5shell
 			else if (view.profiles.empty()) error = Tr("Choose a player first, in Settings > Players and saves.");
 			else if (ps5saves::StartSwitchExport(m_gameRef, view.profiles[view.profile].id, error)) m_savesMessage = Tr("Copying to USB…");
 			if (!error.empty()) Toast(error);
+			return;
+		}
+		if (InGameSettings() && id == "buttons")
+		{
+			// the game's own buttons, on the page its side's are set on (pages.cpp)
+			if (cross)
+			{
+				m_feedback.Play(ui::Cue::Select);
+				m_pageFrom = ScreenId::Settings;
+				MappingOpen();
+			}
 			return;
 		}
 		if (InGameSettings() && row.setting.empty())
@@ -3879,6 +3916,7 @@ namespace ps5shell
 				ForgetPorpoiseGame();
 			m_settings.games.erase(ps5settings::GameKey(ps5launcher::SideName(m_side), m_gameTitle));
 			m_settings.gameCoreOptions.erase(ps5settings::GameKey(ps5launcher::SideName(m_side), m_gameTitle));
+			m_settings.gameButtons.erase(ps5settings::GameKey(ps5launcher::SideName(m_side), m_gameTitle));
 			SaveSettings();
 			m_gameView = ps5settings::ForGame(m_settings, ps5launcher::SideName(m_side), m_gameTitle);
 			m_message = Tr("Done. Using the system's settings again");

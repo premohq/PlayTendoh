@@ -396,6 +396,10 @@ namespace ps5settings
 		// and a libretro side's games' own core options (Game settings > Emulator), by GameKey:
 		// "nes:60..." -> {"mesen_aspect_ratio": "4:3"}; an empty value is the core's own, whatever the side's
 		std::map<std::string, std::map<std::string, std::string>> gameCoreOptions;
+		// and a game's own buttons, by GameKey: the whole of them, as N3ds::buttons has its side's, so a game of
+		// its own with every button where the console has it is here with none. Not the Wii U's, which are Cemu's
+		// controller profiles, nor the GameCube's and Wii's, which are Porpoise's.
+		std::map<std::string, std::map<std::string, std::string>> gameButtons;
 		// The launcher's own sound, on both sides (frontend/sound.h): its music ("setup" or "off") and the music's volume in percent, and the menu's sounds.
 		std::string music = "setup";
 		int musicVolume = 50;
@@ -441,6 +445,9 @@ namespace ps5settings
 	N3ds& Handheld(Launcher& settings, const std::string& side);
 	// The settings a game on a side can have its own of, by their names in ps5cemu.json
 	const std::vector<std::string>& GameSettingNames(const std::string& side);
+	// The DualSense inputs a turbo button can be, by the names the settings keep (ps5pad::ButtonNamed); as a
+	// number, one's place here from 1, 0 for none: kept so in a game's own settings, so never reordered
+	inline constexpr const char* kTurboInputs[] = {"Cross", "Circle", "Square", "Triangle", "L1", "R1", "L2", "R2", "L3", "R3", "Create"};
 	// A side's setting as a number (on and off as 1 and 0), and set from one (clamped as Load clamps).
 	// The Wii U's are the Launcher's own, the 3DS's n3ds', the DS's nds', the Switch's nx'.
 	bool Value(const Launcher& settings, const std::string& side, const std::string& name, int& value);
@@ -448,7 +455,7 @@ namespace ps5settings
 	// The settings a game starts with: its side's, with the game's own over them (and hardware shaders
 	// off for the Pokemon games, PokemonByDefault, unless the game says otherwise)
 	Launcher ForGame(const Launcher& settings, const std::string& side, uint64_t titleId);
-	// Whether a game has settings of its own (games, or a libretro game's gameCoreOptions)
+	// Whether a game has settings of its own (games, its gameButtons, or a libretro game's gameCoreOptions)
 	bool HasOwn(const Launcher& settings, const std::string& side, uint64_t titleId);
 	// An in-game menu's For this game only, saved at once: on, the game keeps every setting it can have of
 	// its own as current (what it plays with now) has them, and the menu's changes are its own from then;

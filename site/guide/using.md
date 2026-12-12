@@ -52,7 +52,12 @@ last selected.
 
 **Options** on a game, then **Game settings**: the same pages as the system's Settings, for that game
 alone. Each value shows **Default** (the system's) until you change it, and **Square** puts it back.
-Changes you make in the in-game menu are kept as that game's.
+Changes you make in the in-game menu are kept as that game's once it has settings of its own. On the 3DS,
+the DS and the classics, **Settings for this game only** in the in-game menu turns that on.
+
+**Buttons for one game:** on the 3DS, the DS and the Switch, **Game settings > Controls** sets that game's
+buttons. **Buttons** in the in-game menu does too, there and on the classics, for a game with settings of its
+own.
 
 ## The in-game menu {#in-game-menu}
 

@@ -142,5 +142,61 @@ int main()
 	Check(Save(faint) && ForGame(Load(), "wiiu", title).cornerOpacity == 10, "never under 10%");
 	SetGameOwn("wiiu", title, false, Load());
 	Check(ForGame(Load(), "wiiu", title).cornerOpacity == 60, "a game's own given up: the side's again");
+
+	// a game's own buttons (#102), as an in-game menu changes them: what the game started with, then with a button changed
+	using Buttons = std::map<std::string, std::string>;
+	const auto press = [&](const char* side, uint64_t game, const Buttons& buttons) {
+		const Launcher before = ForGame(Load(), side, game);
+		Launcher after = before;
+		Handheld(after, side).buttons = buttons;
+		SaveChanges(side, game, before, after);
+	};
+	const auto sideButtons = [](const char* side) { return Handheld(Load(), side).buttons; };
+	const auto buttonsOf = [](const char* side, uint64_t game) { return Handheld(ForGame(Load(), side, game), side).buttons; };
+	const Buttons swapped = {{"a", "Cross"}, {"b", "Circle"}}, jump = {{"a", "Square"}, {"y", "Circle"}};
+	for (const char* side : {"3ds", "ds", "switch", "snes"})
+	{
+		const uint64_t mine = 0x7001, other = 0x7002;
+		const std::string named = std::string(side) + ": ";
+		press(side, mine, swapped);
+		Check(sideButtons(side) == swapped && buttonsOf(side, other) == swapped && !HasOwn(Load(), side, mine),
+			(named + "a button changed in a game with no settings of its own is every game's").c_str());
+		SetGameOwn(side, mine, true, ForGame(Load(), side, mine));
+		Check(HasOwn(Load(), side, mine) && buttonsOf(side, mine) == swapped, (named + "a game given settings of its own keeps the buttons it had").c_str());
+		press(side, mine, jump);
+		Check(buttonsOf(side, mine) == jump && sideButtons(side) == swapped && buttonsOf(side, other) == swapped,
+			(named + "a button changed there is that game's alone").c_str());
+		press(side, mine, {});
+		Check(buttonsOf(side, mine).empty() && Load().gameButtons.count(GameKey(side, mine)) && sideButtons(side) == swapped,
+			(named + "a game's buttons as the console has them are its own too, whatever the side's").c_str());
+		press(side, mine, jump);
+		{
+			// something else changed: a game's own buttons never reach its side's
+			const Launcher before = ForGame(Load(), side, mine);
+			Launcher after = before;
+			Handheld(after, side).volume = 40;
+			SaveChanges(side, mine, before, after);
+		}
+		Check(sideButtons(side) == swapped && buttonsOf(side, mine) == jump, (named + "the volume changed leaves both as they are").c_str());
+		press(side, other, {});
+		Check(sideButtons(side).empty() && buttonsOf(side, mine) == jump, (named + "the side's changed leaves the game's own").c_str());
+		SetGameOwn(side, mine, false, ForGame(Load(), side, mine));
+		Check(!HasOwn(Load(), side, mine) && buttonsOf(side, mine).empty(), (named + "its own given up: the side's again").c_str());
+	}
+	// the turbo button, the side's and a game's own, kept in a game's settings as a number
+	Launcher turbo = Load();
+	turbo.turbo = "Cross";
+	turbo.n3ds.turbo = "R2";
+	turbo.games[GameKey("3ds", title)]["turbo"] = 3;
+	turbo.games[GameKey("ds", title)]["turbo"] = 99; // no such button: none
+	turbo.games[GameKey("wiiu", title)]["turbo"] = 0;
+	Check(Save(turbo), "turbo buttons serialize");
+	turbo = Load();
+	Check(ForGame(turbo, "3ds", title).n3ds.turbo == "Square" && ForGame(turbo, "3ds", title + 1).n3ds.turbo == "R2" && turbo.n3ds.turbo == "R2",
+		"a 3DS game's own turbo button, the side's elsewhere");
+	Check(ForGame(turbo, "ds", title).nds.turbo.empty(), "a turbo button there is none of is none");
+	Check(ForGame(turbo, "wiiu", title).turbo.empty() && ForGame(turbo, "wiiu", title + 1).turbo == "Cross", "a Wii U game's own can be none");
+	Check(Handheld(ForGame(turbo, "snes", title), "snes").turbo.empty(), "the Wii U's is not a classic's");
+	Check(Value(turbo, "3ds", "turbo", value) && value == 8 && std::string(kTurboInputs[value - 1]) == "R2", "read as a number, its place in the list");
 	return failures ? 1 : 0;
 }

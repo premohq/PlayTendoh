@@ -69,7 +69,8 @@ namespace ps5shell
 		m_feedback.Play(ui::Cue::Back);
 		if (to == ScreenId::Settings)
 		{
-			m_tab = ScreenId::Settings;
+			if (!InGameSettings()) // a game's are over its library, or its hub: that tab stays
+				m_tab = ScreenId::Settings;
 			Show(ScreenId::Settings);
 		}
 		else if (to == ScreenId::Hub)
@@ -712,31 +713,38 @@ namespace ps5shell
 			return const_cast<Shell*>(this)->PorpoiseMappings();
 		if (m_mappingSide == System::WiiU)
 			return ps5emu::ListMappings(m_player);
+		// a game's own from its settings (its side's until one is changed), else the side's
+		const ps5settings::Launcher& settings = InGameSettings() ? m_gameView : m_settings;
 		if (m_mappingSide == System::N3ds)
-			return ps5azahar::ListMappings(m_settings.n3ds);
+			return ps5azahar::ListMappings(settings.n3ds);
 		if (m_mappingSide == System::Switch)
-			return ps5eden::ListMappings(m_settings.nx);
+			return ps5eden::ListMappings(settings.nx);
 		std::vector<ps5emu::ButtonMapping> mappings;
 		for (ps5azahar::Button button : ps5azahar::DsButtons())
-			mappings.push_back(ps5azahar::Mapping(m_settings.nds, button, true));
+			mappings.push_back(ps5azahar::Mapping(settings.nds, button, true));
 		return mappings;
 	}
 
-	// a handheld's mapping changed: the row in the list is a 3DS button, or one of the DS's
+	// a handheld's mapping changed, the side's or, from a game's settings, the game's own: the row in the
+	// list is a 3DS button, or one of the DS's
 	void Shell::SetHandheldMapping(int index, ps5emu::PadInput input)
 	{
-		// a Switch button: Eden's mapping, where None is its default again (port/eden/eden.h)
-		if (m_mappingSide == System::Switch)
-		{
-			ps5eden::SetMapping(m_settings.nx, (size_t)std::max(index, 0), input);
-			SaveSettings();
-			return;
-		}
 		const bool ds = m_mappingSide == System::Nds;
 		if (ds && (index < 0 || index >= (int)ps5azahar::DsButtons().size()))
 			return;
-		const size_t button = ds ? (size_t)ps5azahar::DsButtons()[index] : (size_t)index;
-		ps5azahar::SetMapping(Handheld(m_mappingSide), button, input, ds);
+		ps5settings::Launcher view = InGameSettings() ? m_gameView : m_settings;
+		ps5settings::N3ds& hand = ps5settings::Handheld(view, ps5launcher::SideName(m_mappingSide));
+		// a Switch button: Eden's mapping, where None is its default again (port/eden/eden.h)
+		if (m_mappingSide == System::Switch)
+			ps5eden::SetMapping(hand, (size_t)std::max(index, 0), input);
+		else
+			ps5azahar::SetMapping(hand, ds ? (size_t)ps5azahar::DsButtons()[index] : (size_t)index, input, ds);
+		if (InGameSettings())
+		{
+			KeepGameSetting("buttons", view);
+			return;
+		}
+		Handheld(m_mappingSide).buttons = hand.buttons;
 		SaveSettings();
 	}
 
@@ -931,7 +939,7 @@ namespace ps5shell
 		const int count = (int)mappings.size();
 		m_mapSelected = std::clamp(m_mapSelected, 0, std::max(0, count - 1));
 		if (m_mappingSide != System::WiiU)
-			DrawPageHeader(canvas, std::string(SystemName(m_mappingSide)) + " · " + Tr("Controls"), Tr("Buttons"),
+			DrawPageHeader(canvas, (InGameSettings() && m_porpoiseButtons.empty() ? m_gameName : std::string(SystemName(m_mappingSide))) + " · " + Tr("Controls"), Tr("Buttons"),
 				kOnPs5 ? TrF("The DualSense button for each {0} button", SideTitle(m_mappingSide)) : TrF("The controller button for each {0} button", SideTitle(m_mappingSide)));
 		else
 		{

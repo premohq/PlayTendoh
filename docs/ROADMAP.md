@@ -308,8 +308,8 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   Kingdom in the Depths: its Eden logs), #122 (Tears of the Kingdom again, on 5.1.0, which has no 0020:
   its Eden `crash-*.txt`).
 - **Planned:** #101 (Switch games on a share: [N0](#n0)), #100 (the DS's 3D above its resolution:
-  [D5](#d5)), #99 (Lossless Scaling on the other sides: [F1](#f1)), #102 (a controller profile for each
-  game: [G7](#g7); 6.0's in-game Buttons set them for the side).
+  [D5](#d5)), #99 (Lossless Scaling on the other sides: [F1](#f1)).
+- **Written, waiting on a build and a console run:** #102 (a controller profile for each game: [G7](#g7)).
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
@@ -817,6 +817,14 @@ A DualSense button that touches one fixed point of the touch screen: a game's ma
 <a id="g7"></a>**G7. Buttons for each game** (M)
 A game can have its own picture, sound and speed (`GameSettingNames`), but not its own buttons, turbo or
 A/B. Dolphin and Cemu on a PC both have per-game controller profiles.
+
+**Written for the 3DS, the DS, the Switch and the classics** (#102), not yet built or run: a game's own
+buttons are in `gameButtons` in ps5cemu.json, all of them together (one swap is two of them), and its
+turbo button is with its other settings (`GameSettingNames`). In the game, what its **Buttons** change is
+the game's when it has settings of its own (**Settings for this game only**), else its system's; in the
+launcher, **Game settings > Controls** has A and B, each button and the turbo button, with the Switch's
+deadzone, as the GameCube's and Wii's games had already. Left: the Wii U's, whose buttons are Cemu's
+controller profiles (its games have their own turbo button).
 
 <a id="g8"></a>**G8. Screenshots** (M)
 A quick action or a hotkey that saves a PNG to `/data/playtendeux/screenshots/<game>/`, a gallery on the
