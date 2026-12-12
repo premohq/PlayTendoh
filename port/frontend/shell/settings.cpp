@@ -1004,8 +1004,8 @@ namespace ps5shell
 			if (IsSwitch())
 			{
 				const std::string set = TrP((int)ps5eden::ListMappings(hand).size(), "{0} button set", "{0} buttons set");
-				// tr: Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
 				if (!InGameSettings()) // a game's few rows are on the page itself
+					// tr: Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
 					sub("buttons", Tr("Buttons"), set, Tr("Each button, and the defaults."),
 						kOnPs5 ? Tr("Choose the DualSense button for each Switch button, or reset to default.") : Tr("Choose the controller button for each Switch button, or reset to default."));
 				// tr: Settings > Controls > Buttons: the row that opens the list of every button and the DualSense button on it
