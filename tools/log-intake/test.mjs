@@ -96,6 +96,10 @@ const closedToo = compatibility([...'12345'].map((i, n) => session(i, n < 4 ? 'e
 	.concat([...'6789abcdef'].map((i, n) => session(i, 'closed', 200 + n))), 1000).games[0];
 check(closedToo.status === 'works' && closedToo.closed === 10 && closedToo.sessions === 15, 'closed under it says nothing of the game');
 check(compatibility([session('f', 'closed', 700)], 1000).games[0].status === 'few', 'only closed under it: few, as the site says');
+// reports kept from before the intake turned away a side or a title ID no copy of the app gives
+const keptBefore = [session('1', 'ended', 100), { ...session('2', 'failed', 200), side: 'virtualboy' },
+	{ ...session('3', 'failed', 300), side: 'switch', title_id: 'badc0de500000001' }];
+check(compatibility(keptBefore, 1000).games.length === 1, 'a report kept from before, of a side or title ID the app never gives: not on the table');
 const renamed = [['1', 100], ['2', 200], ['3', 300], ['4', 900], ['5', 950]].map(([install, received], i) =>
 	({ ...validate({ ...good, install: install.repeat(32), name: i < 3 ? 'Mario Kart 8' : 'Somebody was here' }).row, received }));
 check(compatibility(renamed, 1000).games[0].name === 'Mario Kart 8', "a game's name: the one most consoles gave, not the newest");

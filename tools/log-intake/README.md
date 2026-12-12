@@ -78,7 +78,8 @@ npx wrangler d1 execute playtendoh-reports --remote --file schema.sql
 npx wrangler deploy
 ```
 
-Reports kept before have no tag: the table counts each of their install IDs as a network, as it counted them before.
+Reports kept before have no tag: the table counts each of their install IDs as a network, as it counted them before,
+and leaves out those of a side or a title ID no copy of the app gives, which the intake takes no more.
 
 ## When someone sends fake reports
 

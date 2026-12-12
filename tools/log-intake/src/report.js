@@ -17,6 +17,9 @@ const TITLE_IDS = {
 	wiiu: /^0005/, '3ds': /^(0004|f)/, ds: /^d5/, switch: /^(01|5a)/, switch2: /^(0|5a)/, ...Object.fromEntries(RETRO.map((side) => [side, /^6/])),
 };
 export const SIDES = Object.keys(TITLE_IDS);
+// a side and a title ID some copy of the app gives (the table leaves out a report kept before the intake turned the rest away)
+const given = (side, titleId) => Object.hasOwn(TITLE_IDS, side) && typeof titleId === 'string' && /^[0-9a-f]{16}$/.test(titleId) &&
+	(TITLE_IDS[side].test(titleId) || titleId === '0'.repeat(16));
 
 // The app scrubs before it sends (port/app/reports.cpp); these are the patterns again, so a report from
 // an older or altered app is no worse.
@@ -63,7 +66,7 @@ export function validate(report) {
 	const side = text(report.side, 24);
 	if (!side || !Object.hasOwn(TITLE_IDS, side)) return { error: 'bad side' };
 	const titleId = text(report.titleId, 16);
-	if (!titleId || !/^[0-9a-f]{16}$/.test(titleId) || !(TITLE_IDS[side].test(titleId) || titleId === '0'.repeat(16))) return { error: 'bad title id' };
+	if (!titleId || !given(side, titleId)) return { error: 'bad title id' };
 	if (!RESULTS.includes(report.result)) return { error: 'bad result' };
 	const settings = {};
 	if (report.settings && typeof report.settings === 'object')
@@ -111,6 +114,7 @@ export const SESSIONS_A_NETWORK = 5;
 export function compatibility(rows, now) {
 	const games = new Map();
 	for (const row of [...rows].sort((a, b) => b.received - a.received)) {
+		if (!given(row.side, row.title_id)) continue;
 		const key = row.side + ':' + row.title_id;
 		const network = row.net || row.install;
 		let game = games.get(key);
