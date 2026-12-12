@@ -140,9 +140,12 @@ export function compatibility(rows, now) {
 	const most = (map) => [...map.entries()].sort((a, b) => b[1].networks.size - a[1].networks.size || a[1].first - b[1].first)[0];
 	const list = [...games.values()].map((g) => {
 		const named = most(g.names);
-		const worked = g.ended / g.sessions;
-		// works: four in five times or more, on however many consoles (the table says how many)
-		const status = g.ended === 0 ? 'fails' : worked >= 0.8 ? 'works' : 'mixed';
+		// as status.json and the site count (tools/compat_feed.py): a session closed under it says nothing of the game,
+		// so of those that ended, failed or crashed, four in five ended or more: works, on however many consoles (the table
+		// says how many); none ended: fails; none said anything: few, as the site says (site/build.py keeps a row only
+		// with a status)
+		const told = g.ended + g.failed + g.crashed;
+		const status = told === 0 ? 'few' : g.ended === 0 ? 'fails' : g.ended >= told * 0.8 ? 'works' : 'mixed';
 		const error = [...g.errors.entries()].sort((a, b) => b[1].size - a[1].size)[0];
 		return {
 			side: g.side, titleId: g.titleId, name: named ? named[0] : '', status, consoles: g.networks.size, sessions: g.sessions,

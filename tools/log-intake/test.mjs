@@ -89,6 +89,13 @@ check(mk8 && mk8.medianMinutes === 42 && mk8.models.join() === 'base,pro' && mk8
 check(zelda && zelda.status === 'fails' && zelda.commonError === 'keys missing', 'a game that never ended: fails, with why two consoles gave');
 const once = compatibility([{ ...validate({ ...good, install: 'e'.repeat(32), result: 'ended' }).row, received: 700 }], 1000).games[0];
 check(once && once.status === 'works' && once.consoles === 1, 'a game that ended well on one console: works');
+// closed under it says nothing, as status.json and the site count: four ended and one crashed, with ten closed, works
+// (the table had said mixed of a game status.json called playable)
+const session = (install, result, received) => ({ ...validate({ ...good, install: install.repeat(32), result }).row, received });
+const closedToo = compatibility([...'12345'].map((i, n) => session(i, n < 4 ? 'ended' : 'crashed', 100 + n))
+	.concat([...'6789abcdef'].map((i, n) => session(i, 'closed', 200 + n))), 1000).games[0];
+check(closedToo.status === 'works' && closedToo.closed === 10 && closedToo.sessions === 15, 'closed under it says nothing of the game');
+check(compatibility([session('f', 'closed', 700)], 1000).games[0].status === 'few', 'only closed under it: few, as the site says');
 const renamed = [['1', 100], ['2', 200], ['3', 300], ['4', 900], ['5', 950]].map(([install, received], i) =>
 	({ ...validate({ ...good, install: install.repeat(32), name: i < 3 ? 'Mario Kart 8' : 'Somebody was here' }).row, received }));
 check(compatibility(renamed, 1000).games[0].name === 'Mario Kart 8', "a game's name: the one most consoles gave, not the newest");
