@@ -122,5 +122,25 @@ int main()
 	Check(memory.nx2.nxTextureMemory == 1 && memory.nx2.nxGiveBack == 2 && !memory.nx2.nxKeepShaders && memoryGame.nx.nxGiveBack == 4 &&
 			  memoryGame.nx.nxKeepShaders && memoryGame.nx.nxTextureMemory == 3,
 		"a Switch 2 game's own memory rows reach the launch (nx), the side's stay, out of range clamped");
+	// the Wii U's Corner opacity (the in-game menu's Screens, #95), changed there as its menu saves it (SaveChanges)
+	Check(Launcher{}.cornerOpacity == 100, "the Wii U's corner screen starts opaque");
+	const auto change = [&](uint64_t game, int opacity) {
+		const Launcher before = ForGame(Load(), "wiiu", game);
+		Launcher after = before;
+		after.cornerOpacity = opacity;
+		SaveChanges("wiiu", game, before, after);
+	};
+	change(title, 60);
+	Check(Load().cornerOpacity == 60 && ForGame(Load(), "wiiu", title + 1).cornerOpacity == 60,
+		"changed in a game with no settings of its own: the side's, every game's");
+	SetGameOwn("wiiu", title, true, ForGame(Load(), "wiiu", title));
+	change(title, 30);
+	Check(Load().cornerOpacity == 60 && ForGame(Load(), "wiiu", title).cornerOpacity == 30 && ForGame(Load(), "wiiu", title + 1).cornerOpacity == 60,
+		"changed in a game with its own: that game's alone");
+	Launcher faint = Load();
+	faint.games[GameKey("wiiu", title)]["cornerOpacity"] = 0; // under its least: never a screen that cannot be seen
+	Check(Save(faint) && ForGame(Load(), "wiiu", title).cornerOpacity == 10, "never under 10%");
+	SetGameOwn("wiiu", title, false, Load());
+	Check(ForGame(Load(), "wiiu", title).cornerOpacity == 60, "a game's own given up: the side's again");
 	return failures ? 1 : 0;
 }
