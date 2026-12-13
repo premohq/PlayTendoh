@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "input.h"
 #include "controls.h"
+#include "../app/stylus_stick.h"
 #include "../ps5/pad.h"
 #include "../stream/stream.h"
 
@@ -10,6 +11,8 @@
 #include "core/frontend/input.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <mutex>
 
@@ -44,6 +47,8 @@ namespace ps5azahar::input
 		PadInput s_touchInput = PadInput::None, s_fastInput = PadInput::None, s_fastToggleInput = PadInput::None;
 		bool s_fastForward = false;
 		bool s_fastLatched = false, s_fastTogglePressed = false; // Fast forward, on and off: on, and its button down
+		bool s_stylus = false; // the right stick drags a touch (dsStylus)
+		ps5emu::StylusStick s_stick; // the stylus's drag (the game's loop's)
 
 		constexpr float kStickRest = 0.25f; // a stick nearer the middle than this is let go of
 
@@ -240,6 +245,8 @@ namespace ps5azahar::input
 		profile.use_touchpad = false;
 		profile.use_touch_from_button = false;
 		s_touchInput = MappedInput(settings, Button::TouchAtCursor);
+		s_stylus = settings.dsStylus;
+		s_stick.Release();
 		s_fastInput = MappedInput(settings, Button::FastForward);
 		s_fastToggleInput = MappedInput(settings, Button::FastToggle);
 		s_fastLatched = false;
@@ -266,6 +273,7 @@ namespace ps5azahar::input
 		Sample sample;
 		bool fingerDown = false, touch = false, fast = false;
 		float fingerX = 0, fingerY = 0;
+		float stylusX = 0, stylusY = 0;
 		if (ps5pad::Read(0, data) && !(data.buttons & ps5pad::kIntercepted))
 		{
 			const ps5pad::Filtered filtered = ps5pad::FilterShortcuts(0, data.buttons);
@@ -304,6 +312,13 @@ namespace ps5azahar::input
 				s_touchHeldOver = s_touchHeldOver && touch;
 				if (s_touchHeldOver)
 					touch = false;
+				// the stylus takes the right stick from the game and from the buttons mapped to it
+				if (s_stylus)
+				{
+					stylusX = sample.rightX;
+					stylusY = sample.rightY;
+					sample.rightX = sample.rightY = 0;
+				}
 				// the app's own actions (controls.h), from what is left for the game: a touch where the
 				// cursor is, as the touchpad's click (#59), and fast forward (#54)
 				touch = touch || Amount(sample, s_touchInput) > 0.5f;
@@ -350,6 +365,14 @@ namespace ps5azahar::input
 			{
 				s_cursorX = fingerX;
 				s_cursorY = fingerY;
+			}
+			// the stylus drags the cursor over the bottom screen, as the TV shows it
+			const float shape = hidden ? 4.0f / 3.0f : (float)bottom.GetWidth() / (float)bottom.GetHeight();
+			if (s_stick.Update(stylusX, stylusY, shape, std::chrono::steady_clock::now(), s_cursorX, s_cursorY) &&
+				(!hidden || s_hiddenTouch))
+			{
+				s_cursorVisible = true;
+				touch = true;
 			}
 			cursorX = s_cursorX;
 			cursorY = s_cursorY;

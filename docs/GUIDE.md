@@ -157,6 +157,9 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
   the DS side too): with the top screen alone on the TV, the touchpad still touches the bottom screen,
   its cursor over the top one, for games that ask for a touch now and then (Star Fox 64 3D). A game
   can have its own.
+- **The right stick as the stylus** (**Settings > Screens**, for the side or a game, off by default, on
+  the DS side too): pushed, it touches the bottom screen in its middle and drags the touch; let go, the
+  touch lifts. The stick is then no C-stick.
 - DualSense: A on Circle and B on Cross like a real 3DS (or swapped), circle pad and C-stick on the
   sticks, ZL/ZR on L2/R2, motion from the gyro and accelerometer, and every button remappable in
   **Settings > Controls > Buttons**. The touchpad is the bottom screen.

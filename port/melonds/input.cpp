@@ -11,6 +11,7 @@
 #include "touch_calibration.h"
 #include "screens.h"
 #include "../azahar/controls.h"
+#include "../app/stylus_stick.h"
 #include "../ps5/pad.h"
 
 #include <algorithm>
@@ -49,10 +50,7 @@ namespace ps5melonds::input
 		int s_touchX = 0, s_touchY = 0, s_touchScale = 100;
 		bool s_micFree = true;	  // R3 is no button's
 		bool s_stylus = false;	  // the right stick drags a touch (dsStylus)
-		// the stylus's drag: whether the stick holds a touch, and when it last moved it (the game's loop's)
-		bool s_stylusDown = false;
-		std::chrono::steady_clock::time_point s_stylusAt{};
-		constexpr float kStylusSpeed = 1.5f; // the bottom screen's width a second, at the stick's full travel
+		ps5emu::StylusStick s_stick; // the stylus's drag (the game's loop's)
 
 		melonDS::u32 s_mask = 0xFFF; // under s_mutex, with the five below
 		bool s_touching = false;
@@ -131,7 +129,7 @@ namespace ps5melonds::input
 		std::lock_guard lock(s_mutex);
 		s_touchX = settings.dsTouchX; s_touchY = settings.dsTouchY; s_touchScale = settings.dsTouchScale;
 		s_stylus = settings.dsStylus;
-		s_stylusDown = false;
+		s_stick.Release();
 		s_micFree = true;
 		for (int key = 0; key < 12; key++)
 		{
@@ -234,26 +232,12 @@ namespace ps5melonds::input
 		}
 		// the stylus: pushed, a touch from the bottom screen's middle, dragged as far as the stick is
 		// pushed for as long as it is; let go, lifted (Metroid Prime Hunters aims by such drags)
-		const auto now = std::chrono::steady_clock::now();
-		if (stylusX != 0 || stylusY != 0)
+		if (s_stick.Update(stylusX, stylusY, s_rotation % 2 ? 3.0f / 4.0f : 4.0f / 3.0f,
+			std::chrono::steady_clock::now(), s_cursorX, s_cursorY))
 		{
-			if (!s_stylusDown)
-			{
-				s_stylusDown = true;
-				s_cursorX = s_cursorY = 0.5f;
-			}
-			else
-			{
-				const float seconds = std::min(std::chrono::duration<float>(now - s_stylusAt).count(), 0.1f);
-				s_cursorX = std::clamp(s_cursorX + stylusX * kStylusSpeed * seconds, 0.0f, 1.0f);
-				s_cursorY = std::clamp(s_cursorY - stylusY * kStylusSpeed * seconds * (4.0f / 3.0f), 0.0f, 1.0f);
-			}
 			s_cursorVisible = true;
 			touch = true;
 		}
-		else
-			s_stylusDown = false;
-		s_stylusAt = now;
 		// the click touches only a bottom screen that is shown, unless it is touched all the same (the
 		// cursor then over the top screen)
 		s_touching = touch && (bottomShown || s_hiddenTouch);

@@ -52,7 +52,7 @@ Artic Base on the 3DS and enter the address it shows.
 | Page | What's there |
 |---|---|
 | **Graphics** | Resolution (1x to 10x; 6x by default), texture filters, frame generation, **3D for red and cyan glasses**, custom textures, and the shaders: hardware shaders, the outline fix, **Accurate multiplication** (off can be faster) and async compile |
-| **Screens** | Layouts (large top, top only, side by side, stacked), borders, rotation for book-style games, the gap between the screens, touch without the bottom screen |
+| **Screens** | Layouts (large top, top only, side by side, stacked), borders, rotation for book-style games, the gap between the screens, touch without the bottom screen, **the right stick as the stylus** |
 | **Controls** | The DualSense as the 3DS, every button remapped, and the **remote touch screen** |
 | **System** | Region, language, CPU clock, the **3DS model** (New 3DS by default, or the original), and sound: volume, **Sound stretching** through slowdowns, and **Accurate sound**, which fixes a few games' sound but slows most |
 | **Game files** | The games folder, Look for games now, network shares, Install a CIA file |
@@ -61,7 +61,9 @@ Artic Base on the 3DS and enter the address it shows.
 ## Controls {#controls}
 
 The circle pad and C-stick are the sticks, ZL and ZR are L2 and R2, motion comes from the DualSense's gyro,
-and the **touchpad is the bottom screen**: move to point, click to tap, hold the click to drag.
+and the **touchpad is the bottom screen**: move to point, click to tap, hold the click to drag. For a game
+that aims by touch, **Settings > Screens > The right stick as the stylus** drags the touch with the right stick
+(it is then no C-stick).
 
 | In a 3DS game | Does |
 |---|---|

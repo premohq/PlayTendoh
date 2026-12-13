@@ -120,9 +120,10 @@ New sides, each with its own settings, saves and in-game menu:
   with error 2010-0212 after loading is fixed.
 - How a game ended is recorded, so a normal quit no longer reads as a crash and play time counts.
 
-## DS
+## DS and 3DS
 
-- RetroAchievements finds the game's set again (#107).
+- The right stick can be the stylus, for games that aim by touch (Settings > Screens).
+- The DS's RetroAchievements find the game's set again (#107).
 
 ## Under the hood
 

@@ -87,6 +87,8 @@ checked by reading and compiling. Before a release:
    in the Library. Surprise me from Sort, on a side with a filter in use.
 10. **The DS's stylus stick:** Settings > Screens > Touch > The right stick as the stylus, then Metroid Prime
    Hunters: the aim follows the stick, and lets go with it. Off, the right stick's buttons work again.
+   On the 3DS (Settings > Screens, asked for in #90), the same in a game that aims by touch, with the
+   cursor drawn, in each layout, and the C-stick back once it is off.
 11. **Light bars:** a Wii U game with two to four players, each DualSense in its own colour, and
    again after one is turned off and on. For L8, the boot log's `[pad] P1: device data` lines, with
    the battery's level as the PS5's menu shows it, to find which byte it is.
@@ -311,7 +313,8 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   sides: [F1](#f1)).
 - **Written, waiting on a build and a console run:** #102 (a controller profile for each game: [G7](#g7)),
   #101 (Switch games on a share: [N0](#n0)).
-- **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above), #72.
+- **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above; the right stick as its
+  touch, asked for there too, is written: `port/app/stylus_stick.h`), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
   on the owner's yes (CONTRIBUTING.md); #123 (empty, a duplicate: to close). The report intake's:

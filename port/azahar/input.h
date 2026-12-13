@@ -2,7 +2,8 @@
 // PS5-ECAM: the DualSense as the 3DS, for Azahar's core: an input engine named "ps5" whose
 // buttons, sticks and motion read the latest sample the game's loop took (Update), mapped as the
 // launcher's 3DS controls say (controls.h). The touch screen is the touchpad: a finger moves a
-// cursor over the bottom screen, and clicking the touchpad touches it there.
+// cursor over the bottom screen, and clicking the touchpad touches it there. With The right stick as
+// the stylus on, the right stick drags a touch over it too, as on the DS (dsStylus, app/stylus_stick.h).
 
 #pragma once
 

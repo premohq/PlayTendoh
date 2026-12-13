@@ -49,6 +49,10 @@ jobs:
       - name: Home screen tiles
         run: CXX=clang++-18 bash tools/tests/test-tile-param.sh
 
+      # the right stick as the DS's and the 3DS's stylus (port/app/stylus_stick.h)
+      - name: The right stick as the stylus
+        run: CXX=clang++-18 bash tools/tests/test-stylus-stick.sh
+
       - name: String tables
         run: |
           python3 -B tools/tests/test-lang.py

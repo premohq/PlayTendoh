@@ -953,6 +953,14 @@ namespace ps5shell
 					Tr("Artwork around the screens, in every layout. Also in the in-game menu."),
 					Kind::Swatches),
 				"border");
+			const auto stylus = [&] {
+				// tr: a DS and 3DS setting: the right stick as the touch screen's stylus (DraStic has it), for Metroid Prime Hunters' aiming
+				own(toggle("dsstylus", Tr("The right stick as the stylus"), hand.dsStylus, Tr("Push it to drag a touch on the bottom screen."),
+					Tr("Pushing the right stick touches the middle of the bottom screen and drags as you push, for games that aim by touch. Let go to lift. Applies to the next game.")),
+					"dsStylus");
+			};
+			if (Is3ds())
+				stylus();
 			// the DS's touch, where its cursor lands and the right stick as the stylus (on System's page before
 			// System took the sound)
 			if (IsDs())
@@ -974,10 +982,7 @@ namespace ps5shell
 				own(choice("dstouchx", Tr("Touch, left or right"), touchOffsets, hand.dsTouchX + 20, touchHelp, touchHelp), "dsTouchX");
 				own(choice("dstouchy", Tr("Touch, up or down"), touchOffsets, hand.dsTouchY + 20, touchHelp, touchHelp), "dsTouchY");
 				own(choice("dstouchscale", Tr("Touch, scale"), touchScales, hand.dsTouchScale - 50, touchHelp, touchHelp), "dsTouchScale");
-				// tr: a DS setting: the right stick as the touch screen's stylus (DraStic has it), for Metroid Prime Hunters' aiming
-				own(toggle("dsstylus", Tr("The right stick as the stylus"), hand.dsStylus, Tr("Push it to drag a touch on the bottom screen."),
-					Tr("Pushing the right stick touches the middle of the bottom screen and drags as you push, for games that aim by touch. Let go to lift. Applies to the next game.")),
-					"dsStylus");
+				stylus();
 				endSub();
 			}
 		}
