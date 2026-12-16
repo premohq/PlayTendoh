@@ -391,12 +391,12 @@ msgstr "컨트롤러 테스트"
 #: port/app/buttons_menu.h:158
 #, menu
 msgid "Press any button, trigger or stick direction to see it here and on the controller. The test ends 3 seconds after the last one."
-msgstr ""
+msgstr "아무 버튼이나 트리거를 누르거나 스틱을 움직이면 여기와 컨트롤러 그림에 표시됩니다. 테스트는 마지막 입력 후 3초 뒤에 끝납니다."
 
 #: port/app/buttons_menu.h:159
 #, menu
 msgid "Press Cross to test this player's DualSense. The menu stays still while each button shows."
-msgstr ""
+msgstr "엑스 버튼을 눌러 이 플레이어의 DualSense를 테스트합니다. 각 버튼이 표시되는 동안 메뉴는 움직이지 않습니다."
 
 #: port/app/buttons_menu.h:168 port/app/side_menu.h:607 port/frontend/shell/pages.cpp:978
 #, menu
@@ -468,7 +468,7 @@ msgstr "문제 있음"
 #: port/app/compatibility.cpp:71
 msgctxt "status"
 msgid "Not playable"
-msgstr ""
+msgstr "플레이할 수 없음"
 
 #: port/app/emulator.cpp:374
 msgid "the PS5 Vulkan driver did not start"
@@ -532,19 +532,19 @@ msgstr "게임 때문에 중단했습니다"
 
 #: port/app/esde_get.cpp:190
 msgid "EmulationStation isn't on GitHub for this version yet. Try again after an update."
-msgstr ""
+msgstr "EmulationStation은 이 버전용이 GitHub에 아직 없습니다. 업데이트 후 다시 시도하세요."
 
 #: port/app/esde_get.cpp:191
 msgid "EmulationStation could not be downloaded. Is the PS5 online?"
-msgstr ""
+msgstr "EmulationStation을 다운로드할 수 없습니다. PS5가 온라인인가요?"
 
 #: port/app/esde_get.cpp:197
 msgid "Playtendeux runs from an image that can't be changed. Copy the es-de folder into it yourself."
-msgstr ""
+msgstr "Playtendeux는 변경할 수 없는 이미지에서 실행됩니다. es-de 폴더를 직접 복사하세요."
 
 #: port/app/esde_get.cpp:203
 msgid "EmulationStation needs {0} MB free on the drive Playtendeux is on"
-msgstr ""
+msgstr "EmulationStation에는 Playtendeux가 있는 드라이브에 {0}MB의 여유 공간이 필요합니다"
 
 #: port/app/esde_get.cpp:222 port/app/updates.cpp:505
 msgid "The download could not start"
@@ -552,7 +552,7 @@ msgstr "다운로드를 시작하지 못했습니다"
 
 #: port/app/esde_get.cpp:239
 msgid "Stopped"
-msgstr ""
+msgstr "정지됨"
 
 #: port/app/esde_get.cpp:239 port/app/updates.cpp:524
 msgid "The download did not finish: is the PS5 online?"
@@ -568,7 +568,7 @@ msgstr "압축을 풀지 못했습니다: {0}"
 
 #: port/app/esde_get.cpp:271
 msgid "EmulationStation could not be installed ({0})"
-msgstr ""
+msgstr "EmulationStation을 설치할 수 없습니다({0})"
 
 #: port/app/esde_get.cpp:292 port/app/pack_updates.cpp:194 port/app/updates.cpp:623
 msgid "GitHub could not be found: is the PS5 online?"
@@ -576,15 +576,15 @@ msgstr "GitHub를 찾을 수 없습니다. PS5가 온라인인지 확인하세�
 
 #: port/app/esde_get.cpp:349
 msgid "EmulationStation is downloading"
-msgstr ""
+msgstr "EmulationStation을 다운로드하는 중"
 
 #: port/app/esde_get.cpp:355
 msgid "Playtendeux runs from an image that can't be changed"
-msgstr ""
+msgstr "Playtendeux는 변경할 수 없는 이미지에서 실행됩니다"
 
 #: port/app/esde_get.cpp:361
 msgid "Its folder could not be removed"
-msgstr ""
+msgstr "폴더를 삭제할 수 없습니다"
 
 #: port/app/forwarders.cpp:153
 msgid "Home screen tiles need elfldr, which is not answering on port 9021. Load elfldr, then try again."
@@ -1370,7 +1370,7 @@ msgstr "성능 오버레이"
 #: port/app/ingame.cpp:257
 #, menu
 msgid "Shows the frame rate, CPU and memory use in a corner. Settings > Graphics chooses which corner and what it shows."
-msgstr ""
+msgstr "프레임 레이트, CPU 및 메모리 사용량을 모서리에 표시합니다. 설정 > 그래픽에서 모서리와 표시 항목을 선택합니다."
 
 #: port/app/ingame.cpp:258 port/frontend/shell/settings.cpp:775
 #, menu
@@ -1706,12 +1706,12 @@ msgstr "GamePad 화면"
 #: port/app/ingame.cpp:396 port/app/ingame3ds.cpp:903
 #, menu
 msgid "Settings for this game only"
-msgstr ""
+msgstr "이 게임에만 적용되는 설정"
 
 #: port/app/ingame.cpp:397 port/app/ingame3ds.cpp:904
 #, menu
 msgid "On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start."
-msgstr ""
+msgstr "켜면: 이 게임은 자체 설정을 유지하며 여기서 변경한 내용이 그대로 적용됩니다. 끄면: 다음 시작부터 시스템 설정을 사용합니다."
 
 #: port/app/ingame.cpp:400 port/app/ingame3ds.cpp:878 port/eden/ingame.cpp:652
 #, menu
@@ -1806,7 +1806,7 @@ msgstr "{0}의 세이브 데이터"
 #: port/app/ingame3ds.cpp:211
 #, menu
 msgid "Auto"
-msgstr ""
+msgstr "자동"
 
 #. the Buttons page's Controller row: the game's own choice, the console's pad, a special controller
 #: port/app/ingame3ds.cpp:211 port/frontend/shell/porpoise_rows.cpp:292
@@ -1818,47 +1818,47 @@ msgstr "표준"
 #: port/app/ingame3ds.cpp:211
 #, menu
 msgid "Arkanoid paddle"
-msgstr ""
+msgstr "Arkanoid 패들"
 
 #: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Turn the knob"
-msgstr ""
+msgstr "노브 돌리기"
 
 #: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Fire"
-msgstr ""
+msgstr "발사"
 
 #: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Aim"
-msgstr ""
+msgstr "조준"
 
 #: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Aim at the middle"
-msgstr ""
+msgstr "중앙 조준"
 
 #: port/app/ingame3ds.cpp:214
 #, menu
 msgid "Shoot away from the screen"
-msgstr ""
+msgstr "화면 밖으로 발사"
 
 #: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Cursor"
-msgstr ""
+msgstr "커서"
 
 #: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Turbo"
-msgstr ""
+msgstr "터보"
 
 #: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Pause"
-msgstr ""
+msgstr "일시 정지"
 
 #. the hints of Settings > Finding games > Where games were found
 #: port/app/ingame3ds.cpp:215 port/frontend/shell/firststart.cpp:386 port/frontend/shell/firststart.cpp:388 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2093 port/frontend/shell/shell.cpp:2112
@@ -1869,57 +1869,57 @@ msgstr "이동"
 #: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Left button"
-msgstr ""
+msgstr "왼쪽 버튼"
 
 #: port/app/ingame3ds.cpp:215
 #, menu
 msgid "Right button"
-msgstr ""
+msgstr "오른쪽 버튼"
 
 #. {0} is a number on the Power Pad's mat
 #: port/app/ingame3ds.cpp:217 port/app/ingame3ds.cpp:224
 #, menu
 msgid "Mat {0}"
-msgstr ""
+msgstr "매트 {0}"
 
 #. {0} is a number on the Power Pad's mat
 #: port/app/ingame3ds.cpp:217
 #, menu
 msgid "Tilt"
-msgstr ""
+msgstr "기울이기"
 
 #. the DualSense's inputs for a special controller
 #: port/app/ingame3ds.cpp:219
 #, menu
 msgid "Touchpad, left stick or D-pad"
-msgstr ""
+msgstr "터치패드, 왼쪽 스틱 또는 방향 패드"
 
 #. the DualSense's inputs for a special controller
 #: port/app/ingame3ds.cpp:219
 #, menu
 msgid "Touchpad, motion or right stick"
-msgstr ""
+msgstr "터치패드, 모션 또는 오른쪽 스틱"
 
 #. the DualSense's inputs for a special controller
 #: port/app/ingame3ds.cpp:219
 #, menu
 msgid "Touchpad or left stick"
-msgstr ""
+msgstr "터치패드 또는 왼쪽 스틱"
 
 #: port/app/ingame3ds.cpp:220
 #, menu
 msgid "Cross or R2"
-msgstr ""
+msgstr "엑스 버튼 또는 R2"
 
 #: port/app/ingame3ds.cpp:220
 #, menu
 msgid "Circle or L2"
-msgstr ""
+msgstr "원 버튼 또는 L2"
 
 #: port/app/ingame3ds.cpp:220
 #, menu
 msgid "Tilt or turn the DualSense"
-msgstr ""
+msgstr "DualSense를 기울이거나 돌리기"
 
 #. the 3DS's screen layouts
 #: port/app/ingame3ds.cpp:266 port/frontend/shell/settings.cpp:67
@@ -2054,27 +2054,27 @@ msgstr "위 화면만 있을 때도 터치패드로 아래 화면을 터치하�
 #: port/app/ingame3ds.cpp:659
 #, menu
 msgid "How big the picture is on the TV, and its shape."
-msgstr ""
+msgstr "TV에 표시되는 화면의 크기와 모양입니다."
 
 #: port/app/ingame3ds.cpp:660 port/frontend/shell/settings.cpp:683
 #, menu
 msgid "Size"
-msgstr ""
+msgstr "크기"
 
 #: port/app/ingame3ds.cpp:661 port/frontend/shell/settings.cpp:684
 #, menu
 msgid "Fit makes it as large as the screen allows. Whole pixels keeps every pixel the same size, with a frame around it. Fill screen stretches it edge to edge."
-msgstr ""
+msgstr "화면에 맞춤은 화면이 허용하는 만큼 크게 합니다. 정수 배율은 모든 픽셀을 같은 크기로 유지하고 주변에 테두리를 둡니다. 화면 채우기는 가장자리까지 늘립니다."
 
 #: port/app/ingame3ds.cpp:662 port/frontend/shell/settings.cpp:686
 #, menu
 msgid "Shape"
-msgstr ""
+msgstr "모양"
 
 #: port/app/ingame3ds.cpp:663 port/frontend/shell/settings.cpp:687
 #, menu
 msgid "Original is the console's own. 4:3 is an old TV's. Square pixels shows them as the game draws them."
-msgstr ""
+msgstr "원래 비율은 콘솔 자신의 것입니다. 4:3은 예전 TV의 비율입니다. 정사각형 픽셀은 게임이 그리는 대로 보여 줍니다."
 
 #: port/app/ingame3ds.cpp:673 port/frontend/shell/settings.cpp:263 port/frontend/shell/settings.cpp:341 port/frontend/shell/settings.cpp:554 port/frontend/shell/settings.cpp:2125
 #, menu
@@ -2086,12 +2086,12 @@ msgstr "에뮬레이터"
 #, menu
 msgid "{0} option"
 msgid_plural "{0} options"
-msgstr[0] ""
+msgstr[0] "옵션 {0}개"
 
 #: port/app/ingame3ds.cpp:674
 #, menu
 msgid "Every option of this console's emulator. Changes apply now and are kept for every game on it."
-msgstr ""
+msgstr "이 콘솔 에뮬레이터의 모든 옵션입니다. 바로 적용되며, 이 콘솔의 모든 게임에 유지됩니다."
 
 #: port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694
 #, menu
@@ -2236,7 +2236,7 @@ msgstr "치트"
 #: port/app/ingame3ds.cpp:740
 #, menu
 msgid "The game's cheats, from cheats/<game file>.cht in its system's folder (RetroArch's format)."
-msgstr ""
+msgstr "게임의 치트입니다. 시스템 폴더의 cheats/<게임 파일>.cht에서 가져옵니다(RetroArch 형식)."
 
 #: port/app/ingame3ds.cpp:741
 #, menu
@@ -2262,18 +2262,18 @@ msgstr "이 게임에는 치트가 없음"
 #: port/app/ingame3ds.cpp:749
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
-msgstr ""
+msgstr "라이브러리의 게임 설정에서 치트를 받거나, .cht 파일을 시스템의 cheats 폴더에 넣은 다음 게임을 다시 시작하세요."
 
 #: port/app/ingame3ds.cpp:750
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
-msgstr ""
+msgstr "라이브러리의 게임 설정에서 치트를 받거나 {0}/melonds/cheats/<게임 파일>.mch에 넣은 다음 게임을 다시 시작하세요."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/app/ingame3ds.cpp:752
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
-msgstr ""
+msgstr "라이브러리의 게임 설정에서 치트를 받거나 {0}/azahar/cheats/<타이틀 ID>.txt에 넣은 다음 게임을 다시 시작하세요."
 
 #. how many of the game's cheats are on: {0} of {1}
 #: port/app/ingame3ds.cpp:755
@@ -2376,7 +2376,7 @@ msgstr "사운드"
 #: port/app/ingame3ds.cpp:807
 #, menu
 msgid "The game's sound, and the emulator's sound options."
-msgstr ""
+msgstr "게임의 소리와 에뮬레이터의 소리 옵션입니다."
 
 #: port/app/ingame3ds.cpp:814
 #, menu
@@ -2457,7 +2457,7 @@ msgstr "모든 버튼을 콘솔의 원래 배치로 되돌립니다. 길게 눌�
 #: port/app/ingame3ds.cpp:861
 #, menu
 msgid "Auto: {0}"
-msgstr ""
+msgstr "자동: {0}"
 
 #. the Buttons page's row that plugs a special controller in, for this game: Auto, Standard, the Zapper...
 #: port/app/ingame3ds.cpp:863 port/frontend/shell/porpoise_rows.cpp:308
@@ -2468,23 +2468,23 @@ msgstr "컨트롤러"
 #: port/app/ingame3ds.cpp:864
 #, menu
 msgid "The controller plugged into the console for this game. Auto picks the one the game was made for, such as the Zapper for Duck Hunt."
-msgstr ""
+msgstr "이 게임에 연결된 컨트롤러입니다. 자동은 Duck Hunt의 Zapper처럼 게임에 맞는 컨트롤러를 선택합니다."
 
 #: port/app/ingame3ds.cpp:868
 #, menu
 msgid "What the DualSense does for the controller plugged in."
-msgstr ""
+msgstr "연결된 컨트롤러로서 DualSense가 하는 일입니다."
 
 #. a row that takes how the DualSense is held now as level, for a game played by tilting it
 #: port/app/ingame3ds.cpp:871
 #, menu
 msgid "Level the motion"
-msgstr ""
+msgstr "모션 맞추기"
 
 #: port/app/ingame3ds.cpp:872
 #, menu
 msgid "Hold the DualSense as you like to play, then press Cross. The game sees it as held level from there."
-msgstr ""
+msgstr "플레이할 때처럼 DualSense를 잡은 다음 엑스 버튼을 누르세요. 게임에서는 그 순간부터 수평을 유지한 것으로 인식합니다."
 
 #: port/app/ingame3ds.cpp:885
 #, menu
@@ -2534,7 +2534,7 @@ msgstr "슬롯 {0} 비어 있음"
 #: port/app/ingame3ds.cpp:931
 #, menu
 msgid "Reset"
-msgstr ""
+msgstr "리셋"
 
 #. Settings > Game files > One folder: {0} names the systems whose files move: "Wii U, Nintendo 3DS"
 #. Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
@@ -2548,7 +2548,7 @@ msgstr "엑스 버튼 길게 누르기"
 #: port/app/ingame3ds.cpp:932
 #, menu
 msgid "Restarts the game, as the console's reset button does. What isn't saved is lost."
-msgstr ""
+msgstr "게임을 다시 시작합니다. 콘솔의 리셋 버튼과 같습니다. 저장하지 않은 내용은 사라집니다."
 
 #: port/app/ingame3ds.cpp:938
 #, menu
@@ -2628,17 +2628,17 @@ msgstr "왼쪽으로 90°"
 #: port/app/ingame3ds.h:84
 #, menu
 msgid "Fit"
-msgstr ""
+msgstr "화면에 맞춤"
 
 #: port/app/ingame3ds.h:84
 #, menu
 msgid "Whole pixels"
-msgstr ""
+msgstr "정수 배율"
 
 #: port/app/ingame3ds.h:84
 #, menu
 msgid "Fill screen"
-msgstr ""
+msgstr "화면 채우기"
 
 #. the 3DS borders' names (artwork around the screens)
 #: port/app/ingame3ds.h:187 port/frontend/shell/settings.cpp:54
@@ -3036,7 +3036,7 @@ msgstr "셰이더: {0}/{1}"
 #: port/app/loading_screen.h:72
 #, menu
 msgid "Pipelines: {0} of {1}"
-msgstr ""
+msgstr "파이프라인: {0}/{1}"
 
 #: port/app/loading_screen.h:80
 #, menu
@@ -3101,59 +3101,59 @@ msgstr "사전 릴리스 {0}"
 #: port/app/quotes.h:31
 #, menu
 msgid "On my business card, I am a corporate president. In my mind, I am a game developer. But in my heart, I am a gamer."
-msgstr ""
+msgstr "명함 위의 저는 회사 사장입니다. 머릿속의 저는 게임 개발자입니다. 하지만 마음속의 저는 게이머입니다."
 
 #: port/app/quotes.h:33
 #, menu
 msgid "Above all, video games are meant to be just one thing: fun."
-msgstr ""
+msgstr "무엇보다도 비디오 게임은 단 하나, 재미있어야 합니다."
 
 #: port/app/quotes.h:35
 #, menu
 msgid "A good idea is something that does not solve just one single problem, but rather can solve multiple problems at once."
-msgstr ""
+msgstr "좋은 아이디어란 문제 하나만 푸는 것이 아니라 여러 문제를 한꺼번에 풀 수 있는 것입니다."
 
 #: port/app/quotes.h:37
 #, menu
 msgid "A delayed game is eventually good, but a rushed game is forever bad."
-msgstr ""
+msgstr "연기된 게임은 결국 좋아지지만, 서둘러 낸 게임은 영원히 나쁘다."
 
 #: port/app/quotes.h:38
 #, menu
 msgid "If it's really nice outside, you should go play outside."
-msgstr ""
+msgstr "밖에 날씨가 정말 좋으면 나가서 놀아야 합니다."
 
 #: port/app/quotes.h:39
 #, menu
 msgid "My name is Reggie. I'm about kicking ass, I'm about taking names, and we're about making games."
-msgstr ""
+msgstr "제 이름은 레지입니다. 저는 혼내 주러 왔고, 이름을 적으러 왔으며, 우리는 게임을 만들러 왔습니다."
 
 #: port/app/quotes.h:41
 #, menu
 msgid "My body is ready."
-msgstr ""
+msgstr "My body is ready."
 
 #: port/app/quotes.h:43
 #, menu
 msgid "Creating what you love is the easiest way to grasp how to make something entertaining."
-msgstr ""
+msgstr "좋아하는 것을 만드는 것이 재미있는 것을 만드는 법을 익히는 가장 쉬운 길입니다."
 
 #: port/app/quotes.h:45
 #, menu
 msgid "Lateral thinking with withered technology."
-msgstr ""
+msgstr "무르익은 기술의 수평적 사고."
 
 #. a quote's words in quotation marks, on a game's loading screen: use your language's marks
 #: port/app/quotes.h:53
 #, menu
 msgid "“{0}”"
-msgstr ""
+msgstr "“{0}”"
 
 #. under a quote on a game's loading screen, for a line long said to be theirs whose source is not known: {0} is the name
 #: port/app/quotes.h:60
 #, menu
 msgid "Often credited to {0}"
-msgstr ""
+msgstr "흔히 {0}의 말로 알려져 있습니다"
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
 #: port/app/remote_menu.h:29 port/frontend/shell/settings.cpp:1992 port/frontend/shell/settings.cpp:1994 port/frontend/shell/settings.cpp:4157
@@ -3225,12 +3225,12 @@ msgstr "링이 다 찰 때까지 엑스 버튼을 길게 누르세요."
 #: port/app/side_menu.h:588
 #, menu
 msgid "Your controller"
-msgstr ""
+msgstr "내 컨트롤러"
 
 #: port/app/side_menu.h:590
 #, menu
 msgid "Each button shows the console's button it presses."
-msgstr ""
+msgstr "각 버튼이 콘솔의 어떤 버튼인지 보여줍니다."
 
 #: port/app/update_files.cpp:93
 msgid "the download has no eboot.bin"
@@ -3238,7 +3238,7 @@ msgstr "다운로드한 파일에 eboot.bin이 없습니다"
 
 #: port/app/update_files.cpp:93
 msgid "the download has no {0}"
-msgstr ""
+msgstr "다운로드에 {0}이(가) 없습니다"
 
 #: port/app/update_files.cpp:118
 msgid "{0} could not be written (is /data full?)"
@@ -3678,11 +3678,11 @@ msgstr "PS5에 이 Wii U 게임에 쓸 메모리가 남지 않아 게임을 끝�
 
 #: port/desktop/main.cpp:53
 msgid "This system's emulator is not in the desktop version of Playtendeux yet. Its games, settings and saves stay as they are."
-msgstr ""
+msgstr "이 콘솔의 에뮬레이터는 아직 데스크톱판 Playtendeux에 없습니다. 게임, 설정, 세이브 데이터는 그대로입니다."
 
 #: port/desktop/unported.cpp:192 port/desktop/unported.cpp:222 port/desktop/unported.cpp:227 port/desktop/unported.cpp:243 port/switch2/unported.cpp:193 port/switch2/unported.cpp:223 port/switch2/unported.cpp:228 port/switch2/unported.cpp:244
 msgid "The Wii U side is not in this copy of Playtendeux yet."
-msgstr ""
+msgstr "Wii U 모드는 이 Playtendeux에 아직 없습니다."
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
@@ -4028,40 +4028,40 @@ msgstr "타이틀"
 
 #: port/frontend/shell/cheat_rows.cpp:22
 msgid "From libretro-database, by the game file's name."
-msgstr ""
+msgstr "libretro-database에서, 게임 파일 이름으로 찾습니다."
 
 #: port/frontend/shell/cheat_rows.cpp:23
 msgid "From Sharkive, by the game's title ID."
-msgstr ""
+msgstr "Sharkive에서, 게임 타이틀 ID로 찾습니다."
 
 #: port/frontend/shell/cheat_rows.cpp:24
 msgid "From switch-cheats-db, for every version of the game."
-msgstr ""
+msgstr "switch-cheats-db에서, 게임의 모든 버전용입니다."
 
 #: port/frontend/shell/cheat_rows.cpp:25
 msgid "From codes.rc24.xyz, by the disc's ID."
-msgstr ""
+msgstr "codes.rc24.xyz에서, 디스크 ID로 찾습니다."
 
 #: port/frontend/shell/cheat_rows.cpp:37
 msgid "Fetch cheats automatically"
-msgstr ""
+msgstr "치트 자동 가져오기"
 
 #: port/frontend/shell/cheat_rows.cpp:40
 msgid "Cheats for every game in your library, each off until you turn it on."
-msgstr ""
+msgstr "라이브러리의 모든 게임 치트를 가져옵니다. 켤 때까지 모두 꺼져 있습니다."
 
 #: port/frontend/shell/cheat_rows.cpp:41
 msgid "Downloads cheats for every game on the systems that have them: NES, SNES, the Game Boys, N64, DS, 3DS, Switch, GameCube and Wii. Each cheat is off until you turn it on in the game's settings or the in-game menu. Cheats can crash a game or spoil a save: save first."
-msgstr ""
+msgstr "치트가 있는 콘솔의 모든 게임에 치트를 다운로드합니다: NES, SNES, Game Boy, N64, DS, 3DS, Switch, GameCube, Wii. 각 치트는 게임 설정이나 게임 내 메뉴에서 켤 때까지 꺼져 있습니다. 치트 때문에 게임이 멈추거나 세이브가 손상될 수 있으니 먼저 저장하세요."
 
 #: port/frontend/shell/cheat_rows.cpp:83
 msgid "Get cheats"
-msgstr ""
+msgstr "치트 가져오기"
 
 #: port/frontend/shell/cheat_rows.cpp:84
 msgid "{0} cheat"
 msgid_plural "{0} cheats"
-msgstr[0] ""
+msgstr[0] "치트 {0}개"
 
 #: port/frontend/shell/cheat_rows.cpp:85 port/frontend/shell/settings.cpp:1300 port/frontend/shell/shares.cpp:295 port/frontend/shell/shell.cpp:3374
 msgid "Looking…"
@@ -4069,11 +4069,11 @@ msgstr "찾는 중…"
 
 #: port/frontend/shell/cheat_rows.cpp:86
 msgid "None found"
-msgstr ""
+msgstr "찾은 치트 없음"
 
 #: port/frontend/shell/cheat_rows.cpp:87
 msgid "Not reached: is the PS5 online?"
-msgstr ""
+msgstr "연결되지 않았습니다. PS5가 온라인인가요?"
 
 #: port/frontend/shell/cheat_rows.cpp:88 port/frontend/shell/settings.cpp:406
 msgid "Cross to download"
@@ -4081,49 +4081,49 @@ msgstr "엑스 버튼으로 다운로드"
 
 #: port/frontend/shell/cheat_rows.cpp:90
 msgid "Downloads this game's cheats, adding any new ones to what is here. Each is off until you turn it on. Cheats can crash a game or spoil a save: save first."
-msgstr ""
+msgstr "이 게임의 치트를 내려받아 기존 치트에 새로 받은 것을 더합니다. 각각은 켜기 전까지 꺼져 있습니다. 치트 때문에 게임이 죽거나 세이브가 망가질 수 있으니 먼저 세이브하세요."
 
 #: port/frontend/shell/cheat_rows.cpp:107
 msgid "Cheat"
-msgstr ""
+msgstr "치트"
 
 #: port/frontend/shell/cheat_rows.cpp:110
 msgid "Applies when the game starts. Turn it on or off while playing in the in-game menu's Cheats."
-msgstr ""
+msgstr "게임이 시작될 때 적용됩니다. 플레이 중에는 게임 내 메뉴의 치트에서 켜거나 끕니다."
 
 #: port/frontend/shell/cheat_rows.cpp:118
 msgid "{0} more in the in-game menu"
 msgid_plural "{0} more in the in-game menu"
-msgstr[0] ""
+msgstr[0] "게임 내 메뉴에 {0}개 더 있음"
 
 #: port/frontend/shell/cheat_rows.cpp:119
 msgid "Every cheat is listed in the in-game menu's Cheats."
-msgstr ""
+msgstr "모든 치트는 게임 내 메뉴의 치트에 나옵니다."
 
 #: port/frontend/shell/cheat_rows.cpp:128
 msgid "No cheats yet"
-msgstr ""
+msgstr "치트가 아직 없습니다"
 
 #: port/frontend/shell/cheat_rows.cpp:129
 msgid "Get cheats downloads them. Your own files work too."
-msgstr ""
+msgstr "치트 가져오기를 누르면 내려받습니다. 직접 준비한 파일도 됩니다."
 
 #. {0} is where the game's cheats file goes
 #: port/frontend/shell/cheat_rows.cpp:131
 msgid "Get cheats downloads them. Or put your own file at {0}."
-msgstr ""
+msgstr "치트 가져오기를 누르면 내려받습니다. 또는 {0}에 직접 파일을 넣으세요."
 
 #: port/frontend/shell/cheat_rows.cpp:149
 msgid "This game has no ID to look its cheats up by"
-msgstr ""
+msgstr "이 게임은 치트를 찾을 ID가 없습니다"
 
 #: port/frontend/shell/cheat_rows.cpp:154
 msgid "Looking for cheats…"
-msgstr ""
+msgstr "치트를 찾는 중…"
 
 #: port/frontend/shell/cheat_rows.cpp:172
 msgid "The cheat could not be saved: {0}"
-msgstr ""
+msgstr "치트를 저장할 수 없습니다: {0}"
 
 #: port/frontend/shell/discover.cpp:125 port/frontend/shell/installs.cpp:351
 msgid "Looking in {0}…"
@@ -4132,23 +4132,23 @@ msgstr "{0}에서 찾는 중…"
 #: port/frontend/shell/discover.cpp:172
 msgid "Copied {0} file into place"
 msgid_plural "Copied {0} files into place"
-msgstr[0] ""
+msgstr[0] "파일 {0}개를 제자리에 복사했습니다"
 
 #. a toast after Playtendeux found games by itself: {1} is a console, {2} where ("USB drive 1 / roms")
 #: port/frontend/shell/discover.cpp:265
 msgid "Found {0} {1} game in {2}"
 msgid_plural "Found {0} {1} games in {2}"
-msgstr[0] ""
+msgstr[0] "{2}에서 {1} 게임 {0}개를 찾았습니다"
 
 #: port/frontend/shell/discover.cpp:268
 msgid "Found {0} file to copy into place: see Settings > Finding games"
 msgid_plural "Found {0} files to copy into place: see Settings > Finding games"
-msgstr[0] ""
+msgstr[0] "복사할 파일 {0}개를 찾았습니다: 설정 > 게임 찾기를 확인하세요"
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
 #: port/frontend/shell/discover.cpp:290
 msgid "Switch title keys"
-msgstr ""
+msgstr "Switch 타이틀 키"
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
 #: port/frontend/shell/discover.cpp:290 port/frontend/shell/setup.cpp:450
@@ -4158,7 +4158,7 @@ msgstr "Switch 키"
 #: port/frontend/shell/discover.cpp:291
 msgid "Switch firmware ({0} file)"
 msgid_plural "Switch firmware ({0} files)"
-msgstr[0] ""
+msgstr[0] "Switch 펌웨어 (파일 {0}개)"
 
 #: port/frontend/shell/discover.cpp:292 port/frontend/shell/settings.cpp:1355 port/frontend/shell/setup.cpp:341
 msgid "Wii U disc keys"
@@ -4167,14 +4167,14 @@ msgstr "Wii U 디스크 키"
 #. a console's BIOS file found to copy: {0} is the console, {1} its file's name
 #: port/frontend/shell/discover.cpp:297
 msgid "{0} BIOS ({1})"
-msgstr ""
+msgstr "{0} BIOS ({1})"
 
 #. after the first three of what was found: "Switch keys, GBA BIOS, DS BIOS and 2 more"
 #. Settings > Game files: where Playtendeux found a system's games, and how many places besides
 #: port/frontend/shell/discover.cpp:307 port/frontend/shell/discover.cpp:341 port/frontend/shell/firststart.cpp:850
 msgid "and {0} more"
 msgid_plural "and {0} more"
-msgstr[0] ""
+msgstr[0] "외 {0}개"
 
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
@@ -4186,12 +4186,12 @@ msgstr "{0}에 있음"
 #. {0} is the system's own games folder
 #: port/frontend/shell/discover.cpp:345
 msgid "Its own folder, {0}, and where Playtendeux found its games. Cross picks one folder of your own instead."
-msgstr ""
+msgstr "자체 폴더 {0} 및 Playtendeux가 게임을 찾은 위치입니다. 엑스 버튼을 누르면 대신 직접 폴더 하나를 고릅니다."
 
 #. a toast after the player asked Playtendeux to stop using a place: {0} is a console, {1} where
 #: port/frontend/shell/discover.cpp:377
 msgid "{0}: not looking in {1} any more"
-msgstr ""
+msgstr "{0}: 더 이상 {1}을(를) 보지 않습니다"
 
 #. the first start's steps, as the bar at the top right names them
 #: port/frontend/shell/firststart.cpp:31 port/frontend/shell/settings.cpp:214 port/frontend/shell/settings.cpp:703 port/frontend/shell/settings.cpp:1099 port/frontend/shell/settings.cpp:1144 port/frontend/shell/settings.cpp:1269 port/frontend/shell/settings.cpp:2597
@@ -4207,20 +4207,20 @@ msgstr "손쉬운 사용"
 #. the first start's steps, as the bar at the top right names them
 #: port/frontend/shell/firststart.cpp:31
 msgid "Reports"
-msgstr ""
+msgstr "보고서"
 
 #: port/frontend/shell/firststart.cpp:32
 msgid "Looking"
-msgstr ""
+msgstr "찾는 중"
 
 #: port/frontend/shell/firststart.cpp:32
 msgid "Files"
-msgstr ""
+msgstr "파일"
 
 #. the Setup check's folded groups: optional checks and ready ones
 #: port/frontend/shell/firststart.cpp:32 port/frontend/shell/setup.cpp:785 port/frontend/shell/setup.cpp:847
 msgid "Ready"
-msgstr ""
+msgstr "준비됨"
 
 #. after EmulationStation is picked as the launcher on the first start or in Settings
 #: port/frontend/shell/firststart.cpp:171 port/frontend/shell/orbit.cpp:595 port/frontend/shell/settings.cpp:2721
@@ -4229,12 +4229,12 @@ msgstr "다음에 Playtendeux를 시작하면 EmulationStation이 열립니다. 
 
 #: port/frontend/shell/firststart.cpp:175 port/frontend/shell/orbit.cpp:601
 msgid "Downloading EmulationStation. It opens next time Playtendeux starts."
-msgstr ""
+msgstr "EmulationStation을 내려받는 중입니다. 다음에 Playtendeux를 시작하면 열립니다."
 
 #. the first start: Triangle makes every word a size larger, or back
 #: port/frontend/shell/firststart.cpp:391
 msgid "Normal text"
-msgstr ""
+msgstr "일반 글자"
 
 #. the first start: Triangle makes every word a size larger, or back
 #: port/frontend/shell/firststart.cpp:391 port/frontend/shell/firststart.cpp:691 port/frontend/shell/settings.cpp:1798
@@ -4244,28 +4244,28 @@ msgstr "큰 텍스트"
 #. the first start's setup: Cross on its last step
 #: port/frontend/shell/firststart.cpp:393
 msgid "Start playing"
-msgstr ""
+msgstr "시작하기"
 
 #: port/frontend/shell/firststart.cpp:394
 msgid "Go on without waiting"
-msgstr ""
+msgstr "기다리지 않고 계속"
 
 #: port/frontend/shell/firststart.cpp:395
 msgid "Turn on or off"
-msgstr ""
+msgstr "켜거나 끕니다"
 
 #. the first start's first question
 #: port/frontend/shell/firststart.cpp:496
 msgid "Which language?"
-msgstr ""
+msgstr "어떤 언어로 할까요?"
 
 #: port/frontend/shell/firststart.cpp:497
 msgid "Playtendeux speaks your PS5's language. Pick another if you like."
-msgstr ""
+msgstr "Playtendeux는 PS5의 언어를 사용합니다. 원하면 다른 언어를 고르세요."
 
 #: port/frontend/shell/firststart.cpp:497
 msgid "Playtendeux speaks your system's language. Pick another if you like."
-msgstr ""
+msgstr "Playtendeux는 시스템의 언어를 사용합니다. 원하면 다른 언어를 고르세요."
 
 #. the first start's languages: a tag on the PS5's own language (on a computer or a phone, the system's)
 #: port/frontend/shell/firststart.cpp:517 port/frontend/shell/pages.cpp:1337
@@ -4279,17 +4279,17 @@ msgstr "시스템"
 
 #: port/frontend/shell/firststart.cpp:534
 msgid "Change it later in Settings > Language."
-msgstr ""
+msgstr "나중에 설정 > 언어에서 변경할 수 있습니다."
 
 #. the first start's question: the Library's layouts (Classic, Orbit) or EmulationStation
 #: port/frontend/shell/firststart.cpp:540
 msgid "How do you want to browse your games?"
-msgstr ""
+msgstr "게임을 어떻게 둘러볼까요?"
 
 #. the first start's question: the Library's layouts (Classic, Orbit) or EmulationStation
 #: port/frontend/shell/firststart.cpp:540
 msgid "Your games, saves and settings are the same in each."
-msgstr ""
+msgstr "게임, 세이브, 설정은 어떤 배치에서도 같습니다."
 
 #: port/frontend/shell/firststart.cpp:547 port/frontend/shell/orbit.cpp:769 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1716
 msgid "Classic"
@@ -4317,43 +4317,43 @@ msgstr "EmulationStation"
 #. the first start's layouts: EmulationStation, downloaded when the setup is done
 #: port/frontend/shell/firststart.cpp:550
 msgid "ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here."
-msgstr ""
+msgstr "ES-DE의 메뉴와 테마입니다. 설정을 마치면 다운로드됩니다(약 850 MB). 게임은 그대로 여기서 플레이합니다."
 
 #: port/frontend/shell/firststart.cpp:577
 msgid "Change it later in Settings > Launcher > Layout."
-msgstr ""
+msgstr "나중에 설정 > 런처 > 배치에서 변경할 수 있습니다."
 
 #. the first start's question: which of the PS5's buttons is a Nintendo controller's A
 #: port/frontend/shell/firststart.cpp:583
 msgid "Which button is A?"
-msgstr ""
+msgstr "어느 버튼이 A입니까?"
 
 #. the first start's question: which of the PS5's buttons is a Nintendo controller's A
 #: port/frontend/shell/firststart.cpp:583
 msgid "For every game. In Playtendeux's menus, Cross always chooses."
-msgstr ""
+msgstr "모든 게임에 적용됩니다. Playtendeux의 메뉴에서는 엑스 버튼이 항상 확정합니다."
 
 #. the first start's buttons question: the two choices
 #: port/frontend/shell/firststart.cpp:617
 msgid "Circle is A"
-msgstr ""
+msgstr "원 버튼이 A"
 
 #. the first start's buttons question: the two choices
 #: port/frontend/shell/firststart.cpp:617
 msgid "Cross is A"
-msgstr ""
+msgstr "엑스 버튼이 A"
 
 #: port/frontend/shell/firststart.cpp:619
 msgid "Where A is on a Nintendo controller: on the right."
-msgstr ""
+msgstr "Nintendo 컨트롤러에서 A가 있는 곳은 오른쪽입니다."
 
 #: port/frontend/shell/firststart.cpp:619
 msgid "Where most PlayStation games confirm: at the bottom."
-msgstr ""
+msgstr "대부분의 PlayStation 게임에서 확정하는 곳은 아래쪽입니다."
 
 #: port/frontend/shell/firststart.cpp:623
 msgid "Change it later in each system's Controls."
-msgstr ""
+msgstr "나중에 각 시스템의 조작에서 변경할 수 있습니다."
 
 #. the first start's question: whether the app may send reports of how games run to the project
 #: port/frontend/shell/firststart.cpp:628 port/frontend/shell/reports.cpp:88
@@ -4362,7 +4362,7 @@ msgstr "Playtendeux 개선에 도움을 주시겠어요?"
 
 #: port/frontend/shell/firststart.cpp:629
 msgid "When a game ends, Playtendeux can send a short report on how it ran. Nothing is sent while you play."
-msgstr ""
+msgstr "게임이 끝나면 Playtendeux가 실행 상태에 대한 짧은 보고서를 보낼 수 있습니다. 플레이 중에는 아무것도 보내지 않습니다."
 
 #: port/frontend/shell/firststart.cpp:640 port/frontend/shell/reports.cpp:144
 msgid "Yes, send reports"
@@ -4375,40 +4375,40 @@ msgstr "나중에"
 
 #: port/frontend/shell/firststart.cpp:642
 msgid "The game, how it ran and its settings, to fix problems and grow the list of working games."
-msgstr ""
+msgstr "문제를 고치고 정상 작동하는 게임 목록을 늘리기 위해 게임, 실행 상태, 설정을 보냅니다."
 
 #: port/frontend/shell/firststart.cpp:643
 msgid "Nothing is sent. You can turn it on any time."
-msgstr ""
+msgstr "아무것도 보내지 않습니다. 언제든지 켤 수 있습니다."
 
 #: port/frontend/shell/firststart.cpp:658
 msgid "What a report never has"
-msgstr ""
+msgstr "보고서에 절대 없는 것"
 
 #: port/frontend/shell/firststart.cpp:660
 msgid "Your PSN name or ID, your console's serial or addresses, your accounts, folders, saves or game list."
-msgstr ""
+msgstr "PSN 이름이나 ID, 콘솔의 일련번호나 주소, 계정, 폴더, 세이브, 게임 목록은 없습니다."
 
 #: port/frontend/shell/firststart.cpp:661
 msgid "Scan the code for every field a report has."
-msgstr ""
+msgstr "코드를 스캔하면 보고서에 담기는 모든 항목을 볼 수 있습니다."
 
 #: port/frontend/shell/firststart.cpp:663
 msgid "Change it later in Settings > Accounts and updates > Send reports."
-msgstr ""
+msgstr "나중에 설정 > 계정과 업데이트 > 보고서 보내기에서 변경할 수 있습니다."
 
 #. the first start's question: larger text, high contrast, less motion
 #: port/frontend/shell/firststart.cpp:679
 msgid "Make Playtendeux easier to see?"
-msgstr ""
+msgstr "Playtendeux를 보기 쉽게 만들까요?"
 
 #: port/frontend/shell/firststart.cpp:680
 msgid "Turn on whatever helps, or go on. Triangle makes the text larger on any of these screens."
-msgstr ""
+msgstr "도움이 되는 것만 켜거나 그대로 진행하세요. 세모 버튼으로 이 화면들의 글자를 크게 만들 수 있습니다."
 
 #: port/frontend/shell/firststart.cpp:691 port/frontend/shell/settings.cpp:1798
 msgid "Every word a size larger, in every menu."
-msgstr ""
+msgstr "모든 메뉴의 모든 글자가 한 단계 커집니다."
 
 #: port/frontend/shell/firststart.cpp:692 port/frontend/shell/settings.cpp:1800
 msgid "High contrast"
@@ -4416,7 +4416,7 @@ msgstr "고대비"
 
 #: port/frontend/shell/firststart.cpp:692 port/frontend/shell/settings.cpp:1800
 msgid "Solid panels, text at full strength and a thicker focus ring."
-msgstr ""
+msgstr "불투명한 패널, 또렷한 글자, 더 두꺼운 선택 테두리."
 
 #: port/frontend/shell/firststart.cpp:693 port/frontend/shell/settings.cpp:1802
 msgid "Reduce motion"
@@ -4424,7 +4424,7 @@ msgstr "모션 감소"
 
 #: port/frontend/shell/firststart.cpp:693 port/frontend/shell/settings.cpp:1802
 msgid "Fades instead of movement, and a background that keeps still."
-msgstr ""
+msgstr "움직임 대신 페이드를 쓰고, 배경은 그대로 멈춥니다."
 
 #: port/frontend/shell/firststart.cpp:739 port/frontend/shell/orbit.cpp:320 port/frontend/shell/shell.cpp:2050
 msgid "Continue"
@@ -4432,115 +4432,115 @@ msgstr "계속"
 
 #: port/frontend/shell/firststart.cpp:744
 msgid "Change it later in Settings > Accessibility."
-msgstr ""
+msgstr "나중에 설정 > 손쉬운 사용에서 변경할 수 있습니다."
 
 #. the first start, while Playtendeux looks for games on the drives and in /data
 #: port/frontend/shell/firststart.cpp:750
 msgid "Looking for your games"
-msgstr ""
+msgstr "게임을 찾는 중"
 
 #: port/frontend/shell/firststart.cpp:751
 msgid "On your USB drives and the PS5's storage, in any folder. It takes a moment the first time."
-msgstr ""
+msgstr "USB 드라이브와 PS5 저장소의 모든 폴더에서 찾습니다. 처음에는 시간이 조금 걸립니다."
 
 #: port/frontend/shell/firststart.cpp:751
 msgid "On your drives and this system's storage, in any folder. It takes a moment the first time."
-msgstr ""
+msgstr "드라이브와 이 시스템 저장소의 모든 폴더에서 찾습니다. 처음에는 시간이 조금 걸립니다."
 
 #. the first start's look: the PS5's own storage, as a row of where it looks
 #: port/frontend/shell/firststart.cpp:774
 msgid "The PS5's storage (/data)"
-msgstr ""
+msgstr "PS5 저장소(/data)"
 
 #. the first start's look: the PS5's own storage, as a row of where it looks
 #: port/frontend/shell/firststart.cpp:774
 msgid "This system's storage"
-msgstr ""
+msgstr "이 시스템의 저장소"
 
 #: port/frontend/shell/firststart.cpp:801
 msgid "So far"
-msgstr ""
+msgstr "현재까지"
 
 #. under a number: how many files and folders the look has seen so far
 #: port/frontend/shell/firststart.cpp:804
 msgid "files and folders looked at"
-msgstr ""
+msgstr "확인한 파일 및 폴더 수"
 
 #: port/frontend/shell/firststart.cpp:806
 msgid "Games are played where they are. Nothing is moved, renamed or deleted."
-msgstr ""
+msgstr "게임은 있는 그대로 플레이됩니다. 이동, 이름 변경 또는 삭제는 없습니다."
 
 #: port/frontend/shell/firststart.cpp:809
 msgid "Settings > Finding games looks again any time."
-msgstr ""
+msgstr "설정 > 게임 찾기에서 언제든 다시 찾을 수 있습니다."
 
 #. the first start's question: the BIOS files, keys and firmware found, copied where their emulators read them
 #: port/frontend/shell/firststart.cpp:816
 msgid "Copy your keys and BIOS into place?"
-msgstr ""
+msgstr "키와 BIOS를 제자리에 복사할까요?"
 
 #: port/frontend/shell/firststart.cpp:817
 msgid "Their emulators only read them from folders of their own. Copies go there: yours stay where they are, and nothing already there is replaced."
-msgstr ""
+msgstr "에뮬레이터는 각자의 폴더에서만 읽습니다. 그곳에 복사본을 넣습니다. 원본은 그대로 두고, 이미 있는 파일은 덮어쓰지 않습니다."
 
 #. the first start's files question: the two choices
 #: port/frontend/shell/firststart.cpp:830
 msgid "Copy them"
-msgstr ""
+msgstr "복사"
 
 #: port/frontend/shell/firststart.cpp:833
 msgid "Settings > Finding games can copy them any time."
-msgstr ""
+msgstr "설정 > 게임 찾기에서 언제든 복사할 수 있습니다."
 
 #: port/frontend/shell/firststart.cpp:855
 msgid "Settings > Setup check shows each file and where it goes."
-msgstr ""
+msgstr "설정 > 환경 점검에서 각 파일과 위치를 확인할 수 있습니다."
 
 #. the first start's last step: a summary, nothing to answer
 #: port/frontend/shell/firststart.cpp:885
 msgid "Almost ready"
-msgstr ""
+msgstr "거의 준비 완료"
 
 #. the first start's last step: a summary, nothing to answer
 #: port/frontend/shell/firststart.cpp:885
 msgid "You're ready to play"
-msgstr ""
+msgstr "플레이할 준비가 되었습니다"
 
 #. the first start's last step: a summary, nothing to answer
 #: port/frontend/shell/firststart.cpp:885
 msgid "Now add your games"
-msgstr ""
+msgstr "이제 게임을 추가하세요"
 
 #: port/frontend/shell/firststart.cpp:886
 msgid "One thing to sort out before some games will play."
 msgid_plural "{0} things to sort out before some games will play."
-msgstr[0] ""
+msgstr[0] "일부 게임을 플레이하려면 해결할 일이 {0}가지 있습니다."
 
 #: port/frontend/shell/firststart.cpp:887
 msgid "Found {0} game. Every system with games is in the bar."
 msgid_plural "Found {0} games. Every system with games is in the bar."
-msgstr[0] ""
+msgstr[0] "게임 {0}개를 찾았습니다. 게임이 있는 시스템은 모두 막대에 나옵니다."
 
 #: port/frontend/shell/firststart.cpp:888
 msgid "Everything else Playtendeux needs is here."
-msgstr ""
+msgstr "Playtendeux에 필요한 모든 것이 준비되었습니다."
 
 #: port/frontend/shell/firststart.cpp:894
 msgid "Your games"
-msgstr ""
+msgstr "내 게임"
 
 #: port/frontend/shell/firststart.cpp:901
 msgid "Still looking…"
-msgstr ""
+msgstr "아직 찾는 중…"
 
 #: port/frontend/shell/firststart.cpp:901 port/frontend/shell/settings.cpp:1870
 msgid "No games found yet"
-msgstr ""
+msgstr "아직 찾은 게임 없음"
 
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/firststart.cpp:904
 msgid "Put your games anywhere on a USB drive or in {0}, in any folders: each console's in one, or all together. Playtendeux finds them each time it starts, and when you plug in a drive."
-msgstr ""
+msgstr "게임을 USB 드라이브나 {0}의 아무 폴더에 넣으세요. 콘솔별로 나눠도, 한곳에 몰아도 됩니다. Playtendeux는 시작할 때마다, 그리고 드라이브를 꽂을 때마다 찾습니다."
 
 #. how many games the Library has
 #: port/frontend/shell/firststart.cpp:917 port/frontend/shell/library.cpp:808 port/frontend/shell/orbit.cpp:340 port/frontend/shell/pages.cpp:1414 port/frontend/shell/settings.cpp:1861 port/frontend/shell/shell.cpp:1975 port/frontend/shell/timeline.cpp:490 port/frontend/shell/timeline.cpp:979 port/frontend/shell/timeline.cpp:1136 port/frontend/shell/timeline.cpp:1381
@@ -4550,40 +4550,40 @@ msgstr[0] "게임 {0}개"
 
 #: port/frontend/shell/firststart.cpp:923
 msgid "What it finds joins the Library."
-msgstr ""
+msgstr "찾은 게임은 라이브러리에 추가됩니다."
 
 #: port/frontend/shell/firststart.cpp:924
 msgid "Games are played where they are. Add more anywhere on a drive, any time."
-msgstr ""
+msgstr "게임은 있는 자리에서 플레이합니다. 드라이브 어딘가에 언제든 더 넣으세요."
 
 #: port/frontend/shell/firststart.cpp:930
 msgid "Checked"
-msgstr ""
+msgstr "확인됨"
 
 #: port/frontend/shell/firststart.cpp:930
 msgid "Before you play"
-msgstr ""
+msgstr "플레이 전"
 
 #: port/frontend/shell/firststart.cpp:938
 msgid "Storage and game speed are fine"
-msgstr ""
+msgstr "저장 공간과 게임 속도 양호"
 
 #. the first start's summary, while the files found are copied into place: {0} is how far, "40%"
 #: port/frontend/shell/firststart.cpp:964 port/frontend/shell/settings.cpp:1829 port/frontend/shell/setup.cpp:582 port/frontend/shell/setup.cpp:821
 msgid "Copying your files into place: {0}"
-msgstr ""
+msgstr "파일을 제자리에 복사하는 중: {0}"
 
 #: port/frontend/shell/firststart.cpp:973
 msgid "EmulationStation downloads when you start (about 850 MB). It opens next time Playtendeux starts."
-msgstr ""
+msgstr "EmulationStation은 시작하면 다운로드됩니다(약 850 MB). 다음에 Playtendeux를 켤 때 열립니다."
 
 #: port/frontend/shell/firststart.cpp:987
 msgid "Scan it for how, on your phone."
-msgstr ""
+msgstr "휴대폰으로 스캔하면 방법을 볼 수 있습니다."
 
 #: port/frontend/shell/firststart.cpp:994
 msgid "Settings > Setup check has the details any time."
-msgstr ""
+msgstr "설정 > 환경 점검에서 언제든 자세히 볼 수 있습니다."
 
 #. a chip: the game's update, by its version ("Update v208")
 #. an update found to install ({0}: its version, as 208)
@@ -4678,7 +4678,7 @@ msgstr "수동"
 #. in the Game hub, beside a QR code to a game's manual on Nintendo's site
 #: port/frontend/shell/hub.cpp:319
 msgid "Scan it with your phone to read the manual on Nintendo's site."
-msgstr ""
+msgstr "휴대폰으로 읽으면 Nintendo 사이트의 설명서를 볼 수 있습니다."
 
 #: port/frontend/shell/hub.cpp:331
 msgid "Runs well on PS5"
@@ -4688,7 +4688,7 @@ msgstr "PS5에서 잘 실행됨"
 #: port/frontend/shell/hub.cpp:340
 msgid "From reports on {0} console: {1} of {2} sessions went well."
 msgid_plural "From reports on {0} consoles: {1} of {2} sessions went well."
-msgstr[0] ""
+msgstr[0] "콘솔 {0}대의 보고: {2}회 중 {1}회가 잘 실행되었습니다."
 
 #. {0} is a status from the compatibility list, such as Playable
 #: port/frontend/shell/hub.cpp:344
@@ -4728,7 +4728,7 @@ msgstr "PS5"
 
 #: port/frontend/shell/installs.cpp:62
 msgid "This system"
-msgstr ""
+msgstr "이 시스템"
 
 #: port/frontend/shell/installs.cpp:192
 msgid "Stopped. The previous install was restored."
@@ -4931,21 +4931,21 @@ msgstr "여기에 게임이 표시됩니다"
 #. the Switch and Switch 2 Library with no games, where the app runs on a Switch 2
 #: port/frontend/shell/library.cpp:195
 msgid "The games installed on this system show here, and start as they do from its home screen."
-msgstr ""
+msgstr "이 시스템에 설치된 게임이 여기에 표시되고, 홈 화면에서 실행되는 방식 그대로 실행됩니다."
 
 #. the Library of a system with no games yet; {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/library.cpp:202
 msgid "Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendeux finds them each time it starts and when you plug in a drive. Or choose a folder of your own."
-msgstr ""
+msgstr "이 시스템의 게임을 USB 드라이브나 {0}의 아무 폴더에 넣으세요. Playtendeux는 시작할 때마다, 그리고 드라이브를 꽂을 때마다 찾습니다. 직접 고른 폴더도 됩니다."
 
 #: port/frontend/shell/library.cpp:205
 msgid "You also need your Switch's keys in {0}/keys and firmware in {0}/firmware."
-msgstr ""
+msgstr "Switch의 키는 {0}/keys 폴더에, 펌웨어는 {0}/firmware 폴더에 있어야 합니다."
 
 #. the empty Library's button: Playtendeux looks on the drives and in /data now
 #: port/frontend/shell/library.cpp:207 port/frontend/shell/library.cpp:259 port/frontend/shell/orbit.cpp:394 port/frontend/shell/orbit.cpp:489
 msgid "Look for games"
-msgstr ""
+msgstr "게임 찾기"
 
 #: port/frontend/shell/library.cpp:209 port/frontend/shell/library.cpp:229 port/frontend/shell/library.cpp:264 port/frontend/shell/library.cpp:932 port/frontend/shell/orbit.cpp:422
 msgid "Play from your 3DS"
@@ -5132,12 +5132,12 @@ msgstr "플레이한 게임이 여기에 표시됩니다."
 #. Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/orbit.cpp:390
 msgid "Put your games anywhere on a USB drive or in {0}, in any folders. Playtendeux finds them each time it starts and when you plug in a drive."
-msgstr ""
+msgstr "게임을 USB 드라이브나 {0}의 아무 폴더에 넣으세요. Playtendeux는 시작할 때마다, 그리고 드라이브를 꽂을 때마다 찾습니다."
 
 #. Orbit's hints: L1 and R1 turn its dial
 #: port/frontend/shell/orbit.cpp:479
 msgid "Back to the dial"
-msgstr ""
+msgstr "다이얼로 돌아가기"
 
 #. Orbit's hints: L1 and R1 turn its dial
 #: port/frontend/shell/orbit.cpp:479
@@ -5147,7 +5147,7 @@ msgstr "다이얼 돌리기"
 #. the hint for L2 and R2, which go to the Library and Settings tabs
 #: port/frontend/shell/orbit.cpp:498 port/frontend/shell/shell.cpp:2029
 msgid "Library or Settings"
-msgstr ""
+msgstr "라이브러리 또는 설정"
 
 #: port/frontend/shell/orbit.cpp:754 port/frontend/shell/reports.cpp:86
 msgid "Make it yours"
@@ -5189,11 +5189,11 @@ msgstr "{0} 사용"
 
 #: port/frontend/shell/orbit.cpp:819
 msgid "Download {0} MB"
-msgstr ""
+msgstr "{0} MB 다운로드"
 
 #: port/frontend/shell/orbit.cpp:820
 msgid "Download ES-DE"
-msgstr ""
+msgstr "ES-DE 다운로드"
 
 #. the first start's layout question: Triangle turns the covers flat or into 3D boxes
 #: port/frontend/shell/orbit.cpp:826
@@ -5207,7 +5207,7 @@ msgstr "박스아트: 평면"
 
 #: port/frontend/shell/orbit.cpp:838
 msgid "ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendeux's own launcher opens until it's in."
-msgstr ""
+msgstr "ES-DE는 약 {0} MB의 별도 다운로드입니다. 엑스 버튼을 다시 누르면 다운로드하고, 원 버튼을 누르면 취소합니다. 준비될 때까지는 Playtendeux 자체 런처가 열립니다."
 
 #: port/frontend/shell/orbit.cpp:839
 msgid "Hold L1 while Playtendeux starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."
@@ -5215,7 +5215,7 @@ msgstr "Playtendeux 자체 런처를 쓰려면 시작할 때 L1을 누르고 있
 
 #: port/frontend/shell/orbit.cpp:840
 msgid "Both have the Timeline, every console's games on one shelf, after the last console."
-msgstr ""
+msgstr "둘 다 타임라인이 있습니다. 마지막 콘솔 뒤에 모든 콘솔의 게임이 한 선반에 모입니다."
 
 #: port/frontend/shell/pages.cpp:310
 msgid "Cross turns a pack on or off. Right shows its presets. Changes apply next time the game starts."
@@ -5361,7 +5361,7 @@ msgstr "DualSense의 모션을 3DS의 모션으로 씁니다."
 
 #: port/frontend/shell/pages.cpp:615 port/frontend/shell/settings.cpp:1049
 msgid "Use the controller's motion."
-msgstr ""
+msgstr "컨트롤러의 모션을 쓰세요."
 
 #: port/frontend/shell/pages.cpp:617
 msgid "The {0} has no motion sensors. For motion, choose the GamePad or a Wii Remote."
@@ -5402,7 +5402,7 @@ msgstr "터치패드 버튼을 누르면 GamePad 화면을 터치합니다."
 #. Settings > Controls > Buttons: the row that opens the list of every button and the DualSense button on it
 #: port/frontend/shell/pages.cpp:650 port/frontend/shell/settings.cpp:1017 port/frontend/shell/settings.cpp:1068
 msgid "Choose the controller button for each button."
-msgstr ""
+msgstr "각 버튼에 지정할 컨트롤러 버튼을 선택합니다."
 
 #: port/frontend/shell/pages.cpp:652
 msgid "Puts buttons, vibration, motion and deadzones back to default."
@@ -5434,7 +5434,7 @@ msgstr "해제했습니다. 이제 이 버튼을 누르는 DualSense 버튼이 �
 
 #: port/frontend/shell/pages.cpp:858
 msgid "Cleared. No controller button is set for it."
-msgstr ""
+msgstr "해제됨. 지정된 컨트롤러 버튼이 없습니다."
 
 #: port/frontend/shell/pages.cpp:930
 msgid "Done. Touchpad click is now a button for this player, not a touch. Change it back under Touchpad click."
@@ -5446,7 +5446,7 @@ msgstr "{0}의 각 버튼을 누를 DualSense 버튼"
 
 #: port/frontend/shell/pages.cpp:943
 msgid "The controller button for each {0} button"
-msgstr ""
+msgstr "각 {0} 버튼의 컨트롤러 버튼"
 
 #: port/frontend/shell/pages.cpp:949
 msgid "Player {0}: the DualSense's buttons for the {1}"
@@ -5459,7 +5459,7 @@ msgstr "이 버튼"
 #. {0} is a button of the Wii U's or the 3DS's controller
 #: port/frontend/shell/pages.cpp:985
 msgid "Press the controller button, trigger or stick direction for {0} now."
-msgstr ""
+msgstr "지금 {0} 버튼에 쓸 컨트롤러 버튼, 트리거 또는 스틱 방향을 누르세요."
 
 #: port/frontend/shell/pages.cpp:986
 msgid "Press the DualSense button or trigger for {0} now."
@@ -5467,7 +5467,7 @@ msgstr "지금 {0}에 지정할 DualSense 버튼이나 트리거를 누르세요
 
 #: port/frontend/shell/pages.cpp:986
 msgid "Press the controller button or trigger for {0} now."
-msgstr ""
+msgstr "지금 {0} 버튼에 쓸 컨트롤러 버튼이나 트리거를 누르세요."
 
 #. a GameCube or GBA button's mapping: a DualSense button, never a stick's direction or the touchpad
 #: port/frontend/shell/pages.cpp:996
@@ -5487,6 +5487,8 @@ msgid ""
 "Cross chooses what this controller button does. If another button already did that, the two swap.\n"
 "Square makes it do nothing."
 msgstr ""
+"엑스 버튼으로 이 컨트롤러 버튼의 기능을 지정합니다. 다른 버튼에 이미 있으면 서로 바뀝니다.\n"
+"네모 버튼으로 기능을 없앱니다."
 
 #. a Switch button's mapping: each is on a DualSense button (the touchpad's click too), never on none
 #: port/frontend/shell/pages.cpp:1001
@@ -5503,6 +5505,8 @@ msgid ""
 "Press Cross, then a controller button or touchpad click to use for this. If another button had it, the two swap.\n"
 "Square restores the default."
 msgstr ""
+"엑스 버튼을 누른 뒤, 이 기능에 쓸 컨트롤러 버튼이나 터치패드 클릭을 누르세요. 다른 버튼에 이미 있으면 서로 바뀝니다.\n"
+"네모 버튼으로 기본값으로 되돌립니다."
 
 #: port/frontend/shell/pages.cpp:1002
 msgid ""
@@ -5517,6 +5521,8 @@ msgid ""
 "Press Cross, then a controller button, trigger or stick direction to use for this. If another button had it, the two swap.\n"
 "Square clears it."
 msgstr ""
+"엑스 버튼을 누른 뒤, 이 기능에 쓸 컨트롤러 버튼, 트리거 또는 스틱 방향을 누르세요. 다른 버튼에 이미 있으면 서로 바뀝니다.\n"
+"네모 버튼으로 지웁니다."
 
 #: port/frontend/shell/pages.cpp:1106
 msgid "Cancelling and removing copied files…"
@@ -5690,11 +5696,11 @@ msgstr "없음: 이것이 없으면 Eden이 Switch 게임을 읽을 수 없습�
 #. {0} is the Switch 2 emulator's data folder
 #: port/frontend/shell/pages.cpp:1436
 msgid "Missing: put it in {0}"
-msgstr ""
+msgstr "없음: {0}에 넣으세요"
 
 #: port/frontend/shell/pages.cpp:1443
 msgid "Saves and settings"
-msgstr ""
+msgstr "세이브 데이터와 설정"
 
 #: port/frontend/shell/pages.cpp:1449 port/frontend/shell/settings.cpp:1273
 msgid "Your DS's BIOS"
@@ -5702,7 +5708,7 @@ msgstr "DS의 BIOS"
 
 #: port/frontend/shell/pages.cpp:1449
 msgid "Found in system/ds"
-msgstr ""
+msgstr "system/ds에서 찾음"
 
 #: port/frontend/shell/pages.cpp:1449
 msgid "Found in melonds/bios"
@@ -5735,12 +5741,12 @@ msgstr "게임은 .nsp와 .xci 파일이며, 여기에 두거나 업데이트와
 
 #: port/frontend/shell/pages.cpp:1466
 msgid "Games are .nup files, or folders with exefs/main and romfs/, each with its update. Network shares can't be used. Triangle uses this folder."
-msgstr ""
+msgstr "게임은 .nup 파일이거나 exefs/main과 romfs/가 있는 폴더이며, 각 업데이트도 함께 둡니다. 네트워크 공유는 쓸 수 없습니다. 세모 버튼을 누르면 이 폴더를 사용합니다."
 
 #. {0} is a list of file types (.gb .gbc)
 #: port/frontend/shell/pages.cpp:1468
 msgid "Games are {0} files, here or in subfolders. Triangle uses this folder."
-msgstr ""
+msgstr "게임은 {0} 파일이며, 이 폴더나 하위 폴더에 둡니다. 세모 버튼을 누르면 이 폴더를 사용합니다."
 
 #: port/frontend/shell/pages.cpp:1469
 msgid "Games can be .wua, .wud, .wux, folders with code, content and meta, or in .zip, .7z or .rar. Triangle uses this folder."
@@ -7882,12 +7888,12 @@ msgstr "메뉴 언어입니다. 다른 언어를 선택하지 않으면 PS5의 �
 
 #: port/frontend/shell/settings.cpp:214
 msgid "The menu language. Uses your system's unless you choose another."
-msgstr ""
+msgstr "메뉴 언어입니다. 별도로 선택하지 않으면 시스템 언어를 따릅니다."
 
 #. Settings: the page of larger text, high contrast, reduced motion and the hold to confirm
 #: port/frontend/shell/settings.cpp:216
 msgid "Larger text, high contrast, less motion and the hold to confirm."
-msgstr ""
+msgstr "큰 텍스트, 높은 대비, 동작 줄이기, 길게 눌러 확인."
 
 #: port/frontend/shell/settings.cpp:217
 msgid "Launcher"
@@ -7895,38 +7901,38 @@ msgstr "런처"
 
 #: port/frontend/shell/settings.cpp:217
 msgid "Theme, layout, systems and music."
-msgstr ""
+msgstr "테마, 배치, 시스템, 음악."
 
 #. Settings: the page of the look for games, BIOS and keys on the drives and the PS5 (discover.cpp)
 #: port/frontend/shell/settings.cpp:219
 msgid "Finding games"
-msgstr ""
+msgstr "게임 찾기"
 
 #. Settings: the page of the look for games, BIOS and keys on the drives and the PS5 (discover.cpp)
 #: port/frontend/shell/settings.cpp:219
 msgid "Games, BIOS and keys put anywhere on your drives or the PS5."
-msgstr ""
+msgstr "드라이브나 PS5 어디에든 둔 게임, BIOS, 키."
 
 #. Settings: the page of the look for games, BIOS and keys on the drives and the PS5 (discover.cpp)
 #: port/frontend/shell/settings.cpp:219
 msgid "Games, BIOS and keys put anywhere on your drives or this system."
-msgstr ""
+msgstr "드라이브나 이 시스템 어디에든 둔 게임, BIOS, 키."
 
 #: port/frontend/shell/settings.cpp:222
 msgid "Accounts and updates"
-msgstr ""
+msgstr "계정과 업데이트"
 
 #: port/frontend/shell/settings.cpp:222
 msgid "RetroAchievements, reports and Playtendeux's updates."
-msgstr ""
+msgstr "RetroAchievements, 보고서, Playtendeux 업데이트."
 
 #: port/frontend/shell/settings.cpp:223
 msgid "Backups"
-msgstr ""
+msgstr "백업"
 
 #: port/frontend/shell/settings.cpp:223
 msgid "Every system's saves, to a USB drive and back."
-msgstr ""
+msgstr "모든 시스템의 세이브 데이터를 USB 드라이브로 내보내고 되돌립니다."
 
 #: port/frontend/shell/settings.cpp:224
 msgid "Play time"
@@ -7938,7 +7944,7 @@ msgstr "플레이한 시간. 모드별 합계와 가장 많이 플레이한 게�
 
 #: port/frontend/shell/settings.cpp:225
 msgid "Setup check, first-time setup, logs and caches."
-msgstr ""
+msgstr "환경 점검, 최초 설정, 로그 및 캐시."
 
 #: port/frontend/shell/settings.cpp:227
 msgctxt "app"
@@ -7960,7 +7966,7 @@ msgstr "모든 3DS 게임에 적용됩니다."
 #. a libretro system's Settings page's line: {0} is the system (NES, Game Boy...)
 #: port/frontend/shell/settings.cpp:237 port/frontend/shell/settings.cpp:241
 msgid "For every {0} game."
-msgstr ""
+msgstr "모든 {0} 게임용."
 
 #: port/frontend/shell/settings.cpp:238
 msgid "For every Switch game."
@@ -7980,7 +7986,7 @@ msgstr "Wii 리모컨 또는 GameCube 컨트롤러로서의 DualSense."
 
 #: port/frontend/shell/settings.cpp:248
 msgid "Your controller as the Wii Remote, or as the GameCube controller."
-msgstr ""
+msgstr "컨트롤러를 Wii 리모컨 또는 GameCube 컨트롤러로 사용합니다."
 
 #: port/frontend/shell/settings.cpp:248
 msgid "The DualSense as the GameCube controller."
@@ -7988,7 +7994,7 @@ msgstr "GameCube 컨트롤러로서의 DualSense."
 
 #: port/frontend/shell/settings.cpp:248
 msgid "Your controller as the GameCube controller."
-msgstr ""
+msgstr "컨트롤러를 GameCube 컨트롤러로 사용합니다."
 
 #: port/frontend/shell/settings.cpp:249
 msgid "Game sound, and how it handles slowdowns."
@@ -8008,7 +8014,7 @@ msgstr "에뮬레이트되는 콘솔과 실행 방식."
 
 #: port/frontend/shell/settings.cpp:253 port/frontend/shell/settings.cpp:270
 msgid "Where this system's games are."
-msgstr ""
+msgstr "이 시스템의 게임이 있는 곳입니다."
 
 #: port/frontend/shell/settings.cpp:254 port/frontend/shell/settings.cpp:355 port/frontend/shell/shell.cpp:2486
 msgid "Saves"
@@ -8036,15 +8042,15 @@ msgstr "라이브러리용 박스 아트."
 
 #: port/frontend/shell/settings.cpp:264
 msgid "All of {0}'s options, for every game on this system."
-msgstr ""
+msgstr "이 시스템의 모든 게임에 적용되는 {0}의 모든 설정입니다."
 
 #: port/frontend/shell/settings.cpp:265
 msgid "Which emulator plays this system's games."
-msgstr ""
+msgstr "이 시스템의 게임을 실행할 에뮬레이터입니다."
 
 #: port/frontend/shell/settings.cpp:269 port/frontend/shell/settings.cpp:343
 msgid "Picture and sound"
-msgstr ""
+msgstr "영상과 소리"
 
 #: port/frontend/shell/settings.cpp:279
 msgid "Each player's controller for the Wii U."
@@ -8056,7 +8062,7 @@ msgstr "DualSense를 3DS로 쓰는 설정과 원격 터치스크린입니다."
 
 #: port/frontend/shell/settings.cpp:280
 msgid "Your controller as the 3DS, and the remote touch screen."
-msgstr ""
+msgstr "컨트롤러를 3DS로 쓰는 설정과 원격 터치스크린입니다."
 
 #: port/frontend/shell/settings.cpp:281
 msgid "The DualSense as the Switch."
@@ -8064,7 +8070,7 @@ msgstr "DualSense를 Switch로 사용합니다."
 
 #: port/frontend/shell/settings.cpp:281
 msgid "Your controller as the Switch."
-msgstr ""
+msgstr "컨트롤러를 Switch로 사용합니다."
 
 #: port/frontend/shell/settings.cpp:282
 msgid "The DualSense as the DS, and the remote touch screen."
@@ -8072,15 +8078,15 @@ msgstr "DualSense를 DS로 쓰는 설정과 원격 터치스크린입니다."
 
 #: port/frontend/shell/settings.cpp:282
 msgid "Your controller as the DS, and the remote touch screen."
-msgstr ""
+msgstr "컨트롤러를 DS로 쓰는 설정과 원격 터치스크린입니다."
 
 #: port/frontend/shell/settings.cpp:286
 msgid "Language, sound, USB portals and the remote touch screen."
-msgstr ""
+msgstr "언어, 소리, USB 포털, 원격 터치스크린입니다."
 
 #: port/frontend/shell/settings.cpp:287
 msgid "Region, language, model, speed and sound."
-msgstr ""
+msgstr "지역, 언어, 모델, 속도, 소리입니다."
 
 #: port/frontend/shell/settings.cpp:288
 msgid "Docked or handheld, speed, language and sound."
@@ -8108,7 +8114,7 @@ msgstr "3DS 게임의 위치와 3DS 저장 공간에 설치하는 것입니다."
 
 #: port/frontend/shell/settings.cpp:296
 msgid "Where your Switch 2 games are, with their keys and firmware."
-msgstr ""
+msgstr "Switch 2 게임과 키, 펌웨어가 있는 곳입니다."
 
 #: port/frontend/shell/settings.cpp:297
 msgid "Where your Switch games are, with its keys and firmware."
@@ -8117,7 +8123,7 @@ msgstr "Switch 게임의 위치와 키, 펌웨어입니다."
 #. {0} is a system (Game Boy Advance)
 #: port/frontend/shell/settings.cpp:299
 msgid "Where your {0} games are."
-msgstr ""
+msgstr "{0} 게임이 있는 곳입니다."
 
 #: port/frontend/shell/settings.cpp:300
 msgid "Where your DS games are, and where their saves go."
@@ -8125,11 +8131,11 @@ msgstr "DS 게임의 위치와 세이브 데이터를 저장하는 곳입니다.
 
 #: port/frontend/shell/settings.cpp:305
 msgid "Wii U accounts"
-msgstr ""
+msgstr "Wii U 계정"
 
 #: port/frontend/shell/settings.cpp:305
 msgid "Each account has its own saves."
-msgstr ""
+msgstr "각 계정의 세이브는 따로 저장됩니다."
 
 #. Settings' page of the Switch side's players (Eden's user profiles, the people)
 #. the Switch side's players, the people (Eden's user profiles), each with saves of their own; not a number of players
@@ -8145,15 +8151,15 @@ msgstr "플레이하는 사람. 각자 자신의 세이브 데이터가 있습�
 
 #: port/frontend/shell/settings.cpp:310
 msgid "Box art and community graphic packs."
-msgstr ""
+msgstr "표지와 커뮤니티 그래픽 팩입니다."
 
 #: port/frontend/shell/settings.cpp:311
 msgid "Box art and Artic Base."
-msgstr ""
+msgstr "표지와 Artic Base입니다."
 
 #: port/frontend/shell/settings.cpp:312
 msgid "Box art and multiplayer rooms."
-msgstr ""
+msgstr "표지와 멀티플레이어 방입니다."
 
 #: port/frontend/shell/settings.cpp:320
 msgid "For {0} only. Other settings follow the system's."
@@ -8169,7 +8175,7 @@ msgstr "치트와 패치"
 
 #: port/frontend/shell/settings.cpp:346 port/frontend/shell/settings.cpp:357
 msgid "Get this game's cheats, and turn each on or off."
-msgstr ""
+msgstr "이 게임의 치트를 받고, 하나씩 켜거나 끕니다."
 
 #: port/frontend/shell/settings.cpp:355
 msgid "{0}'s saves only. Settings has every system's."
@@ -8380,15 +8386,15 @@ msgstr "Cemu가 시작되지 않아 변경할 수 없습니다."
 
 #: port/frontend/shell/settings.cpp:680
 msgid "Sharp, smooth, or a tube TV's lines."
-msgstr ""
+msgstr "선명하거나, 매끄럽거나, 브라운관 TV의 스캔라인처럼 보입니다."
 
 #: port/frontend/shell/settings.cpp:683
 msgid "How big the picture is on the TV."
-msgstr ""
+msgstr "TV에 영상이 표시되는 크기입니다."
 
 #: port/frontend/shell/settings.cpp:686
 msgid "The picture's shape."
-msgstr ""
+msgstr "영상의 비율입니다."
 
 #: port/frontend/shell/settings.cpp:692 port/frontend/shell/settings.cpp:1917
 msgid "The games' sound."
@@ -8404,7 +8410,7 @@ msgstr "여기서 다른 언어를 선택하지 않으면 Playtendeux는 PS5의 
 
 #: port/frontend/shell/settings.cpp:704
 msgid "Playtendeux uses your system's language unless you choose another. Game names follow it where the game has one in that language, otherwise they are in English. Descriptions from GameTDB are in English."
-msgstr ""
+msgstr "Playtendeux는 사용자가 다른 언어를 선택하지 않으면 시스템의 언어를 사용합니다. 게임에 해당 언어의 이름이 있으면 게임 이름도 그 언어를 따르고, 없으면 영어로 표시됩니다. GameTDB의 설명은 영어입니다."
 
 #: port/frontend/shell/settings.cpp:711 port/frontend/shell/settings.cpp:853
 msgid "How the picture is scaled to the TV."
@@ -8417,11 +8423,11 @@ msgstr "바이큐빅은 선명하고, 바이큐빅 에르미트는 조금 더 �
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
 #: port/frontend/shell/settings.cpp:716
 msgid "The game's own shape, or the whole screen."
-msgstr ""
+msgstr "게임 본래의 비율 또는 전체 화면입니다."
 
 #: port/frontend/shell/settings.cpp:717
 msgid "Original keeps the game's proportions, with bars at the sides where the screen is wider. Stretched fills the screen. Also in the in-game menu."
-msgstr ""
+msgstr "원래 비율은 영상의 비율을 유지하고 화면과 다른 부분에 여백을 둡니다. 늘이기는 화면을 가득 채웁니다. 게임 내 메뉴에서도 설정할 수 있습니다."
 
 #. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
 #. the performance overlay's lines: what it shows
@@ -8480,68 +8486,68 @@ msgstr "프레임 레이트, CPU, 메모리를 구석에 표시합니다."
 
 #: port/frontend/shell/settings.cpp:750
 msgid "Whether the overlay shows, in which corner, and what it shows. Press Triangle on each for more."
-msgstr ""
+msgstr "오버레이의 표시 여부, 위치 및 표시 내용을 설정합니다. 각 항목에서 세모 버튼을 누르면 더 자세한 정보를 볼 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:752
 msgid "Shows the frame rate, CPU and memory use in a corner of the screen. Also in the in-game menu."
-msgstr ""
+msgstr "화면 구석에 프레임 레이트, CPU 및 메모리 사용량을 표시합니다. 게임 내 메뉴에서도 설정할 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:756
 msgid "Corner"
-msgstr ""
+msgstr "위치"
 
 #: port/frontend/shell/settings.cpp:756
 msgid "Where on the screen it shows."
-msgstr ""
+msgstr "화면 어디에 표시할지 설정합니다."
 
 #: port/frontend/shell/settings.cpp:757
 msgid "The corner the overlay shows in, so it covers the part of the game you need least. Applies to the next game."
-msgstr ""
+msgstr "오버레이를 표시할 모서리입니다. 게임에서 가장 덜 필요한 부분을 가리게 하세요. 다음 게임부터 적용됩니다."
 
 #. the performance overlay's lines: what it shows
 #: port/frontend/shell/settings.cpp:759
 msgid "Frames shown each second."
-msgstr ""
+msgstr "초당 표시되는 프레임 수입니다."
 
 #: port/frontend/shell/settings.cpp:760
 msgid "How many frames the game shows each second, and how long each takes."
-msgstr ""
+msgstr "게임이 초당 보여주는 프레임 수와 각 프레임의 처리 시간입니다."
 
 #: port/frontend/shell/settings.cpp:761
 msgid "Draw calls"
-msgstr ""
+msgstr "드로 콜"
 
 #: port/frontend/shell/settings.cpp:761
 msgid "How much the game draws each frame."
-msgstr ""
+msgstr "게임이 매 프레임 그리는 양입니다."
 
 #: port/frontend/shell/settings.cpp:762
 msgid "How many times a frame the game asks the GPU to draw something: a measure of how hard a scene is."
-msgstr ""
+msgstr "게임이 한 프레임에서 GPU에 그리기를 요청하는 횟수입니다. 장면이 얼마나 무거운지 보여 줍니다."
 
 #: port/frontend/shell/settings.cpp:763
 msgid "CPU use"
-msgstr ""
+msgstr "CPU 사용량"
 
 #: port/frontend/shell/settings.cpp:763
 msgid "How busy the emulator keeps the CPU."
-msgstr ""
+msgstr "에뮬레이터가 CPU를 얼마나 많이 사용하는지입니다."
 
 #: port/frontend/shell/settings.cpp:764
 msgid "How much of the PS5's CPU time Cemu uses. Near 100% the game may slow down."
-msgstr ""
+msgstr "Cemu가 PS5의 CPU 시간을 얼마나 사용하는지입니다. 100%에 가까우면 게임이 느려질 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:765
 msgid "Memory use"
-msgstr ""
+msgstr "메모리 사용량"
 
 #: port/frontend/shell/settings.cpp:765
 msgid "How much memory Cemu uses."
-msgstr ""
+msgstr "Cemu가 사용하는 메모리 양입니다."
 
 #: port/frontend/shell/settings.cpp:766
 msgid "How much of the PS5's memory Cemu uses."
-msgstr ""
+msgstr "Cemu가 PS5의 메모리를 얼마나 사용하는지입니다."
 
 #. Settings > Graphics: a row that opens the shaders' settings
 #. Settings > Graphics' Shaders row, its value: where the 3DS's vertex shaders run, on the GPU (Hardware) or on the CPU (Software)
@@ -8583,7 +8589,7 @@ msgstr "정확도"
 #. Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
 #: port/frontend/shell/settings.cpp:783
 msgid "Full"
-msgstr ""
+msgstr "전체"
 
 #. Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
 #. Settings > Performance on the Switch 2 side: how the game's memory is packed while the console runs short of it
@@ -8594,33 +8600,33 @@ msgstr "빠르게"
 #. Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
 #: port/frontend/shell/settings.cpp:783
 msgid "Exact drawing, or a little more speed."
-msgstr ""
+msgstr "정확한 그리기 또는 약간 더 빠른 속도입니다."
 
 #: port/frontend/shell/settings.cpp:784
 msgid "Two settings that trade Cemu's accuracy for speed. Both on draws every game right. Press Triangle on each for more."
-msgstr ""
+msgstr "Cemu의 정확도를 속도와 맞바꾸는 두 가지 설정입니다. 둘 다 켜면 모든 게임이 올바르게 그려집니다. 각 항목에서 세모를 누르면 더 자세히 나옵니다."
 
 #: port/frontend/shell/settings.cpp:785
 msgid "Off can be faster; some games flicker."
-msgstr ""
+msgstr "끄면 더 빠를 수 있으며, 일부 게임에서 깜빡임이 발생할 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:786
 msgid "On, the GPU finishes each step before the next uses it, as the game expects. Off can raise the frame rate, but some games may flicker or show wrong shadows. Also in the in-game menu."
-msgstr ""
+msgstr "켜면 GPU가 각 단계를 마친 뒤에 다음 단계가 그것을 사용합니다. 게임이 기대하는 방식입니다. 끄면 프레임 레이트가 올라갈 수 있지만, 일부 게임은 깜빡이거나 그림자가 잘못 나올 수 있습니다. 게임 내 메뉴에도 있습니다."
 
 #. Cemu's "Full sync at GX2DrawDone": waiting for the GPU wherever a game asks it to finish
 #: port/frontend/shell/settings.cpp:788
 msgid "Full GPU sync"
-msgstr ""
+msgstr "전체 GPU 동기화"
 
 #. Cemu's "Full sync at GX2DrawDone": waiting for the GPU wherever a game asks it to finish
 #: port/frontend/shell/settings.cpp:788
 msgid "Off can be faster; some games glitch."
-msgstr ""
+msgstr "끄면 더 빠를 수 있습니다. 일부 게임에서 오류가 생깁니다."
 
 #: port/frontend/shell/settings.cpp:789
 msgid "On, Cemu waits for the GPU each time a game asks it to finish drawing, as a Wii U does (Cemu's Full sync at GX2DrawDone). Off can raise the frame rate in some games, but others may show glitches or freeze."
-msgstr ""
+msgstr "켜면 게임이 그리기를 마치라고 할 때마다 Cemu가 GPU를 기다립니다. Wii U와 같습니다(Cemu의 Full sync at GX2DrawDone). 끄면 일부 게임의 프레임 레이트가 올라갈 수 있지만, 다른 게임은 화면 오류가 생기거나 멈출 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:795 port/frontend/shell/settings.cpp:845
 msgid "Higher is sharper but needs more power."
@@ -8654,7 +8660,7 @@ msgstr "게임의 텍스처를 키울 때 부드럽게 합니다. 없음은 3DS�
 
 #: port/frontend/shell/settings.cpp:809
 msgid "Texture packs from mods/3ds/textures."
-msgstr ""
+msgstr "mods/3ds/textures의 텍스처 팩."
 
 #: port/frontend/shell/settings.cpp:809
 msgid "Texture packs from azahar/load/textures."
@@ -8663,7 +8669,7 @@ msgstr "azahar/load/textures의 텍스처 팩입니다."
 #. {0} is the 3DS's mods folder: /data/playtendeux/mods/3ds
 #: port/frontend/shell/settings.cpp:811
 msgid "Texture packs in {0}/textures/<title ID>."
-msgstr ""
+msgstr "{0}/textures/<타이틀 ID>의 텍스처 팩."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:813
@@ -8716,15 +8722,15 @@ msgstr "Azahar가 Apple GPU에서 하듯이 모든 3D 위치를 두 번 모두 �
 
 #: port/frontend/shell/settings.cpp:825
 msgid "Accurate multiplication"
-msgstr ""
+msgstr "정확한 곱셈"
 
 #: port/frontend/shell/settings.cpp:825
 msgid "Off can be faster; some games draw wrong."
-msgstr ""
+msgstr "끄면 더 빠를 수 있습니다. 일부 게임에서 잘못 그려집니다."
 
 #: port/frontend/shell/settings.cpp:826
 msgid "Multiplies in the GPU's shaders exactly as the 3DS does. Off can raise the frame rate, but some games show wrong lighting or missing details. Applies to the next game."
-msgstr ""
+msgstr "3DS와 동일하게 GPU 셰이더에서 곱셈을 계산합니다. 끄면 프레임이 올라갈 수 있지만, 일부 게임은 조명이 잘못되거나 세부가 빠집니다. 다음 게임부터 적용됩니다."
 
 #: port/frontend/shell/settings.cpp:837
 msgid "3D for red and cyan glasses"
@@ -8969,7 +8975,7 @@ msgstr "게임과 런처에서의 DualSense 진동입니다."
 
 #: port/frontend/shell/settings.cpp:991
 msgid "Controller rumble, in games and the launcher."
-msgstr ""
+msgstr "게임과 런처의 컨트롤러 진동."
 
 #: port/frontend/shell/settings.cpp:992
 msgid "Off: no rumble in games or the launcher. Applies to every system."
@@ -9002,7 +9008,7 @@ msgstr "DualSense의 어느 버튼이 Switch의 각 버튼을 누르는지, 그�
 
 #: port/frontend/shell/settings.cpp:1015
 msgid "Choose the controller button for each Switch button, or reset to default."
-msgstr ""
+msgstr "Switch 버튼마다 사용할 컨트롤러 버튼을 선택하거나 기본값으로 되돌립니다."
 
 #. Settings > Controls > Buttons: the row that opens the list of every button and the DualSense button on it
 #: port/frontend/shell/settings.cpp:1017 port/frontend/shell/settings.cpp:1068
@@ -9015,7 +9021,7 @@ msgstr "Switch의 각 버튼을 DualSense의 어떤 버튼으로 누를지. 기�
 
 #: port/frontend/shell/settings.cpp:1018
 msgid "Choose the controller button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click."
-msgstr ""
+msgstr "Switch 버튼마다 사용할 컨트롤러 버튼을 선택합니다. 기본값은 Switch와 같이 A가 원 버튼, B가 엑스 버튼이고, +는 옵션, -는 터치패드 클릭입니다."
 
 #: port/frontend/shell/settings.cpp:1021 port/frontend/shell/settings.cpp:1021 port/frontend/shell/settings.cpp:1074
 msgid "Default buttons and deadzone."
@@ -9047,7 +9053,7 @@ msgstr "DualSense의 자이로스코프와 가속도 센서를 3DS 자체의 것
 
 #: port/frontend/shell/settings.cpp:1050
 msgid "Use the controller's motion for games that aim or steer by tilting the 3DS."
-msgstr ""
+msgstr "3DS를 기울여 조준하거나 조종하는 게임에서 컨트롤러의 모션을 사용합니다."
 
 #: port/frontend/shell/settings.cpp:1052
 msgid "How far a stick moves before the game sees it, for the circle pad and C-stick. Raise it if there is drift; lower it for finer control."
@@ -9063,7 +9069,7 @@ msgstr "DualSense의 어느 버튼이 각 버튼을 누르는지, 누르고 있�
 
 #: port/frontend/shell/settings.cpp:1067
 msgid "Choose the controller button for each button, set a turbo button, or reset to default."
-msgstr ""
+msgstr "버튼마다 컨트롤러 버튼을 선택하거나, 연사 버튼을 정하거나, 기본값으로 되돌립니다."
 
 #: port/frontend/shell/settings.cpp:1069
 msgid "Choose the DualSense button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen."
@@ -9071,7 +9077,7 @@ msgstr "3DS의 각 버튼을 누를 DualSense 버튼입니다. 기본값은 3DS�
 
 #: port/frontend/shell/settings.cpp:1069
 msgid "Choose the controller button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen."
-msgstr ""
+msgstr "3DS 버튼마다 사용할 컨트롤러 버튼을 선택합니다. 기본값은 3DS와 같이 A가 원 버튼, B가 엑스 버튼입니다. 슬라이드패드는 왼쪽 스틱, C스틱은 오른쪽 스틱, 터치패드는 터치스크린입니다."
 
 #: port/frontend/shell/settings.cpp:1070
 msgid "Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."
@@ -9079,7 +9085,7 @@ msgstr "DS의 각 버튼을 누를 DualSense 버튼입니다. 기본값은 DS와
 
 #: port/frontend/shell/settings.cpp:1070
 msgid "Choose the controller button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."
-msgstr ""
+msgstr "DS 버튼마다 사용할 컨트롤러 버튼을 선택합니다. 기본값은 DS와 같이 A가 원 버튼, B가 엑스 버튼입니다. 왼쪽 스틱은 두 번째 십자 버튼, 터치패드는 터치스크린이고, R3를 누르고 있으면 마이크에 바람을 붑니다."
 
 #: port/frontend/shell/settings.cpp:1074
 msgid "Default buttons, motion and deadzone."
@@ -9091,15 +9097,15 @@ msgstr "버튼, 모션, 데드존을 기본값으로 되돌립니다."
 
 #: port/frontend/shell/settings.cpp:1087
 msgid "Wii U language"
-msgstr ""
+msgstr "Wii U 언어"
 
 #: port/frontend/shell/settings.cpp:1087
 msgid "The emulated Wii U's language."
-msgstr ""
+msgstr "에뮬레이션되는 Wii U의 언어."
 
 #: port/frontend/shell/settings.cpp:1088
 msgid "The language games show their text and speech in, where they have it; others keep their own. Applies to the next game."
-msgstr ""
+msgstr "게임이 지원하는 경우 텍스트와 음성에 사용하는 언어이며, 지원하지 않는 게임은 각자의 언어를 사용합니다. 다음 게임부터 적용됩니다."
 
 #: port/frontend/shell/settings.cpp:1096
 msgid "Region"
@@ -9132,26 +9138,26 @@ msgstr "에뮬레이트된 CPU가 3DS에 비해 얼마나 빠르게 실행되는
 #. Settings > System on the 3DS side: the emulated console's model
 #: port/frontend/shell/settings.cpp:1109
 msgid "3DS model"
-msgstr ""
+msgstr "3DS 모델"
 
 #. Settings > System on the 3DS side: the emulated console's model
 #: port/frontend/shell/settings.cpp:1109
 msgid "New 3DS"
-msgstr ""
+msgstr "New 3DS"
 
 #. Settings > System on the 3DS side: the emulated console's model
 #: port/frontend/shell/settings.cpp:1109
 msgid "Original 3DS"
-msgstr ""
+msgstr "오리지널 3DS"
 
 #. Settings > System on the 3DS side: the emulated console's model
 #: port/frontend/shell/settings.cpp:1109
 msgid "The emulated 3DS's model."
-msgstr ""
+msgstr "에뮬레이션되는 3DS의 모델."
 
 #: port/frontend/shell/settings.cpp:1110
 msgid "New 3DS has more memory and speed, which a few games need (Xenoblade Chronicles 3D) and others use. Original 3DS is for a game that runs right only on one. Applies to the next game."
-msgstr ""
+msgstr "New 3DS는 메모리가 더 많고 빨라서 일부 게임(Xenoblade Chronicles 3D)에 필요하고, 다른 게임에서도 활용됩니다. 오리지널 3DS는 그 기기에서만 제대로 실행되는 게임을 위한 것입니다. 다음 게임부터 적용됩니다."
 
 #: port/frontend/shell/settings.cpp:1113
 msgid "Home Menu"
@@ -9407,7 +9413,7 @@ msgstr "DS 자체의 언어로, 많은 게임이 이를 따릅니다. DS에는 �
 
 #: port/frontend/shell/settings.cpp:1273
 msgid "Found in system/ds."
-msgstr ""
+msgstr "system/ds에서 찾았습니다."
 
 #: port/frontend/shell/settings.cpp:1273
 msgid "Found in melonds/bios."
@@ -9617,65 +9623,65 @@ msgstr "Azahar의 Install CIA처럼 CIA를 3DS 저장 공간에 설치합니다.
 #. Settings > Game files > One folder's value: a move or a choice made, for the next start
 #: port/frontend/shell/settings.cpp:1390
 msgid "At the next start"
-msgstr ""
+msgstr "다음 시작 시"
 
 #. Settings > Game files > One folder's value: an install from before that has not chosen yet
 #: port/frontend/shell/settings.cpp:1392
 msgid "Not yet"
-msgstr ""
+msgstr "아직 없음"
 
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #: port/frontend/shell/settings.cpp:1394
 msgid "Kept as they were"
-msgstr ""
+msgstr "원래대로 유지"
 
 #: port/frontend/shell/settings.cpp:1395
 msgid "One folder"
-msgstr ""
+msgstr "한 폴더로"
 
 #: port/frontend/shell/settings.cpp:1395
 msgid "Where every system's saves are, and everything in one folder."
-msgstr ""
+msgstr "모든 시스템의 세이브 위치와, 모든 것을 한 폴더에 모으기."
 
 #. {0} is the data folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:1397
 msgid "Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. Moving is quick and nothing is copied or deleted. Playtendeux restarts to do it."
-msgstr ""
+msgstr "모든 것이 {0}에 들어갑니다: 게임은 roms, 세이브는 saves, 모드는 mods, BIOS와 키는 system에 콘솔별 폴더로, 각 에뮬레이터의 파일은 cores에. 이동은 빠르며 아무것도 복사하거나 삭제하지 않습니다. 이를 위해 Playtendeux가 다시 시작됩니다."
 
 #. Settings > Game files > One folder: a system's row, its value where its saves are
 #: port/frontend/shell/settings.cpp:1402
 msgid "Where its saves are."
-msgstr ""
+msgstr "세이브가 있는 곳입니다."
 
 #. Settings > Game files > One folder: {0} names the systems whose files move: "Wii U, Nintendo 3DS"
 #: port/frontend/shell/settings.cpp:1407
 msgid "Move into one folder"
-msgstr ""
+msgstr "한 폴더로 이동"
 
 #: port/frontend/shell/settings.cpp:1408
 msgid "Playtendeux restarts to do it."
-msgstr ""
+msgstr "Playtendeux가 재시작합니다."
 
 #: port/frontend/shell/settings.cpp:1409
 msgid "{0} move. Playtendeux restarts to do it."
-msgstr ""
+msgstr "{0} 이동합니다. 그러려면 Playtendeux가 다시 시작됩니다."
 
 #: port/frontend/shell/settings.cpp:1410
 msgid "Hold Cross to move the folders. Nothing is copied or deleted, and games you keep elsewhere stay where they are."
-msgstr ""
+msgstr "엑스 버튼을 길게 누르면 폴더를 옮깁니다. 복사하거나 삭제하지 않으며, 다른 곳에 둔 게임은 그대로 남습니다."
 
 #. Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
 #: port/frontend/shell/settings.cpp:1418
 msgid "Move the folders other apps use too"
-msgstr ""
+msgstr "다른 앱도 쓰는 폴더까지 이동"
 
 #: port/frontend/shell/settings.cpp:1419
 msgid "{0} too. Apps that use them then start without them."
-msgstr ""
+msgstr "{0}도 옮깁니다. 이 폴더를 쓰는 앱은 이후 그 폴더 없이 시작합니다."
 
 #: port/frontend/shell/settings.cpp:1420
 msgid "Hold Cross to move these folders too. Leave them if you play in those apps."
-msgstr ""
+msgstr "엑스 버튼을 길게 누르면 이 폴더들도 옮깁니다. 그 앱으로 플레이한다면 그대로 두세요."
 
 #. {0} is a file or folder already where one would be moved to
 #: port/frontend/shell/settings.cpp:1426
@@ -9685,7 +9691,7 @@ msgstr "이동할 수 없음"
 #. Settings > Game files > One folder: {0} is a folder on another drive than the one folder, which a move cannot take
 #: port/frontend/shell/settings.cpp:1428
 msgid "On another drive: {0}"
-msgstr ""
+msgstr "다른 드라이브: {0}"
 
 #. Settings > Game files > One folder: {0} is a folder on another drive than the one folder, which a move cannot take
 #: port/frontend/shell/settings.cpp:1428
@@ -9694,15 +9700,15 @@ msgstr "걸리는 항목: {0}"
 
 #: port/frontend/shell/settings.cpp:1432
 msgid "Put the folders back"
-msgstr ""
+msgstr "폴더 되돌리기"
 
 #: port/frontend/shell/settings.cpp:1433
 msgid "Every folder back where it was, as a version from before needs."
-msgstr ""
+msgstr "모든 폴더를 예전 버전이 요구하는 자리로 되돌립니다."
 
 #: port/frontend/shell/settings.cpp:1434
 msgid "Hold Cross to put every folder back where it was before the move. Playtendeux restarts to do it."
-msgstr ""
+msgstr "엑스 버튼을 길게 누르면 이동 전처럼 모든 폴더를 되돌립니다. Playtendeux가 재시작합니다."
 
 #: port/frontend/shell/settings.cpp:1458
 msgid "Account games start on"
@@ -9849,7 +9855,7 @@ msgstr "표지"
 
 #: port/frontend/shell/settings.cpp:1569
 msgid "Covers for the library, from libretro's thumbnails."
-msgstr ""
+msgstr "라이브러리 표지. libretro의 썸네일에서 가져옵니다."
 
 #: port/frontend/shell/settings.cpp:1569
 msgid "Covers for the library, from GameTDB."
@@ -10005,7 +10011,7 @@ msgstr "Cemu의 커뮤니티 그래픽 팩을 GitHub의 최신 릴리스가 설�
 
 #: port/frontend/shell/settings.cpp:1649
 msgid "Earn achievements in DS, GameCube, Wii, N64, SNES, NES, Game Boy, Virtual Boy and Pokémon mini games. Only a sign-in token is kept on the PS5, never your password. Save states, cheats and speed still work."
-msgstr ""
+msgstr "DS, GameCube, Wii, N64, SNES, NES, Game Boy, Virtual Boy, Pokémon mini 게임에서 도전 과제를 얻습니다. PS5에는 로그인 토큰만 보관하며 암호는 절대 보관하지 않습니다. 상태 저장, 치트, 배속도 그대로 작동합니다."
 
 #. the RetroAchievements account signed in: its name ({1}) and softcore points ({0})
 #: port/frontend/shell/settings.cpp:1653 port/frontend/shell/settings.cpp:1657
@@ -10023,7 +10029,7 @@ msgstr "엑스 버튼 길게 눌러 로그아웃"
 
 #: port/frontend/shell/settings.cpp:1655
 msgid "Signed in on every console that has achievements."
-msgstr ""
+msgstr "도전 과제가 있는 모든 콘솔에서 로그인했습니다."
 
 #: port/frontend/shell/settings.cpp:1658
 msgid "Signing in…"
@@ -10035,7 +10041,7 @@ msgstr "엑스 버튼으로 로그인"
 
 #: port/frontend/shell/settings.cpp:1659
 msgid "Sign in once for every console that has achievements."
-msgstr ""
+msgstr "한 번만 로그인하면 도전 과제가 있는 모든 콘솔에 적용됩니다."
 
 #: port/frontend/shell/settings.cpp:1660
 msgid "Unlock notices"
@@ -10105,7 +10111,7 @@ msgstr "마지막 업데이트는 교체한 버전을 보관해 두었습니다.
 
 #: port/frontend/shell/settings.cpp:1689
 msgid "Put the folders back first: Settings > Game files > One folder."
-msgstr ""
+msgstr "먼저 폴더를 되돌리세요: 설정 > 게임 파일 > 한 폴더로."
 
 #: port/frontend/shell/settings.cpp:1708
 msgid "Theme"
@@ -10121,35 +10127,35 @@ msgstr "라이브러리의 배치 방식입니다."
 
 #: port/frontend/shell/settings.cpp:1721
 msgid "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
-msgstr ""
+msgstr "클래식은 콘솔을 하나씩 보여주고 맨 위에 최근 플레이가 있습니다. Orbit은 콘솔을 고르는 다이얼이고 중앙에 최근 게임이 있습니다. EmulationStation(ES-DE)은 별도 런처입니다. 아래 행에서 내려받으면 여기서 선택할 수 있습니다. 게임, 설정, 세이브는 그대로입니다."
 
 #: port/frontend/shell/settings.cpp:1726
 msgid "EmulationStation (ES-DE) shows the same games with its own themes. It's a separate download of about {0} MB and stays through updates. Games still play here with the same settings, saves and in-game menu. Hold L1 while Playtendeux starts to use this launcher instead."
-msgstr ""
+msgstr "EmulationStation(ES-DE)은 같은 게임을 자체 테마로 보여 줍니다. 약 {0} MB의 별도 다운로드이며 업데이트 후에도 남습니다. 게임은 여전히 여기서 같은 설정, 세이브, 게임 내 메뉴로 플레이합니다. Playtendeux가 시작될 때 L1을 누르고 있으면 대신 이 런처를 사용합니다."
 
 #: port/frontend/shell/settings.cpp:1730
 msgid "Asking GitHub…"
-msgstr ""
+msgstr "GitHub에 요청 중…"
 
 #: port/frontend/shell/settings.cpp:1737 port/frontend/shell/settings.cpp:1740
 msgid "Hold Cross to remove"
-msgstr ""
+msgstr "엑스 버튼 길게 눌러 삭제"
 
 #: port/frontend/shell/settings.cpp:1737
 msgid "Hold Cross to download · {0} MB"
-msgstr ""
+msgstr "엑스 버튼 길게 눌러 다운로드 · {0} MB"
 
 #: port/frontend/shell/settings.cpp:1740
 msgid "Hold Cross to try again"
-msgstr ""
+msgstr "엑스 버튼 길게 눌러 다시 시도"
 
 #: port/frontend/shell/settings.cpp:1743
 msgid "Installed. Choose it as the Layout above."
-msgstr ""
+msgstr "설치됨. 위에서 배치로 선택하세요."
 
 #: port/frontend/shell/settings.cpp:1743
 msgid "A separate launcher, as a download."
-msgstr ""
+msgstr "별도로 다운로드하는 런처입니다."
 
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1751
@@ -10260,16 +10266,16 @@ msgstr "라이브러리 목록 위의 필터 한 줄: 전체, 최근 추가(최�
 #. Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 #: port/frontend/shell/settings.cpp:1775
 msgid "How games run"
-msgstr ""
+msgstr "게임 실행 방식"
 
 #. Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 #: port/frontend/shell/settings.cpp:1775
 msgid "Playable, Issues or Not playable on each game."
-msgstr ""
+msgstr "각 게임에 플레이 가능, 문제 있음, 플레이할 수 없음을 표시합니다."
 
 #: port/frontend/shell/settings.cpp:1776
 msgid "A badge on each game that has been reported: Playable, Issues or Not playable, from the compatibility list and players' reports, updated when the app starts. Off: no badges."
-msgstr ""
+msgstr "신고된 각 게임에 플레이 가능, 문제 있음 또는 플레이할 수 없음 배지 표시. 호환성 목록과 사용자 신고를 바탕으로 하며 앱 시작 시 갱신됩니다. 끄면 배지가 표시되지 않습니다."
 
 #. Settings > Launcher: a row that opens the launcher's music and menu sounds
 #: port/frontend/shell/settings.cpp:1784
@@ -10323,7 +10329,7 @@ msgstr "이동, 선택, 뒤로 갈 때의 런처 효과음입니다."
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "Makes every text size one step larger, in the launcher and its menus. The first start's screens take Triangle for it too."
-msgstr ""
+msgstr "런처와 메뉴의 모든 글자 크기를 한 단계 크게 합니다. 첫 실행 화면에서도 세모 버튼으로 조절할 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Opaque panels instead of glass, all text at full strength, a thicker focus ring and no grain or pictures behind the menus."
@@ -10348,115 +10354,115 @@ msgstr "캐시 삭제, Artic Setup, 조작 초기화는 두 번 누르는 대신
 #. Settings > Finding games: Playtendeux looks for games, BIOS and keys on the drives and in /data by itself
 #: port/frontend/shell/settings.cpp:1816
 msgid "Find games by itself"
-msgstr ""
+msgstr "게임 자동 찾기"
 
 #. Settings > Finding games: Playtendeux looks for games, BIOS and keys on the drives and in /data by itself
 #: port/frontend/shell/settings.cpp:1816
 msgid "On your drives and the PS5, at each start and when a drive is plugged in."
-msgstr ""
+msgstr "드라이브와 PS5에서 매 시작 시 및 드라이브 연결 시 찾습니다."
 
 #. Settings > Finding games: Playtendeux looks for games, BIOS and keys on the drives and in /data by itself
 #: port/frontend/shell/settings.cpp:1816
 msgid "On your drives and this system, at each start and when a drive is plugged in."
-msgstr ""
+msgstr "드라이브와 이 시스템에서 매 시작 시 및 드라이브 연결 시 찾습니다."
 
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:1818
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now."
-msgstr ""
+msgstr "Playtendeux가 USB 드라이브와 확장 저장소, /data/homebrew와 {0}의 모든 폴더에서 각 시스템의 게임, BIOS 파일, Switch 키와 펌웨어, Wii U 디스크 키를 찾습니다. 게임은 있는 자리에서 실행되며, 게임이 있는 각 시스템은 숨기지 않으면 바에 표시됩니다. BIOS 파일과 키는 사용자가 선택할 때만 복사됩니다. 게임 파일에서 선택한 폴더는 그대로 사용합니다. 끄면 지금 찾기 버튼을 눌렀을 때만 찾습니다."
 
 #. Settings > Finding games: what the last look found
 #: port/frontend/shell/settings.cpp:1824
 msgid "{0} game found"
 msgid_plural "{0} games found"
-msgstr[0] ""
+msgstr[0] "게임 {0}개 찾음"
 
 #: port/frontend/shell/settings.cpp:1825 port/frontend/shell/setup.cpp:559
 msgid "Look now"
-msgstr ""
+msgstr "지금 찾기"
 
 #: port/frontend/shell/settings.cpp:1825
 msgid "On your USB drives and the PS5's storage."
-msgstr ""
+msgstr "USB 드라이브와 PS5 저장소에서 찾습니다."
 
 #: port/frontend/shell/settings.cpp:1825
 msgid "On your drives and this system's storage."
-msgstr ""
+msgstr "드라이브와 이 시스템 저장소에서 찾습니다."
 
 #: port/frontend/shell/settings.cpp:1826
 msgid "Looks on your USB drives, the extended storage and /data for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are."
-msgstr ""
+msgstr "USB 드라이브, 확장 저장소 및 /data에서 각 시스템의 게임, BIOS 파일, Switch 키와 펌웨어, Wii U 디스크 키를 찾습니다. 게임은 있는 자리에서 실행됩니다."
 
 #: port/frontend/shell/settings.cpp:1828
 msgid "Copy found files"
-msgstr ""
+msgstr "찾은 파일 복사"
 
 #: port/frontend/shell/settings.cpp:1830
 msgid "Nothing to copy"
-msgstr ""
+msgstr "복사할 항목 없음"
 
 #: port/frontend/shell/settings.cpp:1832
 msgid "BIOS files, keys and firmware, into their emulators' folders."
-msgstr ""
+msgstr "BIOS 파일, 키 및 펌웨어를 각 에뮬레이터 폴더로 복사합니다."
 
 #: port/frontend/shell/settings.cpp:1833
 msgid "Each emulator reads its BIOS, keys and firmware from a folder of its own. Cross copies what was found there: your files stay where they are, and a file already there is never replaced. Settings > Diagnostics > Setup check lists each one, from where and to where."
-msgstr ""
+msgstr "각 에뮬레이터는 BIOS, 키 및 펌웨어를 전용 폴더에서 읽습니다. 엑스 버튼으로 찾은 파일을 해당 폴더에 복사합니다. 원본 파일은 그대로 두고, 이미 있는 파일은 덮어쓰지 않습니다. 설정 > 진단 > 환경 점검에서 복사 위치와 대상 폴더를 확인할 수 있습니다."
 
 #. Settings > Finding games: a row that opens where each system's games were found
 #: port/frontend/shell/settings.cpp:1843
 msgid "Where games were found"
-msgstr ""
+msgstr "게임이 발견된 위치"
 
 #. Settings > Finding games: a row that opens where each system's games were found
 #: port/frontend/shell/settings.cpp:1843 port/frontend/shell/settings.cpp:1875
 msgid "{0} place"
 msgid_plural "{0} places"
-msgstr[0] ""
+msgstr[0] "{0}곳"
 
 #: port/frontend/shell/settings.cpp:1844
 msgid "Each system's games, and the folders they are in."
-msgstr ""
+msgstr "각 시스템의 게임과 그 폴더입니다."
 
 #: port/frontend/shell/settings.cpp:1845
 msgid "The folders each system's library looks in besides its own. Hold Cross on one to stop using it: its games leave the library and Playtendeux won't add it again. A system whose games folder you chose in its Settings > Game files uses that folder only."
-msgstr ""
+msgstr "각 시스템의 라이브러리가 자체 폴더 외에 함께 찾는 폴더입니다. 폴더에서 엑스 버튼을 길게 누르면 더 이상 쓰지 않습니다: 그 게임이 라이브러리에서 사라지고, Playtendeux가 다시 추가하지 않습니다. 설정 > 게임 파일에서 게임 폴더를 직접 고른 시스템은 그 폴더만 사용합니다."
 
 #. Settings > Finding games > Where games were found: what holding Cross on a place does
 #: port/frontend/shell/settings.cpp:1863
 msgid "Not used: you chose this system's folder in its Game files."
-msgstr ""
+msgstr "사용하지 않습니다. 이 시스템의 폴더를 게임 파일에서 직접 골랐습니다."
 
 #. Settings > Finding games > Where games were found: what holding Cross on a place does
 #: port/frontend/shell/settings.cpp:1863
 msgid "Hold Cross to stop using this place."
-msgstr ""
+msgstr "엑스 버튼을 길게 누르면 이 장소를 더 이상 쓰지 않습니다."
 
 #: port/frontend/shell/settings.cpp:1870
 msgid "Not looked yet"
-msgstr ""
+msgstr "아직 찾지 않음"
 
 #: port/frontend/shell/settings.cpp:1875
 msgid "Places you stopped using"
-msgstr ""
+msgstr "쓰지 않는 장소"
 
 #: port/frontend/shell/settings.cpp:1876
 msgid "Hold Cross to look in them again."
-msgstr ""
+msgstr "엑스 버튼을 길게 누르면 다시 찾습니다."
 
 #. Settings > Finding games: the folder made for the player's games, BIOS and keys
 #: port/frontend/shell/settings.cpp:1879
 msgid "Drop folder"
-msgstr ""
+msgstr "넣는 폴더"
 
 #. Settings > Finding games: the folder made for the player's games, BIOS and keys
 #: port/frontend/shell/settings.cpp:1879
 msgid "Put games, BIOS and keys here, in any folders."
-msgstr ""
+msgstr "게임, BIOS, 키를 여기에 넣으세요. 어떤 폴더에 넣어도 됩니다."
 
 #: port/frontend/shell/settings.cpp:1880
 msgid "A folder Playtendeux makes for you: copy anything into it with FTP or a file manager, in any folders, each console's or all together. It is looked through as Playtendeux starts. USB drives are looked through too, whatever their folders are called."
-msgstr ""
+msgstr "Playtendeux가 만들어 둔 폴더입니다. FTP나 파일 관리자로 무엇이든, 어떤 폴더에든 복사하세요. 콘솔별로 나누거나 한꺼번에 넣어도 됩니다. Playtendeux가 시작될 때 이 폴더를 살펴봅니다. USB 드라이브도 폴더 이름과 관계없이 함께 살펴봅니다."
 
 #: port/frontend/shell/settings.cpp:1884
 msgid "Checks storage, performance, games, keys and box art."
@@ -10470,16 +10476,16 @@ msgstr "점검마다 상태, 그 의미, 해야 할 일이 표시됩니다. 처�
 #. the Setup check's button hint: Square runs the first start's questions again
 #: port/frontend/shell/settings.cpp:1887 port/frontend/shell/shell.cpp:2070
 msgid "First-time setup"
-msgstr ""
+msgstr "처음 설정"
 
 #. Settings > Diagnostics: a row that runs the first start again (the language, easier to see, layout, buttons, reports, your games)
 #: port/frontend/shell/settings.cpp:1887
 msgid "The first start's questions again, and a look for your games."
-msgstr ""
+msgstr "첫 시작 시의 질문을 다시 하고, 게임을 다시 찾습니다."
 
 #: port/frontend/shell/settings.cpp:1888
 msgid "Goes through the first start again: the language, larger text and the other ways to make Playtendeux easier to see, the layout, the A button and reports, then a look for your games and files, with what to copy. What you choose is kept and nothing is erased. The Setup check has it too, on Square."
-msgstr ""
+msgstr "첫 시작을 다시 진행합니다. 언어, 더 큰 글씨 등 Playtendeux를 보기 쉽게 하는 설정, 배치, A 버튼과 보고서까지 진행한 뒤 게임과 파일을 찾고 복사할 것도 알려줍니다. 고른 내용은 그대로 저장되며 삭제되는 것은 없습니다. 환경 점검에서도 네모 버튼으로 쓸 수 있습니다."
 
 #: port/frontend/shell/settings.cpp:1889
 msgid "Copy logs to USB"
@@ -10533,51 +10539,51 @@ msgstr "이 모드의 게임 소리입니다. 좌우로 10%씩 조절합니다."
 
 #: port/frontend/shell/settings.cpp:1921
 msgid "Sound stretching"
-msgstr ""
+msgstr "사운드 늘림"
 
 #: port/frontend/shell/settings.cpp:1921
 msgid "Smooth sound when a game slows down."
-msgstr ""
+msgstr "게임이 느려질 때 소리를 부드럽게 만듭니다."
 
 #: port/frontend/shell/settings.cpp:1922
 msgid "Stretches the sound while a game runs below full speed, so it slows with the game instead of crackling. Off keeps the sound a little closer to the picture. Applies to the next game."
-msgstr ""
+msgstr "게임이 제 속도보다 느리게 돌아갈 때 소리를 늘려, 지직거리는 대신 게임과 함께 느려지게 합니다. 끄면 소리가 화면에 조금 더 가깝게 맞습니다. 다음 게임부터 적용됩니다."
 
 #: port/frontend/shell/settings.cpp:1924
 msgid "Fixes a few games' sound. Much slower."
-msgstr ""
+msgstr "일부 게임의 소리를 고칩니다. 훨씬 느립니다."
 
 #: port/frontend/shell/settings.cpp:1925
 msgid "Runs the 3DS's own sound chip instead of imitating it. That fixes missing or wrong sound in a few games, but takes much more of the CPU, so most games slow down. Applies to the next game."
-msgstr ""
+msgstr "3DS의 사운드 칩을 흉내 내지 않고 그대로 돌립니다. 일부 게임의 빠지거나 잘못된 소리가 고쳐지지만, CPU를 훨씬 더 많이 써서 대부분의 게임이 느려집니다. 다음 게임부터 적용됩니다."
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
 #: port/frontend/shell/settings.cpp:1930
 msgid "Sound interpolation"
-msgstr ""
+msgstr "사운드 보간"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
 #: port/frontend/shell/settings.cpp:1930
 msgid "Linear"
-msgstr ""
+msgstr "선형"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
 #: port/frontend/shell/settings.cpp:1930
 msgid "Cosine"
-msgstr ""
+msgstr "코사인"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
 #: port/frontend/shell/settings.cpp:1930
 msgid "Cubic"
-msgstr ""
+msgstr "3차"
 
 #: port/frontend/shell/settings.cpp:1931
 msgid "How the DS's sound is smoothed."
-msgstr ""
+msgstr "DS 소리를 어떻게 부드럽게 만들지 정합니다."
 
 #: port/frontend/shell/settings.cpp:1932
 msgid "None is the DS's own sound, a little grainy. Linear, Cosine and Cubic smooth it more each, Cubic the most. Applies to the next game."
-msgstr ""
+msgstr "없음은 DS 그대로의 소리이며 약간 거칩니다. 선형, 코사인, 3차 순으로 더 부드러워지고 3차가 가장 부드럽습니다. 다음 게임부터 적용됩니다."
 
 #: port/frontend/shell/settings.cpp:1936
 msgid "GamePad speaker"
@@ -10593,19 +10599,19 @@ msgstr "게임이 Wii U GamePad 스피커로 재생하는 소리를 플레이어
 
 #: port/frontend/shell/settings.cpp:1942
 msgid "GamePad volume"
-msgstr ""
+msgstr "GamePad 볼륨"
 
 #: port/frontend/shell/settings.cpp:1942
 msgid "The GamePad speaker's sound."
-msgstr ""
+msgstr "GamePad 스피커 소리입니다."
 
 #: port/frontend/shell/settings.cpp:1943
 msgid "How loud the GamePad speaker's sound is on the DualSense. Left and Right change it by 10%."
-msgstr ""
+msgstr "DualSense에서 GamePad 스피커 소리의 크기입니다. 좌우로 10%씩 조절합니다."
 
 #: port/frontend/shell/settings.cpp:1947
 msgid "Turn on GamePad speaker first."
-msgstr ""
+msgstr "먼저 GamePad 스피커를 켭니다."
 
 #: port/frontend/shell/settings.cpp:1957 port/frontend/shell/settings.cpp:1960
 msgid "Clear shader caches"
@@ -10687,24 +10693,24 @@ msgstr "이 게임만의 설정을 지워서, 다른 모든 게임처럼 해당 
 #. Settings > Picture and sound on a classic console: rows that open the emulator's own picture options, and its sound options
 #: port/frontend/shell/settings.cpp:2188
 msgid "More picture options"
-msgstr ""
+msgstr "기타 화면 옵션"
 
 #. Settings > Picture and sound on a classic console: rows that open the emulator's own picture options, and its sound options
 #: port/frontend/shell/settings.cpp:2188
 msgid "More sound options"
-msgstr ""
+msgstr "기타 사운드 옵션"
 
 #: port/frontend/shell/settings.cpp:2225
 msgid "Back to the emulator's own values"
-msgstr ""
+msgstr "에뮬레이터 기본값으로 되돌립니다"
 
 #: port/frontend/shell/settings.cpp:2226
 msgid "Nothing changed"
-msgstr ""
+msgstr "변경 없음"
 
 #: port/frontend/shell/settings.cpp:2228
 msgid "Resets every option above to {0}'s default, for every game on this system."
-msgstr ""
+msgstr "위의 모든 옵션을 이 시스템의 모든 게임에 대해 {0}의 기본값으로 초기화합니다."
 
 #. a Wii U account by its number, when its name cannot be read
 #: port/frontend/shell/settings.cpp:2303
@@ -10822,7 +10828,7 @@ msgstr "가장 많이 플레이한 게임"
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:2510
 msgid "Where Playtendeux looks: every USB drive and the extended storage, {0}, /data/homebrew and the rest of /data, in any folders, and never inside another app's folder. What it finds: every system's games by their file types (a .zip by the file in it), BIOS files by their names and sizes, prod.keys, title.keys, a folder of firmware .nca files, and keys.txt with Wii U disc keys. It looks at each start, once the Library is up, and when a drive is plugged in, and stops whenever a game starts."
-msgstr ""
+msgstr "Playtendeux가 찾는 곳: 모든 USB 드라이브와 확장 저장소, {0}, /data/homebrew 및 /data의 나머지, 모든 폴더이며, 다른 앱의 폴더 안은 절대 찾지 않습니다. 찾는 것: 파일 형식으로 알아보는 모든 시스템의 게임(.zip은 안의 파일 기준), 이름과 크기로 알아보는 BIOS 파일, prod.keys, title.keys, 펌웨어 .nca 파일 폴더, Wii U 디스크 키가 든 keys.txt. 시작할 때마다 라이브러리가 뜬 뒤에, 그리고 드라이브를 연결할 때 찾으며, 게임이 시작되면 멈춥니다."
 
 #: port/frontend/shell/settings.cpp:2513
 msgid ""
@@ -10837,7 +10843,7 @@ msgstr ""
 #. the one folder's places: {0} the Switch's saves folder, {1} its updates and DLC folder, {2} its mods folder, {3} Eden's own folder
 #: port/frontend/shell/settings.cpp:2517
 msgid "Saves: {0}. Updates and DLC: beside a game, in its own folder, or in {1}. Mods and cheats: {2}. Covers and names: {3}/covers."
-msgstr ""
+msgstr "세이브 데이터: {0}. 업데이트 및 DLC: 게임 옆, 해당 폴더 안 또는 {1}. 모드와 치트: {2}. 표지와 이름: {3}/covers."
 
 #. {0} is Eden's data folder; {1} its game files folder (the same one unless another was chosen)
 #: port/frontend/shell/settings.cpp:2521
@@ -10847,7 +10853,7 @@ msgstr "세이브: {0}/user/nand/user/save. 업데이트와 DLC: 게임 옆(게�
 #. the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
 #: port/frontend/shell/settings.cpp:2527
 msgid "Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DSi games and DS wireless are not supported."
-msgstr ""
+msgstr "세이브 데이터: {0}(게임 옆의 .sav는 처음에 사용됩니다). 상태 저장: {1}. 치트: {2}/<게임 파일>.mch. 슬롯-2 GBA 게임: {3}/<게임 파일>.gba. DSi 게임과 DS 무선 통신은 지원되지 않습니다."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2531
@@ -10883,6 +10889,12 @@ msgid ""
 "Box art and game information: GameTDB. The font: Lexend. The remote touch screen: dolphin78's idea and prototype.\n"
 "An unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony."
 msgstr ""
+"Wii U 에뮬레이터 Cemu는 Cemu 팀과 기여자들이 만들었습니다. PS5용 RADV는 Mihawk-99와 mpereiraesaa가 만들었습니다. 커뮤니티 그래픽 팩의 제작자들.\n"
+"3DS 에뮬레이터 Azahar는 Azahar 팀과 그 이전의 Citra 기여자들이 만들었습니다. Azahar와 dynarmic의 PS5 포팅은 Mihawk-99가 했습니다.\n"
+"DS 에뮬레이터 melonDS는 Arisotura와 melonDS 팀이 만들었습니다.\n"
+"Switch 에뮬레이터 Eden은 Eden 팀이 만들었습니다. PS5 포팅과 런처인 ProsperoEden은 Sword, BlackBearReloaded, bawsdeep, Rockiu0 및 기여자들이 만들었습니다.\n"
+"표지와 게임 정보: GameTDB. 폰트: Lexend. 원격 터치스크린: dolphin78의 아이디어와 프로토타입.\n"
+"비공식 포팅이며 Cemu, Azahar, melonDS 또는 Eden 팀, Nintendo, Sony와 관련이 없습니다."
 
 #. About's places in the one folder: {0} the one folder (/data/playtendeux); {1} to {10} each system's games, saves and keys folders; {11} the app's version
 #: port/frontend/shell/settings.cpp:2553
@@ -10895,6 +10907,13 @@ msgid ""
 "\n"
 "Version {11}"
 msgstr ""
+"전체: {0}\n"
+"Wii U 게임: {1}, 세이브 데이터: {2}, 키: {3}/keys.txt\n"
+"3DS 게임: {4}, 세이브 데이터: {5}\n"
+"DS 게임: {6}, 세이브 데이터: {7}\n"
+"Switch 게임: {8}, 세이브 데이터: {9}, 키: {10}/keys, 펌웨어: {10}/firmware\n"
+"\n"
+"버전 {11}"
 
 #. {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
 #: port/frontend/shell/settings.cpp:2564
@@ -10935,7 +10954,7 @@ msgstr "PS5의 언어: {0}"
 #. the first choice in the language list: the PS5's own ({0}, in its own words)
 #: port/frontend/shell/settings.cpp:2582
 msgid "Your system's language: {0}"
-msgstr ""
+msgstr "시스템 언어: {0}"
 
 #: port/frontend/shell/settings.cpp:2607
 msgid "Language: {0}"
@@ -10984,7 +11003,7 @@ msgstr "모든 모드의 세이브 데이터를 백업하는 중…"
 
 #: port/frontend/shell/settings.cpp:3487
 msgid "EmulationStation's download stopped"
-msgstr ""
+msgstr "EmulationStation 다운로드가 중단되었습니다"
 
 #. the loading screen's name for a retro side's own emulator menus: {0} is the side (Nintendo 64)
 #: port/frontend/shell/settings.cpp:3496
@@ -10997,12 +11016,12 @@ msgstr "에뮬레이터 설정을 여는 중"
 
 #: port/frontend/shell/settings.cpp:3530
 msgid "Every game has its cover"
-msgstr ""
+msgstr "모든 게임에 표지가 있습니다"
 
 #: port/frontend/shell/settings.cpp:3530
 msgid "Looking for {0} cover"
 msgid_plural "Looking for {0} covers"
-msgstr[0] ""
+msgstr[0] "표지 {0}개를 찾는 중"
 
 #: port/frontend/shell/settings.cpp:3595
 msgid "Switch games play offline"
@@ -11085,19 +11104,19 @@ msgstr "다음 시작부터 사용됩니다"
 
 #: port/frontend/shell/settings.cpp:3736
 msgid "Looking in every place again"
-msgstr ""
+msgstr "모든 위치를 다시 검색합니다"
 
 #: port/frontend/shell/settings.cpp:3743
 msgid "Downloading EmulationStation. Choose it as the Layout once it's in."
-msgstr ""
+msgstr "EmulationStation을 다운로드합니다. 설치가 끝나면 배치로 선택하세요."
 
 #: port/frontend/shell/settings.cpp:3754
 msgid "EmulationStation removed. Its scraped data is kept."
-msgstr ""
+msgstr "EmulationStation을 삭제했습니다. 가져온 데이터는 남겨 둡니다."
 
 #: port/frontend/shell/settings.cpp:3764
 msgid "{0} reset to defaults"
-msgstr ""
+msgstr "{0}을(를) 기본값으로 초기화했습니다"
 
 #: port/frontend/shell/settings.cpp:3775
 msgid "Player removed: their saves and settings are kept"
@@ -11254,22 +11273,22 @@ msgstr "읽을 수 없음: {0}"
 
 #: port/frontend/shell/setup.cpp:269
 msgid "This system's games are in {0}, the folder you chose. Subfolders are searched too."
-msgstr ""
+msgstr "이 시스템의 게임은 선택한 폴더 {0}에 있습니다. 하위 폴더도 검색합니다."
 
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/setup.cpp:271
 msgid "Put this system's games anywhere on a USB drive or in {0}: Playtendeux finds them. Or choose a folder of your own."
-msgstr ""
+msgstr "이 시스템의 게임을 USB 드라이브 아무 곳이나 {0}에 넣으면 Playtendeux가 찾습니다. 또는 직접 폴더를 선택하세요."
 
 #. what the QR code opens: "Scan it for the GameCube and Wii page"
 #: port/frontend/shell/setup.cpp:275
 msgid "the GameCube and Wii page"
-msgstr ""
+msgstr "GameCube 및 Wii 페이지"
 
 #. what the QR code opens: "Scan it for the GameCube and Wii page"
 #: port/frontend/shell/setup.cpp:275 port/frontend/shell/setup.cpp:439
 msgid "the classic consoles page"
-msgstr ""
+msgstr "클래식 콘솔 페이지"
 
 #: port/frontend/shell/setup.cpp:307
 msgid "Where your 3DS games go"
@@ -11325,7 +11344,7 @@ msgstr "Switch 페이지"
 #. what the QR code opens: "Scan it for the Wii U page"
 #: port/frontend/shell/setup.cpp:325 port/frontend/shell/setup.cpp:353
 msgid "the Wii U page"
-msgstr ""
+msgstr "Wii U 페이지"
 
 #: port/frontend/shell/setup.cpp:328
 msgid "Where your Switch 2 games go"
@@ -11337,12 +11356,12 @@ msgstr "Switch 2 페이지"
 
 #: port/frontend/shell/setup.cpp:345
 msgid "keys.txt has no keys: only encrypted .wud and .wux need them"
-msgstr ""
+msgstr "keys.txt에 키가 없습니다. 암호화된 .wud와 .wux에만 필요합니다"
 
 #: port/frontend/shell/setup.cpp:346
 msgid "keys.txt found · {0} key"
 msgid_plural "keys.txt found · {0} keys"
-msgstr[0] ""
+msgstr[0] "keys.txt 있음 · 키 {0}개"
 
 #: port/frontend/shell/setup.cpp:348 port/frontend/shell/setup.cpp:381 port/frontend/shell/setup.cpp:430 port/frontend/shell/setup.cpp:455 port/frontend/shell/setup.cpp:465 port/frontend/shell/setup.cpp:479 port/frontend/shell/setup.cpp:487
 msgid "How to"
@@ -11391,28 +11410,28 @@ msgstr "melonDS는 자체 BIOS(FreeBIOS)와 펌웨어로 DS 게임을 실행하�
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
 #: port/frontend/shell/setup.cpp:427
 msgid "{0} found"
-msgstr ""
+msgstr "{0} 있음"
 
 #: port/frontend/shell/setup.cpp:428
 msgid "{0} is missing: {1} games need it"
-msgstr ""
+msgstr "{0}이(가) 없습니다. {1} 게임에 필요합니다"
 
 #: port/frontend/shell/setup.cpp:429
 msgid "Using the built-in BIOS. {0} is optional"
-msgstr ""
+msgstr "내장 BIOS를 사용합니다. {0}은(는) 선택 사항입니다"
 
 #. the Setup check's panel for a console's BIOS file
 #: port/frontend/shell/setup.cpp:432
 msgid "The console's own BIOS"
-msgstr ""
+msgstr "콘솔의 자체 BIOS"
 
 #: port/frontend/shell/setup.cpp:435
 msgid "{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendeux does not include a BIOS."
-msgstr ""
+msgstr "{0} 게임에 콘솔의 BIOS가 필요합니다. 본인 콘솔의 {1}을(를) {2}에 넣으세요. Playtendeux에는 BIOS가 포함되어 있지 않습니다."
 
 #: port/frontend/shell/setup.cpp:436
 msgid "{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendeux does not include a BIOS."
-msgstr ""
+msgstr "{0} 게임은 내장 BIOS로 실행되며, 대부분의 게임은 이것으로 충분합니다. 콘솔 자체의 BIOS를 쓰려면 {1}을(를) {2}에 넣으세요. Playtendeux에는 BIOS가 포함되어 있지 않습니다."
 
 #: port/frontend/shell/setup.cpp:452
 msgid "prod.keys found"
@@ -11420,7 +11439,7 @@ msgstr "prod.keys 있음: Eden이 게임을 읽을 수 있습니다"
 
 #: port/frontend/shell/setup.cpp:453
 msgid "prod.keys is empty: Switch games need your keys in it"
-msgstr ""
+msgstr "prod.keys가 비어 있습니다. Switch 게임에는 본인의 키가 들어 있어야 합니다"
 
 #: port/frontend/shell/setup.cpp:456
 msgid "Your Switch's keys"
@@ -11502,82 +11521,82 @@ msgstr "켬: 게임이 표시될 때 표지를 가져옵니다"
 
 #: port/frontend/shell/setup.cpp:541
 msgid "Another copy of Playtendeux"
-msgstr ""
+msgstr "다른 Playtendeux 복사본"
 
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
 #: port/frontend/shell/setup.cpp:544
 msgid "In {0}: the home screen may start it instead"
-msgstr ""
+msgstr "{0}에 있음: 홈 화면이 이것 대신 실행할 수 있습니다"
 
 #: port/frontend/shell/setup.cpp:545
 msgid "{0} in {1}: the home screen may start it instead"
-msgstr ""
+msgstr "{1}의 {0}: 홈 화면에서 이 앱 대신 그것이 실행될 수 있습니다"
 
 #: port/frontend/shell/setup.cpp:546
 msgid "Why an old version comes back"
-msgstr ""
+msgstr "구버전이 다시 나타나는 이유"
 
 #. {0} is where the other copies are
 #: port/frontend/shell/setup.cpp:548
 msgid "Playtendeux is also in {0}. The PS5's home screen can start that copy instead of this one, so an older version seems to come back after a restart. Keep one: delete the copy you don't use, with FTP or a file manager."
-msgstr ""
+msgstr "Playtendeux가 {0}에도 있습니다. PS5 홈 화면에서는 이 버전 대신 그 복사본을 실행할 수 있어, 재부팅 후 구버전이 다시 나타난 것처럼 보입니다. 하나만 남기세요: FTP나 파일 관리자로 쓰지 않는 복사본을 삭제하세요."
 
 #: port/frontend/shell/setup.cpp:552
 msgid "the troubleshooting page"
-msgstr ""
+msgstr "문제 해결 페이지"
 
 #: port/frontend/shell/setup.cpp:558
 msgid "Find games and files"
-msgstr ""
+msgstr "게임과 파일 찾기"
 
 #: port/frontend/shell/setup.cpp:566
 msgid "Found {0} game on your drives and the PS5"
 msgid_plural "Found {0} games on your drives and the PS5"
-msgstr[0] ""
+msgstr[0] "드라이브와 PS5에서 게임 {0}개를 찾았습니다"
 
 #: port/frontend/shell/setup.cpp:566
 msgid "Found {0} game on your drives and this system"
 msgid_plural "Found {0} games on your drives and this system"
-msgstr[0] ""
+msgstr[0] "드라이브와 이 시스템에서 게임 {0}개를 찾았습니다"
 
 #: port/frontend/shell/setup.cpp:567
 msgid "Looks on your USB drives and in /data for games, BIOS and keys"
-msgstr ""
+msgstr "USB 드라이브와 /data에서 게임, BIOS, 키를 찾습니다"
 
 #: port/frontend/shell/setup.cpp:568
 msgid "Put your games anywhere"
-msgstr ""
+msgstr "게임은 어디에 두어도 됩니다"
 
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/setup.cpp:570
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is."
-msgstr ""
+msgstr "Playtendeux는 USB 드라이브와 확장 저장소, /data/homebrew, {0}의 모든 폴더에서 각 시스템의 게임, BIOS 파일, Switch 키와 펌웨어, Wii U 디스크 키를 찾습니다. 게임은 있는 위치에서 바로 플레이합니다. 설정 > 게임 파일에서 지정한 폴더는 그대로 사용합니다."
 
 #. what the QR code opens: "Scan it for the Setup check page"
 #: port/frontend/shell/setup.cpp:574 port/frontend/shell/setup.cpp:595
 msgid "the Setup check page"
-msgstr ""
+msgstr "환경 점검 페이지"
 
 #: port/frontend/shell/setup.cpp:578
 msgid "Files to copy"
-msgstr ""
+msgstr "복사할 파일"
 
 #: port/frontend/shell/setup.cpp:580
 msgid "Copy"
-msgstr ""
+msgstr "복사"
 
 #: port/frontend/shell/setup.cpp:584
 msgid "Found, and not in place yet"
-msgstr ""
+msgstr "찾았지만 아직 제자리에 없음"
 
 #. a file found and where it goes: "Switch keys: from USB drive 1 / switch / prod.keys to /data/eden/keys"
 #: port/frontend/shell/setup.cpp:590
 msgid "{0}: from {1} to {2}"
-msgstr ""
+msgstr "{0}: {1}에서 {2}로"
 
 #: port/frontend/shell/setup.cpp:592
 msgid "Their emulators only read these from folders of their own. Cross copies them there: yours stay where they are, and nothing already there is replaced."
-msgstr ""
+msgstr "에뮬레이터는 각자의 폴더에서만 이 파일들을 읽습니다. 엑스 버튼을 누르면 그곳에 복사합니다: 원본은 제자리에 있고, 이미 있는 파일은 덮어쓰지 않습니다."
 
 #: port/frontend/shell/setup.cpp:680
 msgid "Checked again"
@@ -11599,44 +11618,44 @@ msgstr "환경을 점검합니다"
 #: port/frontend/shell/setup.cpp:725
 msgid "{0} thing needs you"
 msgid_plural "{0} things need you"
-msgstr[0] ""
+msgstr[0] "확인이 필요한 항목 {0}개"
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
 #: port/frontend/shell/setup.cpp:725
 msgid "Everything is ready"
-msgstr ""
+msgstr "모든 준비가 완료되었습니다"
 
 #. the Setup check's summary, after how many things need the player: what fixing them does
 #: port/frontend/shell/setup.cpp:728
 msgid "Fix these and your games can play."
-msgstr ""
+msgstr "이를 해결하면 게임을 플레이할 수 있습니다."
 
 #. the Setup check's summary, after how many things need the player: what fixing them does
 #: port/frontend/shell/setup.cpp:728
 msgid "Your games can play."
-msgstr ""
+msgstr "게임을 플레이할 수 있습니다."
 
 #. the Setup check: above what needs the player; {0} how many
 #: port/frontend/shell/setup.cpp:770
 msgid "Needs you · {0}"
-msgstr ""
+msgstr "사용자 확인 필요 · {0}"
 
 #. the Setup check's folded groups: optional checks and ready ones
 #: port/frontend/shell/setup.cpp:785 port/frontend/shell/setup.cpp:847
 msgid "Optional"
-msgstr ""
+msgstr "선택 사항"
 
 #. beside the Setup check's folded groups' names: {0} how many checks each holds
 #: port/frontend/shell/setup.cpp:787
 msgid "{0} thing works"
 msgid_plural "{0} things work"
-msgstr[0] ""
+msgstr[0] "{0}개 항목 정상"
 
 #. beside the Setup check's folded groups' names: {0} how many checks each holds
 #: port/frontend/shell/setup.cpp:787
 msgid "{0} thing only some games need"
 msgid_plural "{0} things only some games need"
-msgstr[0] ""
+msgstr[0] "일부 게임에만 필요한 항목 {0}개"
 
 #. the Setup check's folded groups: what Cross does
 #: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:2035 port/frontend/shell/shell.cpp:2065
@@ -11650,19 +11669,19 @@ msgstr "표시"
 
 #: port/frontend/shell/setup.cpp:848
 msgid "Nothing to do"
-msgstr ""
+msgstr "할 일 없음"
 
 #: port/frontend/shell/setup.cpp:848
 msgid "Only for some games"
-msgstr ""
+msgstr "일부 게임에만 해당"
 
 #: port/frontend/shell/setup.cpp:850
 msgid "Each of these works as it is. Cross shows them, with what was found: your games, keys and box art."
-msgstr ""
+msgstr "모두 이대로 작동합니다. 엑스 버튼을 누르면 찾은 게임, 키, 표지와 함께 보여 줍니다."
 
 #: port/frontend/shell/setup.cpp:851
 msgid "These matter only to a few games or features: a console's own BIOS, the 3DS's system files and the like. Cross shows them."
-msgstr ""
+msgstr "몇몇 게임이나 기능에만 필요한 것들입니다: 콘솔 자체의 BIOS, 3DS의 시스템 파일 등. 엑스 버튼을 누르면 보여 줍니다."
 
 #: port/frontend/shell/setup.cpp:918
 msgid "The guide, on your phone"
@@ -11931,38 +11950,38 @@ msgstr "폴더를 옮겼습니다"
 
 #: port/frontend/shell/shell.cpp:301
 msgid "The folders are back as they were"
-msgstr ""
+msgstr "폴더가 원래대로 돌아갔습니다"
 
 #. {0} is a file or folder already where one would be put back
 #: port/frontend/shell/shell.cpp:304
 msgid "The folders could not go back"
-msgstr ""
+msgstr "폴더를 되돌릴 수 없습니다"
 
 #. {0} is a file or folder already where one would be put back
 #: port/frontend/shell/shell.cpp:304
 msgid "Nothing moved: {0} is in the way."
-msgstr ""
+msgstr "이동하지 않았습니다: {0}이(가) 방해하고 있습니다."
 
 #: port/frontend/shell/shell.cpp:306
 msgid "Everything else is in one folder"
-msgstr ""
+msgstr "나머지는 한 폴더에 모았습니다"
 
 #. {0} is the data folder, /data/playtendeux
 #: port/frontend/shell/shell.cpp:308
 msgid "Some files stayed where they were, and nothing was lost: Settings > Game files > One folder says which, and why. The rest is in {0}."
-msgstr ""
+msgstr "일부 파일은 제자리에 남았고, 잃은 것은 없습니다: 설정 > 게임 파일 > 한 폴더로에 어떤 파일인지와 이유가 나옵니다. 나머지는 {0}에 있습니다."
 
 #: port/frontend/shell/shell.cpp:311
 msgid "Everything is in one folder now"
-msgstr ""
+msgstr "이제 모든 것이 한 폴더에 있습니다"
 
 #: port/frontend/shell/shell.cpp:611
 msgid "EmulationStation is in. It opens next time Playtendeux starts."
-msgstr ""
+msgstr "EmulationStation이 설치되었습니다. 다음에 Playtendeux를 시작할 때 열립니다."
 
 #: port/frontend/shell/shell.cpp:612
 msgid "EmulationStation is in. Choose it in Settings > Launcher > Layout."
-msgstr ""
+msgstr "EmulationStation이 설치되었습니다. 설정 > 런처 > 배치에서 선택하세요."
 
 #: port/frontend/shell/shell.cpp:1028
 msgid "The Wii U emulator did not start: {0}"
@@ -12118,7 +12137,7 @@ msgstr "페이지"
 #. the hints of Settings > Finding games > Where games were found
 #: port/frontend/shell/shell.cpp:2112
 msgid "Hold to stop using"
-msgstr ""
+msgstr "길게 눌러 사용 중지"
 
 #: port/frontend/shell/shell.cpp:2116
 msgid "Back to the packs"
@@ -12210,7 +12229,7 @@ msgstr "컬렉션을 저장할 수 없습니다"
 
 #: port/frontend/shell/shell.cpp:2651
 msgid "Your folders stay as they are"
-msgstr ""
+msgstr "폴더는 그대로 둡니다"
 
 #: port/frontend/shell/shell.cpp:2953
 msgid "The update"
@@ -12330,24 +12349,24 @@ msgstr "다시 시작"
 #. {0} is the data folder (/data/playtendeux); {1} names the systems whose files move: "Wii U, Nintendo 3DS, Super Nintendo"
 #: port/frontend/shell/shell.cpp:3316
 msgid "Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. {1} move. Nothing is copied or deleted, games you keep elsewhere stay where they are, and so do folders other apps use. Playtendeux restarts to do it."
-msgstr ""
+msgstr "모든 것이 {0}에 들어갑니다: 게임은 roms에, 세이브는 saves에, 모드는 mods에, BIOS와 키는 system에, 콘솔별 폴더로, 각 에뮬레이터의 파일은 cores에. 이동할 항목: {1}. 복사하거나 삭제하지 않으며, 다른 곳에 둔 게임과 다른 앱이 쓰는 폴더는 그대로입니다. Playtendeux를 다시 시작하여 실행합니다."
 
 #. the one folder's sheet, what moves when no system's files do: "Playtendeux's own files move."
 #: port/frontend/shell/shell.cpp:3319
 msgid "Playtendeux's own files"
-msgstr ""
+msgstr "Playtendeux 자체 파일"
 
 #: port/frontend/shell/shell.cpp:3322
 msgid "Move them"
-msgstr ""
+msgstr "이동"
 
 #: port/frontend/shell/shell.cpp:3322
 msgid "Keep as they are"
-msgstr ""
+msgstr "그대로 두기"
 
 #: port/frontend/shell/shell.cpp:3329
 msgid "Everything in one folder"
-msgstr ""
+msgstr "모든 것을 하나의 폴더에"
 
 #. under a Switch game's name while it is copied from a network share, the first time it starts
 #: port/frontend/shell/shell.cpp:3364
@@ -12477,39 +12496,39 @@ msgstr "플레이어 이름을 변경했습니다"
 
 #: port/frontend/shell/timeline.cpp:55 port/frontend/shell/timeline.cpp:60 port/frontend/shell/timeline.cpp:63 port/frontend/shell/timeline.cpp:66
 msgid "Cartridge"
-msgstr ""
+msgstr "카트리지"
 
 #: port/frontend/shell/timeline.cpp:56
 msgid "Arcade board"
-msgstr ""
+msgstr "아케이드 기판"
 
 #: port/frontend/shell/timeline.cpp:57
 msgid "Disk Card"
-msgstr ""
+msgstr "디스크 카드"
 
 #: port/frontend/shell/timeline.cpp:58 port/frontend/shell/timeline.cpp:59 port/frontend/shell/timeline.cpp:62 port/frontend/shell/timeline.cpp:64
 msgid "Game Pak"
-msgstr ""
+msgstr "게임 팩"
 
 #: port/frontend/shell/timeline.cpp:61
 msgid "Memory Pak"
-msgstr ""
+msgstr "메모리 팩"
 
 #: port/frontend/shell/timeline.cpp:65
 msgid "8 cm disc"
-msgstr ""
+msgstr "8 cm 디스크"
 
 #: port/frontend/shell/timeline.cpp:67
 msgid "iQue Card"
-msgstr ""
+msgstr "iQue 카드"
 
 #: port/frontend/shell/timeline.cpp:68 port/frontend/shell/timeline.cpp:70 port/frontend/shell/timeline.cpp:72 port/frontend/shell/timeline.cpp:73
 msgid "Game Card"
-msgstr ""
+msgstr "게임 카드"
 
 #: port/frontend/shell/timeline.cpp:69 port/frontend/shell/timeline.cpp:71
 msgid "12 cm disc"
-msgstr ""
+msgstr "12 cm 디스크"
 
 #: port/frontend/shell/timeline.cpp:74
 msgid "Disk"
@@ -12517,47 +12536,47 @@ msgstr "디스크"
 
 #: port/frontend/shell/timeline.cpp:109
 msgid "One game in each, and a clock. The cross pad began here."
-msgstr ""
+msgstr "게임 하나씩, 그리고 시계. 십자 버튼이 여기서 시작됐습니다."
 
 #: port/frontend/shell/timeline.cpp:110
 msgid "The Famicom, then the NES: it brought games back to living rooms."
-msgstr ""
+msgstr "패미콤, 그리고 NES: 게임을 거실로 되돌렸습니다."
 
 #: port/frontend/shell/timeline.cpp:111
 msgid "Arcade cabinets that ran NES games, some with two screens."
-msgstr ""
+msgstr "NES 게임을 돌리는 아케이드 캐비닛. 화면이 두 개인 것도 있습니다."
 
 #: port/frontend/shell/timeline.cpp:112
 msgid "Games on disks, written again at shop kiosks in Japan."
-msgstr ""
+msgstr "디스크에 담긴 게임. 일본의 매장 단말기에서 다시 기록했습니다."
 
 #: port/frontend/shell/timeline.cpp:113
 msgid "Four shades of green on AA batteries, and Tetris for two by cable."
-msgstr ""
+msgstr "AA 건전지로 돌아가는 네 가지 녹색 톤, 케이블로 2인 테트리스."
 
 #: port/frontend/shell/timeline.cpp:114
 msgid "Mode 7, and chips in the cartridges that drew in 3D."
-msgstr ""
+msgstr "모드 7, 그리고 카트리지 안의 칩으로 그리는 3D."
 
 #: port/frontend/shell/timeline.cpp:115
 msgid "Game Boy games on the TV, with colours and borders."
-msgstr ""
+msgstr "TV에서 즐기는 게임보이 게임. 색과 테두리가 있습니다."
 
 #: port/frontend/shell/timeline.cpp:116
 msgid "Games sent by satellite to Super Famicoms in Japan."
-msgstr ""
+msgstr "일본에서 위성으로 슈퍼패미콤에 보내는 게임."
 
 #: port/frontend/shell/timeline.cpp:117
 msgid "3D in red and black, in a visor on a stand."
-msgstr ""
+msgstr "빨강과 검정의 3D. 받침대 위의 바이저로 봅니다."
 
 #: port/frontend/shell/timeline.cpp:118
 msgid "The analog stick, the Rumble Pak and four controller ports."
-msgstr ""
+msgstr "아날로그 스틱, 럼블 팩, 컨트롤러 포트 네 개."
 
 #: port/frontend/shell/timeline.cpp:119
 msgid "The Game Boy in colour, and it still plays the old games."
-msgstr ""
+msgstr "컬러가 된 게임보이. 옛 게임도 그대로 즐길 수 있습니다."
 
 #: port/frontend/shell/timeline.cpp:120
 msgid "A disk drive under the N64, in Japan, with disks a game could write to."
@@ -12565,116 +12584,116 @@ msgstr "일본에서 N64 아래에 두던 디스크 드라이브. 게임이 기�
 
 #: port/frontend/shell/timeline.cpp:121
 msgid "A 32-bit Game Boy, with shoulder buttons."
-msgstr ""
+msgstr "L, R 버튼이 달린 32비트 게임보이."
 
 #: port/frontend/shell/timeline.cpp:122
 msgid "8 cm discs, and a handle on the back."
-msgstr ""
+msgstr "8 cm 디스크, 뒤쪽에 손잡이가 달립니다."
 
 #: port/frontend/shell/timeline.cpp:123
 msgid "The smallest cartridges, with rumble and a shake sensor."
-msgstr ""
+msgstr "가장 작은 카트리지. 진동과 흔들기 센서가 있습니다."
 
 #: port/frontend/shell/timeline.cpp:124
 msgid "The N64 inside a controller, for China, its games on a card."
-msgstr ""
+msgstr "중국용 컨트롤러 내장 N64. 게임은 카드에 들어 있습니다."
 
 #: port/frontend/shell/timeline.cpp:125
 msgid "Two screens, the lower one touched with a stylus."
-msgstr ""
+msgstr "화면 두 개, 아래쪽은 스타일러스로 터치합니다."
 
 #: port/frontend/shell/timeline.cpp:126
 msgid "A remote to point and swing, in every hand."
-msgstr ""
+msgstr "가리키고 흔드는 리모컨. 모든 사람이 손에 잡습니다."
 
 #: port/frontend/shell/timeline.cpp:127
 msgid "3D without glasses, and a camera that sees in 3D too."
-msgstr ""
+msgstr "안경 없이 보는 3D와 3D로 보는 카메라."
 
 #: port/frontend/shell/timeline.cpp:128
 msgid "A second screen in the controller."
-msgstr ""
+msgstr "컨트롤러 안의 두 번째 화면."
 
 #: port/frontend/shell/timeline.cpp:129
 msgid "On the TV or in your hands: the same console."
-msgstr ""
+msgstr "TV에서든 손안에서든, 같은 콘솔입니다."
 
 #: port/frontend/shell/timeline.cpp:130
 msgid "A bigger Switch, with Joy-Con that work as a mouse."
-msgstr ""
+msgstr "Joy-Con을 마우스처럼 쓰는 더 큰 Switch."
 
 #. an era on the Timeline's ruler (the years its consoles came out in), and its one line over the shelves
 #: port/frontend/shell/timeline.cpp:141
 msgid "Pocket games"
-msgstr ""
+msgstr "포켓 게임"
 
 #. an era on the Timeline's ruler (the years its consoles came out in), and its one line over the shelves
 #: port/frontend/shell/timeline.cpp:141
 msgid "Games on LCD screens, small enough for a pocket."
-msgstr ""
+msgstr "주머니에 넣을 만한 LCD 화면 게임."
 
 #: port/frontend/shell/timeline.cpp:142
 msgid "Cartridges brought games home, and the screens began to scroll."
-msgstr ""
+msgstr "카트리지는 게임을 집으로 가져왔고, 화면은 스크롤되기 시작했습니다."
 
 #: port/frontend/shell/timeline.cpp:143
 msgid "More colours, richer sound, and Mode 7."
-msgstr ""
+msgstr "더 많은 색과 풍부한 소리, 그리고 Mode 7."
 
 #: port/frontend/shell/timeline.cpp:144
 msgid "3D"
-msgstr ""
+msgstr "3D"
 
 #: port/frontend/shell/timeline.cpp:144
 msgid "Worlds in polygons, the analog stick and rumble."
-msgstr ""
+msgstr "폴리곤으로 만든 세계, 아날로그 스틱과 진동."
 
 #: port/frontend/shell/timeline.cpp:145
 msgid "Discs and pockets"
-msgstr ""
+msgstr "디스크와 포켓"
 
 #: port/frontend/shell/timeline.cpp:145
 msgid "Small discs at home, a 32-bit Game Boy on the go."
-msgstr ""
+msgstr "집에서는 작은 디스크, 밖에서는 32비트 게임보이."
 
 #: port/frontend/shell/timeline.cpp:146
 msgid "Games played by pointing, swinging and touching."
-msgstr ""
+msgstr "가리키고, 흔들고, 만지는 게임."
 
 #: port/frontend/shell/timeline.cpp:147
 msgid "HD"
-msgstr ""
+msgstr "HD"
 
 #: port/frontend/shell/timeline.cpp:147
 msgid "High definition, and a screen in the controller."
-msgstr ""
+msgstr "고화질과 컨트롤러 안의 화면."
 
 #: port/frontend/shell/timeline.cpp:148
 msgid "Hybrid"
-msgstr ""
+msgstr "하이브리드"
 
 #: port/frontend/shell/timeline.cpp:148
 msgid "One console, on the TV or in your hands."
-msgstr ""
+msgstr "하나의 콘솔, TV에서든 손안에서든."
 
 #. the overline of the Timeline's card in the console lists: it is the library's museum
 #: port/frontend/shell/timeline.cpp:484
 msgid "Museum"
-msgstr ""
+msgstr "박물관"
 
 #: port/frontend/shell/timeline.cpp:490
 msgid "{0} console"
 msgid_plural "{0} consoles"
-msgstr[0] ""
+msgstr[0] "콘솔 {0}대"
 
 #: port/frontend/shell/timeline.cpp:494
 msgid "Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."
-msgstr ""
+msgstr "모든 콘솔의 게임을 한 선반에, 오래된 것부터 최신 것까지, 각각 나온 그대로의 디스크, 카드, 카트리지로 보여 줍니다."
 
 #: port/frontend/shell/timeline.cpp:985
 msgid "{0} of your games"
 msgid_plural "{0} of your games"
-msgstr[0] ""
+msgstr[0] "내 게임 {0}개"
 
 #: port/frontend/shell/timeline.cpp:1153 port/frontend/shell/timeline.cpp:1381
 msgid "No games yet"
@@ -12683,11 +12702,11 @@ msgstr "아직 게임 없음"
 #. on a game's museum label in the Timeline: {0} is the day it came out
 #: port/frontend/shell/timeline.cpp:1227 port/frontend/shell/timeline.cpp:1425
 msgid "Released {0}"
-msgstr ""
+msgstr "출시 {0}"
 
 #: port/frontend/shell/timeline.cpp:1237 port/frontend/shell/timeline.cpp:1431
 msgid "Not played yet"
-msgstr ""
+msgstr "아직 플레이하지 않음"
 
 #: port/frontend/shell/timeline.cpp:1284
 msgid "An empty shelf"
@@ -12699,7 +12718,7 @@ msgstr "게임을 {0}에 넣으세요. PS5 또는 USB 드라이브에 넣을 수
 
 #: port/frontend/shell/timeline.cpp:1285 port/frontend/shell/timeline.cpp:1383
 msgid "Put its games in {0}, on this system or a drive."
-msgstr ""
+msgstr "게임을 {0}에 넣으세요. 이 시스템이나 드라이브 어디든 됩니다."
 
 #: port/frontend/shell/timeline.cpp:1338
 msgid "Previous or next console"
@@ -12707,12 +12726,12 @@ msgstr "이전 또는 다음 콘솔"
 
 #: port/frontend/shell/timeline.cpp:1339
 msgid "Previous or next era"
-msgstr ""
+msgstr "이전 또는 다음 시대"
 
 #. the Timeline's hint for Up and Down: up to the ruler of years, down to the game's label, manual and console
 #: port/frontend/shell/timeline.cpp:1341
 msgid "Years or details"
-msgstr ""
+msgstr "연도 또는 세부 정보"
 
 #: port/frontend/shell/welcome.cpp:75
 msgid "For every system: A on Circle as on Nintendo consoles, or on Cross."
@@ -12757,82 +12776,82 @@ msgstr "이 항목"
 #. What's new in 6.0: the Library's two new ways to browse
 #: port/frontend/shell/whatsnew.cpp:28
 msgid "Orbit and the Timeline"
-msgstr ""
+msgstr "Orbit과 타임라인"
 
 #. What's new in 6.0: the Library's two new ways to browse
 #: port/frontend/shell/whatsnew.cpp:28
 msgid "Turn a dial to pick a console, or see every console's games on one shelf."
-msgstr ""
+msgstr "다이얼을 돌려 콘솔을 고르거나, 모든 콘솔의 게임을 한 선반에서 봅니다."
 
 #. What's new in 6.0: how many consoles the app plays now
 #: port/frontend/shell/whatsnew.cpp:30
 msgid "21 consoles"
-msgstr ""
+msgstr "콘솔 21종"
 
 #. What's new in 6.0: how many consoles the app plays now
 #: port/frontend/shell/whatsnew.cpp:30
 msgid "From the Game & Watch to the Switch 2, each with its own settings and saves."
-msgstr ""
+msgstr "Game & Watch부터 Switch 2까지, 각자의 설정과 세이브로 플레이합니다."
 
 #. What's new in 6.0: Switch 2 games; Lichii is the emulator's name, left as it is
 #: port/frontend/shell/whatsnew.cpp:32
 msgid "Switch 2"
-msgstr ""
+msgstr "Switch 2"
 
 #. What's new in 6.0: Switch 2 games; Lichii is the emulator's name, left as it is
 #: port/frontend/shell/whatsnew.cpp:32
 msgid "Switch 2 games on Lichii, with your own keys and firmware."
-msgstr ""
+msgstr "Lichii로 즐기는 Switch 2 게임. 사용자의 키와 펌웨어가 필요합니다."
 
 #. What's new in 6.0: GameCube and Wii games; Porpoise X is the emulator's name, left as it is
 #: port/frontend/shell/whatsnew.cpp:34
 msgid "GameCube and Wii"
-msgstr ""
+msgstr "GameCube와 Wii"
 
 #. What's new in 6.0: GameCube and Wii games; Porpoise X is the emulator's name, left as it is
 #: port/frontend/shell/whatsnew.cpp:34
 msgid "Played by Porpoise X, with menus in Playtendeux's style."
-msgstr ""
+msgstr "Porpoise X로 플레이하며, 메뉴는 Playtendeux 스타일입니다."
 
 #. What's new in 6.0: Settings > Emulator lists every option of a console's emulator
 #: port/frontend/shell/whatsnew.cpp:36
 msgid "Every emulator option"
-msgstr ""
+msgstr "모든 에뮬레이터 옵션"
 
 #. What's new in 6.0: Settings > Emulator lists every option of a console's emulator
 #: port/frontend/shell/whatsnew.cpp:36
 msgid "Settings > Emulator has every option for each console's emulator."
-msgstr ""
+msgstr "설정 > 에뮬레이터에 각 콘솔 에뮬레이터의 모든 옵션이 있습니다."
 
 #. What's new in 6.0: EmulationStation (ES-DE) as a launcher, downloaded when chosen
 #: port/frontend/shell/whatsnew.cpp:38
 msgid "Choose ES-DE as your launcher: it downloads when you pick it."
-msgstr ""
+msgstr "ES-DE를 런처로 선택합니다. 선택하면 다운로드됩니다."
 
 #. What's new in 6.0: collections, groups of games the player makes
 #: port/frontend/shell/whatsnew.cpp:40
 msgid "Group your games your way, and find them from the Library's filters."
-msgstr ""
+msgstr "게임을 원하는 대로 묶고, 라이브러리의 필터로 찾습니다."
 
 #. What's new in 6.0: the menu over a game, redesigned, with button mapping in every emulator
 #: port/frontend/shell/whatsnew.cpp:42
 msgid "A new in-game menu"
-msgstr ""
+msgstr "새로워진 게임 내 메뉴"
 
 #. What's new in 6.0: the menu over a game, redesigned, with button mapping in every emulator
 #: port/frontend/shell/whatsnew.cpp:42
 msgid "One menu for every game, with your own button layout in each emulator."
-msgstr ""
+msgstr "모든 게임에 하나의 메뉴, 에뮬레이터마다 나만의 버튼 배치."
 
 #. What's new in 6.0: the launcher's music and sounds, quieter
 #: port/frontend/shell/whatsnew.cpp:44
 msgid "Calmer sound"
-msgstr ""
+msgstr "더 조용한 사운드"
 
 #. What's new in 6.0: the launcher's music and sounds, quieter
 #: port/frontend/shell/whatsnew.cpp:44
 msgid "New, quieter music and soft menu sounds."
-msgstr ""
+msgstr "새로워진 더 조용한 음악과 부드러운 메뉴 사운드."
 
 #. the heading of the screen a new version opens on, once: what it brings
 #: port/frontend/shell/whatsnew.cpp:85
@@ -13044,4 +13063,4 @@ msgstr "{0}의 일부를 읽을 수 없습니다: {1}"
 
 #: port/switch2/main.cpp:38
 msgid "This system's emulator is not in the Switch 2 version of Playtendeux yet. Its games, settings and saves stay as they are."
-msgstr ""
+msgstr "이 시스템의 에뮬레이터는 아직 Playtendeux의 Switch 2 버전에 없습니다. 게임, 설정, 세이브는 그대로 유지됩니다."
