@@ -1758,7 +1758,7 @@ namespace ps5shell
 			toggle("side-wiiu", Tr("Wii U"), SideShown(System::WiiU), Tr("Wii U games, in the bar."),
 				Tr("Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."));
 			// in the bar's order: Wii U, Switch, DS, 3DS
-			toggle("side-switch", Tr("Switch"), SideShown(System::Switch), Tr("Switch games, in the bar."),
+			toggle("side-switch", SideTitle(System::Switch), SideShown(System::Switch), Tr("Switch games, in the bar."),
 				Tr("Show the Switch in the bar. Hidden systems keep their games and settings. At least one stays on."));
 			toggle("side-ds", Tr("DS"), SideShown(System::Nds), Tr("DS games, in the bar."),
 				Tr("Show the DS in the bar. Hidden systems keep their games and settings. At least one stays on."));
