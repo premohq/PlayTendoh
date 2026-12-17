@@ -1186,6 +1186,13 @@ namespace ps5archive
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
 		return false;
 	}
+	// the preview's games are on no share
+	bool Copy(const std::string&, const std::vector<Shared>& files, Progress*, std::vector<std::string>& copies, std::string&)
+	{
+		for (const Shared& shared : files)
+			copies.push_back(shared.file);
+		return true;
+	}
 	std::string UnpackedRoot() { return ps5paths::Cache() + "/archives"; }
 	uint64_t UnpackedBytes() { return s_unpackedBytes; }
 	int ClearUnpacked()
