@@ -8,6 +8,7 @@
 #pragma once
 
 #include "keyboard.h"
+#include "loading_layout.h"
 #include "menu_access.h"
 #include "lang.h"
 #include "paths.h"
@@ -141,10 +142,10 @@ namespace ps5menu
 		p.accentInk = accentInk;
 		return p;
 	}
-	constexpr Palette kBlue = Side(0x5aa9ff, 0x071a33);
-	constexpr Palette kGold = Side(0xf4b63f, 0x2a1a02);
-	constexpr Palette kGreen = Side(0x7ed957, 0x0c2606); // the DS side's melon green
-	constexpr Palette kRed = Side(0xf2434f, 0x2e0508);   // the Switch side's (port/eden/ingame.h)
+	constexpr Palette kBlue = Side(0x5aa9ff, kBlueInk);
+	constexpr Palette kGold = Side(0xf4b63f, kGoldInk);
+	constexpr Palette kGreen = Side(0x7ed957, kGreenInk); // the DS side's melon green
+	constexpr Palette kRed = Side(0xf2434f, kRedInk);   // the Switch side's (port/eden/ingame.h)
 
 	// A palette as High contrast has it (Settings > Accessibility, app/menu_access.h): panels solid, text
 	// and edges at full strength, the scrim behind a sheet darker

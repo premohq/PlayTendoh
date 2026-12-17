@@ -478,7 +478,7 @@ msgstr "Oynanamıyor"
 msgid "the PS5 Vulkan driver did not start"
 msgstr "PS5’in Vulkan sürücüsü başlamadı"
 
-#: port/app/emulator.cpp:557 port/frontend/shell/settings.cpp:3805 port/frontend/shell/shell.cpp:2655
+#: port/app/emulator.cpp:557 port/frontend/shell/settings.cpp:3805 port/frontend/shell/shell.cpp:2865
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux şuraya yazamıyor: {0}. HEN yüklü mü?"
 
@@ -522,7 +522,7 @@ msgid "The Vulkan renderer did not start: {0}"
 msgstr "Vulkan oluşturucusu başlamadı: {0}"
 
 #. the PS5's notification as a Wii U game starts
-#: port/app/emulator.cpp:939 port/libretro/game.cpp:1305
+#: port/app/emulator.cpp:939 port/libretro/game.cpp:1308
 msgid "Touchpad click + Options opens the in-game menu"
 msgstr "Dokunmatik yüzey tıklaması + OPTIONS: oyun içi menü (ekranlar, görüntü, ses, kontroller, kütüphane)"
 
@@ -1116,50 +1116,50 @@ msgid "Wrestling"
 msgstr "Güreş"
 
 #. the Wii U's controllers, by the names Nintendo gave them in the language
-#: port/app/ingame.cpp:166 port/frontend/actions.cpp:509
+#: port/app/ingame.cpp:167 port/frontend/actions.cpp:509
 #, menu
 msgid "Wii U GamePad"
 msgstr "Wii U GamePad"
 
-#: port/app/ingame.cpp:167 port/frontend/actions.cpp:510
+#: port/app/ingame.cpp:168 port/frontend/actions.cpp:510
 #, menu
 msgid "Wii U Pro Controller"
 msgstr "Wii U Pro Controller"
 
-#: port/app/ingame.cpp:168 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:248
+#: port/app/ingame.cpp:169 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:248
 #, menu
 msgid "Classic Controller"
 msgstr "Classic Controller"
 
-#: port/app/ingame.cpp:169 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
+#: port/app/ingame.cpp:170 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
 #, menu
 msgid "Wii Remote"
 msgstr "Wii Remote"
 
-#: port/app/ingame.cpp:170 port/frontend/actions.cpp:513
+#: port/app/ingame.cpp:171 port/frontend/actions.cpp:513
 #, menu
 msgid "Wii Remote + Nunchuk"
 msgstr "Wii Remote + Nunchuk"
 
 #. an original Wii Remote through a DolphinBar, not the DualSense playing one
-#: port/app/ingame.cpp:171 port/frontend/actions.cpp:515
+#: port/app/ingame.cpp:172 port/frontend/actions.cpp:515
 #, menu
 msgid "Real Wii Remote"
 msgstr "Gerçek Wii Remote"
 
-#: port/app/ingame.cpp:172 port/frontend/actions.cpp:516
+#: port/app/ingame.cpp:173 port/frontend/actions.cpp:516
 #, menu
 msgid "Real Wii Remote + Nunchuk"
 msgstr "Gerçek Wii Remote + Nunchuk"
 
-#: port/app/ingame.cpp:175 port/frontend/actions.cpp:519
+#: port/app/ingame.cpp:176 port/frontend/actions.cpp:519
 #, menu
 msgid "No controller"
 msgstr "Kontrolcü yok"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:205 port/eden/ingame.cpp:82 port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:206 port/eden/ingame.cpp:82 port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bilinear"
 msgstr "Çift doğrusal"
@@ -1167,27 +1167,27 @@ msgstr "Çift doğrusal"
 #. how a game's picture is scaled: the methods' names
 #. texture filters: None, then the filters' own names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:205 port/app/ingame3ds.cpp:268 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:69 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:206 port/app/ingame3ds.cpp:268 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:69 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bicubic"
 msgstr "Çift kübik"
 
 #. how a game's picture is scaled: the methods' names
-#: port/app/ingame.cpp:205 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:206 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Bicubic Hermite"
 msgstr "Çift kübik Hermite"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:205 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:206 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "Nearest neighbour"
 msgstr "En yakın komşu"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:205 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
+#: port/app/ingame.cpp:206 port/eden/ingame.cpp:82 port/frontend/shell/settings.cpp:82
 #, menu
 msgid "AMD FSR 1"
 msgstr "AMD FSR 1"
@@ -1195,7 +1195,7 @@ msgstr "AMD FSR 1"
 #. the quick action that puts a gap between the two screens, and its state
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:219 port/app/ingame.cpp:302 port/app/ingame.cpp:302 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/app/side_menu.h:465 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:614 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:572 port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:1394 port/frontend/shell/settings.cpp:1992 port/frontend/shell/switch_extras.cpp:66
+#: port/app/ingame.cpp:220 port/app/ingame.cpp:303 port/app/ingame.cpp:303 port/app/ingame3ds.cpp:611 port/app/ingame3ds.cpp:925 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/app/side_menu.h:465 port/eden/ingame.cpp:577 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:614 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:572 port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:1394 port/frontend/shell/settings.cpp:1992 port/frontend/shell/switch_extras.cpp:66
 #, menu
 msgid "On"
 msgstr "Açık"
@@ -1206,459 +1206,459 @@ msgstr "Açık"
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:219 port/app/ingame.cpp:302 port/app/ingame.cpp:302 port/app/ingame.cpp:328 port/app/ingame3ds.cpp:612 port/app/ingame3ds.cpp:926 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/eden/ingame.cpp:86 port/eden/ingame.cpp:574 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:614 port/frontend/shell/pages.cpp:622 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:83 port/frontend/shell/settings.cpp:572 port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:749 port/frontend/shell/settings.cpp:860 port/frontend/shell/settings.cpp:1568 port/frontend/shell/settings.cpp:1970 port/frontend/shell/settings.cpp:1992 port/frontend/shell/settings.cpp:2031 port/frontend/shell/settings.cpp:2039 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
+#: port/app/ingame.cpp:220 port/app/ingame.cpp:303 port/app/ingame.cpp:303 port/app/ingame.cpp:329 port/app/ingame3ds.cpp:611 port/app/ingame3ds.cpp:925 port/app/remote_menu.h:29 port/app/side_menu.h:462 port/eden/ingame.cpp:86 port/eden/ingame.cpp:577 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/firststart.cpp:735 port/frontend/shell/pages.cpp:614 port/frontend/shell/pages.cpp:622 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:83 port/frontend/shell/settings.cpp:572 port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:749 port/frontend/shell/settings.cpp:860 port/frontend/shell/settings.cpp:1568 port/frontend/shell/settings.cpp:1970 port/frontend/shell/settings.cpp:1992 port/frontend/shell/settings.cpp:2031 port/frontend/shell/settings.cpp:2039 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
 #, menu
 msgid "Off"
 msgstr "Kapalı"
 
 #. the screens in the Wii U's menu: the TV's picture and the GamePad's
-#: port/app/ingame.cpp:221
+#: port/app/ingame.cpp:222
 #, menu
 msgid "TV"
 msgstr "TV"
 
 #. the screens in the Wii U's menu: the TV's picture and the GamePad's
-#: port/app/ingame.cpp:221
+#: port/app/ingame.cpp:222
 #, menu
 msgid "GamePad"
 msgstr "GamePad"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:222 port/app/ingame.cpp:415 port/app/ingame3ds.cpp:924 port/frontend/shell/settings.cpp:276
+#: port/app/ingame.cpp:223 port/app/ingame.cpp:416 port/app/ingame3ds.cpp:923 port/frontend/shell/settings.cpp:276
 #, menu
 msgid "Screens"
 msgstr "Ekranlar"
 
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:222 port/app/ingame.cpp:239 port/frontend/shell/settings.cpp:716
+#: port/app/ingame.cpp:223 port/app/ingame.cpp:240 port/frontend/shell/settings.cpp:716
 #, menu
 msgid "Stretched"
 msgstr "Uzatılmış"
 
 #. a libretro game's picture's shape: the console's own, a 4:3 TV's, each pixel square, a 16:9 TV's
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:222 port/app/ingame.cpp:239 port/app/ingame3ds.h:87 port/frontend/shell/settings.cpp:716
+#: port/app/ingame.cpp:223 port/app/ingame.cpp:240 port/app/ingame3ds.h:87 port/frontend/shell/settings.cpp:716
 #, menu
 msgid "Original"
 msgstr "Kendi şekli"
 
-#: port/app/ingame.cpp:223
+#: port/app/ingame.cpp:224
 #, menu
 msgid "Which screen to show, and how it fits."
 msgstr "TV’nin ve GamePad’in görüntüleri ve ekranı nasıl doldurdukları."
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame.cpp:224 port/app/ingame3ds.cpp:635
+#: port/app/ingame.cpp:225 port/app/ingame3ds.cpp:634
 #, menu
 msgid "Main screen"
 msgstr "Ana ekran"
 
-#: port/app/ingame.cpp:225
+#: port/app/ingame.cpp:226
 #, menu
 msgid "The screen shown full size. In the game, touchpad click + L1 swaps them."
 msgstr "TV’yi hangi görüntünün dolduracağı: TV’nin mi, GamePad’in mi. Oyunda dokunmatik yüzey tıklaması + L1 bunları değiştirir."
 
-#: port/app/ingame.cpp:226
+#: port/app/ingame.cpp:227
 #, menu
 msgid "TV in a corner"
 msgstr "Köşede TV"
 
-#: port/app/ingame.cpp:226
+#: port/app/ingame.cpp:227
 #, menu
 msgid "GamePad in a corner"
 msgstr "Köşede GamePad"
 
-#: port/app/ingame.cpp:227
+#: port/app/ingame.cpp:228
 #, menu
 msgid "Shows the other screen small in the bottom-right corner. In the game, touchpad click + R1."
 msgstr "Diğer ekran, sağ alt köşede küçük olarak. Oyunda: dokunmatik yüzey tıklaması + R1."
 
 #. how solid the small screen in the corner is: at 100% it hides the game behind it
-#: port/app/ingame.cpp:234
+#: port/app/ingame.cpp:235
 #, menu
 msgid "Corner opacity"
 msgstr "Köşe opaklığı"
 
-#: port/app/ingame.cpp:235
+#: port/app/ingame.cpp:236
 #, menu
 msgid "Lower lets the game show through the corner screen. Left and Right change it by 10%."
 msgstr "Düşük değerde oyun köşedeki ekranın arkasından görünür. Sol ve sağ %10 değiştirir."
 
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:239 port/app/ingame3ds.cpp:658 port/frontend/shell/settings.cpp:716
+#: port/app/ingame.cpp:240 port/app/ingame3ds.cpp:657 port/frontend/shell/settings.cpp:716
 #, menu
 msgid "Picture"
 msgstr "Görüntü"
 
-#: port/app/ingame.cpp:240
+#: port/app/ingame.cpp:241
 #, menu
 msgid "Original keeps the game's proportions with bars at the sides. Stretched fills the screen."
 msgstr "Kendi şekli, görüntünün oranlarını korur ve ekranınkinden farklı olduğu yerlerde şeritler bırakır; Uzatılmış ekranı doldurur."
 
-#: port/app/ingame.cpp:242 port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694 port/app/ingame3ds.cpp:702 port/eden/ingame.cpp:576 port/frontend/shell/settings.cpp:246 port/frontend/shell/settings.cpp:274 port/frontend/shell/settings.cpp:326
+#: port/app/ingame.cpp:243 port/app/ingame3ds.cpp:680 port/app/ingame3ds.cpp:693 port/app/ingame3ds.cpp:701 port/eden/ingame.cpp:579 port/frontend/shell/settings.cpp:246 port/frontend/shell/settings.cpp:274 port/frontend/shell/settings.cpp:326
 #, menu
 msgid "Graphics"
 msgstr "Grafik"
 
-#: port/app/ingame.cpp:243
+#: port/app/ingame.cpp:244
 #, menu
 msgid "Upscaling, accuracy and the performance overlay. Applies to all games."
 msgstr "Ölçekleme, Cemu’nun doğruluk ayarları ve performans göstergesi. Sonraki oyunlar için de geçerli."
 
-#: port/app/ingame.cpp:244 port/eden/ingame.cpp:578 port/frontend/shell/settings.cpp:711 port/frontend/shell/settings.cpp:853
+#: port/app/ingame.cpp:245 port/eden/ingame.cpp:581 port/frontend/shell/settings.cpp:711 port/frontend/shell/settings.cpp:853
 #, menu
 msgid "Upscaling to 4K"
 msgstr "4K’ya ölçekleme"
 
-#: port/app/ingame.cpp:245
+#: port/app/ingame.cpp:246
 #, menu
 msgid "Bicubic is sharpest, Hermite softer, Bilinear softest."
 msgstr "Görüntünün ekrana nasıl ölçeklendiği: Çift kübik keskin, Hermite daha yumuşak, Çift doğrusal daha da yumuşak."
 
-#: port/app/ingame.cpp:246 port/frontend/shell/settings.cpp:785
+#: port/app/ingame.cpp:247 port/frontend/shell/settings.cpp:785
 #, menu
 msgid "Accurate barriers"
 msgstr "Hassas bariyerler"
 
-#: port/app/ingame.cpp:247
+#: port/app/ingame.cpp:248
 #, menu
 msgid "Off can raise the frame rate, but some games may flicker or show wrong shadows."
 msgstr "Kapalıyken kare hızı artabilir ama bazı oyunlar titreyebilir veya yanlış gölgeler gösterebilir. Hemen geçerli olur."
 
-#: port/app/ingame.cpp:248 port/frontend/shell/settings.cpp:772 port/frontend/shell/settings.cpp:830 port/frontend/shell/settings.cpp:1182
+#: port/app/ingame.cpp:249 port/frontend/shell/settings.cpp:772 port/frontend/shell/settings.cpp:830 port/frontend/shell/settings.cpp:1182
 #, menu
 msgid "Async shader compile"
 msgstr "Eşzamansız gölgelendirici derleme"
 
-#: port/app/ingame.cpp:249
+#: port/app/ingame.cpp:250
 #, menu
 msgid "Builds shaders in the background. Less stutter, but some things may appear late."
 msgstr "Açıkken yeni gölgelendiriciler oyun sürerken derlenir: takılma olmaz ama bir şey bir anlığına eksik görünebilir."
 
-#: port/app/ingame.cpp:250 port/frontend/shell/settings.cpp:734
+#: port/app/ingame.cpp:251 port/frontend/shell/settings.cpp:734
 #, menu
 msgid "Frame pacing"
 msgstr "Düzenli kare akışı"
 
-#: port/app/ingame.cpp:251
+#: port/app/ingame.cpp:252
 #, menu
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr "Oyunu düzenli bir hızda tutar: 120 Hz’de 4K için 60 fps, 60 Hz’de 8K için 30. Kapalıyken her kare hazır olur olmaz gösterilir."
 
-#: port/app/ingame.cpp:252 port/app/ingame3ds.cpp:708 port/eden/ingame.cpp:588 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:724 port/frontend/shell/settings.cpp:738 port/frontend/shell/settings.cpp:834 port/frontend/shell/settings.cpp:893 port/frontend/shell/settings.cpp:908
+#: port/app/ingame.cpp:253 port/app/ingame3ds.cpp:707 port/eden/ingame.cpp:591 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:724 port/frontend/shell/settings.cpp:738 port/frontend/shell/settings.cpp:834 port/frontend/shell/settings.cpp:893 port/frontend/shell/settings.cpp:908
 #, menu
 msgid "Frame generation"
 msgstr "Kare üretimi"
 
-#: port/app/ingame.cpp:253 port/app/ingame3ds.cpp:709 port/eden/ingame.cpp:589
+#: port/app/ingame.cpp:254 port/app/ingame3ds.cpp:708 port/eden/ingame.cpp:592
 #, menu
 msgid "Adds a frame between each pair, so 30 fps games play at 60."
 msgstr "30 fps bir oyunun her iki karesi arasına bir kare yapılır, böylece 60’ta gösterilir. Hemen değişir."
 
-#: port/app/ingame.cpp:254 port/frontend/shell/settings.cpp:743 port/frontend/shell/switch_extras.cpp:97
+#: port/app/ingame.cpp:255 port/frontend/shell/settings.cpp:743 port/frontend/shell/switch_extras.cpp:97
 #, menu
 msgid "ReShade"
 msgstr "ReShade"
 
-#: port/app/ingame.cpp:255
+#: port/app/ingame.cpp:256
 #, menu
 msgid "Applies your ReShade preset. Settings > Graphics shows where to put it."
 msgstr "Oyunun görüntüsü üzerinde ReShade ön ayarınız (Ayarlar > Grafik nereye konacağını söyler). Hemen değişir."
 
 #. Settings > Graphics on the Wii U side: a row that opens the performance overlay's settings
-#: port/app/ingame.cpp:256 port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/app/ingame3ds.cpp:710 port/eden/ingame.cpp:590 port/frontend/shell/settings.cpp:749 port/frontend/shell/settings.cpp:751 port/frontend/shell/settings.cpp:840 port/frontend/shell/settings.cpp:915 port/frontend/shell/settings.cpp:929
+#: port/app/ingame.cpp:257 port/app/ingame3ds.cpp:683 port/app/ingame3ds.cpp:696 port/app/ingame3ds.cpp:709 port/eden/ingame.cpp:593 port/frontend/shell/settings.cpp:749 port/frontend/shell/settings.cpp:751 port/frontend/shell/settings.cpp:840 port/frontend/shell/settings.cpp:915 port/frontend/shell/settings.cpp:929
 #, menu
 msgid "Performance overlay"
 msgstr "Performans göstergesi"
 
-#: port/app/ingame.cpp:257
+#: port/app/ingame.cpp:258
 #, menu
 msgid "Shows the frame rate, CPU and memory use in a corner. Settings > Graphics chooses which corner and what it shows."
 msgstr "Bir köşede kare hızını, CPU ve bellek kullanımını gösterir. Hangi köşede neyin görüneceği Ayarlar > Grafik’te seçilir."
 
-#: port/app/ingame.cpp:258 port/frontend/shell/settings.cpp:775
+#: port/app/ingame.cpp:259 port/frontend/shell/settings.cpp:775
 #, menu
 msgid "Shader notices"
 msgstr "Gölgelendirici bildirimleri"
 
-#: port/app/ingame.cpp:259
+#: port/app/ingame.cpp:260
 #, menu
 msgid "Shows a notice while shaders are being built."
 msgstr "Oyun gölgelendiricileri derlerken Cemu’nun köşedeki notları. Kapalı onları gizler; gölgelendiriciler yine de derlenir."
 
-#: port/app/ingame.cpp:272 port/app/ingame.cpp:302
+#: port/app/ingame.cpp:273 port/app/ingame.cpp:303
 #, menu
 msgid "{0} (next start)"
 msgstr "{0} (sonraki başlatmada)"
 
-#: port/app/ingame.cpp:273
+#: port/app/ingame.cpp:274
 #, menu
 msgid "This pack replaces textures. Restart the game to see it."
 msgstr "Bu paket dokuları değiştirir: oyun değişikliği bir sonraki başlatmada gösterir."
 
-#: port/app/ingame.cpp:274
+#: port/app/ingame.cpp:275
 #, menu
 msgid "Cross turns it on or off."
 msgstr "Çarpı onu açar veya kapatır; oyun bunu hemen gösterir."
 
-#: port/app/ingame.cpp:282 port/frontend/shell/pages.cpp:285 port/frontend/shell/pages.cpp:374
+#: port/app/ingame.cpp:283 port/frontend/shell/pages.cpp:285 port/frontend/shell/pages.cpp:374
 #, menu
 msgid "Preset"
 msgstr "Ön ayar"
 
-#: port/app/ingame.cpp:284
+#: port/app/ingame.cpp:285
 #, menu
 msgid "Left and Right choose another."
 msgstr "Sol ve sağ başka birini seçer; oyun bunu hemen gösterir."
 
-#: port/app/ingame.cpp:288
+#: port/app/ingame.cpp:289
 #, menu
 msgid "None for this game"
 msgstr "Bu oyun için yok"
 
-#: port/app/ingame.cpp:288
+#: port/app/ingame.cpp:289
 #, menu
 msgid "Reading the packs…"
 msgstr "Paketler okunuyor…"
 
-#: port/app/ingame.cpp:289
+#: port/app/ingame.cpp:290
 #, menu
 msgid "There are no graphic packs for this game."
 msgstr "Topluluk grafik paketlerinde bu oyun için hiçbiri yok."
 
-#: port/app/ingame.cpp:291 port/app/ingame.cpp:416 port/frontend/shell/hub.cpp:244 port/frontend/shell/pages.cpp:309 port/frontend/shell/shell.cpp:2489
+#: port/app/ingame.cpp:292 port/app/ingame.cpp:417 port/frontend/shell/hub.cpp:244 port/frontend/shell/pages.cpp:309 port/frontend/shell/shell.cpp:2699
 #, menu
 msgid "Graphic packs"
 msgstr "Grafik paketleri"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
-#: port/app/ingame.cpp:291 port/app/ingame.cpp:335 port/app/ingame.cpp:416 port/app/ingame3ds.cpp:597 port/app/ingame3ds.cpp:604 port/eden/ingame.cpp:547 port/eden/ingame.cpp:669 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1672 port/frontend/shell/settings.cpp:1930
+#: port/app/ingame.cpp:292 port/app/ingame.cpp:336 port/app/ingame.cpp:417 port/app/ingame3ds.cpp:596 port/app/ingame3ds.cpp:603 port/eden/ingame.cpp:550 port/eden/ingame.cpp:672 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1672 port/frontend/shell/settings.cpp:1930
 #, menu
 msgid "None"
 msgstr "Yok"
 
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
-#: port/app/ingame.cpp:291 port/app/ingame.cpp:328 port/frontend/shell/settings.cpp:1970
+#: port/app/ingame.cpp:292 port/app/ingame.cpp:329 port/frontend/shell/settings.cpp:1970
 #, menu
 msgid "{0} on"
 msgid_plural "{0} on"
 msgstr[0] "{0} açık"
 msgstr[1] "{0} açık"
 
-#: port/app/ingame.cpp:292
+#: port/app/ingame.cpp:293
 #, menu
 msgid "Community packs for resolution, frame rate and mods."
 msgstr "Oyunun topluluk grafik paketleri: çözünürlük, kare hızı ve modlar, Cemu’nun Graphic Packs penceresindeki gibi."
 
-#: port/app/ingame.cpp:303
+#: port/app/ingame.cpp:304
 #, menu
 msgid "Restart the game for this to take effect."
 msgstr "Oyun değişikliği bir sonraki başlatmada görür: portal oyun başlarken takılır."
 
-#: port/app/ingame.cpp:304
+#: port/app/ingame.cpp:305
 #, menu
 msgid "Connects the portal when a game starts. Its figures are listed below."
 msgstr "Oyun başlarken takılır, Cemu’daki gibi. Açık olduğu sürece figürleri aşağıda görünür."
 
-#: port/app/ingame.cpp:309 port/app/ingame3ds.cpp:885 port/frontend/shell/porpoise_rows.cpp:1941
+#: port/app/ingame.cpp:310 port/app/ingame3ds.cpp:884 port/frontend/shell/porpoise_rows.cpp:1941
 #, menu
 msgid "Empty"
 msgstr "Boş"
 
-#: port/app/ingame.cpp:318
+#: port/app/ingame.cpp:319
 #, menu
 msgid "{0} (Cross to place)"
 msgstr "{0} (koymak için Çarpı)"
 
 #. {0} is a folder of figure dumps
-#: port/app/ingame.cpp:320
+#: port/app/ingame.cpp:321
 #, menu
 msgid "Put figure dumps in {0} to use them here."
 msgstr "Figürleri buraya koymak için figür dökümlerini şuraya koyun: {0}."
 
-#: port/app/ingame.cpp:321
+#: port/app/ingame.cpp:322
 #, menu
 msgid "Left and Right choose a figure. Cross places it; Empty removes it."
 msgstr "Sol ve Sağ bir figür seçer, Çarpı onu koyar; Boş oradakini kaldırır."
 
-#: port/app/ingame.cpp:326
+#: port/app/ingame.cpp:327
 #, menu
 msgid "The figure could not be placed."
 msgstr "Son figür konulamadı."
 
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
-#: port/app/ingame.cpp:328 port/frontend/shell/settings.cpp:1970
+#: port/app/ingame.cpp:329 port/frontend/shell/settings.cpp:1970
 #, menu
 msgid "USB devices"
 msgstr "USB cihazları"
 
-#: port/app/ingame.cpp:329
+#: port/app/ingame.cpp:330
 #, menu
 msgid "Skylanders, Disney Infinity and LEGO Dimensions figures."
 msgstr "Skylanders, Disney Infinity ve LEGO Dimensions figürleri Cemu’nun emüle edilen portallarında, amiibo’ların tarandığı gibi."
 
-#: port/app/ingame.cpp:331 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:692
+#: port/app/ingame.cpp:332 port/app/ingame3ds.cpp:728 port/eden/ingame.cpp:600 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:692
 #, menu
 msgid "Volume"
 msgstr "Ses"
 
-#: port/app/ingame.cpp:331 port/app/ingame3ds.cpp:729 port/eden/ingame.cpp:597 port/frontend/shell/settings.cpp:692
+#: port/app/ingame.cpp:332 port/app/ingame3ds.cpp:728 port/eden/ingame.cpp:600 port/frontend/shell/settings.cpp:692
 #, menu
 msgid "The game's sound. Left and Right change it by 10%."
 msgstr "Oyunun sesi. Sol ve sağ %10 değiştirir."
 
 #. amiibo is Nintendo's name for its figures, as it writes it in the language
-#: port/app/ingame.cpp:337 port/app/ingame.cpp:343 port/app/ingame.cpp:416 port/app/ingame3ds.cpp:779 port/app/ingame3ds.cpp:780 port/eden/ingame.cpp:617 port/eden/ingame.cpp:623 port/eden/ingame.cpp:669
+#: port/app/ingame.cpp:338 port/app/ingame.cpp:344 port/app/ingame.cpp:417 port/app/ingame3ds.cpp:778 port/app/ingame3ds.cpp:779 port/eden/ingame.cpp:620 port/eden/ingame.cpp:626 port/eden/ingame.cpp:672
 #, menu
 msgid "Amiibo"
 msgstr "amiibo"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame.cpp:339 port/app/ingame3ds.cpp:782 port/eden/ingame.cpp:619
+#: port/app/ingame.cpp:340 port/app/ingame3ds.cpp:781 port/eden/ingame.cpp:622
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
 msgstr "amiibo dökümlerini (.bin) burada taramak için {0}/amiibo klasörüne koyun."
 
-#: port/app/ingame.cpp:340
+#: port/app/ingame.cpp:341
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it when the game asks."
 msgstr "Sol ve sağ bir amiibo dökümü seçer; oyun istediğinde Çarpı onu GamePad’e dokundurur."
 
 #. a folder of amiibo dumps, as they are shared: Kirby, Metroid...
-#: port/app/ingame.cpp:345 port/eden/ingame.cpp:625
+#: port/app/ingame.cpp:346 port/eden/ingame.cpp:628
 #, menu
 msgid "Amiibo series"
 msgstr "amiibo serisi"
 
-#: port/app/ingame.cpp:346 port/eden/ingame.cpp:626
+#: port/app/ingame.cpp:347 port/eden/ingame.cpp:629
 #, menu
 msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr "Sol ve Sağ bir seri seçer: {0}/amiibo içinde dökümler içeren bir klasör."
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:352 port/app/ingame3ds.cpp:814 port/app/ingame3ds.cpp:822 port/app/ingame3ds.cpp:833 port/eden/ingame.cpp:602 port/frontend/shell/pages.cpp:942 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:247 port/frontend/shell/settings.cpp:279 port/frontend/shell/settings.cpp:327
+#: port/app/ingame.cpp:353 port/app/ingame3ds.cpp:813 port/app/ingame3ds.cpp:821 port/app/ingame3ds.cpp:832 port/eden/ingame.cpp:605 port/frontend/shell/pages.cpp:942 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:247 port/frontend/shell/settings.cpp:279 port/frontend/shell/settings.cpp:327
 #, menu
 msgid "Controls"
 msgstr "Kontroller"
 
-#: port/app/ingame.cpp:353
+#: port/app/ingame.cpp:354
 #, menu
 msgid "Each player's controller, motion, vibration and buttons."
 msgstr "Her oyuncunun kontrolcüsü, hareket, titreşim, ölü bölgeler ve A ile B."
 
-#: port/app/ingame.cpp:354 port/frontend/shell/switch_extras.cpp:112
+#: port/app/ingame.cpp:355 port/frontend/shell/switch_extras.cpp:112
 #, menu
 msgid "Player"
 msgstr "Oyuncu"
 
-#: port/app/ingame.cpp:355
+#: port/app/ingame.cpp:356
 #, menu
 msgid "{0} (no Wii Remote found)"
 msgstr "{0} (Wii Remote bulunamadı)"
 
-#: port/app/ingame.cpp:355
+#: port/app/ingame.cpp:356
 #, menu
 msgid "{0} (no DualSense)"
 msgstr "{0} (DualSense yok)"
 
-#: port/app/ingame.cpp:356
+#: port/app/ingame.cpp:357
 #, menu
 msgid "Left and Right choose which player to set up."
 msgstr "Aşağıdaki ayarların kimin kontrolcüsüne ait olduğu: sol ve sağ oyuncuyu seçer."
 
-#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:498 port/frontend/shell/pages.cpp:613
+#: port/app/ingame.cpp:358 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:498 port/frontend/shell/pages.cpp:613
 #, menu
 msgid "Emulated controller"
 msgstr "Emüle edilen kontrolcü"
 
-#: port/app/ingame.cpp:358
+#: port/app/ingame.cpp:359
 #, menu
 msgid "The controller the game sees. Most games want the GamePad for player 1."
 msgstr "Oyunun bu oyuncunun elinde gördüğü. Çoğu oyun 1. oyuncu için GamePad ister."
 
-#: port/app/ingame.cpp:359 port/app/ingame3ds.cpp:834 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:614 port/frontend/shell/settings.cpp:1049
+#: port/app/ingame.cpp:360 port/app/ingame3ds.cpp:833 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:614 port/frontend/shell/settings.cpp:1049
 #, menu
 msgid "Motion controls"
 msgstr "Hareket kontrolleri"
 
-#: port/app/ingame.cpp:359 port/frontend/shell/pages.cpp:614
+#: port/app/ingame.cpp:360 port/frontend/shell/pages.cpp:614
 #, menu
 msgid "None on this one"
 msgstr "Bunda yok"
 
-#: port/app/ingame.cpp:360 port/app/ingame3ds.cpp:835
+#: port/app/ingame.cpp:361 port/app/ingame3ds.cpp:834
 #, menu
 msgid "Use DualSense motion to aim or steer by tilting."
 msgstr "3DS’inkiler yerine DualSense’in jiroskopu ve ivmeölçeri; eğerek nişan alınan veya yönlendirilen oyunlar için."
 
-#: port/app/ingame.cpp:361 port/eden/ingame.cpp:608 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:622 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/settings.cpp:991
+#: port/app/ingame.cpp:362 port/eden/ingame.cpp:611 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:622 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/settings.cpp:991
 #, menu
 msgid "Vibration"
 msgstr "Titreşim"
 
-#: port/app/ingame.cpp:362
+#: port/app/ingame.cpp:363
 #, menu
 msgid "How strongly the DualSense rumbles. Left and Right change it by 10%."
 msgstr "DualSense’in ne kadar güçlü titreştiği. Sol ve sağ %10 değiştirir."
 
-#: port/app/ingame.cpp:363 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:625
+#: port/app/ingame.cpp:364 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:625
 #, menu
 msgid "Left stick deadzone"
 msgstr "Sol çubuk ölü bölgesi"
 
-#: port/app/ingame.cpp:364
+#: port/app/ingame.cpp:365
 #, menu
 msgid "How far the left stick moves before the game sees it. Raise it if a character drifts."
 msgstr "Oyun fark etmeden önce sol çubuğun ne kadar hareket ettiği. Bir karakter kendi kendine yürüyorsa artırın."
 
-#: port/app/ingame.cpp:365 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:628
+#: port/app/ingame.cpp:366 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:628
 #, menu
 msgid "Right stick deadzone"
 msgstr "Sağ çubuk ölü bölgesi"
 
-#: port/app/ingame.cpp:366
+#: port/app/ingame.cpp:367
 #, menu
 msgid "How far the right stick moves before the game sees it. Raise it if the camera drifts."
 msgstr "Oyun fark etmeden önce sağ çubuğun ne kadar hareket ettiği. Kamera kendi kendine kayıyorsa artırın."
 
-#: port/app/ingame.cpp:367 port/app/ingame3ds.cpp:817 port/app/ingame3ds.cpp:828 port/app/ingame3ds.cpp:838 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:634 port/frontend/shell/settings.cpp:1043 port/frontend/shell/welcome.cpp:70
+#: port/app/ingame.cpp:368 port/app/ingame3ds.cpp:816 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:837 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:634 port/frontend/shell/settings.cpp:1043 port/frontend/shell/welcome.cpp:70
 #, menu
 msgid "A and B"
 msgstr "A ve B"
 
-#: port/app/ingame.cpp:367 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:636 port/frontend/shell/settings.cpp:1043 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:368 port/app/ingame3ds.cpp:811 port/frontend/shell/pages.cpp:636 port/frontend/shell/settings.cpp:1043 port/frontend/shell/welcome.cpp:71
 #, menu
 msgid "A on Circle"
 msgstr "A Daire’de"
 
-#: port/app/ingame.cpp:367 port/app/ingame3ds.cpp:812 port/frontend/shell/pages.cpp:636 port/frontend/shell/settings.cpp:1043 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:368 port/app/ingame3ds.cpp:811 port/frontend/shell/pages.cpp:636 port/frontend/shell/settings.cpp:1043 port/frontend/shell/welcome.cpp:71
 #, menu
 msgid "A on Cross"
 msgstr "A Çarpı’da"
 
-#: port/app/ingame.cpp:368
+#: port/app/ingame.cpp:369
 #, menu
 msgid "A on Circle as on the Wii U, or on Cross with X and Y swapped. Other buttons are in Settings > Controls."
 msgstr "Wii U’daki gibi A Daire’de veya Çarpı’da, X ve Y de buna göre yer değiştirir. Diğer tüm tuşlar: başlatıcıda Ayarlar > Kontroller."
 
-#: port/app/ingame.cpp:369 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:644 port/frontend/shell/welcome.cpp:86
+#: port/app/ingame.cpp:370 port/frontend/shell/pages.cpp:451 port/frontend/shell/pages.cpp:644 port/frontend/shell/welcome.cpp:86
 #, menu
 msgid "Touchpad click"
 msgstr "Dokunmatik yüzey tıklaması"
 
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:370 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:371 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
 #, menu
 msgid "Touches the screen"
 msgstr "Ekrana dokunur"
 
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:371 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:372 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
 #, menu
 msgid "Presses a button"
 msgstr "Bir tuşa basar"
 
-#: port/app/ingame.cpp:371 port/frontend/shell/pages.cpp:645
+#: port/app/ingame.cpp:372 port/frontend/shell/pages.cpp:645
 #, menu
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
@@ -1667,142 +1667,142 @@ msgstr "{0}: {1}"
 #. the languages the emulated 3DS can be set to
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:371 port/eden/ingame.cpp:92 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:135 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/porpoise_rows.cpp:373 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:383 port/frontend/shell/porpoise_rows.cpp:385 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:395 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:409 port/frontend/shell/settings.cpp:56 port/frontend/shell/settings.cpp:59 port/frontend/shell/settings.cpp:134 port/frontend/shell/settings.cpp:1141 port/frontend/shell/settings.cpp:1209 port/frontend/shell/settings.cpp:1234 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:372 port/eden/ingame.cpp:92 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:135 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/porpoise_rows.cpp:373 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:383 port/frontend/shell/porpoise_rows.cpp:385 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:395 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:409 port/frontend/shell/settings.cpp:56 port/frontend/shell/settings.cpp:59 port/frontend/shell/settings.cpp:134 port/frontend/shell/settings.cpp:1141 port/frontend/shell/settings.cpp:1209 port/frontend/shell/settings.cpp:1234 port/frontend/shell/welcome.cpp:25
 #, menu
 msgid "Automatic"
 msgstr "Otomatik"
 
-#: port/app/ingame.cpp:371 port/frontend/shell/pages.cpp:645
+#: port/app/ingame.cpp:372 port/frontend/shell/pages.cpp:645
 #, menu
 msgid "a button"
 msgstr "bir tuş"
 
-#: port/app/ingame.cpp:371 port/frontend/shell/pages.cpp:645
+#: port/app/ingame.cpp:372 port/frontend/shell/pages.cpp:645
 #, menu
 msgid "a touch"
 msgstr "bir dokunuş"
 
-#: port/app/ingame.cpp:373
+#: port/app/ingame.cpp:374
 #, menu
 msgid "Touches the GamePad screen, or presses the button set for Touchpad click (- if none). Shortcuts still work."
 msgstr "GamePad’in ekranına dokunur veya Dokunmatik yüzey tıklamasına atanan tuşa basar (atanmış tuş yoksa -). Kısayollar çalışmaya devam eder."
 
-#: port/app/ingame.cpp:380 port/frontend/shell/pages.cpp:657
+#: port/app/ingame.cpp:381 port/frontend/shell/pages.cpp:657
 #, menu
 msgid "Its own"
 msgstr "Kendisinin"
 
-#: port/app/ingame.cpp:382 port/frontend/shell/pages.cpp:658
+#: port/app/ingame.cpp:383 port/frontend/shell/pages.cpp:658
 #, menu
 msgid "This setting is for the DualSense. A real Wii Remote uses its own buttons, pointer, motion and rumble."
 msgstr "Gerçek bir Wii Remote’un kendi düğmeleri, işaretçisi, hareket algılaması ve titreşimi vardır: bu ayar DualSense içindir."
 
-#: port/app/ingame.cpp:391 port/frontend/shell/pages.cpp:448
+#: port/app/ingame.cpp:392 port/frontend/shell/pages.cpp:448
 #, menu
 msgid "Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm."
 msgstr "Bu kontrolcünün varsayılan tuşları, titreşimi, hareketi ve ölü bölgeleri. Onaylamak için basılı tutulur."
 
 #. the remote touch screen's row: which screen a phone or a tablet shows
-#: port/app/ingame.cpp:394 port/frontend/shell/settings.cpp:1988
+#: port/app/ingame.cpp:395 port/frontend/shell/settings.cpp:1988
 #, menu
 msgid "The GamePad's screen"
 msgstr "GamePad’in ekranı"
 
-#: port/app/ingame.cpp:396 port/app/ingame3ds.cpp:903
+#: port/app/ingame.cpp:397 port/app/ingame3ds.cpp:902
 #, menu
 msgid "Settings for this game only"
 msgstr "Yalnızca bu oyuna özel ayarlar"
 
-#: port/app/ingame.cpp:397 port/app/ingame3ds.cpp:904
+#: port/app/ingame.cpp:398 port/app/ingame3ds.cpp:903
 #, menu
 msgid "On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start."
 msgstr "Açık: Bu oyun kendi ayarlarını tutar ve burada değiştirdikleriniz onda kalır. Kapalı: Bir sonraki açılışta sistem ayarlarını kullanır."
 
-#: port/app/ingame.cpp:400 port/app/ingame3ds.cpp:878 port/eden/ingame.cpp:652
+#: port/app/ingame.cpp:401 port/app/ingame3ds.cpp:877 port/eden/ingame.cpp:655
 #, menu
 msgid "Quit to the home screen"
 msgstr "Ana ekrana çık"
 
-#: port/app/ingame.cpp:401 port/app/ingame3ds.cpp:879 port/eden/ingame.cpp:653
+#: port/app/ingame.cpp:402 port/app/ingame3ds.cpp:878 port/eden/ingame.cpp:656
 #, menu
 msgid "Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross."
 msgstr "Oyundan çıkar ve oyunun ana ekrandaki simgesinin istediği gibi Playtendeux’u kapatır. Oyunda kaydetmediğiniz her şey kaybolur, bu yüzden Çarpı basılı tutulur."
 
-#: port/app/ingame.cpp:402 port/app/ingame3ds.cpp:880 port/eden/ingame.cpp:654
+#: port/app/ingame.cpp:403 port/app/ingame3ds.cpp:879 port/eden/ingame.cpp:657
 #, menu
 msgid "Quit to the library"
 msgstr "Kütüphaneye çık"
 
-#: port/app/ingame.cpp:403 port/app/ingame3ds.cpp:881 port/eden/ingame.cpp:655
+#: port/app/ingame.cpp:404 port/app/ingame3ds.cpp:880 port/eden/ingame.cpp:658
 #, menu
 msgid "Closes the game and goes to the library. Unsaved progress is lost. Hold Cross."
 msgstr "Oyundan kütüphaneye çıkar. Oyunda kaydetmediğiniz her şey kaybolur, bu yüzden Çarpı basılı tutulur."
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
 #. the quick actions: big tiles at the top of the in-game menu, a word or two each
-#: port/app/ingame.cpp:415 port/app/ingame3ds.cpp:921 port/eden/ingame.cpp:667
+#: port/app/ingame.cpp:416 port/app/ingame3ds.cpp:920 port/eden/ingame.cpp:670
 #, menu
 msgid "Resume"
 msgstr "Devam et"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:415
+#: port/app/ingame.cpp:416
 #, menu
 msgid "GamePad main"
 msgstr "GamePad büyük"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:415
+#: port/app/ingame.cpp:416
 #, menu
 msgid "TV main"
 msgstr "TV büyük"
 
-#: port/app/ingame.cpp:416 port/eden/ingame.cpp:669
+#: port/app/ingame.cpp:417 port/eden/ingame.cpp:672
 #, menu
 msgid "Scan"
 msgstr "Tara"
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:519 port/azahar/core.cpp:295 port/eden/ingame.cpp:560 port/libretro/game.cpp:923
+#: port/app/ingame.cpp:520 port/azahar/core.cpp:295 port/eden/ingame.cpp:563 port/libretro/game.cpp:923
 #, menu
 msgid "Scanned {0}"
 msgstr "Tarandı: {0}"
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:519
+#: port/app/ingame.cpp:520
 #, menu
 msgid "Not scanned (error {0})"
 msgstr "Taranmadı (hata {0})"
 
 #. the in-game menu's badge: the game goes on behind the menu (Cemu cannot pause it)
-#: port/app/ingame.cpp:742 port/eden/ingame.cpp:837
+#: port/app/ingame.cpp:749 port/eden/ingame.cpp:840
 #, menu
 msgid "Running"
 msgstr "Çalışıyor"
 
-#: port/app/ingame.cpp:754 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:484 port/frontend/shell/orbit.cpp:850 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2043 port/frontend/shell/shell.cpp:2087 port/frontend/shell/shell.cpp:2096 port/frontend/shell/shell.cpp:2104 port/frontend/shell/shell.cpp:2116 port/frontend/shell/shell.cpp:2119 port/frontend/shell/shell.cpp:2152 port/frontend/shell/shell.cpp:2157 port/frontend/shell/shell.cpp:3299 port/frontend/shell/shell.cpp:3340
+#: port/app/ingame.cpp:761 port/app/ingame3ds.cpp:1175 port/eden/ingame.cpp:849 port/frontend/shell/firststart.cpp:396 port/frontend/shell/orbit.cpp:474 port/frontend/shell/orbit.cpp:840 port/frontend/shell/reports.cpp:168 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:2208 port/frontend/shell/shell.cpp:2212 port/frontend/shell/shell.cpp:2256 port/frontend/shell/shell.cpp:2265 port/frontend/shell/shell.cpp:2273 port/frontend/shell/shell.cpp:2285 port/frontend/shell/shell.cpp:2288 port/frontend/shell/shell.cpp:2321 port/frontend/shell/shell.cpp:2326 port/frontend/shell/shell.cpp:3509 port/frontend/shell/shell.cpp:3550
 #, menu
 msgid "Choose"
 msgstr "Seç"
 
-#: port/app/ingame.cpp:754 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2116 port/frontend/shell/shell.cpp:2119 port/frontend/shell/shell.cpp:2130 port/frontend/shell/shell.cpp:2146 port/frontend/shell/shell.cpp:2159
+#: port/app/ingame.cpp:761 port/app/ingame3ds.cpp:1175 port/eden/ingame.cpp:849 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2221 port/frontend/shell/shell.cpp:2285 port/frontend/shell/shell.cpp:2288 port/frontend/shell/shell.cpp:2299 port/frontend/shell/shell.cpp:2315 port/frontend/shell/shell.cpp:2328
 #, menu
 msgid "Change"
 msgstr "Değiştir"
 
-#: port/app/ingame.cpp:754 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846
+#: port/app/ingame.cpp:761 port/app/ingame3ds.cpp:1175 port/eden/ingame.cpp:849
 #, menu
 msgid "Back to the game"
 msgstr "Oyuna dön"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:754 port/app/ingame3ds.cpp:1176 port/eden/ingame.cpp:846 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:480 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2071 port/frontend/shell/shell.cpp:2097 port/frontend/shell/shell.cpp:2104 port/frontend/shell/shell.cpp:2112 port/frontend/shell/shell.cpp:2117 port/frontend/shell/shell.cpp:2119 port/frontend/shell/shell.cpp:2123 port/frontend/shell/shell.cpp:2127 port/frontend/shell/shell.cpp:2131 port/frontend/shell/shell.cpp:2163 port/frontend/shell/timeline.cpp:1347
+#: port/app/ingame.cpp:761 port/app/ingame3ds.cpp:1175 port/eden/ingame.cpp:849 port/frontend/shell/firststart.cpp:398 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:470 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2240 port/frontend/shell/shell.cpp:2266 port/frontend/shell/shell.cpp:2273 port/frontend/shell/shell.cpp:2281 port/frontend/shell/shell.cpp:2286 port/frontend/shell/shell.cpp:2288 port/frontend/shell/shell.cpp:2292 port/frontend/shell/shell.cpp:2296 port/frontend/shell/shell.cpp:2300 port/frontend/shell/shell.cpp:2332 port/frontend/shell/timeline.cpp:1341
 #, menu
 msgid "Back"
 msgstr "Geri"
 
 #. the in-game menu's top: the Wii U account the game runs on ({0}: its name)
-#: port/app/ingame.cpp:799
+#: port/app/ingame.cpp:806
 #, menu
 msgid "{0}'s saves"
 msgstr "{0} kayıtları"
@@ -1866,7 +1866,7 @@ msgid "Pause"
 msgstr "Duraklat"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame3ds.cpp:215 port/frontend/shell/firststart.cpp:386 port/frontend/shell/firststart.cpp:388 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2093 port/frontend/shell/shell.cpp:2112
+#: port/app/ingame3ds.cpp:215 port/frontend/shell/firststart.cpp:386 port/frontend/shell/firststart.cpp:388 port/frontend/shell/shell.cpp:2214 port/frontend/shell/shell.cpp:2262 port/frontend/shell/shell.cpp:2281
 #, menu
 msgid "Move"
 msgstr "Gezin"
@@ -1957,588 +1957,588 @@ msgctxt "texture filter"
 msgid "None"
 msgstr "Yok"
 
-#: port/app/ingame3ds.cpp:625
+#: port/app/ingame3ds.cpp:624
 #, menu
 msgid "Screen and border"
 msgstr "Ekran ve çerçeve"
 
-#: port/app/ingame3ds.cpp:625
+#: port/app/ingame3ds.cpp:624
 #, menu
 msgid "The border around the screen."
 msgstr "Ekranın etrafındaki çerçeve."
 
-#: port/app/ingame3ds.cpp:626 port/app/ingame3ds.cpp:637 port/frontend/shell/porpoise_rows.cpp:136 port/frontend/shell/settings.cpp:689 port/frontend/shell/settings.cpp:952
+#: port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:636 port/frontend/shell/porpoise_rows.cpp:136 port/frontend/shell/settings.cpp:689 port/frontend/shell/settings.cpp:952
 #, menu
 msgid "Border"
 msgstr "Çerçeve"
 
-#: port/app/ingame3ds.cpp:626 port/frontend/shell/settings.cpp:689 port/frontend/shell/settings.cpp:690
+#: port/app/ingame3ds.cpp:625 port/frontend/shell/settings.cpp:689 port/frontend/shell/settings.cpp:690
 #, menu
 msgid "Artwork around the screen."
 msgstr "Ekranın etrafında bir görsel, asla üzerinde değil."
 
-#: port/app/ingame3ds.cpp:630
+#: port/app/ingame3ds.cpp:629
 #, menu
 msgid "Screens and border"
 msgstr "Ekranlar ve çerçeve"
 
-#: port/app/ingame3ds.cpp:631
+#: port/app/ingame3ds.cpp:630
 #, menu
 msgid "Screen layout, main screen and border."
 msgstr "Ekranların düzeni, hangisinin ana ekran olduğu ve çerçeve."
 
 #. the first start's steps, as the bar at the top right names them
-#: port/app/ingame3ds.cpp:632 port/frontend/shell/firststart.cpp:31 port/frontend/shell/pages.cpp:795 port/frontend/shell/porpoise_rows.cpp:704 port/frontend/shell/settings.cpp:1719
+#: port/app/ingame3ds.cpp:631 port/frontend/shell/firststart.cpp:31 port/frontend/shell/pages.cpp:795 port/frontend/shell/porpoise_rows.cpp:704 port/frontend/shell/settings.cpp:1719
 #, menu
 msgid "Layout"
 msgstr "Düzen"
 
-#: port/app/ingame3ds.cpp:633
+#: port/app/ingame3ds.cpp:632
 #, menu
 msgid "How the two screens fit on the TV. In the game, touchpad click + R1 changes it."
 msgstr "İki ekranın TV’yi nasıl paylaştığı. Oyunda dokunmatik yüzey tıklaması + R1 sonrakine geçer."
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame3ds.cpp:635
+#: port/app/ingame3ds.cpp:634
 #, menu
 msgid "Bottom"
 msgstr "Alt"
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame3ds.cpp:635
+#: port/app/ingame3ds.cpp:634
 #, menu
 msgid "Top"
 msgstr "Üst"
 
-#: port/app/ingame3ds.cpp:636
+#: port/app/ingame3ds.cpp:635
 #, menu
 msgid "Which screen goes on top. In the game, touchpad click + L1 swaps them."
 msgstr "Üst ekranın yerini hangi ekranın aldığı. Oyunda dokunmatik yüzey tıklaması + L1 bunları değiştirir."
 
-#: port/app/ingame3ds.cpp:638
+#: port/app/ingame3ds.cpp:637
 #, menu
 msgid "Artwork around the screens. Also in Settings > Screens."
 msgstr "Ekranların etrafında görseller, asla üstlerinde değil. Başlatıcıda Ayarlar > Ekranlar’da da var."
 
-#: port/app/ingame3ds.cpp:642 port/frontend/shell/settings.cpp:938
+#: port/app/ingame3ds.cpp:641 port/frontend/shell/settings.cpp:938
 #, menu
 msgid "Screen rotation"
 msgstr "Ekran döndürme"
 
-#: port/app/ingame3ds.cpp:643
+#: port/app/ingame3ds.cpp:642
 #, menu
 msgid "For games played with the DS held sideways, like a book. Both screens turn together."
 msgstr "DS’in bir kitap gibi yan tutulduğu oyunlar için (Hotel Dusk): iki ekran birlikte döner."
 
-#: port/app/ingame3ds.cpp:644
+#: port/app/ingame3ds.cpp:643
 #, menu
 msgid "For games played with the 3DS held sideways, like a book. Both screens and touch turn together."
 msgstr "3DS’in bir kitap gibi yan tutulduğu oyunlar için: iki ekran birlikte döner, dokunmatik ekran da onlarla."
 
 #. the quick action that puts a gap between the two screens, and its state
-#: port/app/ingame3ds.cpp:647 port/app/ingame3ds.cpp:926 port/frontend/shell/settings.cpp:944
+#: port/app/ingame3ds.cpp:646 port/app/ingame3ds.cpp:925 port/frontend/shell/settings.cpp:944
 #, menu
 msgid "Screen gap"
 msgstr "Ekran aralığı"
 
-#: port/app/ingame3ds.cpp:648
+#: port/app/ingame3ds.cpp:647
 #, menu
 msgid "Adds a gap between the two screens, like the console's hinge."
 msgstr "İki ekran birden göründüğünde aralarında, konsolun menteşesinin bıraktığı gibi bir boşluk: üst üste, yan yana ya da kitap gibi döndürülmüş."
 
-#: port/app/ingame3ds.cpp:651 port/frontend/shell/settings.cpp:948
+#: port/app/ingame3ds.cpp:650 port/frontend/shell/settings.cpp:948
 #, menu
 msgid "Touch without the bottom screen"
 msgstr "Alt ekran olmadan dokunma"
 
-#: port/app/ingame3ds.cpp:652
+#: port/app/ingame3ds.cpp:651
 #, menu
 msgid "With only the top screen shown, the touchpad still touches the bottom screen, with a cursor on the top one."
 msgstr "Yalnızca üst ekran varken dokunmatik yüzey yine de alt ekrana dokunur, imleci üst ekranın üzerindedir (Star Fox 64 3D)."
 
-#: port/app/ingame3ds.cpp:659
+#: port/app/ingame3ds.cpp:658
 #, menu
 msgid "How big the picture is on the TV, and its shape."
 msgstr "Görüntünün televizyondaki boyutu ve şekli."
 
-#: port/app/ingame3ds.cpp:660 port/frontend/shell/settings.cpp:683
+#: port/app/ingame3ds.cpp:659 port/frontend/shell/settings.cpp:683
 #, menu
 msgid "Size"
 msgstr "Boyut"
 
-#: port/app/ingame3ds.cpp:661 port/frontend/shell/settings.cpp:684
+#: port/app/ingame3ds.cpp:660 port/frontend/shell/settings.cpp:684
 #, menu
 msgid "Fit makes it as large as the screen allows. Whole pixels keeps every pixel the same size, with a frame around it. Fill screen stretches it edge to edge."
 msgstr "Sığdır, ekranın izin verdiği kadar büyütür. Tam piksel her pikseli aynı boyutta tutar, etrafında bir çerçeve olur. Ekranı doldur kenardan kenara gerer."
 
-#: port/app/ingame3ds.cpp:662 port/frontend/shell/settings.cpp:686
+#: port/app/ingame3ds.cpp:661 port/frontend/shell/settings.cpp:686
 #, menu
 msgid "Shape"
 msgstr "Şekil"
 
-#: port/app/ingame3ds.cpp:663 port/frontend/shell/settings.cpp:687
+#: port/app/ingame3ds.cpp:662 port/frontend/shell/settings.cpp:687
 #, menu
 msgid "Original is the console's own. 4:3 is an old TV's. Square pixels shows them as the game draws them."
 msgstr "Kendi şekli, konsolunkidir. 4:3 eski bir televizyonunkidir. Kare pikseller, oyunun çizdiği gibi gösterir."
 
-#: port/app/ingame3ds.cpp:673 port/frontend/shell/settings.cpp:263 port/frontend/shell/settings.cpp:341 port/frontend/shell/settings.cpp:554 port/frontend/shell/settings.cpp:2125
+#: port/app/ingame3ds.cpp:672 port/frontend/shell/settings.cpp:263 port/frontend/shell/settings.cpp:341 port/frontend/shell/settings.cpp:554 port/frontend/shell/settings.cpp:2125
 #, menu
 msgid "Emulator"
 msgstr "Emülatör"
 
 #. a group of an emulator's options in Settings: how many it holds, and how many are not the emulator's own values
-#: port/app/ingame3ds.cpp:673 port/frontend/shell/settings.cpp:2190 port/frontend/shell/settings.cpp:2216
+#: port/app/ingame3ds.cpp:672 port/frontend/shell/settings.cpp:2190 port/frontend/shell/settings.cpp:2216
 #, menu
 msgid "{0} option"
 msgid_plural "{0} options"
 msgstr[0] "{0} seçenek"
 msgstr[1] "{0} seçenek"
 
-#: port/app/ingame3ds.cpp:674
+#: port/app/ingame3ds.cpp:673
 #, menu
 msgid "Every option of this console's emulator. Changes apply now and are kept for every game on it."
 msgstr "Bu konsolun emülatöründeki her seçenek. Değişiklikler hemen uygulanır ve buradaki her oyun için saklanır."
 
-#: port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694
+#: port/app/ingame3ds.cpp:680 port/app/ingame3ds.cpp:693
 #, menu
 msgid "The screen filter and the performance overlay."
 msgstr "Ekran filtresi ve performans göstergesi."
 
-#: port/app/ingame3ds.cpp:682 port/app/ingame3ds.cpp:695 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/settings.cpp:679 port/frontend/shell/settings.cpp:920
+#: port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:694 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/settings.cpp:679 port/frontend/shell/settings.cpp:920
 #, menu
 msgid "Screen filter"
 msgstr "Ekran filtresi"
 
-#: port/app/ingame3ds.cpp:683 port/frontend/shell/settings.cpp:681
+#: port/app/ingame3ds.cpp:682 port/frontend/shell/settings.cpp:681
 #, menu
 msgid "Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too."
 msgstr "Keskin, pikselleri net ve eşit tutar. Yumuşak onları karıştırır. CRT tüplü bir televizyonun satırlarını ve renklerini, Kavisli CRT de yuvarlak camını gösterir."
 
-#: port/app/ingame3ds.cpp:685 port/app/ingame3ds.cpp:698 port/app/ingame3ds.cpp:711 port/frontend/shell/settings.cpp:840 port/frontend/shell/settings.cpp:841 port/frontend/shell/settings.cpp:915 port/frontend/shell/settings.cpp:916 port/frontend/shell/settings.cpp:929 port/frontend/shell/settings.cpp:930
+#: port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/app/ingame3ds.cpp:710 port/frontend/shell/settings.cpp:840 port/frontend/shell/settings.cpp:841 port/frontend/shell/settings.cpp:915 port/frontend/shell/settings.cpp:916 port/frontend/shell/settings.cpp:929 port/frontend/shell/settings.cpp:930
 #, menu
 msgid "Shows frame rate and speed in the top-left corner."
 msgstr "Kare hızı ve emülasyon hızı, sol üst köşede."
 
-#: port/app/ingame3ds.cpp:696
+#: port/app/ingame3ds.cpp:695
 #, menu
 msgid "How the DS screens are scaled. Sharp keeps pixels crisp and even, Smooth blends them, Square pixels can look uneven."
 msgstr "DS’in 256 x 192 ekranlarının TV’ye nasıl ölçeklendiği. Keskin her pikseli kare ve eşit tutar; Yumuşak onları birbirine karıştırır; Kare pikseller en yakını alır, çoğu boyutta eşit olmaz."
 
-#: port/app/ingame3ds.cpp:703
+#: port/app/ingame3ds.cpp:702
 #, menu
 msgid "Internal resolution, texture filter and the performance overlay."
 msgstr "İç çözünürlük, doku filtresi ve performans göstergesi."
 
-#: port/app/ingame3ds.cpp:704 port/frontend/shell/porpoise_rows.cpp:98 port/frontend/shell/settings.cpp:795 port/frontend/shell/settings.cpp:845
+#: port/app/ingame3ds.cpp:703 port/frontend/shell/porpoise_rows.cpp:98 port/frontend/shell/settings.cpp:795 port/frontend/shell/settings.cpp:845
 #, menu
 msgid "Internal resolution"
 msgstr "İç çözünürlük"
 
-#: port/app/ingame3ds.cpp:705
+#: port/app/ingame3ds.cpp:704
 #, menu
 msgid "Higher draws 3D scenes sharper but needs more power."
 msgstr "3D sahnelerin TV’ye ölçeklenmeden önce ne boyutta çizildiği. Yüksek olan daha keskindir ve GPU’yu daha çok yorar."
 
-#: port/app/ingame3ds.cpp:706 port/frontend/shell/settings.cpp:805
+#: port/app/ingame3ds.cpp:705 port/frontend/shell/settings.cpp:805
 #, menu
 msgid "Texture filter"
 msgstr "Doku filtresi"
 
-#: port/app/ingame3ds.cpp:707
+#: port/app/ingame3ds.cpp:706
 #, menu
 msgid "Smooths textures. If a game stutters, try None first."
 msgstr "Dokuları büyütülürken yumuşatır. Buradaki en maliyetli ayar: bir oyun takılıyorsa önce Yok’u deneyin."
 
 #. no speed limit
-#: port/app/ingame3ds.cpp:715 port/eden/ingame.cpp:594 port/frontend/shell/settings.cpp:1137
+#: port/app/ingame3ds.cpp:714 port/eden/ingame.cpp:597 port/frontend/shell/settings.cpp:1137
 #, menu
 msgid "Speed limit"
 msgstr "Hız sınırı"
 
 #. no speed limit
-#: port/app/ingame3ds.cpp:715 port/app/ingame3ds.cpp:718 port/eden/ingame.cpp:536 port/frontend/shell/settings.cpp:1136
+#: port/app/ingame3ds.cpp:714 port/app/ingame3ds.cpp:717 port/eden/ingame.cpp:539 port/frontend/shell/settings.cpp:1136
 #, menu
 msgctxt "speed limit"
 msgid "None"
 msgstr "Yok"
 
-#: port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:595
+#: port/app/ingame3ds.cpp:715 port/eden/ingame.cpp:598
 #, menu
 msgid "Above 100% speeds through slow parts. None runs as fast as possible. This game only."
 msgstr "%100’ün üstü yavaş sahneleri hızlandırır; Yok, PS5’in yapabildiği kadar hızlı çalışır. Yalnızca bu oyun için."
 
-#: port/app/ingame3ds.cpp:720 port/app/ingame3ds.cpp:723 port/eden/ingame.cpp:593
+#: port/app/ingame3ds.cpp:719 port/app/ingame3ds.cpp:722 port/eden/ingame.cpp:596
 #, menu
 msgid "Speed"
 msgstr "Hız"
 
-#: port/app/ingame3ds.cpp:720 port/eden/ingame.cpp:593 port/frontend/shell/settings.cpp:1137
+#: port/app/ingame3ds.cpp:719 port/eden/ingame.cpp:596 port/frontend/shell/settings.cpp:1137
 #, menu
 msgid "How fast the game may run."
 msgstr "Oyunun ne kadar hızlı çalışabileceği."
 
-#: port/app/ingame3ds.cpp:723
+#: port/app/ingame3ds.cpp:722
 #, menu
 msgid "CPU clock and speed limit."
 msgstr "Emüle edilen CPU’nun saat hızı ve oyunun ne kadar hızlı çalışabileceği."
 
-#: port/app/ingame3ds.cpp:724 port/frontend/shell/porpoise_rows.cpp:341 port/frontend/shell/settings.cpp:1105
+#: port/app/ingame3ds.cpp:723 port/frontend/shell/porpoise_rows.cpp:341 port/frontend/shell/settings.cpp:1105
 #, menu
 msgid "CPU clock"
 msgstr "CPU saat hızı"
 
-#: port/app/ingame3ds.cpp:725
+#: port/app/ingame3ds.cpp:724
 #, menu
 msgid "Lower can help a slow game reach full speed. Higher smooths games that dropped frames on the 3DS."
 msgstr "%100’ün altı yavaş bir oyunu tam hıza getirebilir; üstü, 3DS’te kare düşüren oyunları akıcılaştırır."
 
-#: port/app/ingame3ds.cpp:731
+#: port/app/ingame3ds.cpp:730
 #, menu
 msgid "Save states"
 msgstr "Durum kayıtları"
 
-#: port/app/ingame3ds.cpp:731 port/app/ingame3ds.cpp:922 port/app/ingame3ds.cpp:923
+#: port/app/ingame3ds.cpp:730 port/app/ingame3ds.cpp:921 port/app/ingame3ds.cpp:922
 #, menu
 msgid "Slot {0}"
 msgstr "Yuva {0}"
 
-#: port/app/ingame3ds.cpp:732
+#: port/app/ingame3ds.cpp:731
 #, menu
 msgid "Save exactly where you are and come back later. Five slots per game."
 msgstr "Bu oyun için beş yuva: tam olduğunuz yerde kaydedin ve oraya geri dönün."
 
 #. a save state slot's number, then when it was saved (or empty)
-#: port/app/ingame3ds.cpp:734
+#: port/app/ingame3ds.cpp:733
 #, menu
 msgid "Slot"
 msgstr "Yuva"
 
 #. a save state slot's number, then when it was saved (or empty)
-#: port/app/ingame3ds.cpp:734
+#: port/app/ingame3ds.cpp:733
 #, menu
 msgid "(empty)"
 msgstr "(boş)"
 
-#: port/app/ingame3ds.cpp:735
+#: port/app/ingame3ds.cpp:734
 #, menu
 msgid "The slot to save to or load from. In the game, touchpad click + Square saves, and holding touchpad click + Triangle loads."
 msgstr "Bu oyunun beş yuvasından hangisine kaydedileceği veya hangisinden yükleneceği. Oyunda dokunmatik yüzey tıklaması + Kare bu yuvaya kaydeder, dokunmatik yüzey tıklaması + basılı tutulan Üçgen ise buradan yükler."
 
-#: port/app/ingame3ds.cpp:736
+#: port/app/ingame3ds.cpp:735
 #, menu
 msgid "Save to this slot"
 msgstr "Bu yuvaya kaydet"
 
-#: port/app/ingame3ds.cpp:737
+#: port/app/ingame3ds.cpp:736
 #, menu
 msgid "Saves now, replacing what is in the slot. Keep saving in the game too: updates may not load old states."
 msgstr "Oyunu şu anki haliyle kaydeder ve yuvadakinin yerine koyar. Uygulamanın yeni sürümleri onu yükleyemeyebilir: oyun içinde de kaydetmeye devam edin."
 
-#: port/app/ingame3ds.cpp:739 port/frontend/shell/porpoise_rows.cpp:360 port/frontend/shell/settings.cpp:346 port/frontend/shell/settings.cpp:357 port/frontend/shell/settings.cpp:361
+#: port/app/ingame3ds.cpp:738 port/frontend/shell/porpoise_rows.cpp:360 port/frontend/shell/settings.cpp:346 port/frontend/shell/settings.cpp:357 port/frontend/shell/settings.cpp:361
 #, menu
 msgid "Cheats"
 msgstr "Hileler"
 
-#: port/app/ingame3ds.cpp:740
+#: port/app/ingame3ds.cpp:739
 #, menu
 msgid "The game's cheats, from cheats/<game file>.cht in its system's folder (RetroArch's format)."
 msgstr "Oyunun hileleri, sistemin klasöründeki cheats/<oyun dosyası>.cht dosyasından (RetroArch biçimi)."
 
-#: port/app/ingame3ds.cpp:741
+#: port/app/ingame3ds.cpp:740
 #, menu
 msgid "The game's cheats, from melonds/cheats/<game file>.mch (melonDS's format)."
 msgstr "Oyunun hileleri, melonds/cheats/<oyun dosyası>.mch dosyasından (melonDS biçimi)."
 
-#: port/app/ingame3ds.cpp:742
+#: port/app/ingame3ds.cpp:741
 #, menu
 msgid "The game's cheats, from azahar/cheats/<title ID>.txt (Gateway format)."
 msgstr "Oyunun hileleri, azahar/cheats/<başlık kimliği>.txt dosyasından (Gateway biçimi)."
 
-#: port/app/ingame3ds.cpp:745
+#: port/app/ingame3ds.cpp:744
 #, menu
 msgid "Cross, Left or Right turns it on or off. It is remembered."
 msgstr "Çarpı, sol veya sağ onu hemen açar ya da kapatır; bir dahaki sefere de öyle kalır."
 
-#: port/app/ingame3ds.cpp:747
+#: port/app/ingame3ds.cpp:746
 #, menu
 msgid "No cheats for this game"
 msgstr "Bu oyun için hile yok"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame3ds.cpp:749
+#: port/app/ingame3ds.cpp:748
 #, menu
 msgid "Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game."
 msgstr "Oyun ayarlarından hile edinin ya da sistemin hile klasörüne bir .cht dosyası koyun, sonra oyunu yeniden başlatın."
 
-#: port/app/ingame3ds.cpp:750
+#: port/app/ingame3ds.cpp:749
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game."
 msgstr "Hileleri kitaplıktaki oyun ayarlarından alın ya da {0}/melonds/cheats/<oyun dosyası>.mch içine koyun, sonra oyunu yeniden başlatın."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/app/ingame3ds.cpp:752
+#: port/app/ingame3ds.cpp:751
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
 msgstr "Hileleri kitaplıktaki oyun ayarlarından alın ya da {0}/azahar/cheats/<başlık kimliği>.txt içine koyun, sonra oyunu yeniden başlatın."
 
 #. how many of the game's cheats are on: {0} of {1}
-#: port/app/ingame3ds.cpp:755
+#: port/app/ingame3ds.cpp:754
 #, menu
 msgid "{0} of {1} on"
 msgstr "Açık: {0} / {1}"
 
-#: port/app/ingame3ds.cpp:762
+#: port/app/ingame3ds.cpp:761
 #, menu
 msgid "Achievements"
 msgstr "Başarımlar"
 
-#: port/app/ingame3ds.cpp:762 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:329 port/frontend/shell/pages.cpp:953 port/frontend/shell/pages.cpp:1354 port/frontend/shell/shell.cpp:3374
+#: port/app/ingame3ds.cpp:761 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:329 port/frontend/shell/pages.cpp:953 port/frontend/shell/pages.cpp:1354 port/frontend/shell/shell.cpp:3585
 #, menu
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
 
-#: port/app/ingame3ds.cpp:763
+#: port/app/ingame3ds.cpp:762
 #, menu
 msgid "This game's RetroAchievements."
 msgstr "Bu oyunun RetroAchievements başarımları."
 
-#: port/app/ingame3ds.cpp:769
+#: port/app/ingame3ds.cpp:768
 #, menu
 msgid "Earned"
 msgstr "Kazanıldı"
 
-#: port/app/ingame3ds.cpp:769
+#: port/app/ingame3ds.cpp:768
 #, menu
 msgid "Earned {0}"
 msgstr "Kazanıldı: {0}"
 
-#: port/app/ingame3ds.cpp:769
+#: port/app/ingame3ds.cpp:768
 #, menu
 msgid "{0} point"
 msgid_plural "{0} points"
 msgstr[0] "{0} puan"
 msgstr[1] "{0} puan"
 
-#: port/app/ingame3ds.cpp:773
+#: port/app/ingame3ds.cpp:772
 #, menu
 msgid "No achievements"
 msgstr "Başarım yok"
 
-#: port/app/ingame3ds.cpp:774
+#: port/app/ingame3ds.cpp:773
 #, menu
 msgid "RetroAchievements has no set for this game yet."
 msgstr "RetroAchievements, bir oyun için set olur olmaz başarımlarını gösterir."
 
-#: port/app/ingame3ds.cpp:779
+#: port/app/ingame3ds.cpp:778
 #, menu
 msgid "Scan an amiibo when the game asks for one."
 msgstr "Oyun istediğinde bir amiibo dökümünü 3DS’in okuyucusuna tutun."
 
-#: port/app/ingame3ds.cpp:783
+#: port/app/ingame3ds.cpp:782
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it."
 msgstr "Sol ve sağ bir amiibo dökümü seçer; Çarpı onu okuyucuya tutar."
 
-#: port/app/ingame3ds.cpp:784
+#: port/app/ingame3ds.cpp:783
 #, menu
 msgid "Remove amiibo"
 msgstr "amiibo’yu kaldır"
 
-#: port/app/ingame3ds.cpp:784
+#: port/app/ingame3ds.cpp:783
 #, menu
 msgid "Takes the amiibo off the reader."
 msgstr "amiibo’yu okuyucudan kaldırır, onu kaldırmış gibi."
 
-#: port/app/ingame3ds.cpp:790 port/main_ps5.cpp:629
+#: port/app/ingame3ds.cpp:789 port/main_ps5.cpp:629
 #, menu
 msgid "e-Reader cards"
 msgstr "e-Reader kartları"
 
-#: port/app/ingame3ds.cpp:791
+#: port/app/ingame3ds.cpp:790
 #, menu
 msgid "Scan a card when the e-Reader asks for one."
 msgstr "e-Reader istediğinde bir kart okutun."
 
-#: port/app/ingame3ds.cpp:792
+#: port/app/ingame3ds.cpp:791
 #, menu
 msgid "Card"
 msgstr "Kart"
 
 #. {0} is the launcher's folder: /data/playtendeux/launcher
-#: port/app/ingame3ds.cpp:794
+#: port/app/ingame3ds.cpp:793
 #, menu
 msgid "Put e-Reader cards (.raw or .bin) in {0}/ereader to scan them here."
 msgstr "e-Reader kartlarını (.raw veya .bin) burada okutmak için {0}/ereader klasörüne koyun."
 
-#: port/app/ingame3ds.cpp:795
+#: port/app/ingame3ds.cpp:794
 #, menu
 msgid "Left and Right choose a card. Cross scans it."
 msgstr "Sol ve sağ bir kart seçer; Çarpı onu okutur."
 
-#: port/app/ingame3ds.cpp:807 port/frontend/shell/settings.cpp:249 port/frontend/shell/settings.cpp:328
+#: port/app/ingame3ds.cpp:806 port/frontend/shell/settings.cpp:249 port/frontend/shell/settings.cpp:328
 #, menu
 msgid "Sound"
 msgstr "Ses"
 
-#: port/app/ingame3ds.cpp:807
+#: port/app/ingame3ds.cpp:806
 #, menu
 msgid "The game's sound, and the emulator's sound options."
 msgstr "Oyunun sesi ve emülatörnün ses seçenekleri."
 
-#: port/app/ingame3ds.cpp:814
+#: port/app/ingame3ds.cpp:813
 #, menu
 msgid "Stick deadzone and button layout."
 msgstr "Sol çubuğun ölü bölgesi ve A ile B’nin yeri."
 
-#: port/app/ingame3ds.cpp:815 port/app/ingame3ds.cpp:826 port/app/ingame3ds.cpp:836 port/eden/ingame.cpp:610 port/frontend/shell/settings.cpp:995 port/frontend/shell/settings.cpp:1051
+#: port/app/ingame3ds.cpp:814 port/app/ingame3ds.cpp:825 port/app/ingame3ds.cpp:835 port/eden/ingame.cpp:613 port/frontend/shell/settings.cpp:995 port/frontend/shell/settings.cpp:1051
 #, menu
 msgid "Stick deadzone"
 msgstr "Çubuk ölü bölgesi"
 
-#: port/app/ingame3ds.cpp:816 port/app/ingame3ds.cpp:827 port/frontend/shell/settings.cpp:1053
+#: port/app/ingame3ds.cpp:815 port/app/ingame3ds.cpp:826 port/frontend/shell/settings.cpp:1053
 #, menu
 msgid "How far the left stick moves before it presses the D-pad. Raise it if there is drift."
 msgstr "Sol çubuğun DS’in yön tuşuna basmadan önce ne kadar hareket ettiği. Çubuğu bıraktığınızda bir yön basılı kalıyorsa artırın."
 
-#: port/app/ingame3ds.cpp:818
+#: port/app/ingame3ds.cpp:817
 #, menu
 msgid "A on Circle and B on Cross like Nintendo's layout, or swapped, with X and Y swapped too."
 msgstr "A Daire’de ve B Çarpı’da, Nintendo’nun koyduğu yerde, ya da tersi, X ve Y de buna uygun olarak yer değiştirir."
 
 #. the DS's lid, closed or open
-#: port/app/ingame3ds.cpp:822
+#: port/app/ingame3ds.cpp:821
 #, menu
 msgid "Lid closed"
 msgstr "Kapak kapalı"
 
-#: port/app/ingame3ds.cpp:823
+#: port/app/ingame3ds.cpp:822
 #, menu
 msgid "Lid, stick deadzone and button layout. Hold R3 to blow into the mic."
 msgstr "Kapak, sol çubuğun ölü bölgesi ve A ile B’nin yeri. Mikrofona üflemek için R3’ü basılı tutun."
 
-#: port/app/ingame3ds.cpp:824
+#: port/app/ingame3ds.cpp:823
 #, menu
 msgid "Lid"
 msgstr "Kapak"
 
-#: port/app/ingame3ds.cpp:824
+#: port/app/ingame3ds.cpp:823
 #, menu
 msgid "Closed"
 msgstr "Kapalı"
 
-#: port/app/ingame3ds.cpp:824 port/frontend/shell/orbit.cpp:482 port/frontend/shell/shell.cpp:2045 port/frontend/shell/shell.cpp:2083 port/frontend/shell/shell.cpp:2091 port/frontend/shell/shell.cpp:2102 port/frontend/shell/shell.cpp:2108 port/frontend/shell/shell.cpp:2127 port/frontend/shell/shell.cpp:2148 port/frontend/shell/timeline.cpp:496 port/frontend/shell/timeline.cpp:1343
+#: port/app/ingame3ds.cpp:823 port/frontend/shell/orbit.cpp:472 port/frontend/shell/shell.cpp:2214 port/frontend/shell/shell.cpp:2252 port/frontend/shell/shell.cpp:2260 port/frontend/shell/shell.cpp:2271 port/frontend/shell/shell.cpp:2277 port/frontend/shell/shell.cpp:2296 port/frontend/shell/shell.cpp:2317 port/frontend/shell/timeline.cpp:495 port/frontend/shell/timeline.cpp:1337
 #, menu
 msgid "Open"
 msgstr "Aç"
 
-#: port/app/ingame3ds.cpp:825
+#: port/app/ingame3ds.cpp:824
 #, menu
 msgid "Closes the DS lid for games that ask you to. Choose it again to open it."
 msgstr "Bunu isteyen oyunlar için DS’in kapağını kapatır; DS açılana kadar uykuda kalır. Açmak için yeniden seçin."
 
-#: port/app/ingame3ds.cpp:829
+#: port/app/ingame3ds.cpp:828
 #, menu
 msgid "A on Circle and B on Cross as on the DS, or swapped, with X and Y swapped too."
 msgstr "DS’teki gibi A Daire’de ve B Çarpı’da ya da tersi, X ve Y de buna göre yer değiştirir."
 
-#: port/app/ingame3ds.cpp:833
+#: port/app/ingame3ds.cpp:832
 #, menu
 msgid "Motion controls, stick deadzone and button layout."
 msgstr "Hareket kontrolleri, çubukların ölü bölgesi ve A ile B’nin yeri."
 
-#: port/app/ingame3ds.cpp:837
+#: port/app/ingame3ds.cpp:836
 #, menu
 msgid "How far a stick moves before the game sees it. Raise it if there is drift."
 msgstr "Oyun fark etmeden önce bir çubuğun ne kadar hareket ettiği. Bıraktığınızda bir şey kayıyorsa artırın."
 
-#: port/app/ingame3ds.cpp:839
+#: port/app/ingame3ds.cpp:838
 #, menu
 msgid "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapped too."
 msgstr "A Daire’de ve B Çarpı’da, 3DS’teki gibi, ya da tersi; X ve Y de buna göre değiştirilir."
 
-#: port/app/ingame3ds.cpp:845 port/eden/ingame.cpp:615
+#: port/app/ingame3ds.cpp:844 port/eden/ingame.cpp:618
 #, menu
 msgid "Puts every button back to default. Hold Cross to confirm."
 msgstr "Her tuş konsolun koyduğu yere geri döner. Onaylamak için basılı tutun."
 
-#: port/app/ingame3ds.cpp:861
+#: port/app/ingame3ds.cpp:860
 #, menu
 msgid "Auto: {0}"
 msgstr "Otomatik: {0}"
 
 #. the Buttons page's row that plugs a special controller in, for this game: Auto, Standard, the Zapper...
-#: port/app/ingame3ds.cpp:863 port/frontend/shell/porpoise_rows.cpp:308
+#: port/app/ingame3ds.cpp:862 port/frontend/shell/porpoise_rows.cpp:308
 #, menu
 msgid "Controller"
 msgstr "Kumanda"
 
-#: port/app/ingame3ds.cpp:864
+#: port/app/ingame3ds.cpp:863
 #, menu
 msgid "The controller plugged into the console for this game. Auto picks the one the game was made for, such as the Zapper for Duck Hunt."
 msgstr "Bu oyun için konsola takılı olan kontrolcü. Otomatik, oyunun yapıldığı denetleyiciyi seçer; Duck Hunt’taki Zapper gibi."
 
-#: port/app/ingame3ds.cpp:868
+#: port/app/ingame3ds.cpp:867
 #, menu
 msgid "What the DualSense does for the controller plugged in."
 msgstr "DualSense’in takılı kontrolcü için ne yaptığı."
 
 #. a row that takes how the DualSense is held now as level, for a game played by tilting it
-#: port/app/ingame3ds.cpp:871
+#: port/app/ingame3ds.cpp:870
 #, menu
 msgid "Level the motion"
 msgstr "Dengeyi ayarla"
 
-#: port/app/ingame3ds.cpp:872
+#: port/app/ingame3ds.cpp:871
 #, menu
 msgid "Hold the DualSense as you like to play, then press Cross. The game sees it as held level from there."
 msgstr "DualSense’i oynamak istediğiniz gibi tutun, sonra Çarpı’ya basın. Oyun bundan sonra onu düz tutulmuş sayar."
 
-#: port/app/ingame3ds.cpp:885
+#: port/app/ingame3ds.cpp:884
 #, menu
 msgid "Load this slot"
 msgstr "Bu yuvayı yükle"
 
-#: port/app/ingame3ds.cpp:886
+#: port/app/ingame3ds.cpp:885
 #, menu
 msgid "Goes back to when the slot was saved. Progress since then is lost. Hold Cross."
 msgstr "Yuvanın kaydedildiği âna döner. O zamandan beri yaptıklarınız kaybolur, bu yüzden Çarpı basılı tutulur."
 
-#: port/app/ingame3ds.cpp:889
+#: port/app/ingame3ds.cpp:888
 #, menu
 msgid "Undo the last load"
 msgstr "Son yüklemeyi geri al"
 
-#: port/app/ingame3ds.cpp:890
+#: port/app/ingame3ds.cpp:889
 #, menu
 msgid "Goes back to just before the last load. Progress since that load is lost. Hold Cross."
 msgstr "Son yüklemeden önceki âna, hiç yapılmamış gibi döner. Yüklemeden beri yaptıklarınız kaybolur, bu yüzden Çarpı basılı tutulur."
 
-#: port/app/ingame3ds.cpp:900 port/frontend/shell/settings.cpp:1988
+#: port/app/ingame3ds.cpp:899 port/frontend/shell/settings.cpp:1988
 #, menu
 msgid "The touch screen"
 msgstr "Dokunmatik ekran"
 
-#: port/app/ingame3ds.cpp:900 port/frontend/shell/settings.cpp:1988
+#: port/app/ingame3ds.cpp:899 port/frontend/shell/settings.cpp:1988
 #, menu
 msgid "The bottom screen"
 msgstr "Alt ekran"
 
-#: port/app/ingame3ds.cpp:922
+#: port/app/ingame3ds.cpp:921
 #, menu
 msgid "Save state"
 msgstr "Durumu kaydet"
 
-#: port/app/ingame3ds.cpp:923
+#: port/app/ingame3ds.cpp:922
 #, menu
 msgid "Load state"
 msgstr "Durumu yükle"
 
-#: port/app/ingame3ds.cpp:923
+#: port/app/ingame3ds.cpp:922
 #, menu
 msgid "Slot {0} empty"
 msgstr "Yuva {0} boş"
 
-#: port/app/ingame3ds.cpp:931
+#: port/app/ingame3ds.cpp:930
 #, menu
 msgid "Reset"
 msgstr "Sıfırla"
@@ -2547,38 +2547,38 @@ msgstr "Sıfırla"
 #. Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
 #. {0} is the version the last update replaced, as in 5.0.0
 #. no save of this Switch game in standalone ProsperoEden or on a USB drive
-#: port/app/ingame3ds.cpp:931 port/frontend/shell/pages.cpp:651 port/frontend/shell/pages.cpp:1672 port/frontend/shell/pages.cpp:1674 port/frontend/shell/porpoise_rows.cpp:1639 port/frontend/shell/settings.cpp:528 port/frontend/shell/settings.cpp:1020 port/frontend/shell/settings.cpp:1073 port/frontend/shell/settings.cpp:1407 port/frontend/shell/settings.cpp:1418 port/frontend/shell/settings.cpp:1432 port/frontend/shell/settings.cpp:1483 port/frontend/shell/settings.cpp:1538 port/frontend/shell/settings.cpp:1580 port/frontend/shell/settings.cpp:1682 port/frontend/shell/settings.cpp:1902 port/frontend/shell/settings.cpp:1957 port/frontend/shell/settings.cpp:1960 port/frontend/shell/settings.cpp:2092 port/frontend/shell/settings.cpp:2103 port/frontend/shell/settings.cpp:2226 port/frontend/shell/settings.cpp:2369 port/frontend/shell/settings.cpp:2409 port/frontend/shell/settings.cpp:2435 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
+#: port/app/ingame3ds.cpp:930 port/frontend/shell/pages.cpp:651 port/frontend/shell/pages.cpp:1672 port/frontend/shell/pages.cpp:1674 port/frontend/shell/porpoise_rows.cpp:1639 port/frontend/shell/settings.cpp:528 port/frontend/shell/settings.cpp:1020 port/frontend/shell/settings.cpp:1073 port/frontend/shell/settings.cpp:1407 port/frontend/shell/settings.cpp:1418 port/frontend/shell/settings.cpp:1432 port/frontend/shell/settings.cpp:1483 port/frontend/shell/settings.cpp:1538 port/frontend/shell/settings.cpp:1580 port/frontend/shell/settings.cpp:1682 port/frontend/shell/settings.cpp:1902 port/frontend/shell/settings.cpp:1957 port/frontend/shell/settings.cpp:1960 port/frontend/shell/settings.cpp:2092 port/frontend/shell/settings.cpp:2103 port/frontend/shell/settings.cpp:2226 port/frontend/shell/settings.cpp:2369 port/frontend/shell/settings.cpp:2409 port/frontend/shell/settings.cpp:2435 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
 #, menu
 msgid "Hold Cross"
 msgstr "Çarpı’yı basılı tut"
 
-#: port/app/ingame3ds.cpp:932
+#: port/app/ingame3ds.cpp:931
 #, menu
 msgid "Restarts the game, as the console's reset button does. What isn't saved is lost."
 msgstr "Oyunu yeniden başlatır, konsoldaki sıfırlama düğmesi gibi. Kaydedilmemiş her şey kaybolur."
 
-#: port/app/ingame3ds.cpp:938
+#: port/app/ingame3ds.cpp:937
 #, menu
 msgid "Slot {0}: {1}"
 msgstr "Yuva {0}: {1}"
 
-#: port/app/ingame3ds.cpp:1075 port/app/ingame3ds.cpp:1470
+#: port/app/ingame3ds.cpp:1074 port/app/ingame3ds.cpp:1468
 #, menu
 msgid "Slot {0} is empty"
 msgstr "Yuva {0} boş"
 
-#: port/app/ingame3ds.cpp:1083 port/app/ingame3ds.cpp:1475
+#: port/app/ingame3ds.cpp:1082 port/app/ingame3ds.cpp:1473
 #, menu
 msgid "Saving…"
 msgstr "Kaydediliyor…"
 
-#: port/app/ingame3ds.cpp:1083 port/app/ingame3ds.cpp:1089 port/app/ingame3ds.cpp:1475 port/app/loading_screen.h:76
+#: port/app/ingame3ds.cpp:1082 port/app/ingame3ds.cpp:1088 port/app/ingame3ds.cpp:1473 port/app/loading_screen.h:77
 #, menu
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
 #. the in-game menu's badge: the game waits behind the menu
-#: port/app/ingame3ds.cpp:1167
+#: port/app/ingame3ds.cpp:1166
 #, menu
 msgid "Paused"
 msgstr "Duraklatıldı"
@@ -2648,33 +2648,33 @@ msgid "Fill screen"
 msgstr "Ekranı doldur"
 
 #. the 3DS borders' names (artwork around the screens)
-#: port/app/ingame3ds.h:187 port/frontend/shell/settings.cpp:54
+#: port/app/ingame3ds.h:189 port/frontend/shell/settings.cpp:54
 #, menu
 msgctxt "border"
 msgid "None"
 msgstr "Yok"
 
 #. the 3DS borders' names (artwork around the screens)
-#: port/app/ingame3ds.h:187 port/frontend/shell/settings.cpp:54
+#: port/app/ingame3ds.h:189 port/frontend/shell/settings.cpp:54
 #, menu
 msgctxt "border"
 msgid "Midnight"
 msgstr "Gece yarısı"
 
 #. the 3DS borders' names (artwork around the screens)
-#: port/app/ingame3ds.h:188 port/frontend/shell/settings.cpp:54
+#: port/app/ingame3ds.h:190 port/frontend/shell/settings.cpp:54
 #, menu
 msgctxt "border"
 msgid "Waves"
 msgstr "Dalgalar"
 
-#: port/app/ingame3ds.h:188 port/frontend/shell/settings.cpp:55
+#: port/app/ingame3ds.h:190 port/frontend/shell/settings.cpp:55
 #, menu
 msgctxt "border"
 msgid "Aurora"
 msgstr "Kutup ışıkları"
 
-#: port/app/ingame3ds.h:188 port/frontend/shell/settings.cpp:55
+#: port/app/ingame3ds.h:190 port/frontend/shell/settings.cpp:55
 #, menu
 msgctxt "border"
 msgid "Shell"
@@ -2710,7 +2710,7 @@ msgstr "Zaten buraya kurulu."
 msgid "An install is already running."
 msgstr "Bir kurulum zaten sürüyor."
 
-#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3271 port/frontend/shell/shell.cpp:3300 port/frontend/shell/shell.cpp:3323 port/frontend/shell/shell.cpp:3342
+#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3481 port/frontend/shell/shell.cpp:3510 port/frontend/shell/shell.cpp:3533 port/frontend/shell/shell.cpp:3552
 #, menu
 msgid "OK"
 msgstr "Tamam"
@@ -2726,37 +2726,37 @@ msgstr "Oyunun istediği"
 msgid "Some text"
 msgstr "Bir metin"
 
-#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3189
+#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3399
 #, menu
 msgid "L1 R1: {0}"
 msgstr "L1 R1: {0}"
 
 #. the in-game keyboard's keys
-#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3212
+#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3422
 #, menu
 msgid "Shift: on"
 msgstr "Shift: açık"
 
 #. the in-game keyboard's keys
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2037 port/frontend/shell/shell.cpp:3212
+#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:2203 port/frontend/shell/shell.cpp:2206 port/frontend/shell/shell.cpp:3422
 #, menu
 msgid "Shift"
 msgstr "Shift"
 
-#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3212
+#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3422
 #, menu
 msgid "Space"
 msgstr "Boşluk"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2037 port/frontend/shell/shell.cpp:3212
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:2203 port/frontend/shell/shell.cpp:2206 port/frontend/shell/shell.cpp:3422
 #, menu
 msgid "Delete"
 msgstr "Sil"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:303 port/frontend/shell/shell.cpp:2034 port/frontend/shell/shell.cpp:2037
+#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:303 port/frontend/shell/shell.cpp:2203 port/frontend/shell/shell.cpp:2206
 #, menu
 msgid "Type"
 msgstr "Yaz"
@@ -3034,18 +3034,18 @@ msgid "{0} {1}, {2}"
 msgstr "{1} {0}, {2}"
 
 #. a game's loading screen: the game's shaders read from the cache and made ready, {0} of {1}
-#: port/app/loading_screen.h:67
+#: port/app/loading_screen.h:68
 #, menu
 msgid "Shaders: {0} of {1}"
 msgstr "Gölgelendiriciler: {0}/{1}"
 
 #. a game's loading screen: the graphics pipelines (shaders put together for the GPU) made ready from the cache, {0} of {1}
-#: port/app/loading_screen.h:72
+#: port/app/loading_screen.h:73
 #, menu
 msgid "Pipelines: {0} of {1}"
 msgstr "Pipeline: {0}/{1}"
 
-#: port/app/loading_screen.h:80
+#: port/app/loading_screen.h:81
 #, menu
 msgid "Starting"
 msgstr "Başlatılıyor"
@@ -3219,7 +3219,7 @@ msgstr "Önce bir oyuncu seçin, başlık kimliği olan bir oyun için."
 
 #. beside a row held to confirm: hold Cross
 #. a Settings hint: Cross held until the ring fills
-#: port/app/side_menu.h:459 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/shell.cpp:2154
+#: port/app/side_menu.h:459 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/shell.cpp:2323
 #, menu
 msgid "Hold"
 msgstr "Basılı tut"
@@ -3508,19 +3508,19 @@ msgstr "amiibo okuyucusu yok"
 msgid "Removed"
 msgstr "Kaldırıldı"
 
-#: port/azahar/core.cpp:296 port/eden/ingame.cpp:564
+#: port/azahar/core.cpp:296 port/eden/ingame.cpp:567
 #, menu
 msgid "Not an amiibo dump"
 msgstr "amiibo dökümü değil"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:308 port/libretro/game.cpp:1398
+#: port/azahar/core.cpp:308 port/libretro/game.cpp:1401
 #, menu
 msgid "{0}: on"
 msgstr "{0}: açık"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:308 port/libretro/game.cpp:1398
+#: port/azahar/core.cpp:308 port/libretro/game.cpp:1401
 #, menu
 msgid "{0}: off"
 msgstr "{0}: kapalı"
@@ -3569,7 +3569,7 @@ msgstr "Bu, Azahar’ın başlatabileceği bir 3DS oyunu değil."
 msgid "The game could not be loaded."
 msgstr "Oyun yüklenemedi."
 
-#: port/azahar/core.cpp:645 port/frontend/shell/shell.cpp:1300
+#: port/azahar/core.cpp:645 port/frontend/shell/shell.cpp:1459
 #, menu
 msgid "This game is encrypted. Decrypt it on your 3DS with GodMode9 first."
 msgstr "Oyun şifreli ve Azahar yalnızca şifresi çözülmüş oyunları çalıştırır, anahtarla ya da anahtarsız: önce 3DS’nizde şifresini çözün (GodMode9)."
@@ -3723,143 +3723,143 @@ msgid "Right Joy-Con"
 msgstr "Sağ Joy-Con"
 
 #. the amiibo taken away from the controller, as from the Switch's NFC reader
-#: port/eden/ingame.cpp:562
+#: port/eden/ingame.cpp:565
 #, menu
 msgid "{0} removed"
 msgstr "{0} kaldırıldı"
 
-#: port/eden/ingame.cpp:563
+#: port/eden/ingame.cpp:566
 #, menu
 msgid "The game is not asking for one"
 msgstr "Oyun şu an bir tane istemiyor"
 
-#: port/eden/ingame.cpp:565
+#: port/eden/ingame.cpp:568
 #, menu
 msgid "Could not be read"
 msgstr "Okunamadı"
 
-#: port/eden/ingame.cpp:577
+#: port/eden/ingame.cpp:580
 #, menu
 msgid "Upscaling, anti-aliasing, frame generation and the performance overlay. Applies to all games."
 msgstr "Ölçekleme, kenar yumuşatma, kare üretimi ve performans göstergesi. Sonraki oyunlar için saklanır."
 
-#: port/eden/ingame.cpp:579
+#: port/eden/ingame.cpp:582
 #, menu
 msgid "Bicubic is sharp, Bilinear softer, AMD FSR 1 keeps edges clean."
 msgstr "Görüntünün TV’ye nasıl ölçeklendiği: Bikübik keskindir, Bilineer daha yumuşak, AMD FSR 1 kenarları temiz tutar. Hemen değişir."
 
-#: port/eden/ingame.cpp:583 port/frontend/shell/settings.cpp:871
+#: port/eden/ingame.cpp:586 port/frontend/shell/settings.cpp:871
 #, menu
 msgid "FSR sharpening"
 msgstr "FSR keskinliği"
 
-#: port/eden/ingame.cpp:584
+#: port/eden/ingame.cpp:587
 #, menu
 msgid "How much AMD FSR 1 sharpens the picture. 100% is the most."
 msgstr "AMD FSR 1’in görüntüyü ölçeklerken ne kadar keskinleştirdiği: %100 en fazlasıdır. Hemen değişir."
 
-#: port/eden/ingame.cpp:585 port/frontend/shell/porpoise_rows.cpp:101 port/frontend/shell/settings.cpp:876
+#: port/eden/ingame.cpp:588 port/frontend/shell/porpoise_rows.cpp:101 port/frontend/shell/settings.cpp:876
 #, menu
 msgid "Anti-aliasing"
 msgstr "Kenar yumuşatma"
 
-#: port/eden/ingame.cpp:586
+#: port/eden/ingame.cpp:589
 #, menu
 msgid "Smooths jagged edges. FXAA is lighter, SMAA cleaner but a little heavier."
 msgstr "Oyun görüntüsünün tırtıklı kenarlarını yumuşatır: FXAA hafifçe, SMAA daha temiz, GPU’ya biraz daha fazla iş karşılığında. Hemen değişir."
 
-#: port/eden/ingame.cpp:591
+#: port/eden/ingame.cpp:594
 #, menu
 msgid "Shows frame rate and speed in a corner."
 msgstr "Kare hızı ve emülasyonun hızı, ekranın bir köşesinde."
 
 #. the emulated Switch's console mode: in its dock, or handheld
-#: port/eden/ingame.cpp:601 port/eden/ingame.cpp:668 port/frontend/shell/settings.cpp:1121
+#: port/eden/ingame.cpp:604 port/eden/ingame.cpp:671 port/frontend/shell/settings.cpp:1121
 #, menu
 msgctxt "switch mode"
 msgid "Docked"
 msgstr "Yuvada"
 
 #. the emulated Switch's console mode: in its dock, or handheld
-#: port/eden/ingame.cpp:601 port/eden/ingame.cpp:668 port/frontend/shell/settings.cpp:1121
+#: port/eden/ingame.cpp:604 port/eden/ingame.cpp:671 port/frontend/shell/settings.cpp:1121
 #, menu
 msgctxt "switch mode"
 msgid "Handheld"
 msgstr "El modu"
 
-#: port/eden/ingame.cpp:603
+#: port/eden/ingame.cpp:606
 #, menu
 msgid "Docked or handheld, controller type, vibration and stick deadzone."
 msgstr "Yuvada ya da el modunda, oyunun gördüğü kontrolcü, titreşim ve çubukların ölü bölgesi."
 
 #. the emulated Switch's console mode: in its dock, or handheld
-#: port/eden/ingame.cpp:604 port/eden/ingame.cpp:668 port/frontend/shell/settings.cpp:1121
+#: port/eden/ingame.cpp:607 port/eden/ingame.cpp:671 port/frontend/shell/settings.cpp:1121
 #, menu
 msgid "Console mode"
 msgstr "Konsol modu"
 
-#: port/eden/ingame.cpp:605
+#: port/eden/ingame.cpp:608
 #, menu
 msgid "Docked looks sharpest. Handheld draws at a lower resolution and runs lighter. It switches at once."
 msgstr "Yuvada oyun bir TV için, en keskin hâliyle çizer; el modunda konsolun kendi ekranı için, bu da GPU’dan daha azını ister. Oyun bunu hemen öğrenir, bir Switch yuvasından çıktığında olduğu gibi."
 
-#: port/eden/ingame.cpp:606 port/frontend/shell/settings.cpp:1129
+#: port/eden/ingame.cpp:609 port/frontend/shell/settings.cpp:1129
 #, menu
 msgid "Controller type"
 msgstr "Kontrolcü türü"
 
-#: port/eden/ingame.cpp:607
+#: port/eden/ingame.cpp:610
 #, menu
 msgid "The controller the game sees. Automatic is a Pro Controller. Handheld needs Handheld mode and is player 1 only. With a Left or Right Joy-Con, player 2 gets the other one. Some games ask you to press a button to confirm."
 msgstr "Oyunun ellerinizde gördüğü. Otomatik bir Pro Controller’dır; El modu el moduna ihtiyaç duyar ve yalnızca 1. oyuncunundur. Bazı oyunlar yenisini almak için bir tuşa basmanızı ister. Sol veya sağ Joy-Con ile 2. oyuncu diğerini alır."
 
-#: port/eden/ingame.cpp:609
+#: port/eden/ingame.cpp:612
 #, menu
 msgid "DualSense rumble. Applies to every system, as in Settings > Controls."
 msgstr "Oyun istediğinde DualSense’in titreşimi. Her taraf için, Ayarlar > Kontroller’deki gibi."
 
-#: port/eden/ingame.cpp:611
+#: port/eden/ingame.cpp:614
 #, menu
 msgid "How far a stick moves before the game sees it. Raise it if a character or the camera drifts."
 msgstr "Oyun fark etmeden önce bir çubuğun ne kadar hareket ettiği. Bir karakter ya da kamera kayıyorsa artırın."
 
-#: port/eden/ingame.cpp:620
+#: port/eden/ingame.cpp:623
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it when the game asks; press again to remove it."
 msgstr "Sol ve sağ bir amiibo dökümü seçer; oyun bir tane istediğinde Çarpı onu kontrolcüye dokundurur, tekrar basınca kaldırır."
 
-#: port/eden/ingame.cpp:639 port/frontend/shell/settings.cpp:1603
+#: port/eden/ingame.cpp:642 port/frontend/shell/settings.cpp:1603
 #, menu
 msgid "Room"
 msgstr "Oda"
 
-#: port/eden/ingame.cpp:639
+#: port/eden/ingame.cpp:642
 #, menu
 msgid "Connection lost"
 msgstr "Bağlantı koptu"
 
-#: port/eden/ingame.cpp:640
+#: port/eden/ingame.cpp:643
 #, menu
 msgid "The room for this game. Choose Local Wireless (or local play) in the game to play with others."
 msgstr "Bu oyunun katıldığı oda: içindeki diğerleriyle oynamak için oyunda Yerel kablosuz oyunu (ya da yerel oyunu) seçin."
 
-#: port/eden/ingame.cpp:642
+#: port/eden/ingame.cpp:645
 #, menu
 msgid "In the room."
 msgstr "Odada."
 
-#: port/eden/ingame.cpp:644
+#: port/eden/ingame.cpp:647
 #, menu
 msgid "Nobody else yet"
 msgstr "Henüz başka kimse yok"
 
-#: port/eden/ingame.cpp:644
+#: port/eden/ingame.cpp:647
 #, menu
 msgid "Players appear here as they join."
 msgstr "Odadaki oyuncular katıldıkça burada görünür."
 
 #. how many players are in the room
-#: port/eden/ingame.cpp:647
+#: port/eden/ingame.cpp:650
 #, menu
 msgid "{0} player"
 msgid_plural "{0} players"
@@ -3874,7 +3874,7 @@ msgstr "Bu sürümde Switch emülatörü yok: eden/eboot.bin uygulamanın klasö
 msgid "Eden cannot read games on a network share. Copy this game to the PS5 or a USB drive to play it."
 msgstr "Eden ağ paylaşımındaki oyunları okuyamaz. Oynamak için bu oyunu PS5’e veya bir USB sürücüsüne kopyalayın."
 
-#: port/eden/launch.cpp:162 port/eden/launch.cpp:413
+#: port/eden/launch.cpp:162 port/eden/launch.cpp:416
 msgid "The PS5 did not start Eden. See the boot log for details."
 msgstr "Konsol Eden’i başlatmadı. Önyükleme günlüğü konsolun ne yanıt verdiğini söylüyor."
 
@@ -3900,36 +3900,40 @@ msgstr "Lichii oyunun dosyasını bulamadı. Onu içeren sürücü takılı mı?
 msgid "Eden could not find the game's file. Is the drive with it plugged in?"
 msgstr "Eden oyunun dosyasını bulamadı. Onu içeren sürücü takılı mı?"
 
-#: port/eden/launch.cpp:341 port/frontend/shell/settings.cpp:1315 port/frontend/shell/setup.cpp:478
+#: port/eden/launch.cpp:338 port/retro/library.cpp:320 port/retro/library.cpp:363
+msgid "The game file is empty or cannot be read."
+msgstr "Oyun dosyası boş veya okunamıyor."
+
+#: port/eden/launch.cpp:344 port/frontend/shell/settings.cpp:1315 port/frontend/shell/setup.cpp:478
 msgid "prod.keys is missing: Lichii needs your own Switch keys"
 msgstr "prod.keys eksik: Lichii kendi Switch anahtarlarınızı gerektirir"
 
-#: port/eden/launch.cpp:341 port/frontend/shell/settings.cpp:1332 port/frontend/shell/setup.cpp:454
+#: port/eden/launch.cpp:344 port/frontend/shell/settings.cpp:1332 port/frontend/shell/setup.cpp:454
 msgid "prod.keys is missing: Switch games need it"
 msgstr "prod.keys eksik: Bu olmadan Eden Switch oyunlarını okuyamaz"
 
 #. a Switch game did not start because the player's keys are older than it; {0} is Eden's game files folder, which has keys/ and firmware/ in it
-#: port/eden/launch.cpp:344
+#: port/eden/launch.cpp:347
 msgid "This game needs newer keys. Dump prod.keys again from your Switch on its latest system version into {0}/keys, and its firmware into {0}/firmware."
 msgstr "Bu oyun sizinkinden daha yeni anahtarlara ihtiyaç duyuyor: oyun ya da güncellemesi, prod.keys dosyanızın alındığı sürümden daha yeni bir Switch sistem sürümü için yapılmış. Switch’inizi en son sistem sürümüne güncelleyin ve prod.keys’i yeniden {0}/keys içine, bellenimini de {0}/firmware içine çıkarın."
 
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:348
+#: port/eden/launch.cpp:351
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
 msgstr "Anahtarlarınız bu oyunun şifresini çözemedi: {0}/keys içindeki prod.keys’te bu oyun için anahtarlar eksik ya da yanlış veya oyunun dosyası hasarlı. prod.keys’i kendi Switch’inizden yeniden çıkarın ve oyunun dosyasını bir bilgisayarda kontrol edin."
 
 #. a Switch game did not start because its title key is missing (its dump has no ticket); {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:352
+#: port/eden/launch.cpp:355
 msgid "This game's title key is missing. Dump the game again with its ticket, or put your Switch's title.keys in {0}/keys."
 msgstr "Bu oyunun başlık anahtarı eksik: dosyasında ticket yok. Oyunu ticket’ıyla birlikte yeniden çıkarın ya da Switch’inizin title.keys dosyasını {0}/keys içine koyun."
 
 #. why a Switch 2 game stopped or did not start, in Lichii's own words (English)
-#: port/eden/launch.cpp:359 port/switch2/main.cpp:131
+#: port/eden/launch.cpp:362 port/switch2/main.cpp:131
 msgid "The Switch 2 game did not start or stopped: {0}"
 msgstr "Switch 2 oyunu başlamadı ya da durdu: {0}"
 
 #. why a Switch game stopped or did not start, in Eden's own words (English)
-#: port/eden/launch.cpp:361 port/switch2/main.cpp:131
+#: port/eden/launch.cpp:364 port/switch2/main.cpp:131
 msgid "The Switch game did not start or stopped: {0}"
 msgstr "Switch oyunu başlamadı ya da durdu: {0}"
 
@@ -4020,7 +4024,7 @@ msgid "Update"
 msgstr "Güncelleme"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:529 port/frontend/actions.cpp:608 port/frontend/shell/hub.cpp:211 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1163 port/main_ps5.cpp:623
+#: port/frontend/actions.cpp:529 port/frontend/actions.cpp:608 port/frontend/shell/hub.cpp:211 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1321 port/main_ps5.cpp:623
 msgid "DLC"
 msgstr "DLC"
 
@@ -4074,7 +4078,7 @@ msgid_plural "{0} cheats"
 msgstr[0] "{0} hile"
 msgstr[1] "{0} hile"
 
-#: port/frontend/shell/cheat_rows.cpp:85 port/frontend/shell/settings.cpp:1300 port/frontend/shell/shares.cpp:295 port/frontend/shell/shell.cpp:3374
+#: port/frontend/shell/cheat_rows.cpp:85 port/frontend/shell/settings.cpp:1300 port/frontend/shell/shares.cpp:295 port/frontend/shell/shell.cpp:3585
 msgid "Looking…"
 msgstr "Aranıyor…"
 
@@ -4240,11 +4244,11 @@ msgid "Ready"
 msgstr "Hazır"
 
 #. after EmulationStation is picked as the launcher on the first start or in Settings
-#: port/frontend/shell/firststart.cpp:171 port/frontend/shell/orbit.cpp:595 port/frontend/shell/settings.cpp:2721
+#: port/frontend/shell/firststart.cpp:171 port/frontend/shell/orbit.cpp:585 port/frontend/shell/settings.cpp:2721
 msgid "EmulationStation opens next time Playtendeux starts. Hold L1 while it starts to use this launcher instead."
 msgstr "EmulationStation, Playtendeux bir dahaki açılışta açılır. Bu başlatıcı için açılırken L1'i basılı tut."
 
-#: port/frontend/shell/firststart.cpp:175 port/frontend/shell/orbit.cpp:601
+#: port/frontend/shell/firststart.cpp:175 port/frontend/shell/orbit.cpp:591
 msgid "Downloading EmulationStation. It opens next time Playtendeux starts."
 msgstr "EmulationStation indiriliyor. Playtendeux bir dahaki açılışında açılır."
 
@@ -4308,26 +4312,26 @@ msgstr "Oyunlarınıza nasıl göz atmak istersiniz?"
 msgid "Your games, saves and settings are the same in each."
 msgstr "Oyunlarınız, kayıtlarınız ve ayarlarınız her düzende aynıdır."
 
-#: port/frontend/shell/firststart.cpp:547 port/frontend/shell/orbit.cpp:769 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1716
+#: port/frontend/shell/firststart.cpp:547 port/frontend/shell/orbit.cpp:759 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1716
 msgid "Classic"
 msgstr "Klasik"
 
-#: port/frontend/shell/firststart.cpp:547 port/frontend/shell/orbit.cpp:769
+#: port/frontend/shell/firststart.cpp:547 port/frontend/shell/orbit.cpp:759
 msgid "One console at a time. L1 and R1 switch consoles. Recently played on top, all games below."
 msgstr "Atlıkarıncadan tek seferde bir konsol; L1 ve R1 onu çevirir. Üstte Son oynananlar, altta tüm oyunların listesi."
 
-#: port/frontend/shell/firststart.cpp:548 port/frontend/shell/orbit.cpp:771 port/frontend/shell/settings.cpp:1716
+#: port/frontend/shell/firststart.cpp:548 port/frontend/shell/orbit.cpp:761 port/frontend/shell/settings.cpp:1716
 msgid "Orbit"
 msgstr "Orbit"
 
-#: port/frontend/shell/firststart.cpp:548 port/frontend/shell/orbit.cpp:772
+#: port/frontend/shell/firststart.cpp:548 port/frontend/shell/orbit.cpp:762
 msgid "Turn the dial to pick a console. The centre shows what you played lately on any console."
 msgstr "Konsol seçmek için kadranı çevir; ortasında tüm konsollarda son oynadıkların var. Seçili oyun arka planı doldurur."
 
 #. the first start's layouts: EmulationStation, downloaded when the setup is done
 #. the third launcher of the first start's question, where the app has ES-DE
 #. What's new in 6.0: EmulationStation (ES-DE) as a launcher, downloaded when chosen
-#: port/frontend/shell/firststart.cpp:550 port/frontend/shell/orbit.cpp:775 port/frontend/shell/settings.cpp:1718 port/frontend/shell/settings.cpp:1742 port/frontend/shell/whatsnew.cpp:38
+#: port/frontend/shell/firststart.cpp:550 port/frontend/shell/orbit.cpp:765 port/frontend/shell/settings.cpp:1718 port/frontend/shell/settings.cpp:1742 port/frontend/shell/whatsnew.cpp:38
 msgid "EmulationStation"
 msgstr "EmulationStation"
 
@@ -4386,7 +4390,7 @@ msgid "Yes, send reports"
 msgstr "Evet, bildirim gönder"
 
 #. the first start's files question: the two choices
-#: port/frontend/shell/firststart.cpp:640 port/frontend/shell/firststart.cpp:830 port/frontend/shell/reports.cpp:144 port/frontend/shell/shell.cpp:3322 port/frontend/shell/shell.cpp:3340
+#: port/frontend/shell/firststart.cpp:640 port/frontend/shell/firststart.cpp:830 port/frontend/shell/reports.cpp:144 port/frontend/shell/shell.cpp:3532 port/frontend/shell/shell.cpp:3550
 msgid "Not now"
 msgstr "Şimdi değil"
 
@@ -4443,7 +4447,7 @@ msgstr "Hareketi azalt"
 msgid "Fades instead of movement, and a background that keeps still."
 msgstr "Hareket yerine soluklaşma ve sabit duran bir arka plan."
 
-#: port/frontend/shell/firststart.cpp:739 port/frontend/shell/orbit.cpp:320 port/frontend/shell/shell.cpp:2050
+#: port/frontend/shell/firststart.cpp:739 port/frontend/shell/orbit.cpp:310 port/frontend/shell/shell.cpp:2219
 msgid "Continue"
 msgstr "Devam"
 
@@ -4562,7 +4566,7 @@ msgid "Put your games anywhere on a USB drive or in {0}, in any folders: each co
 msgstr "Oyunlarınızı bir USB sürücüye ya da {0} içine, herhangi bir klasöre koyun: her konsolunki ayrı ya da hepsi birlikte. Playtendeux her açılışta ve bir sürücü taktığınızda bunları bulur."
 
 #. how many games the Library has
-#: port/frontend/shell/firststart.cpp:917 port/frontend/shell/library.cpp:808 port/frontend/shell/orbit.cpp:340 port/frontend/shell/pages.cpp:1414 port/frontend/shell/settings.cpp:1861 port/frontend/shell/shell.cpp:1975 port/frontend/shell/timeline.cpp:490 port/frontend/shell/timeline.cpp:979 port/frontend/shell/timeline.cpp:1136 port/frontend/shell/timeline.cpp:1381
+#: port/frontend/shell/firststart.cpp:917 port/frontend/shell/library.cpp:825 port/frontend/shell/orbit.cpp:330 port/frontend/shell/pages.cpp:1414 port/frontend/shell/settings.cpp:1861 port/frontend/shell/shell.cpp:2144 port/frontend/shell/timeline.cpp:489 port/frontend/shell/timeline.cpp:973 port/frontend/shell/timeline.cpp:1130 port/frontend/shell/timeline.cpp:1375
 msgid "{0} game"
 msgid_plural "{0} games"
 msgstr[0] "{0} oyun"
@@ -4608,11 +4612,11 @@ msgstr "Ayrıntılar her zaman Ayarlar > Kurulum denetimi’nde."
 #. a chip: the game's update, by its version ("Update v208")
 #. an update found to install ({0}: its version, as 208)
 #. the update a Wii U game has installed ({0}: its version, as 208)
-#: port/frontend/shell/hub.cpp:209 port/frontend/shell/hub.cpp:218 port/frontend/shell/installs.cpp:42 port/frontend/shell/library.cpp:781 port/frontend/shell/library.cpp:783 port/frontend/shell/switch_extras.cpp:77
+#: port/frontend/shell/hub.cpp:209 port/frontend/shell/hub.cpp:218 port/frontend/shell/installs.cpp:42 port/frontend/shell/library.cpp:798 port/frontend/shell/library.cpp:800 port/frontend/shell/switch_extras.cpp:77
 msgid "Update v{0}"
 msgstr "Güncelleme v{0}"
 
-#: port/frontend/shell/hub.cpp:220 port/frontend/shell/library.cpp:785
+#: port/frontend/shell/hub.cpp:220 port/frontend/shell/library.cpp:802
 msgid "{0} DLC"
 msgid_plural "{0} DLC"
 msgstr[0] "{0} DLC"
@@ -4622,11 +4626,11 @@ msgstr[1] "{0} DLC"
 msgid "Experimental"
 msgstr "Deneysel"
 
-#: port/frontend/shell/hub.cpp:231 port/frontend/shell/shell.cpp:2500
+#: port/frontend/shell/hub.cpp:231 port/frontend/shell/shell.cpp:2710
 msgid "Favourite"
 msgstr "Favori"
 
-#: port/frontend/shell/hub.cpp:238 port/frontend/shell/library.cpp:793 port/frontend/shell/orbit.cpp:377 port/frontend/shell/orbit.cpp:493 port/frontend/shell/shell.cpp:2093 port/frontend/shell/shell.cpp:2094 port/frontend/shell/shell.cpp:2464 port/frontend/shell/timeline.cpp:1274 port/frontend/shell/timeline.cpp:1334 port/frontend/shell/timeline.cpp:1345
+#: port/frontend/shell/hub.cpp:238 port/frontend/shell/library.cpp:810 port/frontend/shell/orbit.cpp:367 port/frontend/shell/orbit.cpp:483 port/frontend/shell/shell.cpp:2262 port/frontend/shell/shell.cpp:2263 port/frontend/shell/shell.cpp:2674 port/frontend/shell/timeline.cpp:1268 port/frontend/shell/timeline.cpp:1328 port/frontend/shell/timeline.cpp:1339
 msgid "Play"
 msgstr "Oyna"
 
@@ -4640,7 +4644,7 @@ msgstr[1] "Grafik paketleri · {0} açık"
 msgid "Game settings · custom"
 msgstr "Oyun ayarları · özel"
 
-#: port/frontend/shell/hub.cpp:249 port/frontend/shell/shell.cpp:2483
+#: port/frontend/shell/hub.cpp:249 port/frontend/shell/shell.cpp:2693
 msgid "Game settings"
 msgstr "Oyun ayarları"
 
@@ -4693,7 +4697,7 @@ msgid "Format"
 msgstr "Biçim"
 
 #. under a QR code on the Timeline's museum label: it opens the game's manual on a phone
-#: port/frontend/shell/hub.cpp:311 port/frontend/shell/hub.cpp:317 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/timeline.cpp:1215 port/frontend/shell/timeline.cpp:1389
+#: port/frontend/shell/hub.cpp:311 port/frontend/shell/hub.cpp:317 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/timeline.cpp:1209 port/frontend/shell/timeline.cpp:1383
 msgid "Manual"
 msgstr "Elle"
 
@@ -4767,7 +4771,7 @@ msgstr[1] "{0} kuruldu"
 msgid "Everything found is installed already"
 msgstr "Bulunan her şey zaten kurulu"
 
-#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3373
+#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3584
 msgid "Stopping…"
 msgstr "Durduruluyor…"
 
@@ -4775,7 +4779,7 @@ msgstr "Durduruluyor…"
 msgid "Stop"
 msgstr "Durdur"
 
-#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1309 port/frontend/shell/shell.cpp:2127
+#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1309 port/frontend/shell/shell.cpp:2296
 msgid "Install"
 msgstr "Kur"
 
@@ -4808,11 +4812,11 @@ msgstr[1] "Kurulacak {0} yeni öğe."
 msgid "Everything found is installed."
 msgstr "Bulunan her şey kurulu."
 
-#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:253 port/frontend/shell/settings.cpp:270 port/frontend/shell/settings.cpp:294 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3328
+#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:253 port/frontend/shell/settings.cpp:270 port/frontend/shell/settings.cpp:294 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3538
 msgid "Game files"
 msgstr "Oyun dosyaları"
 
-#: port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1362 port/frontend/shell/shell.cpp:2491
+#: port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1362 port/frontend/shell/shell.cpp:2701
 msgid "Updates and DLC"
 msgstr "Güncellemeler ve DLC"
 
@@ -4895,7 +4899,7 @@ msgid "Installs into the Wii U's storage (mlc01). If you stop, the previous vers
 msgstr "Wii U’nun depolama alanına (mlc01) kurulur. Şu an kurulu olan, kurulum bitene kadar kenara alınır ve durdurursanız geri konur."
 
 #. the Library's orders (Square)
-#: port/frontend/shell/library.cpp:34 port/frontend/shell/library.cpp:715
+#: port/frontend/shell/library.cpp:34 port/frontend/shell/library.cpp:732
 msgid "Recently played"
 msgstr "Son oynananlar"
 
@@ -4931,7 +4935,7 @@ msgstr "Kurulum denetimi"
 msgid "Diagnostics"
 msgstr "Tanılama"
 
-#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1387 port/frontend/shell/shell.cpp:3360
+#: port/frontend/shell/library.cpp:167 port/frontend/shell/orbit.cpp:55 port/frontend/shell/shell.cpp:255 port/frontend/shell/shell.cpp:1446 port/frontend/shell/shell.cpp:1466 port/frontend/shell/shell.cpp:1548 port/frontend/shell/shell.cpp:3571
 msgid "Getting ready"
 msgstr "Cemu başlatılıyor"
 
@@ -4939,7 +4943,7 @@ msgstr "Cemu başlatılıyor"
 msgid "Loading settings, graphic packs and controllers, then looking for your games."
 msgstr "Ayarları, grafik paketleri ve kontrolcüleri yükleniyor, ardından oyunlarınızı arıyor."
 
-#: port/frontend/shell/library.cpp:176 port/frontend/shell/library.cpp:185 port/frontend/shell/library.cpp:912
+#: port/frontend/shell/library.cpp:176 port/frontend/shell/library.cpp:185 port/frontend/shell/library.cpp:929
 msgid "Looking for games…"
 msgstr "Oyunlar aranıyor…"
 
@@ -4970,11 +4974,11 @@ msgid "You also need your Switch's keys in {0}/keys and firmware in {0}/firmware
 msgstr "Ayrıca Switch’inizin anahtarları {0}/keys içinde, bellenimi de {0}/firmware içinde olmalıdır."
 
 #. the empty Library's button: Playtendeux looks on the drives and in /data now
-#: port/frontend/shell/library.cpp:207 port/frontend/shell/library.cpp:259 port/frontend/shell/orbit.cpp:394 port/frontend/shell/orbit.cpp:489
+#: port/frontend/shell/library.cpp:207 port/frontend/shell/library.cpp:259 port/frontend/shell/orbit.cpp:384 port/frontend/shell/orbit.cpp:479
 msgid "Look for games"
 msgstr "Oyun ara"
 
-#: port/frontend/shell/library.cpp:209 port/frontend/shell/library.cpp:229 port/frontend/shell/library.cpp:264 port/frontend/shell/library.cpp:932 port/frontend/shell/orbit.cpp:422
+#: port/frontend/shell/library.cpp:209 port/frontend/shell/library.cpp:229 port/frontend/shell/library.cpp:264 port/frontend/shell/library.cpp:949 port/frontend/shell/orbit.cpp:412
 msgid "Play from your 3DS"
 msgstr "3DS’inizden oynayın"
 
@@ -5025,223 +5029,223 @@ msgstr "Beni şaşırt"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2502 port/frontend/shell/shell.cpp:2522 port/frontend/shell/shell.cpp:2548 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2712 port/frontend/shell/shell.cpp:2732 port/frontend/shell/shell.cpp:2758 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Koleksiyonlar"
 
 #. the launcher's tabs
-#: port/frontend/shell/library.cpp:471 port/frontend/shell/library.cpp:803 port/frontend/shell/shell.cpp:1873 port/frontend/shell/shell.cpp:2522
+#: port/frontend/shell/library.cpp:471 port/frontend/shell/library.cpp:820 port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2732
 msgctxt "tab"
 msgid "Library"
 msgstr "Kütüphane"
 
-#: port/frontend/shell/library.cpp:471 port/frontend/shell/orbit.cpp:495 port/frontend/shell/shell.cpp:2089
+#: port/frontend/shell/library.cpp:471 port/frontend/shell/orbit.cpp:485 port/frontend/shell/shell.cpp:2258
 msgid "Sort"
 msgstr "Sırala"
 
 #. when the games in Recently played were last played: the labels over the row
-#: port/frontend/shell/library.cpp:717
+#: port/frontend/shell/library.cpp:734
 msgid "Today"
 msgstr "Bugün"
 
 #. when the games in Recently played were last played: the labels over the row
-#: port/frontend/shell/library.cpp:717
+#: port/frontend/shell/library.cpp:734
 msgid "This week"
 msgstr "Bu hafta"
 
 #. when the games in Recently played were last played: the labels over the row
-#: port/frontend/shell/library.cpp:717
+#: port/frontend/shell/library.cpp:734
 msgid "Earlier"
 msgstr "Daha önce"
 
-#: port/frontend/shell/library.cpp:797 port/frontend/shell/orbit.cpp:378 port/frontend/shell/orbit.cpp:496 port/frontend/shell/shell.cpp:2093 port/frontend/shell/shell.cpp:2094 port/frontend/shell/shell.cpp:2096
+#: port/frontend/shell/library.cpp:814 port/frontend/shell/orbit.cpp:368 port/frontend/shell/orbit.cpp:486 port/frontend/shell/shell.cpp:2262 port/frontend/shell/shell.cpp:2263 port/frontend/shell/shell.cpp:2265
 msgid "Options"
 msgstr "Seçenekler"
 
-#: port/frontend/shell/library.cpp:810
+#: port/frontend/shell/library.cpp:827
 msgid "Looking for new games…"
 msgstr "Yeni oyunlar aranıyor…"
 
 #. the Library's list is the one found on the network share last time (#75); Look for games now is in Settings > Game files
-#: port/frontend/shell/library.cpp:813
+#: port/frontend/shell/library.cpp:830
 msgid "From the last search"
 msgstr "Son bulunduğu gibi"
 
-#: port/frontend/shell/library.cpp:816 port/frontend/shell/shell.cpp:2089 port/frontend/shell/shell.cpp:3183
+#: port/frontend/shell/library.cpp:833 port/frontend/shell/shell.cpp:2258 port/frontend/shell/shell.cpp:3393
 msgid "Search"
 msgstr "Ara"
 
-#: port/frontend/shell/library.cpp:816
+#: port/frontend/shell/library.cpp:833
 msgid "Search: {0}"
 msgstr "Arama: {0}"
 
-#: port/frontend/shell/library.cpp:821
+#: port/frontend/shell/library.cpp:838
 msgid "Sort: {0}"
 msgstr "Sıralama: {0}"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:846 port/frontend/shell/shell.cpp:2519
+#: port/frontend/shell/library.cpp:863 port/frontend/shell/shell.cpp:2729
 msgctxt "filter"
 msgid "All"
 msgstr "Tümü"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:846
+#: port/frontend/shell/library.cpp:863
 msgid "Recently added"
 msgstr "Son eklenenler"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:846
+#: port/frontend/shell/library.cpp:863
 msgid "Favourites"
 msgstr "Favoriler"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:846
+#: port/frontend/shell/library.cpp:863
 msgid "Graphic packs on"
 msgstr "Grafik paketi açık"
 
 #. the Library's filter of the games hidden from its list (the game menu's Hide from the Library)
-#: port/frontend/shell/library.cpp:848
+#: port/frontend/shell/library.cpp:865
 msgctxt "filter"
 msgid "Hidden"
 msgstr "Gizli"
 
-#: port/frontend/shell/library.cpp:911
+#: port/frontend/shell/library.cpp:928
 msgid "Nothing matches “{0}”. Circle clears the search."
 msgstr "\"{0}\" ile eşleşen bir şey yok. Daire aramayı temizler."
 
-#: port/frontend/shell/library.cpp:913
+#: port/frontend/shell/library.cpp:930
 msgid "Press Options on a game and choose Favourite to add it here."
 msgstr "Bir oyunda OPTIONS, ardından Favori, onu buraya koyar."
 
-#: port/frontend/shell/library.cpp:914
+#: port/frontend/shell/library.cpp:931
 msgid "All shows every game."
 msgstr "Tümü her oyunu gösterir."
 
-#: port/frontend/shell/library.cpp:915
+#: port/frontend/shell/library.cpp:932
 msgid "No games yet. See Settings > Game files."
 msgstr "Henüz oyun yok. Nereye konacakları Ayarlar > Oyun dosyaları’nda yazar."
 
-#: port/frontend/shell/library.cpp:933
+#: port/frontend/shell/library.cpp:950
 msgid "Artic Base, over your network"
 msgstr "Artic Base, ağınız üzerinden"
 
 #. Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
-#: port/frontend/shell/orbit.cpp:319 port/frontend/shell/orbit.cpp:480
+#: port/frontend/shell/orbit.cpp:309 port/frontend/shell/orbit.cpp:470
 msgid "Home"
 msgstr "Ana Sayfa"
 
 #. Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
-#: port/frontend/shell/orbit.cpp:319
+#: port/frontend/shell/orbit.cpp:309
 msgid "Console {0} of {1}"
 msgstr "Konsol {0}/{1}"
 
 #. under Orbit's Home: what its row shows
-#: port/frontend/shell/orbit.cpp:328
+#: port/frontend/shell/orbit.cpp:318
 msgid "Recently played on every console"
 msgstr "Tüm konsollarda son oynadığın oyunlar"
 
-#: port/frontend/shell/orbit.cpp:342 port/frontend/shell/shell.cpp:1173 port/frontend/shell/timeline.cpp:1314 port/frontend/shell/timeline.cpp:1378
+#: port/frontend/shell/orbit.cpp:332 port/frontend/shell/shell.cpp:1331 port/frontend/shell/timeline.cpp:1308 port/frontend/shell/timeline.cpp:1372
 msgid "{0} h played"
 msgid_plural "{0} h played"
 msgstr[0] "{0} sa oynandı"
 msgstr[1] "{0} sa oynandı"
 
 #. a game's chip in Orbit: {0} is when, as "yesterday" or "3 days ago"
-#: port/frontend/shell/orbit.cpp:370 port/frontend/shell/timeline.cpp:1236 port/frontend/shell/timeline.cpp:1430
+#: port/frontend/shell/orbit.cpp:360 port/frontend/shell/timeline.cpp:1230 port/frontend/shell/timeline.cpp:1424
 msgid "Last played {0}"
 msgstr "Son oynama: {0}"
 
 #. Orbit's Home before any game was played
-#: port/frontend/shell/orbit.cpp:382
+#: port/frontend/shell/orbit.cpp:372
 msgid "The games you play show up here."
 msgstr "Oynadığın oyunlar burada görünür."
 
 #. Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendeux
-#: port/frontend/shell/orbit.cpp:390
+#: port/frontend/shell/orbit.cpp:380
 msgid "Put your games anywhere on a USB drive or in {0}, in any folders. Playtendeux finds them each time it starts and when you plug in a drive."
 msgstr "Oyunlarınızı bir USB sürücüye ya da {0} içine, herhangi bir klasöre koyun. Playtendeux her açılışta ve bir sürücü taktığınızda bunları bulur."
 
 #. Orbit's hints: L1 and R1 turn its dial
-#: port/frontend/shell/orbit.cpp:479
+#: port/frontend/shell/orbit.cpp:469
 msgid "Back to the dial"
 msgstr "Kadrana geri dön"
 
 #. Orbit's hints: L1 and R1 turn its dial
-#: port/frontend/shell/orbit.cpp:479
+#: port/frontend/shell/orbit.cpp:469
 msgid "Turn the dial"
 msgstr "Kadranı çevir"
 
 #. the hint for L2 and R2, which go to the Library and Settings tabs
-#: port/frontend/shell/orbit.cpp:498 port/frontend/shell/shell.cpp:2029
+#: port/frontend/shell/orbit.cpp:488 port/frontend/shell/shell.cpp:2198
 msgid "Library or Settings"
 msgstr "Kütüphane veya Ayarlar"
 
-#: port/frontend/shell/orbit.cpp:754 port/frontend/shell/reports.cpp:86
+#: port/frontend/shell/orbit.cpp:744 port/frontend/shell/reports.cpp:86
 msgid "Make it yours"
 msgstr "Kendine göre ayarla"
 
 #. the first start's question: the two layouts of the Library, Classic and Orbit
-#: port/frontend/shell/orbit.cpp:756
+#: port/frontend/shell/orbit.cpp:746
 msgid "How should your games be laid out?"
 msgstr "Oyunların nasıl dizilsin?"
 
-#: port/frontend/shell/orbit.cpp:758
+#: port/frontend/shell/orbit.cpp:748
 msgid "You can change it any time in Settings > Launcher > Layout. Your games, settings and saves stay the same."
 msgstr "Şimdi birini seç. Ayarlar > Başlatıcı > Düzen'den istediğin zaman değiştirebilirsin; oyunların, ayarların ve kayıtların olduğu gibi kalır."
 
-#: port/frontend/shell/orbit.cpp:770
+#: port/frontend/shell/orbit.cpp:760
 msgid "Good for big libraries on a few consoles"
 msgstr "Az konsoldaki büyük kütüphaneler için iyi"
 
-#: port/frontend/shell/orbit.cpp:771
+#: port/frontend/shell/orbit.cpp:761
 msgid "New"
 msgstr "6.0'da yeni"
 
-#: port/frontend/shell/orbit.cpp:773
+#: port/frontend/shell/orbit.cpp:763
 msgid "Good for playing across many consoles"
 msgstr "Çok konsolda oynamak için iyi"
 
-#: port/frontend/shell/orbit.cpp:776
+#: port/frontend/shell/orbit.cpp:766
 msgid "ES-DE's menus and themes for the same games. Games still play here with their settings, saves and in-game menu."
 msgstr "Aynı oyunlar üzerinde ES-DE'nin menüleri ve temaları, her konsol kendi sistemi olarak. Oyunlar burada; ayarları, kayıtları ve oyun içi menüsüyle oynanır."
 
-#: port/frontend/shell/orbit.cpp:777
+#: port/frontend/shell/orbit.cpp:767
 msgid "Good if you know ES-DE from other devices"
 msgstr "ES-DE'yi başka cihazlardan biliyorsan iyi bir seçim"
 
 #. the button of the first start's question: {0} is the layout in focus, Classic or Orbit
-#: port/frontend/shell/orbit.cpp:818
+#: port/frontend/shell/orbit.cpp:808
 msgid "Use {0}"
 msgstr "{0} kullan"
 
-#: port/frontend/shell/orbit.cpp:819
+#: port/frontend/shell/orbit.cpp:809
 msgid "Download {0} MB"
 msgstr "{0} MB indir"
 
-#: port/frontend/shell/orbit.cpp:820
+#: port/frontend/shell/orbit.cpp:810
 msgid "Download ES-DE"
 msgstr "ES-DE indir"
 
 #. the first start's layout question: Triangle turns the covers flat or into 3D boxes
-#: port/frontend/shell/orbit.cpp:826
+#: port/frontend/shell/orbit.cpp:816
 msgid "Box art: 3D"
 msgstr "Kapaklar: 3B"
 
 #. the first start's layout question: Triangle turns the covers flat or into 3D boxes
-#: port/frontend/shell/orbit.cpp:826
+#: port/frontend/shell/orbit.cpp:816
 msgid "Box art: flat"
 msgstr "Kapaklar: düz"
 
-#: port/frontend/shell/orbit.cpp:838
+#: port/frontend/shell/orbit.cpp:828
 msgid "ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendeux's own launcher opens until it's in."
 msgstr "ES-DE ayrı bir indirme, yaklaşık {0} MB. İndirmek için tekrar Çarpı’ya basın, iptal etmek için Daire. İndirilene kadar Playtendeux’un kendi başlatıcısı açılır."
 
-#: port/frontend/shell/orbit.cpp:839
+#: port/frontend/shell/orbit.cpp:829
 msgid "Hold L1 while Playtendeux starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."
 msgstr "Playtendeux'un kendi başlatıcısı için açılırken L1'i basılı tut. Ayarlar > Başlatıcı > Düzen istediğin zaman geri döndürür."
 
-#: port/frontend/shell/orbit.cpp:840
+#: port/frontend/shell/orbit.cpp:830
 msgid "Both have the Timeline, every console's games on one shelf, after the last console."
 msgstr "İkisi de Zaman çizelgesine sahip: son konsoldan sonra, her konsolun oyunları tek rafta."
 
@@ -5269,7 +5273,7 @@ msgstr "Bu paketin açıklaması yok."
 msgid "No presets"
 msgstr "Ön ayar yok"
 
-#: port/frontend/shell/pages.cpp:365 port/frontend/shell/shell.cpp:2117
+#: port/frontend/shell/pages.cpp:365 port/frontend/shell/shell.cpp:2286
 msgid "Presets"
 msgstr "Ön ayarlar"
 
@@ -5751,7 +5755,7 @@ msgstr "Yok (melonDS’in yerleşik BIOS’u çoğu oyunu çalıştırır)"
 msgid "Missing (only .wud/.wux need it)"
 msgstr "Eksik (yalnızca .wud/.wux gerektirir)"
 
-#: port/frontend/shell/pages.cpp:1459 port/frontend/shell/shell.cpp:3067 port/frontend/shell/shell.cpp:3094
+#: port/frontend/shell/pages.cpp:1459 port/frontend/shell/shell.cpp:3277 port/frontend/shell/shell.cpp:3304
 msgid "In use"
 msgstr "Kullanımda"
 
@@ -6334,7 +6338,7 @@ msgstr "Dolphin'in görüntüsünü nasıl ölçeklediği. Keskin çift doğrusa
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:979 port/frontend/shell/settings.cpp:1198 port/frontend/shell/settings.cpp:1254 port/frontend/shell/shell.cpp:2161 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:979 port/frontend/shell/settings.cpp:1198 port/frontend/shell/settings.cpp:1254 port/frontend/shell/shell.cpp:2330 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:701
 msgid "Default"
 msgstr "Varsayılan"
 
@@ -6966,7 +6970,7 @@ msgstr "Mikrofon"
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr "DualSense'in mikrofonu, GameCube Mikrofonu ve Wii Speak olarak."
 
-#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2475
+#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2685
 msgid "Resume where you left off"
 msgstr "Kaldığın yerden devam et"
 
@@ -7346,7 +7350,7 @@ msgstr "Yön tuşu sol"
 msgid "D-pad right"
 msgstr "Yön tuşu sağ"
 
-#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3299 port/frontend/shell/shell.cpp:3340
+#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3509 port/frontend/shell/shell.cpp:3550
 msgid "Select"
 msgstr "Seç"
 
@@ -8048,7 +8052,7 @@ msgstr "Öykünülen konsol ve nasıl çalıştığı."
 msgid "Where this system's games are."
 msgstr "Bu sistemin oyunlarının bulunduğu yer."
 
-#: port/frontend/shell/settings.cpp:254 port/frontend/shell/settings.cpp:355 port/frontend/shell/shell.cpp:2486
+#: port/frontend/shell/settings.cpp:254 port/frontend/shell/settings.cpp:355 port/frontend/shell/shell.cpp:2696
 msgid "Saves"
 msgstr "Kayıtlar"
 
@@ -8254,7 +8258,7 @@ msgstr "Kuruldu: {0}"
 msgid "{0}: Cross to install"
 msgstr "{0}: kurmak için Çarpı"
 
-#: port/frontend/shell/settings.cpp:420 port/frontend/shell/settings.cpp:1614 port/frontend/shell/settings.cpp:1732 port/frontend/shell/shell.cpp:3240
+#: port/frontend/shell/settings.cpp:420 port/frontend/shell/settings.cpp:1614 port/frontend/shell/settings.cpp:1732 port/frontend/shell/shell.cpp:3450
 msgid "Downloading…"
 msgstr "İndiriliyor…"
 
@@ -10513,7 +10517,7 @@ msgstr "Her denetimin bir durumu, anlamı ve yapılacak şeyi vardır. İlk baş
 
 #. Settings > Diagnostics: a row that runs the first start again (the language, easier to see, layout, buttons, reports, your games)
 #. the Setup check's button hint: Square runs the first start's questions again
-#: port/frontend/shell/settings.cpp:1887 port/frontend/shell/shell.cpp:2070
+#: port/frontend/shell/settings.cpp:1887 port/frontend/shell/shell.cpp:2239
 msgid "First-time setup"
 msgstr "İlk kurulum"
 
@@ -11116,7 +11120,7 @@ msgstr "Port 1 ile 65535 arasında bir sayıdır."
 msgid "Password (leave empty if none)"
 msgstr "Parolası (boş: yok)"
 
-#: port/frontend/shell/settings.cpp:3682 port/frontend/shell/shell.cpp:1385 port/frontend/shell/shell.cpp:3360
+#: port/frontend/shell/settings.cpp:3682 port/frontend/shell/shell.cpp:1546 port/frontend/shell/shell.cpp:3571
 msgid "Starting the 3DS"
 msgstr "3DS başlatılıyor"
 
@@ -11176,7 +11180,7 @@ msgstr[1] "{0} oyun silindi ({1})"
 msgid "Downloading in the background"
 msgstr "Arka planda indiriliyor"
 
-#: port/frontend/shell/settings.cpp:3812 port/frontend/shell/shell.cpp:565
+#: port/frontend/shell/settings.cpp:3812 port/frontend/shell/shell.cpp:584
 msgid "Close Playtendeux and start it again from the home screen to move the folders."
 msgstr "Playtendeux’u kapatın ve ana ekrandan yeniden başlatın: klasörler başlarken taşınır."
 
@@ -11226,7 +11230,7 @@ msgid "Playtendeux is free. If you enjoy it, you can support its work here."
 msgstr "Playtendeux ücretsizdir. Oyunlarınızı size geri getirdiyse, emeğini buradan destekleyebilirsiniz."
 
 #. above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
-#: port/frontend/shell/settings.cpp:4264 port/frontend/shell/settings.cpp:4301
+#: port/frontend/shell/settings.cpp:4264 port/frontend/shell/settings.cpp:4303
 msgid "{0} settings"
 msgstr "{0} ayarları"
 
@@ -11296,7 +11300,7 @@ msgstr "JIT veya yürütülebilir bellek yok: Wii U oyunları çok daha yavaş y
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "Ne HEN’inizin JIT belleği ne de yürütülebilir bellek oluşturulabildi, bu yüzden Wii U oyunları Cemu’nun yorumlayıcısına geçer. PPSA99360’ı HEN’inizin uygulama jailbreak listesine ekleyin, sonra Playtendeux’u yeniden başlatın; Ayarlar > Tanılama ne elde edildiğini söyler."
 
-#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:965 port/libretro/game.cpp:1129 port/main_ps5.cpp:802 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:262 port/frontend/shell/shell.cpp:1103 port/libretro/game.cpp:1129 port/main_ps5.cpp:819 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "Bu tarafın emülatörü Playtendeux’un bu kopyasında yok."
 
@@ -11710,12 +11714,12 @@ msgstr[0] "Yalnızca bazı oyunların istediği {0} öğe"
 msgstr[1] "Yalnızca bazı oyunların istediği {0} öğe"
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:2035 port/frontend/shell/shell.cpp:2065
+#: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:2204 port/frontend/shell/shell.cpp:2234
 msgid "Hide"
 msgstr "Gizle"
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:2035 port/frontend/shell/shell.cpp:2065
+#: port/frontend/shell/setup.cpp:790 port/frontend/shell/shell.cpp:2204 port/frontend/shell/shell.cpp:2234
 msgid "Show"
 msgstr "Göster"
 
@@ -11962,480 +11966,480 @@ msgstr "Bilgisayarınızda veya NAS’ınızda bir klasör için dosya paylaşı
 msgid "Nothing is ever written to it."
 msgstr "Ona hiçbir zaman bir şey yazılmaz."
 
-#: port/frontend/shell/shell.cpp:253
+#: port/frontend/shell/shell.cpp:259
 msgid "Saved your place in the library"
 msgstr "Kütüphanedeki yeriniz kaydedildi"
 
-#: port/frontend/shell/shell.cpp:257 port/frontend/shell/shell.cpp:1279 port/frontend/shell/shell.cpp:1300 port/frontend/shell/shell.cpp:1473
+#: port/frontend/shell/shell.cpp:263 port/frontend/shell/shell.cpp:1437 port/frontend/shell/shell.cpp:1459 port/frontend/shell/shell.cpp:1635
 msgid "The game could not start"
 msgstr "Oyun başlayamadı"
 
-#: port/frontend/shell/shell.cpp:262
+#: port/frontend/shell/shell.cpp:268
 msgid "Your settings could not be read"
 msgstr "Ayarlarınız okunamadı"
 
 #. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
-#: port/frontend/shell/shell.cpp:264
+#: port/frontend/shell/shell.cpp:270
 msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
 msgstr "Başlatıcının ayar dosyası ps5cemu.json’da bir hata var, bu yüzden tüm ayarlar varsayılanlarına döndü. Dosyanın önceki hali {0} olarak saklandı: bir bilgisayarda düzeltip ps5cemu.json olarak geri koyun ya da öyle bırakın."
 
-#: port/frontend/shell/shell.cpp:270
+#: port/frontend/shell/shell.cpp:276
 msgid "Playtendeux closed after a crash"
 msgstr "Playtendeux bir çökmenin ardından kapandı"
 
 #. {0} is the crash report's first line in the log, as it is: "signal 11 at 0x7f3a..."
-#: port/frontend/shell/shell.cpp:272
+#: port/frontend/shell/shell.cpp:278
 msgid "Last time, Playtendeux crashed: {0}. To report it on GitHub, use Settings > Diagnostics > Copy logs to USB."
 msgstr "Geçen sefer Playtendeux bir çökmeyle durdu: {0}. Günlüğü saklanıyor: Ayarlar > Tanılama > Günlükleri USB’ye kopyala onu önceki oturumlarla birlikte bir sürücüye kopyalar; GitHub’daki bir rapora ekleyebilirsiniz."
 
-#: port/frontend/shell/shell.cpp:285
+#: port/frontend/shell/shell.cpp:291
 msgid "Some files could not move"
 msgstr "Bazı dosyalar taşınamadı"
 
 #. {0} names the systems whose files did not move into folders of their own: "Wii U, Nintendo 3DS"
-#: port/frontend/shell/shell.cpp:287
+#: port/frontend/shell/shell.cpp:293
 msgid "{0}: their files were left in place and nothing was lost. See the logs with Settings > Diagnostics > Copy logs to USB."
 msgstr "{0}: dosyaları oldukları yerde kaldı, hiçbir şey kaybolmadı. Nedeni başlatma günlüğünde: Ayarlar > Tanılama > Günlükleri USB’ye kopyala."
 
-#: port/frontend/shell/shell.cpp:294
+#: port/frontend/shell/shell.cpp:300
 msgid "The folders have moved"
 msgstr "Klasörler taşındı"
 
-#: port/frontend/shell/shell.cpp:301
+#: port/frontend/shell/shell.cpp:307
 msgid "The folders are back as they were"
 msgstr "Klasörler eskisi gibi geri geldi"
 
 #. {0} is a file or folder already where one would be put back
-#: port/frontend/shell/shell.cpp:304
+#: port/frontend/shell/shell.cpp:310
 msgid "The folders could not go back"
 msgstr "Klasörler geri taşınamadı"
 
 #. {0} is a file or folder already where one would be put back
-#: port/frontend/shell/shell.cpp:304
+#: port/frontend/shell/shell.cpp:310
 msgid "Nothing moved: {0} is in the way."
 msgstr "Hiçbir şey taşınmadı: {0} engelliyor."
 
-#: port/frontend/shell/shell.cpp:306
+#: port/frontend/shell/shell.cpp:312
 msgid "Everything else is in one folder"
 msgstr "Geri kalan her şey bir klasörde"
 
 #. {0} is the data folder, /data/playtendeux
-#: port/frontend/shell/shell.cpp:308
+#: port/frontend/shell/shell.cpp:314
 msgid "Some files stayed where they were, and nothing was lost: Settings > Game files > One folder says which, and why. The rest is in {0}."
 msgstr "Bazı dosyalar olduğu yerde kaldı, hiçbir şey kaybolmadı: hangileri ve neden, Ayarlar > Oyun dosyaları > Tek klasör’de yazar. Gerisi {0} içinde."
 
-#: port/frontend/shell/shell.cpp:311
+#: port/frontend/shell/shell.cpp:317
 msgid "Everything is in one folder now"
 msgstr "Her şey artık bir klasörde"
 
-#: port/frontend/shell/shell.cpp:611
+#: port/frontend/shell/shell.cpp:630
 msgid "EmulationStation is in. It opens next time Playtendeux starts."
 msgstr "EmulationStation kuruldu. Playtendeux’un bir sonraki açılışında açılır."
 
-#: port/frontend/shell/shell.cpp:612
+#: port/frontend/shell/shell.cpp:631
 msgid "EmulationStation is in. Choose it in Settings > Launcher > Layout."
 msgstr "EmulationStation kuruldu. Ayarlar > Başlatıcı > Düzen’den seçin."
 
-#: port/frontend/shell/shell.cpp:1028
+#: port/frontend/shell/shell.cpp:1162
 msgid "The Wii U emulator did not start: {0}"
 msgstr "Cemu başlamadı: {0}"
 
-#: port/frontend/shell/shell.cpp:1172 port/frontend/shell/timeline.cpp:1314 port/frontend/shell/timeline.cpp:1378
+#: port/frontend/shell/shell.cpp:1330 port/frontend/shell/timeline.cpp:1308 port/frontend/shell/timeline.cpp:1372
 msgid "{0} min played"
 msgid_plural "{0} min played"
 msgstr[0] "{0} dk oynandı"
 msgstr[1] "{0} dk oynandı"
 
-#: port/frontend/shell/shell.cpp:1188
+#: port/frontend/shell/shell.cpp:1346
 msgid "today"
 msgstr "bugün"
 
-#: port/frontend/shell/shell.cpp:1190
+#: port/frontend/shell/shell.cpp:1348
 msgid "yesterday"
 msgstr "dün"
 
-#: port/frontend/shell/shell.cpp:1192
+#: port/frontend/shell/shell.cpp:1350
 msgid "{0} day ago"
 msgid_plural "{0} days ago"
 msgstr[0] "{0} gün önce"
 msgstr[1] "{0} gün önce"
 
-#: port/frontend/shell/shell.cpp:1194
+#: port/frontend/shell/shell.cpp:1352
 msgid "{0} week ago"
 msgid_plural "{0} weeks ago"
 msgstr[0] "{0} hafta önce"
 msgstr[1] "{0} hafta önce"
 
-#: port/frontend/shell/shell.cpp:1195
+#: port/frontend/shell/shell.cpp:1353
 msgid "{0} month ago"
 msgid_plural "{0} months ago"
 msgstr[0] "{0} ay önce"
 msgstr[1] "{0} ay önce"
 
-#: port/frontend/shell/shell.cpp:1270
+#: port/frontend/shell/shell.cpp:1428
 msgid "Still starting"
 msgstr "Cemu hâlâ başlıyor"
 
-#: port/frontend/shell/shell.cpp:1280
+#: port/frontend/shell/shell.cpp:1438
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
 msgstr "Eden’in Switch oyunlarını okumak için Switch’inizin anahtarlarına ihtiyacı var: kendi Switch’inizden çıkarılan prod.keys (ve title.keys), {0}/keys içinde. Başka neyin eksik olduğunu Kurulum denetimi söyler."
 
-#: port/frontend/shell/shell.cpp:1384
+#: port/frontend/shell/shell.cpp:1545
 msgid "Starting emulator"
 msgstr "Emülatör başlatılıyor"
 
-#: port/frontend/shell/shell.cpp:1384
+#: port/frontend/shell/shell.cpp:1545
 msgid "Starting the DS"
 msgstr "melonDS başlatılıyor"
 
-#: port/frontend/shell/shell.cpp:1386
+#: port/frontend/shell/shell.cpp:1547
 msgid "Starting the Switch"
 msgstr "Eden başlatılıyor"
 
-#: port/frontend/shell/shell.cpp:1542
+#: port/frontend/shell/shell.cpp:1701
 msgid "Adding {0} to the home screen…"
 msgstr "{0} için ana ekran simgesi oluşturuluyor…"
 
-#: port/frontend/shell/shell.cpp:1549
+#: port/frontend/shell/shell.cpp:1708
 msgid "Removing {0} from the home screen…"
 msgstr "{0} ana ekran simgesi kaldırılıyor…"
 
-#: port/frontend/shell/shell.cpp:1561
+#: port/frontend/shell/shell.cpp:1720
 msgid "The tile could not be removed"
 msgstr "Simge kaldırılamadı"
 
-#: port/frontend/shell/shell.cpp:1561
+#: port/frontend/shell/shell.cpp:1720
 msgid "The tile could not be added"
 msgstr "Simge oluşturulamadı"
 
-#: port/frontend/shell/shell.cpp:1567
+#: port/frontend/shell/shell.cpp:1726
 msgid "Tile removed"
 msgstr "Simge kaldırıldı"
 
-#: port/frontend/shell/shell.cpp:1568
+#: port/frontend/shell/shell.cpp:1727
 msgid "If it's still on the home screen, delete it there (Options, then Delete)."
 msgstr "Klasörü artık /data/homebrew içinde değil. Resmi ana ekranda kalırsa onu oradan silin (OPTIONS, ardından Sil) veya ShadowMount Plus’ı yeniden başlatın."
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1572
+#: port/frontend/shell/shell.cpp:1731
 msgid "Tile updated"
 msgstr "Simge yeniden oluşturuldu"
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1572
+#: port/frontend/shell/shell.cpp:1731
 msgid "Tile added"
 msgstr "Simge oluşturuldu"
 
-#: port/frontend/shell/shell.cpp:1573
+#: port/frontend/shell/shell.cpp:1732
 msgid "Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendeux."
 msgstr "Konumu: {0}. ShadowMount Plus, onu her homebrew gibi PS5’in ana ekranına koyar: görünmezse ShadowMount Plus’ı veya konsolu yeniden başlatın. Simge oyunu Playtendeux’ta başlatır ve oyunu kapatmak uygulamayı kapatır."
 
-#: port/frontend/shell/shell.cpp:1587
+#: port/frontend/shell/shell.cpp:1760
 msgid "The tile's game could not start"
 msgstr "Simgenin oyunu başlatılamadı"
 
-#: port/frontend/shell/shell.cpp:1615
+#: port/frontend/shell/shell.cpp:1782
 msgid "Not in the library: {0}"
 msgstr "Kütüphanede değil: {0}"
 
 #. the launcher's tabs
-#: port/frontend/shell/shell.cpp:1873
+#: port/frontend/shell/shell.cpp:2039
 msgctxt "tab"
 msgid "Settings"
 msgstr "Ayarlar"
 
 #. the Timeline's name under it in the console lists
 #. the view of every console's games on one shelf, a stop of its own in the console lists
-#: port/frontend/shell/shell.cpp:1970 port/frontend/shell/timeline.cpp:485 port/frontend/shell/timeline.cpp:973
+#: port/frontend/shell/shell.cpp:2139 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:967
 msgid "Timeline"
 msgstr "Zaman çizelgesi"
 
-#: port/frontend/shell/shell.cpp:2035 port/frontend/shell/shell.cpp:2037 port/frontend/shell/shell.cpp:2102 port/frontend/shell/shell.cpp:3212
+#: port/frontend/shell/shell.cpp:2204 port/frontend/shell/shell.cpp:2206 port/frontend/shell/shell.cpp:2271 port/frontend/shell/shell.cpp:3422
 msgid "Done"
 msgstr "Bitti"
 
-#: port/frontend/shell/shell.cpp:2039 port/frontend/shell/shell.cpp:2122 port/frontend/shell/shell.cpp:2126 port/frontend/shell/shell.cpp:3302 port/frontend/shell/shell.cpp:3378
+#: port/frontend/shell/shell.cpp:2208 port/frontend/shell/shell.cpp:2291 port/frontend/shell/shell.cpp:2295 port/frontend/shell/shell.cpp:3512 port/frontend/shell/shell.cpp:3589
 msgid "Cancel"
 msgstr "İptal"
 
-#: port/frontend/shell/shell.cpp:2041 port/frontend/shell/shell.cpp:2043 port/frontend/shell/shell.cpp:2108
+#: port/frontend/shell/shell.cpp:2210 port/frontend/shell/shell.cpp:2212 port/frontend/shell/shell.cpp:2277
 msgid "Close"
 msgstr "Kapat"
 
-#: port/frontend/shell/shell.cpp:2045
+#: port/frontend/shell/shell.cpp:2214
 msgid "Switch"
 msgstr "Değiştir"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/frontend/shell/shell.cpp:2052 port/frontend/shell/shell.cpp:2104 port/frontend/shell/shell.cpp:2112 port/frontend/shell/shell.cpp:2119 port/frontend/shell/shell.cpp:2162
+#: port/frontend/shell/shell.cpp:2221 port/frontend/shell/shell.cpp:2273 port/frontend/shell/shell.cpp:2281 port/frontend/shell/shell.cpp:2288 port/frontend/shell/shell.cpp:2331
 msgid "More info"
 msgstr "Daha fazlası"
 
-#: port/frontend/shell/shell.cpp:2053 port/frontend/shell/shell.cpp:2071 port/frontend/shell/welcome.cpp:100
+#: port/frontend/shell/shell.cpp:2222 port/frontend/shell/shell.cpp:2240 port/frontend/shell/welcome.cpp:100
 msgid "Continue to the Library"
 msgstr "Kütüphaneye geç"
 
-#: port/frontend/shell/shell.cpp:2067
+#: port/frontend/shell/shell.cpp:2236
 msgid "Check again"
 msgstr "Yeniden denetle"
 
-#: port/frontend/shell/shell.cpp:2089
+#: port/frontend/shell/shell.cpp:2258
 msgid "Filters"
 msgstr "Filtreler"
 
-#: port/frontend/shell/shell.cpp:2096
+#: port/frontend/shell/shell.cpp:2265
 msgid "Back to the buttons"
 msgstr "Tuşlara dön"
 
-#: port/frontend/shell/shell.cpp:2097
+#: port/frontend/shell/shell.cpp:2266
 msgid "Scroll"
 msgstr "Kaydır"
 
-#: port/frontend/shell/shell.cpp:2102 port/frontend/shell/shell.cpp:2108
+#: port/frontend/shell/shell.cpp:2271 port/frontend/shell/shell.cpp:2277
 msgid "Pages"
 msgstr "Sayfalar"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/frontend/shell/shell.cpp:2112
+#: port/frontend/shell/shell.cpp:2281
 msgid "Hold to stop using"
 msgstr "Bırakmak için basılı tutun"
 
-#: port/frontend/shell/shell.cpp:2116
+#: port/frontend/shell/shell.cpp:2285
 msgid "Back to the packs"
 msgstr "Paketlere dön"
 
-#: port/frontend/shell/shell.cpp:2117
+#: port/frontend/shell/shell.cpp:2286
 msgid "On / off"
 msgstr "Aç / kapat"
 
-#: port/frontend/shell/shell.cpp:2123
+#: port/frontend/shell/shell.cpp:2292
 msgid "Assign"
 msgstr "Ata"
 
-#: port/frontend/shell/shell.cpp:2123
+#: port/frontend/shell/shell.cpp:2292
 msgid "Clear"
 msgstr "Temizle"
 
-#: port/frontend/shell/shell.cpp:2127
+#: port/frontend/shell/shell.cpp:2296
 msgid "Use this folder"
 msgstr "Bu klasörü kullan"
 
-#: port/frontend/shell/shell.cpp:2130
+#: port/frontend/shell/shell.cpp:2299
 msgid "Number"
 msgstr "Sayı"
 
-#: port/frontend/shell/shell.cpp:2130
+#: port/frontend/shell/shell.cpp:2299
 msgid "Keep"
 msgstr "Koru"
 
-#: port/frontend/shell/shell.cpp:2131
+#: port/frontend/shell/shell.cpp:2300
 msgid "Edit"
 msgstr "Düzenle"
 
-#: port/frontend/shell/shell.cpp:2131
+#: port/frontend/shell/shell.cpp:2300
 msgid "Connect"
 msgstr "Bağlan"
 
-#: port/frontend/shell/shell.cpp:2131
+#: port/frontend/shell/shell.cpp:2300
 msgid "Hold to set up"
 msgstr "Kurmak için basılı tut"
 
-#: port/frontend/shell/shell.cpp:2478
+#: port/frontend/shell/shell.cpp:2688
 msgid "Game hub"
 msgstr "Oyun sayfası"
 
-#: port/frontend/shell/shell.cpp:2483
+#: port/frontend/shell/shell.cpp:2693
 msgid "Game settings: custom"
 msgstr "Oyun ayarları: özel"
 
-#: port/frontend/shell/shell.cpp:2490
+#: port/frontend/shell/shell.cpp:2700
 msgid "Add mods from USB"
 msgstr "USB’den mod ekle"
 
-#: port/frontend/shell/shell.cpp:2499 port/frontend/shell/shell.cpp:2967 port/frontend/shell/shell.cpp:2982
+#: port/frontend/shell/shell.cpp:2709 port/frontend/shell/shell.cpp:3177 port/frontend/shell/shell.cpp:3192
 msgid "Remove its update or DLC"
 msgstr "Güncellemesini veya DLC'sini kaldır"
 
-#: port/frontend/shell/shell.cpp:2500
+#: port/frontend/shell/shell.cpp:2710
 msgid "Not a favourite"
 msgstr "Favorilerden çıkar"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2504 port/frontend/shell/shell.cpp:3019
+#: port/frontend/shell/shell.cpp:2714 port/frontend/shell/shell.cpp:3229
 msgid "Show in the Library"
 msgstr "Yeniden Kütüphane’de"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2504
+#: port/frontend/shell/shell.cpp:2714
 msgid "Hide from the Library"
 msgstr "Kütüphane’den gizle"
 
-#: port/frontend/shell/shell.cpp:2506
+#: port/frontend/shell/shell.cpp:2716
 msgid "Remove from home screen"
 msgstr "Ana ekrandan kaldır"
 
-#: port/frontend/shell/shell.cpp:2508
+#: port/frontend/shell/shell.cpp:2718
 msgid "Add to home screen"
 msgstr "Ana ekrana ekle"
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2532 port/frontend/shell/shell.cpp:2551
+#: port/frontend/shell/shell.cpp:2742 port/frontend/shell/shell.cpp:2761
 msgid "New collection"
 msgstr "Yeni koleksiyon"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2539
+#: port/frontend/shell/shell.cpp:2749
 msgid "Could not save the collection"
 msgstr "Koleksiyon kaydedilemedi"
 
-#: port/frontend/shell/shell.cpp:2651
+#: port/frontend/shell/shell.cpp:2861
 msgid "Your folders stay as they are"
 msgstr "Klasörleriniz olduğu gibi kalır"
 
-#: port/frontend/shell/shell.cpp:2953
+#: port/frontend/shell/shell.cpp:3163
 msgid "The update"
 msgstr "Güncelleme"
 
-#: port/frontend/shell/shell.cpp:2958
+#: port/frontend/shell/shell.cpp:3168
 msgid "The DLC"
 msgstr "DLC"
 
-#: port/frontend/shell/shell.cpp:2963
+#: port/frontend/shell/shell.cpp:3173
 msgid "The update and the DLC"
 msgstr "Güncelleme ve DLC"
 
 #. after a Wii U game's update or DLC is removed: Updates and DLC (the game's Options) installs it again
-#: port/frontend/shell/shell.cpp:2974
+#: port/frontend/shell/shell.cpp:3184
 msgid "Removed. Reinstall it from Updates and DLC."
 msgstr "Kaldırıldı. Güncellemeler ve DLC onu geri koyar."
 
-#: port/frontend/shell/shell.cpp:2976
+#: port/frontend/shell/shell.cpp:3186
 msgid "Removed. Reinstall it with Install a CIA file."
 msgstr "Kaldırıldı. CIA dosyası kur onu geri koyar."
 
 #. {0} is the system's reason, as it gives it
-#: port/frontend/shell/shell.cpp:2981
+#: port/frontend/shell/shell.cpp:3191
 msgid "Some files could not be removed: {0}"
 msgstr "Hepsi kaldırılamadı: {0}"
 
-#: port/frontend/shell/shell.cpp:3008
+#: port/frontend/shell/shell.cpp:3218
 msgid "Added to Favourites"
 msgstr "Favorilere eklendi"
 
-#: port/frontend/shell/shell.cpp:3008
+#: port/frontend/shell/shell.cpp:3218
 msgid "Removed from Favourites"
 msgstr "Favorilerden çıkarıldı"
 
-#: port/frontend/shell/shell.cpp:3021
+#: port/frontend/shell/shell.cpp:3231
 msgid "Hidden. Find it with the Hidden filter or Search."
 msgstr "Gizlendi. Kütüphane’nin Gizli filtresi onu gösterir, Ara da bulur."
 
 #. a game just hidden from the Library while its filters' row is off: Search still lists it
-#: port/frontend/shell/shell.cpp:3024
+#: port/frontend/shell/shell.cpp:3234
 msgid "Hidden. Find it with Search."
 msgstr "Gizlendi. Ara onu bulur."
 
-#: port/frontend/shell/shell.cpp:3234
+#: port/frontend/shell/shell.cpp:3444
 msgid "Playtendeux {0} is out"
 msgstr "Playtendeux {0} çıktı"
 
-#: port/frontend/shell/shell.cpp:3235
+#: port/frontend/shell/shell.cpp:3445
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Bu sürüm {0}. Şimdi indirip kurulsun mu? Oyunlarınız, kayıtlarınız ve ayarlarınız olduğu gibi kalır."
 
-#: port/frontend/shell/shell.cpp:3236
+#: port/frontend/shell/shell.cpp:3446
 msgid "Update now"
 msgstr "Şimdi güncelle"
 
-#: port/frontend/shell/shell.cpp:3236 port/frontend/shell/shell.cpp:3260 port/frontend/shell/shell.cpp:3299
+#: port/frontend/shell/shell.cpp:3446 port/frontend/shell/shell.cpp:3470 port/frontend/shell/shell.cpp:3509
 msgid "Later"
 msgstr "Daha sonra"
 
-#: port/frontend/shell/shell.cpp:3236
+#: port/frontend/shell/shell.cpp:3446
 msgid "Skip this version"
 msgstr "Bu sürümü atla"
 
-#: port/frontend/shell/shell.cpp:3239 port/frontend/shell/shell.cpp:3244 port/frontend/shell/shell.cpp:3249
+#: port/frontend/shell/shell.cpp:3449 port/frontend/shell/shell.cpp:3454 port/frontend/shell/shell.cpp:3459
 msgid "Updating to {0}"
 msgstr "Güncelleniyor: {0}"
 
-#: port/frontend/shell/shell.cpp:3240
+#: port/frontend/shell/shell.cpp:3450
 msgid "Downloading: {0} of {1} MB"
 msgstr "İndiriliyor: {0} / {1} MB"
 
-#: port/frontend/shell/shell.cpp:3245
+#: port/frontend/shell/shell.cpp:3455
 msgid "Checking the download"
 msgstr "İndirilen dosya denetleniyor"
 
-#: port/frontend/shell/shell.cpp:3250
+#: port/frontend/shell/shell.cpp:3460
 msgid "Installing"
 msgstr "Kuruluyor"
 
-#: port/frontend/shell/shell.cpp:3254
+#: port/frontend/shell/shell.cpp:3464
 msgid "{0} is installed"
 msgstr "Kuruldu: {0}"
 
-#: port/frontend/shell/shell.cpp:3256 port/frontend/shell/shell.cpp:3313
+#: port/frontend/shell/shell.cpp:3466 port/frontend/shell/shell.cpp:3523
 msgid "Restarting Playtendeux…"
 msgstr "Playtendeux yeniden başlatılıyor…"
 
-#: port/frontend/shell/shell.cpp:3260 port/frontend/shell/shell.cpp:3265
+#: port/frontend/shell/shell.cpp:3470 port/frontend/shell/shell.cpp:3475
 msgid "Restart now"
 msgstr "Şimdi yeniden başlat"
 
-#: port/frontend/shell/shell.cpp:3264
+#: port/frontend/shell/shell.cpp:3474
 msgid "Playtendeux will restart to finish the update."
 msgstr "Playtendeux güncellemeyi bitirmek için yeniden başlar."
 
-#: port/frontend/shell/shell.cpp:3269
+#: port/frontend/shell/shell.cpp:3479
 msgid "The update did not finish"
 msgstr "Güncelleme tamamlanmadı"
 
-#: port/frontend/shell/shell.cpp:3270
+#: port/frontend/shell/shell.cpp:3480
 msgid "Playtendeux is still {0}."
 msgstr "Playtendeux hâlâ {0} sürümünde."
 
-#: port/frontend/shell/shell.cpp:3273
+#: port/frontend/shell/shell.cpp:3483
 msgid "Checking for updates"
 msgstr "Güncellemeler denetleniyor"
 
-#: port/frontend/shell/shell.cpp:3279
+#: port/frontend/shell/shell.cpp:3489
 msgid "Playtendeux update"
 msgstr "Playtendeux güncellemesi"
 
-#: port/frontend/shell/shell.cpp:3300
+#: port/frontend/shell/shell.cpp:3510
 msgid "Restart"
 msgstr "Yeniden başlat"
 
 #. {0} is the data folder (/data/playtendeux); {1} names the systems whose files move: "Wii U, Nintendo 3DS, Super Nintendo"
-#: port/frontend/shell/shell.cpp:3316
+#: port/frontend/shell/shell.cpp:3526
 msgid "Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. {1} move. Nothing is copied or deleted, games you keep elsewhere stay where they are, and so do folders other apps use. Playtendeux restarts to do it."
 msgstr "Her şey {0} içine gider: oyunlarınız roms, kayıtlar saves, modlar mods, BIOS ve anahtarlar system içinde, her konsol için bir klasör, her emülatörün kendi dosyaları cores’te. Taşınacak: {1}. Hiçbir şey kopyalanmaz ya da silinmez; başka yerde tuttuğunuz oyunlar olduğu yerde kalır, diğer uygulamaların kullandığı klasörler de öyle. Playtendeux bunu yapmak için yeniden başlar."
 
 #. the one folder's sheet, what moves when no system's files do: "Playtendeux's own files move."
-#: port/frontend/shell/shell.cpp:3319
+#: port/frontend/shell/shell.cpp:3529
 msgid "Playtendeux's own files"
 msgstr "Playtendeux’un kendi dosyaları"
 
-#: port/frontend/shell/shell.cpp:3322
+#: port/frontend/shell/shell.cpp:3532
 msgid "Move them"
 msgstr "Taşı"
 
-#: port/frontend/shell/shell.cpp:3322
+#: port/frontend/shell/shell.cpp:3532
 msgid "Keep as they are"
 msgstr "Olduğu gibi kalsın"
 
-#: port/frontend/shell/shell.cpp:3329
+#: port/frontend/shell/shell.cpp:3539
 msgid "Everything in one folder"
 msgstr "Her şey bir klasörde"
 
 #. under a Switch game's name while it is copied from a network share, the first time it starts
-#: port/frontend/shell/shell.cpp:3364
+#: port/frontend/shell/shell.cpp:3575
 msgid "Copying the game to the PS5. This only happens once."
 msgstr "Oyun PS5’e kopyalanıyor. Bu yalnızca bir kez yapılır."
 
 #. under an archived game's name while it is unpacked, the first time it starts
-#: port/frontend/shell/shell.cpp:3366
+#: port/frontend/shell/shell.cpp:3577
 msgid "Unpacking the game. This only happens once."
 msgstr "Oyun arşivinden açılıyor. Bu yalnızca bir kez yapılır: kopya bir sonraki başlatma için saklanır."
 
@@ -12738,61 +12742,61 @@ msgid "One console, on the TV or in your hands."
 msgstr "Tek konsol, TV’de ya da elinizde."
 
 #. the overline of the Timeline's card in the console lists: it is the library's museum
-#: port/frontend/shell/timeline.cpp:484
+#: port/frontend/shell/timeline.cpp:483
 msgid "Museum"
 msgstr "Müze"
 
-#: port/frontend/shell/timeline.cpp:490
+#: port/frontend/shell/timeline.cpp:489
 msgid "{0} console"
 msgid_plural "{0} consoles"
 msgstr[0] "{0} konsol"
 msgstr[1] "{0} konsol"
 
-#: port/frontend/shell/timeline.cpp:494
+#: port/frontend/shell/timeline.cpp:493
 msgid "Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."
 msgstr "Her konsolun oyunları tek rafta, en eskiden en yeniye, her biri çıktığı disk, kart ya da kartuş olarak."
 
-#: port/frontend/shell/timeline.cpp:985
+#: port/frontend/shell/timeline.cpp:979
 msgid "{0} of your games"
 msgid_plural "{0} of your games"
 msgstr[0] "Oyunlarınızdan {0} tanesi"
 msgstr[1] "Oyunlarınızdan {0} tanesi"
 
-#: port/frontend/shell/timeline.cpp:1153 port/frontend/shell/timeline.cpp:1381
+#: port/frontend/shell/timeline.cpp:1147 port/frontend/shell/timeline.cpp:1375
 msgid "No games yet"
 msgstr "Henüz oyun yok"
 
 #. on a game's museum label in the Timeline: {0} is the day it came out
-#: port/frontend/shell/timeline.cpp:1227 port/frontend/shell/timeline.cpp:1425
+#: port/frontend/shell/timeline.cpp:1221 port/frontend/shell/timeline.cpp:1419
 msgid "Released {0}"
 msgstr "{0} tarihinde çıktı"
 
-#: port/frontend/shell/timeline.cpp:1237 port/frontend/shell/timeline.cpp:1431
+#: port/frontend/shell/timeline.cpp:1231 port/frontend/shell/timeline.cpp:1425
 msgid "Not played yet"
 msgstr "Henüz oynanmadı"
 
-#: port/frontend/shell/timeline.cpp:1284
+#: port/frontend/shell/timeline.cpp:1278
 msgid "An empty shelf"
 msgstr "Boş bir raf"
 
-#: port/frontend/shell/timeline.cpp:1285 port/frontend/shell/timeline.cpp:1383
+#: port/frontend/shell/timeline.cpp:1279 port/frontend/shell/timeline.cpp:1377
 msgid "Put its games in {0}, on the PS5 or a USB drive."
 msgstr "Oyunlarını {0} içine koy, PS5'e veya USB sürücüye."
 
-#: port/frontend/shell/timeline.cpp:1285 port/frontend/shell/timeline.cpp:1383
+#: port/frontend/shell/timeline.cpp:1279 port/frontend/shell/timeline.cpp:1377
 msgid "Put its games in {0}, on this system or a drive."
 msgstr "Oyunlarını {0} içine koyun, bu sistemde ya da bir sürücüde."
 
-#: port/frontend/shell/timeline.cpp:1338
+#: port/frontend/shell/timeline.cpp:1332
 msgid "Previous or next console"
 msgstr "Önceki veya sonraki konsol"
 
-#: port/frontend/shell/timeline.cpp:1339
+#: port/frontend/shell/timeline.cpp:1333
 msgid "Previous or next era"
 msgstr "Önceki ya da sonraki dönem"
 
 #. the Timeline's hint for Up and Down: up to the ruler of years, down to the game's label, manual and console
-#: port/frontend/shell/timeline.cpp:1341
+#: port/frontend/shell/timeline.cpp:1335
 msgid "Years or details"
 msgstr "Yıllar ya da ayrıntılar"
 
@@ -12925,7 +12929,7 @@ msgstr "Yenilikler"
 msgid "The highlights. See the release notes on GitHub for everything."
 msgstr "Şimdiye kadarki en büyük güncelleme, bir bakışta. GitHub’daki sürüm notlarında her şey var."
 
-#: port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/widgets.cpp:701
 msgid "This game"
 msgstr "Bu oyun"
 
@@ -12955,33 +12959,33 @@ msgstr "Başlatma günlüğü yazılmadı (/data erişilemez)"
 msgid "Your e-Reader card dumps (.raw or .bin), for the GBA's e-Reader."
 msgstr "GBA’nın e-Reader’ı için e-Reader kart dökümleriniz (.raw veya .bin)."
 
-#: port/main_ps5.cpp:689
+#: port/main_ps5.cpp:706
 msgid "Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux."
 msgstr "Playtendeux /data’ya erişemiyor. Uygulama jailbreak listesinde PPSA99360 olan bir HEN ya da elfldr yükleyin, sonra Playtendeux’u yeniden başlatın."
 
-#: port/main_ps5.cpp:809
+#: port/main_ps5.cpp:826
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "Bu oturum: Azahar (3DS); Cemu’nun emüle edilen Wii U’su başlatılmadı"
 
-#: port/main_ps5.cpp:834
+#: port/main_ps5.cpp:851
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "Bu oturum: melonDS (DS); Cemu’nun emüle edilen Wii U’su başlatılmadı"
 
-#: port/main_ps5.cpp:841
+#: port/main_ps5.cpp:858
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "Bu oturum: Cemu (Wii U); Azahar’ın çekirdeği başlatılmadı"
 
-#: port/main_ps5.cpp:851
+#: port/main_ps5.cpp:868
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "JIT bellek yok: Wii U oyunları yorumlayıcıda, çok daha yavaş çalışır. PPSA99360 HEN’inizin uygulama jailbreak listesinde mi?"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/main_ps5.cpp:918
+#: port/main_ps5.cpp:935
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "Başlatıcı başlayamadı. Nedeni {0}/logs içindeki başlatma günlüğünde."
 
 #. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
-#: port/main_ps5.cpp:920
+#: port/main_ps5.cpp:937
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "Başlatıcı başlatılamadı: {0}. {1}/logs içindeki açılış günlüğünde daha fazlası var."
 
@@ -13017,16 +13021,16 @@ msgid "The microphone recording could not be read, so noise is used instead."
 msgstr "Mikrofon kaydı okunamadı: üflemek bunun yerine gürültü çıkarır (nedeni başlatma günlüğünde)."
 
 #. the PS5's notification as a DS game starts
-#: port/melonds/core.cpp:1142
+#: port/melonds/core.cpp:1145
 msgid "Touchpad click + Options opens the in-game menu. Touchpad click alone touches the screen. R3 is the microphone"
 msgstr "Dokunmatik yüzey tıklaması + OPTIONS: oyun içi menü. Yalnızca dokunmatik yüzey tıklaması: dokunmatik ekran. R3: mikrofon"
 
 #. notifications as melonDS stops a DS game
-#: port/melonds/core.cpp:1260
+#: port/melonds/core.cpp:1263
 msgid "This game needs GBA mode, which is not supported."
 msgstr "Oyun, DS’in GBA modunu istedi; melonDS’te bu mod yok."
 
-#: port/melonds/core.cpp:1262
+#: port/melonds/core.cpp:1265
 msgid "The DS game crashed."
 msgstr "DS oyunu çöktü."
 
@@ -13072,10 +13076,6 @@ msgstr "Bu oyunun klasörü veya adı emülatörüne aktarılamıyor: oyunu taş
 #: port/retro/library.cpp:317
 msgid "This system can't start this game."
 msgstr "Bu, bu tarafın başlatabileceği bir oyun değil."
-
-#: port/retro/library.cpp:320 port/retro/library.cpp:363
-msgid "The game file is empty or cannot be read."
-msgstr "Oyun dosyası boş veya okunamıyor."
 
 #: port/retro/library.cpp:323
 msgid "This disc is not a {0} game, or it cannot be read."

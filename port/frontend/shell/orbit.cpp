@@ -50,11 +50,9 @@ namespace ps5shell
 		m_status.autoLaunchSide = side;
 		m_status.autoLaunchResume = false;
 		m_status.autoLaunchFrontend = false;
-		m_orbitHome = false;
-		if (side != m_side)
-			ChangeSide(side);
-		else
-			Show(ScreenId::Library);
+		// its picture comes first, and its console opens behind it (PollAutoLaunch)
+		Game chosen = game;
+		AsSide(side, [&] { LaunchShow(chosen.entry.game, LaunchCover(chosen), Tr("Getting ready")); });
 	}
 
 	void Shell::GameMenuFromAnySide(System side, const Game& game)

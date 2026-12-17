@@ -104,6 +104,11 @@ checked by reading and compiling. Before a release:
     whose Switch files are in `/data/eden`: they stay in use.
 15. **An older copy left in `/data/homebrew`** with the app mounted from a USB drive (an image too):
     leaving a Wii U game, and an update, start and update the copy on the drive.
+16. **Changing consoles and starting games, watched on a TV:** L1 and R1 in the Library and in Settings, fast
+    and slow, show no jump or flash. A Wii U, a 3DS, a DS and an NES game each start from their cover to
+    their first frame with no black in between (`patches/cemu` 0057 is the Wii U's part); a Switch game goes
+    to black and comes out of it once. The same from Orbit's home, the Timeline and a home screen tile. At
+    120 Hz the TV itself may still go dark for a moment as it changes mode.
 
 ### Stability
 

@@ -31,7 +31,8 @@
 // PREVIEW_WHATSNEW starts as after an update (Make it yours, with what the version brings); PREVIEW_THEME
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
-// PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows. PREVIEW_CONSOLE names a folder that
+// PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows. PREVIEW_ROM starts as a home screen
+// tile's game does, by its file's name, on PREVIEW_SIDE's side. PREVIEW_CONSOLE names a folder that
 // stands for the console's / (mnt/usb0..., data/), every side's folder its own, for Playtendeux to find games
 // and files in (app/discovery.h): tools/launcher-preview/make-console.py makes one.
 
@@ -176,6 +177,18 @@ int main(int argc, char* argv[])
 	else if (std::getenv("PREVIEW_LAUNCH_ERROR"))
 		status.launchError = ps5lang::Tr("This is not a Wii U game Playtendeux can start.") + std::string(" ") +
 			ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::CemuRoot());
+
+	// as main_ps5.cpp's: the sides whose games are another program's
+	status.leaves = [](const ps5launcher::Choice& chosen) {
+		return chosen.system == ps5launcher::System::Switch || chosen.system == ps5launcher::System::Switch2;
+	};
+	if (const char* rom = std::getenv("PREVIEW_ROM"))
+	{
+		status.autoLaunch = rom;
+		for (int i = 0; i < ps5launcher::kSideCount; i++)
+			if (settings.ui.lastSide == ps5launcher::SideName((ps5launcher::System)i))
+				status.autoLaunchSide = (ps5launcher::System)i;
+	}
 
 	// as main_ps5.cpp's: a side opens when the launcher opens it (the preview's Cemu starts at once)
 	std::optional<ps5launcher::Choice> choice;

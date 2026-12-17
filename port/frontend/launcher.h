@@ -59,6 +59,8 @@ namespace ps5launcher
 		return side == System::Switch2 ? "Switch 2" : side == System::N3ds ? "3DS" : side == System::Nds ? "DS" : side == System::Switch ? "Switch" : "Wii U";
 	}
 
+	struct Choice;
+
 	struct Status
 	{
 		bool coreReady = false;	 // Cemu started: its library can open
@@ -91,6 +93,9 @@ namespace ps5launcher
 		ps5reorganize::Outcome reorganized;
 		// and of the one folder (app/folders.h)
 		ps5folders::Outcome folders;
+		// whether a chosen game is another program's to play, or this app's from a fresh start: the launcher goes to
+		// black before it ends, as those begin on it
+		std::function<bool(const Choice&)> leaves;
 	};
 
 	struct Choice

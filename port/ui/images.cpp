@@ -3,6 +3,7 @@
 
 #include "images.h"
 #include "canvas.h"
+#include "../app/loading_layout.h"
 
 // stb's loaders, static to this file so they meet no other copy in the app (ReShade's)
 #pragma clang diagnostic push
@@ -148,10 +149,20 @@ namespace ui
 
 	const Picture& Images::Get(const std::string& path, bool blurred)
 	{
+		return Ask(path, blurred ? Copy::Blurred : Copy::Whole);
+	}
+
+	const Picture& Images::Colours(const std::string& path)
+	{
+		return Ask(path, Copy::Colours);
+	}
+
+	const Picture& Images::Ask(const std::string& path, Copy copy)
+	{
 		static const Picture kNone{0, 0, 0, {}, true};
 		if (path.empty())
 			return kNone;
-		const std::string key = blurred ? path + "#blurred" : path;
+		const std::string key = copy == Copy::Blurred ? path + "#blurred" : copy == Copy::Colours ? path + "#colours" : path;
 		Entry& entry = m_entries[key];
 		entry.used = m_frame;
 		if (!entry.requested)
@@ -161,7 +172,7 @@ namespace ui
 			if (m_stopping)
 				return entry.picture;
 			// the newest first: what is on screen now
-			m_jobs.push_front({key, path, blurred});
+			m_jobs.push_front({key, path, copy});
 			if (!m_worker.joinable())
 				m_worker = std::thread(&Images::Work, this);
 			m_wake.notify_one();
@@ -219,7 +230,14 @@ namespace ui
 		Ambient(pixels, width, height, done.ambient);
 		done.width = width;
 		done.height = height;
-		if (job.blurred)
+		if (job.copy == Copy::Colours)
+		{
+			const float scale = std::min({1.0f, (float)ps5menu::kLoadingBlurSize / width, (float)ps5menu::kLoadingBlurSize / height});
+			done.width = std::max(1, (int)(width * scale + 0.5f));
+			done.height = std::max(1, (int)(height * scale + 0.5f));
+			done.rgba = Shrink(pixels, width, height, done.width, done.height);
+		}
+		else if (job.copy == Copy::Blurred)
 		{
 			const int toWidth = std::min(width, kBlurred), toHeight = std::max(1, height * toWidth / width);
 			done.rgba = Shrink(pixels, width, height, toWidth, toHeight);
@@ -292,7 +310,7 @@ namespace ui
 
 	void Images::Forget(const std::string& path)
 	{
-		for (const std::string& key : {path, path + "#blurred"})
+		for (const std::string& key : {path, path + "#blurred", path + "#colours"})
 		{
 			const auto it = m_entries.find(key);
 			if (it == m_entries.end())

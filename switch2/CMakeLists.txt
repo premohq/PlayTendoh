@@ -44,7 +44,7 @@ file(CREATE_LINK ${pacbrew_fmt} ${fmt_include}/fmt SYMBOLIC)
 # the launcher: desktop/CMakeLists.txt's launcher_sources, the same files
 set(launcher_sources
 	frontend/shell/hub.cpp frontend/shell/installs.cpp frontend/shell/library.cpp frontend/shell/pages.cpp frontend/shell/settings.cpp
-	frontend/shell/consoles.cpp frontend/shell/orbit.cpp frontend/shell/timeline.cpp frontend/shell/porpoise_rows.cpp
+	frontend/shell/consoles.cpp frontend/shell/orbit.cpp frontend/shell/timeline.cpp frontend/shell/launch.cpp frontend/shell/porpoise_rows.cpp
 	frontend/shell/switch_extras.cpp frontend/shell/setup.cpp frontend/shell/discover.cpp frontend/shell/shares.cpp frontend/shell/shell.cpp
 	frontend/shell/welcome.cpp frontend/shell/firststart.cpp frontend/shell/reports.cpp frontend/shell/whatsnew.cpp frontend/shell/widgets.cpp
 	frontend/shell/cheat_rows.cpp

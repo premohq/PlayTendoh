@@ -1288,6 +1288,9 @@ namespace ps5libretro
 			ps5ingame3ds::SetCoreOptions(options);
 		}
 		ps5ingame3ds::LoadBorder(s_settings.border);
+		// the launcher's picture of the game, still on the screen, fades into its first frames
+		ps5ingame3ds::SetLoading(ps5ingame3ds::LoadingStep::Starting);
+		ps5ingame3ds::EndLoading();
 		PublishControllers();
 		PublishScreens(AspectRatio());
 		ShowStateSlots();

@@ -12,6 +12,7 @@
 #pragma once
 
 #include "lang.h"
+#include "loading_layout.h"
 #include "menu_canvas.h"
 #include "quotes.h"
 
@@ -30,7 +31,7 @@ namespace ps5menu
 	};
 
 	// The type it draws with, each a font made at its size; any not made yet is left out
-	constexpr float kLoadingTitle = 60; // the game's name, SemiBold
+	static_assert(kLoadingChip == kChip && kLoadingStep == kLabel && kLoadingCaption == kCaption);
 	struct LoadingFonts
 	{
 		ImFont* title;	 // kLoadingTitle SemiBold
@@ -45,9 +46,9 @@ namespace ps5menu
 	// The quotes: from this long into the wait (a short one shows none), each this long, faded in and out
 	constexpr float kLoadingQuoteDelay = 1.5f, kLoadingQuoteSeconds = 9.0f, kLoadingQuoteFade = 0.6f;
 
-	// The cover's size each side loads it at (ps5tga::Load), and its small copy's: drawn large, the
-	// small one is its colours blurred
-	constexpr int kLoadingCoverWidth = 512, kLoadingCoverHeight = 704, kLoadingBlurSize = 24;
+	// The cover's size each side loads it at (ps5tga::Load), and its small copy's (kLoadingBlurSize): drawn
+	// large, the small one is its colours blurred
+	constexpr int kLoadingCoverWidth = 512, kLoadingCoverHeight = 704;
 
 	struct Loading
 	{
@@ -95,7 +96,7 @@ namespace ps5menu
 		if (alpha <= 0.0f)
 			return;
 		const int firstVertex = draw->VtxBuffer.Size;
-		draw->AddRectFilled({0, 0}, size, Colour(0x05070d));
+		draw->AddRectFilled({0, 0}, size, Colour(kLoadingGround));
 		// the cover's colours, blurred, over the whole screen; darker on the left, where the words are
 		if (const LoadingPicture& blur = loading.blur; blur.id && blur.width > 0 && blur.height > 0)
 		{
@@ -103,62 +104,64 @@ namespace ps5menu
 			const ImVec2 half{blur.width * k * 0.5f, blur.height * k * 0.5f};
 			const ImVec2 middle{size.x * 0.5f, size.y * 0.5f};
 			draw->AddImage(blur.id, {middle.x - half.x, middle.y - half.y}, {middle.x + half.x, middle.y + half.y}, {0, 0}, {1, 1},
-				IM_COL32(255, 255, 255, 170));
+				IM_COL32(255, 255, 255, kLoadingBlurAlpha));
 		}
-		draw->AddRectFilledMultiColor({0, 0}, size, IM_COL32(5, 7, 13, 236), IM_COL32(5, 7, 13, 150), IM_COL32(5, 7, 13, 170),
-			IM_COL32(5, 7, 13, 240));
+		draw->AddRectFilledMultiColor({0, 0}, size, Colour(kLoadingGround, kLoadingShadeTopLeft), Colour(kLoadingGround, kLoadingShadeTopRight),
+			Colour(kLoadingGround, kLoadingShadeBottomRight), Colour(kLoadingGround, kLoadingShadeBottomLeft));
 		const ImVec2 origin{(size.x - 1920.0f * scale) * 0.5f, (size.y - 1080.0f * scale) * 0.5f};
 		const Canvas canvas{draw, scale, origin, Shown(colours, false)};
 		// the cover, as the launcher's tile showed it, with a soft shadow
 		const LoadingPicture& cover = loading.cover;
 		const bool hasCover = cover.id && cover.width > 0 && cover.height > 0;
-		const float coverHeight = 520;
-		const float coverWidth = hasCover ? coverHeight * cover.width / cover.height : coverHeight * 0.75f;
-		const float x0 = 200, y0 = (1080 - coverHeight) * 0.5f;
+		const float coverHeight = kLoadingCoverTall;
+		const float coverWidth = coverHeight * (hasCover ? (float)cover.width / cover.height : kLoadingNoCoverAspect);
+		const float x0 = kLoadingCoverX, y0 = kLoadingCoverY, radius = kLoadingCoverRadius;
+		// what the launcher's picture before this one does not have yet comes in as the screen starts
+		const float in = std::clamp(time / kLoadingWordsIn, 0.0f, 1.0f);
 		// Playtendeux's name above it, as the launcher's bar has it
-		canvas.Wordmark(loading.wordmark, x0, y0 - 92, 40, colours.title);
+		canvas.Wordmark(loading.wordmark, x0, y0 - kLoadingWordmarkUp, kLoadingWordmarkTall, colours.title);
 		for (int i = 0; i < 8; i++)
 		{
 			const float d = 4.0f + i * 5;
 			draw->AddRectFilled(canvas.At(x0 - d, y0 - d * 0.5f), canvas.At(x0 + coverWidth + d, y0 + coverHeight + d * 1.5f),
-				IM_COL32(0, 0, 0, 22 - i * 2), (22 + d) * scale);
+				IM_COL32(0, 0, 0, 22 - i * 2), (radius + d) * scale);
 		}
 		if (hasCover)
 			draw->AddImageRounded(cover.id, canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), {0, 0}, {1, 1},
-				IM_COL32(255, 255, 255, 255), 22 * scale);
+				IM_COL32(255, 255, 255, 255), radius * scale);
 		else
-			draw->AddRectFilled(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), colours.accentInk, 22 * scale);
-		draw->AddRect(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), IM_COL32(255, 255, 255, 30), 22 * scale, 0, 1.5f * scale);
+			draw->AddRectFilled(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), colours.accentInk, radius * scale);
+		draw->AddRect(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), IM_COL32(255, 255, 255, 30), radius * scale, 0, 1.5f * scale);
 		// beside it: the system, the game's name, GameTDB's publisher and year, then what the emulator is doing
-		const float tx = x0 + coverWidth + 80, width = 1920 - tx - 180;
-		float y = y0 + 40;
+		const float tx = x0 + coverWidth + kLoadingWordsGap, width = 1920 - tx - kLoadingWordsRight;
 		if (fonts.chip)
-			canvas.Chip(fonts.chip, tx, y, loading.system, colours.accentInk, colours.accent, true);
-		y += 64;
+			canvas.Chip(fonts.chip, tx, y0 + kLoadingChipDown, loading.system, colours.accentInk, colours.accent, true);
+		float y = y0 + kLoadingTitleDown;
 		if (fonts.title)
 		{
 			const Canvas::Lines lines = canvas.Break(fonts.title, kLoadingTitle, loading.title, width);
 			const int shown = std::min(2, (int)lines.drawn.size());
 			for (int i = 0; i < shown; i++)
-				canvas.Text(fonts.title, kLoadingTitle, tx, y + i * 70, colours.title, lines.drawn[i]);
-			y += shown * 70 + 18;
+				canvas.Text(fonts.title, kLoadingTitle, tx, y + i * kLoadingTitlePitch, colours.title, lines.drawn[i]);
+			y += shown * kLoadingTitlePitch + 18;
 		}
 		if (fonts.body && !loading.details.empty())
-			canvas.Text(fonts.body, kBody, tx, y, colours.copy, loading.details);
+			canvas.Text(fonts.body, kBody, tx, y, Fade(colours.copy, in), loading.details);
 		// at the cover's foot: the step, and a bar for the shaders, or a light that runs along it while
 		// how far is not known
-		const float by = y0 + coverHeight - 64;
+		const float by = y0 + coverHeight - kLoadingStepUp;
 		if (fonts.label)
 			canvas.Text(fonts.label, kLabel, tx, by, colours.text, loading.step);
-		const float barWidth = std::min(width, 560.0f);
-		draw->AddRectFilled(canvas.At(tx, by + 44), canvas.At(tx + barWidth, by + 50), IM_COL32(255, 255, 255, 26), 3 * scale);
+		const float barWidth = std::min(width, kLoadingBarWidth), top = by + kLoadingBarDown, foot = top + kLoadingBarTall;
+		const ImU32 light = Fade(colours.accent, in);
+		draw->AddRectFilled(canvas.At(tx, top), canvas.At(tx + barWidth, foot), IM_COL32(255, 255, 255, 26), 3 * scale);
 		if (loading.progress >= 0)
-			draw->AddRectFilled(canvas.At(tx, by + 44), canvas.At(tx + barWidth * std::min(1.0f, loading.progress), by + 50), colours.accent, 3 * scale);
+			draw->AddRectFilled(canvas.At(tx, top), canvas.At(tx + barWidth * std::min(1.0f, loading.progress), foot), light, 3 * scale);
 		else
 		{
 			const float run = std::fmod(time * 0.6f, 1.0f);
 			const float a = std::max(0.0f, run * 1.3f - 0.3f), b = std::min(1.0f, run * 1.3f);
-			draw->AddRectFilled(canvas.At(tx + barWidth * a, by + 44), canvas.At(tx + barWidth * b, by + 50), colours.accent, 3 * scale);
+			draw->AddRectFilled(canvas.At(tx + barWidth * a, top), canvas.At(tx + barWidth * b, foot), light, 3 * scale);
 		}
 		// at the foot, once the wait has gone on a moment: a word from the people who made Nintendo's games, who
 		// said it under it, the next every few seconds; from a different one each game
@@ -184,7 +187,7 @@ namespace ps5menu
 		}
 		// the app's name, small, in the corner
 		if (fonts.caption)
-			canvas.TextRight(fonts.caption, kCaption, 1920 - 64, 1080 - 64, colours.copy, "Playtendeux");
+			canvas.TextRight(fonts.caption, kCaption, 1920 - kLoadingCorner, 1080 - kLoadingCorner, colours.copy, "Playtendeux");
 		// fading into the game: everything just drawn, its alpha scaled
 		if (alpha < 1.0f)
 			for (int i = firstVertex; i < draw->VtxBuffer.Size; i++)

@@ -942,14 +942,8 @@ namespace ps5shell
 		// Cross has put it in the slot: it starts as the cartridge has gone in
 		constexpr double kInsertSeconds = 0.7;
 		const float inserted = m_insertAt > 0 ? ui::ease::CubicOut(std::min(1.0f, (float)((m_now - m_insertAt) / (m_settings.ui.reduceMotion ? 0.01 : 0.56)))) : 0.0f;
-		if (m_insertAt > 0 && m_now - m_insertAt > kInsertSeconds && focus)
-		{
-			const System side = shelf.side;
-			const Game game = *focus;
-			m_insertAt = 0;
-			StartFromAnySide(side, game);
-			return;
-		}
+		if (m_insertAt > 0 && m_now - m_insertAt > kInsertSeconds && focus && !m_launch.up)
+			StartFromAnySide(shelf.side, *focus); // (it stays in the slot: LaunchBack takes it out again)
 
 		// the top: its name, the era in focus (its line, how many of the player's games are from it), how many,
 		// the clock

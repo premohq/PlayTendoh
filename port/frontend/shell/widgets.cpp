@@ -404,6 +404,13 @@ namespace ps5shell
 		// being read: a plain card in the game's colours, which its box art fades in over
 		const bool waiting = !picture.texture && !picture.failed;
 		const float arrived = picture.texture ? ui::ease::CubicOut((float)((m_now - picture.since) / kTextInSeconds)) : 0.0f;
+		// where it is, for a launch to take it from (launch.cpp)
+		const uint64_t key = CoverKey(m_side, game.entry.game.titleId);
+		auto leaves = [&](const Box& whole) {
+			const Box placed = canvas.Placed(whole);
+			m_coversDrawn.push_back({key, placed});
+			return LaunchHides(key, placed);
+		};
 		Box drawn = box.Scaled(1.0f + lift);
 		// box art whole, never cut to the slot's shape: as wide or as tall as the slot lets it, on its floor
 		if (picture.texture && picture.width > 0 && picture.height > 0)
@@ -424,6 +431,8 @@ namespace ps5shell
 			// as a box from a shelf's size up (a list's small cover stays flat: its spine would be a hairline)
 			if (m_settings.ui.boxArt3d && box.w >= 100)
 			{
+				if (leaves(drawn))
+					return;
 				canvas.PushAlpha(arrived);
 				const Box front = DrawBox3d(canvas, picture, m_images->Get(ps5boxart::SpinePath(game.boxArt)), drawn, focused,
 					game.entry.ambient[0] ? game.entry.ambient[0] : picture.ambient[0]);
@@ -442,6 +451,8 @@ namespace ps5shell
 		float spine = 0;
 		if (m_settings.ui.boxArt3d && box.w >= 100 && !picture.texture)
 			drawn = FitCase(drawn, CaseOf(m_side), spine);
+		if (leaves(drawn))
+			return;
 		canvas.Shadow(drawn, kRadiusCover, focused ? 26.0f : 12.0f, focused ? 60.0f : 30.0f, focused ? 0x99000000 : 0x73000000);
 		// its ground stays dark in a light theme too, as a picture's would, so the white name reads
 		const uint32_t ink = ui::LightTheme() ? kInk1Default : kInk1;

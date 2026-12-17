@@ -249,6 +249,12 @@ namespace ps5shell
 			{
 				// the side's Library, on the game played last: after a game, that game (6.8)
 				OpenSide(m_side, true);
+				// a tile's game the list has: its picture from the first frame, while its console gets ready
+				if (Game* game = AutoLaunchGame())
+				{
+					LaunchShow(game->entry.game, LaunchCover(*game), Tr("Getting ready"));
+					m_launch.riseAt = m_now;
+				}
 				if (returning)
 					Toast(Tr("Saved your place in the library"));
 			}
@@ -427,6 +433,15 @@ namespace ps5shell
 				ps5eden::WriteSession(session);
 			}
 		}
+		// a game another program plays, or this one from a fresh start (main_ps5.cpp), which starts on a black screen:
+		// this one goes to it. A game in this process draws its loading screen over the launch's picture
+		if (m_choice && m_status.leaves && m_status.leaves(*m_choice))
+		{
+			m_launch.darkAt = host.clock();
+			do
+				Frame();
+			while (m_now - m_launch.darkAt < kSheetOutSeconds && !m_failed);
+		}
 		ps5sound::Stop();
 		m_feedback.Stop();
 		m_images->Stop();
@@ -502,6 +517,9 @@ namespace ps5shell
 		PollMods();
 		PollTiles();
 		PollAutoLaunch();
+		// a game whose picture came up and that did not start (why is said): the launcher again
+		if (m_launch.up && m_status.autoLaunch.empty() && !m_unpack.open)
+			LaunchBack();
 		if (m_installing)
 			PollInstall();
 		if (m_unpack.open)
@@ -520,7 +538,7 @@ namespace ps5shell
 		}
 		// a folder for each system, offered once a side's library is up and nothing else is asking
 		if (m_reorganize.offer && m_screen == ScreenId::Library && !m_update.open && !m_help.open && !m_picker.open && !m_menu.open &&
-			!m_keyboard.open && !m_unpack.open && !m_launch.active)
+			!m_keyboard.open && !m_unpack.open && !m_launch.up)
 		{
 			m_reorganize = {};
 			ps5log::Line("[folders] asked: one folder, or the folders as they are");
@@ -528,7 +546,7 @@ namespace ps5shell
 			m_reorganize.at = m_now;
 		}
 
-		m_images->SetUploads(!m_launch.active);
+		m_images->SetUploads(!m_launch.up || !m_launch.pictures); // none while it moves but its own
 		m_images->Update(m_now);
 		m_list.Clear();
 		Canvas canvas(m_list, m_fonts);
@@ -599,7 +617,7 @@ namespace ps5shell
 	{
 		if (m_launch.active)
 		{
-			if (m_now - m_launch.at > kLaunchSeconds + 0.25)
+			if (m_now - m_launch.at > kLaunchSeconds + 0.25 && m_now - m_launch.chosenAt > kSheetOutSeconds)
 				m_done = true;
 			return;
 		}
@@ -624,6 +642,16 @@ namespace ps5shell
 				ChangeTo(*m_turnTo);
 			if (OverlayUpdate(press))
 				continue;
+			if (m_launch.up)
+			{
+				// its picture is up while its console opens: Circle stops it
+				if (press.button == Button::Circle && !press.repeat && m_launch.backAt < 0)
+				{
+					m_feedback.Play(ui::Cue::Back);
+					LaunchBack();
+				}
+				continue;
+			}
 			const bool tabbed = m_screen == ScreenId::Library || m_screen == ScreenId::Settings;
 			if (tabbed && BarUpdate(press))
 				continue;
@@ -650,7 +678,7 @@ namespace ps5shell
 		}
 		// what is held to confirm goes on without presses
 		if (actions.presses.empty() && !m_picker.open && !m_help.open && !m_menu.open && !m_keyboard.open && !m_update.open && !m_unpack.open &&
-			!m_reorganize.open)
+			!m_reorganize.open && !m_launch.up)
 		{
 			const ui::Press none{Button::Count, false};
 			if (m_screen == ScreenId::Settings)
@@ -664,14 +692,11 @@ namespace ps5shell
 		}
 	}
 
-	void Shell::Draw(Canvas& canvas)
+	void Shell::DrawScreen(Canvas& canvas, bool overlay)
 	{
-		m_drawing = &canvas;
 		DrawBackdrop(canvas);
 		// the glass on every screen shows the side's backdrop under it, blurred
 		GlassBackdrop(canvas, 0);
-		const float appear = m_launch.active ? 1.0f - ui::ease::CubicOut((float)((m_now - m_launch.at) / kLaunchSeconds)) * 0.85f : 1.0f;
-		canvas.PushAlpha(appear);
 		switch (m_screen)
 		{
 		case ScreenId::WhatsNew: WhatsNewDraw(canvas); break;
@@ -692,15 +717,21 @@ namespace ps5shell
 		case ScreenId::Timeline: TimelineDraw(canvas); break;
 		case ScreenId::Start: StartDraw(canvas); break;
 		}
-		const bool overlay = m_picker.open || m_help.open || m_menu.open || m_keyboard.open || m_update.open || m_unpack.open || m_reorganize.open;
 		if (overlay)
 			m_ringAsked = false; // the overlay's own focus is drawn with it
-		if (!m_launch.active)
-		{
-			DrawFocusRing(canvas);
-			DrawHints(canvas, Hints());
-		}
-		canvas.PopAlpha();
+		DrawFocusRing(canvas);
+		DrawHints(canvas, Hints());
+	}
+
+	void Shell::Draw(Canvas& canvas)
+	{
+		m_drawing = &canvas;
+		m_coversDrawn.clear();
+		const bool overlay = m_picker.open || m_help.open || m_menu.open || m_keyboard.open || m_update.open || UnpackShown() || m_reorganize.open;
+		if (LaunchShown() < 1) // (nothing of it shows under the launch's picture)
+			DrawScreen(canvas, overlay);
+		if (m_launch.up)
+			DrawLaunch(canvas);
 		// and a sheet, a picker or the keyboard over it shows the screen under it, blurred
 		if (overlay)
 			GlassBackdrop(canvas, 1);
@@ -715,6 +746,7 @@ namespace ps5shell
 			canvas.Rect(box, kRadiusChip, kScrimDefault);
 			canvas.Text(block, box.x + kPadX, box.y + kPadY, kText2Default);
 		}
+		DrawLaunchDark(canvas);
 		m_drawing = nullptr;
 	}
 
@@ -1411,6 +1443,7 @@ namespace ps5shell
 		if (IsSwitch() && !ps5eden::ConsolePlays(game))
 			if (std::vector<ps5archive::Shared> files = ps5eden::SharedFiles(game, GamesFolder(m_side), IsSwitch2()); !files.empty())
 			{
+				LaunchShow(game, LaunchCover(m_games[index]), Tr("Getting ready"));
 				StartCopying(index, std::move(files));
 				return;
 			}
@@ -1429,7 +1462,10 @@ namespace ps5shell
 		// the copy unpacked from its archive before, else the archive unpacked now
 		const std::string copy = ps5archive::Unpacked({game.path.string(), game.archiveMember, game.archiveIndex, game.archiveSize, game.archiveFolder});
 		if (copy.empty())
+		{
+			LaunchShow(game, LaunchCover(m_games[index]), Tr("Getting ready"));
 			StartUnpacking(index);
+		}
 		else
 			LaunchChosen(index, copy);
 	}
@@ -1505,13 +1541,12 @@ namespace ps5shell
 		game.entry.lastPlayed = std::time(nullptr);
 		ReportBegin(game.entry.game);
 		ps5catalog::Save();
-		const Box from{760, 240, 400, 560};
 		LaunchGame(game.entry.game,
 			IsRetro() ? Tr("Starting emulator") : IsDs()		 ? Tr("Starting the DS") :
 			Is3ds()		 ? Tr("Starting the 3DS") :
 			IsSwitch()	 ? Tr("Starting the Switch") :
 						   Tr("Getting ready"),
-			from);
+			LaunchCover(game));
 		m_launch.game = index;
 		m_choice->launchPath = launchPath;
 		m_choice->resume = std::exchange(m_resumeNext, false);
@@ -1584,6 +1619,7 @@ namespace ps5shell
 		}
 		m_unpack.thread.join();
 		m_unpack.open = false;
+		m_unpack.goneAt = m_unpack.share && !m_unpack.seen ? -1e9 : m_now; // its sheet goes, when it was up
 		if (m_unpack.ok)
 		{
 			// the game by its title: the list may have been read again meanwhile
@@ -1609,18 +1645,15 @@ namespace ps5shell
 		m_unpack.open = false;
 	}
 
-	void Shell::LaunchGame(const ps5emu::Game& game, const std::string& caption, const Box& from)
+	void Shell::LaunchGame(const ps5emu::Game& game, const std::string& caption, const std::string& cover)
 	{
+		if (!m_launch.up || m_launch.backAt >= 0 || m_launch.key != CoverKey(m_side, game.titleId))
+			LaunchShow(game, cover, caption);
 		m_launch.active = true;
-		m_launch.at = m_now;
-		m_launch.from = from;
+		m_launch.chosenAt = m_now;
 		m_launch.caption = caption;
-		m_launch.title = game.name;
-		m_launch.aspect = from.h > 0 ? from.w / from.h : 0.714f;
-		m_launch.game = -1;
 		m_choice = ps5launcher::Choice{m_side, game};
 		CoverFirst(game);
-		m_feedback.Play(ui::Cue::Launch);
 		ps5log::Line("[launcher] {} chosen on the {} side", game.name, SideTitle(m_side));
 	}
 
@@ -1704,7 +1737,21 @@ namespace ps5shell
 	{
 		if (m_status.autoLaunch.empty() || m_launch.active || m_done)
 			return;
-		const std::string rom = m_status.autoLaunch;
+		if (m_launch.up)
+		{
+			// asked for from Orbit's home or the Timeline (StartFromAnySide): its console opens behind its picture,
+			// once that is over the launcher
+			if (LaunchShown() < 1)
+				return;
+			m_orbitHome = false;
+			if (m_side != m_status.autoLaunchSide)
+			{
+				Show(ScreenId::Library);
+				ChangeSide(m_status.autoLaunchSide);
+			}
+			else if (m_screen != ScreenId::Library)
+				ShowTab(ScreenId::Library);
+		}
 		auto give = [&](const std::string& why) {
 			m_status.autoLaunch.clear();
 			ps5log::Line("[launcher] the tile's game did not start: {}", why);
@@ -1724,21 +1771,26 @@ namespace ps5shell
 		}
 		if (!CoreReady())
 			return; // Cemu still starting
-		// by its path, or by its file's name in this side's library (the format's --rom allows either)
-		const bool named = rom.find('/') == std::string::npos;
-		for (int i = 0; i < (int)m_games.size(); i++)
+		if (Game* game = AutoLaunchGame())
 		{
-			const std::filesystem::path& path = m_games[i].entry.game.path;
-			if (named ? path.filename().string() == rom : path.string() == rom)
-			{
-				m_status.autoLaunch.clear();
-				ps5log::Line("[launcher] starting the tile's game: {}", m_games[i].entry.game.name);
-				Launch(i, std::exchange(m_status.autoLaunchResume, false));
-				return;
-			}
+			m_status.autoLaunch.clear();
+			ps5log::Line("[launcher] starting the tile's game: {}", game->entry.game.name);
+			Launch((int)(game - m_games.data()), std::exchange(m_status.autoLaunchResume, false));
+			return;
 		}
 		if (m_listed && !m_scanning && !SystemScanning())
-			give(TrF("Not in the library: {0}", rom));
+			give(TrF("Not in the library: {0}", m_status.autoLaunch));
+	}
+
+	Game* Shell::AutoLaunchGame()
+	{
+		// by its path, or by its file's name in this side's library (the format's --rom allows either)
+		const std::string& rom = m_status.autoLaunch;
+		const bool named = rom.find('/') == std::string::npos;
+		for (Game& game : m_games)
+			if (const std::filesystem::path& path = game.entry.game.path; !rom.empty() && (named ? path.filename().string() == rom : path.string() == rom))
+				return &game;
+		return nullptr;
 	}
 
 	// -- screens and the bar ------------------------------------------------------------------------
@@ -3196,7 +3248,7 @@ namespace ps5shell
 		for (const ToastItem& toast : m_toasts)
 		{
 			const float age = (float)(m_now - toast.at);
-			const float alpha = std::min({1.0f, age / 0.2f, (3.6f - age) / 0.4f});
+			const float alpha = std::min({1.0f, age / 0.2f, (3.6f - age) / 0.4f}) * (1 - LaunchShown());
 			const ui::TextStyle style = Style(kLabelStyle);
 			const ui::TextBlock text = m_fonts.Layout(style, toast.text, 760, 2);
 			const Box box{1920 - kSafeX - text.width - 56, ty, text.width + 56, text.height + 32};
@@ -3504,9 +3556,10 @@ namespace ps5shell
 
 		// a game in an archive being unpacked before it starts, or one on a network share copied: how far it is,
 		// and Circle to stop it
-		if (m_unpack.open)
+		if (UnpackShown())
 		{
-			const float a = m_now < m_unpack.at ? 0.0f : appear(m_unpack.at);
+			const float a = m_unpack.open ? m_now < m_unpack.at ? 0.0f : appear(m_unpack.at) :
+											1 - ui::ease::CubicOut((float)((m_now - m_unpack.goneAt) / kSheetOutSeconds));
 			Scrim(canvas, 0.8f * a);
 			const uint64_t done = m_unpack.progress.done, total = m_unpack.progress.total;
 			const bool stopping = m_unpack.progress.cancel;
@@ -3535,26 +3588,6 @@ namespace ps5shell
 			if (!stopping)
 				DrawHints(canvas, {{Icon::Circle, Tr("Cancel")}});
 			canvas.PopOffset();
-			canvas.PopAlpha();
-		}
-
-		// the launch (6.8): the cover to the centre, growing, the rest dimmed, and what is happening
-		if (m_launch.active)
-		{
-			const float t = ui::ease::QuintOut((float)((m_now - m_launch.at) / kLaunchSeconds));
-			const float height = 560, width = height * std::clamp(m_launch.aspect, 0.5f, 1.4f);
-			const Box to{960 - width / 2, 170, width, height};
-			const Box from = m_launch.from;
-			const Box at{from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, from.w + (to.w - from.w) * t, from.h + (to.h - from.h) * t};
-			canvas.Shadow(at, kRadiusCover, 30, 70, 0xa0000000);
-			if (m_launch.game >= 0 && m_launch.game < (int)m_games.size())
-				DrawCover(canvas, m_games[m_launch.game], at, false, 0); // its box art, or its card with the icon kept small
-			else
-				canvas.LinearGradient(at, kRadiusCover, ui::Mix(Accent(), kInk1, 0.4f), kInk1, at.x, at.y, at.x, at.Bottom());
-			canvas.Ring(at, kRadiusCover, 1, 0x1fffffff);
-			canvas.PushAlpha(t);
-			canvas.Text(Style(kTitleStyle), 960 - 700, 770, m_launch.title, kText, 1400, 1, ui::Align::Centre);
-			canvas.Text(Style(kBodyStyle), 960 - 700, 836, m_launch.caption, Secondary(), 1400, 1, ui::Align::Centre);
 			canvas.PopAlpha();
 		}
 	}

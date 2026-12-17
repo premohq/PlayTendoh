@@ -1115,6 +1115,9 @@ namespace ps5melonds
 		ShowStateSlots();
 		ShowCheats();
 		ps5ingame3ds::LoadBorder(settings.border);
+		// the launcher's picture of the game, still on the screen, fades into its first frames
+		ps5ingame3ds::SetLoading(ps5ingame3ds::LoadingStep::Starting);
+		ps5ingame3ds::EndLoading();
 		PublishScreens();
 		input::Configure(settings);
 		sound::Start(*s_nds);

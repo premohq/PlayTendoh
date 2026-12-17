@@ -1546,7 +1546,7 @@ namespace ps5shell
 			game.path = std::string(scheme) + ArticAddress();
 			game.format = "ARTIC";
 			// tr: {0} is a 3DS's network address
-			LaunchGame(game, TrF("Connecting to {0}", ArticAddress()), {760, 240, 400, 400});
+			LaunchGame(game, TrF("Connecting to {0}", ArticAddress()));
 		};
 		// Artic Setup writes the 3DS's own data into Azahar's: held to confirm. The keys it needs are
 		// Azahar's own, built in; an aes_keys.txt without them stops it, and the 3DS says why

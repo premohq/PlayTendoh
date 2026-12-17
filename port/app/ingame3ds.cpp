@@ -168,7 +168,7 @@ namespace ps5ingame3ds
 				done = std::min(s_loadingDone, s_loadingOf);
 				of = s_loadingOf;
 			}
-			loading.system = "Nintendo 3DS";
+			loading.system = s_console == Console::Nds ? "Nintendo DS" : s_console == Console::Retro ? s_system : "Nintendo 3DS";
 			if (step == LoadingStep::Starting)
 				loading.step = ps5menu::StartingStep();
 			else if (step == LoadingStep::Loading || of == 0)
@@ -518,8 +518,7 @@ namespace ps5ingame3ds
 			g.row = add(Weight::Regular, ps5menu::kLabel);
 			g.small = add(Weight::Regular, ps5menu::kCaption);
 			g.chip = add(Weight::SemiBold, ps5menu::kChip);
-			if (s_console == Console::N3ds)
-				g.big = add(Weight::SemiBold, ps5menu::kLoadingTitle);
+			g.big = add(Weight::SemiBold, ps5menu::kLoadingTitle);
 			g.context = ImGui::CreateContext(g.atlas);
 			ImGui::SetCurrentContext(g.context);
 			ImGuiIO& io = ImGui::GetIO();
@@ -1249,8 +1248,7 @@ namespace ps5ingame3ds
 		s_cardMessage.clear();
 		s_system = system;
 		// its colour, and the dark of it for what is written on it (as the sides' palettes have)
-		const uint32_t ink = (colour >> 16 & 0xff) * 12 / 100 << 16 | (colour >> 8 & 0xff) * 12 / 100 << 8 | (colour & 0xff) * 12 / 100;
-		s_systemColours = ps5menu::Side(colour, ink);
+		s_systemColours = ps5menu::Side(colour, ps5menu::InkOn(colour));
 		s_settings = settings;
 		s_changed = false;
 		s_controllers = {}; // a libretro game's, from its loop (SetControllers)
@@ -1644,7 +1642,7 @@ namespace ps5ingame3ds
 					g.border = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, pixels, {width, height});
 			}
 			// the game's box art, the first time the menu opens or the loading screen shows
-			if ((open || loading) && !g.coverTried)
+			if ((open || loading || fade > 0) && !g.coverTried)
 			{
 				g.coverTried = true;
 				std::string path;
@@ -1660,7 +1658,7 @@ namespace ps5ingame3ds
 					g.coverWidth = width;
 					g.coverHeight = height;
 					// its small copy: the loading screen's ground, its colours blurred
-					if (ps5tga::Load(path, ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize, rgba, width, height))
+					if (ps5tga::Load(path, ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize, rgba, width, height, ui::DecodeFile))
 						g.blur = {ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height}), width, height};
 				}
 				else

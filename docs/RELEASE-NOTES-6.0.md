@@ -12,6 +12,9 @@ Everything since 5.1.0 (28 October 2026).
   item to the next instead of snapping.
 - **Switching consoles is one move:** a console's games slide out and the next one's slide in, its colours
   and picture gliding with them, in the Library and in Settings.
+- **A game starts in one picture:** its cover leaves the shelf for the loading screen, and the emulator
+  goes on from there, with no flicker or black flash in between. Circle stops it while its console opens.
+  The Switch, Switch 2, GameCube and Wii, programs of their own, go through a short fade to black.
 - **Calmer sound:** a new, quieter launcher piece ("Drift") and soft, dry menu sounds at about half their
   old level. The end of a list no longer buzzes.
 - Soft haptic ticks as you move through the launcher.

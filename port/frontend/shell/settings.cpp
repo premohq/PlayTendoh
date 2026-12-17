@@ -3494,7 +3494,7 @@ namespace ps5shell
 		{
 			// tr: the loading screen's name for a retro side's own emulator menus: {0} is the side (Nintendo 64)
 			ps5emu::Game game; game.name = TrF("{0}: emulator settings", SideTitle(m_side));
-			LaunchGame(game, Tr("Opening emulator settings"), {760, 240, 400, 560});
+			LaunchGame(game, Tr("Opening emulator settings"));
 		}
 		else if (id == "folder")
 		{
@@ -3679,7 +3679,7 @@ namespace ps5shell
 			// the 3DS Home Menu, from the console's files Artic Setup copied
 			ps5emu::Game home;
 			if (ps5azahar::HomeMenu(hand.region, home))
-				LaunchGame(home, Tr("Starting the 3DS"), {760, 240, 400, 400});
+				LaunchGame(home, Tr("Starting the 3DS"));
 			else
 				m_feedback.Play(ui::Cue::Denied);
 		}

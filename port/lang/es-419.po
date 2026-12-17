@@ -41,73 +41,73 @@ msgctxt "genre"
 msgid "Skateboarding"
 msgstr "Patineta"
 
-#: port/app/ingame.cpp:167 port/frontend/actions.cpp:510
+#: port/app/ingame.cpp:168 port/frontend/actions.cpp:510
 #, menu
 msgid "Wii U Pro Controller"
 msgstr "Control Pro de Wii U"
 
-#: port/app/ingame.cpp:168 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:248
+#: port/app/ingame.cpp:169 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:248
 #, menu
 msgid "Classic Controller"
 msgstr "Control Clásico"
 
-#: port/app/ingame.cpp:169 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
+#: port/app/ingame.cpp:170 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
 #, menu
 msgid "Wii Remote"
 msgstr "Control remoto Wii"
 
-#: port/app/ingame.cpp:170 port/frontend/actions.cpp:513
+#: port/app/ingame.cpp:171 port/frontend/actions.cpp:513
 #, menu
 msgid "Wii Remote + Nunchuk"
 msgstr "Control remoto Wii + Nunchuk"
 
 #. an original Wii Remote through a DolphinBar, not the DualSense playing one
-#: port/app/ingame.cpp:171 port/frontend/actions.cpp:515
+#: port/app/ingame.cpp:172 port/frontend/actions.cpp:515
 #, menu
 msgid "Real Wii Remote"
 msgstr "Control remoto Wii real"
 
-#: port/app/ingame.cpp:172 port/frontend/actions.cpp:516
+#: port/app/ingame.cpp:173 port/frontend/actions.cpp:516
 #, menu
 msgid "Real Wii Remote + Nunchuk"
 msgstr "Control remoto Wii real + Nunchuk"
 
-#: port/app/ingame.cpp:175 port/frontend/actions.cpp:519
+#: port/app/ingame.cpp:176 port/frontend/actions.cpp:519
 #, menu
 msgid "No controller"
 msgstr "Sin control"
 
-#: port/app/ingame.cpp:353
+#: port/app/ingame.cpp:354
 #, menu
 msgid "Each player's controller, motion, vibration and buttons."
 msgstr "El control de cada jugador, movimiento, vibración, zonas muertas, y A y B."
 
-#: port/app/ingame.cpp:355
+#: port/app/ingame.cpp:356
 #, menu
 msgid "{0} (no Wii Remote found)"
 msgstr "{0} (no se encontró ningún control remoto Wii)"
 
-#: port/app/ingame.cpp:356
+#: port/app/ingame.cpp:357
 #, menu
 msgid "Left and Right choose which player to set up."
 msgstr "De quién es el control de los ajustes de abajo: Izquierda y Derecha eligen el jugador."
 
-#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:498 port/frontend/shell/pages.cpp:613
+#: port/app/ingame.cpp:358 port/frontend/shell/pages.cpp:450 port/frontend/shell/pages.cpp:498 port/frontend/shell/pages.cpp:613
 #, menu
 msgid "Emulated controller"
 msgstr "Control emulado"
 
-#: port/app/ingame.cpp:380 port/frontend/shell/pages.cpp:657
+#: port/app/ingame.cpp:381 port/frontend/shell/pages.cpp:657
 #, menu
 msgid "Its own"
 msgstr "Del control"
 
-#: port/app/ingame.cpp:382 port/frontend/shell/pages.cpp:658
+#: port/app/ingame.cpp:383 port/frontend/shell/pages.cpp:658
 #, menu
 msgid "This setting is for the DualSense. A real Wii Remote uses its own buttons, pointer, motion and rumble."
 msgstr "Un control remoto Wii real tiene sus propios botones, puntero, movimiento y vibración: este ajuste es para el DualSense."
 
-#: port/app/ingame.cpp:391 port/frontend/shell/pages.cpp:448
+#: port/app/ingame.cpp:392 port/frontend/shell/pages.cpp:448
 #, menu
 msgid "Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm."
 msgstr "Los botones, la vibración, el movimiento y las zonas muertas por defecto de este control. Se mantiene para confirmar."
@@ -131,7 +131,7 @@ msgid "A phone or tablet on the PS5's network. Sound stays on the PS5."
 msgstr "Un celular o una tableta en la red de la PS5. El sonido se queda en la PS5."
 
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:348
+#: port/eden/launch.cpp:351
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
 msgstr "Tus claves no pudieron descifrar este juego: a prod.keys en {0}/keys le faltan claves para él o son incorrectas, o el archivo del juego está dañado. Vuelve a extraer prod.keys de tu propia Switch y revisa el archivo del juego en una computadora."
 
@@ -141,7 +141,7 @@ msgstr "Se están cargando sus ajustes, paquetes gráficos y controles, y despu�
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2502 port/frontend/shell/shell.cpp:2522 port/frontend/shell/shell.cpp:2548 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/library.cpp:470 port/frontend/shell/shell.cpp:2712 port/frontend/shell/shell.cpp:2732 port/frontend/shell/shell.cpp:2758 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Colecciones"
 
@@ -349,12 +349,12 @@ msgid "Turn on file sharing for a folder on your computer or NAS, then add it he
 msgstr "Activa el uso compartido de archivos para una carpeta de tu computadora o NAS y agrégala aquí. La PS5 lee los juegos de ella; nunca escribe en ella. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2532 port/frontend/shell/shell.cpp:2551
+#: port/frontend/shell/shell.cpp:2742 port/frontend/shell/shell.cpp:2761
 msgid "New collection"
 msgstr "Nueva colección"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2539
+#: port/frontend/shell/shell.cpp:2749
 msgid "Could not save the collection"
 msgstr "No se pudo guardar la colección"
 

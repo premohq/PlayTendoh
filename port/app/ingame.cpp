@@ -29,6 +29,7 @@
 #include "Cafe/OS/libs/swkbd/swkbd.h"
 #include "config/CemuConfig.h"
 #include "imgui/imgui_extension.h"
+#include "WindowSystem.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -654,15 +655,21 @@ namespace
 			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), ImGui_GetFontFace((int)ps5menu::Weight::SemiBold, ps5menu::kChip * scale), scale, words);
 	}
 
+	// The loading screen's type: made by the ImGui frame after it is first asked for
+	ps5menu::LoadingFonts LoadingType(float scale)
+	{
+		using ps5menu::Weight;
+		using ps5menu::Grown;
+		return {ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kLoadingTitle) * scale),
+			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
+			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale)};
+	}
+
 	// The loading screen, as every side draws it; alpha falls as it fades into the game
 	void DrawLoading(const std::string& step, float progress, float alpha)
 	{
 		const float scale = UiScale();
-		using ps5menu::Weight;
-		using ps5menu::Grown;
-		const ps5menu::LoadingFonts fonts{ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kLoadingTitle) * scale),
-			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
-			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale)};
+		const ps5menu::LoadingFonts fonts = LoadingType(scale);
 		ps5menu::Loading loading;
 		loading.system = "Wii U";
 		{
@@ -982,7 +989,7 @@ void PS5Cemu_ImguiUploads()
 		s_coverHeight = height;
 	}
 	// its small copy, the loading screen's ground (its colours blurred, drawn large)
-	if (ps5tga::Load(path, ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize, rgba, width, height))
+	if (ps5tga::Load(path, ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize, rgba, width, height, ui::DecodeFile))
 		if ((s_blur.id = g_renderer->GenerateTexture(opaque(rgba, width, height), {width, height})))
 		{
 			s_blur.width = width;
@@ -990,8 +997,9 @@ void PS5Cemu_ImguiUploads()
 		}
 }
 
-// Cemu's shader cache screen (LatteShaderCache.cpp, patches/cemu 0050), on the render thread: the
-// loading screen in its place, with how far Cemu is into the cached shaders (stage 0 reading them, 1
+// Cemu's shader cache screen (LatteShaderCache.cpp, patches/cemu 0050), and the black it shows before that
+// (LatteThread.cpp, 0057), on the render thread: the loading screen in their place, with how far Cemu is
+// into the cached shaders (stage 0 starting, and reading them, 1
 // compiling them) and pipelines (2), then its last frame before the game's (3), after which it fades
 // over the game's first frames (PS5Cemu_RenderOverlay)
 bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
@@ -1002,6 +1010,11 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 	{
 		s_loadingFrom = sceKernelGetProcessTime();
 		ps5log::Line("[ingame] Playtendeux's loading screen in place of Cemu's shader cache screen");
+		// its type asked for before ImGui's frame, which makes it: the first one has its words, as the launcher's
+		// picture before it has
+		int width = 0, height = 0;
+		WindowSystem::GetWindowPhysSize(width, height);
+		LoadingType(std::max(1.0f, height / 1080.0f));
 	}
 	std::string step;
 	float progress = -1;
@@ -1024,7 +1037,7 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 	if (stage >= 3)
 	{
 		s_loadingDone = true;
-		ps5log::Line("[ingame] the shader cache loaded in {:.1f} s", (sceKernelGetProcessTime() - s_loadingFrom) / 1e6);
+		ps5log::Line("[ingame] the game started and its shader cache loaded in {:.1f} s", (sceKernelGetProcessTime() - s_loadingFrom) / 1e6);
 	}
 	return true;
 }

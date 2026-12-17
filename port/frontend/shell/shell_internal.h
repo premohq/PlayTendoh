@@ -176,6 +176,7 @@ namespace ps5shell
 		void Frame();
 		void Update(const ui::Actions& actions);
 		void Draw(Canvas& canvas);
+		void DrawScreen(Canvas& canvas, bool overlay); // the screen open, on its backdrop
 		void DrawBackdrop(Canvas& canvas);
 		const ui::Picture& BackdropPicture(const std::string& path); // a game's picture as the layout shows it behind the page
 		void DrawBackdropPictures(Canvas& canvas, float mix, float alpha); // the one before's, fading into the open one's
@@ -361,7 +362,17 @@ namespace ps5shell
 		void Launch(int index, bool resume = false); // resume: Resume where you left off (Choice::resume)
 		void LaunchChosen(int index, const std::string& launchPath); // launchPath: its unpacked copy, or empty
 		bool m_resumeNext = false; // the launch on its way resumes (an archive unpacking first keeps it)
-		void LaunchGame(const ps5emu::Game& game, const std::string& caption, const Box& from);
+		void LaunchGame(const ps5emu::Game& game, const std::string& caption, const std::string& cover = {});
+		// the launch's picture (launch.cpp): the loading screen every side starts its games behind, its cover come
+		// from the shelf
+		void LaunchShow(const ps5emu::Game& game, const std::string& cover, const std::string& caption);
+		void LaunchBack(); // the game did not start after all: the launcher again
+		float LaunchShown() const; // 0: the launcher; 1: the picture, over all of it
+		void DrawLaunch(Canvas& canvas);
+		void DrawLaunchDark(Canvas& canvas);
+		std::string LaunchCover(Game& game);
+		static uint64_t CoverKey(System side, uint64_t titleId);
+		bool LaunchHides(uint64_t key, const Box& box) const; // the shelf's own of the cover on its way
 		// a game in an archive unpacked on a thread of its own (app/game_archives.h), its sheet over the
 		// launcher, Circle stopping it; started once it is done
 		void StartUnpacking(int index);
@@ -369,6 +380,7 @@ namespace ps5shell
 		// that thread asks the share: with nothing new to copy the game starts before its sheet is seen
 		void StartCopying(int index, std::vector<ps5archive::Shared> files);
 		void PollUnpacking();
+		bool UnpackShown() const { return m_unpack.open || m_now - m_unpack.goneAt < ui::tokens::kSheetOutSeconds; } // its sheet, going too
 		void StopUnpacking(); // and joins its thread
 		void Toast(const std::string& text);
 
@@ -736,6 +748,7 @@ namespace ps5shell
 		void PollTiles();
 		// a home screen tile's game, started once its side has it (Status::autoLaunch)
 		void PollAutoLaunch();
+		Game* AutoLaunchGame(); // the tile's game in this side's list
 
 		void PacksOpen(int game, ScreenId from);
 		void PacksUpdate(const ui::Press& press);
@@ -1265,6 +1278,7 @@ namespace ps5shell
 			std::string path, error;
 			bool share = false; // StartCopying's: path is empty for a game that is not on the share itself
 			bool seen = false; // its sheet has come in
+			double goneAt = -1e9; // when it began to go
 			std::vector<std::string> addOns; // the copies of its update and DLC
 		} m_unpack;
 		struct ToastItem
@@ -1275,13 +1289,25 @@ namespace ps5shell
 		std::vector<ToastItem> m_toasts;
 		struct LaunchState
 		{
-			bool active = false;
-			double at = 0;
-			Box from;
-			std::string caption, title;
-			float aspect = 0.714f;
-			int game = -1; // in m_games, drawn as its cover is; -1: a launch of its own (the Home Menu, Artic Base)
+			bool up = false;	 // the picture shows, or is coming or going
+			bool active = false; // the game is chosen: the launcher ends behind it (Run)
+			double at = 0, chosenAt = 0;
+			double backAt = -1;				 // when it began to go back (-1: it has not)
+			double riseAt = -1, darkAt = -1; // out of the dark, and into it (DrawLaunchDark)
+			System side = System::WiiU;
+			uint64_t key = 0; // the game's (CoverKey)
+			Box from;		  // where its cover was on the shelf; none: it was not
+			std::string cover, title, caption;
+			bool pictures = false; // its pictures are on the GPU, or there are none
+			int game = -1;		   // in m_games; -1: a launch of its own (the Home Menu, Artic Base)
 		} m_launch;
+		// where each cover was drawn, this frame (in Update, the last)
+		struct CoverDrawn
+		{
+			uint64_t key;
+			Box box;
+		};
+		std::vector<CoverDrawn> m_coversDrawn;
 
 		// facts and pictures looked up once
 		std::unordered_map<std::string, std::string> m_folderCounts;

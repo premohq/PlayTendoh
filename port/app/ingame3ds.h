@@ -116,7 +116,9 @@ namespace ps5ingame3ds
 	// The loading screen (loading_screen.h, every side's), for a 3DS game: while Azahar makes the game's
 	// cached shaders ready before its first step, port/azahar/core.cpp presents a frame now and then
 	// and the screen is drawn in it, saying what Azahar is doing, done of of (of 0: not counted).
-	// EndLoading as the game starts: the screen fades over its first frames. Start and SetGame first.
+	// EndLoading as the game starts: the screen fades over its first frames. Start and SetGame first. A DS
+	// or a libretro game, ready at once, says both before its first frame: the launcher's picture of the
+	// game (frontend/shell/launch.cpp), still on the screen, fades into it.
 	enum class LoadingStep
 	{
 		Loading,

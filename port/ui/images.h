@@ -44,6 +44,9 @@ namespace ui
 		// A picture by its path, asked for when not known yet. blurred: shrunk and softened, for a
 		// backdrop. Call each frame it is drawn (that keeps it).
 		const Picture& Get(const std::string& path, bool blurred = false);
+		// Its colours alone: a copy of a few pixels, drawn large, as the loading screens' ground has it
+		// (app/loading_layout.h)
+		const Picture& Colours(const std::string& path);
 		// A picture whose file changed (a cover downloaded again): read again the next time it is asked for
 		void Forget(const std::string& path);
 		// The decoded pictures onto the GPU (a few a frame), and the least recently drawn let go of
@@ -60,10 +63,16 @@ namespace ui
 			bool requested = false;
 			uint64_t used = 0; // the frame it was last asked for
 		};
+		enum class Copy
+		{
+			Whole,
+			Blurred,
+			Colours,
+		};
 		struct Job
 		{
 			std::string key, path;
-			bool blurred;
+			Copy copy;
 		};
 		struct Done
 		{
@@ -74,6 +83,7 @@ namespace ui
 			bool failed = false;
 		};
 
+		const Picture& Ask(const std::string& path, Copy copy);
 		void Work();
 		static Done Decode(const Job& job);
 

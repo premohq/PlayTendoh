@@ -165,6 +165,7 @@ add_library(CemuPS5 STATIC
 	app/wiiu_archives.cpp
 	app/wiiu_archives.h
 	app/menu_canvas.h
+	app/loading_layout.h
 	app/pack_updates.cpp
 	app/pack_updates.h
 	app/mods.cpp
@@ -260,6 +261,7 @@ add_library(CemuPS5 STATIC
 	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/timeline.cpp
+	frontend/shell/launch.cpp
 	frontend/shell/whatsnew.cpp
 	frontend/shell/widgets.cpp
 	frontend/music.cpp
@@ -400,6 +402,7 @@ set_source_files_properties(
 	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/timeline.cpp
+	frontend/shell/launch.cpp
 	frontend/shell/whatsnew.cpp
 	frontend/shell/widgets.cpp
 	frontend/music.cpp

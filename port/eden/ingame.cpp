@@ -520,6 +520,9 @@ namespace ps5ingamenx
 			loading.wordmark = {g.wordmarkPlay.id, g.wordmarkLetters.id};
 			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kRed,
 				{g.big, g.chip, g.body, g.row, g.small}, loading, time, alpha);
+			// this program starts on a black screen, to which the launcher went: it comes out of it
+			if (const float dark = ps5menu::LoadingFadeAlpha(time); dark > 0 && alpha >= 1)
+				ImGui::GetBackgroundDrawList()->AddRectFilled({0, 0}, ImGui::GetIO().DisplaySize, ps5menu::Colour(0, (uint8_t)(dark * 255 + 0.5f)));
 		}
 
 		// -- the menu --------------------------------------------------------------------------------

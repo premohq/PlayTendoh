@@ -682,6 +682,23 @@ int main(int argc, char* argv[])
 		gameRan = system;
 		ps5log::Line("[main] back to the library in this process, on the {} side", ps5launcher::SideTitle(system));
 	};
+	// a game on another emulator than the one whose game ran here: from a fresh process, where every
+	// renderer has always started (by --rom, as a home screen tile's); the same emulator's starts here
+	// again (Artic Base's, from the 3DS on the network, is no game a library lists: it starts here)
+	auto startsOver = [&](const ps5launcher::Choice& choice) {
+		return gameRan && choice.system != *gameRan && choice.system != ps5launcher::System::Switch && !ps5retro::IsRetro((int)choice.system) &&
+			!ps5azahar::IsArtic(choice.game.path.string());
+	};
+	// a classic's game on its libretro core, in this process (unless its Settings chose the second emulator, a
+	// program of its own: the NES's FCEUmm)
+	auto playsHere = [](const ps5launcher::Choice& choice, const ps5settings::Launcher& settings) {
+		return ps5libretro::Plays((int)choice.system) && !choice.game.path.empty() &&
+			settings.retro[ps5retro::Slot((int)choice.system)].retroBackend == 0;
+	};
+	status.leaves = [&](const ps5launcher::Choice& choice) {
+		return choice.system == ps5launcher::System::Switch || choice.system == ps5launcher::System::Switch2 || startsOver(choice) ||
+			(ps5retro::IsRetro((int)choice.system) && !playsHere(choice, settings));
+	};
 	std::string error;
 	if (!privileges.filesystem)
 	{
@@ -931,12 +948,8 @@ int main(int argc, char* argv[])
 			ps5log::Line("[main] {} starts from its copy of {}", game.name, game.path.string());
 		}
 		const char* side = ps5launcher::SideName(choice->system);
-		// a game on another emulator than the one whose game ran here: from a fresh process, where every
-		// renderer has always started (by --rom, as a home screen tile's); the same emulator's starts here
-		// again. Should the app not start again, the game starts here all the same
-		// (Artic Base's, from the 3DS on the network, is no game a library lists: it starts here)
-		if (gameRan && choice->system != *gameRan && choice->system != ps5launcher::System::Switch && !ps5retro::IsRetro((int)choice->system) &&
-			!ps5azahar::IsArtic(game.path.string()))
+		// should the app not start again, the game starts here all the same
+		if (startsOver(*choice))
 		{
 			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendeux over for it", game.name,
 				ps5launcher::SideTitle(choice->system), ps5launcher::SideTitle(*gameRan));
@@ -966,9 +979,7 @@ int main(int argc, char* argv[])
 				ps5log::Line("[main] turbo button: {}", turbo);
 		}
 
-		// (unless its Settings chose the second emulator, a program of its own: the NES's FCEUmm)
-		if (ps5libretro::Plays((int)choice->system) && !game.path.empty() &&
-			settings.retro[ps5retro::Slot((int)choice->system)].retroBackend == 0)
+		if (playsHere(*choice, settings))
 		{
 			// the side's libretro core, in this process as melonDS below: its picture on VideoOut at 59.94 Hz
 			const auto side = ps5launcher::SideName(choice->system);
