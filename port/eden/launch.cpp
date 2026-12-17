@@ -333,6 +333,9 @@ namespace ps5eden
 		if (result.error.rfind("Forwarded game not found", 0) == 0)
 			return switch2 ? Tr("Lichii could not find the game's file. Is the drive with it plugged in?") :
 							 Tr("Eden could not find the game's file. Is the drive with it plugged in?");
+		// there, and refused: a drive the HEN keeps the program out of, which its own helper did not open
+		if (result.error.rfind("Forwarded game not readable", 0) == 0)
+			return Tr("The game file is empty or cannot be read.");
 		// a game Eden's loader could not read for want of the right keys: said in words, not as Eden's
 		// number (load_status.h; the boot log keeps Eden's own words)
 		switch (LoadStatusProblem(result.error))

@@ -1,0 +1,245 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 21:41:28 -0500
+Subject: [PATCH] PS5-ECAM's Switch side: a game on a drive the HEN keeps out
+ is asked for again, as the launcher does
+
+A HEN on firmware 13.x can open /data and the console's root and still refuse the USB drives. The
+launcher asks its own helper then, for its own process; this program is another one, proved /data and
+the system fonts alone, and started a game it could see and not read: a black screen, where the same
+file played from /data. Now the drives are tried once access is there, and a refused one has
+PS5-ECAM's helper (sandbox-elevator.elf, beside this program's folder) asked, once, before any thread
+starts; Lapy's own refuses a process whose root has moved already. A game still refused goes back to
+PS5-ECAM with that for a reason, and the boot trace has each step. test_elevation.cpp checks it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ headless/elevation/elevation.cpp      | 18 +++++++++
+ headless/elevation/elevation.hpp      |  9 +++++
+ headless/elevation/test_elevation.cpp | 55 ++++++++++++++++++++++++++-
+ headless/main.cpp                     | 44 +++++++++++++++++++--
+ tools/check-elevation-startup.py      |  3 +-
+ 5 files changed, 124 insertions(+), 5 deletions(-)
+
+diff --git a/headless/elevation/elevation.cpp b/headless/elevation/elevation.cpp
+index 312c229..87bdcda 100644
+--- a/headless/elevation/elevation.cpp
++++ b/headless/elevation/elevation.cpp
+@@ -470,3 +470,21 @@ const char *elevation::path() noexcept
+ {
+     return selected_path;
+ }
++
++const char *elevation::first_refused(const char *const *folders, std::size_t count) noexcept
++{
++    for (std::size_t i = 0; i < count; ++i)
++    {
++        File folder{open(folders[i], O_RDONLY | O_DIRECTORY)};
++        if (folder.get() < 0 && (errno == EACCES || errno == EPERM))
++            return folders[i];
++    }
++    return nullptr;
++}
++
++elevation::Status elevation::widen(const char *helper_path) noexcept
++{
++    wire::Message message{};
++    message.pid = static_cast<std::uint32_t>(getpid());
++    return run_helper(helper_path, message);
++}
+diff --git a/headless/elevation/elevation.hpp b/headless/elevation/elevation.hpp
+index b2397f3..1989ee4 100644
+--- a/headless/elevation/elevation.hpp
++++ b/headless/elevation/elevation.hpp
+@@ -5,6 +5,7 @@
+  */
+ #pragma once
+ 
++#include <cstddef>
+ #include <cstdint>
+ 
+ namespace elevation
+@@ -36,4 +37,12 @@ enum class Status : std::uint32_t
+ [[nodiscard]] Status request(Capability capability,
+                              const char *helper_path = "/app0/lapy.elf") noexcept;
+ [[nodiscard]] const char *path() noexcept;
++
++// A HEN can open /data and the console's root and still keep the drives out (firmware 13.x). After
++// request, and still during single-threaded startup: the first of `folders` that is there but
++// refused, null when each can be opened or is not there.
++[[nodiscard]] const char *first_refused(const char *const *folders, std::size_t count) noexcept;
++// Asks the host app's helper (sandbox-elevator.elf, the same exchange as Lapy's) for the whole
++// filesystem, once. Lapy's own refuses a process whose root a HEN has moved already.
++[[nodiscard]] Status widen(const char *helper_path) noexcept;
+ } // namespace elevation
+diff --git a/headless/elevation/test_elevation.cpp b/headless/elevation/test_elevation.cpp
+index 0971751..38d7a5c 100644
+--- a/headless/elevation/test_elevation.cpp
++++ b/headless/elevation/test_elevation.cpp
+@@ -39,6 +39,11 @@ struct State
+     unsigned etahen_take_after{};
+     unsigned etahen_looks{};
+     bool etahen_withdrawn{};
++    // Drives (first_refused): those there, those refused, and whether the host app's helper opens them
++    std::vector<std::string> drives;
++    std::vector<std::string> refused;
++    int refused_error = EPERM;
++    bool helper_opens_drives{};
+     std::string etahen_request;
+     std::string request;
+     std::string result;
+@@ -140,8 +145,19 @@ extern "C"
+             }
+             return 14;
+         }
+-        if (std::strcmp(path, "/app0/lapy.elf") == 0)
++        if (std::strcmp(path, "/app0/lapy.elf") == 0 || std::strcmp(path, "/app0/sandbox-elevator.elf") == 0)
+             return 13;
++        if (test::starts_with(path, "/mnt/"))
++        {
++            assert((flags & O_DIRECTORY) != 0);
++            if (std::ranges::find(test::state.refused, path) != test::state.refused.end())
++            {
++                errno = test::state.refused_error;
++                return -1;
++            }
++            if (std::ranges::find(test::state.drives, path) != test::state.drives.end())
++                return 16;
++        }
+         errno = ENOENT;
+         return -1;
+     }
+@@ -283,6 +299,8 @@ extern "C"
+         const auto count = std::min({size, std::size_t{3}, remaining});
+         std::memcpy(bytes, test::state.replies.data() + test::state.received, count);
+         test::state.received += count;
++        if (test::state.helper_opens_drives && test::state.received == test::state.replies.size())
++            test::state.refused.clear();
+         return static_cast<int>(count);
+     }
+ }
+@@ -413,6 +431,41 @@ int main()
+     assert(std::strcmp(elevation::path(), "etahen") == 0);
+     assert(test::state.socket_calls == 0 && test::state.request.empty());
+ 
++    // A HEN that opened /data and kept a drive out (firmware 13.x): the host app's helper, asked once
++    constexpr const char *drives[] = {"/mnt/usb0", "/mnt/usb1", "/mnt/ext1"};
++    for (const int error : {EPERM, EACCES}) {
++        test::reset();
++        test::state.drives = {"/mnt/usb0"};
++        test::state.refused = {"/mnt/usb1"};
++        test::state.refused_error = error;
++        test::state.helper_opens_drives = true;
++        test::helper_replies();
++        assert(elevation::request(Capability::filesystem) == Status::ok);
++        assert(test::state.socket_calls == 0);
++        assert(std::strcmp(elevation::first_refused(drives, std::size(drives)), "/mnt/usb1") == 0);
++        assert(elevation::widen("/app0/sandbox-elevator.elf") == Status::ok);
++        assert(test::state.socket_calls == 1 && test::state.prepare_calls == 1);
++        assert(test::state.etahen_request.empty() && test::state.request.empty());
++        assert(elevation::first_refused(drives, std::size(drives)) == nullptr);
++    }
++
++    // Every drive readable, or not plugged in: nothing to ask for
++    test::reset();
++    test::state.drives = {"/mnt/usb0"};
++    assert(elevation::first_refused(drives, std::size(drives)) == nullptr);
++    test::reset();
++    test::state.refused = {"/mnt/ext1"};
++    test::state.refused_error = EIO;
++    assert(elevation::first_refused(drives, std::size(drives)) == nullptr);
++
++    // The helper missing, or refusing: its word, and the drive still refused
++    test::reset();
++    test::state.refused = {"/mnt/usb0"};
++    assert(elevation::widen("/app0/missing.elf") == Status::unavailable);
++    test::helper_replies(Status::apply_failed);
++    assert(elevation::widen("/app0/sandbox-elevator.elf") == Status::apply_failed);
++    assert(std::strcmp(elevation::first_refused(drives, std::size(drives)), "/mnt/usb0") == 0);
++
+     elevation::wire::Message request{};
+     request.pid = 4242;
+     const std::array<std::uint8_t, 24> golden{'E', 'L', 'V', '1', 1, 0, 24, 0, 1, 0, 0, 0,
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 66ba20b..fab4ed6 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -492,6 +492,29 @@ static void UpdateGrips(Core::System& system, Eden::Pad& pad) {
+     }
+ }
+ 
++#ifdef PS5_NATIVE
++// The drives a HEN left this process out of, opened by PS5-ECAM's helper. Single-threaded startup only
++// (tools/check-elevation-startup.py). Not AppDir() for where the helper is: it would be decided before
++// the helper runs, which can take the /app0 it names away.
++static void ReachDrives() {
++    static constexpr const char* kDrives[] = {"/mnt/usb0", "/mnt/usb1", "/mnt/usb2", "/mnt/usb3", "/mnt/usb4",
++                                              "/mnt/usb5", "/mnt/usb6", "/mnt/usb7", "/mnt/ext0", "/mnt/ext1"};
++    const char* const refused = elevation::first_refused(kDrives, std::size(kDrives));
++    if (!refused) return;
++    for (const char* helper : {"/app0/sandbox-elevator.elf", "/system_ex/app/PPSA99360/sandbox-elevator.elf",
++                               "/data/homebrew/PPSA99360/sandbox-elevator.elf",
++                               "/mnt/sandbox/PPSA99360_000/app0/sandbox-elevator.elf"}) {
++        if (access(helper, R_OK) != 0) continue;
++        const int status = static_cast<int>(elevation::widen(helper));
++        const char* const still = elevation::first_refused(kDrives, std::size(kDrives));
++        Eden::BootTrace::Line("%s could not be read; PS5-ECAM's helper (%s): status=%d, %s%s", refused, helper, status,
++                              still ? "still refused: " : "every drive can now", still ? still : "");
++        return;
++    }
++    Eden::BootTrace::Line("%s could not be read, and PS5-ECAM's helper is not there to ask", refused);
++}
++#endif
++
+ int main(int argc, char** argv) {
+     try {
+         std::FILE* report = stdout;
+@@ -526,6 +549,10 @@ int main(int argc, char** argv) {
+         Eden::BootTrace::Line("filesystem access returned status=%d, uid %d/%d gid %d/%d", Eden::FilesystemAccessStatus(),
+                               static_cast<int>(getuid()), static_cast<int>(geteuid()), static_cast<int>(getgid()),
+                               static_cast<int>(getegid()));
++        // A HEN can open /data and keep the USB drives and extended storage out (firmware 13.x): a
++        // game on one is then seen and never read. PS5-ECAM asks its own helper for its process
++        // (port/ps5/privilege.cpp, ReachFolders); this program is another process, so it asks again.
++        if (Eden::FilesystemAccess()) ReachDrives();
+ #if defined(EDEN_DEV_PROFILE)
+         // Upstream Lapy deliberately accepts only a single-threaded target. Keep every
+         // development worker behind the completed elevation exchange.
+@@ -742,9 +769,20 @@ int main(int argc, char** argv) {
+         std::string listed_for;
+         if (!forwarded.rom.empty() && (last_crash.report.empty() || ecam_started)) {
+             const std::string path = Eden::ResolveForwardedRom(forwarded.rom, Eden::AssetsPath("roms"));
+-            if (!path.empty() && Eden::FileExists(path)) forwarded_game = path;
+-            else launch_error = "Forwarded game not found: " + (path.empty() ? forwarded.rom : path);
+-            Eden::BootTrace::Line("forwarded game: %s", forwarded_game.empty() ? "not found" : "found");
++            // there, and not readable: a drive this program is kept out of shows its files' names alone
++            std::FILE* const game = path.empty() || !Eden::FileExists(path) ? nullptr : std::fopen(path.c_str(), "rb");
++            const int game_error = errno;
++            const bool refused = !game && !path.empty() && Eden::FileExists(path);
++            if (game) {
++                std::fclose(game);
++                forwarded_game = path;
++            } else if (refused) {
++                launch_error = "Forwarded game not readable: " + path;
++            } else {
++                launch_error = "Forwarded game not found: " + (path.empty() ? forwarded.rom : path);
++            }
++            Eden::BootTrace::Line("forwarded game: %s (errno %d)", game ? "found" : refused ? "there, but refused" : "not found",
++                                  game ? 0 : game_error);
+         }
+         // A game that faulted early in its boot is restarted (at most four times per launch).
+         std::string relaunch_game;
+diff --git a/tools/check-elevation-startup.py b/tools/check-elevation-startup.py
+index 8cabe66..f462e39 100644
+--- a/tools/check-elevation-startup.py
++++ b/tools/check-elevation-startup.py
+@@ -5,7 +5,8 @@ from pathlib import Path
+ 
+ source = (Path(__file__).resolve().parents[1] / "headless/main.cpp").read_text()
+ main = source.index("int main(")
+-request = source.index("elevation::request", main)
++# The drives' helper (ReachDrives) is the last of the exchange, after elevation::request
++request = source.index("ReachDrives();", source.index("elevation::request", main))
+ prefix = source[main:request]
+ for forbidden in ("Stall::Start", "std::thread", "std::jthread", "pthread_create"):
+     assert forbidden not in prefix, f"{forbidden} starts before Lapy elevation"
