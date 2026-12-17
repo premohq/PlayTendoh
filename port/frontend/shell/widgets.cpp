@@ -64,6 +64,7 @@ namespace ps5shell
 			return; // the screen under a dialog: the dialog has the focus
 		m_ringAsked = true;
 		m_ringBox = m_drawing ? m_drawing->Placed(box) : box;
+		m_ringShows = m_drawing ? m_drawing->Alpha() : 1.0f;
 		m_ringRadius = radius;
 		m_ringGlow = glow;
 	}
@@ -118,7 +119,7 @@ namespace ps5shell
 		const float settle = 2.5f * std::sin(ui::ease::CubicOut(1 - m_ringPulse) * 3.14159265f) * (m_ringPulse > 0 ? 1.0f : 0.0f);
 		const Box box = Box{m_ring[0].value, m_ring[1].value, m_ring[2].value, m_ring[3].value}.Inset(-settle + m_ringPress.value);
 		const float radius = m_ring[4].value;
-		canvas.PushAlpha(m_ringAlpha);
+		canvas.PushAlpha(m_ringAlpha * m_ringShows);
 		// the glow in the element's own colour, breathing (±6 % over 2.4 s) while the focus rests
 		if (m_ringGlow >> 24)
 		{
@@ -400,6 +401,9 @@ namespace ps5shell
 	void Shell::DrawCover(Canvas& canvas, Game& game, const Box& box, bool focused, float lift, bool status)
 	{
 		const ui::Picture& picture = Cover(game);
+		// being read: a plain card in the game's colours, which its box art fades in over
+		const bool waiting = !picture.texture && !picture.failed;
+		const float arrived = picture.texture ? ui::ease::CubicOut((float)((m_now - picture.since) / kTextInSeconds)) : 0.0f;
 		Box drawn = box.Scaled(1.0f + lift);
 		// box art whole, never cut to the slot's shape: as wide or as tall as the slot lets it, on its floor
 		if (picture.texture && picture.width > 0 && picture.height > 0)
@@ -420,8 +424,10 @@ namespace ps5shell
 			// as a box from a shelf's size up (a list's small cover stays flat: its spine would be a hairline)
 			if (m_settings.ui.boxArt3d && box.w >= 100)
 			{
+				canvas.PushAlpha(arrived);
 				const Box front = DrawBox3d(canvas, picture, m_images->Get(ps5boxart::SpinePath(game.boxArt)), drawn, focused,
 					game.entry.ambient[0] ? game.entry.ambient[0] : picture.ambient[0]);
+				canvas.PopAlpha();
 				if (status)
 					StatusBadge(canvas, game, front, 0);
 				return;
@@ -437,16 +443,18 @@ namespace ps5shell
 		if (m_settings.ui.boxArt3d && box.w >= 100 && !picture.texture)
 			drawn = FitCase(drawn, CaseOf(m_side), spine);
 		canvas.Shadow(drawn, kRadiusCover, focused ? 26.0f : 12.0f, focused ? 60.0f : 30.0f, focused ? 0x99000000 : 0x73000000);
+		// its ground stays dark in a light theme too, as a picture's would, so the white name reads
+		const uint32_t ink = ui::LightTheme() ? kInk1Default : kInk1;
+		const uint32_t top = game.entry.ambient[0] ? ui::Mix(game.entry.ambient[0], 0xffffffff, 0.1f) : ui::Mix(Accent(), ink, 0.55f);
+		const uint32_t bottom = game.entry.ambient[1] ? game.entry.ambient[1] : ink;
+		if (arrived < 1)
+			canvas.LinearGradient(drawn, kRadiusCover, ui::SetAlpha(top, 1 - arrived * arrived), ui::SetAlpha(bottom, 1 - arrived * arrived), drawn.x, drawn.y,
+				drawn.x, drawn.Bottom());
 		if (picture.texture)
-			canvas.Image(picture.texture, drawn, kRadiusCover);
-		else
+			canvas.Image(picture.texture, drawn, kRadiusCover, ui::SetAlpha(0xffffffff, arrived));
+		else if (!waiting)
 		{
-			// no box art: a card in the game's colours (or the side's), the side's band, its icon and name;
-			// its ground stays dark in a light theme too, as a picture's would, so the white name reads
-			const uint32_t ink = ui::LightTheme() ? kInk1Default : kInk1;
-			const uint32_t top = game.entry.ambient[0] ? ui::Mix(game.entry.ambient[0], 0xffffffff, 0.1f) : ui::Mix(Accent(), ink, 0.55f);
-			const uint32_t bottom = game.entry.ambient[1] ? game.entry.ambient[1] : ink;
-			canvas.LinearGradient(drawn, kRadiusCover, top | 0xff000000, bottom | 0xff000000, drawn.x, drawn.y, drawn.x, drawn.Bottom());
+			// no box art: a card in the game's colours (or the side's), the side's band, its icon and name
 			canvas.PushClip(drawn, kRadiusCover);
 			const float band = drawn.h * 0.09f;
 			// the case's band: the Wii U's blue, the 3DS's white with red letters, the DS's grey, the Switch's red

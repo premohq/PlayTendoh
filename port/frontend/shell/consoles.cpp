@@ -286,11 +286,20 @@ namespace ps5shell
 		{
 			const System side = BarSide(i);
 			const float angle = kTau * i / kSides - kTau / 4;
-			const uint32_t colour = side == m_side ? Vivid(side) : ui::Mix(Vivid(side), kGroundLow, 0.25f);
+			const uint32_t colour = ui::Mix(ui::Mix(Vivid(side), kGroundLow, 0.25f), Vivid(side), FocusMix(FocusKey("the mark", (uint64_t)side), side == m_side));
 			DrawConsole(canvas, side, cx + std::cos(angle) * ring, cy + std::sin(angle) * ring, size, colour, kGround, second(side, colour),
 				ConsoleIcon(side, size));
 		}
-		DrawConsole(canvas, m_side, cx, cy, radius * 0.72f, Vivid(m_side), kGround, second(m_side, Vivid(m_side)), ConsoleIcon(m_side, radius * 0.72f));
+		auto middle = [&](System side, float shown) {
+			canvas.PushAlpha(shown);
+			DrawConsole(canvas, side, cx, cy, radius * 0.72f, Vivid(side), kGround, second(side, Vivid(side)), ConsoleIcon(side, radius * 0.72f));
+			canvas.PopAlpha();
+		};
+		// the console left's gives way to the next one's
+		const float mix = m_sideLeft ? m_sideMix.Value(m_now) : 1.0f;
+		if (mix < 1)
+			middle(*m_sideLeft, 1 - mix);
+		middle(m_side, mix);
 	}
 
 	void Shell::DrawDial(Canvas& canvas)
@@ -303,15 +312,16 @@ namespace ps5shell
 		// and the Timeline, a stop of its own after the last side (6.0)
 		int order[kSides + 1];
 		int shown = 0, open = 0;
+		const int stop = StopShown();
 		for (int i = 0; i < kSides; i++)
 		{
 			if (!SideShown(BarSide(i)))
 				continue;
-			if (BarSide(i) == m_side)
+			if (i == stop)
 				open = shown;
 			order[shown++] = i;
 		}
-		if (m_timelineStop)
+		if (stop == kTimelineBar)
 			open = shown;
 		order[shown++] = kTimelineBar;
 		if (m_dialTurn < 0)
@@ -334,17 +344,17 @@ namespace ps5shell
 			{
 				uint32_t dots[3];
 				TimelineStopColours(dots);
-				const bool lit = m_timelineStop && !m_orbitHome;
+				const float lit = FocusMix(FocusKey("the dial's timeline"), stop == kTimelineBar && !m_orbitHome);
 				for (uint32_t& dot : dots)
-					dot = lit ? dot : ui::Mix(dot, kGroundLow, 0.3f);
-				const uint32_t ink = lit ? 0xffffffff : ui::Mix(0xffffffff, kGroundLow, 0.45f);
-				DrawTimelineMark(canvas, x, y, size * (lit ? 1.15f : 1.0f), ink, dots);
+					dot = ui::Mix(ui::Mix(dot, kGroundLow, 0.3f), dot, lit);
+				const uint32_t ink = ui::Mix(0xffffffff, kGroundLow, 0.45f * (1 - lit));
+				DrawTimelineMark(canvas, x, y, size * (1 + 0.15f * lit), ink, dots);
 				continue;
 			}
 			const System side = BarSide(order[k]);
-			const bool lit = side == m_side && !m_orbitHome && !m_timelineStop;
-			const uint32_t colour = lit ? Vivid(side) : ui::Mix(Vivid(side), kGroundLow, 0.3f);
-			DrawConsole(canvas, side, x, y, size * (lit ? 1.15f : 1.0f), colour, kGround, Second(side, colour), ConsoleIcon(side, size));
+			const float lit = FocusMix(FocusKey("the dial's", (uint64_t)side), stop == order[k] && !m_orbitHome);
+			const uint32_t colour = ui::Mix(Vivid(side), kGroundLow, 0.3f * (1 - lit));
+			DrawConsole(canvas, side, x, y, size * (1 + 0.15f * lit), colour, kGround, Second(side, colour), ConsoleIcon(side, size));
 		}
 		const Box middle{cx - hub, cy - hub, hub * 2, hub * 2};
 		canvas.Rect(middle, hub, kHub);
@@ -355,7 +365,8 @@ namespace ps5shell
 			canvas.Ring(middle.Scaled(1.04f), hub * 1.04f, 3, nes);
 		else
 		{
-			const uint32_t accent = m_timelineStop ? 0xffffffff : Vivid(m_side);
+			const uint32_t own = m_sideLeft ? ui::Mix(Vivid(*m_sideLeft), Vivid(m_side), m_sideMix.Value(m_now)) : Vivid(m_side);
+			const uint32_t accent = ui::Mix(own, 0xffffffff, FocusMix(FocusKey("the dial's pointer"), m_timelineStop));
 			const Box pointer{cx + ring - 68, cy - 68, 136, 136};
 			canvas.Glow(pointer, 68, 40, ui::SetAlpha(accent, 0.33f));
 			canvas.Ring(pointer, 68, 3, accent);
@@ -380,14 +391,14 @@ namespace ps5shell
 		return width;
 	}
 
-	void Shell::DrawBareConsole(Canvas& canvas, System side, const Box& box, bool open)
+	void Shell::DrawBareConsole(Canvas& canvas, System side, const Box& box, float open)
 	{
 		// a side in the bar's carousel (6.0): only its controller as the mark draws it, on the bar's own
 		// ground; the open side's in its colour, the others in one quiet ink
 		const uint32_t quiet = ui::Mix(kText, kInk1, 0.55f) | 0xff000000;
-		const uint32_t colour = open ? Vivid(side) : quiet;
+		const uint32_t colour = ui::Mix(quiet, Vivid(side), open);
 		const uint32_t cut = kInk1 | 0xff000000;
-		DrawConsole(canvas, side, box.CentreX(), box.CentreY(), box.w, colour, cut, open ? Second(side, colour) : quiet, ConsoleIcon(side, box.w));
+		DrawConsole(canvas, side, box.CentreX(), box.CentreY(), box.w, colour, cut, ui::Mix(quiet, Second(side, Vivid(side)), open), ConsoleIcon(side, box.w));
 	}
 
 	// -- the later consoles' motifs: each one's own, in its colour, on the bubbles' places and speeds ----------

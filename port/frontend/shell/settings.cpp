@@ -4262,7 +4262,8 @@ namespace ps5shell
 		pane(rail, 34, light ? 0.46f : 0.34f, 0.9f);
 		// tr: above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
 		const std::string head = InGameSettings() ? m_gameName : TrF("{0} settings", SystemName(m_side));
-		canvas.Text(Style(kOverlineStyle), rail.x + 30, rail.y + 28, head, Tertiary(), railW - 60, 1);
+		// (the glass stays as the console changes: what is written on it goes and comes)
+		canvas.Text(Style(kOverlineStyle), rail.x + 30, rail.y + 28, head, ui::WithAlpha(Tertiary(), Shown()), railW - 60, 1);
 		const float railTop = rail.y + 66, railBottom = rail.Bottom() - 18, step = 58;
 		// Playtendeux's pages, the same on every side, under the side's past a line and their heading
 		int firstApp = -1;
@@ -4293,6 +4294,7 @@ namespace ps5shell
 			if (!m_onRows)
 				Focus(blob, blob.h * 0.5f);
 		}
+		canvas.PushAlpha(Shown());
 		if (firstApp > 0)
 		{
 			// the pages the same on every system (Language, Launcher, Backups...): the app's own
@@ -4312,6 +4314,7 @@ namespace ps5shell
 			const ui::TextBlock text = m_fonts.Layout(style, pages[i].title, item.w - 76, 2);
 			canvas.Text(text, item.x + 62, item.CentreY() - text.height * 0.5f, selected ? ink : kText);
 		}
+		canvas.PopAlpha();
 		canvas.PopClip();
 
 		// -- the page: a big title, then its rows on one sheet of glass --------------------------------------
@@ -4320,10 +4323,13 @@ namespace ps5shell
 		const float px = rail.Right() + 56, pw = 1920 - kSafeX - px;
 		const float ty = top - 14;
 		// above the title: the page a › page is on (the rail says whose settings these are)
-		if (sub)
-			canvas.Text(Style({20, ui::Weight::SemiBold, 1.0f, 3.0f, true}), px, ty + 6, current.title + "  ›", ui::SetAlpha(accent, 0.95f), pw, 1);
-		canvas.Text(Style({60, ui::Weight::Bold, 1.05f, -0.8f}), px, ty + 32, sub ? m_subTitle : current.title, kText, pw, 1);
-		canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), px, ty + 104, sub ? m_subLine : current.subtitle, Secondary(), pw, 1);
+		{
+			const Turning turning(*this, canvas);
+			if (sub)
+				canvas.Text(Style({20, ui::Weight::SemiBold, 1.0f, 3.0f, true}), px, ty + 6, current.title + "  ›", ui::SetAlpha(accent, 0.95f), pw, 1);
+			canvas.Text(Style({60, ui::Weight::Bold, 1.05f, -0.8f}), px, ty + 32, sub ? m_subTitle : current.title, kText, pw, 1);
+			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), px, ty + 104, sub ? m_subLine : current.subtitle, Secondary(), pw, 1);
+		}
 		auto rows = SettingRows(m_page);
 		m_settingRow = std::clamp(m_settingRow, 0, std::max(0, (int)rows.size() - 1));
 		const float ry = ty + 152;
@@ -4342,7 +4348,12 @@ namespace ps5shell
 		}
 		m_rowsScroll.Update(m_dt);
 		const float scroll = m_rowsScroll.value;
-		const Box sheet{px, ry, pw, std::min(available, std::max(rowH, content + 8))};
+		Box sheet{px, ry, pw, std::min(available, std::max(rowH, content + 8))};
+		if (m_sheetLeft > 0 && m_shown.Done(m_now))
+			m_sheetLeft = 0;
+		if (m_sheetLeft > 0)
+			sheet.h = m_sheetLeft + (sheet.h - m_sheetLeft) * Shown();
+		m_sheetDrawn = sheet.h;
 		// Where games were found: every place at once, a card each in a grid (discover.cpp)
 		if (sub && m_subPage == "foundplaces")
 		{
@@ -4359,6 +4370,7 @@ namespace ps5shell
 			pane(sheet, 30, light ? 0.52f : 0.40f, 1.0f);
 		}
 		canvas.PushClip(sheet, 30);
+		const Turning turning(*this, canvas);
 		const float labelScale = LabelScale(rows, pw);
 		// the highlight: gliding to the focused row, stretched while it moves
 		m_rowBlob.target = m_settingRow * rowH;

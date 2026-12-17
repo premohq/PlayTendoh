@@ -435,7 +435,6 @@ namespace ps5shell
 		if (!on)
 			return;
 		m_orbitHome = false;
-		m_feedback.Play(ui::Cue::Focus);
 		TimelineBuild(); // its card shows what the Timeline holds
 	}
 
@@ -451,8 +450,7 @@ namespace ps5shell
 			break;
 		case Button::Circle:
 			// back to the console it was turned from
-			m_timelineStop = false;
-			m_feedback.Play(ui::Cue::Back);
+			TurnTo(BarIndex(m_side), -1, ui::Cue::Back);
 			break;
 		case Button::Left:
 		case Button::Right:
@@ -480,6 +478,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(1));
 		if (orbit)
 			DrawWordmark(canvas, x, 72, 38, kText);
+		const Turning turning(*this, canvas);
 		// tr: the overline of the Timeline's card in the console lists: it is the library's museum
 		canvas.Text(Style(kOverlineStyle), x, top, Tr("Museum"), Secondary(), width, 1);
 		const ui::TextBlock title = canvas.Text(Style({92, ui::Weight::Bold, 1.0f, -1.0f}), x, top + 32, Tr("Timeline"), kText, width, 1);
@@ -910,7 +909,8 @@ namespace ps5shell
 				// an empty shelf: its side, with its own words on where its games go
 				const System side = shelf.side;
 				Show(ScreenId::Library);
-				SwitchSide(side);
+				m_feedback.Play(ui::Cue::Select);
+				ChangeSide(side);
 			}
 			break;
 		case Button::Circle:

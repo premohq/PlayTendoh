@@ -52,7 +52,7 @@ namespace ps5shell
 		m_status.autoLaunchFrontend = false;
 		m_orbitHome = false;
 		if (side != m_side)
-			SwitchSide(side);
+			ChangeSide(side);
 		else
 			Show(ScreenId::Library);
 	}
@@ -62,7 +62,7 @@ namespace ps5shell
 		const uint64_t title = game.entry.game.titleId;
 		m_orbitHome = false;
 		if (side != m_side)
-			SwitchSide(side);
+			ChangeSide(side);
 		m_libraryFocusTitle = title;
 		LibraryRefresh();
 		m_libraryZone = 2;
@@ -113,6 +113,7 @@ namespace ps5shell
 		m_orbitHome = home;
 		if (home)
 			m_timelineStop = false;
+		Arrive(home ? -1 : 1);
 		m_feedback.Play(home ? ui::Cue::Select : ui::Cue::Back);
 		if (!home)
 			return;
@@ -254,26 +255,16 @@ namespace ps5shell
 		canvas.Rect(screen, 0, kNight);
 		if (m_settings.ui.gamePictures && !m_settings.ui.highContrast)
 		{
-			auto picture = [&](const std::string& path, float alpha) {
-				if (path.empty() || alpha <= 0)
-					return;
-				// a game's own moment as it is, however small its console's screen; a cover softened, not stretched
-				const bool shot = path.find("/states/") != std::string::npos || path.find("/snaps/") != std::string::npos;
-				const bool sharp = shot || m_images->Get(path).width >= 960;
-				const ui::Picture& p = m_images->Get(path, !sharp);
-				if (p.texture)
-					canvas.ImageCover(p.texture, p.width, p.height, screen, 0, ui::SetAlpha(0xffffffff, alpha));
-			};
-			picture(m_backdropOld, 1 - pictureMix);
-			picture(m_backdrop, pictureMix);
+			DrawBackdropPictures(canvas, pictureMix, 1);
 		}
 		// the dark shade that keeps it from distracting, darkest beside the dial and at the foot
 		canvas.Rect(screen, 0, ui::SetAlpha(kNight, 0.7f));
 		canvas.LinearGradient(screen, 0, kNight, ui::SetAlpha(kNight, 0), 0, 0, 1150, 0);
 		canvas.LinearGradient(screen, 0, ui::SetAlpha(kNight, 0.55f), ui::SetAlpha(kNight, 0), 0, 0, 0, 200);
 		canvas.LinearGradient(screen, 0, ui::SetAlpha(kNight, 0), ui::SetAlpha(kNight, 0.9f), 0, 626, 0, 1080);
-		const uint32_t glow = m_orbitHome ? Rgb(0xff7043) : Accent();
-		canvas.RadialGradient(screen, 0, ui::SetAlpha(glow, 0.26f), ui::SetAlpha(glow, 0), m_orbitHome ? 90.0f : 440.0f, 540, 420, 420);
+		const float home = FocusMix(FocusKey("orbit's light"), m_orbitHome); // from the pointer to the middle, and back
+		const uint32_t glow = ui::Mix(Accent(), Rgb(0xff7043), home);
+		canvas.RadialGradient(screen, 0, ui::SetAlpha(glow, 0.26f), ui::SetAlpha(glow, 0), 440 - 350 * home, 540, 420, 420);
 		canvas.Grain(screen, Wash(0.05f));
 	}
 
@@ -286,6 +277,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(0));
 		DrawWordmark(canvas, x, 72, 38, kText);
 		canvas.PopAlpha();
+		const Turning turning(*this, canvas); // the rest is the console's
 		std::string kicker, stateTitle, stateText;
 		std::vector<std::string> buttons;
 		const bool state = !m_orbitHome && LibraryState(kicker, stateTitle, stateText, buttons);

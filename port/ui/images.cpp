@@ -240,7 +240,7 @@ namespace ui
 		return done;
 	}
 
-	void Images::Update()
+	void Images::Update(double now)
 	{
 		m_frame++;
 		if (m_uploads)
@@ -268,6 +268,7 @@ namespace ui
 				{
 					picture.width = done.width;
 					picture.height = done.height;
+					picture.since = now;
 					picture.texture = m_gfx.CreateTexture(done.width, done.height, done.rgba.data());
 				}
 			}

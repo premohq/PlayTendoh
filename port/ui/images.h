@@ -32,6 +32,7 @@ namespace ui
 		int width = 0, height = 0;
 		uint32_t ambient[2] = {}; // RGBA; 0 until known
 		bool failed = false;	  // it could not be read
+		double since = -1e9;	  // when it got there (Update's clock): it fades in from then
 	};
 
 	class Images
@@ -46,7 +47,7 @@ namespace ui
 		// A picture whose file changed (a cover downloaded again): read again the next time it is asked for
 		void Forget(const std::string& path);
 		// The decoded pictures onto the GPU (a few a frame), and the least recently drawn let go of
-		void Update();
+		void Update(double now);
 		// The worker stopped and joined, every texture destroyed
 		void Stop();
 		// While false, nothing new is uploaded (the launch's flight: no uploads during motion)

@@ -177,6 +177,9 @@ namespace ps5shell
 		void Update(const ui::Actions& actions);
 		void Draw(Canvas& canvas);
 		void DrawBackdrop(Canvas& canvas);
+		const ui::Picture& BackdropPicture(const std::string& path); // a game's picture as the layout shows it behind the page
+		void DrawBackdropPictures(Canvas& canvas, float mix, float alpha); // the one before's, fading into the open one's
+		bool BackdropReady(const std::string& path); // and whether it can be faded to (loaded, or there is none)
 		void DrawBubbles(Canvas& canvas, float alpha); // the Wii U side's motif, rising
 		void DrawWaves(Canvas& canvas, float alpha);   // the 3DS side's, rolling
 		void DrawPixels(Canvas& canvas, float alpha);  // the DS side's, rounded pixels rising
@@ -186,7 +189,7 @@ namespace ps5shell
 		void DrawBar(Canvas& canvas, bool tabs);
 		void DrawMark(Canvas& canvas, float cx, float cy, float radius); // the top left's: every console's controller in a ring
 		float DrawWordmark(Canvas& canvas, float x, float centreY, float height, uint32_t colour); // the logo's name; its width
-		void DrawBareConsole(Canvas& canvas, System side, const Box& box, bool open); // a side's in the bar's carousel: its controller (consoles.cpp)
+		void DrawBareConsole(Canvas& canvas, System side, const Box& box, float open); // a side's in the bar's carousel: its controller (consoles.cpp)
 		const ui::Picture* ConsoleIcon(System side, float size); // its icon at about size wide, once on the GPU (consoles.cpp)
 		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints);
 		void DrawOverlays(Canvas& canvas);
@@ -262,7 +265,13 @@ namespace ps5shell
 		// the side's folder looked through again, its list replaced with what is found (also one a network
 		// share's that this session kept the last look of, #75)
 		void LookForGames();
-		uint32_t Accent() const { return AccentOf(m_side); }
+		// the open side's colour, gliding from the one before's as the console changes (OpenSide); another side's
+		// (AsSide) as it is
+		uint32_t Accent() const
+		{
+			const uint32_t own = AccentOf(m_side);
+			return m_side == m_openSide && !m_sideMix.Done(m_now) ? ui::Mix(m_accentFrom, own, m_sideMix.Value(m_now)) : own;
+		}
 		static uint32_t AccentOf(System side)
 		{
 			// a later side's own colour (ps5retro::kSystems), darker on a light theme's ground, as the first
@@ -285,8 +294,40 @@ namespace ps5shell
 		}
 		uint64_t& LastGame(System side) { return side == System::WiiU ? m_settings.lastGame : Handheld(side).lastGame; }
 		std::vector<uint64_t>& RecentOf(System side) { return side == System::WiiU ? m_settings.recent : Handheld(side).recent; }
-		void OpenSide(System side, bool first);
-		void SwitchSide(System side);
+		void OpenSide(System side, bool first, ScreenId tab = ScreenId::Library);
+		// The console lists (the bar's carousel, Orbit's dial) turned to another stop, a side by its place in the
+		// bar or the Timeline (kTimelineBar): what is shown leaves, the change is made once it is out of sight
+		// (ChangeTo), and the new stop's arrives, while the bar and the dial go on turning
+		void TurnTo(int stop, int step, ui::Cue cue = ui::Cue::Select);
+		void SwitchSide(System side); // turned to a side, the way it lies from here
+		void ChangeTo(int stop);
+		void ChangeSide(System side); // a side opened now, its content arriving
+		void PollTurn();
+		void Arrive(int step); // the content comes in, from where that step leads
+		// the stop the bar and the dial show: the one being turned to, already
+		int StopShown() const { return m_turnTo ? *m_turnTo : m_timelineStop ? kTimelineBar : BarIndex(m_side); }
+		// How much of the console's own content shows as the console changes (1: all of it), and how far it has
+		// slid; a part of a screen drawn inside a Turning goes and comes with it
+		float Shown() const { return m_shown.Value(m_now); }
+		struct Turning
+		{
+			Canvas& canvas;
+			Turning(const Shell& shell, Canvas& on) : canvas(on)
+			{
+				canvas.PushAlpha(shell.Shown());
+				canvas.PushOffset(shell.m_shownFrom * (1 - shell.Shown()), 0);
+			}
+			~Turning()
+			{
+				canvas.PopOffset();
+				canvas.PopAlpha();
+			}
+			Turning(const Turning&) = delete;
+			Turning& operator=(const Turning&) = delete;
+		};
+		// the open side's emulator asked for its games; a side of the same program as one still looking waits for it
+		void PrepareSide();
+		void TakeList(); // what the side's scan found, into the catalogue
 		void LoadGames();
 		void PollGames();
 		void PollCore(); // Cemu's library, loading beside the launcher (ps5emu::StartCore): ready, or why not
@@ -547,6 +588,7 @@ namespace ps5shell
 
 		void LibraryUpdate(const ui::Press& press);
 		void LibraryDraw(Canvas& canvas);
+		void DrawFoot(Canvas& canvas, bool list);
 		void LibraryRefresh(); // the filter, the sort and Recently played again
 		void SurpriseMe();	   // Sort's last choice: the focus on a game of the list, by chance
 		int LibraryGame() const;
@@ -793,6 +835,8 @@ namespace ps5shell
 		std::function<void(System)> m_prepare;
 		std::optional<System> m_prepared;
 		System m_side = System::WiiU;
+		std::vector<System> m_scansLeft; // the sides left while they were looked through: each list taken as its look ends
+		bool m_prepareWaits = false;	 // the open side's look waits for the other Switch's, its program's (PollGames)
 
 		ui::Gfx m_gfx;
 		ui::Fonts m_fonts;
@@ -835,6 +879,9 @@ namespace ps5shell
 		float m_ringRadius = 0;
 		uint32_t m_ringGlow = 0;
 		float m_ringAlpha = 0;
+		float m_ringShows = 1; // as much as what has the focus does, while that fades
+		ui::Tween m_foot;	   // the Library list's fade at the page's foot (DrawFoot), and the frame it was drawn last
+		uint64_t m_footFrame = 0;
 		float m_ringPulse = 0; // the focus lens's settle as it lands somewhere new (widgets.cpp)
 		// frames since a direction or a button was pressed: the focus moving then is a step the lens glides
 		// to; moving any other time it is the page under it moving (a scroll, a screen arriving), carried
@@ -863,7 +910,17 @@ namespace ps5shell
 		};
 		std::vector<Bubble> m_bubbles;
 		float m_wavePhase[3] = {}; // the 3DS's three waves
-		ui::Tween m_sideMix; // switching sides: the backdrop cross-fades
+		// switching sides: the backdrop, its motif and the side's colour glide from the side being left's
+		ui::Tween m_sideMix;
+		std::optional<System> m_sideLeft; // none at the first side opened: the backdrop comes up from the dark
+		System m_openSide = System::WiiU; // the side m_sideMix is for (m_side is another's for a moment in AsSide)
+		uint32_t m_accentFrom = 0;
+		// and the content leaves and arrives (TurnTo)
+		ui::Tween m_shown{1, 1};
+		float m_shownFrom = 0; // where it slides to and from, in layout units
+		double m_arriveBy = -1; // it waits for the console's first look to end, until then at the latest (-1: it does not)
+		std::optional<int> m_turnTo;
+		int m_turnStep = 1;
 
 		// what the backdrop is asked to show (the focused game's picture and colours)
 		void WantBackdrop(Game* game);
@@ -954,6 +1011,9 @@ namespace ps5shell
 		ui::Spring m_railScroll;
 		static const char* RetroThumbnails(int side); // a libretro side's folder in libretro's thumbnails (shell.cpp)
 		std::string RetroCover(const ps5emu::Game& game);
+		// the rows' sheet: as tall as it was last drawn, and as it was under the console before (0: no change),
+		// which its height glides from as the console changes
+		float m_sheetDrawn = 0, m_sheetLeft = 0;
 		ui::Spring m_railBlob, m_rowBlob; // Settings' liquid highlights: the page open, the row focused
 		ui::Spring m_rowsScroll; // Settings' rows, gliding to keep the focus in sight
 		std::string m_rowsScrollPage; // the page they were on: a new one starts at its top

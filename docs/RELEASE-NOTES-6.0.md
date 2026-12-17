@@ -10,6 +10,8 @@ Everything since 5.1.0 (28 October 2026).
   marks are RetroArch's XMB Monochrome icons.
 - **Liquid glass** on every screen: panels blur and bend what is behind them, and the focus glides from one
   item to the next instead of snapping.
+- **Switching consoles is one move:** a console's games slide out and the next one's slide in, its colours
+  and picture gliding with them, in the Library and in Settings.
 - **Calmer sound:** a new, quieter launcher piece ("Drift") and soft, dry menu sounds at about half their
   old level. The end of a list no longer buzzes.
 - Soft haptic ticks as you move through the launcher.

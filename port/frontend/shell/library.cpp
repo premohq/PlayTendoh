@@ -650,10 +650,24 @@ namespace ps5shell
 			m_libraryFocusTitle = m_games[LibraryGame()].entry.game.titleId;
 	}
 
+	void Shell::DrawFoot(Canvas& canvas, bool list)
+	{
+		// the list fades into the page under its last row seen, over the hints; from one console's list to the
+		// next's it stays, as the page does
+		if (m_footFrame + 1 != m_frames)
+			m_foot.Snap(list ? 1.0f : 0.0f);
+		else if (list != (m_foot.to > 0))
+			m_foot.Go(list ? 1.0f : 0.0f, m_now, m_settings.ui.reduceMotion ? kReducedSeconds : kTextInSeconds);
+		m_footFrame = m_frames;
+		if (const float shown = m_foot.Value(m_now); shown > 0)
+			canvas.LinearGradient({0, 880, 1920, 200}, 0, ui::SetAlpha(kInk0, 0), ui::SetAlpha(kInk0, shown), 0, 880, 0, 1020);
+	}
+
 	void Shell::LibraryDraw(Canvas& canvas)
 	{
 		if (m_timelineStop)
 		{
+			DrawFoot(canvas, false);
 			TimelineStopDraw(canvas); // the console lists' Timeline (timeline.cpp)
 			return;
 		}
@@ -668,6 +682,8 @@ namespace ps5shell
 			std::vector<std::string> buttons;
 			if (LibraryState(kicker, title, text, buttons))
 			{
+				DrawFoot(canvas, m_arriveBy >= 0 && m_foot.to > 0); // (kept while a new console's first games are found)
+				const Turning turning(*this, canvas);
 				LibraryStateDraw(canvas);
 				return;
 			}
@@ -701,6 +717,7 @@ namespace ps5shell
 		const float scroll = m_libraryScroll.value;
 
 		canvas.PushAlpha(Enter(1));
+		std::optional<Turning> turning(std::in_place, *this, canvas); // what is the console's goes and comes with it
 		canvas.PushClip({0, 116, 1920, 964});
 		canvas.PushOffset(0, -scroll);
 		const ui::TextStyle heading = Style({32, ui::Weight::SemiBold, 1.0f});
@@ -945,8 +962,9 @@ namespace ps5shell
 		canvas.PopOffset();
 		canvas.PopClip();
 
-		// the list fades into the page under its last row seen, over the hints
-		canvas.LinearGradient({0, 880, 1920, 200}, 0, ui::SetAlpha(kInk0, 0), ui::SetAlpha(kInk0, 1), 0, 880, 0, 1020);
+		turning.reset();
+		DrawFoot(canvas, true);
+		turning.emplace(*this, canvas);
 		const float viewTop = std::max(listTop - scroll, 196.0f), view = 960 - viewTop;
 		if (m_settings.ui.librarySort[side] == 1 && m_shelf.size() > 12 && view > 160)
 		{
@@ -986,6 +1004,7 @@ namespace ps5shell
 				canvas.Rect({x, viewTop + (view - thumb) * seen / std::max(1.0f, content - view), 4, thumb}, 2, Wash(0.4f));
 			}
 		}
+		turning.reset();
 		canvas.PopAlpha();
 	}
 }

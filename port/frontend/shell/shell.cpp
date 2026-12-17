@@ -335,7 +335,7 @@ namespace ps5shell
 		ps5saves::Finish(); // a backup or restore running finishes first
 		const double waitFrom = host.clock();
 		bool waited = false;
-		while (SystemScanning() && !m_failed)
+		while ((SystemScanning() || !m_scansLeft.empty()) && !m_failed)
 		{
 			if (!waited)
 				ps5log::Line("[launcher] waiting for the library's scan to finish");
@@ -490,6 +490,7 @@ namespace ps5shell
 		if (m_frames % 60 == 0)
 			std::erase_if(m_focusLooks, [this](const auto& look) { return m_frames - look.second.frame > 30; });
 		Update(actions);
+		PollTurn();
 		if (m_status.coreStarting)
 			PollCore();
 		PollGames();
@@ -528,7 +529,7 @@ namespace ps5shell
 		}
 
 		m_images->SetUploads(!m_launch.active);
-		m_images->Update();
+		m_images->Update(m_now);
 		m_list.Clear();
 		Canvas canvas(m_list, m_fonts);
 		Draw(canvas);
@@ -618,6 +619,9 @@ namespace ps5shell
 			if (m_launch.active || m_capture.active)
 				break;
 			m_handlingRepeat = press.repeat;
+			// anything but the next console: the one being turned to opens first
+			if (m_turnTo && press.button != Button::L1 && press.button != Button::R1 && press.button != Button::Touchpad)
+				ChangeTo(*m_turnTo);
 			if (OverlayUpdate(press))
 				continue;
 			const bool tabbed = m_screen == ScreenId::Library || m_screen == ScreenId::Settings;
@@ -748,47 +752,58 @@ namespace ps5shell
 		}
 	}
 
-	void Shell::OpenSide(System side, bool first)
+	void Shell::PrepareSide()
 	{
+		m_prepareWaits = false;
+		m_prepare(m_side);
+		m_prepared = m_side;
+		// A and B chosen for every side before Cemu was up (Make it yours): the Wii U players' now
+		if (IsWiiU() && m_status.coreReady && m_settings.wiiuFaceLayout)
+		{
+			for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+				ps5emu::SetFaceLayout(player, m_settings.wiiuFaceLayout == 1 ? ps5emu::FaceLayout::Nintendo : ps5emu::FaceLayout::PlayStation);
+			m_settings.wiiuFaceLayout = 0;
+			SaveSettings();
+		}
+	}
+
+	void Shell::OpenSide(System side, bool first, ScreenId tab)
+	{
+		m_turnTo.reset();
+		const System left = m_side;
+		const uint32_t from = Accent();
 		if (m_prepared != side)
 		{
-			if (m_prepared)
-			{
-				// the side being left finishes looking for games first
-				const System leaving = m_side;
-				m_side = *m_prepared;
-				while (SystemScanning() && !m_failed)
-					Frame();
-				m_side = leaving;
-			}
+			// the side being left goes on looking for its games: they are taken as its look ends (PollGames)
+			if (m_prepared && !m_prepareWaits && SystemScanning() && std::find(m_scansLeft.begin(), m_scansLeft.end(), left) == m_scansLeft.end())
+				m_scansLeft.push_back(left);
 			m_side = side;
 			m_games.clear();
 			m_listed = false;
-			if (!first || m_frames > 0)
-			{
-				// what is happening shows while the side starts (Cemu takes a few seconds)
-				Show(ScreenId::Library);
-				Frame();
-			}
-			m_prepare(side);
-			m_prepared = side;
-			// A and B chosen for every side before Cemu was up (Make it yours): the Wii U players' now
-			if (side == System::WiiU && m_status.coreReady && m_settings.wiiuFaceLayout)
-			{
-				for (int player = 0; player < ps5pad::kMaxPlayers; player++)
-					ps5emu::SetFaceLayout(player, m_settings.wiiuFaceLayout == 1 ? ps5emu::FaceLayout::Nintendo : ps5emu::FaceLayout::PlayStation);
-				m_settings.wiiuFaceLayout = 0;
-				SaveSettings();
-			}
+			// (the two Switches' games are looked for by one program, one side at a time)
+			m_prepareWaits = IsSwitch() && m_prepared && ps5eden::Scanning();
+			if (!m_prepareWaits)
+				PrepareSide();
 		}
-		const bool changed = m_side != side || first;
+		else
+			m_prepareWaits = false; // back before its look was asked for
 		m_side = side;
+		std::erase(m_scansLeft, side);
 		m_settings.ui.lastSide = SideName(side);
 		SaveSettings();
 		LoadGames();
-		m_feedback.SetLight(Accent());
-		if (changed)
-			m_sideMix.Go(1, m_now, m_settings.ui.reduceMotion ? kReducedSeconds : kAmbientSeconds), m_sideMix.from = 0;
+		// what that took is no part of the motion: it goes on from here
+		m_now = m_lastFrame = TheHost().clock();
+		m_feedback.SetLight(AccentOf(side));
+		if (left != side || first)
+		{
+			// the colours glide from the side left's; at the first, the backdrop comes up from the dark
+			m_sideLeft = first ? std::nullopt : std::optional<System>(left);
+			m_accentFrom = first ? AccentOf(side) : from;
+			m_sideMix.Snap(0);
+			m_sideMix.Go(1, m_now, m_settings.ui.reduceMotion ? kReducedSeconds : kAmbientSeconds, ui::ease::InOut);
+		}
+		m_openSide = side;
 		// the Library, on the game this side had in focus, else the one played last (6.1): in Recently
 		// played, where that game is first (the list, when nothing was played yet)
 		m_libraryZone = 0;
@@ -797,7 +812,7 @@ namespace ps5shell
 		m_search.clear();
 		m_stateButton = 0;
 		LibraryRefresh();
-		m_tab = ScreenId::Library;
+		m_tab = tab;
 		Show(m_tab);
 	}
 
@@ -826,7 +841,10 @@ namespace ps5shell
 			return;
 		// the side open was hidden: the first one shown, opened where a side is (Settings stays Settings)
 		if (m_prepared && m_screen != ScreenId::Welcome && m_screen != ScreenId::Setup && m_screen != ScreenId::WhatsNew)
-			SwitchSide(FirstShownSide());
+		{
+			m_feedback.Play(ui::Cue::Select);
+			ChangeSide(FirstShownSide());
+		}
 		else
 			m_side = FirstShownSide();
 	}
@@ -845,28 +863,109 @@ namespace ps5shell
 		ps5log::Line("[ui] theme: {}", theme.id.empty() ? std::string("Light (the default)") : theme.id);
 	}
 
+	// how far the console's content slides as it leaves and arrives
+	constexpr float kTurnSlide = 48;
+
 	void Shell::SwitchSide(System side)
 	{
-		m_timelineStop = false;
-		if (side == m_side)
+		const int stop = BarIndex(side), from = m_timelineStop ? kSides : BarIndex(m_side);
+		TurnTo(stop, stop < from ? -1 : 1);
+	}
+
+	void Shell::TurnTo(int stop, int step, ui::Cue cue)
+	{
+		if (stop == StopShown())
 			return;
-		m_feedback.Play(ui::Cue::Select);
-		// where the side being left was, for coming back to it
-		m_sideFocus[SideIndex()] = LibraryGame() >= 0 ? m_games[LibraryGame()].entry.game.titleId : 0;
-		// the same tab on the other side
-		const ScreenId tab = m_screen == ScreenId::Settings ? ScreenId::Settings : ScreenId::Library;
-		OpenSide(side, false);
-		ShowTab(tab);
-		if (tab == ScreenId::Settings)
+		m_feedback.Play(cue);
+		const bool still = m_settings.ui.reduceMotion;
+		m_turnStep = step;
+		m_barFocus = stop;
+		if (stop == (m_timelineStop ? kTimelineBar : BarIndex(m_side)))
 		{
-			// the same page where the side has it
-			const auto pages = SettingsPages();
-			if (std::none_of(pages.begin(), pages.end(), [this](const SettingsPage& page) { return page.id == m_page; }))
-				m_page = pages.front().id;
+			// turned back before it had gone
+			m_turnTo.reset();
+			m_sheetLeft = 0;
+			m_shown.Go(1, m_now, still ? kReducedSeconds : kTextInSeconds);
+			return;
 		}
-		// the focus on the side's games (or pages)
-		m_onBar = false;
-		m_barFocus = BarIndex(m_side);
+		m_arriveBy = -1;
+		if (!m_turnTo)
+		{
+			m_shownFrom = still ? 0 : -step * kTurnSlide;
+			m_shown.Go(0, m_now, kTextOutSeconds, ui::ease::CubicOut);
+		}
+		m_turnTo = stop;
+	}
+
+	void Shell::PollTurn()
+	{
+		// what was shown has gone: the change is made now, its work out of sight
+		if (m_turnTo && m_shown.Done(m_now))
+			ChangeTo(*m_turnTo);
+		// a console not seen before: its games as its look finds them, not a word about looking for them for a
+		// moment first; a longer look says so
+		if (m_arriveBy >= 0 && (!m_games.empty() || !m_scanning || m_now >= m_arriveBy))
+			Arrive(m_turnStep);
+	}
+
+	void Shell::ChangeTo(int stop)
+	{
+		if (stop == kTimelineBar)
+		{
+			m_turnTo.reset();
+			TimelineStop(true);
+			Arrive(m_turnStep);
+		}
+		else
+			ChangeSide(BarSide(stop));
+	}
+
+	void Shell::ChangeSide(System side)
+	{
+		m_turnTo.reset();
+		m_timelineStop = false;
+		if (side != m_side)
+		{
+			// where the side being left was, for coming back to it
+			m_sideFocus[SideIndex()] = LibraryGame() >= 0 ? m_games[LibraryGame()].entry.game.titleId : 0;
+			// the same tab on the other side
+			const ScreenId tab = m_screen == ScreenId::Settings ? ScreenId::Settings : ScreenId::Library;
+			const float sheet = m_sheetDrawn;
+			OpenSide(side, false, tab);
+			if (tab == ScreenId::Settings)
+			{
+				m_sheetLeft = sheet; // its rows' glass glides to the new page's height
+				m_rowsScrollPage.clear();
+				// the same page where the side has it, its list in focus
+				const auto pages = SettingsPages();
+				if (std::none_of(pages.begin(), pages.end(), [this](const SettingsPage& page) { return page.id == m_page; }))
+					m_page = pages.front().id;
+				m_onRows = false;
+				m_settingRow = 0;
+				m_subPage.clear();
+				m_subParents.clear();
+			}
+			// the focus on the side's games (or pages)
+			m_onBar = false;
+			m_barFocus = BarIndex(m_side);
+			if (tab == ScreenId::Library && m_games.empty() && m_scanning)
+			{
+				m_shown.Snap(0);
+				m_arriveBy = m_now + kScreenSeconds; // PollTurn's
+				return;
+			}
+		}
+		Arrive(m_turnStep);
+	}
+
+	void Shell::Arrive(int step)
+	{
+		const bool still = m_settings.ui.reduceMotion;
+		m_arriveBy = -1;
+		m_shownFrom = still ? 0 : step * kTurnSlide;
+		if (m_shown.to > 0) // (from where the one before it is, when that is still going)
+			m_shown.Snap(0);
+		m_shown.Go(1, m_now, still ? kReducedSeconds : kScreenSeconds);
 	}
 
 	void Shell::MakeGame(Game& game, const ps5catalog::Entry& entry)
@@ -960,17 +1059,20 @@ namespace ps5shell
 		return ps5eden::CoverPath(game);
 	}
 
+	void Shell::TakeList()
+	{
+		ps5catalog::Replace(CatalogSide(), IsRetro() ? ps5retro::ListGames(SideIndex()) : Is3ds() ? ps5azahar::ListGames() : IsDs() ? ps5melonds::ListGames() : IsSwitch() ? ps5eden::ListGames(IsSwitch2()) : ps5emu::ListGames());
+		ps5catalog::Migrate(CatalogSide(), RecentOf(m_side));
+		ps5catalog::Save();
+	}
+
 	void Shell::LoadGames()
 	{
 		if (IsRetro()) m_status.noticeRetro[ps5retro::Slot(SideIndex())] = ps5retro::Available(SideIndex(), m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend) ? ps5retro::ScanError(SideIndex()) : Tr("This system's emulator is not in this copy of Playtendeux.");
 		m_scanning = CoreReady() && SystemScanning();
 		// a side not looked through this session (a network share's folder, #75) keeps the list of its last look
 		if (CoreReady() && !m_scanning && !m_status.lastLook[SideIndex()])
-		{
-			ps5catalog::Replace(CatalogSide(), IsRetro() ? ps5retro::ListGames(SideIndex()) : Is3ds() ? ps5azahar::ListGames() : IsDs() ? ps5melonds::ListGames() : IsSwitch() ? ps5eden::ListGames(IsSwitch2()) : ps5emu::ListGames());
-			ps5catalog::Migrate(CatalogSide(), RecentOf(m_side));
-			ps5catalog::Save();
-		}
+			TakeList();
 		// what is on screen keeps its place
 		if (LibraryGame() >= 0)
 			m_libraryFocusTitle = m_games[LibraryGame()].entry.game.titleId;
@@ -1051,8 +1153,32 @@ namespace ps5shell
 
 	void Shell::PollGames()
 	{
-		if (m_scanning && !SystemScanning())
+		// a side left while it was looked through: what was found, taken as its look ends
+		for (size_t i = 0; i < m_scansLeft.size();)
+		{
+			bool ended = false;
+			AsSide(m_scansLeft[i], [&] {
+				ended = !SystemScanning();
+				if (ended && CoreReady() && !m_status.lastLook[SideIndex()])
+					TakeList();
+			});
+			if (ended)
+				m_scansLeft.erase(m_scansLeft.begin() + i);
+			else
+				i++;
+		}
+		if (m_prepareWaits && !ps5eden::Scanning() && !m_launch.active)
+		{
+			PrepareSide();
 			LoadGames();
+		}
+		if (m_scanning && !SystemScanning())
+		{
+			const bool none = m_games.empty();
+			LoadGames();
+			if (none && m_screen == ScreenId::Library && !m_timelineStop && !m_orbitHome && m_arriveBy < 0 && !m_turnTo)
+				Arrive(0); // the first games in place of the words about looking for them
+		}
 		// a Switch game's cover read from its file after the list was shown: its game looks again
 		if (IsSwitch() && ps5eden::CoverArrivals() != m_switchCoverArrivals)
 		{
@@ -1690,7 +1816,7 @@ namespace ps5shell
 			if (m_tab == ScreenId::Library)
 				ring.push_back(kTimelineBar);
 			const int count = (int)ring.size();
-			const int now = m_timelineStop ? kTimelineBar : BarIndex(m_side);
+			const int now = StopShown();
 			const int at = (int)(std::find(ring.begin(), ring.end(), now) - ring.begin());
 			if (count < 2 || at >= count)
 			{
@@ -1700,15 +1826,7 @@ namespace ps5shell
 			const int next = ring[((at + step) % count + count) % count];
 			if (m_onBar && (m_barFocus < kSides || m_barFocus == kTimelineBar))
 				m_barFocus = next;
-			if (next == kTimelineBar)
-				TimelineStop(true);
-			else if (BarSide(next) == m_side)
-			{
-				m_timelineStop = false;
-				m_feedback.Play(ui::Cue::Focus);
-			}
-			else
-				SwitchSide(BarSide(next));
+			TurnTo(next, step, next == kTimelineBar || BarSide(next) == m_side ? ui::Cue::Focus : ui::Cue::Select);
 			return true;
 		}
 		if (press.button == Button::L2 || press.button == Button::R2)
@@ -1730,19 +1848,10 @@ namespace ps5shell
 		{
 			// the next console (6.0: the Timeline is a stop on the console lists, no longer the touchpad's);
 			// from the Timeline's stop, the first
-			if (m_timelineStop)
-			{
-				const System first = FirstShownSide();
-				if (first == m_side)
-				{
-					m_timelineStop = false;
-					m_feedback.Play(ui::Cue::Focus);
-				}
-				else
-					SwitchSide(first);
-			}
+			if (const int now = StopShown(); now == kTimelineBar)
+				TurnTo(BarIndex(FirstShownSide()), 1);
 			else if (SidesShown() > 1)
-				SwitchSide(NextShownSide(m_side));
+				TurnTo(BarIndex(NextShownSide(BarSide(now))), 1);
 			else
 				m_feedback.Play(ui::Cue::Denied);
 			return true;
@@ -1788,10 +1897,15 @@ namespace ps5shell
 			if (m_barFocus == kTimelineBar)
 			{
 				// the Timeline's stop, on the Library, its card in focus
-				if (m_tab != ScreenId::Library)
-					ShowTab(ScreenId::Library);
-				TimelineStop(true);
 				m_onBar = false;
+				if (m_tab != ScreenId::Library)
+				{
+					ShowTab(ScreenId::Library);
+					TimelineStop(true);
+					m_feedback.Play(ui::Cue::Focus);
+				}
+				else
+					TurnTo(kTimelineBar, 1, ui::Cue::Focus);
 			}
 			else if (m_barFocus < kSides && (BarSide(m_barFocus) != m_side || m_timelineStop))
 				SwitchSide(BarSide(m_barFocus));
@@ -1897,8 +2011,7 @@ namespace ps5shell
 			int order[kSides + 1];
 			int shown = 0, anchor = 0;
 			const int anchorBar = m_onBar && (m_barFocus < kSides || m_barFocus == kTimelineBar) ? m_barFocus
-								  : m_timelineStop											  ? kTimelineBar
-																							  : BarIndex(m_side);
+																							  : StopShown();
 			for (int i = 0; i < kSides; i++)
 			{
 				if (!SideShown(BarSide(i)))
@@ -1948,12 +2061,13 @@ namespace ps5shell
 					uint32_t dots[3];
 					TimelineStopColours(dots);
 					const uint32_t quiet = ui::Mix(kText, kInk1, 0.55f) | 0xff000000;
-					if (!m_timelineStop)
-						dots[0] = dots[1] = dots[2] = quiet;
+					const float open = FocusMix(FocusKey("bar's timeline"), StopShown() == kTimelineBar);
+					for (uint32_t& dot : dots)
+						dot = ui::Mix(quiet, dot, open);
 					DrawTimelineMark(canvas, box.CentreX(), box.CentreY(), box.w, quiet, dots);
 				}
 				else
-					DrawBareConsole(canvas, side, box, side == m_side && !m_timelineStop);
+					DrawBareConsole(canvas, side, box, FocusMix(FocusKey("bar's console", (uint64_t)side), StopShown() == order[k]));
 				canvas.PopAlpha();
 				if (m_onBar && m_barFocus == order[k])
 					focused = box.Scaled(1.45f), focusOnSide = true;
@@ -1964,8 +2078,11 @@ namespace ps5shell
 				Focus(focused, focused.w * 0.27f);
 			// under it, the side in its middle: its name, and the open one's count of games (as the Library's)
 			{
-				const bool timelineMiddle = order[anchor] == kTimelineBar;
-				const System inMiddle = shown && !timelineMiddle ? BarSide(order[anchor]) : m_side;
+				// (as the console turns, the one left's goes and the next one's comes with their content)
+				const bool turning = m_turnTo && order[anchor] == *m_turnTo;
+				const bool timelineMiddle = turning ? m_timelineStop : order[anchor] == kTimelineBar;
+				const System inMiddle = shown && !timelineMiddle && !turning ? BarSide(order[anchor]) : m_side;
+				const bool openMiddle = turning || order[anchor] == StopShown();
 				// tr: the Timeline's name under it in the console lists
 				std::string caption = timelineMiddle ? std::string(Tr("Timeline")) : SystemName(inMiddle);
 				if (!timelineMiddle && inMiddle == m_side && m_listed && !m_timelineStop)
@@ -1975,7 +2092,7 @@ namespace ps5shell
 					caption += TrP(listed, "{0} game", "{0} games");
 				}
 				const ui::TextBlock text = m_fonts.Layout(Style({18, ui::Weight::Medium, 1.0f}), caption);
-				canvas.Text(text, strip.CentreX() - text.width * 0.5f, y + h + 6, Secondary());
+				canvas.Text(text, strip.CentreX() - text.width * 0.5f, y + h + 6, ui::WithAlpha(Secondary(), openMiddle ? Shown() : 1.0f));
 			}
 		}
 
@@ -2205,6 +2322,43 @@ namespace ps5shell
 
 	// -- the backdrop (7.4): the focused game's colours and picture, the side's motif, grain ----------
 
+	const ui::Picture& Shell::BackdropPicture(const std::string& path)
+	{
+		if (!Orbit())
+			return m_images->Get(path, true);
+		// a game's own moment as it is, however small its console's screen; a cover softened, not stretched
+		const bool shot = path.find("/states/") != std::string::npos || path.find("/snaps/") != std::string::npos;
+		const ui::Picture& whole = m_images->Get(path);
+		if (shot || whole.width >= 960 || (!whole.texture && !whole.failed))
+			return whole;
+		return m_images->Get(path, true);
+	}
+
+	void Shell::DrawBackdropPictures(Canvas& canvas, float mix, float alpha)
+	{
+		// the one before under the one coming in, shown so much that the two together cover the ground as either
+		// does: a plain cross-fade dips to the ground halfway
+		const bool coming = !m_backdrop.empty() && BackdropPicture(m_backdrop).texture;
+		auto picture = [&](const std::string& path, float shown) {
+			if (path.empty() || shown <= 0)
+				return;
+			const ui::Picture& p = BackdropPicture(path);
+			if (p.texture)
+				canvas.ImageCover(p.texture, p.width, p.height, {0, 0, 1920, 1080}, 0, ui::SetAlpha(0xffffffff, shown));
+		};
+		if (mix < 1)
+			picture(m_backdropOld, coming ? alpha * (1 - mix) / (1 - alpha * mix) : alpha * (1 - mix));
+		picture(m_backdrop, alpha * mix);
+	}
+
+	bool Shell::BackdropReady(const std::string& path)
+	{
+		if (path.empty() || !m_settings.ui.gamePictures || m_settings.ui.highContrast)
+			return true;
+		const ui::Picture& picture = BackdropPicture(path);
+		return picture.texture || picture.failed;
+	}
+
 	void Shell::DrawBackdrop(Canvas& canvas)
 	{
 		// the Setup check belongs to no side: the sides' colours, and the seam
@@ -2225,12 +2379,14 @@ namespace ps5shell
 			DrawBrandBackdrop(canvas, m_screen == ScreenId::WhatsNew ? 1252.0f : 1140.0f);
 			return;
 		}
-		// the colours glide to the focused game's
+		// the colours glide to the focused game's (the side's own where there are none yet)
 		const float mix = m_ambientMix.Value(m_now);
+		const uint32_t own[2] = {ui::Mix(Accent(), kInk0, 0.55f), kInk0};
 		for (int i = 0; i < 2; i++)
-			m_ambient[i] = ui::Mix(m_ambientFrom[i], m_ambientTo[i], mix);
-		// the picture changes once the focus has rested
-		if (m_backdropWanted != m_backdrop && m_now - m_wantedAt > kRestSeconds)
+			m_ambient[i] = ui::Mix(m_ambientFrom[i] ? m_ambientFrom[i] : own[i], m_ambientTo[i] ? m_ambientTo[i] : own[i], mix);
+		// the picture changes once the focus has rested and the next one is there to fade to (one at a time:
+		// cut short, a fade would jump)
+		if (m_backdropWanted != m_backdrop && m_now - m_wantedAt > kRestSeconds && m_backdropMix.Done(m_now) && BackdropReady(m_backdropWanted))
 		{
 			m_backdropOld = m_backdrop;
 			m_backdrop = m_backdropWanted;
@@ -2246,7 +2402,7 @@ namespace ps5shell
 		}
 		const float side = m_sideMix.Value(m_now);
 		const Box screen{0, 0, 1920, 1080};
-		canvas.PushAlpha(side);
+		canvas.PushAlpha(m_sideLeft ? 1.0f : side); // the first side's comes up from the dark
 		if (Orbit() && (m_screen == ScreenId::Library || m_screen == ScreenId::Settings))
 		{
 			DrawOrbitBackdrop(canvas, m_backdropMix.Value(m_now));
@@ -2256,8 +2412,8 @@ namespace ps5shell
 		// a light theme keeps the game's colours faint: its ground stays light under dark text
 		const bool light = ui::LightTheme();
 		const uint32_t base = ui::Mix(Accent(), kInk0, 0.86f);
-		uint32_t glow = m_ambient[0] ? m_ambient[0] : ui::Mix(Accent(), kInk0, 0.55f);
-		uint32_t deep = m_ambient[1] ? m_ambient[1] : kInk0;
+		uint32_t glow = m_ambient[0];
+		uint32_t deep = m_ambient[1];
 		if (light)
 		{
 			glow = ui::Mix(glow, kInk0, 0.7f);
@@ -2268,23 +2424,25 @@ namespace ps5shell
 		// the focused game's picture, softened
 		if (m_settings.ui.gamePictures && !m_settings.ui.highContrast)
 		{
-			const float pictureMix = m_backdropMix.Value(m_now);
-			auto picture = [&](const std::string& path, float alpha) {
-				if (path.empty() || alpha <= 0)
-					return;
-				const ui::Picture& p = m_images->Get(path, true);
-				if (p.texture)
-					canvas.ImageCover(p.texture, p.width, p.height, screen, 0, ui::SetAlpha(0xffffffff, alpha * (light ? 0.3f : 0.42f)));
-			};
-			picture(m_backdropOld, 1 - pictureMix);
-			picture(m_backdrop, pictureMix);
+			DrawBackdropPictures(canvas, m_backdropMix.Value(m_now), light ? 0.3f : 0.42f);
 		}
 		// the motif: bubbles rising on the Wii U side, waves rolling on the 3DS side, pixels rising on the
 		// DS side, bars drifting in pairs on the Switch side, each later console's own (consoles.cpp)
 		// (the theme's own instead, or none: theme.h)
 		switch (ui::CurrentMotif())
 		{
-		case ui::Motif::Side: DrawSideMotif(canvas, 1); break;
+		case ui::Motif::Side:
+			if (m_sideLeft && side < 1)
+			{
+				// the side left's goes as this one's comes, its shapes held where they are
+				const float dt = std::exchange(m_dt, 0.0f);
+				AsSide(*m_sideLeft, [&] { DrawSideMotif(canvas, 1 - side); });
+				m_dt = dt;
+				DrawSideMotif(canvas, side);
+			}
+			else
+				DrawSideMotif(canvas, 1);
+			break;
 		case ui::Motif::Eden: DrawEden(canvas, 1); break;
 		case ui::Motif::None: break;
 		}
