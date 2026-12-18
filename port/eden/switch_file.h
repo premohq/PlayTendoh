@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cctype>
+#include <cstdint>
 #include <string>
 
 namespace ps5eden
@@ -23,6 +24,13 @@ namespace ps5eden
 	inline bool BelongsToSwitchSide(const std::string& format, bool switch2Side)
 	{
 		return IsSwitch2Format(format) == switch2Side;
+	}
+
+	// A Switch 2 title's own ID: its first byte 04, as the Switch 2's installed games (switch2/installed.cpp) and the
+	// eShop's list have it, where a Switch title's is 01 and one made from a file's path 5A (library.h's kIdTag)
+	inline bool IsSwitch2Title(uint64_t titleId)
+	{
+		return (titleId >> 56) == 0x04;
 	}
 
 	inline bool IsSwitch2PackageName(std::string name)

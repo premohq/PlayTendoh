@@ -52,6 +52,10 @@ int main(int argc, char** argv)
 	Check(ps5eden::BelongsToSwitchSide("NSP", false) && !ps5eden::BelongsToSwitchSide("Switch 2", false) &&
 			  ps5eden::BelongsToSwitchSide("Switch 2", true) && !ps5eden::BelongsToSwitchSide("XCI", true),
 		"Switch and Switch 2 library sides do not duplicate one another's games");
+	Check(ps5eden::IsSwitch2Title(0x0400A3A01EE4C000) && ps5eden::IsSwitch2Title(0x0400C3F00006E000) &&
+			  !ps5eden::IsSwitch2Title(0x0100000000010000) && !ps5eden::IsSwitch2Title(0x5A00000000000000 | 0x0400C3F00006E000) &&
+			  !ps5eden::IsSwitch2Title(0),
+		"a Switch 2 title's ID (04...), not a Switch one's (01...) nor one made from a path (5A...)");
 
 	Put(root / "Pokopia/exefs/main", "code");
 	Put(root / "Pokopia/exefs/main.npdm", NpdmFile(0x0400A3A01EE4C000, true));

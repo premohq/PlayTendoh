@@ -269,8 +269,9 @@ it, the link.
   comment).
 - **Wii U discs, a real GamePad, and a disc drive for Wii discs** (2 between them): the GamePad was left
   out (#44, closed as not planned).
-- **Switch 2 dumps as `.nsp`, not only `.nup`** (1): the side should take either; check that its library
-  lists them.
+- **Switch 2 dumps as `.nsp`, not only `.nup`** (1): **written**: a `.nsp` or `.xci` whose title ID (read with
+  the keys, or in its name) is a Switch 2 one (`04...`) is the Switch 2 side's, not the Switch's. Check on a
+  console that Lichii plays one.
 - **A European Wii U game in a language of the player's choosing** (1), as the Switch has.
 - **The PS Move and PS Navigation controllers** (1): the owner will look.
 - **Breath of the Wild in split screen** (1): needs an example of how it is done elsewhere.

@@ -246,6 +246,10 @@ namespace ps5eden
 				game.format = npdm.switch2 ? "Switch 2" : "ExeFS";
 			else if (IsSwitch2PackageName(path.filename().string()))
 				game.format = "Switch 2";
+			// a Switch 2 title dumped as an NSP or XCI, by its own ID or the one in its name: the Switch 2 side's,
+			// whose program plays it, where Eden's cannot
+			else if (IsSwitch2Title(game.titleId))
+				game.format = "Switch 2";
 			games.push_back(std::move(game));
 		}
 
@@ -609,6 +613,10 @@ namespace ps5eden
 			std::set<uint64_t> listed;
 			std::erase_if(games, [&](const ps5emu::Game& game) { return !listed.insert(game.titleId).second; });
 			std::sort(games.begin(), games.end(), [](const ps5emu::Game& a, const ps5emu::Game& b) { return Lower(a.name) < Lower(b.name); });
+			// Switch 2 titles among the Switch's files: the Switch 2 side's, from its own folders (ListGames)
+			if (const auto others = std::count_if(games.begin(), games.end(), [](const ps5emu::Game& game) { return IsSwitch2Format(game.format); });
+				others && !switch2Side)
+				ps5log::Line("[switch] {} Switch 2 games in {}: the Switch 2 side lists them from its own folder", others, scanned);
 			// GameTDB's ID for each, for its box art and About page: the game it has by this one's name,
 			// else by its file's
 			size_t found = 0;

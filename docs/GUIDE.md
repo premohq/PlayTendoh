@@ -412,7 +412,10 @@ return to Playtendeux; unsaved progress is lost. Touchpad click + R1 toggles Egl
   ```
 
 - The Switch 2 library lists these folders separately from Switch games. `main.npdm` supplies the
-  title ID. `cover.png` or `.jpg` in the game folder, or a named picture beside it, can provide cover
+  title ID.
+- `.nup` packages are listed too. So is a Switch 2 game dumped as an `.nsp` or `.xci`, when its title ID
+  (read with your keys, or in brackets in its name, `[04...]`) is a Switch 2 one. Put it in the Switch 2
+  games folder: the Switch's list leaves it out, as the Switch's emulator cannot play it. `cover.png` or `.jpg` in the game folder, or a named picture beside it, can provide cover
   art.
 - Supply your own `prod.keys` under `/data/eglantineps5/keys` and firmware under
   `/data/eglantineps5/firmware`. Neither Playtendeux nor EglantinePS5 includes them. Keep updates and
