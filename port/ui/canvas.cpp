@@ -123,6 +123,19 @@ namespace ui
 		Add(instance);
 	}
 
+	void Canvas::RingGradient(const Box& box, float radius, float width, uint32_t from, uint32_t to, float x0, float y0, float x1, float y1)
+	{
+		Instance instance = Make(box, box, radius, kRing, from);
+		instance.shape[1] = width;
+		instance.colour1 = WithAlpha(to, Alpha());
+		instance.gradient[0] = x0 + m_dx;
+		instance.gradient[1] = y0 + m_dy;
+		instance.gradient[2] = x1 + m_dx;
+		instance.gradient[3] = y1 + m_dy;
+		instance.extra[1] = 1;
+		Add(instance);
+	}
+
 	void Canvas::Shadow(const Box& box, float radius, float offsetY, float softness, uint32_t colour)
 	{
 		const Box shape = box.Offset(0, offsetY);

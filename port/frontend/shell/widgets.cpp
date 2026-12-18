@@ -454,35 +454,41 @@ namespace ps5shell
 		glow = ui::Mix(glow, 0xffffffff, 0.25f) | 0xff000000;
 		if (leaves(drawn))
 			return;
+		// its corners and its shadow are its size's: a list's small cover is a small box, not a pill on a smudge.
+		// In a light theme the shadow is the ink's, and thinner, as a shadow is in daylight
+		const float shorter = std::min(drawn.w, drawn.h), radius = std::min(kRadiusCover, std::max(3.0f, shorter * kCoverCorner));
+		const float size = std::clamp(shorter / 200.0f, 0.3f, 1.0f);
+		const bool light = LightGround();
 		if (box3d)
 		{
 			// its own box, on the floor it stands on: the picture has its light and its edges
-			const bool light = LightGround();
+			const uint32_t shade = light ? kText : 0xff000000;
 			canvas.PushAlpha(arrived);
-			canvas.Shadow({drawn.x + drawn.w * 0.03f, drawn.y + drawn.h * 0.06f, drawn.w * 0.95f, drawn.h * 0.92f}, kRadiusCover, 10, 26,
-				ui::SetAlpha(light ? kText : 0xff000000, light ? 0.22f : 0.42f));
+			canvas.Shadow({drawn.x + drawn.w * 0.03f, drawn.y + drawn.h * 0.06f, drawn.w * 0.95f, drawn.h * 0.92f}, radius, 10 * size, 26 * size,
+				ui::SetAlpha(shade, light ? 0.22f : 0.42f));
 			canvas.Image(box3d->texture, drawn, 0);
 			canvas.PopAlpha();
 			if (focused)
-				Focus(drawn.Inset(-4), kRadiusCover + 4, glow);
+				Focus(drawn.Inset(-4 * size), radius + 4 * size, glow);
 			if (status)
 				StatusBadge(canvas, game, drawn, 0);
 			return;
 		}
-		canvas.Shadow(drawn, kRadiusCover, focused ? 26.0f : 12.0f, focused ? 60.0f : 30.0f, focused ? 0x99000000 : 0x73000000);
+		canvas.Shadow(drawn, radius, (focused ? 26.0f : 12.0f) * size, (focused ? 60.0f : 30.0f) * size,
+			ui::SetAlpha(light ? kText : 0xff000000, (focused ? 0.6f : 0.45f) * (light ? 0.65f : 1.0f)));
 		// its ground stays dark in a light theme too, as a picture's would, so the white name reads
 		const uint32_t ink = ui::LightTheme() ? kInk1Default : kInk1;
 		const uint32_t top = game.entry.ambient[0] ? ui::Mix(game.entry.ambient[0], 0xffffffff, 0.1f) : ui::Mix(Accent(), ink, 0.55f);
 		const uint32_t bottom = game.entry.ambient[1] ? game.entry.ambient[1] : ink;
 		if (arrived < 1)
-			canvas.LinearGradient(drawn, kRadiusCover, ui::SetAlpha(top, 1 - arrived * arrived), ui::SetAlpha(bottom, 1 - arrived * arrived), drawn.x, drawn.y,
+			canvas.LinearGradient(drawn, radius, ui::SetAlpha(top, 1 - arrived * arrived), ui::SetAlpha(bottom, 1 - arrived * arrived), drawn.x, drawn.y,
 				drawn.x, drawn.Bottom());
 		if (shown.texture)
-			canvas.Image(shown.texture, drawn, kRadiusCover, ui::SetAlpha(0xffffffff, arrived));
+			canvas.Image(shown.texture, drawn, radius, ui::SetAlpha(0xffffffff, arrived));
 		else if (!waiting)
 		{
 			// no box art: a card in the game's colours (or the side's), the side's band, its icon and name
-			canvas.PushClip(drawn, kRadiusCover);
+			canvas.PushClip(drawn, radius);
 			const float band = drawn.h * 0.09f;
 			// the case's band: the Wii U's blue, the 3DS's white with red letters, the DS's grey, the Switch's red
 			canvas.Rect({drawn.x, drawn.y, drawn.w, band}, 0, Is3ds() ? 0xfff4f4f4 : IsDs() ? 0xffe9e7e6 : IsSwitch() ? 0xff1200e6 : 0xffe08923);
@@ -500,10 +506,10 @@ namespace ps5shell
 			DrawGameName(canvas, game, drawn);
 		}
 		// light from above, and a hairline edge
-		canvas.LinearGradient(drawn, kRadiusCover, 0x29ffffff, 0x00ffffff, drawn.x, drawn.y, drawn.x + drawn.w * 0.35f, drawn.y + drawn.h * 0.38f);
-		canvas.Ring(drawn, kRadiusCover, 1, 0x14ffffff);
+		canvas.LinearGradient(drawn, radius, 0x29ffffff, 0x00ffffff, drawn.x, drawn.y, drawn.x + drawn.w * 0.35f, drawn.y + drawn.h * 0.38f);
+		canvas.RingGradient(drawn, radius, 1, 0x52ffffff, 0x0affffff, drawn.x, drawn.y, drawn.x, drawn.Bottom());
 		if (focused)
-			Focus(drawn, kRadiusCover, glow);
+			Focus(drawn, radius, glow);
 		if (status)
 			StatusBadge(canvas, game, drawn, 0);
 	}

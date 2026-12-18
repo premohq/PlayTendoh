@@ -126,4 +126,5 @@ namespace ui::tokens
 	inline constexpr float kGlassVibrancy = 1.5f;
 	inline constexpr float kGlassShadeDark = 0.22f;
 	inline constexpr float kGlassShadeLight = -0.3f;
+	inline constexpr float kCoverCorner = 0.055f;
 }

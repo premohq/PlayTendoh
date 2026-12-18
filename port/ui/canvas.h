@@ -105,6 +105,8 @@ namespace ui
 		// from at the centre to `to` at the ellipse's edge (radii rx, ry)
 		void RadialGradient(const Box& box, float radius, uint32_t from, uint32_t to, float cx, float cy, float rx, float ry, float start = 0);
 		void Ring(const Box& box, float radius, float width, uint32_t colour);
+		// a ring whose colour goes along a line, as an edge lit from one side
+		void RingGradient(const Box& box, float radius, float width, uint32_t from, uint32_t to, float x0, float y0, float x1, float y1);
 		void Shadow(const Box& box, float radius, float offsetY, float softness, uint32_t colour);
 		// light around the box, none over it (a focused element's glow, drawn after it)
 		void Glow(const Box& box, float radius, float softness, uint32_t colour);
