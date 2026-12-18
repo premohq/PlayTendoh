@@ -60,6 +60,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 
 extern "C" VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char* name);
 
@@ -255,11 +256,15 @@ namespace ps5libretro
 
 namespace ps5shots
 {
-	// PREVIEW_SHOT: a picture to try Orbit's background with
-	std::string Snap(int, const ps5emu::Game&)
+	// PREVIEW_SHOT: a picture to try Orbit's background with, or a folder of them, each by its game file's name
+	// (snaps/<name>.tga, put there by hand)
+	std::string Snap(int, const ps5emu::Game& game)
 	{
 		const char* shot = std::getenv("PREVIEW_SHOT");
-		return shot ? shot : "";
+		if (!shot || !std::filesystem::is_directory(shot))
+			return shot ? shot : "";
+		const std::string path = std::string(shot) + "/" + std::filesystem::path(game.path).stem().string() + ".tga";
+		return std::filesystem::exists(path) ? path : std::string();
 	}
 }
 
