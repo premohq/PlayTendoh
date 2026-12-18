@@ -395,8 +395,8 @@ namespace ps5shell
 	{
 		// a side in the bar's carousel (6.0): only its controller as the mark draws it, on the bar's own
 		// ground; the open side's in its colour, the others in one quiet ink
-		const uint32_t quiet = ui::Mix(kText, kInk1, 0.55f) | 0xff000000;
-		const uint32_t colour = ui::Mix(quiet, Vivid(side), open);
+		const uint32_t quiet = ui::Mix(kText, kInk1, 0.45f) | 0xff000000;
+		const uint32_t colour = ui::Mix(quiet, LightGround() ? AccentOf(side) : Vivid(side), open); // a light ground's accents are darker
 		const uint32_t cut = kInk1 | 0xff000000;
 		DrawConsole(canvas, side, box.CentreX(), box.CentreY(), box.w, colour, cut, ui::Mix(quiet, Second(side, Vivid(side)), open), ConsoleIcon(side, box.w));
 	}

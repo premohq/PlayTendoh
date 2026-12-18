@@ -42,8 +42,10 @@ namespace ps5shell
 		}
 
 		constexpr int kRecentMost = 8;
-		constexpr float kRecentTop = 224, kRecentHeight = 300, kRecentGap = 24;
-		constexpr float kListPitch = 104;
+		constexpr float kRecentTop = 218, kRecentHeight = 320, kRecentGap = 22, kRecentWidest = 464;
+		constexpr float kCardWidth = 468; // what the one in focus opens beside its cover
+		constexpr float kBoxRoom = 16;	  // round its 3D box
+		constexpr float kListPitch = 96, kSheetPad = 8;
 
 		int StatusRank(const ps5compat::Report* report)
 		{
@@ -667,6 +669,132 @@ namespace ps5shell
 			canvas.LinearGradient({0, 880, 1920, 200}, 0, ui::SetAlpha(kInk0, 0), ui::SetAlpha(kInk0, shown), 0, 880, 0, 1020);
 	}
 
+	void Shell::LibraryCard(Canvas& canvas, Game& game, const Box& card)
+	{
+		// The game in focus, beside its cover in Recently played: how it runs, its name, who made it and when or
+		// its region, its play time, when it was last played, its update and DLC, and what Cross and Options do
+		// with it. Glass and words, nothing behind them
+		const float x = card.x + 30, width = card.w - 30 - 28;
+		const float buttons = card.Bottom() - 26 - 56;
+		float y = card.y + 26;
+		if (game.report)
+		{
+			Chip(canvas, x, y, TrC("status", game.report->status), ps5compat::Kind(game.report->status), 34);
+			y += 34 + 16;
+		}
+		ui::TextStyle nameStyle = Style({32, ui::Weight::SemiBold, 1.1f});
+		nameStyle.size = m_fonts.Fit(nameStyle, game.shown, width, 2, nameStyle.size * 0.72f, 1);
+		y += canvas.Text(nameStyle, x, y, game.shown, kText, width, 2).height + 14;
+		std::vector<std::string> added;
+		const ps5emu::Game& entry = game.entry.game;
+		if (IsWiiU() && entry.hasUpdate)
+			// tr: the update a Wii U game has installed ({0}: its version, as 208)
+			added.push_back(TrF("Update v{0}", entry.version));
+		else if (IsSwitch() && entry.hasUpdate && !entry.versionName.empty())
+			added.push_back(TrF("Update v{0}", entry.versionName)); // a Switch game's, as it shows it (1.2.0)
+		if (entry.dlcCount)
+			added.push_back(TrP(entry.dlcCount, "{0} DLC", "{0} DLC"));
+		// as many lines as there is room for, what the player did with it first
+		const ui::TextStyle style = Style({20, ui::Weight::Medium, 1.0f});
+		for (const std::string& line : {Facts({Played(game), LastPlayedWords(game.entry.lastPlayed)}), Facts(added), About(game)})
+		{
+			if (line.empty() || y + style.size > buttons - 12)
+				continue;
+			y += canvas.Text(style, x, y, line, Secondary(), width, 1).height + 10;
+		}
+		const Box play = PillButton(canvas, x, buttons, Tr("Play"), true, false, Icon::Cross, true, 56, width * 0.5f);
+		PillButton(canvas, play.Right() + 14, buttons, Tr("Options"), false, false, Icon::Options, true, 56, card.Right() - 24 - play.Right() - 14);
+	}
+
+	void Shell::LibraryRecent(Canvas& canvas)
+	{
+		// Recently played: its box art in a row, and the one in focus open, its cover on a card with the rest of
+		// it beside (6.0 had that card apart, at the row's end). A step closes the one and opens the next
+		constexpr float kRight = 1920 - kSafeX, kBottom = kRecentTop + kRecentHeight;
+		const int total = (int)m_recent.size(), at = std::clamp(m_recentIndex, 0, total - 1);
+		canvas.Text(Style({32, ui::Weight::SemiBold, 1.0f}), kSafeX, 130, Tr("Recently played"), kText, 900, 1);
+		// open while the row has the focus, or had it before the bar; the list below it has rows of its own words
+		const bool zone = m_libraryZone == 0;
+		std::vector<float> widths(total), opens(total);
+		for (int i = 0; i < total; i++)
+		{
+			Game& g = m_games[m_recent[i]];
+			widths[i] = CoverBox(g, 0, kBottom, kRecentHeight, kRecentWidest).w;
+			opens[i] = FocusMix(FocusKey(g.entry.game.path.string(), (uint64_t)m_side + 101), zone && i == at);
+		}
+		Slide(m_recentRail, FocusKey("recent", (uint64_t)m_side * 64 + (uint64_t)total), at, total, kSafeX, kRight, kRecentGap,
+			[&](int i) { return widths[i] + (zone && i == at ? kCardWidth : 0) + kRecentGap; },
+			[&](int i) { return widths[i] + opens[i] * kCardWidth + kRecentGap; });
+		std::vector<float> lefts(total);
+		lefts[at] = m_recentRail.left.value;
+		for (int i = at + 1; i < total; i++)
+			lefts[i] = lefts[i - 1] + widths[i - 1] + opens[i - 1] * kCardWidth + kRecentGap;
+		for (int i = at - 1; i >= 0; i--)
+			lefts[i] = lefts[i + 1] - widths[i] - opens[i] * kCardWidth - kRecentGap;
+
+		// tr: when the games in Recently played were last played: the labels over the row
+		const char* groups[3] = {Tr("Today"), Tr("This week"), Tr("Earlier")};
+		float limit = 1e6f; // a label whose first games have gone by stays at the row's left until the next comes to it
+		for (int i = total - 1; i >= 0; i--)
+		{
+			const int group = Group(m_games[m_recent[i]].entry.lastPlayed);
+			if (i > 0 && Group(m_games[m_recent[i - 1]].entry.lastPlayed) == group)
+				continue;
+			const ui::TextBlock label = m_fonts.Layout(Style(kOverlineStyle), groups[group]);
+			const float x = std::min(std::max(lefts[i], kSafeX), limit - label.width - 28);
+			canvas.PushAlpha(std::clamp(1 - (kSafeX - x) / (label.width + 28), 0.0f, 1.0f));
+			canvas.Text(label, x, kRecentTop - 34, Secondary());
+			canvas.PopAlpha();
+			limit = x;
+		}
+
+		canvas.PushClip({0, 116, 1920, kBottom + 100 - 116});
+		for (int pass = 0; pass < 2; pass++) // the one open, or opening, over its neighbours' shadows
+			for (int i = 0; i < total; i++)
+			{
+				const float open = opens[i];
+				if ((pass == 1) != (open > 0.002f) || lefts[i] > 1920 + 40 || lefts[i] + widths[i] + open * kCardWidth < -60)
+					continue;
+				Game& g = m_games[m_recent[i]];
+				const Box cover = CoverBox(g, lefts[i], kBottom, kRecentHeight, kRecentWidest);
+				const bool focused = zone && i == at && !m_onBar;
+				if (pass == 0)
+				{
+					DrawCover(canvas, g, cover, false, 0, true);
+					continue;
+				}
+				const float radius = kRadiusCard * 0.8f;
+				const Box tile{cover.x, kRecentTop, cover.w + kCardWidth * open, kRecentHeight};
+				const bool light = LightGround();
+				canvas.PushAlpha(std::min(1.0f, open * 1.6f)); // gone by the time it has closed
+				canvas.Shadow(tile, radius, 16, 50, ui::SetAlpha(light ? kText : 0xff000000, (light ? 0.24f : 0.5f) * open));
+				Panel(canvas, tile, radius);
+				if (focused && !m_settings.ui.highContrast)
+					canvas.LinearGradient(tile, radius, ui::SetAlpha(Accent(), (light ? 0.16f : 0.24f) * open), ui::SetAlpha(Accent(), 0.03f), cover.Right(), tile.y,
+						cover.Right() + kCardWidth, tile.Bottom());
+				canvas.PopAlpha();
+				// the words once there is room for them
+				const float words = std::clamp((open - 0.45f) / 0.55f, 0.0f, 1.0f);
+				if (words > 0)
+				{
+					canvas.PushClip(tile, radius);
+					canvas.PushAlpha(words);
+					canvas.PushOffset(m_settings.ui.reduceMotion ? 0.0f : -24 * (1 - words), 0);
+					LibraryCard(canvas, g, {cover.Right(), tile.y, kCardWidth, tile.h});
+					canvas.PopOffset();
+					canvas.PopAlpha();
+					canvas.PopClip();
+				}
+				DrawCover(canvas, g, Box3d(g) ? cover.Inset(kBoxRoom * open) : cover, false, 0, open < 0.5f); // a 3D box stands clear of the card's edge
+				if (focused)
+				{
+					uint32_t glow = g.entry.ambient[0] ? g.entry.ambient[0] : Cover(g).ambient[0];
+					Focus(tile, radius, ui::Mix(glow ? glow : Accent(), 0xffffffff, 0.25f) | 0xff000000, true);
+				}
+			}
+		canvas.PopClip();
+	}
+
 	void Shell::LibraryDraw(Canvas& canvas)
 	{
 		if (m_timelineStop)
@@ -702,7 +830,7 @@ namespace ps5shell
 		const int total = (int)m_shelf.size() + offset;
 		const bool recent = !m_recent.empty(), filters = m_settings.ui.libraryFilters;
 		m_libraryZone = std::max(m_libraryZone, LibraryTop());
-		const float headTop = recent ? 590.0f : 132.0f, filterTop = headTop + 58, listTop = filterTop + (filters ? 76 : 8);
+		const float headTop = recent ? kRecentTop + kRecentHeight + 44 : 132.0f, filterTop = headTop + 62, listTop = filterTop + (filters ? 72 : 4) + kSheetPad;
 		const int game = LibraryGame();
 		WantBackdrop(game >= 0 ? &m_games[game] : nullptr);
 
@@ -713,11 +841,11 @@ namespace ps5shell
 			target = 0;
 		else
 		{
-			const float rowTop = listTop + m_libraryIndex * kListPitch, rowBottom = rowTop + kListPitch - 12;
+			const float rowTop = listTop + m_libraryIndex * kListPitch, rowBottom = rowTop + kListPitch;
 			if (rowBottom - target > 960)
 				target = rowBottom - 960;
-			if (rowTop - target < 196)
-				target = rowTop - 196;
+			if (rowTop - target < 204)
+				target = rowTop - 204;
 			target = std::max(target, headTop - 132);
 		}
 		m_libraryScroll.target = target;
@@ -732,97 +860,8 @@ namespace ps5shell
 		const ui::TextStyle heading = Style({32, ui::Weight::SemiBold, 1.0f});
 		const ui::TextStyle tool = Style({24, ui::Weight::Medium, 1.0f});
 
-		// Recently played: its row at the left, and the game in focus there (or played last) in a panel at
-		// its right (6.0)
 		if (recent)
-		{
-			const Box panel{1920 - kSafeX - 480, kRecentTop, 480, kRecentHeight};
-			const float rowRight = panel.x - 28;
-			canvas.Text(heading, kSafeX, 132, Tr("Recently played"), kText, 900, 1);
-			// tr: when the games in Recently played were last played: the labels over the row
-			const char* groups[3] = {Tr("Today"), Tr("This week"), Tr("Earlier")};
-			// the row slides left as far as its game in focus needs to clear the panel, lifted as it is
-			float focusRight = 0;
-			{
-				float at = kSafeX;
-				for (int i = 0; i < (int)m_recent.size(); i++)
-				{
-					const Box box = CoverBox(m_games[m_recent[i]], at, kRecentTop + kRecentHeight, kRecentHeight, 420);
-					if (i == m_recentIndex)
-						focusRight = box.Right() + box.w * 0.05f;
-					at = box.Right() + kRecentGap + (i == m_recentIndex ? 12 : 0);
-				}
-			}
-			m_recentScroll.target = std::max(0.0f, focusRight - rowRight);
-			m_recentScroll.omega = m_settings.ui.reduceMotion ? 60.0f : kScrollOmega;
-			m_recentScroll.Update(m_dt);
-			canvas.PushClip({0, 160, rowRight + 8, kRecentTop + kRecentHeight + 100 - 160});
-			float x = kSafeX - m_recentScroll.value;
-			int lastGroup = -1;
-			// the game in focus lifted from its bottom left, so it rises clear of its neighbours, gliding up as
-			// the focus arrives and down as it leaves (6.0; both jumped before)
-			const float most = m_settings.ui.reduceMotion ? 0.0f : 0.05f;
-			std::vector<std::pair<float, std::pair<int, Box>>> raised;
-			for (int i = 0; i < (int)m_recent.size(); i++)
-			{
-				Game& g = m_games[m_recent[i]];
-				const Box box = CoverBox(g, x, kRecentTop + kRecentHeight, kRecentHeight, 420);
-				const int group = Group(g.entry.lastPlayed);
-				if (group != lastGroup)
-				{
-					canvas.Text(Style(kOverlineStyle), box.x, 176, groups[group], Tertiary(), 0, 1);
-					lastGroup = group;
-				}
-				const bool focused = !m_onBar && m_libraryZone == 0 && i == m_recentIndex;
-				const float mix = FocusMix(FocusKey(g.entry.game.path.string(), (uint64_t)m_side + 101), focused);
-				if (box.x < 1920)
-				{
-					const float lift = 1 + most * mix;
-					const Box drawn{box.x, box.Bottom() - box.h * lift, box.w * lift, box.h * lift};
-					if (mix > 0.002f || focused)
-						raised.push_back({mix + (focused ? 1 : 0), {i, drawn}});
-					else
-						DrawCover(canvas, g, drawn, false, 0, true);
-				}
-				x = box.Right() + kRecentGap + 12 * mix;
-			}
-			std::sort(raised.begin(), raised.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-			for (const auto& [mix, which] : raised)
-				DrawCover(canvas, m_games[m_recent[which.first]], which.second, !m_onBar && m_libraryZone == 0 && which.first == m_recentIndex, 0, true);
-			canvas.PopClip();
-			// the panel: the game's console, its name, play time, when it was last played, its update and
-			// DLC, how it runs, and what Cross and Options do with it
-			Game& g = m_games[m_recent[std::clamp(m_recentIndex, 0, (int)m_recent.size() - 1)]];
-			Panel(canvas, panel, kRadiusCard);
-			const float px = panel.x + 28, pw = panel.w - 56;
-			float py = panel.y + 26;
-			canvas.Text(Style(kOverlineStyle), px, py, SystemName(m_side), Tertiary(), pw, 1);
-			py += 34;
-			const ui::TextBlock name = canvas.Text(Style({32, ui::Weight::SemiBold, 1.15f}), px, py, g.entry.game.name, kText, pw, 2);
-			py += name.height + 12;
-			std::vector<std::string> facts = {Played(g), LastPlayedWords(g.entry.lastPlayed)};
-			const ps5emu::Game& entry = g.entry.game;
-			if (IsWiiU() && entry.hasUpdate)
-				// tr: the update a Wii U game has installed ({0}: its version, as 208)
-				facts.push_back(TrF("Update v{0}", entry.version));
-			else if (IsSwitch() && entry.hasUpdate && !entry.versionName.empty())
-				facts.push_back(TrF("Update v{0}", entry.versionName)); // a Switch game's, as it shows it (1.2.0)
-			if (entry.dlcCount)
-				facts.push_back(TrP(entry.dlcCount, "{0} DLC", "{0} DLC"));
-			const ui::TextBlock about = canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), px, py, Facts(facts), Secondary(), pw, 2);
-			py += about.height + 14;
-			if (g.report)
-				Chip(canvas, px, py, TrC("status", g.report->status), ps5compat::Kind(g.report->status), 34);
-			const float hy = panel.Bottom() - 26 - 30;
-			const ui::TextStyle hintStyle = Style({24, ui::Weight::Medium, 1.0f});
-			canvas.Draw(Icon::Cross, {px, hy, 30, 30}, kText);
-			const ui::TextBlock play = m_fonts.Layout(hintStyle, Tr("Play"));
-			canvas.Text(play, px + 38, hy + 15 - play.height * 0.5f, kText);
-			const float ox = px + 38 + play.width + 28;
-			canvas.Draw(Icon::Options, {ox, hy, 30, 30}, Secondary());
-			const ui::TextBlock options = m_fonts.Layout(hintStyle, Tr("Options"));
-			canvas.Text(options, ox + 38, hy + 15 - options.height * 0.5f, Secondary());
-		}
+			LibraryRecent(canvas);
 
 		// the Library: its heading and count, Sort and Search at the right
 		const std::string& collection = m_libraryCollection[side];
@@ -838,16 +877,20 @@ namespace ps5shell
 			// tr: the Library's list is the one found on the network share last time (#75); Look for games now is in Settings > Game files
 			canvas.Text(Style(kCaptionStyle), kSafeX + title.width + 24 + count.width + 24, headTop + 11, Tr("From the last search"), Tertiary(), 360, 1);
 		{
+			// Sort and Search as the buttons they are, each with its own
 			float right = 1920 - kSafeX;
-			const ui::TextBlock search = m_fonts.Layout(tool, m_search.empty() ? std::string(Tr("Search")) : TrF("Search: {0}", m_search));
-			right -= search.width;
-			canvas.Text(search, right, headTop + 20 - search.height * 0.5f, m_search.empty() ? Secondary() : kText);
-			canvas.Draw(Icon::Triangle, {right - 38, headTop + 5, 30, 30}, Secondary());
-			right -= 38 + 34;
-			const ui::TextBlock sort = m_fonts.Layout(tool, TrF("Sort: {0}", Tr(kSorts[std::clamp(m_settings.ui.librarySort[side], 0, 3)])));
-			right -= sort.width;
-			canvas.Text(sort, right, headTop + 20 - sort.height * 0.5f, Secondary());
-			canvas.Draw(Icon::Square, {right - 38, headTop + 5, 30, 30}, Secondary());
+			auto button = [&](Icon icon, const std::string& words, bool on) {
+				const ui::TextBlock text = m_fonts.Layout(tool, words, 520, 1);
+				const Box pill{right - text.width - 18 - 30 - 10 - 22, headTop - 4, text.width + 18 + 30 + 10 + 22, 46};
+				Glass(canvas, pill, pill.h / 2, on ? ui::SetAlpha(Accent(), 0.22f) : Surface(), 0.8f);
+				if (on)
+					canvas.Ring(pill, pill.h / 2, 1.5f, ui::SetAlpha(Accent(), 0.5f));
+				canvas.Draw(icon, {pill.x + 18, pill.CentreY() - 15, 30, 30}, kText);
+				canvas.Text(text, pill.x + 58, pill.CentreY() - text.height * 0.5f, kText);
+				right = pill.x - 12;
+			};
+			button(Icon::Triangle, m_search.empty() ? std::string(Tr("Search")) : TrF("Search: {0}", m_search), !m_search.empty());
+			button(Icon::Square, TrF("Sort: {0}", Tr(kSorts[std::clamp(m_settings.ui.librarySort[side], 0, 3)])), false);
 		}
 
 		// the filters, with their counts (Settings > Launcher)
@@ -941,32 +984,61 @@ namespace ps5shell
 									std::string(Tr("No games yet. See Settings > Game files.")),
 				Secondary(), 1200, 2);
 		}
+		else
+			// the list on one sheet of glass, its rows ruled apart, the one in focus lit in its console's colour
+			Glass(canvas, {kSafeX, listTop - kSheetPad, 1920 - 2 * kSafeX, total * kListPitch + 2 * kSheetPad}, kRadiusCard + kSheetPad, Surface(), 0.8f);
 		for (int index = 0; index < total; index++)
 		{
 			const float rowTop = listTop + index * kListPitch;
 			if (rowTop - scroll > 1080 || rowTop + kListPitch - scroll < 116)
 				continue;
 			const bool focused = !m_onBar && m_libraryZone == 2 && index == m_libraryIndex;
-			// a row each: a small cover, the name, play time and when it was played, how it runs
-			const Box row{kSafeX, rowTop, 1920 - 2 * kSafeX - 40, kListPitch - 12};
-			Glass(canvas, row, kRadiusCard, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
+			// a row each: a small cover, its name and what it is, play time and when it was played, how it runs
+			const Box row{kSafeX + kSheetPad, rowTop, 1920 - 2 * kSafeX - 2 * kSheetPad, kListPitch};
+			Game* g = index < offset ? nullptr : &m_games[m_shelf[index - offset]];
+			const float mix = FocusMix(FocusKey(g ? g->entry.game.path.string() : "artic", (uint64_t)m_side + 201), focused);
+			if (index > 0 && !focused && !(m_libraryZone == 2 && !m_onBar && index == m_libraryIndex + 1))
+				canvas.Rect({row.x + 120, rowTop - 0.5f, row.w - 120 - 16, 1}, 0, Wash(0.10f));
+			if (mix > 0.002f)
+			{
+				// the one in focus in its console's colour, strongest by its cover
+				const uint32_t accent = Accent();
+				canvas.LinearGradient(row, kRadiusCard, ui::SetAlpha(accent, (LightGround() ? 0.24f : 0.34f) * mix), ui::SetAlpha(accent, 0.08f * mix),
+					row.x, row.y, row.x + row.w * 0.6f, row.y);
+			}
 			if (focused)
 				Focus(row, kRadiusCard, index < offset ? kN3ds : 0);
-			if (index < offset)
+			constexpr float kName = 124, kWhen = 1160; // where its name and its play time start
+			const ui::TextStyle nameStyle = Style({26, ui::Weight::SemiBold, 1.0f}), lineStyle = Style({20, ui::Weight::Regular, 1.0f});
+			// two lines about the row's middle, or the one there is
+			auto lines = [&](float at, float width, const std::string& first, const ui::TextStyle& style, const std::string& second) {
+				const ui::TextBlock top = m_fonts.Layout(style, first, width, 1);
+				const ui::TextBlock under = m_fonts.Layout(lineStyle, second, width, 1);
+				const float gap = first.empty() || second.empty() ? 0.0f : 10.0f;
+				const float height = (first.empty() ? 0.0f : top.height) + gap + (second.empty() ? 0.0f : under.height);
+				float y = row.CentreY() - height * 0.5f;
+				if (!first.empty())
+					canvas.Text(top, at, y, kText), y += top.height + gap;
+				if (!second.empty())
+					canvas.Text(under, at, y, Secondary());
+			};
+			if (!g)
 			{
 				// Artic Base: a game from your 3DS
-				canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, Tr("Play from your 3DS"), kText, 1000, 1);
-				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, Tr("Artic Base, over your network"), Secondary(), 1000, 1);
+				lines(row.x + kName, 1000, Tr("Play from your 3DS"), nameStyle, Tr("Artic Base, over your network"));
 				continue;
 			}
-			Game& g = m_games[m_shelf[index - offset]];
-			const Box cover = CoverBox(g, row.x + 14, row.Bottom() - 10, row.h - 20, 90);
-			DrawCover(canvas, g, cover.Offset((90 - cover.w) * 0.5f, 0), false, 0);
-			canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, g.entry.game.name, kText, 1000, 1);
-			const std::string facts = Facts({Played(g), LastPlayedWords(g.entry.lastPlayed)});
-			canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, facts.empty() ? Byline(g) : facts, Secondary(), 1000, 1);
-			if (g.report)
-				Chip(canvas, row.Right() - 260, row.CentreY() - 17, TrC("status", g.report->status), ps5compat::Kind(g.report->status), 34);
+			const Box cover = CoverBox(*g, row.x + 14, row.CentreY() + 38, 76, 92);
+			DrawCover(canvas, *g, cover.Offset((92 - cover.w) * 0.5f, (cover.h - 76) * 0.5f), false, 0);
+			lines(row.x + kName, kWhen - kName - 40, g->shown, nameStyle, About(*g));
+			// the facts in a column of their own, so they are read down the list
+			lines(row.x + kWhen, 300, Played(*g), Style({24, ui::Weight::Medium, 1.0f}), LastPlayedWords(g->entry.lastPlayed));
+			if (g->report)
+			{
+				const std::string status = TrC("status", g->report->status);
+				const char* kind = ps5compat::Kind(g->report->status);
+				Chip(canvas, row.Right() - 20 - ChipWidth(status, kind), row.CentreY() - 18, status, kind, 36);
+			}
 		}
 		canvas.PopOffset();
 		canvas.PopClip();

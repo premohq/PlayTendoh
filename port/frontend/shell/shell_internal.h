@@ -407,12 +407,26 @@ namespace ps5shell
 		// the theme's text colour, faint: white over a dark theme, ink over a light one (for a track, a
 		// hairline, a chip's ground); what is drawn on a picture stays white instead
 		uint32_t Wash(float alpha) const;
-		void Focus(const Box& box, float radius, uint32_t glow = 0);
+		// own: the lens is the box's, opening with it where it stands, rather than one gliding over to it
+		void Focus(const Box& box, float radius, uint32_t glow = 0, bool own = false);
 		void DrawLens(Canvas& canvas, const Box& box, float radius); // its look, where it is; a menu over the screen draws its own
 		void DrawFocusRing(Canvas& canvas);
 		// how far a part is into its focused look, 0 to 1, gliding as the focus comes and goes, so what grows
 		// or lifts with the focus does not jump (widgets.cpp); key: what the part is, the same every frame
 		float FocusMix(uint64_t key, bool focused);
+		// a row of tiles of their own widths, slid under the focus: the one in focus at the row's left, what comes
+		// after it at its right; near the row's end, where there is no more to bring in, the focus walks to the
+		// right instead
+		struct Rail
+		{
+			ui::Spring left;   // where the tile in focus is
+			uint64_t list = 0; // the list it was last drawn for, and which of it had the focus
+			int index = 0;
+			bool more = false; // there is more of it than is seen
+		};
+		// rest and now: a tile and the gap after it, the row at rest, and as it is this frame
+		void Slide(Rail& rail, uint64_t list, int index, int total, float left, float right, float gap, const std::function<float(int)>& rest,
+			const std::function<float(int)>& now);
 		static uint64_t FocusKey(std::string_view what, uint64_t salt = 0);
 		void Panel(Canvas& canvas, const Box& box, float radius);
 		// 6.0's liquid glass (widgets.cpp): fill, then light caught across its top, a bright edge above and a
@@ -428,6 +442,7 @@ namespace ps5shell
 			float height = 72, float maxWidth = 0);
 		Box IconButton(Canvas& canvas, float x, float y, Icon icon, bool focused, float size = 72);
 		float Chip(Canvas& canvas, float x, float y, const std::string& text, const char* kind = "", float height = 38);
+		float ChipWidth(const std::string& text, const char* kind = "");
 		float Badge(Canvas& canvas, float x, float y, System side);
 		// status: its badge on it, how it runs (a shelf's and a row's covers; not the list's small ones)
 		void DrawCover(Canvas& canvas, Game& game, const Box& box, bool focused, float lift, bool status = false);
@@ -642,6 +657,8 @@ namespace ps5shell
 		void LibraryUpdate(const ui::Press& press);
 		void LibraryDraw(Canvas& canvas);
 		void DrawFoot(Canvas& canvas, bool list);
+		void LibraryRecent(Canvas& canvas);
+		void LibraryCard(Canvas& canvas, Game& game, const Box& card); // the game in focus, beside its cover in Recently played
 		void LibraryRefresh(); // the filter, the sort and Recently played again
 		void SurpriseMe();	   // Sort's last choice: the focus on a game of the list, by chance
 		int LibraryGame() const;
@@ -928,14 +945,14 @@ namespace ps5shell
 		int m_barFocus = kSides; // the sides (0 to kSides - 1), then the Library and Settings tabs, and the Timeline's stop
 		static constexpr int kTimelineBar = kSides + 2; // m_barFocus on the carousel's Timeline, after the last side
 		bool m_timelineStop = false; // the console lists' Timeline is in focus, not a side (the side stays loaded under it)
-		float m_barSlide = -1;	 // the side switch's carousel: how far its sides have slid (-1: not drawn yet)
+		float m_barSlide = -1;	 // the side switch: how many of its sides have gone by (-1: not drawn yet)
 		double m_screenAt = -10;  // when the screen was entered (its parts arrive)
 		bool m_done = false;	  // a game is chosen and the launch shown
 		std::optional<ps5launcher::Choice> m_choice;
 
 		// the focus ring, gliding (x, y, w, h, radius) and what it was asked to be this frame
 		ui::Spring m_ring[5];
-		bool m_ringShown = false, m_ringAsked = false;
+		bool m_ringShown = false, m_ringAsked = false, m_ringOwn = false;
 		Box m_ringBox;
 		float m_ringRadius = 0;
 		uint32_t m_ringGlow = 0;
@@ -1004,7 +1021,7 @@ namespace ps5shell
 		std::vector<int> m_recent; // Recently played: indices in m_games, the last played first
 		int m_recentIndex = 0;
 		ui::Spring m_libraryScroll;
-		ui::Spring m_recentScroll; // Recently played's row, slid left as far as its game in focus clears the panel beside it (6.0)
+		Rail m_recentRail; // Recently played's row
 		std::string m_search;
 		uint64_t m_libraryFocusTitle = 0;
 

@@ -2071,13 +2071,11 @@ namespace ps5shell
 		}
 		const float tabsLeft = tabs ? right - (pads ? 20 : 0) - total : right;
 
-		// the side switch (6.0): a carousel of the sides shown, in the bar's order (Wii U, Switch, Switch 2,
-		// DS, 3DS, GameCube, Wii, N64...), five at a time and round from the last to the first, wide apart:
-		// each one only its controller on the bar's ground (DrawBareConsole), the open side's in its colour;
-		// the one in focus (else the one open) in its middle and larger, the two each side of it smaller
-		// and fainter; L1 and R1 quietly at its ends, as they turn it (BarUpdate)
-		constexpr int kAtOnce = 5;
-		constexpr float kTile = 42, kPitch = 112;
+		// the side switch: the open side leads the page, its controller and its name in large type, and the sides
+		// after it stand in a line at its right, each its controller in its own colour, in the bar's order (Wii U,
+		// Switch, Switch 2, DS, 3DS, GameCube, Wii, N64...) and round from the last to the first. Turning it is as
+		// a step along Recently played: the one gives up its name as the next comes to its place and opens. L1
+		// and R1 at the line's end, as they turn it (BarUpdate)
 		if (!orbit)
 		{
 			// and the Timeline, a stop of its own after the last side (6.0)
@@ -2096,77 +2094,65 @@ namespace ps5shell
 			if (anchorBar == kTimelineBar)
 				anchor = shown;
 			order[shown++] = kTimelineBar;
-			const bool round = shown > kAtOnce;
-			const float loop = shown * kPitch;
-			const float target = anchor * kPitch;
-			if (m_barSlide < 0)
-				m_barSlide = target; // the first look: there at once
-			const float way = round ? std::remainder(target - m_barSlide, loop) : target - m_barSlide; // the short way round
+			if (m_barSlide < 0 || m_barSlide > shown)
+				m_barSlide = (float)anchor; // the first look: there at once
+			const float way = std::remainder(anchor - m_barSlide, (float)shown); // the short way round
 			m_barSlide += way * std::min(1.0f, m_dt * (m_settings.ui.reduceMotion ? 60.0f : 14.0f));
-			if (round)
-				m_barSlide = std::fmod(m_barSlide + loop, loop);
-			const float middle = (nameRight + 24 + tabsLeft - 26) / 2;
-			const Box strip{middle - kPitch * 3 - 4, y - 8, (kPitch * 3 + 4) * 2, h + 16};
-			const bool turns = shown > 1;
-			canvas.Draw(Icon::L1, {strip.x - 44, y + 12, 36, 32}, turns ? Wash(0.3f) : Wash(0.12f));
-			canvas.Draw(Icon::R1, {strip.Right() + 8, y + 12, 36, 32}, turns ? Wash(0.3f) : Wash(0.12f));
-			canvas.PushClip(strip);
-			Box focused{};
-			bool focusOnSide = false;
-			for (int k = 0; k < shown; k++)
+			if (std::fabs(way) < 0.002f)
+				m_barSlide = (float)anchor;
+			m_barSlide = std::fmod(m_barSlide + shown, (float)shown);
+
+			constexpr float kOpen = 58, kQuiet = 40, kStep = 74; // a controller open, in the line, and from one to the next
+			constexpr float kWords = 16, kAfter = 14;			 // to its name, and from its name to the next
+			constexpr float kTurn = 36 + 4 + 36;				 // L1 and R1
+			canvas.Rect({nameRight + 26, y + 10, 1.5f, h - 20}, 0.75f, Wash(0.2f));
+			const float left = nameRight + 54, end = tabsLeft - 36 - kTurn - 12;
+			const ui::TextStyle nameStyle = Style({32, ui::Weight::SemiBold, 1.0f});
+			const int first = (int)m_barSlide;
+			const float gone = m_barSlide - first; // how far the first has gone by, 0 to 1
+			float x = left - gone * kStep;
+			for (int j = 0; j <= shown && x < end; j++) // the first again at the end, as it comes round
 			{
-				const bool timeline = order[k] == kTimelineBar;
-				const System side = BarSide(timeline ? 0 : order[k]);
-				float offset = k * kPitch - m_barSlide; // from the middle
-				if (round)
-					offset = std::remainder(offset, loop);
-				const float away = std::abs(offset) / kPitch; // how many tiles from the middle
-				if (away >= (kAtOnce + 1) * 0.5f)
-					continue;
-				const float size = kTile * std::max(0.8f, 1.3f - 0.5f * away);
-				const float cx = strip.CentreX() + offset;
-				const Box box{cx - size / 2, y + h / 2 - size / 2, size, size};
-				// fainter further out; a sixth only as it comes in or goes
-				canvas.PushAlpha(std::clamp(std::min(1.0f - 0.22f * away, (kAtOnce + 1) * 0.5f - away), 0.0f, 1.0f));
+				const int which = order[(first + j) % shown];
+				const bool timeline = which == kTimelineBar;
+				// (the one being turned to is open at once, as the dial's: its colours come as the other's go)
+				const float open = FocusMix(FocusKey("bar's stop", (uint64_t)which), which == StopShown());
+				const float near = std::clamp(1 - std::fabs(j - gone), 0.0f, 1.0f), size = kQuiet + (kOpen - kQuiet) * near;
+				const Box box{x, y + (h - size) / 2, size, size};
+				// the one going by fades before the name at its left, the line before L1 and R1
+				const float seen = (j == 0 ? 1 - gone * 1.6f : j == shown ? gone : 1.0f) * std::min(1.0f, (end - x - size) / 60);
+				const float rest = m_settings.ui.highContrast ? 1.0f : 0.6f + 0.4f * open;
+				float next = x + kStep;
+				canvas.PushAlpha(std::clamp(seen, 0.0f, 1.0f));
+				canvas.PushAlpha(rest + (1 - rest) * near);
 				if (timeline)
 				{
-					// as quiet as the others, in its consoles' colours while it is open
 					uint32_t dots[3];
 					TimelineStopColours(dots);
-					const uint32_t quiet = ui::Mix(kText, kInk1, 0.55f) | 0xff000000;
-					const float open = FocusMix(FocusKey("bar's timeline"), StopShown() == kTimelineBar);
-					for (uint32_t& dot : dots)
-						dot = ui::Mix(quiet, dot, open);
-					DrawTimelineMark(canvas, box.CentreX(), box.CentreY(), box.w, quiet, dots);
+					DrawTimelineMark(canvas, box.CentreX(), box.CentreY(), box.w * 0.9f, ui::Mix(kText, kInk1, 0.3f) | 0xff000000, dots);
 				}
 				else
-					DrawBareConsole(canvas, side, box, FocusMix(FocusKey("bar's console", (uint64_t)side), StopShown() == order[k]));
+					DrawBareConsole(canvas, BarSide(which), box, true);
 				canvas.PopAlpha();
-				if (m_onBar && m_barFocus == order[k])
-					focused = box.Scaled(1.45f), focusOnSide = true;
-			}
-			canvas.PopClip();
-			// its ring over the others, and out of the carousel's clip
-			if (focusOnSide)
-				Focus(focused, focused.w * 0.27f);
-			// under it, the side in its middle: its name, and the open one's count of games (as the Library's)
-			{
-				// (as the console turns, the one left's goes and the next one's comes with their content)
-				const bool turning = m_turnTo && order[anchor] == *m_turnTo;
-				const bool timelineMiddle = turning ? m_timelineStop : order[anchor] == kTimelineBar;
-				const System inMiddle = shown && !timelineMiddle && !turning ? BarSide(order[anchor]) : m_side;
-				const bool openMiddle = turning || order[anchor] == StopShown();
-				// tr: the Timeline's name under it in the console lists
-				std::string caption = timelineMiddle ? std::string(Tr("Timeline")) : SystemName(inMiddle);
-				if (!timelineMiddle && inMiddle == m_side && m_listed && !m_timelineStop)
+				if (near > 0.01f)
 				{
-					const int listed = (int)std::count_if(m_games.begin(), m_games.end(), [](const Game& g) { return !g.entry.hidden; });
-					caption += " · ";
-					caption += TrP(listed, "{0} game", "{0} games");
+					// tr: the Timeline's name in the console lists
+					const ui::TextBlock name = m_fonts.Layout(nameStyle, timeline ? std::string(Tr("Timeline")) : SystemName(BarSide(which)), end - left - kOpen - kWords, 1);
+					next += (kOpen - kQuiet + kWords + name.width + kAfter) * near;
+					canvas.PushClip({box.Right(), y - 20, std::max(0.0f, next - 8 - box.Right()), h + 40});
+					canvas.PushAlpha(near * near);
+					canvas.Text(name, box.Right() + kWords, y + (h - name.height) * 0.5f, kText);
+					canvas.PopAlpha();
+					canvas.PopClip();
+					if (m_onBar && m_barFocus == which)
+						Focus({left - 16, y, kOpen + kWords + name.width + 16 + 24, h}, h / 2);
 				}
-				const ui::TextBlock text = m_fonts.Layout(Style({18, ui::Weight::Medium, 1.0f}), caption);
-				canvas.Text(text, strip.CentreX() - text.width * 0.5f, y + h + 6, ui::WithAlpha(Secondary(), openMiddle ? Shown() : 1.0f));
+				canvas.PopAlpha();
+				x = next;
 			}
+			const float turn = std::min(x, end + 12);
+			canvas.Draw(Icon::L1, {turn, y + 12, 36, 32}, Wash(0.45f));
+			canvas.Draw(Icon::R1, {turn + 40, y + 12, 36, 32}, Wash(0.45f));
 		}
 
 		if (tabs)

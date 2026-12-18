@@ -58,7 +58,7 @@ namespace ps5shell
 		return ui::SetAlpha(kText, alpha);
 	}
 
-	void Shell::Focus(const Box& box, float radius, uint32_t glow)
+	void Shell::Focus(const Box& box, float radius, uint32_t glow, bool own)
 	{
 		if (m_behind)
 			return; // the screen under a dialog: the dialog has the focus
@@ -67,6 +67,7 @@ namespace ps5shell
 		m_ringShows = m_drawing ? m_drawing->Alpha() : 1.0f;
 		m_ringRadius = radius;
 		m_ringGlow = glow;
+		m_ringOwn = own;
 	}
 
 	void Shell::DrawFocusRing(Canvas& canvas)
@@ -85,11 +86,13 @@ namespace ps5shell
 			// whole time a list scrolled, and its settle came after the scroll had stopped.)
 			const bool step = m_sincePress <= 1;
 			const bool moved = std::fabs(target[0] - m_ring[0].target) > 1 || std::fabs(target[1] - m_ring[1].target) > 1;
-			if (m_ringShown && step && moved && !m_pressRepeat && !m_settings.ui.reduceMotion)
+			if (m_ringShown && step && moved && m_ringOwn)
+				m_ringAlpha = 0; // a box's own lens comes up with it
+			else if (m_ringShown && step && moved && !m_pressRepeat && !m_settings.ui.reduceMotion)
 				m_ringPulse = 1.0f;
 			for (int i = 0; i < 5; i++)
 			{
-				if (!m_ringShown)
+				if (!m_ringShown || m_ringOwn)
 					m_ring[i].Snap(target[i]);
 				else if (!step)
 					m_ring[i].value += target[i] - m_ring[i].target;
@@ -184,6 +187,29 @@ namespace ps5shell
 		look.frame = m_frames;
 		// past its ends, no further: a spring's tail rounds into place, nothing grows beyond its focused size
 		return std::clamp(look.mix.value, 0.0f, 1.0f);
+	}
+
+	void Shell::Slide(Rail& rail, uint64_t list, int index, int total, float left, float right, float gap, const std::function<float(int)>& rest,
+		const std::function<float(int)>& now)
+	{
+		const float room = right - left;
+		float after = -gap, before = 0;
+		for (int i = index; i < total && after < room; i++)
+			after += rest(i);
+		for (int i = index - 1; i >= 0 && before < room - after; i--)
+			before += rest(i);
+		rail.left.target = left + std::clamp(room - after, 0.0f, before);
+		rail.left.omega = m_settings.ui.reduceMotion ? 60.0f : kScrollOmega;
+		rail.more = after >= room || (index > 0 && rail.left.target < left + before - 1);
+		if (list != rail.list)
+			rail.left.Snap(rail.left.target); // another list: there at once
+		else if (rail.index < total)
+			// the spring is where the one in focus is: another one now, so on from where that one was
+			for (int i = std::min(index, rail.index); i < std::max(index, rail.index); i++)
+				rail.left.value += index > rail.index ? now(i) : -now(i);
+		rail.list = list;
+		rail.index = index;
+		rail.left.Update(m_dt);
 	}
 
 	void Shell::GlassBackdrop(Canvas& canvas, int layer)
@@ -295,6 +321,11 @@ namespace ps5shell
 		return box;
 	}
 
+	float Shell::ChipWidth(const std::string& text, const char* kind)
+	{
+		return text.empty() ? 0.0f : 16 + (kind && *kind ? 9 + 8 : 0) + m_fonts.Width(Style({20, ui::Weight::SemiBold, 1.0f}), text) + 16;
+	}
+
 	float Shell::Chip(Canvas& canvas, float x, float y, const std::string& text, const char* kind, float height)
 	{
 		if (text.empty())
@@ -302,7 +333,7 @@ namespace ps5shell
 		const std::string k = kind ? kind : "";
 		const ui::TextStyle style = Style({20, ui::Weight::SemiBold, 1.0f});
 		const float dot = k.empty() ? 0.0f : 9 + 8;
-		const float width = 16 + dot + m_fonts.Width(style, text) + 16;
+		const float width = ChipWidth(text, kind);
 		const Box box{x, y, width, height};
 		const uint32_t colour = KindColour(k);
 		canvas.Rect(box, kRadiusChip, k.empty() ? Wash(0.09f) : ui::SetAlpha(colour, 0.16f));
