@@ -5,6 +5,7 @@
 
 #include "shell_internal.h"
 #include "../collections.h"
+#include "../shown_name.h"
 #include "../../app/achievements.h"
 #include "../../app/shots.h"
 #include "../actions.h"
@@ -1053,6 +1054,12 @@ namespace ps5shell
 		if (name.rfind("the ", 0) == 0)
 			name = name.substr(4);
 		game.sortName = name;
+		// a classic is named by its file: what that adds in brackets is shown apart from the name
+		ps5shown::Name shown{game.entry.game.name, {}};
+		if (IsRetro())
+			shown = ps5shown::Of(game.entry.game.name);
+		game.shown = shown.name;
+		game.tags = shown.tags;
 	}
 
 	const ps5compat::Report* Shell::ReportOf(System side, const Game& game) const
@@ -1321,7 +1328,15 @@ namespace ps5shell
 			return Join({game.info.publisher, ps5gameinfo::Year(game.info.released)}, "  ·  ");
 		if (!IsWiiU())
 			return Join({g.publisher, g.format}, "  ·  ");
-		return Join({fmt::format("v{}", g.version), g.dlcCount ? Tr("DLC") : "", g.format}, "  ·  ");
+		return Join({g.version ? fmt::format("v{}", g.version) : std::string(), g.dlcCount ? Tr("DLC") : "", g.format}, "  ·  "); // (v0: no update)
+	}
+
+	std::string Shell::About(const Game& game) const
+	{
+		// what its file's name adds in brackets, and who made it and when; its file's kind where neither is known
+		if (game.tags.empty())
+			return Byline(game);
+		return game.known ? game.tags + "  ·  " + Byline(game) : game.tags;
 	}
 
 	std::string Shell::Played(const Game& game) const
@@ -3377,7 +3392,7 @@ namespace ps5shell
 			DrawSheet(canvas, sheet, a);
 			Game& game = m_games[m_menu.game];
 			Badge(canvas, sheet.x + 36, sheet.y + 32, m_side);
-			canvas.Text(Style(kHeadingStyle), sheet.x + 36, sheet.y + 78, game.entry.game.name, kText, sheet.w - 72, 1);
+			canvas.Text(Style(kHeadingStyle), sheet.x + 36, sheet.y + 78, game.shown, kText, sheet.w - 72, 1);
 			// an item with no icon here gets More: map::at threw for one (Remove its update or DLC) and ended the app
 			static const std::map<std::string, Icon> kIcons = {{"play", Icon::Play}, {"hub", Icon::ChevronRight}, {"settings", Icon::Sparkle},
 				{"saves", Icon::Save}, {"packs", Icon::Gear}, {"mods", Icon::Usb}, {"updates", Icon::Download}, {"removeaddons", Icon::Dash},

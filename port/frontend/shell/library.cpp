@@ -343,7 +343,7 @@ namespace ps5shell
 					continue;
 			}
 			// the keyboard's letters are Latin: a name in another script is found by GameTDB's English one too
-			if (!search.empty() && Lower(game.entry.game.name).find(search) == std::string::npos &&
+			if (!search.empty() && Lower(game.entry.game.name).find(search) == std::string::npos && Lower(game.shown).find(search) == std::string::npos &&
 				Lower(game.info.title).find(search) == std::string::npos)
 				continue;
 			m_shelf.push_back(i);
@@ -415,7 +415,7 @@ namespace ps5shell
 		m_libraryFocusTitle = game.entry.game.titleId;
 		m_feedback.Play(ui::Cue::Select);
 		// tr: Surprise me's answer: {0} is the game it picked, now in focus in the Library
-		Toast(TrF("How about {0}?", game.entry.game.name));
+		Toast(TrF("How about {0}?", game.shown));
 	}
 
 	void Shell::OpenSort()

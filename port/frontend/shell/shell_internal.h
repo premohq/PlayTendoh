@@ -104,6 +104,7 @@ namespace ps5shell
 		bool known = false;		  // GameTDB knows it
 		int year = 0;
 		std::string sortName;	  // lower case, "the" moved out of the way
+		std::string shown, tags;  // its name as shown, and what its file's name adds in brackets (shown_name.h)
 		int packsOn = -1;		  // Wii U: graphic packs on, once asked
 	};
 
@@ -355,6 +356,7 @@ namespace ps5shell
 		const ui::Picture& Cover(Game& game, bool blurred = false);
 		int FindGame(uint64_t titleId) const;
 		std::string Byline(const Game& game) const;
+		std::string About(const Game& game) const; // a classic's region and revision, then the byline
 		std::string Played(const Game& game) const;
 		std::string LastPlayedWords(int64_t when) const;
 		void SaveSettings();

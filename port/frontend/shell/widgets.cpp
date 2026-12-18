@@ -332,7 +332,7 @@ namespace ps5shell
 		if (box.w < 100)
 			return; // a list's small cover: the name is beside it, and would not fit on it
 		const ui::TextStyle style{std::clamp(box.w * 0.11f, 13.0f, 30.0f), ui::Weight::Bold, 1.08f};
-		const ui::TextBlock block = m_fonts.Layout(style, game.entry.game.name, box.w * 0.82f, 3);
+		const ui::TextBlock block = m_fonts.Layout(style, game.shown, box.w * 0.82f, 3);
 		canvas.Text(block, box.x + box.w * 0.09f, box.Bottom() - box.w * 0.09f - block.height, 0xffffffff); // on the cover: white, whatever the theme
 	}
 

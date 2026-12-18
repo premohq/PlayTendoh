@@ -6,6 +6,7 @@
 // test's.
 #include "app/catalog.h"
 #include "frontend/collections.h"
+#include "frontend/shown_name.h"
 #include "app/paths.h"
 #include "retro/registry.h"
 #include <filesystem>
@@ -135,6 +136,26 @@ static void Read()
 	Check(Games(System::N3ds).size() == 2 && Games(System::N3ds)[0].game.name == "Animal Crossing", "sorted by name");
 }
 
+// a classic's name as the launcher shows it (frontend/shown_name.h): its file's brackets beside it, its article
+// in front
+static void Shown()
+{
+	auto is = [](const char* file, const char* name, const char* tags) {
+		const ps5shown::Name shown = ps5shown::Of(file);
+		return shown.name == name && shown.tags == tags;
+	};
+	Check(is("Super Metroid (Japan, USA) (En,Ja)", "Super Metroid", "Japan, USA \xc2\xb7 En, Ja"), "a name's regions and languages beside it");
+	Check(is("Legend of Zelda, The - A Link to the Past (USA) (Rev 1)", "The Legend of Zelda - A Link to the Past", "USA \xc2\xb7 Rev 1"),
+		"its article back before its second part");
+	Check(is("Adventures of Lolo, The (USA)", "The Adventures of Lolo", "USA"), "and at its end");
+	Check(is("Bug's Life, A (USA)", "A Bug's Life", "USA"), "A as The");
+	Check(is("Mega Man 2 (USA) [!]", "Mega Man 2", "USA"), "[!], a good dump, says nothing");
+	Check(is("Tetris", "Tetris", ""), "a name with no brackets as it is");
+	Check(is("(Prototype)", "(Prototype)", ""), "a name that is all bracket kept");
+	Check(is("  Kirby's Adventure (USA)  ", "Kirby's Adventure", "USA"), "spaces round it dropped");
+	Check(is("Pokemon, Gotta (USA)", "Pokemon, Gotta", "USA"), "a comma that is no article's stays");
+}
+
 int main(int argc, char** argv)
 {
 	Entry frontend, stored;
@@ -153,6 +174,8 @@ int main(int argc, char** argv)
 		Write();
 	else if (mode == "read")
 		Read();
+	else if (mode == "shown")
+		Shown();
 	else if (mode == "broken")
 	{
 		Check(Games(System::WiiU).empty() && Games(System::N3ds).empty(), "a file that is not JSON: an empty catalogue");
