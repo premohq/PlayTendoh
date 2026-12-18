@@ -45,6 +45,14 @@ DATABASES = os.path.join(REPO_ROOT, "port", "app", "gametdb")
 
 STATUSES = ("playable", "issues", "broken")
 TITLE_ID = re.compile(r"[0-9a-f]{16}")
+# The sides and the title IDs the app's libraries give their games, as the intake has them (tools/log-intake/src/report.js's
+# TITLE_IDS: a test keeps the two in step): a game's own, else one made from its file. A table row with another side or a
+# title ID no copy of the app gives (badc0de5ef..., a side named gamegear or switch3) was made up by its sender: left
+# out, whatever its name, as the intake leaves it out once it is up to date.
+RETRO = ("gamecube", "wii", "n64", "nes", "gb", "gbc", "gba", "snes", "vb", "pokemini", "fds", "sgb", "gw", "satellaview", "vs",
+         "ique", "n64dd")
+TITLE_IDS = {"wiiu": re.compile(r"0005"), "3ds": re.compile(r"0004|f"), "ds": re.compile(r"d5"), "switch": re.compile(r"01|5a"),
+             "switch2": re.compile(r"0|5a"), **{side: re.compile(r"6") for side in RETRO}}
 
 # The databases a side's games are named from (port/app/gametdb): GameTDB's (tools/render-gametdb.py; its Wii one has
 # the GameCube's discs) by the side, and the LaunchBox Games Database's cartridge table (tools/render-carts.py) by its
@@ -172,6 +180,12 @@ def file_title(name):
     return out if FILE_TITLE.fullmatch(out or "-") and words(out) else None
 
 
+def given(side, title_id):
+    """Whether some copy of the app gives a game on this side this title ID (TITLE_IDS; sixteen zeros: none read)."""
+    return (isinstance(side, str) and side in TITLE_IDS and isinstance(title_id, str) and TITLE_ID.fullmatch(title_id) is not None
+            and (TITLE_IDS[side].match(title_id) is not None or title_id == "0" * 16))
+
+
 def trusted(side, name, listed, title_id=""):
     """The name the table may show for a game a report names, or None: the list's (listed: {(side, words): name}), else
     GameTDB's for the side, else, on a libretro side, the file's own name when the cartridge table has that game; on an
@@ -207,7 +221,7 @@ def named(games, list_text=None):
     for game in games:
         if not isinstance(game, dict):
             continue
-        name = trusted(game.get("side"), game.get("name"), listed, game.get("titleId"))
+        name = given(game.get("side"), game.get("titleId")) and trusted(game.get("side"), game.get("name"), listed, game.get("titleId"))
         if name:
             kept.append({**game, "name": name})
         else:

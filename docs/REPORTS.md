@@ -77,4 +77,5 @@ four in five ended well, Playable; none did, Not playable; else Issues. The list
 A game's name in a report is whatever its sender wrote, so the site and `status.json` name a game only as
 the owner's list does, or GameTDB or the LaunchBox Games Database (the databases the app carries) for
 its system, or, for a Switch 2 game, the eShop's list of titles (its own title ID only under that title's name);
-any other game is left out of both, and its reports stay in the private database.
+any other game is left out of both, and its reports stay in the private database. So is a game whose title ID
+or system no copy of the app gives, whatever its name.

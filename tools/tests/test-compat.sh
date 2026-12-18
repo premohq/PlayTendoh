@@ -34,7 +34,11 @@ row = dict(table["games"][0], ended=3, failed=0, crashed=0)
 for side, title, name in [("wiiu", "0005000099999900", "Somebody was here"), ("switch", "0100000000000001", "MARIO KART 8 DELUXE!!"),
                           ("nes", "6000000000000001", "Super Mario Bros. (World) [made by somebody]"),
                           ("nes", "6000000000000002", "Super Mario \U0001f4a9 Bros."), ("gba", "6000000000000003", "Pokemon FireRed (USA)"),
-                          ("vs", "6000000000000004", "I was here, Super Mario Bros.")]:
+                          ("vs", "6000000000000004", "I was here, Super Mario Bros."),
+                          # a title ID or a side no copy of the app gives, under a game's own name
+                          ("switch", "badc0de5ef0c0000", "Mario Kart 8 Deluxe"), ("wiiu", "badc0de5ef0c005b", "Mario Kart 8"),
+                          ("nes", "badc0de5ef000001", "Super Mario Bros."), ("gamegear", "6000000000000005", "Sonic the Hedgehog"),
+                          ("switch3", "0100000000000002", "Mario Kart 8 Deluxe")]:
     table["games"].append(dict(row, side=side, titleId=title, name=name))
 # the Switch 2, which GameTDB has few of: as the eShop's list has the game, by its own title ID or, one known by its file,
 # its name; however many networks sent the reports (#132)
@@ -64,6 +68,9 @@ check(("nes", "6000000000000002") not in table, "a game file's name with anythin
 check(table.get(("gba", "6000000000000003")) == "Pokemon FireRed" and
       any(g["name"] == "Pokemon FireRed" and g.get("sessions") == 3 for g in status), "the list's name, and its game gets the counts")
 check(("vs", "6000000000000004") not in table, "a database's name with more words: left out")
+check(not any(key in table for key in [("switch", "badc0de5ef0c0000"), ("wiiu", "badc0de5ef0c005b"), ("nes", "badc0de5ef000001"),
+                                      ("gamegear", "6000000000000005"), ("switch3", "0100000000000002")]),
+      "a title ID or a side no copy of the app gives, though its name is a game's: left out")
 check(table.get(("wiiu", "000500001010ec00")) == "Mario Kart 8", "the reports' real games kept")
 check(table.get(("switch2", "5a0000001d00ab4a")) == "Mario Kart World", "a Switch 2 game known by its file: the eShop's name, its brackets left out")
 check(("switch2", "5a00000000000002") not in table, "and a name the eShop has not: left out, from thirteen networks too")
@@ -71,4 +78,18 @@ check(("switch2", "0fffffffffffffff") not in table, "a made-up Switch 2 title ID
 check(("switch2", "040074a01bf13001") not in table, "a Switch 2 title ID under another title's name: left out")
 check(table.get(("switch2", "040074a01bf12000")) == "Donkey Kong Bananza", "a Switch 2 game's own title ID and name: kept, from one network")
 sys.exit(1 if failures else 0)
+EOF
+# the sides and title IDs the site keeps: the intake's (tools/log-intake/src/report.js)
+python3 -B - "$root" <<'EOF'
+import re, sys
+sys.path.insert(0, sys.argv[1] + "/tools")
+import compat_feed
+js = open(sys.argv[1] + "/tools/log-intake/src/report.js", encoding="utf-8").read()
+retro = re.findall(r"'([a-z0-9]+)'", re.search(r"const RETRO = \[([^\]]*)\]", js).group(1))
+block = js.split("const TITLE_IDS", 1)[1].split("};", 1)[0]
+own = dict(re.findall(r"'?([a-z0-9]+)'?: /\^\(?([0-9a-f|]+)\)?/", block))
+ok = tuple(retro) == compat_feed.RETRO and set(own) | set(retro) == set(compat_feed.TITLE_IDS) and \
+    all(compat_feed.TITLE_IDS[side].pattern == pattern for side, pattern in own.items())
+print(("PASS" if ok else "FAIL") + "  the site's sides and title IDs are the intake's")
+sys.exit(0 if ok else 1)
 EOF
