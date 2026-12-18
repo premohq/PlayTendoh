@@ -308,7 +308,7 @@ namespace ps5shell
 		// controllers (the sides shown, in the bar's order) stay upright as it turns, the open side's at
 		// the pointer, at three o'clock; its NES pad in the middle is Home
 		constexpr uint32_t kGround = 0xff2b1d16, kGroundLow = 0xff1d130e, kHub = 0xff231711; // #161d2b, #0e131d, #111723
-		constexpr float cx = 90, cy = 540, radius = 500, ring = 350, hub = 238;
+		constexpr float cx = 90, cy = 540, radius = 500, ring = 350, hub = 238, kPointer = 72;
 		// and the Timeline, a stop of its own after the last side (6.0)
 		int order[kSides + 1];
 		int shown = 0, open = 0;
@@ -330,47 +330,86 @@ namespace ps5shell
 		m_dialTurn += way * (m_settings.ui.reduceMotion ? 1.0f : std::min(1.0f, m_dt * 7.0f));
 		m_dialTurn = std::fmod(m_dialTurn + shown, (float)shown);
 
+		// A disc with an edge: it stands off the picture behind on its shadow, its rim and its middle's catch the
+		// open side's light, which falls on it from the pointer; the light glides to the next side's colour
+		const bool plain = m_settings.ui.highContrast;
+		const uint32_t nes = Vivid(System::Nes);
+		const uint32_t wanted = m_orbitHome ? nes : stop == kTimelineBar ? 0xffffffff : Vivid(BarSide(stop)); // the one turned to's, at once
+		m_dialLight = m_dialLight >> 24 ? ui::Mix(m_dialLight, wanted, m_settings.ui.reduceMotion ? 1.0f : std::min(1.0f, m_dt * 9.0f)) : wanted;
+		const uint32_t light = m_dialLight;
 		const Box disc{cx - radius, cy - radius, radius * 2, radius * 2};
+		canvas.Shadow(disc, radius, 0, 70, 0x99000000);
 		canvas.LinearGradient(disc, radius, kGround, kGroundLow, cx, disc.y, cx, disc.Bottom());
-		canvas.Ring(disc, radius, 1.5f, 0x12ffffff);
-		const float size = std::min(radius * 0.21f, 2 * ring * std::sin(kTau / 2 / std::max(shown, 3)) * 0.78f);
+		if (!plain)
+			canvas.RadialGradient(disc, radius, ui::SetAlpha(light, 0.30f), ui::SetAlpha(light, 0), m_orbitHome ? cx : cx + ring + 60, cy, 430, 430);
+		canvas.RingGradient(disc, radius, 3, ui::SetAlpha(ui::Mix(light, 0xffffffff, 0.35f), 0.95f), 0x1effffff, cx + radius, cy, cx + radius * 0.35f, cy);
+
+		// its places, as a dial's marks: one a side along the rim
+		const float step = kTau / shown;
 		for (int k = 0; k < shown; k++)
 		{
-			const float angle = kTau * (k - m_dialTurn) / shown;
+			const float off = std::remainder((float)k - m_dialTurn, (float)shown), angle = step * off;
+			const float near = m_orbitHome ? 0.0f : std::max(0.0f, 1 - std::abs(off));
+			const float x = cx + std::cos(angle) * (radius - 20), y = cy + std::sin(angle) * (radius - 20), r = 3;
+			if (x > -r)
+				canvas.Rect({x - r, y - r, r * 2, r * 2}, r, ui::WithAlpha(0x4dffffff, 1 - near)); // the pointer stands at its own
+		}
+
+		const float size = std::min(radius * 0.21f, 2 * ring * std::sin(kTau / 2 / std::max(shown, 3)) * 0.78f);
+		// the one at the pointer has room about it: the rest keep clear of its ring however many there are
+		const float push = std::clamp((kPointer + size * 0.5f + 16) / (step * ring) - 1, 0.0f, 0.8f);
+		// on Home the dial rests, but for the console the game in focus is on
+		const System played = m_orbitHome && !m_homeGames.empty() ? m_homeGames[std::clamp(m_homeIndex, 0, (int)m_homeGames.size() - 1)].side : m_side;
+		for (int k = 0; k < shown; k++)
+		{
+			const float off = std::remainder((float)k - m_dialTurn, (float)shown), away = std::abs(off);
+			const float angle = step * (off + std::copysign(push * std::min(away, 1.0f), off));
 			const float x = cx + std::cos(angle) * ring, y = cy + std::sin(angle) * ring;
 			if (x < -size || y < -size || y > 1080 + size)
 				continue;
+			// larger and in its own colour as it comes to the pointer; smaller and further into the disc's shade
+			// the further it is from it
+			const bool on = order[k] == kTimelineBar ? stop == kTimelineBar && !m_orbitHome : m_orbitHome ? BarSide(order[k]) == played : stop == order[k];
+			const float lit = FocusMix(FocusKey("the dial's", (uint64_t)order[k]), on); // its colours glide in as the next's
+			const float near = m_orbitHome ? 0.0f : std::max(0.0f, 1 - away);
+			const float grown = size * (std::max(0.82f, 1.0f - 0.03f * away) + (m_orbitHome ? 0.12f * lit : 0.32f * near));
+			const float shade = (1 - lit) * (plain ? 0.2f : m_orbitHome ? 0.55f : std::min(0.3f + 0.045f * away, 0.6f) * (1 - near));
 			if (order[k] == kTimelineBar)
 			{
 				uint32_t dots[3];
 				TimelineStopColours(dots);
-				const float lit = FocusMix(FocusKey("the dial's timeline"), stop == kTimelineBar && !m_orbitHome);
 				for (uint32_t& dot : dots)
-					dot = ui::Mix(ui::Mix(dot, kGroundLow, 0.3f), dot, lit);
-				const uint32_t ink = ui::Mix(0xffffffff, kGroundLow, 0.45f * (1 - lit));
-				DrawTimelineMark(canvas, x, y, size * (1 + 0.15f * lit), ink, dots);
+					dot = ui::Mix(dot, kGroundLow, shade);
+				DrawTimelineMark(canvas, x, y, grown * 0.95f, ui::Mix(0xffffffff, kGroundLow, std::max(shade, 0.45f * (1 - lit))), dots);
 				continue;
 			}
 			const System side = BarSide(order[k]);
-			const float lit = FocusMix(FocusKey("the dial's", (uint64_t)side), stop == order[k] && !m_orbitHome);
-			const uint32_t colour = ui::Mix(Vivid(side), kGroundLow, 0.3f * (1 - lit));
-			DrawConsole(canvas, side, x, y, size * (1 + 0.15f * lit), colour, kGround, Second(side, colour), ConsoleIcon(side, size));
+			const uint32_t colour = ui::Mix(Vivid(side), kGroundLow, shade);
+			DrawConsole(canvas, side, x, y, grown, colour, kGround, Second(side, colour), ConsoleIcon(side, grown));
 		}
+
+		// the middle: raised, with the NES pad on it, Home's. Away from Home it waits in the shade
 		const Box middle{cx - hub, cy - hub, hub * 2, hub * 2};
-		canvas.Rect(middle, hub, kHub);
-		canvas.Ring(middle, hub, 1.5f, 0x12ffffff);
-		const uint32_t nes = Vivid(System::Nes);
-		DrawConsole(canvas, System::Nes, cx, cy, 360, nes, kGround, Second(System::Nes, nes), ConsoleIcon(System::Nes, 360));
+		canvas.Shadow(middle, hub, 10, 50, 0x8c000000);
+		canvas.LinearGradient(middle, hub, ui::Mix(kHub, 0xffffffff, 0.06f), kHub, cx, middle.y, cx, middle.Bottom());
+		const uint32_t pad = ui::Mix(nes, kHub, m_orbitHome ? 0.0f : plain ? 0.2f : 0.5f);
+		if (m_orbitHome && !plain)
+			canvas.RadialGradient(middle, hub, ui::SetAlpha(nes, 0.26f), ui::SetAlpha(nes, 0), cx, cy, hub, hub);
+		DrawConsole(canvas, System::Nes, cx, cy, 360, pad, kGround, Second(System::Nes, pad), ConsoleIcon(System::Nes, 360));
 		if (m_orbitHome)
-			canvas.Ring(middle.Scaled(1.04f), hub * 1.04f, 3, nes);
+		{
+			canvas.Glow(middle, hub, 44, ui::SetAlpha(nes, 0.4f));
+			canvas.Ring(middle, hub, 4, nes);
+		}
 		else
 		{
-			const uint32_t own = m_sideLeft ? ui::Mix(Vivid(*m_sideLeft), Vivid(m_side), m_sideMix.Value(m_now)) : Vivid(m_side);
-			const uint32_t accent = ui::Mix(own, 0xffffffff, FocusMix(FocusKey("the dial's pointer"), m_timelineStop));
-			const Box pointer{cx + ring - 68, cy - 68, 136, 136};
-			canvas.Glow(pointer, 68, 40, ui::SetAlpha(accent, 0.33f));
-			canvas.Ring(pointer, 68, 3, accent);
-			canvas.Triangle(cx + ring + 82, cy - 14, cx + ring + 100, cy, cx + ring + 82, cy + 14, accent);
+			canvas.RingGradient(middle, hub, 2, ui::SetAlpha(ui::Mix(light, 0xffffffff, 0.35f), 0.6f), 0x14ffffff, cx + hub, cy, cx + hub * 0.2f, cy);
+			const Box pointer{cx + ring - kPointer, cy - kPointer, kPointer * 2, kPointer * 2};
+			if (!plain)
+				canvas.Rect(pointer, kPointer, ui::SetAlpha(light, 0.14f));
+			canvas.Glow(pointer, kPointer, 44, ui::SetAlpha(light, 0.42f));
+			canvas.Ring(pointer, kPointer, 4, light);
+			canvas.Triangle(cx + ring + kPointer + 14, cy - 15, cx + ring + kPointer + 33, cy, cx + ring + kPointer + 14, cy + 15, light);
 		}
 	}
 

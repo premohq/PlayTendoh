@@ -107,6 +107,7 @@ namespace ps5shell
 		bool known = false;		  // GameTDB knows it
 		int year = 0;
 		std::string sortName;	  // lower case, "the" moved out of the way
+		float shape = 0;		  // its cover's width beside its height, once it has been drawn in Orbit's row
 		std::string shown, tags;  // its name as shown, and what its file's name adds in brackets (shown_name.h)
 		int packsOn = -1;		  // Wii U: graphic packs on, once asked
 	};
@@ -414,6 +415,9 @@ namespace ps5shell
 		// how far a part is into its focused look, 0 to 1, gliding as the focus comes and goes, so what grows
 		// or lifts with the focus does not jump (widgets.cpp); key: what the part is, the same every frame
 		float FocusMix(uint64_t key, bool focused);
+		// 0 to 1 as the words about what has the focus arrive: from the start when the key changes, from more
+		// than half while a direction is held, so they are never gone while the focus runs along a row
+		float Arrival(uint64_t key);
 		// a row of tiles of their own widths, slid under the focus: the one in focus at the row's left, what comes
 		// after it at its right; near the row's end, where there is no more to bring in, the focus walks to the
 		// right instead
@@ -443,7 +447,7 @@ namespace ps5shell
 		Box IconButton(Canvas& canvas, float x, float y, Icon icon, bool focused, float size = 72);
 		float Chip(Canvas& canvas, float x, float y, const std::string& text, const char* kind = "", float height = 38);
 		float ChipWidth(const std::string& text, const char* kind = "");
-		float Badge(Canvas& canvas, float x, float y, System side);
+		float Badge(Canvas& canvas, float x, float y, System side, float height = 34);
 		// status: its badge on it, how it runs (a shelf's and a row's covers; not the list's small ones)
 		void DrawCover(Canvas& canvas, Game& game, const Box& box, bool focused, float lift, bool status = false);
 		void StatusBadge(Canvas& canvas, const Game& game, const Box& drawn, float top);
@@ -512,6 +516,7 @@ namespace ps5shell
 		void OrbitDraw(Canvas& canvas);
 		bool OrbitUpdate(const ui::Press& press); // true: it took the press
 		void OrbitHomeOpen(bool home);
+		void OrbitRailDraw(Canvas& canvas); // its row of games
 		std::vector<Hint> OrbitHints(bool state) const; // with the keys its dial has
 		void DrawOrbitBackdrop(Canvas& canvas, float pictureMix);
 		void DrawDial(Canvas& canvas); // consoles.cpp: the mark as the menu, turned by L1 and R1
@@ -956,6 +961,7 @@ namespace ps5shell
 		Box m_ringBox;
 		float m_ringRadius = 0;
 		uint32_t m_ringGlow = 0;
+		uint32_t m_ringAccent = 0;	// the lens's colour: the side's that what has the focus is of
 		float m_ringAlpha = 0;
 		float m_ringShows = 1; // as much as what has the focus does, while that fades
 		ui::Tween m_foot;	   // the Library list's fade at the page's foot (DrawFoot), and the frame it was drawn last
@@ -972,6 +978,9 @@ namespace ps5shell
 			uint64_t frame = 0;
 		};
 		std::unordered_map<uint64_t, FocusLook> m_focusLooks; // FocusMix's
+		uint64_t m_arrivalKey = 0;	// Arrival's: what the words are about, since when, and how much of them was there
+		double m_arrivalAt = 0;
+		float m_arrivalFrom = 0;
 
 		// the backdrop: the focused game's colours and picture, changed once the focus rests
 		uint32_t m_ambient[2] = {};
@@ -1037,7 +1046,9 @@ namespace ps5shell
 		// Orbit
 		bool m_orbitHome = false;	   // on the dial's middle: the games played last, on every side
 		float m_dialTurn = -1;		   // the dial's turn, in sides (-1: not drawn yet)
-		ui::Spring m_orbitRail;		   // the row of games, slid as far as its focus needs
+		uint32_t m_dialLight = 0;	   // the colour of the light on it, gliding to the open side's
+		Rail m_orbitRail;			   // the row of games
+		ui::Spring m_orbitPlace;	   // and how far along the whole of it the focus is, 0 to 1
 		std::vector<SideGame> m_homeGames;
 		int m_homeIndex = 0;
 		// the Console layout's menu: the dock's button in focus (-1: a game's tile has it), how far it is

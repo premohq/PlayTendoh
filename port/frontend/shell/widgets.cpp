@@ -68,6 +68,7 @@ namespace ps5shell
 		m_ringRadius = radius;
 		m_ringGlow = glow;
 		m_ringOwn = own;
+		m_ringAccent = Accent(); // on Orbit's Home and the Timeline, the console of the game in focus
 	}
 
 	void Shell::DrawFocusRing(Canvas& canvas)
@@ -145,7 +146,7 @@ namespace ps5shell
 		{
 			// 6.0: a lens in the side's colour around what has the focus: a soft halo, its rim, and a thin bright
 			// edge inside it, as the light on liquid glass
-			const uint32_t accent = Accent();
+			const uint32_t accent = m_ringAccent;
 			canvas.Glow(box.Inset(-2), radius + 2, 30, ui::SetAlpha(accent, LightGround() ? 0.30f : 0.38f));
 			canvas.Ring(box.Inset(-4), radius + 4, 3.5f, ui::SetAlpha(accent, 0.95f));
 			canvas.Ring(box.Inset(-0.5f), radius + 0.5f, 1.5f, ui::SetAlpha(0xffffffff, LightGround() ? 0.9f : 0.55f));
@@ -187,6 +188,17 @@ namespace ps5shell
 		look.frame = m_frames;
 		// past its ends, no further: a spring's tail rounds into place, nothing grows beyond its focused size
 		return std::clamp(look.mix.value, 0.0f, 1.0f);
+	}
+
+	float Shell::Arrival(uint64_t key)
+	{
+		if (key != m_arrivalKey)
+		{
+			m_arrivalKey = key;
+			m_arrivalAt = m_now;
+			m_arrivalFrom = m_pressRepeat ? 0.6f : 0.0f;
+		}
+		return m_arrivalFrom + (1 - m_arrivalFrom) * ui::ease::CubicOut(std::clamp((float)((m_now - m_arrivalAt) / kTextInSeconds), 0.0f, 1.0f));
 	}
 
 	void Shell::Slide(Rail& rail, uint64_t list, int index, int total, float left, float right, float gap, const std::function<float(int)>& rest,
@@ -344,17 +356,19 @@ namespace ps5shell
 		return width;
 	}
 
-	float Shell::Badge(Canvas& canvas, float x, float y, System side)
+	float Shell::Badge(Canvas& canvas, float x, float y, System side, float height)
 	{
+		// its console's controller in its colour, and its name
 		const ui::TextStyle style = Style({18, ui::Weight::Bold, 1.0f, 1.5f, true});
 		const char* text = SideTitle(side);
-		const float width = 10 + 18 + 8 + m_fonts.Width(style, text) + 14;
+		constexpr float kIcon = 26;
+		const float width = 12 + kIcon + 10 + m_fonts.Width(style, text) + 14;
 		const uint32_t colour = AccentOf(side);
-		const Box box{x, y, width, 34};
-		canvas.Rect(box, 10, ui::SetAlpha(colour, 0.16f));
-		canvas.Rect({x + 10, y + 8, 18, 18}, 5, colour);
+		const Box box{x, y, width, height};
+		canvas.Rect(box, kRadiusChip, ui::SetAlpha(colour, 0.16f));
+		DrawBareConsole(canvas, side, {x + 12, box.CentreY() - kIcon * 0.5f, kIcon, kIcon}, true);
 		const ui::TextBlock block = m_fonts.Layout(style, text);
-		canvas.Text(block, x + 36, box.CentreY() - block.height * 0.5f, ui::LightTheme() ? colour : Lighter(colour, 0.5f));
+		canvas.Text(block, x + 12 + kIcon + 10, box.CentreY() - block.height * 0.5f, ui::LightTheme() ? colour : Lighter(colour, 0.5f));
 		return width;
 	}
 

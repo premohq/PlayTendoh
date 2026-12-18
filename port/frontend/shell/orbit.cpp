@@ -23,7 +23,9 @@ namespace ps5shell
 	namespace
 	{
 		constexpr float kColumn = 680; // right of the dial
-		constexpr float kRailLeft = 688, kRailBottom = 980, kCoverHeight = 220, kRailGap = 22, kFocusScale = 1.14f, kFocusRoom = 14;
+		constexpr float kRight = 1920 - kSafeX;
+		constexpr float kRailBottom = 972, kCoverHeight = 224, kCoverWidest = 300, kRailGap = 22, kFocusScale = 1.16f, kFocusRoom = 12;
+		constexpr float kButtonsTop = 614, kButtonHeight = 64; // Play and Options, in one place whatever the game's name
 		constexpr int kHomeMost = 12;
 		constexpr uint32_t kNight = 0xff180f0b; // #0b0f18
 
@@ -32,11 +34,12 @@ namespace ps5shell
 			return 0xff000000u | (rgb & 0xff) << 16 | (rgb & 0xff00) | (rgb >> 16 & 0xff);
 		}
 
-		// the row's covers: disc cases tall, cartridges' boxes and handhelds' wider
-		float CoverWidth(System side)
+		// a side's box, how wide beside its height, until a game's own art is in
+		float BoxShape(System side)
 		{
-			const bool tall = side == System::WiiU || side == System::Switch || side == System::Switch2 || side == System::GameCube || side == System::Wii;
-			return tall ? 156.0f : 210.0f;
+			const bool tall = side == System::WiiU || side == System::Switch || side == System::Switch2 || side == System::GameCube || side == System::Wii ||
+							  side == System::Nes;
+			return tall ? 0.71f : 1.1f;
 		}
 	}
 
@@ -141,7 +144,7 @@ namespace ps5shell
 			m_homeGames.push_back(std::move(game));
 		}
 		m_homeIndex = 0;
-		m_orbitRail.value = m_orbitRail.target = 0;
+		m_orbitRail.list = 0; // the row afresh
 	}
 
 	bool Shell::OrbitUpdate(const ui::Press& press)
@@ -309,8 +312,9 @@ namespace ps5shell
 		const std::string overline = m_orbitHome ? std::string(Tr("Home")) : TrF("Console {0} of {1}", place, sides);
 		const std::string name = m_orbitHome ? std::string(Tr("Continue")) : SystemName(m_side);
 		canvas.Text(Style(kOverlineStyle), x, 150, overline, Secondary(), width, 1);
-		const ui::TextBlock head = canvas.Text(Style({name.size() > 14 ? 66.0f : 92.0f, ui::Weight::Bold, 1.0f, -1.0f}), x, 182, name, kText, width, 1);
-		const float lineY = 182 + head.height + 16;
+		// the console as a heading: the dial says which it is, and the screen's largest words are the game's
+		const ui::TextBlock head = canvas.Text(Style(kTitleStyle), x, 178, name, kText, width, 1);
+		const float lineY = 178 + head.height + 10;
 		canvas.Rect({x, lineY + 7, 12, 12}, 6, m_orbitHome ? Rgb(0xff7043) : Accent());
 		std::string line;
 		if (m_orbitHome)
@@ -346,25 +350,46 @@ namespace ps5shell
 		if (focus)
 		{
 			Game& g = *focus;
-			const ui::TextBlock title = canvas.Text(Style({44, ui::Weight::SemiBold, 1.12f}), x, 396, g.entry.game.name, kText, width, 2);
-			float y = 396 + title.height + 22, chipX = x;
-			auto chip = [&](const std::string& words, const char* kind = "") {
-				const float w = Chip(canvas, chipX, y, words, kind);
-				if (w > 0)
-					chipX += w + 12;
+			const float arrival = Arrival(FocusKey(g.entry.game.path.string(), (uint64_t)focusSide + 1));
+			// what there is to say of it, as chips in a row: how many fit
+			struct Fact
+			{
+				std::string words;
+				const char* kind;
 			};
+			std::vector<Fact> facts;
+			if (g.report)
+				facts.push_back({TrC("status", g.report->status), ps5compat::Kind(g.report->status)});
 			const std::string last = LastPlayedWords(g.entry.lastPlayed);
 			if (!last.empty())
 				// tr: a game's chip in Orbit: {0} is when, as "yesterday" or "3 days ago"
-				chip(TrF("Last played {0}", last));
-			chip(Played(g));
-			if (g.report)
-				chip(TrC("status", g.report->status), ps5compat::Kind(g.report->status));
+				facts.push_back({TrF("Last played {0}", last), ""});
+			facts.push_back({Played(g), ""});
+			AsSide(focusSide, [&] { facts.push_back({About(g), ""}); });
+			facts.erase(std::remove_if(facts.begin(), facts.end(), [](const Fact& fact) { return fact.words.empty(); }), facts.end());
+			constexpr float kChips = 40;
+			const bool chips = m_orbitHome || !facts.empty();
+			const float chipsTop = kButtonsTop - 30 - kChips;
+			// its name above them, its last line always in the same place, so Play and Options never move
+			ui::TextStyle nameStyle = Style(kDisplayStyle);
+			nameStyle.size = m_fonts.Fit(nameStyle, g.shown, width, 2, nameStyle.size * 0.66f, 2);
+			const ui::TextBlock title = m_fonts.Layout(nameStyle, g.shown, width, 2);
+			canvas.PushAlpha(0.2f + 0.8f * arrival);
+			canvas.PushOffset(m_settings.ui.reduceMotion ? 0.0f : 18 * (1 - arrival), 0);
+			canvas.Text(title, x, (chips ? chipsTop - 24 : kButtonsTop - 34) - title.height, kText);
+			float chipX = x;
 			if (m_orbitHome)
-				chip(SystemName(focusSide));
-			y += 38 + 26;
-			const Box play = PillButton(canvas, x, y, Tr("Play"), true, false, Icon::Cross, true, 64);
-			PillButton(canvas, play.Right() + 16, y, Tr("Options"), false, false, Icon::Options, true, 64);
+				chipX += Badge(canvas, chipX, chipsTop, focusSide, kChips) + 12; // on Home, its console first
+			for (const Fact& fact : facts)
+			{
+				if (chipX + ChipWidth(fact.words, fact.kind) > x + width)
+					break;
+				chipX += Chip(canvas, chipX, chipsTop, fact.words, fact.kind, kChips) + 12;
+			}
+			canvas.PopOffset();
+			canvas.PopAlpha();
+			const Box play = PillButton(canvas, x, kButtonsTop, Tr("Play"), true, false, Icon::Cross, true, kButtonHeight);
+			PillButton(canvas, play.Right() + 16, kButtonsTop, Tr("Options"), false, false, Icon::Options, true, kButtonHeight);
 		}
 		else if (m_orbitHome && AnyGames())
 			// tr: Orbit's Home before any game was played
@@ -383,28 +408,62 @@ namespace ps5shell
 				PillButton(canvas, x, 410 + text.height + 32, Tr("Look for games"), true, !m_onBar, Icon::Search, true, 64);
 		}
 
-		// the row of games, slid as far as the one in focus needs
+		OrbitRailDraw(canvas);
+		canvas.PopAlpha();
+	}
+
+	void Shell::OrbitRailDraw(Canvas& canvas)
+	{
+		// The row of games: the one in focus under its own name, at the column's edge, and the ones after it at
+		// its right, as far as the screen goes (Slide). What has gone by fades before the dial
 		const int offset = m_orbitHome ? 0 : ArticTiles();
 		const int total = m_orbitHome ? (int)m_homeGames.size() : (int)m_shelf.size() + offset;
-		const int at = m_orbitHome ? m_homeIndex : m_libraryIndex;
-		auto tileWidth = [&](int i) { return CoverWidth(m_orbitHome ? m_homeGames[i].side : m_side); };
+		if (total == 0)
+			return;
+		const int at = std::clamp(m_orbitHome ? m_homeIndex : m_libraryIndex, 0, total - 1);
+		auto sideAt = [&](int i) { return m_orbitHome ? m_homeGames[i].side : m_side; };
+		auto gameAt = [&](int i) { return m_orbitHome ? &m_homeGames[i].game : i < offset ? nullptr : &m_games[m_shelf[i - offset]]; }; // none: Artic Base
+		auto widthOf = [&](int i) {
+			const Game* g = gameAt(i);
+			return std::min(kCoverHeight * (g && g->shape > 0 ? g->shape : BoxShape(sideAt(i))), kCoverWidest);
+		};
+		// each tile's lift glides: the one gaining the focus grows and makes room as the one losing it settles
+		// back, rather than both jumping (6.0). Only those on the screen are asked
+		constexpr int kBefore = 10, kAfter = 14;
+		const int first = std::max(0, at - kBefore), last = std::min(total - 1, at + kAfter);
+		std::vector<float> mixes(last - first + 1);
+		for (int i = first; i <= last; i++)
 		{
-			float along = 0, right = 0;
-			for (int i = 0; i < total; i++)
-			{
-				const float w = tileWidth(i);
-				if (i == at)
-					right = along + w * kFocusScale + kFocusRoom * 2;
-				along += w + kRailGap + (i == at ? kFocusRoom * 2 : 0);
-			}
-			m_orbitRail.target = std::max(0.0f, right - (1920 - kSafeX - kRailLeft));
-			m_orbitRail.omega = m_settings.ui.reduceMotion ? 60.0f : kScrollOmega;
-			m_orbitRail.Update(m_dt);
+			const Game* g = gameAt(i);
+			mixes[i - first] = FocusMix(g ? FocusKey(g->entry.game.path.string(), (uint64_t)sideAt(i) + 1) : FocusKey("artic"), i == at);
 		}
-		auto drawTile = [&](int i, const Box& box, bool focused) {
-			if (m_orbitHome)
-				AsSide(m_homeGames[i].side, [&] { DrawCover(canvas, m_homeGames[i].game, box, focused, 0, true); });
-			else if (i < offset)
+		auto mixOf = [&](int i) { return i >= first && i <= last ? mixes[i - first] : 0.0f; };
+		const float scale = m_settings.ui.reduceMotion ? 1.0f : kFocusScale;
+		auto grown = [&](int i) { return 1 + (scale - 1) * mixOf(i); };
+		auto step = [&](int i) { return widthOf(i) * grown(i) + kRailGap + kFocusRoom * (mixOf(i) + mixOf(i + 1)); }; // from a tile to the next
+
+		Slide(m_orbitRail,
+			FocusKey(m_orbitHome ? std::string("home") : m_libraryCollection[SideIndex()] + "\n" + m_search,
+				((uint64_t)m_side * 8 + (uint64_t)m_settings.ui.librarySort[SideIndex()]) * 65536 + (uint64_t)total),
+			at, total, kColumn, kRight, kRailGap, [&](int i) { return widthOf(i) * (i == at ? scale : 1) + kRailGap + (i == at || i + 1 == at ? kFocusRoom : 0); },
+			step);
+
+		auto draw = [&](int i, float left) {
+			const float w = widthOf(i) * grown(i), h = kCoverHeight * grown(i);
+			const Box box{left, kRailBottom - h, w, h};
+			const float gone = i == at ? 0.0f : std::clamp((kColumn - 30 - left) / 130, 0.0f, 1.0f);
+			if (gone >= 1 || left > 1920 + 40)
+				return;
+			const bool focused = i == at && !m_onBar;
+			canvas.PushAlpha(1 - gone);
+			if (Game* g = gameAt(i))
+				AsSide(sideAt(i), [&] {
+					const ui::Picture& art = Front(*g);
+					if (art.texture && art.width > 0 && art.height > 0)
+						g->shape = (float)art.width / art.height;
+					DrawCover(canvas, *g, box, focused, 0, true);
+				});
+			else
 			{
 				// the 3DS's Artic Base, ahead of its games
 				Panel(canvas, box, kRadiusCover);
@@ -412,40 +471,35 @@ namespace ps5shell
 				if (focused)
 					Focus(box, kRadiusCover);
 			}
-			else
-				DrawCover(canvas, m_games[m_shelf[i - offset]], box, focused, 0, true);
+			canvas.PopAlpha();
 		};
-		canvas.PushClip({640, 690, 1280, 390});
-		// each tile's lift glides: the one gaining the focus grows and makes room as the one losing it settles
-		// back, rather than both jumping (6.0)
-		auto tileKey = [&](int i) {
-			if (m_orbitHome)
-				return FocusKey(m_homeGames[i].game.entry.game.path.string(), (uint64_t)m_homeGames[i].side + 1);
-			return i < offset ? FocusKey("artic") : FocusKey(m_games[m_shelf[i - offset]].entry.game.path.string(), (uint64_t)m_side + 1);
-		};
-		const float scale = m_settings.ui.reduceMotion ? 1.0f : kFocusScale;
 		std::vector<std::pair<float, int>> lifted; // (how far lifted, which), drawn last, the most lifted on top
-		std::vector<Box> boxes(total);
-		float along = kRailLeft - m_orbitRail.value;
-		for (int i = 0; i < total; i++)
-		{
-			const float w = tileWidth(i);
-			if (along > 1920 + w)
-				break;
-			const float mix = FocusMix(tileKey(i), i == at);
-			const float grow = 1 + (scale - 1) * mix;
-			boxes[i] = {along + kFocusRoom * mix, kRailBottom - kCoverHeight * grow - 8 * mix, w * grow, kCoverHeight * grow};
-			if (mix > 0.002f || i == at)
-				lifted.push_back({mix + (i == at ? 1 : 0), i});
-			else if (boxes[i].Right() > 640)
-				drawTile(i, boxes[i], false);
-			along += w + kRailGap + kFocusRoom * 2 * mix;
-		}
+		std::vector<float> lefts(mixes.size());
+		lefts[at - first] = m_orbitRail.left.value;
+		for (int i = at + 1; i <= last; i++)
+			lefts[i - first] = lefts[i - 1 - first] + step(i - 1);
+		for (int i = at - 1; i >= first; i--)
+			lefts[i - first] = lefts[i + 1 - first] - step(i);
+		for (int i = first; i <= last; i++)
+			if (mixOf(i) > 0.002f || i == at)
+				lifted.push_back({mixOf(i) + (i == at ? 1 : 0), i});
+			else
+				draw(i, lefts[i - first]);
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [mix, i] : lifted)
-			drawTile(i, boxes[i], i == at && !m_onBar);
-		canvas.PopClip();
-		canvas.PopAlpha();
+			draw(i, lefts[i - first]);
+
+		// where in the row the focus is, while there is more of it than is seen
+		if (m_orbitRail.more)
+		{
+			constexpr float kRoom = kRight - kColumn;
+			const float thumb = std::clamp(kRoom * 6 / (float)total, 72.0f, kRoom * 0.7f);
+			m_orbitPlace.target = total > 1 ? (float)at / (total - 1) : 0.0f;
+			m_orbitPlace.omega = m_orbitRail.left.omega;
+			m_orbitPlace.Update(m_dt);
+			canvas.Rect({kColumn, 1000, kRoom, 4}, 2, Wash(0.12f));
+			canvas.Rect({kColumn + (kRoom - thumb) * std::clamp(m_orbitPlace.value, 0.0f, 1.0f), 1000, thumb, 4}, 2, ui::SetAlpha(kText, 0.7f));
+		}
 	}
 
 	std::vector<Hint> Shell::OrbitHints(bool state) const
