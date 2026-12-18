@@ -26,6 +26,7 @@
 #include <set>
 #include <string_view>
 #include <thread>
+#include <tuple>
 
 namespace fs = std::filesystem;
 
@@ -49,7 +50,7 @@ namespace ps5boxart
 		std::atomic<uint32_t> s_mediaArrivals{0};
 		constexpr std::string_view kMedia = "media/"; // before an ID on the queue: its disc or card, not its cover
 		std::atomic<bool> s_enabled{true};
-		std::atomic<bool> s_spines{false}; // 3D box art: each GameTDB cover's spine too
+		std::atomic<uint32_t> s_boxArrivals{0};
 		std::atomic<bool> s_stopped{false}; // for good: a game is starting
 		std::atomic<bool> s_busy{false};	// a cover is being fetched
 		std::atomic<int> s_answered{-1};	// Answered()
@@ -197,10 +198,11 @@ namespace ps5boxart
 			return true;
 		}
 
-		// Scaled down to fit kMaxWidth x kMaxHeight, each pixel the average of those it covers
-		std::vector<uint8_t> Fit(const std::vector<uint8_t>& rgba, int width, int height, int& outWidth, int& outHeight)
+		// Scaled down to fit mostWidth x kMaxHeight, each pixel the average of those it covers (what is clear among
+		// them lends no colour: a disc's or a box's edge stays clean)
+		std::vector<uint8_t> Fit(const std::vector<uint8_t>& rgba, int width, int height, int& outWidth, int& outHeight, int mostWidth = kMaxWidth)
 		{
-			const double scale = std::min({1.0, (double)kMaxWidth / width, (double)kMaxHeight / height});
+			const double scale = std::min({1.0, (double)mostWidth / width, (double)kMaxHeight / height});
 			outWidth = std::max(1, (int)(width * scale + 0.5));
 			outHeight = std::max(1, (int)(height * scale + 0.5));
 			if (outWidth == width && outHeight == height)
@@ -215,11 +217,17 @@ namespace ps5boxart
 					uint32_t sum[4] = {};
 					for (int sy = y0; sy < y1; sy++)
 						for (int sx = x0; sx < x1; sx++)
-							for (int c = 0; c < 4; c++)
-								sum[c] += rgba[((size_t)sy * width + sx) * 4 + c];
+						{
+							const uint8_t* const pixel = &rgba[((size_t)sy * width + sx) * 4];
+							for (int c = 0; c < 3; c++)
+								sum[c] += (uint32_t)pixel[c] * pixel[3];
+							sum[3] += pixel[3];
+						}
 					const uint32_t count = (uint32_t)((y1 - y0) * (x1 - x0));
-					for (int c = 0; c < 4; c++)
-						out[((size_t)y * outWidth + x) * 4 + c] = (uint8_t)((sum[c] + count / 2) / count);
+					uint8_t* const pixel = &out[((size_t)y * outWidth + x) * 4];
+					for (int c = 0; c < 3; c++)
+						pixel[c] = sum[3] ? (uint8_t)((sum[c] + sum[3] / 2) / sum[3]) : 0;
+					pixel[3] = (uint8_t)((sum[3] + count / 2) / count);
 				}
 			}
 			return out;
@@ -325,73 +333,6 @@ namespace ps5boxart
 			return Outcome::None;
 		}
 
-		// A marker younger than the wait for a cover asked for again
-		bool Recent(const std::string& marker)
-		{
-			std::error_code ec;
-			const auto when = fs::last_write_time(marker, ec);
-			return !ec && fs::file_time_type::clock::now() - when < kNoneAgain;
-		}
-
-		// One game's spine, for 3D box art: the strip between the back and the front of GameTDB's whole cover
-		// (back, spine, front side by side, the back as wide as the front), cut out at its own resolution as
-		// <ID>.spine.tga. The front's width there is the cover's shape at the whole cover's height
-		Outcome FetchSpine(CURL* curl, System system, const std::string& id)
-		{
-			const std::string base = Base(system, id);
-			int coverWidth = 0, coverHeight = 0;
-			if (!ImageSize(base + ".tga", coverWidth, coverHeight) || coverWidth <= 0 || coverHeight <= 0)
-				return Outcome::None;
-			const bool wii = system == System::GameCubeWii;
-			std::vector<uint8_t> data;
-			for (const char* size : {"coverfullHQ", "coverfull"})
-				for (const std::string& region : Regions(id))
-				{
-					const std::string url = fmt::format("http://art.gametdb.com/{}/{}/{}/{}.{}", Folder(system), size, region, id, wii ? "png" : "jpg");
-					const long status = Get(curl, url, data);
-					if (status < 0)
-						return Outcome::Later;
-					if (status == 404 || status == 410)
-						continue;
-					if (status != 200 || data.size() < 8)
-					{
-						ps5log::Line("[boxart] {}: HTTP {}; tried again later", url, status);
-						return Outcome::Later;
-					}
-					std::vector<uint8_t> rgba;
-					int width = 0, height = 0;
-					const bool png = std::memcmp(data.data(), "\x89PNG", 4) == 0;
-					if (!(png ? DecodePng(data, rgba, width, height) : DecodeJpeg(data, rgba, width, height)))
-						continue;
-					const int front = (int)std::lround((double)height * coverWidth / coverHeight);
-					const int spine = width - 2 * front;
-					// a whole cover of another shape (a sleeve, a cover with its flaps): no spine from it
-					if (spine < width / 60 || spine > width / 5)
-					{
-						ps5log::Line("[boxart] {} {}: GameTDB's whole cover is {}x{}, no spine between a {} wide back and front", Folder(system), id,
-							width, height, front);
-						std::ofstream(base + ".spine.none").put('\n');
-						return Outcome::None;
-					}
-					std::vector<uint8_t> strip((size_t)spine * height * 4);
-					for (int y = 0; y < height; y++)
-						std::memcpy(&strip[(size_t)y * spine * 4], &rgba[((size_t)y * width + front) * 4], (size_t)spine * 4);
-					int fitWidth, fitHeight;
-					const std::vector<uint8_t> fitted = Fit(strip, spine, height, fitWidth, fitHeight);
-					if (!WriteTga(base + ".spine.tga", fitted, fitWidth, fitHeight))
-						return Outcome::None;
-					{
-						std::lock_guard lock(s_mutex);
-						s_arrived.push_back(fmt::format("{}/{}", Folder(system), id));
-					}
-					s_arrivals++;
-					ps5log::Line("[boxart] {} {}: spine {}x{} from {}", Folder(system), id, fitWidth, fitHeight, url);
-					return Outcome::Fetched;
-				}
-			std::ofstream(base + ".spine.none").put('\n');
-			return Outcome::None;
-		}
-
 		// A cover GameTDB had none of, lately: not asked for again yet
 		bool RecentlyNone(System system, const std::string& id)
 		{
@@ -449,18 +390,12 @@ namespace ps5boxart
 					forget();
 					continue;
 				}
-				// a cover here: its spine still to come, for 3D box art (a disc or card has none: there or not)
 				const bool media = item.second.rfind(kMedia, 0) == 0;
 				const bool have = media ? Here(item.first, item.second) : !Path(item.first, item.second).empty();
-				const std::string base = Base(item.first, item.second);
-				std::error_code here;
-				const bool spine = !media && s_spines && !fs::exists(base + ".spine.tga", here) && !Recent(base + ".spine.none");
-				if (have ? !spine : RecentlyNone(item.first, item.second))
+				if (have || RecentlyNone(item.first, item.second))
 					continue;
 				s_busy = true;
-				Outcome outcome = have ? FetchSpine(curl, item.first, item.second) : FetchOne(curl, item.first, item.second);
-				if (!have && !media && outcome == Outcome::Fetched && s_spines)
-					outcome = FetchSpine(curl, item.first, item.second) == Outcome::Later ? Outcome::Later : Outcome::Fetched;
+				const Outcome outcome = FetchOne(curl, item.first, item.second);
 				s_busy = false;
 				if (outcome != Outcome::Later)
 				{
@@ -1100,23 +1035,46 @@ namespace ps5boxart
 		return s_retroQueue.size() + (s_retroRunning ? 1 : 0);
 	}
 
-	// -- the Timeline's cartridges for the libretro sides: the LaunchBox Games Database's pictures, as
-	// ps5gameinfo::FindCart names them -------------------------------------------------------------------
+	// -- the Timeline's cartridges for the libretro sides, and every side's 3D boxes: the LaunchBox Games
+	// Database's pictures, as ps5gameinfo::FindCart and FindBox name them ---------------------------------
 
 	namespace
 	{
 		constexpr const char* kCartsHost = "images.launchbox-app.com";
 		std::mutex s_cartMutex;
-		std::deque<std::string> s_cartQueue;		  // under s_cartMutex: the pictures to fetch
+		std::deque<std::pair<bool, std::string>> s_cartQueue; // under s_cartMutex: the pictures to fetch, and whether each is a box
 		std::set<std::string> s_cartSeen;			  // under s_cartMutex
 		bool s_cartRunning = false;					  // under s_cartMutex
 
-		std::string CartBase(const std::string& picture) { return fmt::format("{}/boxart/carts/{}", ps5paths::Covers(), picture); }
+		std::string CartBase(const std::string& picture, bool box = false) { return fmt::format("{}/boxart/{}/{}", ps5paths::Covers(), box ? "boxes" : "carts", picture); }
 
 		bool CartValid(const std::string& picture)
 		{
 			return !picture.empty() && picture.size() <= 64 &&
 				std::all_of(picture.begin(), picture.end(), [](char c) { return std::isalnum((unsigned char)c) || c == '-' || c == '_'; });
+		}
+
+		// A picture cut to what is not clear in it: a box stands on its own floor, not on its picture's margin
+		void Trim(std::vector<uint8_t>& rgba, int& width, int& height)
+		{
+			int left = width, top = height, right = 0, bottom = 0;
+			for (int y = 0; y < height; y++)
+				for (int x = 0; x < width; x++)
+					if (rgba[((size_t)y * width + x) * 4 + 3] > 40)
+						left = std::min(left, x), right = std::max(right, x + 1), top = std::min(top, y), bottom = std::max(bottom, y + 1);
+			if (right <= left || (right - left == width && bottom - top == height))
+				return;
+			std::vector<uint8_t> out((size_t)(right - left) * (bottom - top) * 4);
+			for (int y = top; y < bottom; y++)
+				std::memcpy(&out[(size_t)(y - top) * (right - left) * 4], &rgba[((size_t)y * width + left) * 4], (size_t)(right - left) * 4);
+			rgba = std::move(out);
+			width = right - left, height = bottom - top;
+		}
+
+		bool CartsRunning()
+		{
+			std::lock_guard lock(s_cartMutex);
+			return s_cartRunning;
 		}
 
 		void CartWorker()
@@ -1132,9 +1090,10 @@ namespace ps5boxart
 				if (resolved)
 					curl_easy_setopt(curl, CURLOPT_RESOLVE, resolved);
 			}
-			int fetched = 0;
+			int fetched = 0, boxes = 0;
 			for (;;)
 			{
+				bool box;
 				std::string picture;
 				{
 					std::lock_guard lock(s_cartMutex);
@@ -1143,10 +1102,10 @@ namespace ps5boxart
 						s_cartRunning = false;
 						break;
 					}
-					picture = std::move(s_cartQueue.front());
+					std::tie(box, picture) = std::move(s_cartQueue.front());
 					s_cartQueue.pop_front();
 				}
-				const std::string base = CartBase(picture);
+				const std::string base = CartBase(picture, box);
 				std::error_code ec;
 				fs::create_directories(fs::path(base).parent_path(), ec);
 				std::vector<uint8_t> data, rgba;
@@ -1155,18 +1114,22 @@ namespace ps5boxart
 				int fitWidth = 0, fitHeight = 0;
 				if (status == 200 && DecodePng(data, rgba, width, height) && width > 0 && height > 0)
 				{
-					const std::vector<uint8_t> fitted = Fit(rgba, width, height, fitWidth, fitHeight);
+					if (box)
+						Trim(rgba, width, height);
+					const std::vector<uint8_t> fitted = Fit(rgba, width, height, fitWidth, fitHeight, box ? kMaxBoxWidth : kMaxWidth);
 					if (WriteTga(base + ".tga", fitted, fitWidth, fitHeight))
 					{
-						fetched++;
-						s_mediaArrivals++;
+						(box ? boxes : fetched)++;
+						(box ? s_boxArrivals : s_mediaArrivals)++;
 					}
 				}
 				else
-					ps5log::Line("[boxart] cartridge {}: HTTP {}; next start", picture, status);
+					ps5log::Line("[boxart] {} {}: HTTP {}; next start", box ? "3D box" : "cartridge", picture, status);
 			}
 			if (fetched)
 				ps5log::Line("[boxart] the Timeline's cartridges: {} fetched", fetched);
+			if (boxes)
+				ps5log::Line("[boxart] 3D boxes: {} fetched", boxes);
 			if (curl)
 				curl_easy_cleanup(curl);
 		}
@@ -1192,7 +1155,7 @@ namespace ps5boxart
 			std::error_code ec;
 			if (!CartValid(picture) || !s_cartSeen.insert(picture).second || fs::exists(CartBase(picture) + ".tga", ec))
 				continue;
-			s_cartQueue.push_back(picture);
+			s_cartQueue.emplace_back(false, picture);
 			queued++;
 		}
 		if (queued)
@@ -1202,6 +1165,35 @@ namespace ps5boxart
 			s_cartRunning = true;
 			std::thread(CartWorker).detach();
 		}
+	}
+
+	std::string BoxPath(const std::string& picture)
+	{
+		if (!CartValid(picture))
+			return {};
+		std::error_code ec;
+		const std::string path = CartBase(picture, true) + ".tga";
+		return fs::exists(path, ec) ? path : std::string();
+	}
+
+	void FetchBox(const std::string& picture)
+	{
+		if (!s_enabled || s_stopped || !CartValid(picture))
+			return;
+		std::lock_guard lock(s_cartMutex);
+		if (!s_cartSeen.insert(picture).second)
+			return;
+		s_cartQueue.emplace_front(true, picture);
+		if (!s_cartRunning)
+		{
+			s_cartRunning = true;
+			std::thread(CartWorker).detach();
+		}
+	}
+
+	uint32_t BoxArrivals()
+	{
+		return s_boxArrivals;
 	}
 
 	void Fetch(System system, const std::vector<std::string>& ids)
@@ -1322,22 +1314,6 @@ namespace ps5boxart
 		s_enabled = enabled;
 	}
 
-	void SetSpines(bool spines)
-	{
-		// turned on: the covers already here are asked for again, for their spines
-		if (spines && !s_spines.exchange(true))
-		{
-			std::lock_guard lock(s_mutex);
-			s_queued.clear();
-		}
-		s_spines = spines;
-	}
-
-	std::string SpinePath(const std::string& cover)
-	{
-		return cover.size() > 4 && cover.compare(cover.size() - 4, 4, ".tga") == 0 ? cover.substr(0, cover.size() - 4) + ".spine.tga" : std::string();
-	}
-
 	void Stop()
 	{
 		s_stopped = true;
@@ -1350,9 +1326,9 @@ namespace ps5boxart
 		s_wake.notify_all(); // a wait to try again ends
 		// a cover on its way is let finish (30 s at most, most take well under one), so no download
 		// or file write runs beside the game; past 5 s the game starts anyway
-		// (and libretro's thumbnail on its way, the classics')
+		// (and libretro's thumbnail on its way, the classics', and a cartridge or a 3D box)
 		int waited = 0;
-		for (; (s_busy || RetroRunning()) && waited < 250; waited++)
+		for (; (s_busy || RetroRunning() || CartsRunning()) && waited < 250; waited++)
 			std::this_thread::sleep_for(std::chrono::milliseconds(20));
 		ps5log::Line("[boxart] stopped for the game: {} covers left for the next start{}", dropped,
 			s_busy ? "; one download still running" : waited ? fmt::format("; waited {} ms for one", waited * 20) : std::string());

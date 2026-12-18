@@ -93,6 +93,9 @@ namespace ps5shell
 	{
 		ps5catalog::Entry entry;
 		std::string boxArt;		  // GameTDB's cover, when fetched
+		std::string box, boxPath; // 3D box art: its box's picture at the LaunchBox Games Database, and its file once here
+		bool boxLooked = false;
+		uint32_t boxArrivals = 0; // ps5boxart::BoxArrivals when its file was last looked for
 		std::string icon;		  // the game's own icon, once looked for
 		bool iconLooked = false;
 		std::string bootScreen;	  // Wii U: its boot screen (bootTvTex), the backdrop, once looked for
@@ -448,9 +451,9 @@ namespace ps5shell
 		// needs, at most the step text takes before an ellipsis, so a longer language's rows are not
 		// each a size of their own
 		float LabelScale(const std::vector<Row>& rows, float boxWidth);
-		Box DrawBox3d(Canvas& canvas, const ui::Picture& picture, const ui::Picture& spineArt, const Box& slot, bool focused, uint32_t ambient);
-		ui::TextureId m_boxFacing = 0; // 3D box art: the cover in focus, and how far it has still to turn to face the player (1 to 0)
-		float m_boxTurn = 0;
+		// 3D box art: the game's own box, scanned (ps5gameinfo::FindBox), once it is here; null: off, none or not yet
+		const ui::Picture* Box3d(Game& game);
+		const ui::Picture& Front(Game& game); // what its cover is drawn as: its 3D box, else its box art
 		void DrawToggle(Canvas& canvas, float x, float y, bool on, bool focused);
 		void HoldRing(Canvas& canvas, const Box& box, float progress);
 		float Enter(int part) const; // a screen's part, arriving: 0 to 1, 40 ms apart

@@ -51,8 +51,8 @@ New sides, each with its own settings, saves and in-game menu:
 
 - **Collections:** group your games your way from a game's Options > Collections. Each collection is a
   pill on the Library's filter row (Square > Collections in Orbit). From JMU Technologies (#115).
-- **Box art, whole and in 3D:** covers are never cut to a slot's shape. 3D box art shows each box's own
-  spine from GameTDB's whole cover.
+- **Box art, whole and in 3D:** covers are never cut to a slot's shape. 3D box art shows each game's own
+  box as it was scanned (the LaunchBox Games Database's), its flat cover where there is none.
 - Covers for the libretro sides from libretro's thumbnails, found even when the file's name differs from
   the database's.
 - A Switch 2 game's cover is its NUP's own icon when it has one, or a picture you put beside the game

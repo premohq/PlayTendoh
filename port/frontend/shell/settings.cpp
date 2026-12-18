@@ -2816,10 +2816,7 @@ namespace ps5shell
 			else if (id == "classicsettings")
 				settings.ui.classicSettings = on;
 			else if (id == "boxart3d")
-			{
 				settings.ui.boxArt3d = on;
-				ps5boxart::SetSpines(on);
-			}
 			else if (id == "filters")
 				settings.ui.libraryFilters = on;
 			else if (id == "compatbadges")

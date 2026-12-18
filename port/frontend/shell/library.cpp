@@ -136,7 +136,7 @@ namespace ps5shell
 	{
 		// the box art's own shape once it has loaded, else its case's: the Wii U's tall, the 3DS's and
 		// the DS's a little wider than tall
-		const ui::Picture& picture = Cover(game);
+		const ui::Picture& picture = Front(game);
 		float aspect = IsWiiU() ? 0.714f : 1.08f;
 		if (picture.texture && picture.width > 0 && picture.height > 0)
 			aspect = (float)picture.width / picture.height;

@@ -312,16 +312,17 @@ namespace ps5gameinfo
 		std::unordered_map<std::string, std::string> s_manuals; // under s_mutex: "<system>\t<name>" -> its address
 		bool s_cartsLoaded = false;							  // under s_mutex
 		std::unordered_map<std::string, std::string> s_carts; // under s_mutex: "<system>\t<name>" -> the rest of its line
+		bool s_boxesLoaded = false;							  // under s_mutex
+		std::unordered_map<std::string, std::string> s_boxes; // under s_mutex: the same, its boxes
 
-		// The table whole (tools/render-carts.py), under s_mutex
-		void LoadCarts()
+		// One of tools/render-carts.py's tables whole, under s_mutex; without: what goes without it
+		void LoadNames(const char* table, std::unordered_map<std::string, std::string>& names, const char* without)
 		{
-			s_cartsLoaded = true;
-			const std::string path = Folder() + "/launchbox-carts.tsv.gz";
+			const std::string path = fmt::format("{}/{}", Folder(), table);
 			gzFile file = gzopen(path.c_str(), "rb");
 			if (!file)
 			{
-				ps5log::Line("[gameinfo] {} cannot be read: the Timeline draws the cartridges", path);
+				ps5log::Line("[gameinfo] {} cannot be read: {}", path, without);
 				return;
 			}
 			std::string text;
@@ -337,10 +338,10 @@ namespace ps5gameinfo
 				const size_t first = text.find('\t', start);
 				const size_t second = first == std::string::npos ? first : text.find('\t', first + 1);
 				if (second != std::string::npos && second < end)
-					s_carts.emplace(text.substr(start, second - start), text.substr(second + 1, end - second - 1));
+					names.emplace(text.substr(start, second - start), text.substr(second + 1, end - second - 1));
 				start = end + 1;
 			}
-			ps5log::Line("[gameinfo] {}: {} names", path, s_carts.size());
+			ps5log::Line("[gameinfo] {}: {} names", path, names.size());
 		}
 
 		// A game's name as the table has it (as boxart.cpp's Words match libretro's): lower case, what is in
@@ -451,7 +452,7 @@ namespace ps5gameinfo
 		{
 			std::lock_guard lock(s_mutex);
 			if (!s_cartsLoaded)
-				LoadCarts();
+				s_cartsLoaded = true, LoadNames("launchbox-carts.tsv.gz", s_carts, "the Timeline draws the cartridges");
 			// a Game Boy game in the Game Boy Color's list, or one the other way round, as libretro's covers are
 			for (const std::string& in : {system, std::string(system == "gbc" ? "gb" : system == "gb" ? "gbc" : "")})
 				if (const auto at = s_carts.find(in + '\t' + name); !in.empty() && at != s_carts.end())
@@ -485,6 +486,39 @@ namespace ps5gameinfo
 			at = end + 1;
 		}
 		return true;
+	}
+
+	std::string FindBox(const std::string& system, const std::vector<std::string>& names, char region)
+	{
+		if (system.empty() || names.empty())
+			return {};
+		const char own = region ? region : CartRegion(names.front()) ? CartRegion(names.front()) : 'U';
+		std::lock_guard lock(s_mutex);
+		if (!s_boxesLoaded)
+			s_boxesLoaded = true, LoadNames("launchbox-boxes.tsv.gz", s_boxes, "3D box art shows the covers flat");
+		// a Game Boy game in the Game Boy Color's list, or one the other way round; a Switch 2 edition as the Switch's
+		const std::string other = system == "gbc" ? "gb" : system == "gb" ? "gbc" : system == "switch2" ? "switch" : "";
+		for (const std::string& name : names)
+		{
+			std::string words = CartName(name);
+			if (system == "gw" && words.rfind("gamewatch", 0) == 0)
+				words.erase(0, 9);
+			for (const std::string& in : {system, other})
+			{
+				const auto at = in.empty() || words.size() < 2 ? s_boxes.end() : s_boxes.find(in + '\t' + words);
+				if (at == s_boxes.end())
+					continue;
+				// the pictures as region=file: the game's own region's, else the world's, America's, Europe's, Japan's
+				const auto of = [&](char which) {
+					const size_t start = (',' + at->second).find(std::string{',', which, '='});
+					return start == std::string::npos ? std::string() : at->second.substr(start + 2, at->second.find(',', start + 2) - start - 2);
+				};
+				for (const char which : {own, 'W', 'U', 'E', 'J', 'O'})
+					if (std::string picture = of(which); !picture.empty())
+						return picture;
+			}
+		}
+		return {};
 	}
 
 	void SetFolder(const std::string& folder)

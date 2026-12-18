@@ -918,8 +918,9 @@ The Library's filters are All, Recently added, Favourites and Graphic packs on. 
 (`port/app/gameinfo.h`). ES-DE has custom collections and Daijishou has playlists.
 
 <a id="l4"></a>**L4. More cover styles** (S to M)
-`port/app/boxart.cpp` only fetches GameTDB's 2D `coverHQ` and `cover`. GameTDB also has 3D boxes, discs
-and cartridges, and full covers (front, spine and back). A theme or a setting could use them.
+`port/app/boxart.cpp` fetches GameTDB's 2D `coverHQ` and `cover`, and for 3D box art each game's scanned box
+from the LaunchBox Games Database (`tools/render-carts.py` makes its table, `launchbox-boxes.tsv.gz`). GameTDB
+also has full covers (front, spine and back). A theme or a setting could use them.
 
 <a id="l5"></a>**L5. Game descriptions in your language** (M)
 The app carries GameTDB's English databases only (`port/app/gameinfo.h`). GameTDB has German, French,

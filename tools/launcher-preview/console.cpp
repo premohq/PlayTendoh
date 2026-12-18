@@ -425,6 +425,18 @@ namespace ps5boxart
 		return !picture.empty() && std::ifstream(path).good() ? path : std::string();
 	}
 	void FetchCarts(const std::vector<std::string>&) {}
+	// and the 3D boxes: build/preview/boxart/boxes/<picture>.tga
+	std::string BoxPath(const std::string& picture)
+	{
+		const std::string path = output + "/boxart/boxes/" + picture + ".tga";
+		return !picture.empty() && std::ifstream(path).good() ? path : std::string();
+	}
+	void FetchBox(const std::string& picture)
+	{
+		if (BoxPath(picture).empty())
+			std::fprintf(stderr, "3D box not here: %s\n", picture.c_str());
+	}
+	uint32_t BoxArrivals() { return 0; }
 	void Fetch(System, const std::vector<std::string>&) {}
 	void FetchFirst(System, const std::string&) {}
 	void FetchRetroFirst(const std::string&, const std::string&) {}
@@ -441,12 +453,6 @@ namespace ps5boxart
 	std::vector<std::string> TakeArrived() { return {}; }
 	uint32_t Arrivals() { return 0; }
 	void SetEnabled(bool) {}
-	void SetSpines(bool) {}
-	// a spine beside a preview cover (<ID>.spine.tga), as the app keeps GameTDB's
-	std::string SpinePath(const std::string& cover)
-	{
-		return cover.size() > 4 ? cover.substr(0, cover.size() - 4) + ".spine.tga" : std::string();
-	}
 	void Stop() {}
 	int Answered() { return -1; } // nothing asked of GameTDB
 	// the GameCube and Wii games' loading pictures and SteamGridDB's key: none without a network

@@ -28,6 +28,8 @@ namespace ps5boxart
 
 	// The largest a cover is kept: the launcher's cover area at 4K
 	constexpr int kMaxWidth = 576, kMaxHeight = 704;
+	// and a 3D box's picture, which is wider by its spine
+	constexpr int kMaxBoxWidth = 768;
 
 	// A GameCube or Wii game's loading picture: its title screen, from libretro's thumbnails by the game file's
 	// name, made full-screen (banner_compose.h) and kept in covers/boxart/titles. Empty until it has come.
@@ -63,6 +65,13 @@ namespace ps5boxart
 	// of their own (from images.launchbox-app.com); MediaArrivals counts them too.
 	std::string CartPath(const std::string& picture);
 	void FetchCarts(const std::vector<std::string>& pictures);
+	// 3D box art (Settings > Launcher): a game's own box, scanned, as the LaunchBox Games Database pictures it in
+	// three dimensions, by the name ps5gameinfo::FindBox gives: kept as covers/boxart/boxes/<picture>.tga, cut to the
+	// box. A megabyte or more each, so only a game's that is seen is fetched, the last asked for first, on the
+	// cartridges' thread; BoxArrivals counts them
+	std::string BoxPath(const std::string& picture);
+	void FetchBox(const std::string& picture);
+	uint32_t BoxArrivals();
 
 	// The cover's TGA when it has been fetched, else empty.
 	std::string Path(System system, const std::string& id);
@@ -82,10 +91,6 @@ namespace ps5boxart
 	int Answered();
 	// The launcher's setting: when off, nothing more is fetched.
 	void SetEnabled(bool enabled);
-	// 3D box art (Settings > Launcher): each GameTDB cover's spine fetched too, from its whole cover
-	void SetSpines(bool spines);
-	// Where a GameTDB cover's spine is kept (<ID>.spine.tga beside it), whether or not it is there yet
-	std::string SpinePath(const std::string& cover);
 	// The game just chosen: its cover asked for before every other (GameTDB's by its ID, or libretro's thumbnail
 	// by its file's name), so the game's in-game menu and loading screen have it though its side's list was
 	// never looked at (a game started from Orbit's home, the Timeline or a found folder). Stop waits for it.

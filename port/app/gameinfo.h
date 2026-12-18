@@ -53,6 +53,12 @@ namespace ps5gameinfo
 		std::string picture; // its name at the LaunchBox Games Database (empty: none in a region shaped as it is)
 	};
 	bool FindCart(const std::string& system, const std::string& fileName, Cart& cart);
+	// For 3D box art, a game's own box, scanned, as the LaunchBox Games Database pictures it in three dimensions
+	// (the same tool's launchbox-boxes.tsv.gz), by any of its names, matched as FindCart's are: the one of its
+	// region (U America, E Europe, J Japan; 0: what its first name says, its file's, else America's), else of the
+	// nearest to it; its picture's name for ps5boxart::FetchBox, empty when it has none. system: FindCart's,
+	// wiiu, 3ds, ds, switch, switch2, or a later side's own key (ps5retro::kSystems).
+	std::string FindBox(const std::string& system, const std::vector<std::string>& names, char region = 0);
 	// A game's manual as Nintendo keeps it online (tools/render-manuals.py's table, manuals.tsv.gz: the NES and
 	// Super NES Classic Editions' and the Wii U's electronic manuals), by any of its names (its file's, its own,
 	// GameTDB's), matched as FindCart's are: the PDF's address, for a QR code; empty when there is none.

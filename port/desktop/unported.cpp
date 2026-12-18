@@ -49,6 +49,9 @@ namespace ps5boxart
 	uint32_t MediaArrivals() { return 0; }
 	std::string CartPath(const std::string&) { return {}; }
 	void FetchCarts(const std::vector<std::string>&) {}
+	std::string BoxPath(const std::string&) { return {}; }
+	void FetchBox(const std::string&) {}
+	uint32_t BoxArrivals() { return 0; }
 	void Fetch(System, const std::vector<std::string>&) {}
 	void FetchFirst(System, const std::string&) {}
 	void FetchRetroFirst(const std::string&, const std::string&) {}
@@ -60,8 +63,6 @@ namespace ps5boxart
 	std::vector<std::string> TakeArrived() { return {}; }
 	uint32_t Arrivals() { return 0; }
 	void SetEnabled(bool) {}
-	void SetSpines(bool) {}
-	std::string SpinePath(const std::string& cover) { return cover.size() > 4 ? cover.substr(0, cover.size() - 4) + ".spine.tga" : std::string(); }
 	void Stop() {}
 	int Answered() { return -1; }
 	std::string TitleArtPath(const std::string&) { return {}; }

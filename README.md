@@ -101,9 +101,9 @@
   ran, the settings and the PS5's firmware and model, nothing about you), so what fails gets fixed. Never
   while you play; **Settings > Accounts and updates** turns it off ([what a report holds](docs/REPORTS.md)).
 - **Picture and play:** the Switch's loading screen on the Wii U, 3DS and Switch 2 while shaders load; box
-  art in 3D with each box's own spine; CRT filters, core options, NES HD packs and RetroAchievements on the
-  classics; collections in the Library; and real Wii Remotes on the Wii U side through a Mayflash DolphinBar
-  (mode 4), on Project Porpoise's USB layer by CroCop86.
+  art in 3D, each game's own box as it was scanned; CRT filters, core options, NES HD packs and
+  RetroAchievements on the classics; collections in the Library; and real Wii Remotes on the Wii U side
+  through a Mayflash DolphinBar (mode 4), on Project Porpoise's USB layer by CroCop86.
 - **Fixes:** Switch games no longer end after 6 to 10 minutes ([#97](https://github.com/premohq/Playtendeux/issues/97));
   Wii U installs no longer stop at 0 % ([#96](https://github.com/premohq/Playtendeux/issues/96)); the touchpad's
   shortcuts with a Pro Controller on the Wii U ([#93](https://github.com/premohq/Playtendeux/issues/93)); 120 Hz
@@ -415,7 +415,7 @@ says where the app is going and how to fit in.
   consoles' marks in the launcher (CC BY 4.0; shrunk and made white on clear, the Switch's also with a raised 2
   for the Switch 2, tools/render-console-icons.py)
 - [GameTDB](https://www.gametdb.com/) for box art and game information, the
-  [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) for the Timeline's cartridges and the classics' years, and the authors of the
+  [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) for the Timeline's cartridges, the 3D boxes and the classics' years, and the authors of the
   [Cemu community graphic packs](https://github.com/cemu-project/cemu_graphic_packs)
 
 ## License
