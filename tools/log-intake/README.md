@@ -16,11 +16,12 @@ D1 database:
 - GitHub Pages bakes the table in every hour (`.github/workflows/pages.yml`), each game named as the owner's list or
   the app's databases name it (a Switch 2 game: as the eShop's list does, its title ID and name together)
   and the others left out (`tools/compat_feed.py`'s `named`). `compatibility.html` reads only that copy.
-- `GET /v1/reports`: the reports themselves, logs and all, for the owner's triage (`tools/triage/fetch_reports.py`),
-  only with the `READ_TOKEN` secret (none set: 404, as if it were not there). Never cached. No install ID: each report
-  has a `console`, a hash of it keyed by the token, the same for one console, to count them. Filters: `after` (an id:
-  what came since, oldest first), `before` (the page after the newest), `since`, `side`, `emulator`, `title`, `app`,
-  `commit` (its first characters), `result` (a comma between), `limit` (200 at most) and `logs=0`.
+- `GET /v1/reports`: the reports themselves, logs and all, for the owner's and the project's maintainers' triage
+  (`tools/triage/fetch_reports.py`), only with the `READ_TOKEN` secret (none set: 404, as if it were not there). Never
+  cached. No install ID: each report has a `console`, a hash of it keyed by the token, the same for one console, to
+  count them. Filters: `after` (an id: what came since, oldest first), `before` (the page after the newest), `since`,
+  `side`, `emulator`, `title`, `app`, `commit` (its first characters), `result` (a comma between), `limit` (200 at
+  most) and `logs=0`.
 - Once a day, reports older than 180 days are deleted.
 - Every hour, the table is made again and the site built from it (the Pages workflow started on `Playtendeux`, the main
   branch), so the console's `status.json` and the site's table are never more than an hour old. GitHub's own hourly
