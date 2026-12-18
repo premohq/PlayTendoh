@@ -25,9 +25,9 @@ five went well: playable; none did: broken; else issues.
 
 A report's name is whatever its sender wrote, so a reported game is named only as the project can stand behind
 (named): the list's name for it, else GameTDB's for its side, else, on the libretro sides, its file's name when the
-LaunchBox Games Database has that game (port/app/gametdb, the databases the app carries); on a side none of them covers
-(the Switch 2's), its reports' name once AGREED networks or more reported it. A game none of them knows is left out,
-here and on the site; its reports stay in the intake's private database.
+LaunchBox Games Database has that game (port/app/gametdb, the databases the app carries); on the Switch 2, which GameTDB
+has few of, as the eShop's list (switch-shots) has it: a game's own title ID only when the list has that title, under
+its name. A game none of them knows is left out, here and on the site; its reports stay in the intake's private database.
 """
 
 import argparse
@@ -54,11 +54,11 @@ CARTS = {"nes": ("nes",), "vs": ("nes",), "fds": ("nes",), "snes": ("snes",), "s
          "gbc": ("gb", "gbc"), "sgb": ("gb", "gbc"), "gba": ("gba",), "n64": ("n64",), "ique": ("n64",), "vb": ("vb",),
          "pokemini": ("mini",), "gw": ("gw",)}
 LEFT_OUT = {"the", "version", "edition", "a", "and", "of"}
-# The sides whose games the databases have few of (GameTDB's Switch database, the Switch 2's): a game of theirs none
-# has is named as its reports name it (the name the most networks gave, tools/log-intake/src/report.js) once this many
-# networks or more reported it, what is in its brackets left out and a title's characters only
+# The sides whose games GameTDB has few of (the Switch 2's), named as the eShop's list (tools/render-switch-shots.py) has
+# them: a game's own title ID (0...) only when the list has that title and the reports call it that; one known by its
+# file (5a...) when the list or GameTDB has a game of its name. Made-up titles and title IDs stay out, however many
+# networks send them (#132).
 UNCOVERED = {"switch2"}
-AGREED = 3
 # what a game file's name may still hold once what is in brackets is left out: letters, digits, spaces and a title's
 # punctuation; anything else (another script, symbols, emoji) is not a name any database has
 FILE_TITLE = re.compile(r"[A-Za-z0-9 .,:;'\u2019!?&+/\-\u00e9\u00c9]+")
@@ -120,6 +120,29 @@ def gametdb(system):
 
 
 @functools.lru_cache(maxsize=None)
+def eshop():
+    """The eShop's titles (switch-shots.tsv.gz): {title ID: its name's letters}, and those names; a name's e's left out, as
+    the list's lose an é (render-switch-shots.py keeps only ASCII)."""
+    ids = {}
+    try:
+        with gzip.open(os.path.join(DATABASES, "switch-shots.tsv.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                fields = line.rstrip("\n").split("\t")
+                if len(fields) >= 3 and TITLE_ID.fullmatch(fields[0].lower()) and fields[2]:
+                    ids[fields[0].lower()] = fields[2].replace("e", "")
+    except OSError as e:
+        print(f"compat_feed.py: no eShop titles ({e})", file=sys.stderr)
+    return ids, frozenset(ids.values())
+
+
+def eshop_key(name):
+    """A name as the eShop's list has it (render-switch-shots.py's key): what is in brackets left out, ASCII letters and
+    digits in lower case, its e's left out."""
+    name = re.sub(r"[(\[].*?[)\]]", "", name)
+    return re.sub(r"[^a-z0-9]", "", name.encode("ascii", "ignore").decode().lower()).replace("e", "")
+
+
+@functools.lru_cache(maxsize=None)
 def carts():
     """The cartridge table's names (their words) by system: nes, snes, gb, gbc, gba, n64, vb, mini, gw."""
     names = {}
@@ -149,10 +172,10 @@ def file_title(name):
     return out if FILE_TITLE.fullmatch(out or "-") and words(out) else None
 
 
-def trusted(side, name, listed, consoles=0):
+def trusted(side, name, listed, title_id=""):
     """The name the table may show for a game a report names, or None: the list's (listed: {(side, words): name}), else
-    GameTDB's for the side, else, on a libretro side, the file's own name when the cartridge table has that game, else,
-    on an UNCOVERED side, the reports' own when AGREED networks (consoles) or more gave the game reports."""
+    GameTDB's for the side, else, on a libretro side, the file's own name when the cartridge table has that game; on an
+    UNCOVERED side, as the eShop's list has the game (its title ID's, or, a game known by its file, its name's)."""
     if not isinstance(side, str) or not isinstance(name, str):
         return None
     plain = words(name)
@@ -162,7 +185,13 @@ def trusted(side, name, listed, consoles=0):
         return listed[(side, plain)]
     if side in GAMETDB:
         found = gametdb(GAMETDB[side]).get(plain)
-        return found or (file_title(name) if side in UNCOVERED and consoles >= AGREED else None)
+        if side not in UNCOVERED:
+            return found
+        ids, names = eshop()
+        if isinstance(title_id, str) and title_id.startswith("0"):
+            # a title ID of the game's own: the list's title, called so
+            return (found or file_title(name)) if ids.get(title_id) == eshop_key(name) else None
+        return found or (file_title(name) if eshop_key(name) in names else None)
     if any(plain in carts().get(system, ()) for system in CARTS.get(side, ())):
         shown = file_title(name)
         return shown if shown and words(shown) == plain else None
@@ -178,8 +207,7 @@ def named(games, list_text=None):
     for game in games:
         if not isinstance(game, dict):
             continue
-        consoles = game.get("consoles")
-        name = trusted(game.get("side"), game.get("name"), listed, consoles if isinstance(consoles, int) else 0)
+        name = trusted(game.get("side"), game.get("name"), listed, game.get("titleId"))
         if name:
             kept.append({**game, "name": name})
         else:

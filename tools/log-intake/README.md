@@ -14,7 +14,7 @@ D1 database:
   the sender makes up): a game's consoles are networks, each counts its newest five sessions of the game, a game's
   name is the one the most networks gave it, and its common error one two networks or more gave.
 - GitHub Pages bakes the table in every hour (`.github/workflows/pages.yml`), each game named as the owner's list or
-  the app's databases name it (a Switch 2 game none has: its reports' name, once three networks or more reported it)
+  the app's databases name it (a Switch 2 game: as the eShop's list does, its title ID and name together)
   and the others left out (`tools/compat_feed.py`'s `named`). `compatibility.html` reads only that copy.
 - `GET /v1/reports`: the reports themselves, logs and all, for the owner's triage (`tools/triage/fetch_reports.py`),
   only with the `READ_TOKEN` secret (none set: 404, as if it were not there). Never cached. No install ID: each report

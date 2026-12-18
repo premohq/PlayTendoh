@@ -36,9 +36,12 @@ for side, title, name in [("wiiu", "0005000099999900", "Somebody was here"), ("s
                           ("nes", "6000000000000002", "Super Mario \U0001f4a9 Bros."), ("gba", "6000000000000003", "Pokemon FireRed (USA)"),
                           ("vs", "6000000000000004", "I was here, Super Mario Bros.")]:
     table["games"].append(dict(row, side=side, titleId=title, name=name))
-# a side no database covers: its reports' name, once three networks or more gave the game reports
+# the Switch 2, which GameTDB has few of: as the eShop's list has the game, by its own title ID or, one known by its file,
+# its name; however many networks sent the reports (#132)
 for title, name, consoles in [("5a0000001d00ab4a", "Mario Kart World [reports poisoned, no auth needed]", 13),
-                              ("5a00000000000002", "This launcher takes anyone's reports", 2)]:
+                              ("5a00000000000002", "This launcher takes anyone's reports", 13),
+                              ("0fffffffffffffff", "Mario Kart World", 13), ("040074a01bf13001", "Mario Kart World", 13),
+                              ("040074a01bf12000", "Donkey Kong Bananza", 1)]:
     table["games"].append(dict(row, side="switch2", titleId=title, name=name, consoles=consoles))
 json.dump(table, open(sys.argv[2], "w", encoding="utf-8"))
 EOF
@@ -62,7 +65,10 @@ check(table.get(("gba", "6000000000000003")) == "Pokemon FireRed" and
       any(g["name"] == "Pokemon FireRed" and g.get("sessions") == 3 for g in status), "the list's name, and its game gets the counts")
 check(("vs", "6000000000000004") not in table, "a database's name with more words: left out")
 check(table.get(("wiiu", "000500001010ec00")) == "Mario Kart 8", "the reports' real games kept")
-check(table.get(("switch2", "5a0000001d00ab4a")) == "Mario Kart World", "a Switch 2 game thirteen networks reported: their name, its brackets left out")
-check(("switch2", "5a00000000000002") not in table, "and one only two networks named: left out")
+check(table.get(("switch2", "5a0000001d00ab4a")) == "Mario Kart World", "a Switch 2 game known by its file: the eShop's name, its brackets left out")
+check(("switch2", "5a00000000000002") not in table, "and a name the eShop has not: left out, from thirteen networks too")
+check(("switch2", "0fffffffffffffff") not in table, "a made-up Switch 2 title ID, though its name is a game's: left out")
+check(("switch2", "040074a01bf13001") not in table, "a Switch 2 title ID under another title's name: left out")
+check(table.get(("switch2", "040074a01bf12000")) == "Donkey Kong Bananza", "a Switch 2 game's own title ID and name: kept, from one network")
 sys.exit(1 if failures else 0)
 EOF
