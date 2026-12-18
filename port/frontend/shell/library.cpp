@@ -384,6 +384,34 @@ namespace ps5shell
 		Toast(TrF("How about {0}?", game.entry.game.name));
 	}
 
+	void Shell::OpenSort()
+	{
+		// the orders, then Surprise me, which goes to a game of the list by chance and keeps the order
+		const int side = SideIndex();
+		std::vector<std::string> choices = SortNames();
+		// tr: the last choice of the Library's Sort list: a game of the list picked by chance, the order kept
+		choices.push_back(Tr("Surprise me"));
+		// Orbit, a console's own menu, or the filters off: the collections are picked here, not on the filter row
+		const bool collections = (Orbit() || ConsoleMenu() || !m_settings.ui.libraryFilters) && !LibraryCollections().empty();
+		if (collections)
+			choices.push_back(Tr("Collections"));
+		OpenPicker(TrC("tab", "Library"), Tr("Sort"), choices, m_settings.ui.librarySort[side], [this, side](int choice) {
+			if (choice == (int)std::size(kSorts))
+			{
+				SurpriseMe();
+				return;
+			}
+			if (choice == (int)std::size(kSorts) + 1)
+			{
+				OpenCollections();
+				return;
+			}
+			m_settings.ui.librarySort[side] = choice;
+			SaveSettings();
+			LibraryRefresh();
+		});
+	}
+
 	void Shell::LibraryUpdate(const ui::Press& press)
 	{
 		if (m_timelineStop)
@@ -392,6 +420,8 @@ namespace ps5shell
 			return;
 		}
 		if (Orbit() && OrbitUpdate(press))
+			return;
+		if (ConsoleMenu() && ConsoleMenuUpdate(press))
 			return;
 		const Button b = press.button;
 		{
@@ -417,33 +447,7 @@ namespace ps5shell
 		};
 		switch (b)
 		{
-		case Button::Square:
-		{
-			// the orders, then Surprise me, which goes to a game of the list by chance and keeps the order
-			std::vector<std::string> choices = SortNames();
-			// tr: the last choice of the Library's Sort list: a game of the list picked by chance, the order kept
-			choices.push_back(Tr("Surprise me"));
-			// Orbit, or the filters off: the collections are picked here, not on the filter row
-			const bool collections = (Orbit() || !filters) && !LibraryCollections().empty();
-			if (collections)
-				choices.push_back(Tr("Collections"));
-			OpenPicker(TrC("tab", "Library"), Tr("Sort"), choices, m_settings.ui.librarySort[side], [this, side](int choice) {
-				if (choice == (int)std::size(kSorts))
-				{
-					SurpriseMe();
-					return;
-				}
-				if (choice == (int)std::size(kSorts) + 1)
-				{
-					OpenCollections();
-					return;
-				}
-				m_settings.ui.librarySort[side] = choice;
-				SaveSettings();
-				LibraryRefresh();
-			});
-			return;
-		}
+		case Button::Square: OpenSort(); return;
 		case Button::Triangle: OpenKeyboard(); return;
 		case Button::Circle:
 			// the search let go, then up to the top, then the bar: the Library is where a side opens
@@ -618,6 +622,11 @@ namespace ps5shell
 		if (Orbit())
 		{
 			OrbitDraw(canvas);
+			return;
+		}
+		if (ConsoleMenu())
+		{
+			ConsoleMenuDraw(canvas);
 			return;
 		}
 		DrawBar(canvas, true);

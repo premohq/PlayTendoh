@@ -418,7 +418,8 @@ namespace ps5shell
 			};
 			m_startShown += (focus - m_startShown) * std::min(1.0f, (m_settings.ui.reduceMotion ? 60.0f : 12.0f) * m_dt);
 			body(2);
-			const int chosen = m_settings.ui.emulationStation ? 2 : m_settings.ui.layout;
+			// (Console, the third layout, is not one of these cards: none of them is chosen then)
+			const int chosen = m_settings.ui.emulationStation ? 2 : m_settings.ui.layout < 2 ? m_settings.ui.layout : -1;
 			for (int i = 0; i < 3; i++)
 			{
 				const float cardX = 570.0f + (i - m_startShown) * 840.0f;

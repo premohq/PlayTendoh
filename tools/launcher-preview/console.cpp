@@ -754,6 +754,15 @@ namespace ps5emu
 		games.back().archiveFolder = true;
 		games.back().archiveMember = "Yoshi's Woolly World [AYCE01]/";
 		games.back().archiveSize = 5216000000ull;
+		// PREVIEW_MORE_GAMES: more than a page of the Console layout's tiles (shell-console.txt)
+		if (std::getenv("PREVIEW_MORE_GAMES"))
+		{
+			const char* more[] = {"Super Mario Maker", "Hyrule Warriors", "Kirby and the Rainbow Curse", "Star Fox Zero", "Paper Mario: Color Splash",
+				"Wii Party U", "Mario Party 10", "Tokyo Mirage Sessions #FE", "Nintendo Land", "Pokkén Tournament"};
+			uint64_t id = 0x0005000010F00000;
+			for (const char* name : more)
+				add(id += 0x100, name, 0, false, 0, "WUA");
+		}
 		std::sort(games.begin(), games.end(), [](const Game& a, const Game& b) { return a.name < b.name; });
 		return games;
 	}

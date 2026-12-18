@@ -1918,6 +1918,9 @@ namespace ps5shell
 			std::vector<std::string> buttons;
 			if (LibraryState(kicker, title, text, buttons))
 				return buttons.empty() ? std::vector<Hint>{{Icon::Touchpad, other}} : std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::Touchpad, other}};
+			if (ConsoleMenu())
+				return m_consoleDock >= 0 ? std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::Circle, Tr("Back")}, {Icon::R2, tabs}, {Icon::Touchpad, other}} :
+					std::vector<Hint>{{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
 			if (m_libraryZone == 1)
 				return {{Icon::LeftRight, Tr("Filters")}, {Icon::Square, Tr("Sort")}, {Icon::Triangle, Tr("Search")}, {Icon::Touchpad, other}};
 			if (m_libraryZone == 2 && m_libraryIndex < ArticTiles())

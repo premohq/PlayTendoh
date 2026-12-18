@@ -393,8 +393,13 @@ namespace ps5shell
 		bool BarUpdate(const ui::Press& press);
 		void FocusBar();
 
-		// The Library's layout (Settings > Launcher > Layout): Classic's, or Orbit's dial (orbit.cpp)
+		// The Library's layout (Settings > Launcher > Layout): Classic's, Orbit's dial (orbit.cpp), or Console's
+		// (console_menus.cpp), each side as its console's own menu where it has one, else as Classic's
 		bool Orbit() const { return m_settings.ui.layout == 1; }
+		bool ConsoleMenu() const; // the Console layout, on a side with a menu of its own (the Wii U's so far)
+		void ConsoleMenuDraw(Canvas& canvas);
+		bool ConsoleMenuUpdate(const ui::Press& press); // true: it took the press
+		void OpenSort(); // the Library's orders, then Surprise me (and its collections, where it has no filter row)
 		void LayoutOpen(std::function<void()> then); // asked once; then goes on
 		void LayoutUpdate(const ui::Press& press);
 		void LayoutDraw(Canvas& canvas);
@@ -870,6 +875,12 @@ namespace ps5shell
 		ui::Spring m_orbitRail;		   // the row of games, slid as far as its focus needs
 		std::vector<SideGame> m_homeGames;
 		int m_homeIndex = 0;
+		// the Console layout's menu: the dock's button in focus (-1: a game's tile has it), the page shown,
+		// gliding to the focused tile's, and the side it was drawn for last (a side opened shows its page at once)
+		int m_consoleDock = -1;
+		ui::Spring m_consolePage;
+		int m_consoleSide = -1;
+		uint64_t m_consoleFrame = 0; // the frame it was drawn last
 		// the Timeline: a shelf for each side shown, by the year its console came out
 		struct TimelineShelf
 		{

@@ -1,0 +1,25 @@
+# The Console layout: each console's games as its own menu laid them out, the Wii U's first
+# (PREVIEW_LAYOUT=2 PREVIEW_MORE_GAMES=1 tools/preview-shell.sh tools/launcher-preview/shell-console.txt):
+# its pages of tiles, the dock under them, and a console without a menu of its own yet, drawn as Classic.
+wait 90
+shot console-wiiu             # the first page, on the game played last
+press right right             # along the row
+wait 25
+shot console-wiiu-next
+press down down               # the bottom row
+press right right right       # past the page's edge: the next page, on the same row
+wait 45
+shot console-wiiu-page2
+press down                    # the dock, on its button nearest the tile
+wait 25
+shot console-wiiu-dock
+press right                   # its next button
+wait 25
+shot console-wiiu-dock-next
+press circle                  # back to the tile
+press circle                  # the first tile, on the first page
+wait 45
+shot console-wiiu-first
+press r1                      # the next console: Classic, until it has its own menu
+wait 50
+shot console-classic

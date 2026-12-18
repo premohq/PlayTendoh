@@ -1571,11 +1571,16 @@ namespace ps5shell
 			// here, which changes as focus passes over it (app/esde_get.h)
 			const bool esde = ps5esde::Available();
 			std::vector<std::string> layouts{Tr("Classic"), Tr("Orbit")};
+			// tr: the third layout of the Library (Settings > Launcher > Layout): each console drawn as its own menu
+			layouts.push_back(TrC("layout", "Console"));
 			if (esde)
 				layouts.push_back(Tr("EmulationStation"));
-			choice("launcher", Tr("Layout"), layouts, settings.ui.emulationStation && esde ? 2 : std::clamp(settings.ui.layout, 0, 1),
+			choice("launcher", Tr("Layout"), layouts, settings.ui.emulationStation && esde ? 3 : std::clamp(settings.ui.layout, 0, 2),
 				Tr("How the Library is laid out."),
-				Tr("Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."));
+				Tr("Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same.") +
+					std::string(" ") +
+					// tr: Settings > Launcher > Layout's help, after the other layouts': the Console layout
+					Tr("Console shows each console's games the way its own menu did. Only the Wii U has its menu so far; the others look like Classic."));
 			{
 				// ES-DE in the app or not: its download, how it goes, and taking it out again
 				using State = ps5esdeget::Status::State;
@@ -2433,11 +2438,11 @@ namespace ps5shell
 		else if (id == "launcher")
 		{
 			// EmulationStation from the app's next start, offered only once the app has it (its download is
-			// the row below: a choice changes as focus passes, so it never starts one); Classic or Orbit now
-			// (the row is "launcher": "layout" is the handhelds' screen layout, caught above)
-			settings.ui.emulationStation = index == 2 && ps5esde::Available();
-			if (index < 2)
-				settings.ui.layout = std::clamp(index, 0, 1);
+			// the row below: a choice changes as focus passes, so it never starts one); Classic, Orbit or
+			// Console now (the row is "launcher": "layout" is the handhelds' screen layout, caught above)
+			settings.ui.emulationStation = index == 3 && ps5esde::Available();
+			if (index < 3)
+				settings.ui.layout = std::clamp(index, 0, 2);
 			else if (settings.ui.emulationStation)
 				Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
 			settings.ui.layoutChosen = true;

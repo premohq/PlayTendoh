@@ -487,7 +487,7 @@ namespace ps5settings
 			ReadInt(ui, "holdMs", out.holdMs, 400, 1500);
 			ReadBool(ui, "gamePictures", out.gamePictures);
 			ReadBool(ui, "boxArt3d", out.boxArt3d);
-			ReadInt(ui, "layout", out.layout, 0, 1);
+			ReadInt(ui, "layout", out.layout, 0, 2);
 			ReadBool(ui, "layoutChosen", out.layoutChosen);
 			ReadBool(ui, "reports", out.reports);
 			ReadBool(ui, "reportsAsked", out.reportsAsked);
