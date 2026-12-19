@@ -7,7 +7,7 @@
 #
 # PREVIEW_FIRST=1 starts it as on a first start, PREVIEW_REMOTE=1 with the remote touch screen on,
 # PREVIEW_UPDATE=1 with a newer release found, PREVIEW_NO_DATA=1 with /data out of reach,
-# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more than a page of Wii U games), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
+# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more than a page of Wii U games and a row of Switch games), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
 # qps, tools/lang.py pseudo's longer text) in that language, PREVIEW_SYSTEM_LANGUAGE=4 with the PS5 set to
 # its language number.
 #
@@ -72,6 +72,19 @@ for game in "Super Mario Odyssey [0100000000010000][v0].nsp" "The Legend of Zeld
     : >"$roms/$game"
 done
 : >"$out/eden/keys/prod.keys"
+# PREVIEW_MORE_GAMES: more Switch games than a row shows, and Switch 2 games as .nup files (roms/ is kept
+# between runs: they are taken away again without it)
+for game in "Splatoon 3.nsp" "Super Smash Bros. Ultimate.xci" "Pikmin 4.nsp" "Kirby and the Forgotten Land.nsp" \
+    "Xenoblade Chronicles 3.xci" "Fire Emblem Engage.nsp" "Luigi's Mansion 3.nsp"; do
+    if [[ -n ${PREVIEW_MORE_GAMES:-} ]]; then : >"$roms/$game"; else rm -f "$roms/$game"; fi
+done
+if [[ -n ${PREVIEW_MORE_GAMES:-} ]]; then
+    mkdir -p "$games/switch2"
+    for game in "Mario Kart World" "Donkey Kong Bananza" "Kirby Air Riders" "Drag x Drive" "Hyrule Warriors Age of Imprisonment" \
+        "Metroid Prime 4 Beyond" "Mario Tennis Fever"; do
+        : >"$games/switch2/$game.nup"
+    done
+fi
 # a Switch 2 game for the Switch 2 side (its settings pages), a folder with exefs/main, its npdm with a
 # Switch 2 title's ACID (0x300 bytes in, port/eden/exefs.h) and romfs/
 python3 -B - "$games/switch2/A Switch 2 game" <<'PY'
