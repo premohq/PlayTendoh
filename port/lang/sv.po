@@ -4064,46 +4064,46 @@ msgstr ""
 msgid "The cheat could not be saved: {0}"
 msgstr ""
 
-#: port/frontend/shell/console_menus.cpp:117 port/frontend/shell/library.cpp:783 port/frontend/shell/shell.cpp:1925 port/frontend/shell/shell.cpp:2957
+#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:783 port/frontend/shell/shell.cpp:1925 port/frontend/shell/shell.cpp:2957
 msgid "Search"
 msgstr "Sök"
 
-#: port/frontend/shell/console_menus.cpp:117 port/frontend/shell/library.cpp:398 port/frontend/shell/orbit.cpp:466 port/frontend/shell/shell.cpp:1925
+#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:398 port/frontend/shell/orbit.cpp:466 port/frontend/shell/shell.cpp:1925
 msgid "Sort"
 msgstr "Sortera"
 
 #. the last choice of the Library's Sort list: a game of the list picked by chance, the order kept
-#: port/frontend/shell/console_menus.cpp:118 port/frontend/shell/library.cpp:393
+#: port/frontend/shell/console_menus.cpp:256 port/frontend/shell/library.cpp:393
 msgid "Surprise me"
 msgstr "Överraska mig"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/console_menus.cpp:120 port/frontend/shell/library.cpp:397 port/frontend/shell/shell.cpp:2291 port/frontend/shell/shell.cpp:2311 port/frontend/shell/shell.cpp:2337 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/console_menus.cpp:258 port/frontend/shell/library.cpp:397 port/frontend/shell/shell.cpp:2291 port/frontend/shell/shell.cpp:2311 port/frontend/shell/shell.cpp:2337 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Samlingar"
 
-#: port/frontend/shell/console_menus.cpp:121 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1235 port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/console_menus.cpp:259 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1235 port/frontend/shell/shell.cpp:2280
 msgid "Updates and DLC"
 msgstr "Uppdateringar och DLC"
 
 #. the Timeline's name under it in the console lists
 #. the view of every console's games on one shelf, a stop of its own in the console lists
-#: port/frontend/shell/console_menus.cpp:122 port/frontend/shell/shell.cpp:1823 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:961
+#: port/frontend/shell/console_menus.cpp:260 port/frontend/shell/shell.cpp:1823 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:961
 msgid "Timeline"
 msgstr "Tidslinje"
 
 #. the launcher's tabs
-#: port/frontend/shell/console_menus.cpp:123 port/frontend/shell/shell.cpp:1726
+#: port/frontend/shell/console_menus.cpp:261 port/frontend/shell/shell.cpp:1726
 msgctxt "tab"
 msgid "Settings"
 msgstr "Inställningar"
 
-#: port/frontend/shell/console_menus.cpp:376 port/frontend/shell/console_menus.cpp:518 port/frontend/shell/console_menus.cpp:601 port/frontend/shell/library.cpp:200 port/frontend/shell/library.cpp:230 port/frontend/shell/library.cpp:899 port/frontend/shell/orbit.cpp:399
+#: port/frontend/shell/console_menus.cpp:614 port/frontend/shell/console_menus.cpp:629 port/frontend/shell/console_menus.cpp:823 port/frontend/shell/library.cpp:200 port/frontend/shell/library.cpp:230 port/frontend/shell/library.cpp:899 port/frontend/shell/orbit.cpp:399
 msgid "Play from your 3DS"
 msgstr "Spela från din 3DS"
 
-#: port/frontend/shell/console_menus.cpp:476 port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:760 port/frontend/shell/orbit.cpp:367 port/frontend/shell/orbit.cpp:464 port/frontend/shell/shell.cpp:1923 port/frontend/shell/shell.cpp:1929 port/frontend/shell/shell.cpp:1930 port/frontend/shell/shell.cpp:2253 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
+#: port/frontend/shell/console_menus.cpp:781 port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:760 port/frontend/shell/orbit.cpp:367 port/frontend/shell/orbit.cpp:464 port/frontend/shell/shell.cpp:1923 port/frontend/shell/shell.cpp:1929 port/frontend/shell/shell.cpp:1930 port/frontend/shell/shell.cpp:2253 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
 msgid "Play"
 msgstr "Spela"
 
@@ -9512,8 +9512,8 @@ msgstr ""
 
 #. Settings > Launcher > Layout's help, after the other layouts': the Console layout
 #: port/frontend/shell/settings.cpp:1583
-msgid "Console shows each console's games the way its own menu did. Consoles without theirs yet look like Classic."
-msgstr "Konsol visar varje konsols spel som dess egen meny gjorde. Konsoler som ännu inte har sin ser ut som Klassisk."
+msgid "Console shows each console's games the way its own menu did. Consoles that had no menu show theirs on a shelf."
+msgstr "Konsol visar varje konsols spel som dess egen meny gjorde. Konsoler som inte hade någon meny visar sina spel på en hylla."
 
 #: port/frontend/shell/settings.cpp:1588
 msgid "EmulationStation (ES-DE) shows the same games with its own themes. It's a separate download of about {0} MB and stays through updates. Games still play here with the same settings, saves and in-game menu. Hold L1 while Playtendoh starts to use this launcher instead."

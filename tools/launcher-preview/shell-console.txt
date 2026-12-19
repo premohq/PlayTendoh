@@ -1,7 +1,8 @@
-# The Console layout: each console's games as its own menu laid them out
-# (PREVIEW_LAYOUT=2 PREVIEW_MORE_GAMES=1 tools/preview-shell.sh tools/launcher-preview/shell-console.txt):
+# The Console layout: each console's games as its own menu laid them out (PREVIEW_LAYOUT=2
+# PREVIEW_MORE_GAMES=1 PREVIEW_SIDES=2097151 tools/preview-shell.sh tools/launcher-preview/shell-console.txt):
 # the Wii U's pages of tiles and the dock under them, the Switch's and the Switch 2's rows and round
-# buttons, and a console without a menu of its own yet, drawn as Classic.
+# buttons, the DS's and the 3DS's two screens, the GameCube's discs, the Wii's channels and clock, the
+# iQue Player's row, and every other side's games standing on a shelf as what they came on.
 wait 90
 shot console-wiiu             # the first page, on the game played last
 press right right             # along the row
@@ -38,6 +39,101 @@ shot console-switch2
 press right right
 wait 30
 shot console-switch2-next
-press r1                      # the DS: Classic, until it has its own menu
-wait 50
-shot console-classic
+press r1                      # the DS: two screens, its row on the touch screen, the game in focus above
+wait 60
+press right
+wait 40
+shot console-ds
+press r1                      # the 3DS: its grid of icons below
+wait 60
+press right
+wait 40
+shot console-3ds
+press down down down          # the buttons under the grid: the top screen names the one in focus
+wait 30
+shot console-3ds-buttons
+press circle                  # back to the icons
+press r1                      # the GameCube: its discs
+wait 70
+press right
+wait 40
+shot console-gamecube
+press r1                      # the Wii: channels, the clock under them
+wait 70
+press right
+wait 40
+shot console-wii
+press down down down          # the clock's buttons
+wait 30
+shot console-wii-buttons
+press circle
+press r1                      # the Nintendo 64: cartridges on a shelf
+wait 70
+press right
+wait 40
+shot console-n64
+press r1                      # the iQue Player: a row, the game in focus kept in the middle
+wait 70
+press right
+wait 40
+shot console-ique
+press r1                      # the Super Nintendo
+wait 70
+press right
+wait 40
+shot console-snes
+press r1                      # the Satellaview: a town of buildings
+wait 70
+press right
+wait 40
+shot console-satellaview
+press r1                      # the NES
+wait 70
+press right
+wait 40
+shot console-nes
+press r1                      # the Famicom Disk System: disks
+wait 70
+press right
+wait 40
+shot console-fds
+press r1                      # the VS. System: cabinets
+wait 70
+press right
+wait 40
+shot console-vs
+press r1                      # the Game Boy Advance
+wait 70
+press right
+wait 40
+shot console-gba
+press r1                      # the Game Boy Color
+wait 70
+press right
+wait 40
+shot console-gbc
+press r1                      # the Game Boy
+wait 70
+press right
+wait 40
+shot console-gb
+press r1                      # the Super Game Boy
+wait 70
+press right
+wait 40
+shot console-sgb
+press r1                      # the Virtual Boy
+wait 70
+press right
+wait 40
+shot console-vb
+press r1                      # the Pokémon mini
+wait 70
+press right
+wait 40
+shot console-pokemini
+press r1                      # the Game & Watch: its units
+wait 70
+press right
+wait 40
+shot console-gw

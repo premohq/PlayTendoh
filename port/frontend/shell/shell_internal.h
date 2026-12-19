@@ -394,15 +394,23 @@ namespace ps5shell
 		void FocusBar();
 
 		// The Library's layout (Settings > Launcher > Layout): Classic's, Orbit's dial (orbit.cpp), or Console's
-		// (console_menus.cpp), each side as its console's own menu where it has one, else as Classic's
+		// (console_menus.cpp), each side as its console's own menu, or (one that had none) a shelf of what its games came on
 		bool Orbit() const { return m_settings.ui.layout == 1; }
-		bool ConsoleMenu() const; // the Console layout, on a side with a menu of its own (the Wii U's, the Switches' so far)
+		bool ConsoleMenu() const; // the Console layout, on a side drawn in its console's style (every side has one)
 		void ConsoleMenuDraw(Canvas& canvas);
-		bool ConsoleMenuUpdate(const ui::Press& press); // true: it took the press
-		void ConsolePagesDraw(Canvas& canvas, float scroll); // the Wii U's pages of tiles and its dock
-		void ConsoleRowDraw(Canvas& canvas, float scroll);	 // the Switches' row of tiles and round buttons
-		void ConsoleArt(Canvas& canvas, int tile, const Box& art, float radius); // a tile's picture, in any of them
-		uint64_t ConsoleTileKey(int tile) const;								 // and its focus's key
+		bool ConsoleMenuUpdate(const ui::Press& press);		 // true: it took the press
+		void ConsolePagesDraw(Canvas& canvas, float scroll);	 // the Wii U's pages of tiles and its dock
+		void ConsoleChannelsDraw(Canvas& canvas, float scroll); // the Wii's pages of channels and its clock bar
+		void ConsoleRowDraw(Canvas& canvas, float scroll);		 // the Switches' and the iQue's row of tiles
+		void ConsoleScreensDraw(Canvas& canvas, float scroll);	 // the 3DS's and the DS's two screens
+		void ConsoleDiscsDraw(Canvas& canvas, float scroll);	 // the GameCube's discs
+		void ConsoleShelfDraw(Canvas& canvas, float scroll);	 // the others': what their games came on, on a shelf
+		void ConsoleBody(Canvas& canvas, int shape, int tile, const Box& box); // one of those
+		void ConsoleArt(Canvas& canvas, int tile, const Box& art, float radius, bool round = false); // a game's picture, in any of them
+		uint64_t ConsoleTileKey(int tile) const;	// and its focus's key
+		std::string ConsoleFocusName() const;	// what has the focus, named: a game, a tool
+		void ConsoleNameOver(Canvas& canvas, const std::string& words, const Box& over, float alpha, float size = 30); // in the side's colour
+		void ConsoleToolsDraw(Canvas& canvas, bool named); // the dock's buttons, where the menu has them
 		void OpenSort(); // the Library's orders, then Surprise me (and its collections, where it has no filter row)
 		void LayoutOpen(std::function<void()> then); // asked once; then goes on
 		void LayoutUpdate(const ui::Press& press);

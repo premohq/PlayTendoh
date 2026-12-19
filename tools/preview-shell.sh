@@ -7,7 +7,7 @@
 #
 # PREVIEW_FIRST=1 starts it as on a first start, PREVIEW_REMOTE=1 with the remote touch screen on,
 # PREVIEW_UPDATE=1 with a newer release found, PREVIEW_NO_DATA=1 with /data out of reach,
-# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more than a page of Wii U games and a row of Switch games), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
+# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more games on every side: more than a page of Wii U games, a row of Switch games), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
 # qps, tools/lang.py pseudo's longer text) in that language, PREVIEW_SYSTEM_LANGUAGE=4 with the PS5 set to
 # its language number.
 #
@@ -84,6 +84,57 @@ if [[ -n ${PREVIEW_MORE_GAMES:-} ]]; then
         "Metroid Prime 4 Beyond" "Mario Tennis Fever"; do
         : >"$games/switch2/$game.nup"
     done
+    # and a few games on each of the other sides, in their folders (the GameCube's and the Wii's with a
+    # disc's head, its ID and its magic word, as the console's scan reads them)
+    python3 -B - "$games" <<'PY'
+import os, sys
+root = sys.argv[1]
+games = {
+    "n64": ["Super Mario 64 (USA).z64", "The Legend of Zelda - Ocarina of Time (USA).z64", "Mario Kart 64 (USA).z64", "Star Fox 64 (USA).z64",
+            "Paper Mario (USA).z64", "Banjo-Kazooie (USA).z64", "Kirby 64 - The Crystal Shards (USA).z64"],
+    "ique": ["Super Mario 64 (China).z64", "The Legend of Zelda - Ocarina of Time (China).z64", "Star Fox 64 (China).z64", "Dr. Mario 64 (China).z64"],
+    "nes": ["Super Mario Bros. (World).nes", "The Legend of Zelda (USA).nes", "Metroid (USA).nes", "Kirby's Adventure (USA).nes",
+            "Punch-Out!! (USA).nes", "Excitebike (World).nes"],
+    "snes": ["Super Mario World (USA).sfc", "Super Metroid (USA).sfc", "The Legend of Zelda - A Link to the Past (USA).sfc",
+             "Donkey Kong Country (USA).sfc", "EarthBound (USA).sfc", "Super Mario Kart (USA).sfc"],
+    "gb": ["Tetris (World).gb", "Super Mario Land (World).gb", "Kirby's Dream Land (USA, Europe).gb", "The Legend of Zelda - Link's Awakening (USA).gb",
+           "Metroid II - Return of Samus (World).gb"],
+    "gbc": ["The Legend of Zelda - Oracle of Ages (USA).gbc", "Super Mario Bros. Deluxe (USA).gbc", "Wario Land 3 (World).gbc",
+            "Pokemon Pinball (USA).gbc", "Kirby Tilt 'n' Tumble (USA).gbc"],
+    "gba": ["Metroid - Zero Mission (USA).gba", "Mario Kart - Super Circuit (USA).gba"],
+    "vb": ["Mario's Tennis (Japan, USA).vb", "Wario Land (Japan, USA).vb", "Teleroboxer (Japan, USA).vb", "Galactic Pinball (Japan, USA).vb",
+           "Red Alarm (USA).vb"],
+    "pokemini": ["Pokemon Party mini (Europe).min", "Pokemon Pinball mini (USA).min", "Pokemon Puzzle Collection (Europe).min", "Pokemon Zany Cards (Europe).min"],
+    "fds": ["Zelda no Densetsu (Japan).fds", "Metroid (Japan).fds", "Super Mario Bros. 2 (Japan).fds", "Doki Doki Panic (Japan).fds", "Kid Icarus (Japan).fds"],
+    "sgb": ["Donkey Kong (World).gb", "Kirby's Dream Land 2 (USA, Europe).gb", "Space Invaders (USA).gb", "Mario's Picross (USA, Europe).gb"],
+    "gw": ["Ball (World).mgw", "Fire (World).mgw", "Octopus (World).mgw", "Donkey Kong (World).mgw", "Oil Panic (World).mgw"],
+    "satellaview": ["BS Zelda no Densetsu (Japan).bs", "BS F-Zero Grand Prix (Japan).bs", "Satella Walker (Japan).bs", "BS Super Mario USA (Japan).bs"],
+    "vs": ["VS. Super Mario Bros. (World).nes", "VS. Excitebike (World).nes", "VS. Duck Hunt (World).nes", "VS. Balloon Fight (World).nes",
+           "VS. Tennis (World).nes"],
+}
+for side, names in games.items():
+    os.makedirs(os.path.join(root, side), exist_ok=True)
+    for name in names:
+        open(os.path.join(root, side, name), "wb").close()
+def disc(path, ident, wii):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    head = bytearray(0x400)
+    if wii:
+        head[0:4] = b"WBFS"
+        head[0x200:0x206] = ident.encode()
+        head[0x218:0x21c] = bytes.fromhex("5d1c9ea3")
+    else:
+        head[0:6] = ident.encode()
+        head[0x1c:0x20] = bytes.fromhex("c2339f3d")
+    open(path, "wb").write(head)
+for name, ident in (("Super Mario Sunshine", "GMSE01"), ("The Legend of Zelda The Wind Waker", "GZLE01"), ("Metroid Prime", "GM8E01"),
+                    ("Pikmin", "GPIE01"), ("Luigi's Mansion", "GLME01"), ("F-Zero GX", "GFZE01")):
+    disc(os.path.join(root, "gamecube", f"{name} [{ident}].iso"), ident, False)
+for name, ident in (("Super Mario Galaxy", "RMGE01"), ("Wii Sports Resort", "RZTE01"), ("New Super Mario Bros. Wii", "SMNE01"),
+                    ("The Legend of Zelda Skyward Sword", "SOUE01"), ("Donkey Kong Country Returns", "SF8E01"), ("Kirby's Return to Dream Land", "SUKE01"),
+                    ("Xenoblade Chronicles", "SX4E01"), ("Metroid Prime 3 Corruption", "RM3E01"), ("Punch-Out!!", "R5PE01"), ("Wii Fit", "RFNE01")):
+    disc(os.path.join(root, "wii", f"{name} [{ident}]", f"{ident}.wbfs"), ident, True)
+PY
 fi
 # a Switch 2 game for the Switch 2 side (its settings pages), a folder with exefs/main, its npdm with a
 # Switch 2 title's ACID (0x300 bytes in, port/eden/exefs.h) and romfs/
