@@ -1932,6 +1932,8 @@ namespace ps5shell
 		case ScreenId::Hub: return {{Icon::Cross, m_hubAbout ? Tr("Back to the buttons") : Tr("Choose")}, {Icon::Options, Tr("Options")},
 			{Icon::UpDown, Tr("Scroll")}, {Icon::Circle, Tr("Back")}};
 		case ScreenId::Settings:
+			if (!m_settings.ui.classicSettings)
+				return AcrossHints(tabs, other);
 			if (InGameSettings())
 			{
 				if (!m_onRows)

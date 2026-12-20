@@ -555,6 +555,13 @@ namespace ps5shell
 		void SettingsOpen(const std::string& page, bool onRows = false, int row = 0);
 		void SettingsUpdate(const ui::Press& press, const ui::Actions& actions);
 		void SettingsDraw(Canvas& canvas);
+		// Settings across (settings_across.cpp), unless Settings > Launcher > Classic Settings is on: the pages
+		// side by side, the open page's rows in a column crossing them, a row's values in a list beside it
+		void AcrossUpdate(const ui::Press& press, const ui::Actions& actions);
+		void AcrossDraw(Canvas& canvas);
+		std::vector<Hint> AcrossHints(const std::string& tabs, const std::string& other) const;
+		void AcrossStep(const Row& row, int step, bool repeat); // a step in a row's list of values
+		void AcrossList(Canvas& canvas, const Row& row, const Box& panel);
 		Box SettingsDialog() const { return {200, 136, 1520, 820}; } // over the Library, on every side and theme (6.5)
 		std::vector<SettingsPage> SettingsPages() const; // the side's then Playtendoh's (or the game's, in game settings)
 		std::vector<SettingsPage> SidePages() const;	 // the side's own: its emulator's, its files, its accounts, its box art
@@ -945,6 +952,16 @@ namespace ps5shell
 		ui::Spring m_railBlob, m_rowBlob; // Settings' liquid highlights: the page open, the row focused
 		ui::Spring m_rowsScroll; // Settings' rows, gliding to keep the focus in sight
 		std::string m_rowsScrollPage; // the page they were on: a new one starts at its top
+		// Settings across: the pages gliding along, the column gliding to its focus and sliding in with a new
+		// page, a list of values gliding to its own; the row each page was left on; whether a row's values are
+		// open beside it; the page (and › page) the column shows, how deep, and from which page
+		ui::Spring m_acrossPage, m_acrossRow, m_acrossDepth, m_acrossList;
+		std::map<std::string, int> m_acrossRows;
+		bool m_acrossOpen = false;
+		std::string m_acrossShown;
+		int m_acrossLevel = 0, m_acrossPageWas = 0;
+		std::string m_acrossCross; // the focused row's Cross, in a word, for the hints
+		bool m_acrossHold = false; // and whether it is held
 		std::string m_diagnosticsDone[3]; // Diagnostics' rows: the logs, Cemu's caches, Azahar's
 		std::string m_unpackedDone;	 // Diagnostics: what clearing the unpacked games did
 		uint64_t m_unpackedBytes = 0; // their size, looked at now and then

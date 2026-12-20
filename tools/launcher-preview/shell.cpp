@@ -32,7 +32,8 @@
 // PREVIEW_LAYOUT_PROMPT too, its question of which layout, as for a console that never answered it); PREVIEW_THEME
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
-// PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows.
+// PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows, PREVIEW_CLASSIC_SETTINGS its
+// Classic Settings (Settings' pages down the left, as before).
 
 #include "console.h"
 
@@ -149,6 +150,8 @@ int main(int argc, char* argv[])
 		settings.ui.reduceMotion = true;
 	if (std::getenv("PREVIEW_HIGH_CONTRAST"))
 		settings.ui.highContrast = true;
+	if (std::getenv("PREVIEW_CLASSIC_SETTINGS"))
+		settings.ui.classicSettings = true; // Settings > Launcher > Classic Settings: its pages down the left
 	// the side it opens on: wiiu, 3ds, ds or switch
 	if (const char* side = std::getenv("PREVIEW_SIDE"))
 		settings.ui.lastSide = side;

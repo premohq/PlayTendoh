@@ -1636,6 +1636,9 @@ namespace ps5shell
 			// tr: Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 			toggle("compatbadges", Tr("How games run"), settings.ui.compatBadges, Tr("Playable, Issues or Not playable on each game."),
 				Tr("A badge on each game that has been reported: Playable, Issues or Not playable, from the compatibility list and players' reports, updated when the app starts. Off: no badges."));
+			// tr: Settings > Launcher: Settings laid out as before, its pages in a list down the left
+			toggle("classicsettings", Tr("Classic Settings"), settings.ui.classicSettings, Tr("Pages down the left, rows beside them."),
+				Tr("Settings as before: its pages in a list down the left and the open page's rows beside it. Off: the pages side by side across the screen, each page's settings in a column under it."));
 			int hold = 2;
 			for (int i = 0; i < 6; i++)
 				if (kHolds[i] <= settings.ui.holdMs)
@@ -2526,6 +2529,8 @@ namespace ps5shell
 			}
 			else if (id == "pictures")
 				settings.ui.gamePictures = on;
+			else if (id == "classicsettings")
+				settings.ui.classicSettings = on;
 			else if (id == "boxart3d")
 			{
 				settings.ui.boxArt3d = on;
@@ -3509,6 +3514,11 @@ namespace ps5shell
 
 	void Shell::SettingsUpdate(const ui::Press& press, const ui::Actions& actions)
 	{
+		if (!m_settings.ui.classicSettings)
+		{
+			AcrossUpdate(press, actions); // the pages across, a column of rows crossing them (settings_across.cpp)
+			return;
+		}
 		const auto pages = SettingsPages();
 		if (pages.empty())
 		{
@@ -3745,6 +3755,11 @@ namespace ps5shell
 
 	void Shell::SettingsDraw(Canvas& canvas)
 	{
+		if (!m_settings.ui.classicSettings)
+		{
+			AcrossDraw(canvas); // (settings_across.cpp)
+			return;
+		}
 		// 6.0: Settings is a place of its own, not a box over the Library: the side's colour as a slow aurora
 		// behind glass, the pages on a floating rail with a liquid blob that
 		// slides and stretches between them, and every row of a page on one tall sheet of glass, a highlight

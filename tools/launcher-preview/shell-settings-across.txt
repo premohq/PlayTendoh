@@ -1,0 +1,58 @@
+# Settings across, as it opens: the pages side by side, a page's rows in a column crossing them, a row's
+# values in a list beside it, a › page, the side's pages and About, and a game's settings
+# (bash tools/preview-shell.sh tools/launcher-preview/shell-settings-across.txt; the classic layout's:
+# shell-settings.txt)
+wait 90
+press options                 # a game's Game menu
+wait 20
+press down cross              # its Game hub
+wait 30
+press right right cross       # its Game settings: the pages a game can have its own of
+wait 45
+shot across-game
+press cross                   # Upscaling's values
+wait 20
+press down                    # the next one: this game's own now
+wait 25
+shot across-game-own
+press circle square           # the list closed, then Default again
+press circle                  # out, to the hub
+wait 20
+press circle                  # the Library
+wait 30
+press r2                      # Settings, on its first page
+wait 40
+shot across-first
+press down down
+wait 25
+shot across-first-down
+press right
+wait 30
+shot across-second
+press right                   # System
+press cross                   # the games' volume, a slider, beside it
+wait 30
+shot across-slider
+press circle
+press down down down cross    # the remote touch screen's page (PREVIEW_REMOTE=1: its code)
+wait 30
+shot across-remote
+press circle
+press right right right right right # Launcher
+wait 30
+shot across-launcher
+press cross                   # Theme's values, beside it
+wait 25
+shot across-list
+press circle
+press down down down          # Systems, a › row
+press cross
+wait 25
+shot across-sub
+press circle
+press right right right right right right right right # About
+wait 30
+shot across-about
+press left                    # Diagnostics
+wait 30
+shot across-diagnostics

@@ -252,6 +252,7 @@ add_library(CemuPS5 STATIC
 	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/console_menus.cpp
+	frontend/shell/settings_across.cpp
 	frontend/shell/timeline.cpp
 	frontend/shell/whatsnew.cpp
 	frontend/shell/widgets.cpp
@@ -389,6 +390,7 @@ set_source_files_properties(
 	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/console_menus.cpp
+	frontend/shell/settings_across.cpp
 	frontend/shell/timeline.cpp
 	frontend/shell/whatsnew.cpp
 	frontend/shell/widgets.cpp

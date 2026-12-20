@@ -1,6 +1,7 @@
 # The new launcher's screens (tools/preview-shell.sh): one PNG each in build/shell-preview. It starts
 # as after earlier sessions, on the Wii U side's Library, the game played last in focus
-# (shell-first.txt has the first start).
+# (shell-first.txt has the first start). Its Settings and Game settings go as Classic Settings lays them out:
+# PREVIEW_CLASSIC_SETTINGS=1 (shell-settings-across.txt has Settings as they open now).
 wait 90
 shot reorganize               # A folder for each system, asked at a start with the old layout
 press circle                  # Later
