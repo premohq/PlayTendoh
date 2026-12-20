@@ -490,8 +490,6 @@ namespace ps5shell
 		Glass(canvas, panel, 28, Wash(0.06f));
 		TimelineRuler(canvas, {panel.x + 48, panel.y + 34, panel.w - 96, 176}, kText, Secondary(), 0, -1, -1);
 		canvas.PopAlpha();
-		if (orbit)
-			OrbitHintsDraw(canvas, false);
 	}
 
 	// -- the ruler: its eras, its years, a mark for each console, the player's games by the year each came out --
@@ -1189,13 +1187,15 @@ namespace ps5shell
 		// its manual, where Nintendo keeps one online: a QR code at the label's end, to read it on a phone
 		const std::string manual = focus ? ManualOf(shelf.side, *focus) : std::string();
 		const float x = kLeft, width = manual.empty() ? 1180.0f : 1000.0f;
+		// from under the shelf to over the hints' row: its ring ends where the placard's does
+		const float labelTop = 658, labelBottom = 1080 - kHintsBottom - 30 - 24 + 8;
 		// what is under the shelf has the focus: a ring round its label, its code or its placard
 		const int under = m_timelineZone == 2 && m_timelineCard < 0 ? (focus ? m_timelineItem == 1 && manual.empty() ? 0 : m_timelineItem : 2) : -1;
 		if (under == 0)
-			canvas.Ring({x - 22, 674, width + 44, 340}, 18, 3, kInk);
+			canvas.Ring({x - 22, labelTop, width + 44, labelBottom - labelTop}, 18, 3, kInk);
 		if (!manual.empty())
 		{
-			const Box code{kLeft + 1180 - 150, 694, 150, 150};
+			const Box code{kLeft + 1180 - 150, labelTop + 20, 150, 150};
 			if (under == 1)
 				canvas.Ring({code.x - 16, code.y - 16, code.w + 32, code.h + 60}, 18, 3, kInk);
 			DrawManualQr(canvas, manual, code);
@@ -1207,10 +1207,10 @@ namespace ps5shell
 		{
 			const int year = focus->year ? focus->year : shelf.year;
 			const std::string publisher = focus->known && !focus->info.publisher.empty() ? focus->info.publisher : focus->entry.game.publisher;
-			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, 690, Joined({SystemName(shelf.side), std::to_string(year), publisher}), kInk3, width, 1);
+			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, labelTop + 16, Joined({SystemName(shelf.side), std::to_string(year), publisher}), kInk3, width, 1);
 			const std::string& gameName = focus->entry.game.name;
-			const ui::TextBlock title = canvas.Text(Style({gameName.size() > 22 ? 56.0f : 68.0f, ui::Weight::Bold, 1.04f}), x, 718, gameName, kInk, width, 2);
-			float factsY = 718 + title.height + 12;
+			const ui::TextBlock title = canvas.Text(Style({gameName.size() > 22 ? 56.0f : 68.0f, ui::Weight::Bold, 1.04f}), x, labelTop + 44, gameName, kInk, width, 2);
+			float factsY = labelTop + 44 + title.height + 12;
 			// tr: on a game's museum label in the Timeline: {0} is the day it came out
 			const std::string released = focus->known && focus->info.released.size() > 4 ? TrF("Released {0}", ps5gameinfo::ReleaseDate(focus->info.released)) : "";
 			const std::string kind = focus->known ? ps5gameinfo::Genres(focus->info.genre, 2) : "";
@@ -1251,7 +1251,7 @@ namespace ps5shell
 				about.erase(0, about.find_first_not_of('\n'));
 				std::replace(about.begin(), about.end(), '\n', ' ');
 				const ui::TextStyle aboutStyle = Style({19, ui::Weight::Regular, 1.35f});
-				const int lines = std::clamp((int)((1004 - 60 - 16 - (factsY + 40)) / (19 * 1.35f)), 0, 3);
+				const int lines = std::clamp((int)((labelBottom - 10 - 60 - 16 - (factsY + 40)) / (19 * 1.35f)), 0, 3);
 				if (lines > 0)
 				{
 					const ui::TextBlock text = canvas.Text(aboutStyle, x, factsY + 40, about, kInk3, std::min(width, 1080.0f), lines);
@@ -1268,13 +1268,14 @@ namespace ps5shell
 		}
 		else
 		{
-			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, 690, std::string(SystemName(shelf.side)) + " · " + std::to_string(shelf.year), kInk3, width, 1);
-			const ui::TextBlock title = canvas.Text(Style({68, ui::Weight::Bold, 1.04f}), x, 718, Tr("An empty shelf"), kInk, width, 1);
-			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, 730 + title.height, TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)), kInk2, width, 2);
+			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, labelTop + 16, std::string(SystemName(shelf.side)) + " · " + std::to_string(shelf.year), kInk3, width, 1);
+			const ui::TextBlock title = canvas.Text(Style({68, ui::Weight::Bold, 1.04f}), x, labelTop + 44, Tr("An empty shelf"), kInk, width, 1);
+			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, labelTop + 56 + title.height, TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)), kInk2, width, 2);
 		}
 
-		// the console: its placard is the machine the game goes in, its slot on top
-		const Box machine{1364, 836, 460, 172};
+		// the console: its placard is the machine the game goes in, its slot on top (over the hints' row, as a
+		// sheet is)
+		const Box machine{1364, 1080 - kHintsBottom - 30 - 24 - 172, 460, 172};
 		const float slotY = machine.y + 26;
 		if (focus)
 		{
@@ -1308,31 +1309,24 @@ namespace ps5shell
 
 		// its hints, in its ink: what the focus's row does, then the bumpers and triggers, which step consoles and
 		// eras from any of them
-		const ui::TextStyle hint = Style({18, ui::Weight::Regular, 1.0f});
-		struct Item
-		{
-			Icon first, second;
-			bool two;
-			std::string words;
-		};
-		std::vector<Item> items;
+		std::vector<Hint> hints;
 		if (m_timelineCard >= 0)
 		{
 			if (m_timelineCard == 0)
-				items.push_back({Icon::Cross, Icon::Cross, false, Tr("Play")});
+				hints.push_back({Icon::Cross, Tr("Play")});
 		}
 		else
 		{
-			items.push_back({Icon::L1, Icon::R1, true, Tr("Previous or next console")});
-			items.push_back({Icon::L2, Icon::R2, true, Tr("Previous or next era")});
+			hints.push_back({Icon::R1, Tr("Previous or next console")});
+			hints.push_back({Icon::R2, Tr("Previous or next era")});
 			// tr: the Timeline's hint for Up and Down: up to the ruler of years, down to the game's label, manual and console
-			items.push_back({Icon::UpDown, Icon::UpDown, false, Tr("Years or details")});
+			hints.push_back({Icon::UpDown, Tr("Years or details")});
 			if (m_timelineZone != 1)
-				items.push_back({Icon::Cross, Icon::Cross, false, Tr("Open")});
+				hints.push_back({Icon::Cross, Tr("Open")});
 			else if (focus)
-				items.push_back({Icon::Cross, Icon::Cross, false, Tr("Play")});
+				hints.push_back({Icon::Cross, Tr("Play")});
 		}
-		items.push_back({Icon::Circle, Icon::Circle, false, Tr("Back")});
+		hints.push_back({Icon::Circle, Tr("Back")});
 
 		// the game's label, its manual's code or its console's placard, opened large: a dark card over the page,
 		// as the placard is
@@ -1437,21 +1431,6 @@ namespace ps5shell
 			canvas.PopAlpha();
 		}
 
-		float at = 1920 - kSafeX;
-		const float hintY = 1080 - 26 - 28;
-		for (int i = (int)items.size() - 1; i >= 0; i--)
-		{
-			const ui::TextBlock words = m_fonts.Layout(hint, items[i].words);
-			at -= words.width;
-			canvas.Text(words, at, hintY + 14 - words.height * 0.5f, kInk2);
-			at -= 32;
-			canvas.Draw(items[i].second, {at, hintY, 26, 28}, kInk2);
-			if (items[i].two)
-			{
-				at -= 30;
-				canvas.Draw(items[i].first, {at, hintY, 26, 28}, kInk2);
-			}
-			at -= 30;
-		}
+		DrawHints(canvas, hints, kInk2);
 	}
 }

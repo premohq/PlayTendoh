@@ -151,9 +151,6 @@ namespace ps5shell
 		}
 		canvas.PopAlpha();
 
-		const ui::TextStyle hint = Style({17, ui::Weight::Regular, 1.0f});
-		const ui::TextBlock choose = m_fonts.Layout(hint, Tr("Choose"));
-		canvas.Draw(Icon::LeftRight, {1920 - 96 - choose.width - 34, 1080 - 56, 26, 26}, kInk2);
-		canvas.Text(choose, 1920 - 96 - choose.width, 1080 - 43 - choose.height * 0.5f, kInk2);
+		DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}}, kInk2);
 	}
 }

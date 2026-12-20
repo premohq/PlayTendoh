@@ -109,8 +109,9 @@ namespace ps5shell
 
 	struct Hint
 	{
-		Icon icon;
+		Icon icon; // R1 and R2 stand for their pairs, L1 R1 and L2 R2
 		std::string text;
+		const char* key = nullptr; // a key with no glyph of its own (R3): its name on a chip, in place of the icon
 	};
 
 	// A row of Settings, or of a page's list
@@ -186,7 +187,7 @@ namespace ps5shell
 		float DrawWordmark(Canvas& canvas, float x, float centreY, float height, uint32_t colour); // the logo's name; its width
 		void DrawBareConsole(Canvas& canvas, System side, const Box& box, bool open); // a side's in the bar's carousel: its controller (consoles.cpp)
 		const ui::Picture* ConsoleIcon(System side, float size); // its icon at about size wide, once on the GPU (consoles.cpp)
-		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints);
+		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink = 0); // ink: a ground of the screen's own's
 		void DrawOverlays(Canvas& canvas);
 		std::vector<Hint> Hints() const;
 
@@ -432,7 +433,7 @@ namespace ps5shell
 		void OrbitDraw(Canvas& canvas);
 		bool OrbitUpdate(const ui::Press& press); // true: it took the press
 		void OrbitHomeOpen(bool home);
-		void OrbitHintsDraw(Canvas& canvas, bool state);
+		std::vector<Hint> OrbitHints(bool state) const; // with the keys its dial has
 		void DrawOrbitBackdrop(Canvas& canvas, float pictureMix);
 		void DrawDial(Canvas& canvas); // consoles.cpp: the mark as the menu, turned by L1 and R1
 		// a game of any side, as the catalogue has it: made and drawn as its own side's

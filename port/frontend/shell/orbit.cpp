@@ -337,7 +337,6 @@ namespace ps5shell
 		if (state)
 		{
 			LibraryStateDraw(canvas);
-			OrbitHintsDraw(canvas, true);
 			return;
 		}
 		AsSide(focusSide, [&] { WantBackdrop(focus); });
@@ -434,71 +433,28 @@ namespace ps5shell
 			drawTile(i, boxes[i], i == at && !m_onBar);
 		canvas.PopClip();
 		canvas.PopAlpha();
-		OrbitHintsDraw(canvas, false);
 	}
 
-	void Shell::OrbitHintsDraw(Canvas& canvas, bool state)
+	std::vector<Hint> Shell::OrbitHints(bool state) const
 	{
-		// its own row: the keys its dial has, in the column beside it, and none under a sheet (Hints has theirs)
-		if (m_onBar || m_picker.open || m_help.open || m_menu.open || m_keyboard.open || m_update.open || m_unpack.open || m_reorganize.open)
-			return;
-		const ui::TextStyle style = Style({19, ui::Weight::Medium, 1.0f});
-		const ui::TextStyle keyStyle = Style({14, ui::Weight::Bold, 1.0f});
-		const uint32_t ink = Secondary();
-		struct Item
-		{
-			std::vector<Icon> icons;
-			const char* key;
-			std::string words;
-		};
-		std::vector<Item> items;
+		// the keys its dial has, then the Library's: in the row every screen has (DrawHints)
+		std::vector<Hint> hints;
 		// tr: Orbit's hints: L1 and R1 turn its dial
-		items.push_back({{Icon::L1, Icon::R1}, nullptr, m_orbitHome ? Tr("Back to the dial") : Tr("Turn the dial")});
-		items.push_back({{}, "R3", m_orbitHome ? Tr("Back") : Tr("Home")});
+		hints.push_back({Icon::R1, m_orbitHome ? Tr("Back to the dial") : Tr("Turn the dial")});
+		hints.push_back({Icon::Cross, m_orbitHome ? Tr("Back") : Tr("Home"), "R3"});
 		if (m_timelineStop)
-			items.push_back({{Icon::Cross}, nullptr, Tr("Open")});
+			hints.push_back({Icon::Cross, Tr("Open")});
 		else if (state)
-			items.push_back({{Icon::Cross}, nullptr, Tr("Choose")});
+			hints.push_back({Icon::Cross, Tr("Choose")});
 		else
 		{
-			items.push_back({{Icon::Cross}, nullptr, Tr("Play")});
+			hints.push_back({Icon::Cross, Tr("Play")});
 			if (!m_orbitHome)
-				items.push_back({{Icon::Square}, nullptr, Tr("Sort")});
-			items.push_back({{Icon::Options}, nullptr, Tr("Options")});
+				hints.push_back({Icon::Square, Tr("Sort")});
+			hints.push_back({Icon::Options, Tr("Options")});
 		}
-		items.push_back({{Icon::L2, Icon::R2}, nullptr, Tr("Library or Settings")});
-		constexpr float kIcon = 28, kGap = 30;
-		const float y = 1080 - 30 - 28;
-		float width = 0;
-		std::vector<float> widths;
-		for (const Item& item : items)
-		{
-			const float keys = item.icons.size() * (kIcon + 4) + (item.key ? m_fonts.Width(keyStyle, item.key) + 12 + 6 : 0);
-			widths.push_back(keys + 6 + m_fonts.Width(style, item.words));
-			width += widths.back() + kGap;
-		}
-		float at = 1920 - kSafeX - (width - kGap);
-		for (size_t i = 0; i < items.size(); i++)
-		{
-			const Item& item = items[i];
-			float along = at;
-			for (Icon icon : item.icons)
-			{
-				canvas.Draw(icon, {along, y, kIcon, kIcon}, ink);
-				along += kIcon + 4;
-			}
-			if (item.key)
-			{
-				const ui::TextBlock key = m_fonts.Layout(keyStyle, item.key);
-				const Box pill{along, y + 1, key.width + 12, 26};
-				canvas.Rect(pill, 7, Wash(0.14f));
-				canvas.Text(key, pill.x + 6, pill.CentreY() - key.height * 0.5f, kText);
-				along += pill.w + 6;
-			}
-			const ui::TextBlock words = m_fonts.Layout(style, item.words);
-			canvas.Text(words, along + 6, y + kIcon * 0.5f - words.height * 0.5f, ink);
-			at += widths[i] + kGap;
-		}
+		hints.push_back({Icon::R2, Tr("Library or Settings")});
+		return hints;
 	}
 
 	// -- which layout: Make it yours' first step ----------------------------------------------------------
@@ -886,9 +842,6 @@ namespace ps5shell
 		canvas.PopAlpha();
 
 		// its hints, in its ink
-		const ui::TextStyle hint = Style({17, ui::Weight::Regular, 1.0f});
-		const ui::TextBlock choose = m_fonts.Layout(hint, Tr("Choose"));
-		canvas.Draw(Icon::LeftRight, {1920 - 96 - choose.width - 34, 1080 - 56, 26, 26}, kInk2);
-		canvas.Text(choose, 1920 - 96 - choose.width, 1080 - 43 - choose.height * 0.5f, kInk2);
+		DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}}, kInk2);
 	}
 }

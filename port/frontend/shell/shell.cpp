@@ -1911,7 +1911,11 @@ namespace ps5shell
 		case ScreenId::Library:
 		{
 			if (Orbit())
-				return {}; // its own, with the keys its dial has (OrbitHintsDraw)
+			{
+				std::string kicker, title, text;
+				std::vector<std::string> buttons;
+				return OrbitHints(!m_orbitHome && LibraryState(kicker, title, text, buttons));
+			}
 			if (m_timelineStop)
 				return {{Icon::Cross, Tr("Open")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
 			std::string kicker, title, text;
@@ -1969,8 +1973,13 @@ namespace ps5shell
 		return {};
 	}
 
-	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints)
+	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink)
 	{
+		// one row along the bottom, the same on every screen (Orbit, the Timeline and Make it yours' questions
+		// had rows of their own, each a little smaller and lower); a screen on a ground of its own, the
+		// Timeline's paper or Make it yours' night, gives the ink for it
+		if (!ink)
+			ink = Secondary();
 		const ui::TextStyle style = Style({22, ui::Weight::Medium, 1.0f});
 		float x = 1920 - kSafeX;
 		const float y = 1080 - kHintsBottom - 30;
@@ -1980,16 +1989,25 @@ namespace ps5shell
 				continue; // a hint with nothing to say (the touchpad's, with one side shown)
 			const ui::TextBlock text = m_fonts.Layout(style, it->text);
 			x -= text.width;
-			canvas.Text(text, x, y + 15 - text.height * 0.5f, Secondary());
-			x -= 10 + 30;
-			if (it->icon == Icon::R2)
+			canvas.Text(text, x, y + 15 - text.height * 0.5f, ink);
+			x -= 10;
+			if (it->key)
 			{
-				canvas.Draw(Icon::R2, {x, y, 30, 30}, Secondary());
-				x -= 34;
-				canvas.Draw(Icon::L2, {x, y, 30, 30}, Secondary());
+				const ui::TextBlock key = m_fonts.Layout(Style({18, ui::Weight::Bold, 1.0f}), it->key);
+				x -= key.width + 14;
+				canvas.Rect({x, y + 2, key.width + 14, 26}, 7, ui::SetAlpha(ink, 0.16f));
+				canvas.Text(key, x + 7, y + 15 - key.height * 0.5f, ink);
 			}
 			else
-				canvas.Draw(it->icon, {x, y, 30, 30}, Secondary());
+			{
+				x -= 30;
+				canvas.Draw(it->icon, {x, y, 30, 30}, ink);
+				if (it->icon == Icon::R1 || it->icon == Icon::R2)
+				{
+					x -= 34;
+					canvas.Draw(it->icon == Icon::R1 ? Icon::L1 : Icon::L2, {x, y, 30, 30}, ink);
+				}
+			}
 			x -= 34;
 		}
 	}
@@ -2943,7 +2961,8 @@ namespace ps5shell
 			const int longest = std::max(10, ps5keyboard::MostKeys(ps5lang::Current()));
 			const float keyW = std::floor((tenKeys - gap * (longest - 1)) / longest);
 			const float height = 86 + (tallest + 1) * (keyH + gap) + 4;
-			const Box sheet{960 - 560, 1080 - 60 - height, 1120, height};
+			// (over the hints' row no longer: what its buttons do shows under it)
+			const Box sheet{960 - 560, 1080 - kHintsBottom - 30 - 24 - height, 1120, height};
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 60);
 			DrawSheet(canvas, sheet, a);
