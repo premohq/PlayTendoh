@@ -28,7 +28,8 @@
 // a newer release found; PREVIEW_NO_DATA, /data out of reach; PREVIEW_LAUNCH_ERROR, the last game not
 // started. PREVIEW_LANGUAGE names the menus' language ("de"; "qps", tools/lang.py pseudo's, for text
 // that does not fit), PREVIEW_SYSTEM_LANGUAGE the PS5's (its number: 4 is German, 0 Japanese).
-// PREVIEW_WHATSNEW starts as after an update (Make it yours, with what the version brings); PREVIEW_THEME
+// PREVIEW_WHATSNEW starts as after an update (Make it yours, with what the version brings; with
+// PREVIEW_LAYOUT_PROMPT too, its question of which layout, as for a console that never answered it); PREVIEW_THEME
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
 // PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows.
@@ -118,7 +119,7 @@ int main(int argc, char* argv[])
 		// the version run last: this one, unless the preview is of what an update brings
 		settings.ui.lastVersion = std::getenv("PREVIEW_WHATSNEW") ? "3.5.0" : PS5CEMU_VERSION;
 		settings.ui.lastSide = "wiiu";
-		settings.ui.layoutChosen = true;
+		settings.ui.layoutChosen = std::getenv("PREVIEW_LAYOUT_PROMPT") == nullptr;
 		if (const char* layout = std::getenv("PREVIEW_LAYOUT"))
 			settings.ui.layout = std::atoi(layout);
 		settings.lastGame = 0x00050000101C9400;

@@ -1738,7 +1738,7 @@ msgid "Running"
 msgstr "Berjalan"
 
 #. the first start's setup: Cross on its last step
-#: port/app/ingame.cpp:710 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:831 port/frontend/shell/firststart.cpp:264 port/frontend/shell/orbit.cpp:461 port/frontend/shell/orbit.cpp:821 port/frontend/shell/reports.cpp:155 port/frontend/shell/setup.cpp:506 port/frontend/shell/shares.cpp:524 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1885 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1922 port/frontend/shell/shell.cpp:1932 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:3073 port/frontend/shell/shell.cpp:3111
+#: port/app/ingame.cpp:710 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:831 port/frontend/shell/firststart.cpp:264 port/frontend/shell/orbit.cpp:461 port/frontend/shell/orbit.cpp:890 port/frontend/shell/reports.cpp:155 port/frontend/shell/setup.cpp:506 port/frontend/shell/shares.cpp:524 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1885 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1922 port/frontend/shell/shell.cpp:1932 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:3073 port/frontend/shell/shell.cpp:3111
 #, menu
 msgid "Choose"
 msgstr "Pilih"
@@ -4116,11 +4116,11 @@ msgid "Ready"
 msgstr ""
 
 #. after EmulationStation is picked as the launcher on the first start or in Settings
-#: port/frontend/shell/firststart.cpp:117 port/frontend/shell/orbit.cpp:566 port/frontend/shell/settings.cpp:2447
+#: port/frontend/shell/firststart.cpp:117 port/frontend/shell/orbit.cpp:565 port/frontend/shell/settings.cpp:2447
 msgid "EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."
 msgstr "EmulationStation terbuka saat Playtendoh dimulai berikutnya. Tahan L1 saat dimulai untuk peluncur ini."
 
-#: port/frontend/shell/firststart.cpp:121 port/frontend/shell/orbit.cpp:572
+#: port/frontend/shell/firststart.cpp:121 port/frontend/shell/orbit.cpp:571
 msgid "Downloading EmulationStation. It opens next time Playtendoh starts."
 msgstr ""
 
@@ -4148,216 +4148,228 @@ msgstr "PS5"
 msgid "Change it later in Settings > Language."
 msgstr ""
 
-#. the first start's question: the Library's layouts (Classic, Orbit) or EmulationStation
+#. the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
 #: port/frontend/shell/firststart.cpp:407
 msgid "How do you want to browse your games?"
 msgstr ""
 
-#. the first start's question: the Library's layouts (Classic, Orbit) or EmulationStation
+#. the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
 #: port/frontend/shell/firststart.cpp:407
 msgid "Your games, saves and settings are the same in each."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:414 port/frontend/shell/orbit.cpp:740 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1573
+#: port/frontend/shell/firststart.cpp:414 port/frontend/shell/orbit.cpp:802 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1573
 msgid "Classic"
 msgstr "Klasik"
 
-#: port/frontend/shell/firststart.cpp:414 port/frontend/shell/orbit.cpp:740
+#: port/frontend/shell/firststart.cpp:414 port/frontend/shell/orbit.cpp:802
 msgid "One console at a time. L1 and R1 switch consoles. Recently played on top, all games below."
 msgstr "Satu konsol sekali tampil, dari korsel; L1 dan R1 memutarnya. Baru dimainkan di atas, semua game dalam daftar di bawah."
 
-#: port/frontend/shell/firststart.cpp:415 port/frontend/shell/orbit.cpp:742 port/frontend/shell/settings.cpp:1573
+#: port/frontend/shell/firststart.cpp:415 port/frontend/shell/orbit.cpp:804 port/frontend/shell/settings.cpp:1573
 msgid "Orbit"
 msgstr "Orbit"
 
-#: port/frontend/shell/firststart.cpp:415 port/frontend/shell/orbit.cpp:743
+#: port/frontend/shell/firststart.cpp:415 port/frontend/shell/orbit.cpp:805
 msgid "Turn the dial to pick a console. The centre shows what you played lately on any console."
 msgstr "Putar dial untuk memilih konsol; di tengahnya ada yang terakhir kamu mainkan, di semua konsol. Game yang dipilih mengisi latar belakang."
 
+#. the first start's layouts: Console, each console's games as its own menu showed them
+#. the third layout of the Library (Settings > Launcher > Layout): each console drawn as its own menu
+#: port/frontend/shell/firststart.cpp:417 port/frontend/shell/orbit.cpp:807 port/frontend/shell/settings.cpp:1575
+msgctxt "layout"
+msgid "Console"
+msgstr "Konsol"
+
+#. the first start's layouts: Console, each console's games as its own menu showed them
+#: port/frontend/shell/firststart.cpp:417 port/frontend/shell/orbit.cpp:807
+msgid "Each console's games as its own menu showed them, from the Wii U's tiles to the Wii's channels."
+msgstr "Game setiap konsol seperti yang ditampilkan menunya sendiri, dari ubin Wii U sampai saluran Wii."
+
 #. the first start's layouts: EmulationStation, downloaded when the setup is done
-#. the third launcher of the first start's question, where the app has ES-DE
+#. the last launcher of the first start's question, where the app has ES-DE
 #. What's new in 6.0: EmulationStation (ES-DE) as a launcher, downloaded when chosen
-#: port/frontend/shell/firststart.cpp:417 port/frontend/shell/orbit.cpp:746 port/frontend/shell/settings.cpp:1577 port/frontend/shell/settings.cpp:1604 port/frontend/shell/whatsnew.cpp:38
+#: port/frontend/shell/firststart.cpp:419 port/frontend/shell/orbit.cpp:811 port/frontend/shell/settings.cpp:1577 port/frontend/shell/settings.cpp:1604 port/frontend/shell/whatsnew.cpp:38
 msgid "EmulationStation"
 msgstr "EmulationStation"
 
 #. the first start's layouts: EmulationStation, downloaded when the setup is done
-#: port/frontend/shell/firststart.cpp:417
+#: port/frontend/shell/firststart.cpp:419
 msgid "ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:445
+#: port/frontend/shell/firststart.cpp:448
 msgid "Change it later in Settings > Launcher > Layout."
 msgstr ""
 
 #. the first start's question: covers flat, or as 3D boxes with a spine
-#: port/frontend/shell/firststart.cpp:451
+#: port/frontend/shell/firststart.cpp:454
 msgid "How should covers look?"
 msgstr ""
 
 #. the first start's question: covers flat, or as 3D boxes with a spine
-#: port/frontend/shell/firststart.cpp:451
+#: port/frontend/shell/firststart.cpp:454
 msgid "As flat pictures, or as boxes on a shelf."
 msgstr ""
 
 #. the first start's covers question: the two choices
-#: port/frontend/shell/firststart.cpp:492
+#: port/frontend/shell/firststart.cpp:495
 msgid "Flat"
 msgstr ""
 
 #. the first start's covers question: the two choices
-#: port/frontend/shell/firststart.cpp:492
+#: port/frontend/shell/firststart.cpp:495
 msgid "3D boxes"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:494
+#: port/frontend/shell/firststart.cpp:497
 msgid "Each game's cover as a picture. Shows the most games at once."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:495
+#: port/frontend/shell/firststart.cpp:498
 msgid "Each game as its box, with the spine. Covers come from GameTDB."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:499
+#: port/frontend/shell/firststart.cpp:502
 msgid "Change it later in Settings > Launcher > 3D box art."
 msgstr ""
 
 #. the first start's question: which of the PS5's buttons is a Nintendo controller's A
-#: port/frontend/shell/firststart.cpp:505
+#: port/frontend/shell/firststart.cpp:508
 msgid "Which button is A?"
 msgstr ""
 
 #. the first start's question: which of the PS5's buttons is a Nintendo controller's A
-#: port/frontend/shell/firststart.cpp:505
+#: port/frontend/shell/firststart.cpp:508
 msgid "For every game. In Playtendoh's menus, Cross always chooses."
 msgstr ""
 
 #. the first start's buttons question: the two choices
-#: port/frontend/shell/firststart.cpp:539
+#: port/frontend/shell/firststart.cpp:542
 msgid "Circle is A"
 msgstr ""
 
 #. the first start's buttons question: the two choices
-#: port/frontend/shell/firststart.cpp:539
+#: port/frontend/shell/firststart.cpp:542
 msgid "Cross is A"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:541
+#: port/frontend/shell/firststart.cpp:544
 msgid "Where A is on a Nintendo controller: on the right."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:541
+#: port/frontend/shell/firststart.cpp:544
 msgid "Where most PlayStation games confirm: at the bottom."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:545
+#: port/frontend/shell/firststart.cpp:548
 msgid "Change it later in each system's Controls."
 msgstr ""
 
 #. the first start's question: whether the app may send reports of how games run to the project
-#: port/frontend/shell/firststart.cpp:550 port/frontend/shell/reports.cpp:75
+#: port/frontend/shell/firststart.cpp:553 port/frontend/shell/reports.cpp:75
 msgid "Help Playtendoh get better?"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:551
+#: port/frontend/shell/firststart.cpp:554
 msgid "When a game ends, Playtendoh can send a short report on how it ran. Nothing is sent while you play."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:562 port/frontend/shell/reports.cpp:131
+#: port/frontend/shell/firststart.cpp:565 port/frontend/shell/reports.cpp:131
 msgid "Yes, send reports"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:562 port/frontend/shell/reports.cpp:131
+#: port/frontend/shell/firststart.cpp:565 port/frontend/shell/reports.cpp:131
 msgid "Not now"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:564
+#: port/frontend/shell/firststart.cpp:567
 msgid "The game, how it ran and its settings, to fix problems and grow the list of working games."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:565
+#: port/frontend/shell/firststart.cpp:568
 msgid "Nothing is sent. You can turn it on any time."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:580
+#: port/frontend/shell/firststart.cpp:583
 msgid "What a report never has"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:582
+#: port/frontend/shell/firststart.cpp:585
 msgid "Your PSN name or ID, your console's serial or addresses, your accounts, folders, saves or game list."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:583
+#: port/frontend/shell/firststart.cpp:586
 msgid "Scan the code for every field a report has."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:585
+#: port/frontend/shell/firststart.cpp:588
 msgid "Change it later in Settings > Accounts and updates > Send reports."
 msgstr ""
 
 #. the first start's last step: a summary, nothing to answer
-#: port/frontend/shell/firststart.cpp:592
+#: port/frontend/shell/firststart.cpp:595
 msgid "You're ready to play"
 msgstr ""
 
 #. the first start's last step: a summary, nothing to answer
-#: port/frontend/shell/firststart.cpp:592
+#: port/frontend/shell/firststart.cpp:595
 msgid "Almost ready"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:593
+#: port/frontend/shell/firststart.cpp:596
 msgid "Everything Playtendoh needs is here."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:594
+#: port/frontend/shell/firststart.cpp:597
 msgid "One thing to sort out before some games will play."
 msgid_plural "{0} things to sort out before some games will play."
 msgstr[0] ""
 
-#: port/frontend/shell/firststart.cpp:608
+#: port/frontend/shell/firststart.cpp:611
 msgid "Your games"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:614 port/frontend/shell/timeline.cpp:1141 port/frontend/shell/timeline.cpp:1369
+#: port/frontend/shell/firststart.cpp:617 port/frontend/shell/timeline.cpp:1141 port/frontend/shell/timeline.cpp:1369
 msgid "No games yet"
 msgstr "Belum ada game"
 
-#: port/frontend/shell/firststart.cpp:616
+#: port/frontend/shell/firststart.cpp:619
 msgid "Copy your games to the PS5 or a USB drive, each console's in its own folder. They show up the next time you open its library. Settings > Game files says where each one goes."
 msgstr ""
 
 #. how many games the Library has
-#: port/frontend/shell/firststart.cpp:630 port/frontend/shell/library.cpp:775 port/frontend/shell/orbit.cpp:330 port/frontend/shell/pages.cpp:1403 port/frontend/shell/shell.cpp:1828 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:967 port/frontend/shell/timeline.cpp:1124 port/frontend/shell/timeline.cpp:1369
+#: port/frontend/shell/firststart.cpp:633 port/frontend/shell/library.cpp:775 port/frontend/shell/orbit.cpp:330 port/frontend/shell/pages.cpp:1403 port/frontend/shell/shell.cpp:1828 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:967 port/frontend/shell/timeline.cpp:1124 port/frontend/shell/timeline.cpp:1369
 msgid "{0} game"
 msgid_plural "{0} games"
 msgstr[0] "{0} game"
 
-#: port/frontend/shell/firststart.cpp:636
+#: port/frontend/shell/firststart.cpp:639
 msgid "{0} game found. Add more any time: each console has its own folder."
 msgid_plural "{0} games found. Add more any time: each console has its own folder."
 msgstr[0] ""
 
-#: port/frontend/shell/firststart.cpp:642
+#: port/frontend/shell/firststart.cpp:645
 msgid "Checked"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:642
+#: port/frontend/shell/firststart.cpp:645
 msgid "Before you play"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:650
+#: port/frontend/shell/firststart.cpp:653
 msgid "Storage and game speed are fine"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:676
+#: port/frontend/shell/firststart.cpp:679
 msgid "EmulationStation downloads when you start (about 850 MB). It opens next time Playtendoh starts."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:690
+#: port/frontend/shell/firststart.cpp:693
 msgid "Scan it for how, on your phone."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:696
+#: port/frontend/shell/firststart.cpp:699
 msgid "Settings > Setup check has the details any time."
 msgstr ""
 
@@ -4872,73 +4884,79 @@ msgstr "Putar dial"
 msgid "Library or Settings"
 msgstr ""
 
-#: port/frontend/shell/orbit.cpp:725 port/frontend/shell/reports.cpp:73 port/frontend/shell/settings.cpp:1682
+#: port/frontend/shell/orbit.cpp:787 port/frontend/shell/reports.cpp:73 port/frontend/shell/settings.cpp:1682
 msgid "Make it yours"
 msgstr "Atur sesukamu"
 
-#. the first start's question: the two layouts of the Library, Classic and Orbit
-#: port/frontend/shell/orbit.cpp:727
+#. the first start's question: the layouts of the Library, Classic, Orbit and Console
+#: port/frontend/shell/orbit.cpp:789
 msgid "How should your games be laid out?"
 msgstr "Bagaimana game-mu ditata?"
 
-#: port/frontend/shell/orbit.cpp:729
+#: port/frontend/shell/orbit.cpp:791
 msgid "You can change it any time in Settings > Launcher > Layout. Your games, settings and saves stay the same."
 msgstr "Pilih sekarang. Kamu bisa menggantinya kapan saja di Pengaturan > Peluncur > Tata letak, dan game, pengaturan, serta save-mu tetap seperti semula."
 
-#: port/frontend/shell/orbit.cpp:741
+#: port/frontend/shell/orbit.cpp:803
 msgid "Good for big libraries on a few consoles"
 msgstr "Cocok untuk pustaka besar di beberapa konsol"
 
-#: port/frontend/shell/orbit.cpp:742
+#: port/frontend/shell/orbit.cpp:804
 msgid "New"
 msgstr "Baru di 6.0"
 
-#: port/frontend/shell/orbit.cpp:744
+#: port/frontend/shell/orbit.cpp:806
 msgid "Good for playing across many consoles"
 msgstr "Cocok untuk bermain di banyak konsol"
 
-#: port/frontend/shell/orbit.cpp:747
+#. the first start's layout question: who Console suits
+#: port/frontend/shell/orbit.cpp:809
+msgid "Good for playing each console as you remember it"
+msgstr "Cocok untuk memainkan setiap konsol seperti yang kamu ingat"
+
+#: port/frontend/shell/orbit.cpp:812
 msgid "ES-DE's menus and themes for the same games. Games still play here with their settings, saves and in-game menu."
 msgstr "Menu dan tema ES-DE di atas game yang sama, tiap konsol sebagai sistemnya sendiri. Game dimainkan di sini, dengan pengaturan, save, dan menu dalam game-nya."
 
-#: port/frontend/shell/orbit.cpp:748
+#: port/frontend/shell/orbit.cpp:813
 msgid "Good if you know ES-DE from other devices"
 msgstr "Cocok jika kamu mengenal ES-DE dari perangkat lain"
 
-#. the button of the first start's question: {0} is the layout in focus, Classic or Orbit
-#: port/frontend/shell/orbit.cpp:789
+#. the button of the first start's question: {0} is the layout in focus, Classic, Orbit or Console
+#: port/frontend/shell/orbit.cpp:856
 msgid "Use {0}"
 msgstr "Gunakan {0}"
 
-#: port/frontend/shell/orbit.cpp:790
+#: port/frontend/shell/orbit.cpp:857
 msgid "Download {0} MB"
 msgstr ""
 
-#: port/frontend/shell/orbit.cpp:791
+#: port/frontend/shell/orbit.cpp:858
 msgid "Download ES-DE"
 msgstr ""
 
 #. the first start's layout question: Triangle turns the covers flat or into 3D boxes
-#: port/frontend/shell/orbit.cpp:797
+#: port/frontend/shell/orbit.cpp:865
 msgid "Box art: 3D"
 msgstr "Sampul: 3D"
 
 #. the first start's layout question: Triangle turns the covers flat or into 3D boxes
-#: port/frontend/shell/orbit.cpp:797
+#: port/frontend/shell/orbit.cpp:865
 msgid "Box art: flat"
 msgstr "Sampul: datar"
 
-#: port/frontend/shell/orbit.cpp:809
+#: port/frontend/shell/orbit.cpp:877
 msgid "ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendoh's own launcher opens until it's in."
 msgstr ""
 
-#: port/frontend/shell/orbit.cpp:810
+#: port/frontend/shell/orbit.cpp:878
 msgid "Hold L1 while Playtendoh starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."
 msgstr "Tahan L1 saat Playtendoh dimulai untuk peluncurnya sendiri. Pengaturan > Peluncur > Tata letak mengembalikannya kapan saja."
 
-#: port/frontend/shell/orbit.cpp:811
-msgid "Both have the Timeline, every console's games on one shelf, after the last console."
-msgstr ""
+#. the first start's layout question, under Classic's, Orbit's and Console's cards
+#: port/frontend/shell/orbit.cpp:880
+msgid "Each has the Timeline, every console's games on one shelf, after the last console."
+msgstr "Semuanya punya Lini masa: game semua konsol di satu rak, setelah konsol terakhir."
 
 #: port/frontend/shell/pages.cpp:307
 msgid "Cross turns a pack on or off. Right shows its presets. Changes apply next time the game starts."
@@ -9457,12 +9475,6 @@ msgstr "Tema"
 #: port/frontend/shell/settings.cpp:1567
 msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. Games and in-game menus don't change."
 msgstr "Tampilan peluncur: warnanya, sudutnya, dan apa yang bergerak di balik menu. Semua tema punya layar dan tombol yang sama. Buat temamu sendiri sebagai file JSON di {0}/themes, berangkat dari salah satu tema ini: teks di bawah halaman ini menjelaskan caranya. Hanya peluncur yang berubah: menu dalam game dan game-nya tetap seperti semula."
-
-#. the third layout of the Library (Settings > Launcher > Layout): each console drawn as its own menu
-#: port/frontend/shell/settings.cpp:1575
-msgctxt "layout"
-msgid "Console"
-msgstr "Konsol"
 
 #: port/frontend/shell/settings.cpp:1579
 msgid "How the Library is laid out."

@@ -35,8 +35,8 @@ namespace ps5shell
 	std::vector<Shell::StartStep> Shell::StartSteps() const
 	{
 		std::vector<StartStep> steps{StartStep::Language, StartStep::Layout};
-		if (m_startFocus[(int)StartStep::Layout] < 2)
-			steps.push_back(StartStep::Covers); // EmulationStation has its own
+		if (m_startFocus[(int)StartStep::Layout] < kLayoutConsole)
+			steps.push_back(StartStep::Covers); // Console has its consoles' own pictures, EmulationStation its own covers
 		steps.push_back(StartStep::Buttons);
 		if (ps5reports::Available())
 			steps.push_back(StartStep::Reports);
@@ -64,7 +64,7 @@ namespace ps5shell
 		const std::vector<std::string> codes = StartLanguages();
 		m_startFocus[(int)StartStep::Language] =
 			std::max(0, (int)(std::find(codes.begin(), codes.end(), m_settings.ui.language) - codes.begin()) % (int)codes.size());
-		m_startFocus[(int)StartStep::Layout] = m_settings.ui.emulationStation ? 2 : std::clamp(m_settings.ui.layout, 0, 1);
+		m_startFocus[(int)StartStep::Layout] = m_settings.ui.emulationStation ? kLayoutEsde : std::clamp(m_settings.ui.layout, 0, kLayoutConsole);
 		m_startFocus[(int)StartStep::Covers] = m_settings.ui.boxArt3d ? 1 : 0;
 		m_startFocus[(int)StartStep::Buttons] = ps5azahar::MappedInput(m_settings.n3ds, ps5azahar::Button::A) == ps5emu::PadInput::Circle ? 0 : 1;
 		m_startFocus[(int)StartStep::Reports] = m_settings.ui.reportsAsked && !m_settings.ui.reports ? 1 : 0; // Yes first (the owner's choice)
@@ -145,8 +145,8 @@ namespace ps5shell
 			break;
 		}
 		case StartStep::Layout:
-			m_settings.ui.emulationStation = focus == 2;
-			if (focus < 2)
+			m_settings.ui.emulationStation = focus == kLayoutEsde;
+			if (focus < kLayoutEsde)
 				m_settings.ui.layout = focus;
 			SaveSettings();
 			break;
@@ -196,7 +196,7 @@ namespace ps5shell
 		const StartStep step = StartSteps()[m_startStep];
 		int& focus = m_startFocus[(int)step];
 		const int count = step == StartStep::Language ? (int)StartLanguages().size() :
-			step == StartStep::Layout				  ? 3 :
+			step == StartStep::Layout				  ? kLayoutEsde + 1 :
 			step == StartStep::Ready				  ? (int)StartNeeds().size() :
 														2;
 		auto move = [&](int by) {
@@ -403,24 +403,25 @@ namespace ps5shell
 		}
 		case StartStep::Layout:
 		{
-			// tr: the first start's question: the Library's layouts (Classic, Orbit) or EmulationStation
+			// tr: the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
 			StartHeader(canvas, Tr("How do you want to browse your games?"), Tr("Your games, saves and settings are the same in each."));
 			struct Card
 			{
 				const char* name;
 				const char* about;
 			};
-			const Card cards[3] = {
+			const Card cards[kLayoutEsde + 1] = {
 				{Tr("Classic"), Tr("One console at a time. L1 and R1 switch consoles. Recently played on top, all games below.")},
 				{Tr("Orbit"), Tr("Turn the dial to pick a console. The centre shows what you played lately on any console.")},
+				// tr: the first start's layouts: Console, each console's games as its own menu showed them
+				{TrC("layout", "Console"), Tr("Each console's games as its own menu showed them, from the Wii U's tiles to the Wii's channels.")},
 				// tr: the first start's layouts: EmulationStation, downloaded when the setup is done
 				{Tr("EmulationStation"), Tr("ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here.")},
 			};
 			m_startShown += (focus - m_startShown) * std::min(1.0f, (m_settings.ui.reduceMotion ? 60.0f : 12.0f) * m_dt);
 			body(2);
-			// (Console, the third layout, is not one of these cards: none of them is chosen then)
-			const int chosen = m_settings.ui.emulationStation ? 2 : m_settings.ui.layout < 2 ? m_settings.ui.layout : -1;
-			for (int i = 0; i < 3; i++)
+			const int chosen = m_settings.ui.emulationStation ? kLayoutEsde : m_settings.ui.layout;
+			for (int i = 0; i <= kLayoutEsde; i++)
 			{
 				const float cardX = 570.0f + (i - m_startShown) * 840.0f;
 				if (cardX > 1920 || cardX + 780 < 0)
@@ -434,6 +435,8 @@ namespace ps5shell
 					LayoutClassicPreview(canvas, preview);
 				else if (i == 1)
 					LayoutOrbitPreview(canvas, preview);
+				else if (i == kLayoutConsole)
+					LayoutConsolePreview(canvas, preview);
 				else
 					LayoutEsdePreview(canvas, preview);
 				canvas.Ring(preview, 16, 1, 0x14ffffff);

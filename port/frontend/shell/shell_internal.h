@@ -396,6 +396,9 @@ namespace ps5shell
 		// The Library's layout (Settings > Launcher > Layout): Classic's, Orbit's dial (orbit.cpp), or Console's
 		// (console_menus.cpp), each side as its console's own menu, or (one that had none) a shelf of what its games came on
 		bool Orbit() const { return m_settings.ui.layout == 1; }
+		// the layout questions' cards (the first start's and Make it yours'): the layouts by their values, then
+		// EmulationStation, the other launcher
+		static constexpr int kLayoutConsole = 2, kLayoutEsde = 3;
 		bool ConsoleMenu() const; // the Console layout, on a side drawn in its console's style (every side has one)
 		void ConsoleMenuDraw(Canvas& canvas);
 		bool ConsoleMenuUpdate(const ui::Press& press);		 // true: it took the press
@@ -416,6 +419,7 @@ namespace ps5shell
 		void LayoutUpdate(const ui::Press& press);
 		void LayoutDraw(Canvas& canvas);
 		void LayoutClassicPreview(Canvas& canvas, const Box& box);
+		void LayoutConsolePreview(Canvas& canvas, const Box& box);
 		// Reports to the project (app/reports.h): asked once, then Settings > Online
 		void ReportsOpen(std::function<void()> then);
 		void ReportsUpdate(const ui::Press& press);

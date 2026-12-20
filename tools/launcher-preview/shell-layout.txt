@@ -1,0 +1,16 @@
+# Make it yours' question of which layout, as a console that never answered it gets it after an update
+# (PREVIEW_WHATSNEW=1 PREVIEW_LAYOUT_PROMPT=1 tools/preview-shell.sh tools/launcher-preview/shell-layout.txt):
+# Classic, Orbit, Console, then EmulationStation, each card turned to the middle.
+wait 90
+press cross                   # What's new: on to Make it yours, which asks the layout first
+wait 50
+shot layout-classic
+press right
+wait 45
+shot layout-orbit
+press right
+wait 45
+shot layout-console           # each console as its own menu, the Wii U's first
+press right
+wait 45
+shot layout-esde
