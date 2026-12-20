@@ -953,10 +953,12 @@ namespace ps5shell
 		ui::Spring m_rowsScroll; // Settings' rows, gliding to keep the focus in sight
 		std::string m_rowsScrollPage; // the page they were on: a new one starts at its top
 		// Settings across: the pages gliding along, the column gliding to its focus and sliding in with a new
-		// page, a list of values gliding to its own; the row each page was left on; whether a row's values are
-		// open beside it; the page (and › page) the column shows, how deep, and from which page
+		// page, a list of values gliding to its own; the row each page was left on, while Settings stays open
+		// (and when it was opened); whether a row's values are open beside it; the side, page (and › page) the
+		// column shows, how deep, and from which page
 		ui::Spring m_acrossPage, m_acrossRow, m_acrossDepth, m_acrossList;
 		std::map<std::string, int> m_acrossRows;
+		double m_acrossOpenedAt = -1;
 		bool m_acrossOpen = false;
 		std::string m_acrossShown;
 		int m_acrossLevel = 0, m_acrossPageWas = 0;

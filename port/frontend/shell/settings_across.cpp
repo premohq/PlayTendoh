@@ -119,6 +119,12 @@ namespace ps5shell
 			m_subParents.clear();
 			m_acrossOpen = false;
 		}
+		// opened again, or on another side (which opens it again): every page from its top
+		if (m_acrossOpenedAt != m_screenAt)
+		{
+			m_acrossOpenedAt = m_screenAt;
+			m_acrossRows.clear();
+		}
 		auto rows = SettingRows(m_page);
 		if (!m_subPage.empty() && rows.empty())
 		{
@@ -456,10 +462,17 @@ namespace ps5shell
 		}
 		// the open page's name under it (a › page's, its own)
 		{
+			// (each page's name goes with its icon, so the name under the focus is always the icon's over it)
 			const SettingsPage& current = pages[page];
-			ui::TextStyle style = Style({28, ui::Weight::SemiBold, 1.0f});
-			const ui::TextBlock name = m_fonts.Layout(style, sub ? m_subTitle : current.title, 520, 1);
-			canvas.Text(name, kCatX - name.width * 0.5f, kCatY + 50, kText);
+			const ui::TextStyle style = Style({28, ui::Weight::SemiBold, 1.0f});
+			for (int i = 0; i < (int)pages.size(); i++)
+			{
+				const float cx = kCatX + pageX(i) - m_acrossPage.value, near = std::clamp(1 - std::fabs(cx - kCatX) / kCatStep * 2, 0.0f, 1.0f);
+				if (near <= 0.01f)
+					continue;
+				const ui::TextBlock name = m_fonts.Layout(style, i == page && sub ? m_subTitle : pages[i].title, 520, 1);
+				canvas.Text(name, cx - name.width * 0.5f, kCatY + 50, ui::WithAlpha(kText, near));
+			}
 			// above it all, to the right: whose settings these are, and what the page is for
 			const float hx = kPanelX, hw = 1920 - kSafeX - hx;
 			// tr: above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
@@ -471,10 +484,14 @@ namespace ps5shell
 		}
 
 		// -- the column: the open page's rows, crossing the pages -----------------------------------------
-		const std::string shown = m_page + "/" + m_subPage;
+		const std::string side = std::string(SideName(m_side)) + "/", shown = side + m_page + "/" + m_subPage;
 		const int level = sub ? 1 + (int)m_subParents.size() : 0;
 		if (shown != m_acrossShown)
 		{
+			// another side (a bumper, the touchpad): the side's Library showed a moment as it started, and had
+			// the focus. Settings is open again on it, so the focus is where it was, not gliding back from there
+			if (!m_acrossShown.empty() && m_acrossShown.compare(0, side.size(), side) != 0)
+				m_ringShown = false;
 			// another page: the column slides in from the side it was asked from, deeper from the right
 			const int was = m_acrossLevel;
 			m_acrossDepth.Snap(m_acrossShown.empty() || appear < 1 ? 0.0f : level > was ? 1.0f : level < was ? -1.0f : 0.5f * (m_acrossPageWas < page ? 1 : -1));
