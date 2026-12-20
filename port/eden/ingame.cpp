@@ -34,6 +34,15 @@ namespace ps5ingamenx
 		using ps5lang::TrF;
 		using ps5lang::TrMark;
 
+		// the Switch's red in the launcher's theme, as the menus draw it (menu_canvas.h; the theme's colours are
+		// the session's, Start)
+		const ps5menu::Palette& Colours()
+		{
+			static ps5menu::Palette colours;
+			colours = ps5menu::Themed(ui::tokens::kNx, ui::tokens::kNxInk);
+			return colours;
+		}
+
 		// the game, from the session file (Start)
 		std::mutex s_mutex;
 		std::string s_title, s_details, s_coverPath;
@@ -504,7 +513,7 @@ namespace ps5ingamenx
 				loading.progress = (float)s_shadersDone / of;
 			loading.cover = {g.cover.id, g.cover.width, g.cover.height};
 			loading.blur = {g.blur.id, g.blur.width, g.blur.height};
-			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kRed,
+			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(),
 				{g.big, g.chip, g.body, g.row, g.small}, loading, time, alpha);
 		}
 
@@ -817,7 +826,7 @@ namespace ps5ingamenx
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::kRed};
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
 			ps5menu::Header header;
 			header.system = "Switch";
 			header.status = Tr("Running"); // the game runs on behind the menu, as Cemu's does (ingame.h)
@@ -881,6 +890,12 @@ namespace ps5ingamenx
 				game = value;
 			else if (key == "root" && !value.empty())
 				root = value;
+			else if (key.rfind("colour.", 0) == 0)
+			{
+				// the launcher's theme's colours (menu_theme.h): the menus are drawn in them, as the launcher was
+				if (uint32_t* colour = ps5menu::ThemeColour(std::string_view(key).substr(7)))
+					*colour = (uint32_t)std::strtoul(value.c_str(), nullptr, 16);
+			}
 		}
 		const bool session = in.is_open() && !title.empty();
 		in.close();

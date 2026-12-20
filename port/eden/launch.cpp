@@ -4,6 +4,7 @@
 #include "library.h"
 #include "load_status.h"
 #include "../app/lang.h"
+#include "../app/menu_theme.h"
 #include "../app/netfs.h"
 #include "../app/paths.h"
 #include "../app/tga.h"
@@ -184,6 +185,9 @@ namespace ps5eden
 			line(out, "face", std::to_string(ps5lang::GetMenuFont().face));
 			line(out, "exit", ps5emu::ExitAfterGame() ? "1" : "0"); // a home screen tile's game: its menu quits to the home screen
 			line(out, "game", fmt::format("{:016x}", session.titleId)); // what the menu changes is kept under it (TakeResult)
+			// the launcher's theme's colours, which its menus are drawn with (menu_canvas.h's Themed), as it has them
+			for (std::string_view name : ps5menu::ThemeColourNames())
+				line(out, ("colour." + std::string(name)).c_str(), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
 			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
 			if (!out)
 			{

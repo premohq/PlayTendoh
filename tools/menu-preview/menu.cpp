@@ -13,6 +13,7 @@
 
 #include "../../port/app/buttons_menu.h"
 #include "../../port/app/loading_screen.h"
+#include "../../port/ui/theme.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
@@ -279,6 +280,11 @@ int main(int argc, char* argv[])
 		return 2;
 	}
 	const std::string out = argv[1], fonts = argv[2], backdrop = argc > 3 ? argv[3] : "";
+	// the launcher's theme the menus are drawn in (PREVIEW_THEME: a theme's id, as Settings > Launcher > Theme has
+	// them: link-jack, classic, midnight, eden; the default Light's when unset)
+	ui::ApplyTheme(ui::FindTheme(std::getenv("PREVIEW_THEME") ? std::getenv("PREVIEW_THEME") : "", ""));
+	using namespace ui::tokens;
+	const ps5menu::Palette wiiu = ps5menu::Themed(kWiiu, kWiiuInk), n3ds = ps5menu::Themed(kN3ds, kN3dsInk), nx = ps5menu::Themed(kNx, kNxInk);
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	io.DisplaySize = {(float)kW, (float)kH};
@@ -345,7 +351,7 @@ int main(int argc, char* argv[])
 			const std::vector<ps5menu::Row>& shown = shot.retro ? retroRows : rows;
 			menu.Update(shown, tiles, frames[f], now, close);
 			ImGui::NewFrame();
-			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), 1.0f, {0, 0}, ps5menu::kGold};
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), 1.0f, {0, 0}, n3ds};
 			ps5menu::Header top = header;
 			if (shot.retro)
 			{
@@ -379,14 +385,14 @@ int main(int argc, char* argv[])
 		float progress, time, alpha;
 	};
 	const std::vector<LoadingShot> loadingShots{
-		{"loading-switch", "Nintendo Switch", ps5menu::kRed, ps5menu::ShaderStep(1834, 4120), 1834.0f / 4120, 0, 1},
-		{"loading-wiiu-shaders", "Wii U", ps5menu::kBlue, ps5menu::ShaderStep(2210, 3400), 2210.0f / 3400, 0, 1},
-		{"loading-wiiu-pipelines", "Wii U", ps5menu::kBlue, ps5menu::PipelineStep(910, 5120), 910.0f / 5120, 0, 1},
-		{"loading-3ds", "Nintendo 3DS", ps5menu::kGold, ps5menu::LoadingStep(), -1, 1.1f, 1},
-		{"loading-3ds-fade", "Nintendo 3DS", ps5menu::kGold, ps5menu::StartingStep(), -1, 2.0f, ps5menu::LoadingFadeAlpha(ps5menu::kLoadingFade / 2)},
+		{"loading-switch", "Nintendo Switch", nx, ps5menu::ShaderStep(1834, 4120), 1834.0f / 4120, 0, 1},
+		{"loading-wiiu-shaders", "Wii U", wiiu, ps5menu::ShaderStep(2210, 3400), 2210.0f / 3400, 0, 1},
+		{"loading-wiiu-pipelines", "Wii U", wiiu, ps5menu::PipelineStep(910, 5120), 910.0f / 5120, 0, 1},
+		{"loading-3ds", "Nintendo 3DS", n3ds, ps5menu::LoadingStep(), -1, 1.1f, 1},
+		{"loading-3ds-fade", "Nintendo 3DS", n3ds, ps5menu::StartingStep(), -1, 2.0f, ps5menu::LoadingFadeAlpha(ps5menu::kLoadingFade / 2)},
 		// a wait long enough for the quotes at its foot: the first, then the next
-		{"loading-quote", "Wii U", ps5menu::kBlue, ps5menu::PipelineStep(3870, 5120), 3870.0f / 5120, 6.0f, 1},
-		{"loading-quote-next", "Nintendo Switch", ps5menu::kRed, ps5menu::ShaderStep(3120, 4120), 3120.0f / 4120, 15.0f, 1},
+		{"loading-quote", "Wii U", wiiu, ps5menu::PipelineStep(3870, 5120), 3870.0f / 5120, 6.0f, 1},
+		{"loading-quote-next", "Nintendo Switch", nx, ps5menu::ShaderStep(3120, 4120), 3120.0f / 4120, 15.0f, 1},
 	};
 	for (const LoadingShot& shot : loadingShots)
 	{

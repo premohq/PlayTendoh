@@ -12,8 +12,8 @@
 //     "motif": "side"                     side (each side's own), none or eden
 //   }
 //
-// Only the launcher has themes: the in-game menus keep their own look, and nothing of a theme runs
-// in a game.
+// The in-game menus take a theme's colours too (port/app/menu_canvas.h's Themed; the Switch's program
+// has them from its session file, port/app/menu_theme.h). Nothing else of a theme runs in a game.
 
 #pragma once
 

@@ -158,6 +158,7 @@ add_library(CemuPS5 STATIC
 	app/wiiu_archives.cpp
 	app/wiiu_archives.h
 	app/menu_canvas.h
+	app/menu_theme.h
 	app/pack_updates.cpp
 	app/pack_updates.h
 	app/mods.cpp

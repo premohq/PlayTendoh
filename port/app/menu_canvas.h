@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PS5-ECAM: the in-game menus' look, the Wii U's (ingame.cpp), the 3DS's (ingame3ds.cpp) and the Switch's
 // (port/eden/ingame.cpp): the launcher's, drawn with ImGui on the launcher's 1920x1080 layout scaled to
-// the screen. Its colours are the launcher's tokens (port/ui/tokens.json), its type Lexend
-// (tools/render-menu-fonts.py's three weights), its focus the launcher's double ring. In a game there
-// is no glass: panels are ink at 92 %, with no blur (4.2, rule 11).
+// the screen. Its colours are the launcher's tokens (port/ui/tokens.json) as the launcher's theme set
+// them (Themed: a light theme's menus are light), its type Lexend (tools/render-menu-fonts.py's three
+// weights), its focus the launcher's double ring. In a game there is no glass: panels are ink at 92 %,
+// with no blur (4.2, rule 11).
 
 #pragma once
 
@@ -11,6 +12,7 @@
 #include "lang.h"
 #include "paths.h"
 #include "../ui/text.h"
+#include "menu_theme.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -117,19 +119,58 @@ namespace ps5menu
 	}
 
 	// A side's colours: the launcher's tokens, with the Wii U's sky or the 3DS's sand as the accent.
-	// The names before ink are those the menus have always used.
+	// The names before ink are those the menus have always used; sheet and sheetFoot are the sheet's top
+	// and foot, and wash what light lines and fills on it are drawn in (white on a dark sheet, the words'
+	// ink on a light one), each at its own alpha.
 	struct Palette
 	{
 		ImU32 title, text, copy, accent, kicker, line;
 		ImU32 panel, panelEdge, row, rowEdge, focus, focusEdge, dim;
 		ImU32 ink, faint, accentInk, bad, good;
+		ImU32 sheet, sheetFoot, wash;
 	};
 	constexpr Palette Side(uint32_t accent, uint32_t accentInk)
 	{
 		return {Colour(0xf5f7fb), Colour(0xf5f7fb), Colour(0xf5f7fb, 0xb3), Colour(accent), Colour(accent), Colour(0xffffff, 0x17),
 			Colour(0x0a0f1b, 0xeb), Colour(0xffffff, 0x1a), Colour(0xffffff, 0x0e), Colour(0xffffff, 0x1a), Colour(0xffffff, 0x16),
 			Colour(0xffffff), Colour(0x03050a, 0x9e), Colour(0x05070d), Colour(0xf5f7fb, 0x75), Colour(accentInk), Colour(0xff7272),
-			Colour(0x3dd6a3)};
+			Colour(0x3dd6a3), Colour(0x0c1120, 0xee), Colour(0x06080f, 0xf6), Colour(0xffffff)};
+	}
+
+	// A colour at another alpha
+	constexpr ImU32 Alpha(ImU32 colour, uint8_t alpha)
+	{
+		return (colour & ~IM_COL32_A_MASK) | ((ImU32)alpha << IM_COL32_A_SHIFT);
+	}
+
+	// How light a colour of the kit's is (tokens.h's: R in the lowest byte), 0 to 1, as the eye has it
+	inline float Lightness(uint32_t colour)
+	{
+		auto linear = [](float c) {
+			c /= 255.0f;
+			return c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f);
+		};
+		return 0.2126f * linear(colour & 255) + 0.7152f * linear(colour >> 8 & 255) + 0.0722f * linear(colour >> 16 & 255);
+	}
+
+	// A side's colours in the launcher's theme: its tokens as the theme set them (ui/theme.h; Eden's program
+	// has them from the session the launcher leaves it: menu_theme.h), so the menus over a game look as the
+	// launcher did, a light theme's sheet light with dark words. accent and accentInk are the kit's colours
+	// (tokens.h: R in the lowest byte, as ImGui's); on a light ground what is written on the side's colour is
+	// white where its own dark would not read. With the tokens as tokens.json has them, this is Side's.
+	inline Palette Themed(uint32_t accent, uint32_t accentInk)
+	{
+		using namespace ui::tokens;
+		auto mix = [](uint32_t a, uint32_t b, float t) {
+			uint32_t out = 0;
+			for (int shift = 0; shift < 32; shift += 8)
+				out |= (uint32_t)((a >> shift & 255) + ((float)(b >> shift & 255) - (a >> shift & 255)) * t + 0.5f) << shift;
+			return out;
+		};
+		const bool light = Lightness(kText) < 0.5f;
+		const ImU32 onAccent = light && Lightness(accent) < 0.6f ? 0xffffffffu : accentInk;
+		return {kText, kText, kText2, accent, accent, kLine, Alpha(kInk1, 0xeb), kGlassEdge, kGlass, kGlassEdge, kGlass2, kFocus, kScrim,
+			kInk0, kText3, onAccent, kBad, kGood, Alpha(mix(kInk1, kInk2, 0.3f), 0xee), Alpha(kInk0, 0xf6), Alpha(kText, 0xff)};
 	}
 	constexpr Palette kBlue = Side(0x5aa9ff, 0x071a33);
 	constexpr Palette kGold = Side(0xf4b63f, 0x2a1a02);

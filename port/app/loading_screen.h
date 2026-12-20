@@ -94,8 +94,9 @@ namespace ps5menu
 		if (alpha <= 0.0f)
 			return;
 		const int firstVertex = draw->VtxBuffer.Size;
-		draw->AddRectFilled({0, 0}, size, Colour(0x05070d));
-		// the cover's colours, blurred, over the whole screen; darker on the left, where the words are
+		// the theme's ground (Themed: light in a light theme, as the launcher's launch was), and the cover's
+		// colours, blurred, over the whole screen; deeper on the left, where the words are
+		draw->AddRectFilled({0, 0}, size, Alpha(colours.ink, 255));
 		if (const LoadingPicture& blur = loading.blur; blur.id && blur.width > 0 && blur.height > 0)
 		{
 			const float k = std::max(size.x / blur.width, size.y / blur.height);
@@ -104,8 +105,8 @@ namespace ps5menu
 			draw->AddImage(blur.id, {middle.x - half.x, middle.y - half.y}, {middle.x + half.x, middle.y + half.y}, {0, 0}, {1, 1},
 				IM_COL32(255, 255, 255, 170));
 		}
-		draw->AddRectFilledMultiColor({0, 0}, size, IM_COL32(5, 7, 13, 236), IM_COL32(5, 7, 13, 150), IM_COL32(5, 7, 13, 170),
-			IM_COL32(5, 7, 13, 240));
+		draw->AddRectFilledMultiColor({0, 0}, size, Alpha(colours.ink, 236), Alpha(colours.ink, 150), Alpha(colours.ink, 170),
+			Alpha(colours.ink, 240));
 		const ImVec2 origin{(size.x - 1920.0f * scale) * 0.5f, (size.y - 1080.0f * scale) * 0.5f};
 		const Canvas canvas{draw, scale, origin, colours};
 		// the cover, as the launcher's tile showed it, with a soft shadow
@@ -125,7 +126,7 @@ namespace ps5menu
 				IM_COL32(255, 255, 255, 255), 22 * scale);
 		else
 			draw->AddRectFilled(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), colours.accentInk, 22 * scale);
-		draw->AddRect(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), IM_COL32(255, 255, 255, 30), 22 * scale, 0, 1.5f * scale);
+		draw->AddRect(canvas.At(x0, y0), canvas.At(x0 + coverWidth, y0 + coverHeight), Alpha(colours.wash, 30), 22 * scale, 0, 1.5f * scale);
 		// beside it: the system, the game's name, GameTDB's publisher and year, then what the emulator is doing
 		const float tx = x0 + coverWidth + 80, width = 1920 - tx - 180;
 		float y = y0 + 40;
@@ -148,7 +149,7 @@ namespace ps5menu
 		if (fonts.label)
 			canvas.Text(fonts.label, kLabel, tx, by, colours.text, loading.step);
 		const float barWidth = std::min(width, 560.0f);
-		draw->AddRectFilled(canvas.At(tx, by + 44), canvas.At(tx + barWidth, by + 50), IM_COL32(255, 255, 255, 26), 3 * scale);
+		draw->AddRectFilled(canvas.At(tx, by + 44), canvas.At(tx + barWidth, by + 50), Alpha(colours.wash, 26), 3 * scale);
 		if (loading.progress >= 0)
 			draw->AddRectFilled(canvas.At(tx, by + 44), canvas.At(tx + barWidth * std::min(1.0f, loading.progress), by + 50), colours.accent, 3 * scale);
 		else

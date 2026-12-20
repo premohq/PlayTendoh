@@ -5,6 +5,7 @@
 # (tools/menu-preview/menu.cpp says what it shows):
 #
 #   tools/preview-menu.sh [BACKDROP.png]     the backdrop stands in for the game behind the menu
+#   PREVIEW_THEME=midnight tools/preview-menu.sh   in a theme of the launcher's (its id; Light when unset)
 #
 # Needs what tools/preview-shell.sh needs (it builds the launcher's objects this links), and Cemu's
 # ImGui from .deps/Cemu (`make deps`).
@@ -19,7 +20,7 @@ flags=(-std=c++20 -O2 -w -DFMT_HEADER_ONLY -DPS5CEMU_LAUNCHER_PREVIEW -I "$out/i
     -I "$imgui" -I "$PS5CEMU_ROOT/.deps/reshade/deps/stb" $(pkg-config --cflags freetype2))
 objects=()
 for source in "$imgui/imgui.cpp" "$imgui/imgui_draw.cpp" "$imgui/imgui_tables.cpp" "$imgui/imgui_widgets.cpp" \
-    port/app/lang.cpp port/app/keyboard.cpp port/ui/text.cpp tools/menu-preview/menu.cpp; do
+    port/app/lang.cpp port/app/keyboard.cpp port/ui/text.cpp port/ui/theme.cpp tools/menu-preview/menu.cpp; do
     object=$out/obj/$(echo "${source%.cpp}" | tr / _ | tr -d .).o
     objects+=("$object")
     [[ -f $object && $object -nt $source && $source != tools/menu-preview/menu.cpp ]] || clang++-18 "${flags[@]}" -c "$source" -o "$object" &

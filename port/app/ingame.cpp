@@ -54,6 +54,14 @@ namespace
 	using ps5lang::TrMark;
 	using ps5lang::TrP;
 
+	// the Wii U's sky in the launcher's theme, as the menus draw it (menu_canvas.h)
+	const ps5menu::Palette& Colours()
+	{
+		static ps5menu::Palette colours;
+		colours = ps5menu::Themed(ui::tokens::kWiiu, ui::tokens::kWiiuInk);
+		return colours;
+	}
+
 	std::atomic<bool> s_menuOpen{false};
 	std::atomic<uint64_t> s_menuOpenedAt{0}; // sceKernelGetProcessTime
 	std::atomic<bool> s_cornerScreen{false};
@@ -634,7 +642,7 @@ namespace
 		loading.progress = progress;
 		loading.cover = {s_cover, s_coverWidth, s_coverHeight};
 		loading.blur = s_blur;
-		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kBlue, fonts, loading,
+		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(), fonts, loading,
 			(sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 	}
 
@@ -692,7 +700,7 @@ namespace
 			Act(action);
 		ImGuiIO& io = ImGui::GetIO();
 		const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-		const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::kBlue};
+		const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
 		ps5menu::Header header;
 		header.system = "Wii U";
 		// tr: the in-game menu's badge: the game goes on behind the menu (Cemu cannot pause it)
@@ -981,7 +989,7 @@ bool PS5Cemu_DrawKeyboard(std::u16string& text, sint32 maxLength, bool counted, 
 	ps5menu::KeyboardAsk ask;
 	ask.maxLength = std::max(maxLength, 0);
 	ask.counted = counted;
-	const int button = s_keyboard.Draw("Playtendoh##KeyboardWiiU", scale, fonts, ps5menu::kBlue, ask, s_pressed, s_buttons);
+	const int button = s_keyboard.Draw("Playtendoh##KeyboardWiiU", scale, fonts, Colours(), ask, s_pressed, s_buttons);
 	text = ps5keyboard::ToUtf16(s_keyboard.typed);
 	s_keyboardText = text;
 	return button >= 0;

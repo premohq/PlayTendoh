@@ -61,12 +61,12 @@ namespace ps5ingame3ds
 		uint64_t s_titleId = 0;
 		Console s_console = Console::N3ds;
 		std::string s_system; // a libretro core's system ("NES"), for the badge
-		ps5menu::Palette s_systemColours = ps5menu::kBlue; // its colours, from its own (Start)
-
-		// the side's colours: the 3DS's sand, the DS's green, a libretro core's system's own
+		// the side's colours in the launcher's theme: the 3DS's sand, the DS's green, a libretro core's
+		// system's own (Start)
+		ps5menu::Palette s_colours = ps5menu::kGold;
 		const ps5menu::Palette& Colours()
 		{
-			return s_console == Console::Nds ? ps5menu::kGreen : s_console == Console::Retro ? s_systemColours : ps5menu::kGold;
+			return s_colours;
 		}
 		double s_fps = 0, s_speed = 0;
 		std::string s_breakdown;
@@ -1217,9 +1217,24 @@ namespace ps5ingame3ds
 		s_console = console;
 		s_cheatsShown = console != Console::Retro; // a libretro core's says so (SetCheatsShown)
 		s_system = system;
-		// its colour, and the dark of it for what is written on it (as the sides' palettes have)
-		const uint32_t ink = (colour >> 16 & 0xff) * 12 / 100 << 16 | (colour >> 8 & 0xff) * 12 / 100 << 8 | (colour & 0xff) * 12 / 100;
-		s_systemColours = ps5menu::Side(colour, ink);
+		// its colours in the launcher's theme (menu_canvas.h). A libretro system's is its own (0xrrggbb), a little
+		// darker on a light theme's ground, as the launcher's side has it (AccentOf); the dark of it for what is
+		// written on it, as the sides' palettes have
+		if (console == Console::Retro)
+		{
+			const bool light = ps5menu::Lightness(ui::tokens::kText) < 0.5f;
+			auto kit = [&](uint32_t rgb, float keep) {
+				uint32_t out = 0xff000000;
+				for (int shift = 0; shift < 24; shift += 8)
+					out |= (uint32_t)((rgb >> (16 - shift) & 0xff) * keep) << shift;
+				return out;
+			};
+			s_colours = ps5menu::Themed(kit(colour, light ? 0.7f : 1.0f), kit(colour, 0.12f));
+		}
+		else if (console == Console::Nds)
+			s_colours = ps5menu::Themed(ui::tokens::kNds, ui::tokens::kNdsInk);
+		else
+			s_colours = ps5menu::Themed(ui::tokens::kN3ds, ui::tokens::kN3dsInk);
 		s_settings = settings;
 		s_changed = false;
 		s_controllers = {}; // a libretro game's, from its loop (SetControllers)
