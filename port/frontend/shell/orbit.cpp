@@ -804,7 +804,7 @@ namespace ps5shell
 			{Tr("Orbit"), Tr("New"),
 				Tr("Turn the dial to pick a console. The centre shows what you played lately on any console."),
 				Tr("Good for playing across many consoles")},
-			{TrC("layout", "Console"), "", Tr("Each console's games as its own menu showed them, from the Wii U's tiles to the Wii's channels."),
+			{TrC("layout", "Console"), "", Tr("A look for each console, from the Switch 2 to the NES: inspired by its own menu, or a shelf if it had none."),
 				// tr: the first start's layout question: who Console suits
 				Tr("Good for playing each console as you remember it")},
 			// tr: the last launcher of the first start's question, where the app has ES-DE

@@ -1580,7 +1580,7 @@ namespace ps5shell
 				Tr("Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same.") +
 					std::string(" ") +
 					// tr: Settings > Launcher > Layout's help, after the other layouts': the Console layout
-					Tr("Console shows each console's games the way its own menu did. Consoles that had no menu show theirs on a shelf."));
+					Tr("Console gives each console a look inspired by its own menu. Consoles that had no menu show their games on a shelf."));
 			{
 				// ES-DE in the app or not: its download, how it goes, and taking it out again
 				using State = ps5esdeget::Status::State;

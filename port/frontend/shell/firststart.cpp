@@ -413,8 +413,8 @@ namespace ps5shell
 			const Card cards[kLayoutEsde + 1] = {
 				{Tr("Classic"), Tr("One console at a time. L1 and R1 switch consoles. Recently played on top, all games below.")},
 				{Tr("Orbit"), Tr("Turn the dial to pick a console. The centre shows what you played lately on any console.")},
-				// tr: the first start's layouts: Console, each console's games as its own menu showed them
-				{TrC("layout", "Console"), Tr("Each console's games as its own menu showed them, from the Wii U's tiles to the Wii's channels.")},
+				// tr: the first start's layouts: Console, a look for each console inspired by its menu (a shelf where it had none)
+				{TrC("layout", "Console"), Tr("A look for each console, from the Switch 2 to the NES: inspired by its own menu, or a shelf if it had none.")},
 				// tr: the first start's layouts: EmulationStation, downloaded when the setup is done
 				{Tr("EmulationStation"), Tr("ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here.")},
 			};
