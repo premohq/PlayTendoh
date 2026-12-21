@@ -1,15 +1,14 @@
-# The first start's question about reports (PREVIEW_FIRST=1 tools/preview-shell.sh tools/launcher-preview/shell-reports.txt):
-# What's new, the layout, then whether to send reports, with Yes in focus, then Not now.
+# The reports question as a console that never answered it gets it after an update: the first start's
+# Reports step, alone (PREVIEW_WHATSNEW=1 PREVIEW_REPORTS_PROMPT=1 tools/preview-shell.sh tools/launcher-preview/shell-reports.txt):
+# Yes in focus, then Not now, then yes chosen.
 wait 90
-press cross                   # What's new: on to Make it yours
-wait 40
-press cross                   # the layout: Classic
+press cross                   # What's new: on to the questions never answered
 wait 40
 shot first-reports            # the question, Yes in focus
-press left
+press right
 wait 20
 shot first-reports-not-now    # Not now in focus
-press right
-press cross                   # yes: on to Make it yours' rows
+press left
+press cross                   # yes: on to the version's new options
 wait 40
 shot first-reports-after

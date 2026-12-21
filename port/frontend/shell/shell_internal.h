@@ -80,8 +80,6 @@ namespace ps5shell
 		Artic,
 		Updates, // Updates and DLC (6.12)
 		Shares,	 // Network shares (6.14)
-		Layout,	 // Make it yours' first step: Classic or Orbit (orbit.cpp)
-		Reports, // Make it yours' second: whether to send reports to the project, asked once (reports.cpp)
 		Timeline, // every console's games on one shelf, oldest to newest (timeline.cpp)
 		Start,	  // the first start's setup, one question a screen (firststart.cpp)
 	};
@@ -397,8 +395,8 @@ namespace ps5shell
 		// The Library's layout (Settings > Launcher > Layout): Classic's, Orbit's dial (orbit.cpp), or Console's
 		// (console_menus.cpp), each side as its console's own menu, or (one that had none) a shelf of what its games came on
 		bool Orbit() const { return m_settings.ui.layout == 1; }
-		// the layout questions' cards (the first start's and Make it yours'): the layouts by their values, then
-		// EmulationStation, the other launcher
+		// the layout question's cards (the first start's): the layouts by their values, then EmulationStation,
+		// the other launcher
 		static constexpr int kLayoutConsole = 2, kLayoutEsde = 3;
 		bool ConsoleMenu() const; // the Console layout, on a side drawn in its console's style (every side has one)
 		void ConsoleMenuDraw(Canvas& canvas);
@@ -416,20 +414,12 @@ namespace ps5shell
 		void ConsoleNameOver(Canvas& canvas, const std::string& words, const Box& over, float alpha, float size = 30); // in the side's colour
 		void ConsoleToolsDraw(Canvas& canvas, bool named); // the dock's buttons, where the menu has them
 		void OpenSort(); // the Library's orders, then Surprise me (and its collections, where it has no filter row)
-		void LayoutOpen(std::function<void()> then); // asked once; then goes on
-		void LayoutUpdate(const ui::Press& press);
-		void LayoutDraw(Canvas& canvas);
+		// the layouts' pictures, on the layout question's cards (orbit.cpp)
 		void LayoutClassicPreview(Canvas& canvas, const Box& box);
-		void LayoutConsolePreview(Canvas& canvas, const Box& box);
-		// Reports to the project (app/reports.h): asked once, then Settings > Online
-		void ReportsOpen(std::function<void()> then);
-		void ReportsUpdate(const ui::Press& press);
-		void ReportsDraw(Canvas& canvas);
-		void ReportsAnswer(bool yes);
-		void ReportBegin(const ps5emu::Game& game); // a game starts: noted for its report
 		void LayoutOrbitPreview(Canvas& canvas, const Box& box);
+		void LayoutConsolePreview(Canvas& canvas, const Box& box);
 		void LayoutEsdePreview(Canvas& canvas, const Box& box);
-		float m_layoutShown = 0; // the cards of the setup's launcher question, turning to the focused one
+		void ReportBegin(const ps5emu::Game& game); // a game starts: noted for its report (app/reports.h)
 		void OrbitDraw(Canvas& canvas);
 		bool OrbitUpdate(const ui::Press& press); // true: it took the press
 		void OrbitHomeOpen(bool home);
@@ -485,6 +475,12 @@ namespace ps5shell
 			Ready,
 		};
 		void StartOpen(bool fromSettings);
+		// the first start's questions a console that started before them never answered (which layout,
+		// whether to send reports to the project), asked once, on its screens; then goes on (at once when
+		// there are none)
+		bool StartUnasked() const;
+		void StartAsk(std::function<void()> then);
+		void StartShow();
 		void StartUpdate(const ui::Press& press);
 		void StartDraw(Canvas& canvas);
 		std::vector<Hint> StartHints() const;
@@ -500,6 +496,8 @@ namespace ps5shell
 		int m_startFocus[6] = {};		 // each step's focus, kept going back and forth
 		bool m_startForward = true;		 // the step came from the left (back) or the right
 		bool m_startFromSettings = false; // Settings > Make it yours: back there when done
+		std::function<void()> m_startThen; // StartAsk: its questions only, then this
+		bool m_startAskLayout = false, m_startAskReports = false;
 		float m_startShown = 0;			 // the layout cards, turning to the focused one
 		void WelcomeOpen(); // an update's new options, once
 		void WelcomeUpdate(const ui::Press& press, const ui::Actions& actions);
@@ -887,13 +885,8 @@ namespace ps5shell
 		int m_hubGame = -1;
 		std::string m_wordmark; // the logo's name as a picture, a white shape to tint (port/ui/wordmark.png)
 		std::string m_consoleIcons; // the consoles' icons' folder (port/ui/consoles)
-		// the layout's question, and Orbit
-		std::function<void()> m_layoutThen;
-		int m_layoutFocus = 0;
 		int m_esdeState = 0; // ES-DE's download's state last frame (app/esde_get.h), to say how it ended
-		bool m_layoutAskEsde = false; // ES-DE's card pressed once, where the app hasn't got it: its size shown, Cross again downloads
-		std::function<void()> m_reportsThen;
-		int m_reportsFocus = 1; // 0: Not now, 1: Yes
+		// Orbit
 		bool m_orbitHome = false;	   // on the dial's middle: the games played last, on every side
 		float m_dialTurn = -1;		   // the dial's turn, in sides (-1: not drawn yet)
 		ui::Spring m_orbitRail;		   // the row of games, slid as far as its focus needs

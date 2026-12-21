@@ -5,7 +5,6 @@
 // setup instead (firststart.cpp).
 
 #include "shell_internal.h"
-#include "../../app/reports.h"
 #include "../../app/updates.h"
 #include "../../azahar/controls.h"
 #include "../../ps5/pad.h"
@@ -31,24 +30,12 @@ namespace ps5shell
 		m_welcomeScroll = 0;
 		m_onBar = false;
 		m_message.clear();
-		Show(ScreenId::Welcome);
-		m_screenAt = m_now;
-		// its first steps, once each, for a console that never had them: which layout, then whether to send
-		// reports (6.0)
-		auto back = [this] {
+		// first, once each, the first start's questions a console that never had them (which layout, whether
+		// to send reports: 6.0), on the first start's screens
+		StartAsk([this] {
 			Show(ScreenId::Welcome);
 			m_screenAt = m_now;
-		};
-		auto reports = [this, back] {
-			if (ps5reports::Available() && !m_settings.ui.reportsAsked)
-				ReportsOpen(back);
-			else
-				back();
-		};
-		if (!m_settings.ui.layoutChosen)
-			LayoutOpen(reports);
-		else if (ps5reports::Available() && !m_settings.ui.reportsAsked)
-			ReportsOpen(back);
+		});
 	}
 
 	std::vector<Row> Shell::WelcomeRows()

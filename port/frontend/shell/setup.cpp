@@ -162,10 +162,7 @@ namespace ps5shell
 	{
 		m_setupFirst = false;
 		// (a start that went straight to the Setup check has not been asked which layout yet)
-		if (!m_settings.ui.layoutChosen)
-			LayoutOpen([this] { OpenSide(m_side, true); });
-		else
-			OpenSide(m_side, true);
+		StartAsk([this] { OpenSide(m_side, true); });
 	}
 
 	void Shell::RunChecks()

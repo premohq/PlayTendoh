@@ -227,10 +227,10 @@ namespace ps5shell
 			WelcomeOpen(); // then the side
 		else
 		{
-			// reports to the project, never asked yet (a start that went to the Setup check instead): asked
+			// the first start's questions never asked yet (a start that went to the Setup check instead): asked
 			// before the side, on a fresh start only
-			if (ps5reports::Available() && !m_settings.ui.reportsAsked && !returning && m_status.autoLaunch.empty())
-				ReportsOpen([this] { OpenSide(m_side, true); });
+			if (StartUnasked() && !returning && m_status.autoLaunch.empty())
+				StartAsk([this] { OpenSide(m_side, true); });
 			else
 			{
 				// the side's Library, on the game played last: after a game, that game (6.8)
@@ -588,8 +588,6 @@ namespace ps5shell
 			case ScreenId::Artic: ArticUpdate(press, actions); break;
 			case ScreenId::Updates: UpdatesUpdate(press); break;
 			case ScreenId::Shares: SharesUpdate(press, actions); break;
-			case ScreenId::Layout: LayoutUpdate(press); break;
-			case ScreenId::Reports: ReportsUpdate(press); break;
 			case ScreenId::Timeline: TimelineUpdate(press); break;
 			case ScreenId::Start: StartUpdate(press); break;
 			}
@@ -633,8 +631,6 @@ namespace ps5shell
 		case ScreenId::Artic: ArticDraw(canvas); break;
 		case ScreenId::Updates: UpdatesDraw(canvas); break;
 		case ScreenId::Shares: SharesDraw(canvas); break;
-		case ScreenId::Layout: LayoutDraw(canvas); break;
-		case ScreenId::Reports: ReportsDraw(canvas); break;
 		case ScreenId::Timeline: TimelineDraw(canvas); break;
 		case ScreenId::Start: StartDraw(canvas); break;
 		}
@@ -1905,9 +1901,7 @@ namespace ps5shell
 			return hints;
 		}
 		case ScreenId::Start: return StartHints();
-		case ScreenId::Layout:
-		case ScreenId::Reports:
-		case ScreenId::Timeline: return {}; // their own, on their own grounds
+		case ScreenId::Timeline: return {}; // its own, on its own ground
 		case ScreenId::Library:
 		{
 			if (Orbit())
@@ -1975,9 +1969,9 @@ namespace ps5shell
 
 	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink)
 	{
-		// one row along the bottom, the same on every screen (Orbit, the Timeline and Make it yours' questions
-		// had rows of their own, each a little smaller and lower); a screen on a ground of its own, the
-		// Timeline's paper or Make it yours' night, gives the ink for it
+		// one row along the bottom, the same on every screen (Orbit and the Timeline had rows of their own,
+		// each a little smaller and lower); a screen on a ground of its own, the Timeline's paper, gives the
+		// ink for it
 		if (!ink)
 			ink = Secondary();
 		const ui::TextStyle style = Style({22, ui::Weight::Medium, 1.0f});
@@ -2017,12 +2011,6 @@ namespace ps5shell
 	void Shell::DrawBackdrop(Canvas& canvas)
 	{
 		// the Setup check belongs to no side: the sides' colours, and the seam
-		if (m_screen == ScreenId::Layout || m_screen == ScreenId::Reports)
-		{
-			canvas.Rect({0, 0, 1920, 1080}, 0, 0xff0d0705); // #05070d, on every theme
-			canvas.RadialGradient({0, 0, 1920, 1080}, 0, 0x478a4a2a, 0x008a4a2a, 1630, 50, 760, 520);
-			return;
-		}
 		if (m_screen == ScreenId::Timeline)
 		{
 			canvas.Rect({0, 0, 1920, 1080}, 0, 0xffebe8e7); // #e7e8eb, on every theme

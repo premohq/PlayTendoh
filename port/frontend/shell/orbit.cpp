@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the Library's second layout, Orbit, and the question that picks it. The mark, every
-// console's controller in a ring, is a dial as tall as the screen (DrawDial, consoles.cpp) that L1 and R1
-// turn; the side at its pointer is open beside it, its games in a row under the one in focus, whose
-// picture fills the screen under a dark shade. R3 goes to the NES pad in its middle, Home: the games
-// played last, on every side. The same Library underneath: its order, its search, its game menu.
+// Playtendoh: the Library's second layout, Orbit, and the layouts' pictures for the question that picks
+// one (firststart.cpp). The mark, every console's controller in a ring, is a dial as tall as the screen
+// (DrawDial, consoles.cpp) that L1 and R1 turn; the side at its pointer is open beside it, its games in a
+// row under the one in focus, whose picture fills the screen under a dark shade. R3 goes to the NES pad in
+// its middle, Home: the games played last, on every side. The same Library underneath: its order, its
+// search, its game menu.
 
 #include "shell_internal.h"
 #include "../collections.h"
-#include "../../app/esde_get.h"
-#include "../../esde/esde.h"
 
 #include "../../melonds/melonds.h"
 
@@ -457,92 +456,7 @@ namespace ps5shell
 		return hints;
 	}
 
-	// -- which layout: Make it yours' first step ----------------------------------------------------------
-
-	void Shell::LayoutOpen(std::function<void()> then)
-	{
-		m_layoutThen = std::move(then);
-		// EmulationStation, the last choice, where the app has it (port/esde/esde.h)
-		m_layoutFocus = m_settings.ui.emulationStation ? kLayoutEsde : std::clamp(m_settings.ui.layout, 0, kLayoutConsole);
-		m_layoutShown = (float)m_layoutFocus;
-		m_layoutAskEsde = false;
-		m_onBar = false;
-		Show(ScreenId::Layout);
-		m_screenAt = m_now;
-	}
-
-	void Shell::LayoutUpdate(const ui::Press& press)
-	{
-		switch (press.button)
-		{
-		case Button::Left:
-		case Button::Right:
-		{
-			const int next = std::clamp(m_layoutFocus + (press.button == Button::Right ? 1 : -1), 0, kLayoutEsde);
-			m_layoutAskEsde = false; // passing over ES-DE's card starts nothing
-			if (next == m_layoutFocus)
-				m_feedback.Play(ui::Cue::Edge, press.repeat);
-			else
-			{
-				m_layoutFocus = next;
-				m_feedback.Play(ui::Cue::Focus);
-			}
-			break;
-		}
-		case Button::Triangle:
-			// the covers flat or as boxes, for either launcher (Settings > Launcher > 3D box art)
-			m_settings.ui.boxArt3d = !m_settings.ui.boxArt3d;
-			ps5boxart::SetSpines(m_settings.ui.boxArt3d);
-			SaveSettings();
-			m_feedback.Play(ui::Cue::Select);
-			break;
-		case Button::Cross:
-		case Button::Circle:
-		{
-			// ES-DE where the app hasn't got it: the first Cross shows its size, a second downloads it, Circle
-			// takes the question back
-			if (m_layoutFocus == kLayoutEsde && !ps5esde::Available() && (press.button == Button::Cross ? !m_layoutAskEsde : m_layoutAskEsde))
-			{
-				m_layoutAskEsde = press.button == Button::Cross;
-				m_feedback.Play(m_layoutAskEsde ? ui::Cue::Select : ui::Cue::Back);
-				break;
-			}
-			m_layoutAskEsde = false;
-			// Circle leaves it as it is: nothing here has to be answered, as the rest of Make it yours
-			if (press.button == Button::Cross)
-			{
-				// EmulationStation: the app opens on it from its next start (L1 held then: this launcher, in the
-				// layout it had); Classic, Orbit or Console: this launcher
-				m_settings.ui.emulationStation = m_layoutFocus == kLayoutEsde;
-				if (m_layoutFocus < kLayoutEsde)
-					m_settings.ui.layout = m_layoutFocus;
-				else if (ps5esde::Available())
-					// tr: after EmulationStation is picked as the launcher on the first start or in Settings
-					Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
-				else
-				{
-					// a download of its own (app/esde_get.h), the player having said yes to its size: this
-					// launcher until it is in
-					ps5esdeget::Start();
-					Toast(Tr("Downloading EmulationStation. It opens next time Playtendoh starts."));
-				}
-			}
-			m_settings.ui.layoutChosen = true;
-			SaveSettings();
-			ApplyTheme();
-			m_feedback.SetLight(Accent());
-			m_feedback.Play(ui::Cue::Select);
-			if (m_layoutThen)
-			{
-				const std::function<void()> then = std::move(m_layoutThen);
-				m_layoutThen = nullptr;
-				then();
-			}
-			break;
-		}
-		default: break;
-		}
-	}
+	// -- the layouts, small, on the layout question's cards (firststart.cpp) --------------------------
 
 	void Shell::LayoutClassicPreview(Canvas& canvas, const Box& box)
 	{
@@ -730,118 +644,5 @@ namespace ps5shell
 		canvas.Rect({px + 540, py + 240, 140, 8}, 4, strong);
 		for (int i = 0; i < 4; i++)
 			canvas.Rect({px + 540, py + 262 + i * 16, 150.0f - i * 18, 5}, 2.5f, line);
-	}
-
-	void Shell::LayoutDraw(Canvas& canvas)
-	{
-		// its own ground on every theme (DrawBackdrop), so its own ink
-		constexpr uint32_t kInk = 0xfffbf7f5, kInk2 = 0xc7fbf7f5, kInk3 = 0x9efbf7f5;
-		const float left = 140, width = 1920 - 280;
-		canvas.PushAlpha(Enter(0));
-		DrawMark(canvas, 115, 70, 30);
-		DrawWordmark(canvas, 160, 70, 28, kInk);
-		canvas.Text(Style(kOverlineStyle), left, 136, Tr("Make it yours"), kInk3, width, 1);
-		// tr: the first start's question: the layouts of the Library, Classic, Orbit and Console
-		canvas.Text(Style({54, ui::Weight::SemiBold, 1.1f}), left, 164, Tr("How should your games be laid out?"), kInk, width, 1);
-		canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), left, 240,
-			Tr("You can change it any time in Settings > Launcher > Layout. Your games, settings and saves stay the same."), kInk2, width, 1);
-		canvas.PopAlpha();
-
-		struct Card
-		{
-			const char* name;
-			const char* tag;
-			const char* about;
-			const char* goodFor;
-		};
-		const Card cards[kLayoutEsde + 1] = {
-			{Tr("Classic"), "", Tr("One console at a time. L1 and R1 switch consoles. Recently played on top, all games below."),
-				Tr("Good for big libraries on a few consoles")},
-			{Tr("Orbit"), Tr("New"),
-				Tr("Turn the dial to pick a console. The centre shows what you played lately on any console."),
-				Tr("Good for playing across many consoles")},
-			{TrC("layout", "Console"), "", Tr("A look for each console, from the Switch 2 to the NES: inspired by its own menu, or a shelf if it had none."),
-				// tr: the first start's layout question: who Console suits
-				Tr("Good for playing each console as you remember it")},
-			// tr: the last launcher of the first start's question, where the app has ES-DE
-			{Tr("EmulationStation"), "ES-DE",
-				Tr("ES-DE's menus and themes for the same games. Games still play here with their settings, saves and in-game menu."),
-				Tr("Good if you know ES-DE from other devices")},
-		};
-		// two cards side by side; with more, a row that turns, the focused one in the middle
-		const int count = kLayoutEsde + 1;
-		m_layoutShown += (m_layoutFocus - m_layoutShown) * std::min(1.0f, 12.0f * m_dt);
-		canvas.PushAlpha(Enter(1));
-		for (int i = 0; i < count; i++)
-		{
-			const bool on = i == m_layoutFocus;
-			const float cardX = count == 2 ? (i == 0 ? 140.0f : 1000.0f) : 570.0f + (i - m_layoutShown) * 840.0f;
-			if (cardX > 1920 || cardX + 780 < 0)
-				continue;
-			const Box card{cardX, on ? 286.0f : 296.0f, 780, 600};
-			canvas.PushAlpha(on ? 1.0f : 0.62f);
-			if (on)
-				canvas.Shadow(card, 28, 30, 70, 0x99000000);
-			canvas.Rect(card, 28, on ? 0x14ffffff : 0x0dffffff);
-			canvas.Ring(card, 28, on ? 4.0f : 1.0f, on ? 0xffffffff : 0x1affffff);
-			const Box preview{card.x + 30, card.y + 30, 720, 405};
-			canvas.Rect(preview, 16, 0xff0d0705);
-			if (i == 0)
-				LayoutClassicPreview(canvas, preview);
-			else if (i == 1)
-				LayoutOrbitPreview(canvas, preview);
-			else if (i == kLayoutConsole)
-				LayoutConsolePreview(canvas, preview);
-			else
-				LayoutEsdePreview(canvas, preview);
-			canvas.Ring(preview, 16, 1, 0x14ffffff);
-			const float x = card.x + 36, textWidth = card.w - 72;
-			const ui::TextBlock name = canvas.Text(Style({36, ui::Weight::SemiBold, 1.0f}), x, card.y + 456, cards[i].name, kInk, textWidth, 1);
-			if (*cards[i].tag)
-				canvas.Text(Style({18, ui::Weight::Regular, 1.0f}), x + name.width + 14, card.y + 470, cards[i].tag, kInk3, textWidth - name.width, 1);
-			const ui::TextBlock about = canvas.Text(Style({20, ui::Weight::Regular, 1.4f}), x, card.y + 502, cards[i].about, kInk2, textWidth, 2);
-			canvas.Text(Style({17, ui::Weight::Regular, 1.0f}), x, card.y + 510 + about.height, cards[i].goodFor, kInk3, textWidth, 1);
-			canvas.PopAlpha();
-		}
-		canvas.PopAlpha();
-
-		canvas.PushAlpha(Enter(2));
-		// ES-DE where the app hasn't got it: a download, asked for with its size first
-		const bool download = m_layoutFocus == kLayoutEsde && !ps5esde::Available();
-		// tr: the button of the first start's question: {0} is the layout in focus, Classic, Orbit or Console
-		const std::string use = !download	   ? TrF("Use {0}", cards[m_layoutFocus].name)
-								: m_layoutAskEsde ? TrF("Download {0} MB", ps5esdeget::kAboutBytes >> 20)
-												  : std::string(Tr("Download ES-DE"));
-		const ui::TextStyle useStyle = Style({22, ui::Weight::SemiBold, 1.0f});
-		const float useWidth = m_fonts.Width(useStyle, use) + 72 + 36;
-		const Box button{1920 - 140 - useWidth, 912, useWidth, 68};
-		// the covers flat or as boxes (Triangle), beside the button, for Classic and Orbit alike (Console has its
-		// consoles' own pictures)
-		// tr: the first start's layout question: Triangle turns the covers flat or into 3D boxes
-		const std::string boxes = m_settings.ui.boxArt3d ? Tr("Box art: 3D") : Tr("Box art: flat");
-		const float boxesWidth = m_fonts.Width(useStyle, boxes) + 72 + 36;
-		const Box boxesChip{button.x - 24 - boxesWidth, 912, boxesWidth, 68};
-		if (m_layoutFocus < kLayoutConsole)
-		{
-			canvas.Ring(boxesChip, 34, 2, kInk2);
-			canvas.Draw(Icon::Triangle, {boxesChip.x + 32, boxesChip.CentreY() - 13, 26, 26}, kInk);
-			const ui::TextBlock boxesLabel = m_fonts.Layout(useStyle, boxes);
-			canvas.Text(boxesLabel, boxesChip.x + 68, boxesChip.CentreY() - boxesLabel.height * 0.5f, kInk);
-		}
-		canvas.Text(Style({19, ui::Weight::Regular, 1.3f}), left, 926,
-			download && m_layoutAskEsde
-				? TrF("ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendoh's own launcher opens until it's in.", ps5esdeget::kAboutBytes >> 20)
-			: m_layoutFocus == kLayoutEsde ? std::string(Tr("Hold L1 while Playtendoh starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."))
-										   // tr: the first start's layout question, under Classic's, Orbit's and Console's cards
-										   : std::string(Tr("Each has the Timeline, every console's games on one shelf, after the last console.")),
-			kInk2, (m_layoutFocus < kLayoutConsole ? boxesChip.x : button.x) - 24 - left, 2);
-		canvas.Rect(button, 34, kInk);
-		canvas.Draw(Icon::Cross, {button.x + 32, button.CentreY() - 13, 26, 26}, 0xff1b0f0a);
-		const ui::TextBlock label = m_fonts.Layout(useStyle, use);
-		canvas.Text(label, button.x + 68, button.CentreY() - label.height * 0.5f, 0xff1b0f0a);
-		canvas.PopAlpha();
-
-		// its hints, in its ink
-		DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}}, kInk2);
 	}
 }

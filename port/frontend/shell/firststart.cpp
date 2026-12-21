@@ -3,7 +3,8 @@
 // where A is and the reports, each its own step with a few cards to choose from, then a summary that asks
 // nothing: the games found, and only what stands in the way of playing them. Cross chooses and goes on,
 // Circle goes back a step; the bar at the top right says how far along it is. Everything else keeps its
-// default and is in Settings. Settings > Make it yours runs it again, and comes back there.
+// default and is in Settings. Settings > Make it yours runs it again, and comes back there. A console
+// set up before a question was asked has that question only, once, on these screens (StartAsk).
 
 #include "shell_internal.h"
 #include "../../app/esde_get.h"
@@ -34,13 +35,22 @@ namespace ps5shell
 
 	std::vector<Shell::StartStep> Shell::StartSteps() const
 	{
-		std::vector<StartStep> steps{StartStep::Language, StartStep::Layout};
-		if (m_startFocus[(int)StartStep::Layout] < kLayoutConsole)
-			steps.push_back(StartStep::Covers); // Console has its consoles' own pictures, EmulationStation its own covers
-		steps.push_back(StartStep::Buttons);
-		if (ps5reports::Available())
+		const bool all = !m_startThen; // StartAsk: only what it asks
+		std::vector<StartStep> steps;
+		if (all)
+			steps.push_back(StartStep::Language);
+		if (all || m_startAskLayout)
+		{
+			steps.push_back(StartStep::Layout);
+			if (m_startFocus[(int)StartStep::Layout] < kLayoutConsole)
+				steps.push_back(StartStep::Covers); // Console has its consoles' own pictures, EmulationStation its own covers
+		}
+		if (all)
+			steps.push_back(StartStep::Buttons);
+		if (ps5reports::Available() && (all || m_startAskReports))
 			steps.push_back(StartStep::Reports);
-		steps.push_back(StartStep::Ready);
+		if (all)
+			steps.push_back(StartStep::Ready);
 		return steps;
 	}
 
@@ -58,6 +68,32 @@ namespace ps5shell
 	void Shell::StartOpen(bool fromSettings)
 	{
 		m_startFromSettings = fromSettings;
+		m_startThen = nullptr;
+		RunChecks(); // for the summary at its end
+		StartShow();
+	}
+
+	bool Shell::StartUnasked() const
+	{
+		return !m_settings.ui.layoutChosen || (ps5reports::Available() && !m_settings.ui.reportsAsked);
+	}
+
+	void Shell::StartAsk(std::function<void()> then)
+	{
+		if (!StartUnasked())
+		{
+			then();
+			return;
+		}
+		m_startAskLayout = !m_settings.ui.layoutChosen;
+		m_startAskReports = ps5reports::Available() && !m_settings.ui.reportsAsked;
+		m_startFromSettings = false;
+		m_startThen = std::move(then);
+		StartShow();
+	}
+
+	void Shell::StartShow()
+	{
 		m_startStep = 0;
 		m_startForward = true;
 		// each step's focus on what is set now
@@ -72,7 +108,6 @@ namespace ps5shell
 		m_startShown = (float)m_startFocus[(int)StartStep::Layout];
 		m_onBar = false;
 		m_message.clear();
-		RunChecks();
 		Show(ScreenId::Start);
 		m_screenAt = m_now;
 	}
@@ -107,11 +142,12 @@ namespace ps5shell
 
 	void Shell::StartFinish()
 	{
+		const bool layoutAsked = !m_startThen || m_startAskLayout;
 		m_settings.ui.setupDone = true;
-		m_settings.ui.layoutChosen = true;
+		m_settings.ui.layoutChosen = m_settings.ui.layoutChosen || layoutAsked;
 		SaveSettings();
 		// EmulationStation: fetched now, the app opens on it from its next start
-		if (m_settings.ui.emulationStation)
+		if (layoutAsked && m_settings.ui.emulationStation)
 		{
 			if (ps5esde::Available())
 				Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
@@ -124,7 +160,13 @@ namespace ps5shell
 		ApplyTheme();
 		m_feedback.SetLight(Accent());
 		m_feedback.Play(ui::Cue::Select);
-		if (m_startFromSettings)
+		if (m_startThen)
+		{
+			const std::function<void()> then = std::move(m_startThen);
+			m_startThen = nullptr;
+			then();
+		}
+		else if (m_startFromSettings)
 			SettingsOpen("launcher", true);
 		else
 			OpenSide(m_side, true);

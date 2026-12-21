@@ -29,7 +29,8 @@
 // started. PREVIEW_LANGUAGE names the menus' language ("de"; "qps", tools/lang.py pseudo's, for text
 // that does not fit), PREVIEW_SYSTEM_LANGUAGE the PS5's (its number: 4 is German, 0 Japanese).
 // PREVIEW_WHATSNEW starts as after an update (Make it yours, with what the version brings; with
-// PREVIEW_LAYOUT_PROMPT too, its question of which layout, as for a console that never answered it); PREVIEW_THEME
+// PREVIEW_LAYOUT_PROMPT or PREVIEW_REPORTS_PROMPT too, the first start's question of which layout or of
+// reports first, as for a console that never answered it); PREVIEW_THEME
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
 // PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows, PREVIEW_CLASSIC_SETTINGS its

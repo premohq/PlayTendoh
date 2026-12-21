@@ -365,7 +365,7 @@ msgstr "Visszatekerés"
 #. the first start's steps, as the bar at the top right names them
 #. {0} is the player's number, {1} an emulated controller (Wii U GamePad)
 #. Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
-#: port/app/buttons_menu.h:152 port/frontend/shell/firststart.cpp:27 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:647 port/frontend/shell/pages.cpp:932 port/frontend/shell/pages.cpp:938 port/frontend/shell/porpoise_rows.cpp:1333 port/frontend/shell/settings.cpp:937 port/frontend/shell/settings.cpp:986
+#: port/app/buttons_menu.h:152 port/frontend/shell/firststart.cpp:28 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:647 port/frontend/shell/pages.cpp:932 port/frontend/shell/pages.cpp:938 port/frontend/shell/porpoise_rows.cpp:1333 port/frontend/shell/settings.cpp:937 port/frontend/shell/settings.cpp:986
 #, menu
 msgid "Buttons"
 msgstr "Gombok"
@@ -400,7 +400,7 @@ msgstr ""
 msgid "Press Cross to test this player's DualSense. The menu stays still while each button shows."
 msgstr ""
 
-#: port/app/buttons_menu.h:168 port/app/side_menu.h:522 port/frontend/shell/pages.cpp:968
+#: port/app/buttons_menu.h:168 port/app/side_menu.h:521 port/frontend/shell/pages.cpp:968
 #, menu
 msgid "Press a button"
 msgstr "Nyomj meg egy gombot"
@@ -478,7 +478,7 @@ msgstr ""
 msgid "the PS5 Vulkan driver did not start"
 msgstr "a PS5 Vulkan-illesztőprogramja nem indult el"
 
-#: port/app/emulator.cpp:532 port/frontend/shell/settings.cpp:3388 port/frontend/shell/shell.cpp:2431
+#: port/app/emulator.cpp:532 port/frontend/shell/settings.cpp:3388 port/frontend/shell/shell.cpp:2437
 msgid "Playtendoh cannot write to {0}. Is the HEN loaded?"
 msgstr "A Playtendoh nem tud írni ide: {0}. Be van töltve a HEN?"
 
@@ -1106,50 +1106,50 @@ msgid "Wrestling"
 msgstr "Pankráció"
 
 #. the Wii U's controllers, by the names Nintendo gave them in the language
-#: port/app/ingame.cpp:161 port/frontend/actions.cpp:397
+#: port/app/ingame.cpp:169 port/frontend/actions.cpp:397
 #, menu
 msgid "Wii U GamePad"
 msgstr "Wii U GamePad"
 
-#: port/app/ingame.cpp:162 port/frontend/actions.cpp:398
+#: port/app/ingame.cpp:170 port/frontend/actions.cpp:398
 #, menu
 msgid "Wii U Pro Controller"
 msgstr "Wii U Pro Controller"
 
-#: port/app/ingame.cpp:163 port/frontend/actions.cpp:399 port/frontend/shell/porpoise_rows.cpp:248
+#: port/app/ingame.cpp:171 port/frontend/actions.cpp:399 port/frontend/shell/porpoise_rows.cpp:248
 #, menu
 msgid "Classic Controller"
 msgstr "Classic Controller"
 
-#: port/app/ingame.cpp:164 port/frontend/actions.cpp:400 port/frontend/shell/porpoise_rows.cpp:91
+#: port/app/ingame.cpp:172 port/frontend/actions.cpp:400 port/frontend/shell/porpoise_rows.cpp:91
 #, menu
 msgid "Wii Remote"
 msgstr "Wii Remote"
 
-#: port/app/ingame.cpp:165 port/frontend/actions.cpp:401
+#: port/app/ingame.cpp:173 port/frontend/actions.cpp:401
 #, menu
 msgid "Wii Remote + Nunchuk"
 msgstr "Wii Remote + Nunchuk"
 
 #. an original Wii Remote through a DolphinBar, not the DualSense playing one
-#: port/app/ingame.cpp:166 port/frontend/actions.cpp:403
+#: port/app/ingame.cpp:174 port/frontend/actions.cpp:403
 #, menu
 msgid "Real Wii Remote"
 msgstr "Valódi Wii Remote"
 
-#: port/app/ingame.cpp:167 port/frontend/actions.cpp:404
+#: port/app/ingame.cpp:175 port/frontend/actions.cpp:404
 #, menu
 msgid "Real Wii Remote + Nunchuk"
 msgstr "Valódi Wii Remote + Nunchuk"
 
-#: port/app/ingame.cpp:170 port/frontend/actions.cpp:407
+#: port/app/ingame.cpp:178 port/frontend/actions.cpp:407
 #, menu
 msgid "No controller"
 msgstr "Nincs kontroller"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:200 port/eden/ingame.cpp:80 port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:80
+#: port/app/ingame.cpp:208 port/eden/ingame.cpp:89 port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:80
 #, menu
 msgid "Bilinear"
 msgstr "Bilineáris"
@@ -1157,34 +1157,34 @@ msgstr "Bilineáris"
 #. how a game's picture is scaled: the methods' names
 #. texture filters: None, then the filters' own names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:200 port/app/ingame3ds.cpp:261 port/eden/ingame.cpp:80 port/frontend/shell/settings.cpp:67 port/frontend/shell/settings.cpp:80
+#: port/app/ingame.cpp:208 port/app/ingame3ds.cpp:261 port/eden/ingame.cpp:89 port/frontend/shell/settings.cpp:67 port/frontend/shell/settings.cpp:80
 #, menu
 msgid "Bicubic"
 msgstr "Bikubikus"
 
 #. how a game's picture is scaled: the methods' names
-#: port/app/ingame.cpp:200 port/frontend/shell/settings.cpp:80
+#: port/app/ingame.cpp:208 port/frontend/shell/settings.cpp:80
 #, menu
 msgid "Bicubic Hermite"
 msgstr "Bikubikus Hermite"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:200 port/eden/ingame.cpp:80 port/frontend/shell/settings.cpp:80
+#: port/app/ingame.cpp:208 port/eden/ingame.cpp:89 port/frontend/shell/settings.cpp:80
 #, menu
 msgid "Nearest neighbour"
 msgstr "Legközelebbi szomszéd"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:200 port/eden/ingame.cpp:80 port/frontend/shell/settings.cpp:80
+#: port/app/ingame.cpp:208 port/eden/ingame.cpp:89 port/frontend/shell/settings.cpp:80
 #, menu
 msgid "AMD FSR 1"
 msgstr "AMD FSR 1"
 
 #. the quick action that puts a gap between the two screens, and its state
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:214 port/app/ingame.cpp:286 port/app/ingame.cpp:286 port/app/ingame3ds.cpp:599 port/app/ingame3ds.cpp:902 port/app/remote_menu.h:29 port/eden/ingame.cpp:560 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/pages.cpp:611 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:582 port/frontend/shell/settings.cpp:1766 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:54
+#: port/app/ingame.cpp:222 port/app/ingame.cpp:294 port/app/ingame.cpp:294 port/app/ingame3ds.cpp:599 port/app/ingame3ds.cpp:902 port/app/remote_menu.h:29 port/eden/ingame.cpp:569 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/pages.cpp:611 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:582 port/frontend/shell/settings.cpp:1766 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:54
 #, menu
 msgid "On"
 msgstr "Be"
@@ -1194,443 +1194,443 @@ msgstr "Be"
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:214 port/app/ingame.cpp:286 port/app/ingame.cpp:286 port/app/ingame.cpp:312 port/app/ingame3ds.cpp:599 port/app/ingame3ds.cpp:902 port/app/remote_menu.h:29 port/eden/ingame.cpp:84 port/eden/ingame.cpp:560 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/pages.cpp:611 port/frontend/shell/pages.cpp:619 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:81 port/frontend/shell/settings.cpp:582 port/frontend/shell/settings.cpp:790 port/frontend/shell/settings.cpp:1425 port/frontend/shell/settings.cpp:1744 port/frontend/shell/settings.cpp:1766 port/frontend/shell/settings.cpp:1805 port/frontend/shell/settings.cpp:1813 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:54 port/frontend/shell/switch_extras.cpp:74 port/ps5/display.h:47
+#: port/app/ingame.cpp:222 port/app/ingame.cpp:294 port/app/ingame.cpp:294 port/app/ingame.cpp:320 port/app/ingame3ds.cpp:599 port/app/ingame3ds.cpp:902 port/app/remote_menu.h:29 port/eden/ingame.cpp:93 port/eden/ingame.cpp:569 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/pages.cpp:611 port/frontend/shell/pages.cpp:619 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:126 port/frontend/shell/porpoise_rows.cpp:165 port/frontend/shell/porpoise_rows.cpp:182 port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:269 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:279 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:308 port/frontend/shell/porpoise_rows.cpp:376 port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:400 port/frontend/shell/porpoise_rows.cpp:412 port/frontend/shell/porpoise_rows.cpp:713 port/frontend/shell/porpoise_rows.cpp:1209 port/frontend/shell/porpoise_rows.cpp:1622 port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/porpoise_rows.cpp:1763 port/frontend/shell/porpoise_rows.cpp:1773 port/frontend/shell/porpoise_rows.cpp:1787 port/frontend/shell/porpoise_rows.cpp:1805 port/frontend/shell/settings.cpp:81 port/frontend/shell/settings.cpp:582 port/frontend/shell/settings.cpp:790 port/frontend/shell/settings.cpp:1425 port/frontend/shell/settings.cpp:1744 port/frontend/shell/settings.cpp:1766 port/frontend/shell/settings.cpp:1805 port/frontend/shell/settings.cpp:1813 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:54 port/frontend/shell/switch_extras.cpp:74 port/ps5/display.h:47
 #, menu
 msgid "Off"
 msgstr "Ki"
 
 #. the screens in the Wii U's menu: the TV's picture and the GamePad's
-#: port/app/ingame.cpp:216
+#: port/app/ingame.cpp:224
 #, menu
 msgid "TV"
 msgstr "TV"
 
 #. the screens in the Wii U's menu: the TV's picture and the GamePad's
-#: port/app/ingame.cpp:216
+#: port/app/ingame.cpp:224
 #, menu
 msgid "GamePad"
 msgstr "GamePad"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:217 port/app/ingame.cpp:396 port/app/ingame3ds.cpp:900 port/frontend/shell/settings.cpp:273
+#: port/app/ingame.cpp:225 port/app/ingame.cpp:404 port/app/ingame3ds.cpp:900 port/frontend/shell/settings.cpp:273
 #, menu
 msgid "Screens"
 msgstr "Képernyők"
 
-#: port/app/ingame.cpp:217 port/app/ingame.cpp:223
+#: port/app/ingame.cpp:225 port/app/ingame.cpp:231
 #, menu
 msgid "Stretched"
 msgstr "Nyújtott"
 
 #. a libretro game's picture's shape: the console's own, a 4:3 TV's, each pixel square, a 16:9 TV's
-#: port/app/ingame.cpp:217 port/app/ingame.cpp:223 port/app/ingame3ds.h:87
+#: port/app/ingame.cpp:225 port/app/ingame.cpp:231 port/app/ingame3ds.h:87
 #, menu
 msgid "Original"
 msgstr "Saját forma"
 
-#: port/app/ingame.cpp:218
+#: port/app/ingame.cpp:226
 #, menu
 msgid "Which screen to show, and how it fits."
 msgstr "A TV és a GamePad képe, és hogy hogyan töltik ki a képernyőt."
 
 #. the 3DS's top and bottom screens
-#: port/app/ingame.cpp:219 port/app/ingame3ds.cpp:622
+#: port/app/ingame.cpp:227 port/app/ingame3ds.cpp:622
 #, menu
 msgid "Main screen"
 msgstr "Fő képernyő"
 
-#: port/app/ingame.cpp:220
+#: port/app/ingame.cpp:228
 #, menu
 msgid "The screen shown full size. In the game, touchpad click + L1 swaps them."
 msgstr "Melyik kép tölti ki a tévét: a TV-é vagy a GamePadé. Játék közben az érintőpanel-kattintás + L1 felcseréli őket."
 
-#: port/app/ingame.cpp:221
+#: port/app/ingame.cpp:229
 #, menu
 msgid "TV in a corner"
 msgstr "TV a sarokban"
 
-#: port/app/ingame.cpp:221
+#: port/app/ingame.cpp:229
 #, menu
 msgid "GamePad in a corner"
 msgstr "GamePad a sarokban"
 
-#: port/app/ingame.cpp:222
+#: port/app/ingame.cpp:230
 #, menu
 msgid "Shows the other screen small in the bottom-right corner. In the game, touchpad click + R1."
 msgstr "A másik képernyő, kicsiben a jobb alsó sarokban. Játék közben: érintőpanel-kattintás + R1."
 
-#: port/app/ingame.cpp:223 port/app/ingame3ds.cpp:645
+#: port/app/ingame.cpp:231 port/app/ingame3ds.cpp:645
 #, menu
 msgid "Picture"
 msgstr "Kép"
 
-#: port/app/ingame.cpp:224
+#: port/app/ingame.cpp:232
 #, menu
 msgid "Original keeps the game's proportions with bars at the sides. Stretched fills the screen."
 msgstr "A saját forma megtartja a kép arányait, sávokkal ott, ahol eltérnek a képernyőétől; a Nyújtott kitölti a képernyőt."
 
-#: port/app/ingame.cpp:226 port/app/ingame3ds.cpp:668 port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:689 port/eden/ingame.cpp:562 port/frontend/shell/settings.cpp:243 port/frontend/shell/settings.cpp:271 port/frontend/shell/settings.cpp:323
+#: port/app/ingame.cpp:234 port/app/ingame3ds.cpp:668 port/app/ingame3ds.cpp:681 port/app/ingame3ds.cpp:689 port/eden/ingame.cpp:571 port/frontend/shell/settings.cpp:243 port/frontend/shell/settings.cpp:271 port/frontend/shell/settings.cpp:323
 #, menu
 msgid "Graphics"
 msgstr "Grafika"
 
-#: port/app/ingame.cpp:227
+#: port/app/ingame.cpp:235
 #, menu
 msgid "Upscaling, accuracy and the performance overlay. Applies to all games."
 msgstr "Felskálázás, a Cemu pontossági beállításai és a teljesítményjelző. A következő játékokra is érvényes."
 
-#: port/app/ingame.cpp:228 port/eden/ingame.cpp:564 port/frontend/shell/settings.cpp:685 port/frontend/shell/settings.cpp:783
+#: port/app/ingame.cpp:236 port/eden/ingame.cpp:573 port/frontend/shell/settings.cpp:685 port/frontend/shell/settings.cpp:783
 #, menu
 msgid "Upscaling to 4K"
 msgstr "Felskálázás 4K-ra"
 
-#: port/app/ingame.cpp:229
+#: port/app/ingame.cpp:237
 #, menu
 msgid "Bicubic is sharpest, Hermite softer, Bilinear softest."
 msgstr "Hogyan méreteződik a kép a képernyőre: a Bikubikus éles, a Hermite lágyabb, a Bilineáris még lágyabb."
 
-#: port/app/ingame.cpp:230
+#: port/app/ingame.cpp:238
 #, menu
 msgid "Accurate barriers"
 msgstr "Pontos korlátok"
 
-#: port/app/ingame.cpp:231
+#: port/app/ingame.cpp:239
 #, menu
 msgid "Off can raise the frame rate, but some games may flicker or show wrong shadows."
 msgstr "Kikapcsolva nőhet a képkockasebesség, de egyes játékok villoghatnak vagy hibás árnyékokat mutathatnak. Azonnal érvényes."
 
-#: port/app/ingame.cpp:232 port/frontend/shell/settings.cpp:722 port/frontend/shell/settings.cpp:760 port/frontend/shell/settings.cpp:1083
+#: port/app/ingame.cpp:240 port/frontend/shell/settings.cpp:722 port/frontend/shell/settings.cpp:760 port/frontend/shell/settings.cpp:1083
 #, menu
 msgid "Async shader compile"
 msgstr "Aszinkron árnyalófordítás"
 
-#: port/app/ingame.cpp:233
+#: port/app/ingame.cpp:241
 #, menu
 msgid "Builds shaders in the background. Less stutter, but some things may appear late."
 msgstr "Bekapcsolva az új árnyalók a játék futása közben készülnek: nincs akadás, de valami egy pillanatra hiányozhat."
 
-#: port/app/ingame.cpp:234 port/frontend/shell/settings.cpp:703
+#: port/app/ingame.cpp:242 port/frontend/shell/settings.cpp:703
 #, menu
 msgid "Frame pacing"
 msgstr "Egyenletes képkockák"
 
-#: port/app/ingame.cpp:235
+#: port/app/ingame.cpp:243
 #, menu
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr "Egyenletes tempón tartja a játékot: 60 fps 4K-hoz 120 Hz-en, 30 a 8K-hoz 60 Hz-en. Kikapcsolva minden képkocka azonnal megjelenik, amint elkészül."
 
-#: port/app/ingame.cpp:236 port/app/ingame3ds.cpp:695 port/eden/ingame.cpp:574 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:693 port/frontend/shell/settings.cpp:707 port/frontend/shell/settings.cpp:764 port/frontend/shell/settings.cpp:823 port/frontend/shell/settings.cpp:838
+#: port/app/ingame.cpp:244 port/app/ingame3ds.cpp:695 port/eden/ingame.cpp:583 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:693 port/frontend/shell/settings.cpp:707 port/frontend/shell/settings.cpp:764 port/frontend/shell/settings.cpp:823 port/frontend/shell/settings.cpp:838
 #, menu
 msgid "Frame generation"
 msgstr "Képkocka-generálás"
 
-#: port/app/ingame.cpp:237 port/app/ingame3ds.cpp:696 port/eden/ingame.cpp:575
+#: port/app/ingame.cpp:245 port/app/ingame3ds.cpp:696 port/eden/ingame.cpp:584
 #, menu
 msgid "Adds a frame between each pair, so 30 fps games play at 60."
 msgstr "Egy kép készül minden két képkocka közé egy 30 fps-es játékban, így 60-nal látszik. Azonnal változik."
 
-#: port/app/ingame.cpp:238 port/frontend/shell/settings.cpp:712 port/frontend/shell/switch_extras.cpp:72
+#: port/app/ingame.cpp:246 port/frontend/shell/settings.cpp:712 port/frontend/shell/switch_extras.cpp:72
 #, menu
 msgid "ReShade"
 msgstr "ReShade"
 
-#: port/app/ingame.cpp:239
+#: port/app/ingame.cpp:247
 #, menu
 msgid "Applies your ReShade preset. Settings > Graphics shows where to put it."
 msgstr "A ReShade-preseted a játék képén (a Beállítások > Grafika megmondja, hová kell tenni). Azonnal változik."
 
-#: port/app/ingame.cpp:240 port/app/ingame3ds.cpp:671 port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/eden/ingame.cpp:576 port/frontend/shell/settings.cpp:716 port/frontend/shell/settings.cpp:770 port/frontend/shell/settings.cpp:845 port/frontend/shell/settings.cpp:859
+#: port/app/ingame.cpp:248 port/app/ingame3ds.cpp:671 port/app/ingame3ds.cpp:684 port/app/ingame3ds.cpp:697 port/eden/ingame.cpp:585 port/frontend/shell/settings.cpp:716 port/frontend/shell/settings.cpp:770 port/frontend/shell/settings.cpp:845 port/frontend/shell/settings.cpp:859
 #, menu
 msgid "Performance overlay"
 msgstr "Teljesítményjelző"
 
-#: port/app/ingame.cpp:241
+#: port/app/ingame.cpp:249
 #, menu
 msgid "Shows frame rate, CPU and memory use in the top-left corner."
 msgstr "Képkocka/másodperc, CPU- és memóriahasználat a bal felső sarokban, ahogy a Cemu mutatja."
 
-#: port/app/ingame.cpp:242 port/frontend/shell/settings.cpp:725
+#: port/app/ingame.cpp:250 port/frontend/shell/settings.cpp:725
 #, menu
 msgid "Shader notices"
 msgstr "Árnyalóértesítések"
 
-#: port/app/ingame.cpp:243
+#: port/app/ingame.cpp:251
 #, menu
 msgid "Shows a notice while shaders are being built."
 msgstr "A Cemu üzenetei a sarokban, amíg a játék árnyalókat fordít. A Ki elrejti őket; az árnyalók így is lefordulnak."
 
-#: port/app/ingame.cpp:256 port/app/ingame.cpp:286
+#: port/app/ingame.cpp:264 port/app/ingame.cpp:294
 #, menu
 msgid "{0} (next start)"
 msgstr "{0} (következő indításkor)"
 
-#: port/app/ingame.cpp:257
+#: port/app/ingame.cpp:265
 #, menu
 msgid "This pack replaces textures. Restart the game to see it."
 msgstr "Ez a csomag textúrákat cserél: a játék a következő indításkor mutatja a változást."
 
-#: port/app/ingame.cpp:258
+#: port/app/ingame.cpp:266
 #, menu
 msgid "Cross turns it on or off."
 msgstr "A kereszt be- vagy kikapcsolja; a játék azonnal mutatja."
 
-#: port/app/ingame.cpp:266 port/frontend/shell/pages.cpp:282 port/frontend/shell/pages.cpp:371
+#: port/app/ingame.cpp:274 port/frontend/shell/pages.cpp:282 port/frontend/shell/pages.cpp:371
 #, menu
 msgid "Preset"
 msgstr "Előbeállítás"
 
-#: port/app/ingame.cpp:268
+#: port/app/ingame.cpp:276
 #, menu
 msgid "Left and Right choose another."
 msgstr "Balra és jobbra másikat választ; a játék azonnal mutatja."
 
-#: port/app/ingame.cpp:272
+#: port/app/ingame.cpp:280
 #, menu
 msgid "None for this game"
 msgstr "Ehhez a játékhoz nincs"
 
-#: port/app/ingame.cpp:272
+#: port/app/ingame.cpp:280
 #, menu
 msgid "Reading the packs…"
 msgstr "Csomagok beolvasása…"
 
-#: port/app/ingame.cpp:273
+#: port/app/ingame.cpp:281
 #, menu
 msgid "There are no graphic packs for this game."
 msgstr "A közösségi grafikus csomagok közt nincs ehhez a játékhoz."
 
-#: port/app/ingame.cpp:275 port/app/ingame.cpp:397 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:306 port/frontend/shell/shell.cpp:2280
+#: port/app/ingame.cpp:283 port/app/ingame.cpp:405 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:306 port/frontend/shell/shell.cpp:2286
 #, menu
 msgid "Graphic packs"
 msgstr "Grafikus csomagok"
 
-#: port/app/ingame.cpp:275 port/app/ingame.cpp:319 port/app/ingame.cpp:397 port/app/ingame3ds.cpp:589 port/eden/ingame.cpp:533 port/eden/ingame.cpp:655 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1529
+#: port/app/ingame.cpp:283 port/app/ingame.cpp:327 port/app/ingame.cpp:405 port/app/ingame3ds.cpp:589 port/eden/ingame.cpp:542 port/eden/ingame.cpp:664 port/frontend/shell/porpoise_rows.cpp:192 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:197 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:1153 port/frontend/shell/porpoise_rows.cpp:1159 port/frontend/shell/porpoise_rows.cpp:1162 port/frontend/shell/settings.cpp:1529
 #, menu
 msgid "None"
 msgstr "Nincs"
 
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
-#: port/app/ingame.cpp:275 port/app/ingame.cpp:312 port/frontend/shell/settings.cpp:1744
+#: port/app/ingame.cpp:283 port/app/ingame.cpp:320 port/frontend/shell/settings.cpp:1744
 #, menu
 msgid "{0} on"
 msgid_plural "{0} on"
 msgstr[0] "{0} bekapcsolva"
 msgstr[1] "{0} bekapcsolva"
 
-#: port/app/ingame.cpp:276
+#: port/app/ingame.cpp:284
 #, menu
 msgid "Community packs for resolution, frame rate and mods."
 msgstr "A játék közösségi grafikus csomagjai: felbontás, képkockasebesség és modok, ahogy a Cemu Graphic Packs ablakában."
 
-#: port/app/ingame.cpp:287
+#: port/app/ingame.cpp:295
 #, menu
 msgid "Restart the game for this to take effect."
 msgstr "A játék a következő indításkor látja a változást: a portál a játék indulásakor csatlakozik."
 
-#: port/app/ingame.cpp:288
+#: port/app/ingame.cpp:296
 #, menu
 msgid "Connects the portal when a game starts. Its figures are listed below."
 msgstr "A játék indulásakor csatlakozik, ahogy a Cemuban. A figurái alább láthatók, amíg be van kapcsolva."
 
-#: port/app/ingame.cpp:293 port/app/ingame3ds.cpp:861 port/frontend/shell/porpoise_rows.cpp:1941
+#: port/app/ingame.cpp:301 port/app/ingame3ds.cpp:861 port/frontend/shell/porpoise_rows.cpp:1941
 #, menu
 msgid "Empty"
 msgstr "Üres"
 
-#: port/app/ingame.cpp:302
+#: port/app/ingame.cpp:310
 #, menu
 msgid "{0} (Cross to place)"
 msgstr "{0} (Kereszt: ráhelyezés)"
 
 #. {0} is a folder of figure dumps
-#: port/app/ingame.cpp:304
+#: port/app/ingame.cpp:312
 #, menu
 msgid "Put figure dumps in {0} to use them here."
 msgstr "A figuradumpokat tedd ide: {0}, és itt felhelyezheted őket."
 
-#: port/app/ingame.cpp:305
+#: port/app/ingame.cpp:313
 #, menu
 msgid "Left and Right choose a figure. Cross places it; Empty removes it."
 msgstr "A Bal és a Jobb figurát választ, a Kereszt ráhelyezi; az Üres leveszi az ott lévőt."
 
-#: port/app/ingame.cpp:310
+#: port/app/ingame.cpp:318
 #, menu
 msgid "The figure could not be placed."
 msgstr "Az utolsó figurát nem sikerült felhelyezni."
 
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
-#: port/app/ingame.cpp:312 port/frontend/shell/settings.cpp:1744
+#: port/app/ingame.cpp:320 port/frontend/shell/settings.cpp:1744
 #, menu
 msgid "USB devices"
 msgstr "USB-eszközök"
 
-#: port/app/ingame.cpp:313
+#: port/app/ingame.cpp:321
 #, menu
 msgid "Skylanders, Disney Infinity and LEGO Dimensions figures."
 msgstr "Skylanders-, Disney Infinity- és LEGO Dimensions-figurák a Cemu emulált portálján, ahogy az amiibókat is beolvassák."
 
-#: port/app/ingame.cpp:315 port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:583 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:669
+#: port/app/ingame.cpp:323 port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:592 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:414 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/porpoise_rows.cpp:422 port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/settings.cpp:669
 #, menu
 msgid "Volume"
 msgstr "Hangerő"
 
-#: port/app/ingame.cpp:315 port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:583 port/frontend/shell/settings.cpp:669
+#: port/app/ingame.cpp:323 port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:592 port/frontend/shell/settings.cpp:669
 #, menu
 msgid "The game's sound. Left and Right change it by 10%."
 msgstr "A játék hangja. Balra és jobbra 10%-kal változtatja."
 
 #. amiibo is Nintendo's name for its figures, as it writes it in the language
-#: port/app/ingame.cpp:321 port/app/ingame.cpp:327 port/app/ingame.cpp:397 port/app/ingame3ds.cpp:766 port/app/ingame3ds.cpp:767 port/eden/ingame.cpp:603 port/eden/ingame.cpp:609 port/eden/ingame.cpp:655
+#: port/app/ingame.cpp:329 port/app/ingame.cpp:335 port/app/ingame.cpp:405 port/app/ingame3ds.cpp:766 port/app/ingame3ds.cpp:767 port/eden/ingame.cpp:612 port/eden/ingame.cpp:618 port/eden/ingame.cpp:664
 #, menu
 msgid "Amiibo"
 msgstr "amiibo"
 
 #. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-#: port/app/ingame.cpp:323 port/app/ingame3ds.cpp:769 port/eden/ingame.cpp:605
+#: port/app/ingame.cpp:331 port/app/ingame3ds.cpp:769 port/eden/ingame.cpp:614
 #, menu
 msgid "Put amiibo dumps (.bin) in {0}/amiibo to scan them here."
 msgstr "Az amiibo-dumpokat (.bin) tedd a {0}/amiibo mappába, hogy itt beolvashasd őket."
 
-#: port/app/ingame.cpp:324
+#: port/app/ingame.cpp:332
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it when the game asks."
 msgstr "Balra és jobbra amiibo-dumpot választ; a kereszt a GamePadhez érinti, amikor a játék kéri."
 
 #. a folder of amiibo dumps, as they are shared: Kirby, Metroid...
-#: port/app/ingame.cpp:329 port/eden/ingame.cpp:611
+#: port/app/ingame.cpp:337 port/eden/ingame.cpp:620
 #, menu
 msgid "Amiibo series"
 msgstr "Amiibo-sorozat"
 
-#: port/app/ingame.cpp:330 port/eden/ingame.cpp:612
+#: port/app/ingame.cpp:338 port/eden/ingame.cpp:621
 #, menu
 msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr "A Bal és a Jobb sorozatot választ: egy mappát dumpokkal itt: {0}/amiibo."
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:336 port/app/ingame3ds.cpp:790 port/app/ingame3ds.cpp:798 port/app/ingame3ds.cpp:809 port/eden/ingame.cpp:588 port/frontend/shell/pages.cpp:932 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:244 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:324
+#: port/app/ingame.cpp:344 port/app/ingame3ds.cpp:790 port/app/ingame3ds.cpp:798 port/app/ingame3ds.cpp:809 port/eden/ingame.cpp:597 port/frontend/shell/pages.cpp:932 port/frontend/shell/porpoise_rows.cpp:1004 port/frontend/shell/settings.cpp:244 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:324
 #, menu
 msgid "Controls"
 msgstr "Irányítás"
 
-#: port/app/ingame.cpp:337
+#: port/app/ingame.cpp:345
 #, menu
 msgid "Each player's controller, motion, vibration and buttons."
 msgstr "Minden játékos kontrollere, mozgás, rezgés, holtzónák, valamint A és B."
 
-#: port/app/ingame.cpp:338 port/frontend/shell/switch_extras.cpp:87
+#: port/app/ingame.cpp:346 port/frontend/shell/switch_extras.cpp:87
 #, menu
 msgid "Player"
 msgstr "Játékos"
 
-#: port/app/ingame.cpp:339
+#: port/app/ingame.cpp:347
 #, menu
 msgid "{0} (no Wii Remote found)"
 msgstr "{0} (nem található Wii Remote)"
 
-#: port/app/ingame.cpp:339
+#: port/app/ingame.cpp:347
 #, menu
 msgid "{0} (no DualSense)"
 msgstr "{0} (nincs DualSense)"
 
-#: port/app/ingame.cpp:340
+#: port/app/ingame.cpp:348
 #, menu
 msgid "Left and Right choose which player to set up."
 msgstr "Kinek a kontrollerére vonatkoznak az alábbi beállítások: balra és jobbra választja a játékost."
 
-#: port/app/ingame.cpp:341 port/frontend/shell/pages.cpp:447 port/frontend/shell/pages.cpp:495 port/frontend/shell/pages.cpp:610
+#: port/app/ingame.cpp:349 port/frontend/shell/pages.cpp:447 port/frontend/shell/pages.cpp:495 port/frontend/shell/pages.cpp:610
 #, menu
 msgid "Emulated controller"
 msgstr "Emulált kontroller"
 
-#: port/app/ingame.cpp:342
+#: port/app/ingame.cpp:350
 #, menu
 msgid "The controller the game sees. Most games want the GamePad for player 1."
 msgstr "Amit a játék e játékos kezében lát. A legtöbb játék az 1. játékoshoz a GamePadet kéri."
 
-#: port/app/ingame.cpp:343 port/app/ingame3ds.cpp:810 port/frontend/shell/pages.cpp:447 port/frontend/shell/pages.cpp:611 port/frontend/shell/settings.cpp:970
+#: port/app/ingame.cpp:351 port/app/ingame3ds.cpp:810 port/frontend/shell/pages.cpp:447 port/frontend/shell/pages.cpp:611 port/frontend/shell/settings.cpp:970
 #, menu
 msgid "Motion controls"
 msgstr "Mozgásvezérlés"
 
-#: port/app/ingame.cpp:343 port/frontend/shell/pages.cpp:611
+#: port/app/ingame.cpp:351 port/frontend/shell/pages.cpp:611
 #, menu
 msgid "None on this one"
 msgstr "Ennek nincs"
 
-#: port/app/ingame.cpp:344 port/app/ingame3ds.cpp:811
+#: port/app/ingame.cpp:352 port/app/ingame3ds.cpp:811
 #, menu
 msgid "Use DualSense motion to aim or steer by tilting."
 msgstr "A DualSense giroszkópja és gyorsulásmérője a 3DS-éi helyett, azokhoz a játékokhoz, ahol döntéssel céloz vagy kormányoz az ember."
 
-#: port/app/ingame.cpp:345 port/eden/ingame.cpp:594 port/frontend/shell/pages.cpp:447 port/frontend/shell/pages.cpp:619 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/settings.cpp:916
+#: port/app/ingame.cpp:353 port/eden/ingame.cpp:603 port/frontend/shell/pages.cpp:447 port/frontend/shell/pages.cpp:619 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/settings.cpp:916
 #, menu
 msgid "Vibration"
 msgstr "Rezgés"
 
-#: port/app/ingame.cpp:346
+#: port/app/ingame.cpp:354
 #, menu
 msgid "How strongly the DualSense rumbles. Left and Right change it by 10%."
 msgstr "Milyen erősen rezeg a DualSense. Balra és jobbra 10%-kal változtatja."
 
-#: port/app/ingame.cpp:347 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:622
+#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:622
 #, menu
 msgid "Left stick deadzone"
 msgstr "Bal kar holtzónája"
 
-#: port/app/ingame.cpp:348
+#: port/app/ingame.cpp:356
 #, menu
 msgid "How far the left stick moves before the game sees it. Raise it if a character drifts."
 msgstr "Mennyit mozdul a bal kar, mielőtt a játék észreveszi. Növeld, ha egy szereplő magától megy."
 
-#: port/app/ingame.cpp:349 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:625
+#: port/app/ingame.cpp:357 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:625
 #, menu
 msgid "Right stick deadzone"
 msgstr "Jobb kar holtzónája"
 
-#: port/app/ingame.cpp:350
+#: port/app/ingame.cpp:358
 #, menu
 msgid "How far the right stick moves before the game sees it. Raise it if the camera drifts."
 msgstr "Mennyit mozdul a jobb kar, mielőtt a játék észreveszi. Növeld, ha a kamera magától forog."
 
-#: port/app/ingame.cpp:351 port/app/ingame3ds.cpp:793 port/app/ingame3ds.cpp:804 port/app/ingame3ds.cpp:814 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:631 port/frontend/shell/settings.cpp:965 port/frontend/shell/welcome.cpp:70
+#: port/app/ingame.cpp:359 port/app/ingame3ds.cpp:793 port/app/ingame3ds.cpp:804 port/app/ingame3ds.cpp:814 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:631 port/frontend/shell/settings.cpp:965 port/frontend/shell/welcome.cpp:57
 #, menu
 msgid "A and B"
 msgstr "A és B"
 
-#: port/app/ingame.cpp:351 port/app/ingame3ds.cpp:788 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:965 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:359 port/app/ingame3ds.cpp:788 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:965 port/frontend/shell/welcome.cpp:58
 #, menu
 msgid "A on Circle"
 msgstr "A a körön"
 
-#: port/app/ingame.cpp:351 port/app/ingame3ds.cpp:788 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:965 port/frontend/shell/welcome.cpp:71
+#: port/app/ingame.cpp:359 port/app/ingame3ds.cpp:788 port/frontend/shell/pages.cpp:633 port/frontend/shell/settings.cpp:965 port/frontend/shell/welcome.cpp:58
 #, menu
 msgid "A on Cross"
 msgstr "A a kereszten"
 
-#: port/app/ingame.cpp:352
+#: port/app/ingame.cpp:360
 #, menu
 msgid "A on Circle as on the Wii U, or on Cross with X and Y swapped. Other buttons are in Settings > Controls."
 msgstr "A a Körön, mint a Wii U-n, vagy a Kereszten, az X és az Y ennek megfelelően felcserélve. Az összes többi gomb: Beállítások > Irányítás az indítóban."
 
-#: port/app/ingame.cpp:353 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:641 port/frontend/shell/welcome.cpp:86
+#: port/app/ingame.cpp:361 port/frontend/shell/pages.cpp:448 port/frontend/shell/pages.cpp:641 port/frontend/shell/welcome.cpp:73
 #, menu
 msgid "Touchpad click"
 msgstr "Érintőpanel-kattintás"
 
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:354 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:362 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Touches the screen"
 msgstr "Megérinti a képernyőt"
 
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:363 port/frontend/shell/pages.cpp:55 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Presses a button"
 msgstr "Megnyom egy gombot"
 
-#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:642
+#: port/app/ingame.cpp:363 port/frontend/shell/pages.cpp:642
 #, menu
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
@@ -1639,132 +1639,132 @@ msgstr "{0}: {1}"
 #. the languages the emulated 3DS can be set to
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:355 port/eden/ingame.cpp:90 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:135 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/porpoise_rows.cpp:373 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:383 port/frontend/shell/porpoise_rows.cpp:385 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:395 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:409 port/frontend/shell/settings.cpp:56 port/frontend/shell/settings.cpp:59 port/frontend/shell/settings.cpp:132 port/frontend/shell/settings.cpp:1042 port/frontend/shell/settings.cpp:1108 port/frontend/shell/welcome.cpp:25
+#: port/app/ingame.cpp:363 port/eden/ingame.cpp:99 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:135 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/porpoise_rows.cpp:373 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:383 port/frontend/shell/porpoise_rows.cpp:385 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:395 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:409 port/frontend/shell/settings.cpp:56 port/frontend/shell/settings.cpp:59 port/frontend/shell/settings.cpp:132 port/frontend/shell/settings.cpp:1042 port/frontend/shell/settings.cpp:1108 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Automatic"
 msgstr "Automatikus"
 
-#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:642
+#: port/app/ingame.cpp:363 port/frontend/shell/pages.cpp:642
 #, menu
 msgid "a button"
 msgstr "egy gomb"
 
-#: port/app/ingame.cpp:355 port/frontend/shell/pages.cpp:642
+#: port/app/ingame.cpp:363 port/frontend/shell/pages.cpp:642
 #, menu
 msgid "a touch"
 msgstr "egy érintés"
 
-#: port/app/ingame.cpp:357
+#: port/app/ingame.cpp:365
 #, menu
 msgid "Touches the GamePad screen, or presses the button set for Touchpad click (- if none). Shortcuts still work."
 msgstr "Megérinti a GamePad képernyőjét, vagy megnyomja az Érintőpanel-kattintáshoz rendelt gombot (- ha nincs ilyen). A gyorsbillentyűk továbbra is működnek."
 
-#: port/app/ingame.cpp:364 port/frontend/shell/pages.cpp:654
+#: port/app/ingame.cpp:372 port/frontend/shell/pages.cpp:654
 #, menu
 msgid "Its own"
 msgstr "Saját"
 
-#: port/app/ingame.cpp:366 port/frontend/shell/pages.cpp:655
+#: port/app/ingame.cpp:374 port/frontend/shell/pages.cpp:655
 #, menu
 msgid "This setting is for the DualSense. A real Wii Remote uses its own buttons, pointer, motion and rumble."
 msgstr "A valódi Wii Remote-nak saját gombjai, mutatója, mozgásérzékelése és rezgése van: ez a beállítás a DualSense-é."
 
-#: port/app/ingame.cpp:375 port/frontend/shell/pages.cpp:445
+#: port/app/ingame.cpp:383 port/frontend/shell/pages.cpp:445
 #, menu
 msgid "Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm."
 msgstr "A kontroller alapértelmezett gombjai, rezgése, mozgása és holtzónái. Nyomva tartással kell megerősíteni."
 
 #. the remote touch screen's row: which screen a phone or a tablet shows
-#: port/app/ingame.cpp:378 port/frontend/shell/settings.cpp:1762
+#: port/app/ingame.cpp:386 port/frontend/shell/settings.cpp:1762
 #, menu
 msgid "The GamePad's screen"
 msgstr "A GamePad képernyője"
 
-#: port/app/ingame.cpp:381 port/app/ingame3ds.cpp:854 port/eden/ingame.cpp:638
+#: port/app/ingame.cpp:389 port/app/ingame3ds.cpp:854 port/eden/ingame.cpp:647
 #, menu
 msgid "Quit to the home screen"
 msgstr "Kilépés a kezdőképernyőre"
 
-#: port/app/ingame.cpp:382 port/app/ingame3ds.cpp:855 port/eden/ingame.cpp:639
+#: port/app/ingame.cpp:390 port/app/ingame3ds.cpp:855 port/eden/ingame.cpp:648
 #, menu
 msgid "Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross."
 msgstr "Kilép a játékból és bezárja a Playtendoh-t, ahogy a játék kezdőképernyős ikonja kéri. Ami nincs elmentve a játékban, elvész, ezért a keresztet nyomva kell tartani."
 
-#: port/app/ingame.cpp:383 port/app/ingame3ds.cpp:856 port/eden/ingame.cpp:640
+#: port/app/ingame.cpp:391 port/app/ingame3ds.cpp:856 port/eden/ingame.cpp:649
 #, menu
 msgid "Quit to the library"
 msgstr "Kilépés a könyvtárba"
 
-#: port/app/ingame.cpp:384 port/app/ingame3ds.cpp:857 port/eden/ingame.cpp:641
+#: port/app/ingame.cpp:392 port/app/ingame3ds.cpp:857 port/eden/ingame.cpp:650
 #, menu
 msgid "Closes the game and goes to the library. Unsaved progress is lost. Hold Cross."
 msgstr "Kilép a játékból a könyvtárba. Ami nincs elmentve a játékban, elvész, ezért a keresztet nyomva kell tartani."
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
 #. the quick actions: big tiles at the top of the in-game menu, a word or two each
-#: port/app/ingame.cpp:396 port/app/ingame3ds.cpp:897 port/eden/ingame.cpp:653
+#: port/app/ingame.cpp:404 port/app/ingame3ds.cpp:897 port/eden/ingame.cpp:662
 #, menu
 msgid "Resume"
 msgstr "Folytatás"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:396
+#: port/app/ingame.cpp:404
 #, menu
 msgid "GamePad main"
 msgstr "GamePad nagyban"
 
 #. the quick actions: big tiles at the top of the in-game menu, a word each
-#: port/app/ingame.cpp:396
+#: port/app/ingame.cpp:404
 #, menu
 msgid "TV main"
 msgstr "TV nagyban"
 
-#: port/app/ingame.cpp:397 port/eden/ingame.cpp:655
+#: port/app/ingame.cpp:405 port/eden/ingame.cpp:664
 #, menu
 msgid "Scan"
 msgstr "Beolvasás"
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:488 port/azahar/core.cpp:294 port/eden/ingame.cpp:546
+#: port/app/ingame.cpp:496 port/azahar/core.cpp:294 port/eden/ingame.cpp:555
 #, menu
 msgid "Scanned {0}"
 msgstr "Beolvasva: {0}"
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:488
+#: port/app/ingame.cpp:496
 #, menu
 msgid "Not scanned (error {0})"
 msgstr "Nincs beolvasva (hiba: {0})"
 
 #. the in-game menu's badge: the game goes on behind the menu (Cemu cannot pause it)
-#: port/app/ingame.cpp:699 port/eden/ingame.cpp:823
+#: port/app/ingame.cpp:707 port/eden/ingame.cpp:832
 #, menu
 msgid "Running"
 msgstr "Fut"
 
 #. the first start's setup: Cross on its last step
-#: port/app/ingame.cpp:710 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:831 port/frontend/shell/firststart.cpp:264 port/frontend/shell/orbit.cpp:461 port/frontend/shell/orbit.cpp:890 port/frontend/shell/reports.cpp:155 port/frontend/shell/settings_across.cpp:285 port/frontend/shell/settings_across.cpp:416 port/frontend/shell/setup.cpp:506 port/frontend/shell/shares.cpp:524 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1885 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1922 port/frontend/shell/shell.cpp:1932 port/frontend/shell/shell.cpp:1942 port/frontend/shell/shell.cpp:1950 port/frontend/shell/shell.cpp:1953 port/frontend/shell/shell.cpp:3075 port/frontend/shell/shell.cpp:3113
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/firststart.cpp:306 port/frontend/shell/orbit.cpp:447 port/frontend/shell/settings_across.cpp:291 port/frontend/shell/settings_across.cpp:422 port/frontend/shell/setup.cpp:503 port/frontend/shell/shares.cpp:524 port/frontend/shell/shell.cpp:1877 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1918 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1930 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:3082 port/frontend/shell/shell.cpp:3120
 #, menu
 msgid "Choose"
 msgstr "Választás"
 
-#: port/app/ingame.cpp:710 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:831 port/frontend/shell/settings_across.cpp:286 port/frontend/shell/settings_across.cpp:417 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:523 port/frontend/shell/shell.cpp:1894 port/frontend/shell/shell.cpp:1943 port/frontend/shell/shell.cpp:1947 port/frontend/shell/shell.cpp:1950 port/frontend/shell/shell.cpp:1953 port/frontend/shell/shell.cpp:1964
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:423 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:523 port/frontend/shell/shell.cpp:1890 port/frontend/shell/shell.cpp:1941 port/frontend/shell/shell.cpp:1945 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1962
 #, menu
 msgid "Change"
 msgstr "Módosítás"
 
-#: port/app/ingame.cpp:710 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:831
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840
 #, menu
 msgid "Back to the game"
 msgstr "Vissza a játékhoz"
 
-#: port/app/ingame.cpp:710 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:831 port/frontend/shell/firststart.cpp:266 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:457 port/frontend/shell/settings_across.cpp:285 port/frontend/shell/settings_across.cpp:286 port/frontend/shell/settings_across.cpp:298 port/frontend/shell/settings_across.cpp:301 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:526 port/frontend/shell/shell.cpp:1904 port/frontend/shell/shell.cpp:1922 port/frontend/shell/shell.cpp:1933 port/frontend/shell/shell.cpp:1942 port/frontend/shell/shell.cpp:1943 port/frontend/shell/shell.cpp:1947 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1953 port/frontend/shell/shell.cpp:1957 port/frontend/shell/shell.cpp:1961 port/frontend/shell/shell.cpp:1965 port/frontend/shell/timeline.cpp:1335
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/firststart.cpp:308 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:443 port/frontend/shell/settings_across.cpp:291 port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:304 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:526 port/frontend/shell/shell.cpp:1900 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1931 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1941 port/frontend/shell/shell.cpp:1945 port/frontend/shell/shell.cpp:1949 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1955 port/frontend/shell/shell.cpp:1959 port/frontend/shell/shell.cpp:1963 port/frontend/shell/timeline.cpp:1329
 #, menu
 msgid "Back"
 msgstr "Vissza"
 
 #. the in-game menu's top: the Wii U account the game runs on ({0}: its name)
-#: port/app/ingame.cpp:755
+#: port/app/ingame.cpp:763
 #, menu
 msgid "{0}'s saves"
 msgstr "{0} mentései"
@@ -1827,7 +1827,7 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:208 port/frontend/shell/firststart.cpp:260 port/frontend/shell/firststart.cpp:262 port/frontend/shell/shell.cpp:1887 port/frontend/shell/shell.cpp:1929
+#: port/app/ingame3ds.cpp:208 port/frontend/shell/firststart.cpp:302 port/frontend/shell/firststart.cpp:304 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1927
 #, menu
 msgid "Move"
 msgstr "Mozgás"
@@ -1949,7 +1949,7 @@ msgid "Screen layout, main screen and border."
 msgstr "A képernyők elrendezése, melyik a fő, és a keret."
 
 #. the first start's steps, as the bar at the top right names them
-#: port/app/ingame3ds.cpp:619 port/frontend/shell/firststart.cpp:27 port/frontend/shell/pages.cpp:785 port/frontend/shell/porpoise_rows.cpp:704 port/frontend/shell/settings.cpp:1578
+#: port/app/ingame3ds.cpp:619 port/frontend/shell/firststart.cpp:28 port/frontend/shell/pages.cpp:785 port/frontend/shell/porpoise_rows.cpp:704 port/frontend/shell/settings.cpp:1578
 #, menu
 msgid "Layout"
 msgstr "Elrendezés"
@@ -2111,29 +2111,29 @@ msgid "Smooths textures. If a game stutters, try None first."
 msgstr "Kisimítja a textúrákat nagyításkor. Itt ez a legköltségesebb beállítás: ha egy játék akad, először próbáld a Nincs lehetőséget."
 
 #. no speed limit
-#: port/app/ingame3ds.cpp:702 port/eden/ingame.cpp:580 port/frontend/shell/settings.cpp:1038
+#: port/app/ingame3ds.cpp:702 port/eden/ingame.cpp:589 port/frontend/shell/settings.cpp:1038
 #, menu
 msgid "Speed limit"
 msgstr "Sebességkorlát"
 
 #. no speed limit
-#: port/app/ingame3ds.cpp:702 port/app/ingame3ds.cpp:705 port/eden/ingame.cpp:522 port/frontend/shell/settings.cpp:1037
+#: port/app/ingame3ds.cpp:702 port/app/ingame3ds.cpp:705 port/eden/ingame.cpp:531 port/frontend/shell/settings.cpp:1037
 #, menu
 msgctxt "speed limit"
 msgid "None"
 msgstr "Nincs"
 
-#: port/app/ingame3ds.cpp:703 port/eden/ingame.cpp:581
+#: port/app/ingame3ds.cpp:703 port/eden/ingame.cpp:590
 #, menu
 msgid "Above 100% speeds through slow parts. None runs as fast as possible. This game only."
 msgstr "100% felett felgyorsítja a lassú jeleneteket; a Nincs olyan gyorsan fut, ahogy a PS5 bírja. Csak ehhez a játékhoz."
 
-#: port/app/ingame3ds.cpp:707 port/app/ingame3ds.cpp:710 port/eden/ingame.cpp:579
+#: port/app/ingame3ds.cpp:707 port/app/ingame3ds.cpp:710 port/eden/ingame.cpp:588
 #, menu
 msgid "Speed"
 msgstr "Sebesség"
 
-#: port/app/ingame3ds.cpp:707 port/eden/ingame.cpp:579 port/frontend/shell/settings.cpp:1038
+#: port/app/ingame3ds.cpp:707 port/eden/ingame.cpp:588 port/frontend/shell/settings.cpp:1038
 #, menu
 msgid "How fast the game may run."
 msgstr "Milyen gyorsan futhat a játék."
@@ -2253,7 +2253,7 @@ msgstr "Bekapcsolva: {0} / {1}"
 msgid "Achievements"
 msgstr "Teljesítmények"
 
-#: port/app/ingame3ds.cpp:749 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:326 port/frontend/shell/pages.cpp:943 port/frontend/shell/pages.cpp:1343 port/frontend/shell/shell.cpp:3142
+#: port/app/ingame3ds.cpp:749 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:326 port/frontend/shell/pages.cpp:943 port/frontend/shell/pages.cpp:1343 port/frontend/shell/shell.cpp:3149
 #, menu
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
@@ -2325,7 +2325,7 @@ msgstr ""
 msgid "Stick deadzone and button layout."
 msgstr "A bal kar holtzónája, és hol van az A és a B."
 
-#: port/app/ingame3ds.cpp:791 port/app/ingame3ds.cpp:802 port/app/ingame3ds.cpp:812 port/eden/ingame.cpp:596 port/frontend/shell/settings.cpp:920 port/frontend/shell/settings.cpp:972
+#: port/app/ingame3ds.cpp:791 port/app/ingame3ds.cpp:802 port/app/ingame3ds.cpp:812 port/eden/ingame.cpp:605 port/frontend/shell/settings.cpp:920 port/frontend/shell/settings.cpp:972
 #, menu
 msgid "Stick deadzone"
 msgstr "Kar holtzónája"
@@ -2361,7 +2361,7 @@ msgstr "Fedél"
 msgid "Closed"
 msgstr "Csukva"
 
-#: port/app/ingame3ds.cpp:800 port/frontend/shell/orbit.cpp:459 port/frontend/shell/settings_across.cpp:413 port/frontend/shell/shell.cpp:1887 port/frontend/shell/shell.cpp:1916 port/frontend/shell/shell.cpp:1927 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1946 port/frontend/shell/shell.cpp:1961 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1331
+#: port/app/ingame3ds.cpp:800 port/frontend/shell/orbit.cpp:445 port/frontend/shell/settings_across.cpp:419 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1914 port/frontend/shell/shell.cpp:1925 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:1944 port/frontend/shell/shell.cpp:1959 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1325
 #, menu
 msgid "Open"
 msgstr "Megnyitás"
@@ -2391,7 +2391,7 @@ msgstr "Mennyit mozdul egy kar, mielőtt a játék észreveszi. Növeld, ha vala
 msgid "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapped too."
 msgstr "A a körön és B a kereszten, ahol a 3DS-en vannak, vagy fordítva, az X és Y megfelelő cseréjével."
 
-#: port/app/ingame3ds.cpp:821 port/eden/ingame.cpp:601
+#: port/app/ingame3ds.cpp:821 port/eden/ingame.cpp:610
 #, menu
 msgid "Puts every button back to default. Hold Cross to confirm."
 msgstr ""
@@ -2505,17 +2505,17 @@ msgstr ""
 msgid "Slot {0}: {1}"
 msgstr "{0}. hely: {1}"
 
-#: port/app/ingame3ds.cpp:1051 port/app/ingame3ds.cpp:1426
+#: port/app/ingame3ds.cpp:1051 port/app/ingame3ds.cpp:1441
 #, menu
 msgid "Slot {0} is empty"
 msgstr "{0}. hely: üres"
 
-#: port/app/ingame3ds.cpp:1059 port/app/ingame3ds.cpp:1431
+#: port/app/ingame3ds.cpp:1059 port/app/ingame3ds.cpp:1446
 #, menu
 msgid "Saving…"
 msgstr "Mentés…"
 
-#: port/app/ingame3ds.cpp:1059 port/app/ingame3ds.cpp:1065 port/app/ingame3ds.cpp:1431 port/app/loading_screen.h:75
+#: port/app/ingame3ds.cpp:1059 port/app/ingame3ds.cpp:1065 port/app/ingame3ds.cpp:1446 port/app/loading_screen.h:75
 #, menu
 msgid "Loading…"
 msgstr "Betöltés…"
@@ -2653,7 +2653,7 @@ msgstr "Már ide van telepítve."
 msgid "An install is already running."
 msgstr "Már fut egy telepítés."
 
-#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3047 port/frontend/shell/shell.cpp:3076 port/frontend/shell/shell.cpp:3096 port/frontend/shell/shell.cpp:3115
+#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3054 port/frontend/shell/shell.cpp:3083 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3122
 #, menu
 msgid "OK"
 msgstr "OK"
@@ -2669,37 +2669,37 @@ msgstr "A játék ezt kéri:"
 msgid "Some text"
 msgstr "Szöveg"
 
-#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:2965
+#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:2972
 #, menu
 msgid "L1 R1: {0}"
 msgstr "L1 R1: {0}"
 
 #. the in-game keyboard's keys
-#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:2988
+#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:2995
 #, menu
 msgid "Shift: on"
 msgstr "Shift: be"
 
 #. the in-game keyboard's keys
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1876 port/frontend/shell/shell.cpp:1879 port/frontend/shell/shell.cpp:2988
+#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1872 port/frontend/shell/shell.cpp:1875 port/frontend/shell/shell.cpp:2995
 #, menu
 msgid "Shift"
 msgstr "Shift"
 
-#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:2988
+#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:2995
 #, menu
 msgid "Space"
 msgstr "Szóköz"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1876 port/frontend/shell/shell.cpp:1879 port/frontend/shell/shell.cpp:2988
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1872 port/frontend/shell/shell.cpp:1875 port/frontend/shell/shell.cpp:2995
 #, menu
 msgid "Delete"
 msgstr "Törlés"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:300 port/frontend/shell/shell.cpp:1876 port/frontend/shell/shell.cpp:1879
+#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:300 port/frontend/shell/shell.cpp:1872 port/frontend/shell/shell.cpp:1875
 #, menu
 msgid "Type"
 msgstr "Írás"
@@ -3154,22 +3154,22 @@ msgid "Choose a player first."
 msgstr "Előbb válassz játékost egy címazonosítóval rendelkező játékhoz."
 
 #. beside a row held to confirm: hold Cross
-#: port/app/side_menu.h:396 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235
+#: port/app/side_menu.h:395 port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235
 #, menu
 msgid "Hold"
 msgstr "Tartsd"
 
-#: port/app/side_menu.h:457
+#: port/app/side_menu.h:456
 #, menu
 msgid "Hold Cross until the ring fills."
 msgstr "Tartsd nyomva a keresztet, amíg a gyűrű megtelik."
 
-#: port/app/side_menu.h:503
+#: port/app/side_menu.h:502
 #, menu
 msgid "Your controller"
 msgstr ""
 
-#: port/app/side_menu.h:505
+#: port/app/side_menu.h:504
 #, menu
 msgid "Each button shows the console's button it presses."
 msgstr ""
@@ -3443,7 +3443,7 @@ msgstr "Nincs amiibo-olvasó"
 msgid "Removed"
 msgstr "Elvéve"
 
-#: port/azahar/core.cpp:295 port/eden/ingame.cpp:550
+#: port/azahar/core.cpp:295 port/eden/ingame.cpp:559
 #, menu
 msgid "Not an amiibo dump"
 msgstr "Ez nem amiibo-dump"
@@ -3504,7 +3504,7 @@ msgstr "Ez nem olyan 3DS-játék, amelyet az Azahar el tud indítani."
 msgid "The game could not be loaded."
 msgstr "A játékot nem sikerült betölteni."
 
-#: port/azahar/core.cpp:626 port/frontend/shell/shell.cpp:1232
+#: port/azahar/core.cpp:626 port/frontend/shell/shell.cpp:1228
 #, menu
 msgid "This game is encrypted. Decrypt it on your 3DS with GodMode9 first."
 msgstr "A játék titkosított, és az Azahar csak visszafejtett játékokat futtat, kulccsal vagy anélkül: előbb fejtsd vissza a 3DS-eden (GodMode9)."
@@ -3620,243 +3620,243 @@ msgstr "A PS5-nek elfogyott a memóriája ehhez a Wii U-játékhoz, ezért le ke
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
-#: port/eden/ingame.cpp:90 port/frontend/shell/settings.cpp:132
+#: port/eden/ingame.cpp:99 port/frontend/shell/settings.cpp:132
 #, menu
 msgid "Pro Controller"
 msgstr "Pro Controller"
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
-#: port/eden/ingame.cpp:90 port/frontend/shell/settings.cpp:132
+#: port/eden/ingame.cpp:99 port/frontend/shell/settings.cpp:132
 #, menu
 msgid "Handheld"
 msgstr "Kézi"
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
-#: port/eden/ingame.cpp:90 port/frontend/shell/settings.cpp:132
+#: port/eden/ingame.cpp:99 port/frontend/shell/settings.cpp:132
 #, menu
 msgid "Joy-Con pair"
 msgstr "Joy-Con-pár"
 
-#: port/eden/ingame.cpp:91 port/frontend/shell/settings.cpp:133
+#: port/eden/ingame.cpp:100 port/frontend/shell/settings.cpp:133
 #, menu
 msgid "Left Joy-Con"
 msgstr "Bal Joy-Con"
 
-#: port/eden/ingame.cpp:91 port/frontend/shell/settings.cpp:133
+#: port/eden/ingame.cpp:100 port/frontend/shell/settings.cpp:133
 #, menu
 msgid "Right Joy-Con"
 msgstr "Jobb Joy-Con"
 
 #. the amiibo taken away from the controller, as from the Switch's NFC reader
-#: port/eden/ingame.cpp:548
+#: port/eden/ingame.cpp:557
 #, menu
 msgid "{0} removed"
 msgstr "{0} elvéve"
 
-#: port/eden/ingame.cpp:549
+#: port/eden/ingame.cpp:558
 #, menu
 msgid "The game is not asking for one"
 msgstr "A játék most nem kér egyet sem"
 
-#: port/eden/ingame.cpp:551
+#: port/eden/ingame.cpp:560
 #, menu
 msgid "Could not be read"
 msgstr "Nem olvasható"
 
-#: port/eden/ingame.cpp:563
+#: port/eden/ingame.cpp:572
 #, menu
 msgid "Upscaling, anti-aliasing, frame generation and the performance overlay. Applies to all games."
 msgstr "Felskálázás, élsimítás, képkocka-generálás és a teljesítményjelző. Megmarad a következő játékokhoz."
 
-#: port/eden/ingame.cpp:565
+#: port/eden/ingame.cpp:574
 #, menu
 msgid "Bicubic is sharp, Bilinear softer, AMD FSR 1 keeps edges clean."
 msgstr "Hogyan skálázódik a kép a tévére: a bikubikus éles, a bilineáris lágyabb, az AMD FSR 1 tisztán tartja az éleket. Azonnal változik."
 
-#: port/eden/ingame.cpp:569 port/frontend/shell/settings.cpp:801
+#: port/eden/ingame.cpp:578 port/frontend/shell/settings.cpp:801
 #, menu
 msgid "FSR sharpening"
 msgstr "FSR-élesség"
 
-#: port/eden/ingame.cpp:570
+#: port/eden/ingame.cpp:579
 #, menu
 msgid "How much AMD FSR 1 sharpens the picture. 100% is the most."
 msgstr "Mennyire élesíti az AMD FSR 1 a képet skálázás közben: a 100% a legtöbb. Azonnal változik."
 
-#: port/eden/ingame.cpp:571 port/frontend/shell/porpoise_rows.cpp:101 port/frontend/shell/settings.cpp:806
+#: port/eden/ingame.cpp:580 port/frontend/shell/porpoise_rows.cpp:101 port/frontend/shell/settings.cpp:806
 #, menu
 msgid "Anti-aliasing"
 msgstr "Élsimítás"
 
-#: port/eden/ingame.cpp:572
+#: port/eden/ingame.cpp:581
 #, menu
 msgid "Smooths jagged edges. FXAA is lighter, SMAA cleaner but a little heavier."
 msgstr "Elsimítja a játék képének recés éleit: az FXAA enyhén, az SMAA tisztábban, a GPU kicsivel több munkájáért. Azonnal változik."
 
-#: port/eden/ingame.cpp:577
+#: port/eden/ingame.cpp:586
 #, menu
 msgid "Shows frame rate and speed in a corner."
 msgstr "A képkockasebesség és az emuláció sebessége a képernyő egyik sarkában."
 
 #. the emulated Switch's console mode: in its dock, or handheld
-#: port/eden/ingame.cpp:587 port/eden/ingame.cpp:654 port/frontend/shell/settings.cpp:1022
+#: port/eden/ingame.cpp:596 port/eden/ingame.cpp:663 port/frontend/shell/settings.cpp:1022
 #, menu
 msgctxt "switch mode"
 msgid "Docked"
 msgstr "Dokkolva"
 
 #. the emulated Switch's console mode: in its dock, or handheld
-#: port/eden/ingame.cpp:587 port/eden/ingame.cpp:654 port/frontend/shell/settings.cpp:1022
+#: port/eden/ingame.cpp:596 port/eden/ingame.cpp:663 port/frontend/shell/settings.cpp:1022
 #, menu
 msgctxt "switch mode"
 msgid "Handheld"
 msgstr "Kézi"
 
-#: port/eden/ingame.cpp:589
+#: port/eden/ingame.cpp:598
 #, menu
 msgid "Docked or handheld, controller type, vibration and stick deadzone."
 msgstr "Dokkolva vagy kézi módban, a vezérlő, amit a játék lát, a rezgés és a karok holtzónája."
 
 #. the emulated Switch's console mode: in its dock, or handheld
-#: port/eden/ingame.cpp:590 port/eden/ingame.cpp:654 port/frontend/shell/settings.cpp:1022
+#: port/eden/ingame.cpp:599 port/eden/ingame.cpp:663 port/frontend/shell/settings.cpp:1022
 #, menu
 msgid "Console mode"
 msgstr "Konzol mód"
 
-#: port/eden/ingame.cpp:591
+#: port/eden/ingame.cpp:600
 #, menu
 msgid "Docked looks sharpest. Handheld draws at a lower resolution and runs lighter. It switches at once."
 msgstr "Dokkolva a játék tévére rajzol, a legélesebben; kézi módban a konzol saját képernyőjére, ami kevesebbet kér a GPU-tól. A játék azonnal értesül róla, mint amikor egy Switch elhagyja a dokkját."
 
-#: port/eden/ingame.cpp:592 port/frontend/shell/settings.cpp:1030
+#: port/eden/ingame.cpp:601 port/frontend/shell/settings.cpp:1030
 #, menu
 msgid "Controller type"
 msgstr "Vezérlő típusa"
 
-#: port/eden/ingame.cpp:593
+#: port/eden/ingame.cpp:602
 #, menu
 msgid "The controller the game sees. Automatic is a Pro Controller. Handheld needs Handheld mode and is player 1 only. Some games ask you to press a button to confirm."
 msgstr "Amit a játék a kezedben lát. Az Automatikus egy Pro Controller; a Kézihez kézi mód kell, és csak az 1. játékosé. Egyes játékok gombnyomást kérnek, hogy átvegyék az újat."
 
-#: port/eden/ingame.cpp:595
+#: port/eden/ingame.cpp:604
 #, menu
 msgid "DualSense rumble. Applies to every system, as in Settings > Controls."
 msgstr "A DualSense rezgése, amikor a játék kéri. Minden oldalon, ahogy a Beállítások > Irányítás adja."
 
-#: port/eden/ingame.cpp:597
+#: port/eden/ingame.cpp:606
 #, menu
 msgid "How far a stick moves before the game sees it. Raise it if a character or the camera drifts."
 msgstr "Mennyit mozdul a kar, mielőtt a játék észreveszi. Növeld, ha egy szereplő vagy a kamera magától elmozdul."
 
-#: port/eden/ingame.cpp:606
+#: port/eden/ingame.cpp:615
 #, menu
 msgid "Left and Right choose an amiibo. Cross scans it when the game asks; press again to remove it."
 msgstr "Balra és jobbra amiibo-dumpot választ; a kereszt a vezérlőhöz érinti, amikor a játék kér egyet, és újra megnyomva elveszi."
 
-#: port/eden/ingame.cpp:625 port/frontend/shell/settings.cpp:1460
+#: port/eden/ingame.cpp:634 port/frontend/shell/settings.cpp:1460
 #, menu
 msgid "Room"
 msgstr "Szoba"
 
-#: port/eden/ingame.cpp:625
+#: port/eden/ingame.cpp:634
 #, menu
 msgid "Connection lost"
 msgstr "A kapcsolat megszakadt"
 
-#: port/eden/ingame.cpp:626
+#: port/eden/ingame.cpp:635
 #, menu
 msgid "The room for this game. Choose Local Wireless (or local play) in the game to play with others."
 msgstr "A szoba, amelybe ez a játék belépett: válaszd a játékban a Helyi vezeték nélküli játékot (vagy a helyi játékot), hogy a benne lévőkkel játssz."
 
-#: port/eden/ingame.cpp:628
+#: port/eden/ingame.cpp:637
 #, menu
 msgid "In the room."
 msgstr "A szobában."
 
-#: port/eden/ingame.cpp:630
+#: port/eden/ingame.cpp:639
 #, menu
 msgid "Nobody else yet"
 msgstr "Még senki más"
 
-#: port/eden/ingame.cpp:630
+#: port/eden/ingame.cpp:639
 #, menu
 msgid "Players appear here as they join."
 msgstr "A szobában lévő játékosok itt jelennek meg, ahogy belépnek."
 
 #. how many players are in the room
-#: port/eden/ingame.cpp:633
+#: port/eden/ingame.cpp:642
 #, menu
 msgid "{0} player"
 msgid_plural "{0} players"
 msgstr[0] "{0} játékos"
 msgstr[1] "{0} játékos"
 
-#: port/eden/launch.cpp:139
+#: port/eden/launch.cpp:140
 msgid "This copy has no Switch emulator: eden/eboot.bin is missing."
 msgstr "Ebben a változatban nincs Switch-emulátor: az eden/eboot.bin nincs az alkalmazás mappájában."
 
-#: port/eden/launch.cpp:146
+#: port/eden/launch.cpp:147
 msgid "Eden cannot read games on a network share. Copy this game to the PS5 or a USB drive to play it."
 msgstr "Az Eden nem tud játékot olvasni hálózati megosztásról. Másold ezt a játékot a PS5-re vagy egy USB-meghajtóra, hogy játszhass vele."
 
-#: port/eden/launch.cpp:153 port/eden/launch.cpp:383
+#: port/eden/launch.cpp:154 port/eden/launch.cpp:387
 msgid "The PS5 did not start Eden. See the boot log for details."
 msgstr "A konzol nem indította el az Edent. A rendszerindítási napló megmondja, mit válaszolt."
 
 #. a Switch 2 game crashed or was closed by the console; {0} is Lichii's logs folder
-#: port/eden/launch.cpp:290
+#: port/eden/launch.cpp:294
 msgid "The Switch 2 game stopped unexpectedly. Logs are in {0}."
 msgstr "A Switch 2-játék leállt: az Lichii bezárult játék közben. A naplói itt vannak: {0}."
 
-#: port/eden/launch.cpp:291
+#: port/eden/launch.cpp:295
 msgid "The Switch game stopped unexpectedly. Logs are in {0}."
 msgstr "A Switch-játék leállt: az Eden bezárult játék közben. A naplói itt vannak: {0}."
 
 #. a Switch game's room (Settings > Online > Multiplayer) could not be joined: its name ({0}) and why ({1}, in English)
-#: port/eden/launch.cpp:301
+#: port/eden/launch.cpp:305
 msgid "The room {0} could not be joined: {1} Choose another in Settings > Online > Multiplayer, or play offline."
 msgstr "Nem sikerült belépni a(z) {0} szobába: {1} Válassz másikat a Beállítások > Online > Többjátékos részben, vagy játssz offline."
 
-#: port/eden/launch.cpp:304
+#: port/eden/launch.cpp:308
 msgid "Lichii could not find the game's file. Is the drive with it plugged in?"
 msgstr "Az Lichii nem találta a játék fájlját. Csatlakoztatva van a meghajtó, amelyen van?"
 
-#: port/eden/launch.cpp:305
+#: port/eden/launch.cpp:309
 msgid "Eden could not find the game's file. Is the drive with it plugged in?"
 msgstr "Az Eden nem találta a játék fájlját. Csatlakoztatva van a meghajtó, amelyen van?"
 
-#: port/eden/launch.cpp:311 port/frontend/shell/settings.cpp:1190 port/frontend/shell/setup.cpp:450
+#: port/eden/launch.cpp:315 port/frontend/shell/settings.cpp:1190 port/frontend/shell/setup.cpp:447
 msgid "prod.keys is missing: Lichii needs your own Switch keys"
 msgstr "Hiányzik a prod.keys: az Lichii-nek szüksége van a saját Switch-kulcsaidra"
 
-#: port/eden/launch.cpp:311 port/frontend/shell/settings.cpp:1207 port/frontend/shell/setup.cpp:426
+#: port/eden/launch.cpp:315 port/frontend/shell/settings.cpp:1207 port/frontend/shell/setup.cpp:423
 msgid "prod.keys is missing: Switch games need it"
 msgstr "A prod.keys hiányzik: nélküle az Eden nem tudja olvasni a Switch-játékokat"
 
 #. a Switch game did not start because the player's keys are older than it; {0} is Eden's game files folder, which has keys/ and firmware/ in it
-#: port/eden/launch.cpp:314
+#: port/eden/launch.cpp:318
 msgid "This game needs newer keys. Dump prod.keys again from your Switch on its latest system version into {0}/keys, and its firmware into {0}/firmware."
 msgstr "Ennek a játéknak újabb kulcsok kellenek, mint a tieid: a játékot vagy a frissítését újabb Switch-rendszerverzióhoz készítették, mint amelyikből a prod.keys fájlod származik. Frissítsd a Switchedet a legújabb rendszerverzióra, és mentsd ki újra a prod.keys fájlt ide: {0}/keys, a firmware-jét pedig ide: {0}/firmware."
 
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:318
+#: port/eden/launch.cpp:322
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
 msgstr "A kulcsaid nem tudták visszafejteni ezt a játékot: a {0}/keys mappában lévő prod.keys fájlból hiányoznak hozzá kulcsok, vagy hibásak, vagy a játék fájlja sérült. Mentsd ki újra a prod.keys fájlt a saját Switchedből, és ellenőrizd a játék fájlját egy számítógépen."
 
 #. a Switch game did not start because its title key is missing (its dump has no ticket); {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:322
+#: port/eden/launch.cpp:326
 msgid "This game's title key is missing. Dump the game again with its ticket, or put your Switch's title.keys in {0}/keys."
 msgstr "Hiányzik a játék címkulcsa: a fájljában nincs ticket. Mentsd ki újra a játékot a ticketjével együtt, vagy tedd a Switched title.keys fájlját ide: {0}/keys."
 
 #. why a Switch 2 game stopped or did not start, in Lichii's own words (English)
-#: port/eden/launch.cpp:329
+#: port/eden/launch.cpp:333
 msgid "The Switch 2 game did not start or stopped: {0}"
 msgstr "A Switch 2-játék nem indult el vagy leállt: {0}"
 
 #. why a Switch game stopped or did not start, in Eden's own words (English)
-#: port/eden/launch.cpp:331
+#: port/eden/launch.cpp:335
 msgid "The Switch game did not start or stopped: {0}"
 msgstr "A Switch-játék nem indult el vagy leállt: {0}"
 
@@ -3947,7 +3947,7 @@ msgid "Update"
 msgstr "Frissítés"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:417 port/frontend/actions.cpp:496 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1103 port/main_ps5.cpp:590
+#: port/frontend/actions.cpp:417 port/frontend/actions.cpp:496 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1099 port/main_ps5.cpp:590
 msgid "DLC"
 msgstr "DLC"
 
@@ -4064,11 +4064,11 @@ msgstr ""
 msgid "The cheat could not be saved: {0}"
 msgstr ""
 
-#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:783 port/frontend/shell/shell.cpp:1925 port/frontend/shell/shell.cpp:2959
+#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:783 port/frontend/shell/shell.cpp:1923 port/frontend/shell/shell.cpp:2966
 msgid "Search"
 msgstr "Keresés"
 
-#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:398 port/frontend/shell/orbit.cpp:466 port/frontend/shell/shell.cpp:1925
+#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:398 port/frontend/shell/orbit.cpp:452 port/frontend/shell/shell.cpp:1923
 msgid "Sort"
 msgstr "Rendezés"
 
@@ -4079,312 +4079,309 @@ msgstr "Lepj meg"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/console_menus.cpp:258 port/frontend/shell/library.cpp:397 port/frontend/shell/shell.cpp:2293 port/frontend/shell/shell.cpp:2313 port/frontend/shell/shell.cpp:2339 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/console_menus.cpp:258 port/frontend/shell/library.cpp:397 port/frontend/shell/shell.cpp:2299 port/frontend/shell/shell.cpp:2319 port/frontend/shell/shell.cpp:2345 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Gyűjtemények"
 
-#: port/frontend/shell/console_menus.cpp:259 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1235 port/frontend/shell/shell.cpp:2282
+#: port/frontend/shell/console_menus.cpp:259 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1235 port/frontend/shell/shell.cpp:2288
 msgid "Updates and DLC"
 msgstr "Frissítések és DLC-k"
 
 #. the Timeline's name under it in the console lists
 #. the view of every console's games on one shelf, a stop of its own in the console lists
-#: port/frontend/shell/console_menus.cpp:260 port/frontend/shell/shell.cpp:1823 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:961
+#: port/frontend/shell/console_menus.cpp:260 port/frontend/shell/shell.cpp:1819 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:959
 msgid "Timeline"
 msgstr "Idővonal"
 
 #. the launcher's tabs
-#: port/frontend/shell/console_menus.cpp:261 port/frontend/shell/shell.cpp:1726
+#: port/frontend/shell/console_menus.cpp:261 port/frontend/shell/shell.cpp:1722
 msgctxt "tab"
 msgid "Settings"
 msgstr "Beállítások"
 
-#: port/frontend/shell/console_menus.cpp:614 port/frontend/shell/console_menus.cpp:629 port/frontend/shell/console_menus.cpp:823 port/frontend/shell/library.cpp:200 port/frontend/shell/library.cpp:230 port/frontend/shell/library.cpp:899 port/frontend/shell/orbit.cpp:399
+#: port/frontend/shell/console_menus.cpp:614 port/frontend/shell/console_menus.cpp:629 port/frontend/shell/console_menus.cpp:823 port/frontend/shell/library.cpp:200 port/frontend/shell/library.cpp:230 port/frontend/shell/library.cpp:899 port/frontend/shell/orbit.cpp:397
 msgid "Play from your 3DS"
 msgstr "Játék a 3DS-edről"
 
-#: port/frontend/shell/console_menus.cpp:781 port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:760 port/frontend/shell/orbit.cpp:367 port/frontend/shell/orbit.cpp:464 port/frontend/shell/shell.cpp:1923 port/frontend/shell/shell.cpp:1929 port/frontend/shell/shell.cpp:1930 port/frontend/shell/shell.cpp:2255 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1322 port/frontend/shell/timeline.cpp:1333
+#: port/frontend/shell/console_menus.cpp:781 port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:760 port/frontend/shell/orbit.cpp:365 port/frontend/shell/orbit.cpp:450 port/frontend/shell/shell.cpp:1921 port/frontend/shell/shell.cpp:1927 port/frontend/shell/shell.cpp:1928 port/frontend/shell/shell.cpp:2261 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1316 port/frontend/shell/timeline.cpp:1327
 msgid "Play"
 msgstr "Játék"
 
 #. the first start's steps, as the bar at the top right names them
-#: port/frontend/shell/firststart.cpp:27 port/frontend/shell/settings.cpp:215 port/frontend/shell/settings.cpp:680 port/frontend/shell/settings.cpp:1005 port/frontend/shell/settings.cpp:1045 port/frontend/shell/settings.cpp:1145 port/frontend/shell/settings.cpp:2336 port/frontend/shell/setup.cpp:800
+#: port/frontend/shell/firststart.cpp:28 port/frontend/shell/settings.cpp:215 port/frontend/shell/settings.cpp:680 port/frontend/shell/settings.cpp:1005 port/frontend/shell/settings.cpp:1045 port/frontend/shell/settings.cpp:1145 port/frontend/shell/settings.cpp:2336 port/frontend/shell/setup.cpp:797
 msgid "Language"
 msgstr "Nyelv"
 
 #. the first start's steps, as the bar at the top right names them
-#: port/frontend/shell/firststart.cpp:27
+#: port/frontend/shell/firststart.cpp:28
 msgid "Covers"
 msgstr ""
 
 #. the first start's steps, as the bar at the top right names them
-#: port/frontend/shell/firststart.cpp:27
+#: port/frontend/shell/firststart.cpp:28
 msgid "Reports"
 msgstr ""
 
 #. the first start's steps, as the bar at the top right names them
-#: port/frontend/shell/firststart.cpp:27
+#: port/frontend/shell/firststart.cpp:28
 msgid "Ready"
 msgstr ""
 
-#. after EmulationStation is picked as the launcher on the first start or in Settings
-#: port/frontend/shell/firststart.cpp:117 port/frontend/shell/orbit.cpp:565 port/frontend/shell/settings.cpp:2450
+#: port/frontend/shell/firststart.cpp:153 port/frontend/shell/settings.cpp:2450
 msgid "EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."
 msgstr "Az EmulationStation a Playtendoh következő indításakor nyílik meg. Indításkor tartsd lenyomva az L1-et ehhez az indítóhoz."
 
-#: port/frontend/shell/firststart.cpp:121 port/frontend/shell/orbit.cpp:571
+#: port/frontend/shell/firststart.cpp:157
 msgid "Downloading EmulationStation. It opens next time Playtendoh starts."
 msgstr ""
 
 #. the first start's setup: Cross on its last step
-#: port/frontend/shell/firststart.cpp:264
+#: port/frontend/shell/firststart.cpp:306
 msgid "Start playing"
 msgstr ""
 
 #. the first start's first question
-#: port/frontend/shell/firststart.cpp:364
+#: port/frontend/shell/firststart.cpp:406
 msgid "Which language?"
 msgstr ""
 
 #. the first start's first question
-#: port/frontend/shell/firststart.cpp:364
+#: port/frontend/shell/firststart.cpp:406
 msgid "Playtendoh speaks your PS5's language. Pick another if you like."
 msgstr ""
 
 #. the first start's languages: a tag on the PS5's own language
-#: port/frontend/shell/firststart.cpp:384 port/frontend/shell/pages.cpp:1326
+#: port/frontend/shell/firststart.cpp:426 port/frontend/shell/pages.cpp:1326
 msgid "PS5"
 msgstr "PS5"
 
-#: port/frontend/shell/firststart.cpp:401
+#: port/frontend/shell/firststart.cpp:443
 msgid "Change it later in Settings > Language."
 msgstr ""
 
 #. the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
-#: port/frontend/shell/firststart.cpp:407
+#: port/frontend/shell/firststart.cpp:449
 msgid "How do you want to browse your games?"
 msgstr ""
 
 #. the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
-#: port/frontend/shell/firststart.cpp:407
+#: port/frontend/shell/firststart.cpp:449
 msgid "Your games, saves and settings are the same in each."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:414 port/frontend/shell/orbit.cpp:802 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1573
+#: port/frontend/shell/firststart.cpp:456 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/settings.cpp:1573
 msgid "Classic"
 msgstr "Klasszikus"
 
-#: port/frontend/shell/firststart.cpp:414 port/frontend/shell/orbit.cpp:802
+#: port/frontend/shell/firststart.cpp:456
 msgid "One console at a time. L1 and R1 switch consoles. Recently played on top, all games below."
 msgstr "Egyszerre egy konzol a körhintáról; L1 és R1 forgatja. Fent Legutóbb játszott, alul minden játék listában."
 
-#: port/frontend/shell/firststart.cpp:415 port/frontend/shell/orbit.cpp:804 port/frontend/shell/settings.cpp:1573
+#: port/frontend/shell/firststart.cpp:457 port/frontend/shell/settings.cpp:1573
 msgid "Orbit"
 msgstr "Orbit"
 
-#: port/frontend/shell/firststart.cpp:415 port/frontend/shell/orbit.cpp:805
+#: port/frontend/shell/firststart.cpp:457
 msgid "Turn the dial to pick a console. The centre shows what you played lately on any console."
 msgstr "Forgasd a tárcsát a konzol kiválasztásához; a közepén az van, amivel legutóbb játszottál, minden konzolon. A kijelölt játék kitölti a hátteret."
 
 #. the first start's layouts: Console, a look for each console inspired by its menu (a shelf where it had none)
 #. the third layout of the Library (Settings > Launcher > Layout): each console drawn as its own menu
-#: port/frontend/shell/firststart.cpp:417 port/frontend/shell/orbit.cpp:807 port/frontend/shell/settings.cpp:1575
+#: port/frontend/shell/firststart.cpp:459 port/frontend/shell/settings.cpp:1575
 msgctxt "layout"
 msgid "Console"
 msgstr "Konzol"
 
 #. the first start's layouts: Console, a look for each console inspired by its menu (a shelf where it had none)
-#: port/frontend/shell/firststart.cpp:417 port/frontend/shell/orbit.cpp:807
+#: port/frontend/shell/firststart.cpp:459
 msgid "A look for each console, from the Switch 2 to the NES: inspired by its own menu, or a shelf if it had none."
 msgstr "Saját megjelenés minden konzolnak a Switch 2-től a NES-ig: a menüje ihlette, vagy egy polc, ha nem volt menüje."
 
 #. the first start's layouts: EmulationStation, downloaded when the setup is done
-#. the last launcher of the first start's question, where the app has ES-DE
 #. What's new in 6.0: EmulationStation (ES-DE) as a launcher, downloaded when chosen
-#: port/frontend/shell/firststart.cpp:419 port/frontend/shell/orbit.cpp:811 port/frontend/shell/settings.cpp:1577 port/frontend/shell/settings.cpp:1604 port/frontend/shell/whatsnew.cpp:38
+#: port/frontend/shell/firststart.cpp:461 port/frontend/shell/settings.cpp:1577 port/frontend/shell/settings.cpp:1604 port/frontend/shell/whatsnew.cpp:38
 msgid "EmulationStation"
 msgstr "EmulationStation"
 
 #. the first start's layouts: EmulationStation, downloaded when the setup is done
-#: port/frontend/shell/firststart.cpp:419
+#: port/frontend/shell/firststart.cpp:461
 msgid "ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:448
+#: port/frontend/shell/firststart.cpp:490
 msgid "Change it later in Settings > Launcher > Layout."
 msgstr ""
 
 #. the first start's question: covers flat, or as 3D boxes with a spine
-#: port/frontend/shell/firststart.cpp:454
+#: port/frontend/shell/firststart.cpp:496
 msgid "How should covers look?"
 msgstr ""
 
 #. the first start's question: covers flat, or as 3D boxes with a spine
-#: port/frontend/shell/firststart.cpp:454
+#: port/frontend/shell/firststart.cpp:496
 msgid "As flat pictures, or as boxes on a shelf."
 msgstr ""
 
 #. the first start's covers question: the two choices
-#: port/frontend/shell/firststart.cpp:495
+#: port/frontend/shell/firststart.cpp:537
 msgid "Flat"
 msgstr ""
 
 #. the first start's covers question: the two choices
-#: port/frontend/shell/firststart.cpp:495
+#: port/frontend/shell/firststart.cpp:537
 msgid "3D boxes"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:497
+#: port/frontend/shell/firststart.cpp:539
 msgid "Each game's cover as a picture. Shows the most games at once."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:498
+#: port/frontend/shell/firststart.cpp:540
 msgid "Each game as its box, with the spine. Covers come from GameTDB."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:502
+#: port/frontend/shell/firststart.cpp:544
 msgid "Change it later in Settings > Launcher > 3D box art."
 msgstr ""
 
 #. the first start's question: which of the PS5's buttons is a Nintendo controller's A
-#: port/frontend/shell/firststart.cpp:508
+#: port/frontend/shell/firststart.cpp:550
 msgid "Which button is A?"
 msgstr ""
 
 #. the first start's question: which of the PS5's buttons is a Nintendo controller's A
-#: port/frontend/shell/firststart.cpp:508
+#: port/frontend/shell/firststart.cpp:550
 msgid "For every game. In Playtendoh's menus, Cross always chooses."
 msgstr ""
 
 #. the first start's buttons question: the two choices
-#: port/frontend/shell/firststart.cpp:542
+#: port/frontend/shell/firststart.cpp:584
 msgid "Circle is A"
 msgstr ""
 
 #. the first start's buttons question: the two choices
-#: port/frontend/shell/firststart.cpp:542
+#: port/frontend/shell/firststart.cpp:584
 msgid "Cross is A"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:544
+#: port/frontend/shell/firststart.cpp:586
 msgid "Where A is on a Nintendo controller: on the right."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:544
+#: port/frontend/shell/firststart.cpp:586
 msgid "Where most PlayStation games confirm: at the bottom."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:548
+#: port/frontend/shell/firststart.cpp:590
 msgid "Change it later in each system's Controls."
 msgstr ""
 
-#. the first start's question: whether the app may send reports of how games run to the project
-#: port/frontend/shell/firststart.cpp:553 port/frontend/shell/reports.cpp:75
+#: port/frontend/shell/firststart.cpp:595
 msgid "Help Playtendoh get better?"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:554
+#: port/frontend/shell/firststart.cpp:596
 msgid "When a game ends, Playtendoh can send a short report on how it ran. Nothing is sent while you play."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:565 port/frontend/shell/reports.cpp:131
+#: port/frontend/shell/firststart.cpp:607
 msgid "Yes, send reports"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:565 port/frontend/shell/reports.cpp:131
+#: port/frontend/shell/firststart.cpp:607
 msgid "Not now"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:567
+#: port/frontend/shell/firststart.cpp:609
 msgid "The game, how it ran and its settings, to fix problems and grow the list of working games."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:568
+#: port/frontend/shell/firststart.cpp:610
 msgid "Nothing is sent. You can turn it on any time."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:583
+#: port/frontend/shell/firststart.cpp:625
 msgid "What a report never has"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:585
+#: port/frontend/shell/firststart.cpp:627
 msgid "Your PSN name or ID, your console's serial or addresses, your accounts, folders, saves or game list."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:586
+#: port/frontend/shell/firststart.cpp:628
 msgid "Scan the code for every field a report has."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:588
+#: port/frontend/shell/firststart.cpp:630
 msgid "Change it later in Settings > Accounts and updates > Send reports."
 msgstr ""
 
 #. the first start's last step: a summary, nothing to answer
-#: port/frontend/shell/firststart.cpp:595
+#: port/frontend/shell/firststart.cpp:637
 msgid "You're ready to play"
 msgstr ""
 
 #. the first start's last step: a summary, nothing to answer
-#: port/frontend/shell/firststart.cpp:595
+#: port/frontend/shell/firststart.cpp:637
 msgid "Almost ready"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:596
+#: port/frontend/shell/firststart.cpp:638
 msgid "Everything Playtendoh needs is here."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:597
+#: port/frontend/shell/firststart.cpp:639
 msgid "One thing to sort out before some games will play."
 msgid_plural "{0} things to sort out before some games will play."
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/firststart.cpp:611
+#: port/frontend/shell/firststart.cpp:653
 msgid "Your games"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:617 port/frontend/shell/timeline.cpp:1141 port/frontend/shell/timeline.cpp:1369
+#: port/frontend/shell/firststart.cpp:659 port/frontend/shell/timeline.cpp:1139 port/frontend/shell/timeline.cpp:1363
 msgid "No games yet"
 msgstr "Még nincsenek játékok"
 
-#: port/frontend/shell/firststart.cpp:619
+#: port/frontend/shell/firststart.cpp:661
 msgid "Copy your games to the PS5 or a USB drive, each console's in its own folder. They show up the next time you open its library. Settings > Game files says where each one goes."
 msgstr ""
 
 #. how many games the Library has
-#: port/frontend/shell/firststart.cpp:633 port/frontend/shell/library.cpp:775 port/frontend/shell/orbit.cpp:330 port/frontend/shell/pages.cpp:1403 port/frontend/shell/shell.cpp:1828 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:967 port/frontend/shell/timeline.cpp:1124 port/frontend/shell/timeline.cpp:1369
+#: port/frontend/shell/firststart.cpp:675 port/frontend/shell/library.cpp:775 port/frontend/shell/orbit.cpp:329 port/frontend/shell/pages.cpp:1403 port/frontend/shell/shell.cpp:1824 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:965 port/frontend/shell/timeline.cpp:1122 port/frontend/shell/timeline.cpp:1363
 msgid "{0} game"
 msgid_plural "{0} games"
 msgstr[0] "{0} játék"
 msgstr[1] "{0} játék"
 
-#: port/frontend/shell/firststart.cpp:639
+#: port/frontend/shell/firststart.cpp:681
 msgid "{0} game found. Add more any time: each console has its own folder."
 msgid_plural "{0} games found. Add more any time: each console has its own folder."
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/firststart.cpp:645
+#: port/frontend/shell/firststart.cpp:687
 msgid "Checked"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:645
+#: port/frontend/shell/firststart.cpp:687
 msgid "Before you play"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:653
+#: port/frontend/shell/firststart.cpp:695
 msgid "Storage and game speed are fine"
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:679
+#: port/frontend/shell/firststart.cpp:721
 msgid "EmulationStation downloads when you start (about 850 MB). It opens next time Playtendoh starts."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:693
+#: port/frontend/shell/firststart.cpp:735
 msgid "Scan it for how, on your phone."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:699
+#: port/frontend/shell/firststart.cpp:741
 msgid "Settings > Setup check has the details any time."
 msgstr ""
 
@@ -4405,7 +4402,7 @@ msgstr[1] "{0} DLC"
 msgid "Experimental"
 msgstr "Kísérleti"
 
-#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2291
+#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2297
 msgid "Favourite"
 msgstr "Kedvenc"
 
@@ -4419,7 +4416,7 @@ msgstr[1] "Grafikus csomagok · {0} bekapcsolva"
 msgid "Game settings · custom"
 msgstr "Játékbeállítások · egyéni"
 
-#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2274
+#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2280
 msgid "Game settings"
 msgstr "Játékbeállítások"
 
@@ -4472,7 +4469,7 @@ msgid "Format"
 msgstr "Formátum"
 
 #. under a QR code on the Timeline's museum label: it opens the game's manual on a phone
-#: port/frontend/shell/hub.cpp:310 port/frontend/shell/hub.cpp:316 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/timeline.cpp:1203 port/frontend/shell/timeline.cpp:1377
+#: port/frontend/shell/hub.cpp:310 port/frontend/shell/hub.cpp:316 port/frontend/shell/porpoise_rows.cpp:367 port/frontend/shell/porpoise_rows.cpp:379 port/frontend/shell/porpoise_rows.cpp:391 port/frontend/shell/porpoise_rows.cpp:403 port/frontend/shell/timeline.cpp:1203 port/frontend/shell/timeline.cpp:1371
 msgid "Manual"
 msgstr ""
 
@@ -4542,7 +4539,7 @@ msgstr[1] "{0} telepítve"
 msgid "Everything found is installed already"
 msgstr "Minden talált elem már telepítve van"
 
-#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3142
+#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3149
 msgid "Stopping…"
 msgstr "Leállítás…"
 
@@ -4550,7 +4547,7 @@ msgstr "Leállítás…"
 msgid "Stop"
 msgstr "Leállítás"
 
-#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1298 port/frontend/shell/shell.cpp:1961
+#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1298 port/frontend/shell/shell.cpp:1959
 msgid "Install"
 msgstr "Telepítés"
 
@@ -4559,7 +4556,7 @@ msgstr "Telepítés"
 msgid "Install every new one ({0})"
 msgstr "Minden új telepítése ({0})"
 
-#: port/frontend/shell/installs.cpp:329 port/frontend/shell/library.cpp:198 port/frontend/shell/pages.cpp:1305 port/frontend/shell/setup.cpp:243 port/frontend/shell/setup.cpp:273
+#: port/frontend/shell/installs.cpp:329 port/frontend/shell/library.cpp:198 port/frontend/shell/pages.cpp:1305 port/frontend/shell/setup.cpp:240 port/frontend/shell/setup.cpp:270
 msgid "Choose a folder"
 msgstr "Mappa választása"
 
@@ -4586,7 +4583,7 @@ msgstr[1] "{0} új telepíthető."
 msgid "Everything found is installed."
 msgstr "Minden talált elem telepítve van."
 
-#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:267 port/frontend/shell/settings.cpp:291 port/frontend/shell/shares.cpp:535 port/frontend/shell/shell.cpp:3101
+#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:267 port/frontend/shell/settings.cpp:291 port/frontend/shell/shares.cpp:535 port/frontend/shell/shell.cpp:3108
 msgid "Game files"
 msgstr "Játékfájlok"
 
@@ -4688,7 +4685,7 @@ msgstr "Megjelenés éve"
 msgid "How it runs"
 msgstr "Hogyan fut"
 
-#: port/frontend/shell/library.cpp:157 port/frontend/shell/setup.cpp:596
+#: port/frontend/shell/library.cpp:157 port/frontend/shell/setup.cpp:593
 msgid "Setup"
 msgstr "Beüzemelés"
 
@@ -4704,7 +4701,7 @@ msgstr "Beüzemelési ellenőrzés"
 msgid "Diagnostics"
 msgstr "Diagnosztika"
 
-#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1330 port/frontend/shell/shell.cpp:3132
+#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1326 port/frontend/shell/shell.cpp:3139
 msgid "Getting ready"
 msgstr "A Cemu indul"
 
@@ -4730,7 +4727,7 @@ msgstr "Ide kerülnek a játékaid"
 
 #. {0} is the games folder
 #. {1} is Eden's game files folder, which has keys/ and firmware/ in it
-#: port/frontend/shell/library.cpp:184 port/frontend/shell/library.cpp:193 port/frontend/shell/setup.cpp:252
+#: port/frontend/shell/library.cpp:184 port/frontend/shell/library.cpp:193 port/frontend/shell/setup.cpp:249
 msgid "Put this system's games in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too."
 msgstr "Tedd ennek a rendszernek a játékait ide: {0}, vagy válassz bármilyen mappát, amit a PS5 olvasni tud, például egy USB-meghajtón. Az almappákban is keres, négy szint mélységig."
 
@@ -4747,11 +4744,11 @@ msgstr "Tedd a DS-játékaidat (.nds, önállóan vagy .zip, .7z vagy .rar arch�
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "A Switch 2-játékok mappáit ide tedd: {0}; mindegyikben legyen exefs/main és romfs/ (vagy base/exefs/main és romfs/). A frissítések maradjanak a játék mappájában."
 
-#: port/frontend/shell/library.cpp:190 port/frontend/shell/setup.cpp:453 port/main_ps5.cpp:592
+#: port/frontend/shell/library.cpp:190 port/frontend/shell/setup.cpp:450 port/main_ps5.cpp:592
 msgid "Put your own prod.keys in {0}/keys. Playtendoh and Lichii do not include keys."
 msgstr "Tedd a saját prod.keys fájlodat ide: {0}/keys. A Playtendoh és az Lichii nem tartalmaz kulcsokat."
 
-#: port/frontend/shell/library.cpp:191 port/frontend/shell/setup.cpp:461 port/main_ps5.cpp:594
+#: port/frontend/shell/library.cpp:191 port/frontend/shell/setup.cpp:458 port/main_ps5.cpp:594
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendoh and Lichii do not include firmware."
 msgstr "Tedd a saját Switch-firmwarefájljaidat ide: {0}/firmware. Sem a Playtendoh, sem az Lichii nem tartalmaz firmware-t."
 
@@ -4769,7 +4766,7 @@ msgid "How about {0}?"
 msgstr "Mit szólnál ehhez: {0}?"
 
 #. the launcher's tabs
-#: port/frontend/shell/library.cpp:398 port/frontend/shell/library.cpp:770 port/frontend/shell/shell.cpp:1726 port/frontend/shell/shell.cpp:2313
+#: port/frontend/shell/library.cpp:398 port/frontend/shell/library.cpp:770 port/frontend/shell/shell.cpp:1722 port/frontend/shell/shell.cpp:2319
 msgctxt "tab"
 msgid "Library"
 msgstr "Könyvtár"
@@ -4789,7 +4786,7 @@ msgstr "Ezen a héten"
 msgid "Earlier"
 msgstr "Korábban"
 
-#: port/frontend/shell/library.cpp:764 port/frontend/shell/orbit.cpp:368 port/frontend/shell/orbit.cpp:467 port/frontend/shell/shell.cpp:1923 port/frontend/shell/shell.cpp:1929 port/frontend/shell/shell.cpp:1930 port/frontend/shell/shell.cpp:1932
+#: port/frontend/shell/library.cpp:764 port/frontend/shell/orbit.cpp:366 port/frontend/shell/orbit.cpp:453 port/frontend/shell/shell.cpp:1921 port/frontend/shell/shell.cpp:1927 port/frontend/shell/shell.cpp:1928 port/frontend/shell/shell.cpp:1930
 msgid "Options"
 msgstr "Opciók"
 
@@ -4811,7 +4808,7 @@ msgid "Sort: {0}"
 msgstr "Rendezés: {0}"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:813 port/frontend/shell/shell.cpp:2310
+#: port/frontend/shell/library.cpp:813 port/frontend/shell/shell.cpp:2316
 msgctxt "filter"
 msgid "All"
 msgstr "Mind"
@@ -4858,128 +4855,54 @@ msgid "Artic Base, over your network"
 msgstr "Artic Base, a hálózatodon át"
 
 #. Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
-#: port/frontend/shell/orbit.cpp:309 port/frontend/shell/orbit.cpp:457
+#: port/frontend/shell/orbit.cpp:308 port/frontend/shell/orbit.cpp:443
 msgid "Home"
 msgstr "Kezdőlap"
 
 #. Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
-#: port/frontend/shell/orbit.cpp:309
+#: port/frontend/shell/orbit.cpp:308
 msgid "Console {0} of {1}"
 msgstr "{0}. konzol / {1}"
 
-#: port/frontend/shell/orbit.cpp:310 port/frontend/shell/shell.cpp:1892
+#: port/frontend/shell/orbit.cpp:309 port/frontend/shell/shell.cpp:1888
 msgid "Continue"
 msgstr "Tovább"
 
 #. under Orbit's Home: what its row shows
-#: port/frontend/shell/orbit.cpp:318
+#: port/frontend/shell/orbit.cpp:317
 msgid "Recently played on every console"
 msgstr "A legutóbb játszott játékaid minden konzolon"
 
-#: port/frontend/shell/orbit.cpp:332 port/frontend/shell/shell.cpp:1113 port/frontend/shell/timeline.cpp:1302 port/frontend/shell/timeline.cpp:1366
+#: port/frontend/shell/orbit.cpp:331 port/frontend/shell/shell.cpp:1109 port/frontend/shell/timeline.cpp:1303 port/frontend/shell/timeline.cpp:1360
 msgid "{0} h played"
 msgid_plural "{0} h played"
 msgstr[0] "{0} óra játék"
 msgstr[1] "{0} óra játék"
 
 #. a game's chip in Orbit: {0} is when, as "yesterday" or "3 days ago"
-#: port/frontend/shell/orbit.cpp:360 port/frontend/shell/timeline.cpp:1224 port/frontend/shell/timeline.cpp:1418
+#: port/frontend/shell/orbit.cpp:358 port/frontend/shell/timeline.cpp:1224 port/frontend/shell/timeline.cpp:1412
 msgid "Last played {0}"
 msgstr "Legutóbb játszva: {0}"
 
 #. Orbit's Home before any game was played
-#: port/frontend/shell/orbit.cpp:372
+#: port/frontend/shell/orbit.cpp:370
 msgid "The games you play show up here."
 msgstr "Itt jelennek meg a játékok, amelyekkel játszol."
 
 #. Orbit's hints: L1 and R1 turn its dial
-#: port/frontend/shell/orbit.cpp:456
+#: port/frontend/shell/orbit.cpp:442
 msgid "Back to the dial"
 msgstr ""
 
 #. Orbit's hints: L1 and R1 turn its dial
-#: port/frontend/shell/orbit.cpp:456
+#: port/frontend/shell/orbit.cpp:442
 msgid "Turn the dial"
 msgstr "Forgasd a tárcsát"
 
 #. the hint for L2 and R2, which go to the Library and Settings tabs
-#: port/frontend/shell/orbit.cpp:469 port/frontend/shell/shell.cpp:1871
+#: port/frontend/shell/orbit.cpp:455 port/frontend/shell/shell.cpp:1867
 msgid "Library or Settings"
 msgstr ""
-
-#: port/frontend/shell/orbit.cpp:787 port/frontend/shell/reports.cpp:73 port/frontend/shell/settings.cpp:1685
-msgid "Make it yours"
-msgstr "Tedd a sajátoddá"
-
-#. the first start's question: the layouts of the Library, Classic, Orbit and Console
-#: port/frontend/shell/orbit.cpp:789
-msgid "How should your games be laid out?"
-msgstr "Hogyan legyenek elrendezve a játékaid?"
-
-#: port/frontend/shell/orbit.cpp:791
-msgid "You can change it any time in Settings > Launcher > Layout. Your games, settings and saves stay the same."
-msgstr "Válassz most. Bármikor válthatsz a Beállítások > Indító > Elrendezés menüben, és a játékaid, beállításaid és mentéseid változatlanok maradnak."
-
-#: port/frontend/shell/orbit.cpp:803
-msgid "Good for big libraries on a few consoles"
-msgstr "Nagy könyvtárakhoz, kevés konzolon"
-
-#: port/frontend/shell/orbit.cpp:804
-msgid "New"
-msgstr "Újdonság a 6.0-ban"
-
-#: port/frontend/shell/orbit.cpp:806
-msgid "Good for playing across many consoles"
-msgstr "Sok konzolon való játékhoz"
-
-#. the first start's layout question: who Console suits
-#: port/frontend/shell/orbit.cpp:809
-msgid "Good for playing each console as you remember it"
-msgstr "Ha minden konzolon úgy játszanál, ahogy emlékszel rá"
-
-#: port/frontend/shell/orbit.cpp:812
-msgid "ES-DE's menus and themes for the same games. Games still play here with their settings, saves and in-game menu."
-msgstr "Az ES-DE menüi és témái ugyanazokon a játékokon, minden konzol külön rendszerként. A játékok itt futnak, a beállításaikkal, mentéseikkel és játék közbeni menüjükkel."
-
-#: port/frontend/shell/orbit.cpp:813
-msgid "Good if you know ES-DE from other devices"
-msgstr "Jó, ha más eszközökről ismered az ES-DE-t"
-
-#. the button of the first start's question: {0} is the layout in focus, Classic, Orbit or Console
-#: port/frontend/shell/orbit.cpp:856
-msgid "Use {0}"
-msgstr "{0} használata"
-
-#: port/frontend/shell/orbit.cpp:857
-msgid "Download {0} MB"
-msgstr ""
-
-#: port/frontend/shell/orbit.cpp:858
-msgid "Download ES-DE"
-msgstr ""
-
-#. the first start's layout question: Triangle turns the covers flat or into 3D boxes
-#: port/frontend/shell/orbit.cpp:865
-msgid "Box art: 3D"
-msgstr "Borítók: 3D"
-
-#. the first start's layout question: Triangle turns the covers flat or into 3D boxes
-#: port/frontend/shell/orbit.cpp:865
-msgid "Box art: flat"
-msgstr "Borítók: lapos"
-
-#: port/frontend/shell/orbit.cpp:877
-msgid "ES-DE is a separate download of about {0} MB. Cross again to download it, Circle to cancel. Playtendoh's own launcher opens until it's in."
-msgstr ""
-
-#: port/frontend/shell/orbit.cpp:878
-msgid "Hold L1 while Playtendoh starts to use its own launcher. Switch back any time in Settings > Launcher > Layout."
-msgstr "A Playtendoh saját indítójához tartsd lenyomva az L1-et indításkor. A Beállítások > Indító > Elrendezés menüben bármikor visszaválthatsz."
-
-#. the first start's layout question, under Classic's, Orbit's and Console's cards
-#: port/frontend/shell/orbit.cpp:880
-msgid "Each has the Timeline, every console's games on one shelf, after the last console."
-msgstr "Mindegyikben ott az Idővonal: minden konzol játékai egy polcon, az utolsó konzol után."
 
 #: port/frontend/shell/pages.cpp:307
 msgid "Cross turns a pack on or off. Right shows its presets. Changes apply next time the game starts."
@@ -5005,7 +4928,7 @@ msgstr "Ennek a csomagnak nincs leírása."
 msgid "No presets"
 msgstr "Nincsenek előbeállítások"
 
-#: port/frontend/shell/pages.cpp:362 port/frontend/shell/shell.cpp:1951
+#: port/frontend/shell/pages.cpp:362 port/frontend/shell/shell.cpp:1949
 msgid "Presets"
 msgstr "Előbeállítások"
 
@@ -5302,23 +5225,23 @@ msgstr "Megszakítva. A másolt fájlok törlődtek, az ugyanannak a címnek a k
 msgid "Cancelled. The previous install is unchanged."
 msgstr "Megszakítva. A korábbi telepítés olyan, amilyen volt."
 
-#: port/frontend/shell/pages.cpp:1299 port/frontend/shell/pages.cpp:1300 port/frontend/shell/setup.cpp:242 port/frontend/shell/setup.cpp:251
+#: port/frontend/shell/pages.cpp:1299 port/frontend/shell/pages.cpp:1300 port/frontend/shell/setup.cpp:239 port/frontend/shell/setup.cpp:248
 msgid "{0} games"
 msgstr "{0}-játékok"
 
-#: port/frontend/shell/pages.cpp:1301 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:271
+#: port/frontend/shell/pages.cpp:1301 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:268
 msgid "3DS games"
 msgstr "3DS-játékok"
 
-#: port/frontend/shell/pages.cpp:1302 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:271
+#: port/frontend/shell/pages.cpp:1302 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:268
 msgid "DS games"
 msgstr "DS-játékok"
 
-#: port/frontend/shell/pages.cpp:1303 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:271
+#: port/frontend/shell/pages.cpp:1303 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:268
 msgid "Switch games"
 msgstr "Switch-játékok"
 
-#: port/frontend/shell/pages.cpp:1304 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:271
+#: port/frontend/shell/pages.cpp:1304 port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:268
 msgid "Wii U games"
 msgstr "Wii U-játékok"
 
@@ -5436,7 +5359,7 @@ msgstr "Nincs (a melonDS beépített BIOS-a a legtöbb játékot futtatja)"
 msgid "Missing (only .wud/.wux need it)"
 msgstr "Hiányzik (csak .wud/.wux esetén kell)"
 
-#: port/frontend/shell/pages.cpp:1448 port/frontend/shell/shell.cpp:2843 port/frontend/shell/shell.cpp:2870
+#: port/frontend/shell/pages.cpp:1448 port/frontend/shell/shell.cpp:2849 port/frontend/shell/shell.cpp:2876
 msgid "In use"
 msgstr "Használatban"
 
@@ -5486,7 +5409,7 @@ msgstr "Kapcsolódás: {0}"
 msgid "Artic Setup Tool"
 msgstr "Artic Setup Tool"
 
-#: port/frontend/shell/pages.cpp:1630 port/frontend/shell/pages.cpp:1641 port/frontend/shell/settings.cpp:1446 port/frontend/shell/setup.cpp:342
+#: port/frontend/shell/pages.cpp:1630 port/frontend/shell/pages.cpp:1641 port/frontend/shell/settings.cpp:1446 port/frontend/shell/setup.cpp:339
 msgid "Artic Base"
 msgstr "Artic Base"
 
@@ -6020,7 +5943,7 @@ msgstr ""
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
 #. Settings > Launcher: a row that opens Larger text, High contrast, Reduce motion and Hold to confirm
-#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:901 port/frontend/shell/settings.cpp:1097 port/frontend/shell/settings.cpp:1136 port/frontend/shell/settings.cpp:1656 port/frontend/shell/settings_across.cpp:297 port/frontend/shell/settings_across.cpp:581 port/frontend/shell/shell.cpp:1943 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:901 port/frontend/shell/settings.cpp:1097 port/frontend/shell/settings.cpp:1136 port/frontend/shell/settings.cpp:1656 port/frontend/shell/settings_across.cpp:303 port/frontend/shell/settings_across.cpp:598 port/frontend/shell/shell.cpp:1941 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "Alapértelmezett"
 
@@ -6652,7 +6575,7 @@ msgstr "Mikrofon"
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2266
+#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2272
 msgid "Resume where you left off"
 msgstr "Folytatás ott, ahol abbahagytad"
 
@@ -7028,7 +6951,7 @@ msgstr ""
 msgid "D-pad right"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3075 port/frontend/shell/shell.cpp:3113
+#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3082 port/frontend/shell/shell.cpp:3120
 msgid "Select"
 msgstr "Kiválasztás"
 
@@ -7465,50 +7388,6 @@ msgstr ""
 msgid "Moved to {0}"
 msgstr ""
 
-#: port/frontend/shell/reports.cpp:77
-msgid "When a game ends, Playtendoh can send a short report on how it ran, to help fix problems and grow the list of working games. It has nothing about you, and nothing is sent while you play."
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:88
-msgid "What a report has"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:89
-msgid "The game and its console, how it ended, and for how long"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:89
-msgid "The settings it ran with, and the PS5's firmware and model"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:90
-msgid "The last lines of Playtendoh's log, with addresses and folder names removed"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:91
-msgid "What it never has"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:92
-msgid "Your PSN name or ID, your console's serial, its IP or MAC address"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:93
-msgid "Your RetroAchievements and SteamGridDB accounts, room names, nicknames and Wi-Fi names"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:93
-msgid "Your folders, your saves and your game list"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:123
-msgid "Every field a report has"
-msgstr ""
-
-#: port/frontend/shell/reports.cpp:130
-msgid "You can change this any time in Settings > Online. Turning it off deletes the reports waiting to be sent."
-msgstr ""
-
 #: port/frontend/shell/settings.cpp:56
 msgid "Japan"
 msgstr "Japán"
@@ -7702,7 +7581,7 @@ msgstr ""
 msgid "Where this system's games are."
 msgstr ""
 
-#: port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:352 port/frontend/shell/shell.cpp:2277
+#: port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:352 port/frontend/shell/shell.cpp:2283
 msgid "Saves"
 msgstr "Mentések"
 
@@ -7896,7 +7775,7 @@ msgstr "Telepítve: {0}"
 msgid "{0}: Cross to install"
 msgstr "{0}: kereszt a telepítéshez"
 
-#: port/frontend/shell/settings.cpp:413 port/frontend/shell/settings.cpp:1471 port/frontend/shell/settings.cpp:1594 port/frontend/shell/shell.cpp:3016
+#: port/frontend/shell/settings.cpp:413 port/frontend/shell/settings.cpp:1471 port/frontend/shell/settings.cpp:1594 port/frontend/shell/shell.cpp:3023
 msgid "Downloading…"
 msgstr "Letöltés…"
 
@@ -8862,7 +8741,7 @@ msgstr "Azokhoz a DS-játékokhoz, amelyek egy GBA-játékot olvasnak a második
 msgid "Put the GBA game in {0}/slot2 named like the DS game, ending .gba, with its .sav if it has one. Its save is then kept in {0}/slot2-saves; your files are not changed. Applies to the next game."
 msgstr "Tedd a GBA-játékot a {0}/slot2 mappába a DS-játék fájlnevével, .gba végződéssel, és mellé a .sav fájlját, ha van. A kazetta mentése ezután a {0}/slot2-saves mappában van, az oda tett fájljaid pedig sosem változnak. Az a DS-játék, amelyhez nincs ott kazetta, üres foglalattal indul. A következő játéktól érvényes."
 
-#: port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:271 port/main_ps5.cpp:586 port/main_ps5.cpp:589 port/main_ps5.cpp:590
+#: port/frontend/shell/settings.cpp:1166 port/frontend/shell/setup.cpp:268 port/main_ps5.cpp:586 port/main_ps5.cpp:589 port/main_ps5.cpp:590
 msgid "Switch 2 games"
 msgstr "Switch 2-játékok"
 
@@ -8931,7 +8810,7 @@ msgstr "Hiányzik"
 msgid "Keys and firmware"
 msgstr "Kulcsok és firmware"
 
-#: port/frontend/shell/settings.cpp:1191 port/frontend/shell/setup.cpp:458
+#: port/frontend/shell/settings.cpp:1191 port/frontend/shell/setup.cpp:455
 msgid "Firmware is missing: some games need it"
 msgstr "Hiányzik a firmware: néhány játéknak szüksége van rá"
 
@@ -8947,7 +8826,7 @@ msgstr "Tedd a saját prod.keys fájlodat ide: {0}/keys. Sem a Playtendoh, sem a
 msgid "Put your own Switch firmware files in {0}/firmware. Neither app includes firmware."
 msgstr "A saját Switch-firmwarefájljaidat ide tedd: {0}/firmware. Egyik alkalmazás sem tartalmaz firmware-t."
 
-#: port/frontend/shell/settings.cpp:1208 port/frontend/shell/setup.cpp:436
+#: port/frontend/shell/settings.cpp:1208 port/frontend/shell/setup.cpp:433
 msgid "No firmware yet: many games need it to start"
 msgstr "Még nincs firmware: sok játéknak kell az induláshoz"
 
@@ -8955,11 +8834,11 @@ msgstr "Még nincs firmware: sok játéknak kell az induláshoz"
 msgid "Your keys are ready."
 msgstr "Az Eden tudja olvasni a játékaidat."
 
-#: port/frontend/shell/settings.cpp:1210 port/frontend/shell/setup.cpp:429
+#: port/frontend/shell/settings.cpp:1210 port/frontend/shell/setup.cpp:426
 msgid "Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendoh does not include keys."
 msgstr "Az Eden a saját konzolod kulcsaival olvassa a Switch-játékokat: a Switchedből kimentett prod.keys (és title.keys) ide: {0}/keys. A Playtendoh nem tartalmaz kulcsokat."
 
-#: port/frontend/shell/settings.cpp:1213 port/frontend/shell/setup.cpp:439
+#: port/frontend/shell/settings.cpp:1213 port/frontend/shell/setup.cpp:436
 msgid "Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendoh does not include firmware."
 msgstr "Sok Switch-játéknak kellenek a konzol saját rendszerfájljai: a firmware-je .nca fájljai, a Switchedből kimentve, ide: {0}/firmware. A Playtendoh nem tartalmaz firmware-t."
 
@@ -8981,11 +8860,11 @@ msgstr "Játékok számítógépen vagy NAS-on, SMB-n vagy NFS-en."
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
 msgstr "Egy Windows, macOS vagy Linux rendszerű számítógép vagy egy NAS által megosztott mappa, ott olvasva, ahol van: add hozzá itt, majd válassz rajta játékmappát a mappaböngészővel, ahol minden megosztás egy fül. Soha semmi nem íródik rá; a mentések és a telepítések a PS5-ön maradnak. Wii U-játékokhoz a kábel jobb, mint a Wi-Fi."
 
-#: port/frontend/shell/settings.cpp:1228 port/frontend/shell/setup.cpp:315
+#: port/frontend/shell/settings.cpp:1228 port/frontend/shell/setup.cpp:312
 msgid "Wii U disc keys"
 msgstr "Wii U-lemezkulcsok"
 
-#: port/frontend/shell/settings.cpp:1228 port/frontend/shell/setup.cpp:321
+#: port/frontend/shell/settings.cpp:1228 port/frontend/shell/setup.cpp:318
 msgid "keys.txt found"
 msgstr "keys.txt megtalálva"
 
@@ -8994,12 +8873,12 @@ msgid "Only encrypted .wud and .wux need them."
 msgstr "Csak a titkosított .wud és .wux fájlokhoz kellenek."
 
 #. the Setup check, Wii U disc keys: {0} is how many keys keys.txt holds
-#: port/frontend/shell/settings.cpp:1229 port/frontend/shell/setup.cpp:318
+#: port/frontend/shell/settings.cpp:1229 port/frontend/shell/setup.cpp:315
 msgid "keys.txt is missing: only encrypted .wud and .wux need it"
 msgstr "keys.txt hiányzik: csak a titkosított .wud és .wux fájlokhoz kell"
 
 #. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-#: port/frontend/shell/settings.cpp:1231 port/frontend/shell/setup.cpp:324
+#: port/frontend/shell/settings.cpp:1231 port/frontend/shell/setup.cpp:321
 msgid "Encrypted .wud and .wux need their disc keys in {0}/keys.txt, one per line. Other formats need none."
 msgstr "A titkosított .wud és .wux dumpokhoz kellenek a lemezkulcsaik, soronként egy, ebben a fájlban: {0}/keys.txt. A visszafejtett dumpoknak, a .wua fájloknak és a code, content és meta mappáknak nem kell."
 
@@ -9050,7 +8929,7 @@ msgid "Installs a CIA file. Updates and DLC join their game; games join the libr
 msgstr "Telepít egy CIA-t a 3DS tárhelyére, ahogy az Azahar Install CIA funkciója: a frissítés vagy DLC a játékához kerül, a játék pedig a könyvtárba. A kör futás közben megszakítja."
 
 #. Settings > Game files: a row opening the list of every system's folder; {0} how many have a folder of their own, {1} how many systems
-#: port/frontend/shell/settings.cpp:1266 port/frontend/shell/shell.cpp:3102
+#: port/frontend/shell/settings.cpp:1266 port/frontend/shell/shell.cpp:3109
 msgid "A folder for each system"
 msgstr "Külön mappa minden rendszernek"
 
@@ -9238,7 +9117,7 @@ msgid "Restores the chosen backup's saves and settings. Current saves are moved 
 msgstr "A kiválasztott biztonsági mentés mentéseit oda teszi vissza, ahonnan jöttek. Az ott lévő jelenlegi mentések előbb a {0}/saves-before mappába kerülnek, így semmi sem vész el; azok a mentések, amelyek nincsenek a biztonsági mentésben, maradnak, ahogy vannak. A beállításai is visszakerülnek, és a Playtendoh újraindul, hogy használja őket."
 
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
-#: port/frontend/shell/settings.cpp:1425 port/frontend/shell/settings.cpp:1433 port/frontend/shell/setup.cpp:471
+#: port/frontend/shell/settings.cpp:1425 port/frontend/shell/settings.cpp:1433 port/frontend/shell/setup.cpp:468
 msgid "Box art"
 msgstr "Borítók"
 
@@ -9587,7 +9466,7 @@ msgstr "A Cemu játékai a sávon."
 msgid "Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."
 msgstr "Hogy a sáv megmutatja-e a Wii U oldalt (Cemu). Elrejtve a játékai és beállításai megmaradnak, és visszajönnek, ha újra bekapcsolod. Legalább egy oldal bekapcsolva marad."
 
-#: port/frontend/shell/settings.cpp:1623 port/frontend/shell/shell.cpp:1887
+#: port/frontend/shell/settings.cpp:1623 port/frontend/shell/shell.cpp:1883
 msgid "Switch"
 msgstr "Váltás"
 
@@ -9736,7 +9615,7 @@ msgstr "Áttűnések mozgás helyett."
 msgid "Animations become short fades, and the background stays still."
 msgstr "A rugózó animációkból rövid áttűnések lesznek; a menük mögött semmi sem úszik, „lélegzik” vagy emelkedik."
 
-#: port/frontend/shell/settings.cpp:1665 port/frontend/shell/settings_across.cpp:414
+#: port/frontend/shell/settings.cpp:1665 port/frontend/shell/settings_across.cpp:420
 msgid "Hold to confirm"
 msgstr "Nyomva tartás a megerősítéshez"
 
@@ -9797,6 +9676,10 @@ msgstr "A mozgás és a választás hangjai."
 #: port/frontend/shell/settings.cpp:1683
 msgid "The launcher's sounds as you move, choose and go back."
 msgstr "Az indító hangjai, amikor mozogsz, választasz és visszalépsz."
+
+#: port/frontend/shell/settings.cpp:1685
+msgid "Make it yours"
+msgstr "Tedd a sajátoddá"
 
 #: port/frontend/shell/settings.cpp:1685
 msgid "Run first-time setup again."
@@ -10292,7 +10175,7 @@ msgstr "A port egy 1 és 65535 közötti szám."
 msgid "Password (leave empty if none)"
 msgstr "A jelszava (üres: nincs)"
 
-#: port/frontend/shell/settings.cpp:3284 port/frontend/shell/shell.cpp:1328 port/frontend/shell/shell.cpp:3132
+#: port/frontend/shell/settings.cpp:3284 port/frontend/shell/shell.cpp:1324 port/frontend/shell/shell.cpp:3139
 msgid "Starting the 3DS"
 msgstr "A 3DS indul"
 
@@ -10398,31 +10281,31 @@ msgid "Playtendoh is free. If you enjoy it, you can support its work here."
 msgstr "A Playtendoh ingyenes. Ha visszahozta a játékaidat, itt támogathatod a munkát."
 
 #. above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
-#: port/frontend/shell/settings.cpp:3817 port/frontend/shell/settings.cpp:3854 port/frontend/shell/settings_across.cpp:466 port/frontend/shell/settings_across.cpp:466
+#: port/frontend/shell/settings.cpp:3817 port/frontend/shell/settings.cpp:3854 port/frontend/shell/settings_across.cpp:479 port/frontend/shell/settings_across.cpp:479
 msgid "{0} settings"
 msgstr "{0} beállításai"
 
-#: port/frontend/shell/settings_across.cpp:286 port/frontend/shell/settings_across.cpp:298 port/frontend/shell/shell.cpp:1877 port/frontend/shell/shell.cpp:1879 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:2988
+#: port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:304 port/frontend/shell/shell.cpp:1873 port/frontend/shell/shell.cpp:1875 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:2995
 msgid "Done"
 msgstr "Kész"
 
-#: port/frontend/shell/settings_across.cpp:290 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1946
+#: port/frontend/shell/settings_across.cpp:296 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:1944
 msgid "Pages"
 msgstr "Oldalak"
 
-#: port/frontend/shell/settings_across.cpp:293 port/frontend/shell/shell.cpp:1894 port/frontend/shell/shell.cpp:1942 port/frontend/shell/shell.cpp:1943 port/frontend/shell/shell.cpp:1947 port/frontend/shell/shell.cpp:1953
+#: port/frontend/shell/settings_across.cpp:299 port/frontend/shell/shell.cpp:1890 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1941 port/frontend/shell/shell.cpp:1945 port/frontend/shell/shell.cpp:1951
 msgid "More info"
 msgstr "Bővebben"
 
-#: port/frontend/shell/settings_across.cpp:301 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1885 port/frontend/shell/shell.cpp:1946
+#: port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shell.cpp:1879 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1944
 msgid "Close"
 msgstr "Bezárás"
 
-#: port/frontend/shell/settings_across.cpp:415 port/frontend/shell/shell.cpp:1951
+#: port/frontend/shell/settings_across.cpp:421 port/frontend/shell/shell.cpp:1949
 msgid "On / off"
 msgstr "Be / ki"
 
-#: port/frontend/shell/settings_across.cpp:581 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/settings_across.cpp:598 port/frontend/shell/widgets.cpp:682
 msgid "This game"
 msgstr "Ez a játék"
 
@@ -10431,451 +10314,451 @@ msgstr "Ez a játék"
 msgid "{0} GB free"
 msgstr "{0} GB szabad"
 
-#: port/frontend/shell/setup.cpp:178
+#: port/frontend/shell/setup.cpp:175
 msgid "Storage"
 msgstr "Tárhely"
 
 #. what the QR code opens: "Scan it for the HEN setup guide"
-#: port/frontend/shell/setup.cpp:181 port/frontend/shell/setup.cpp:206
+#: port/frontend/shell/setup.cpp:178 port/frontend/shell/setup.cpp:203
 msgid "the HEN setup guide"
 msgstr "a HEN beállítási útmutatója"
 
-#: port/frontend/shell/setup.cpp:187
+#: port/frontend/shell/setup.cpp:184
 msgid "/data is reachable"
 msgstr "A /data elérhető"
 
-#: port/frontend/shell/setup.cpp:188
+#: port/frontend/shell/setup.cpp:185
 msgid "Where everything is kept"
 msgstr "Ahol minden tárolódik"
 
-#: port/frontend/shell/setup.cpp:189
+#: port/frontend/shell/setup.cpp:186
 msgid "Settings, saves, caches and logs are kept in {0}, which your HEN unlocks for Playtendoh."
 msgstr "A beállítások, mentések, gyorsítótárak és naplók itt vannak: {0}, amelyet a HEN-ed nyit meg a Playtendoh számára: az alkalmazás-jailbreakje, vagy az elfldr az alkalmazással érkező segédprogrammal."
 
-#: port/frontend/shell/setup.cpp:195
+#: port/frontend/shell/setup.cpp:192
 msgid "/data can't be reached: nothing can be saved"
 msgstr "A /data nem érhető el: semmit sem lehet megőrizni"
 
-#: port/frontend/shell/setup.cpp:196
+#: port/frontend/shell/setup.cpp:193
 msgid "Give Playtendoh access to /data"
 msgstr "Engedd ki a Playtendoh-t a homokozójából"
 
-#: port/frontend/shell/setup.cpp:197
+#: port/frontend/shell/setup.cpp:194
 msgid "Add PPSA99360 to your HEN's app jailbreak list (etaHEN: its app jailbreak list; OnionHEN: the end of exact_title_ids in config.ini, with no comma after it), or have elfldr listening on port 9021. Then start Playtendoh again."
 msgstr "Add hozzá a PPSA99360-at a HEN-ed alkalmazás-jailbreak listájához (etaHEN: az alkalmazás-jailbreak lista; OnionHEN: a config.ini exact_title_ids sorának végére, utána vessző nélkül), vagy indítsd el az elfldr-t a 9021-es porton. Aztán indítsd újra a Playtendoh-t."
 
-#: port/frontend/shell/setup.cpp:204
+#: port/frontend/shell/setup.cpp:201
 msgid "Game speed"
 msgstr "Újrafordítók"
 
-#: port/frontend/shell/setup.cpp:207
+#: port/frontend/shell/setup.cpp:204
 msgid "Whether games can run at full speed"
 msgstr "Mi futtatja a játékok kódját"
 
-#: port/frontend/shell/setup.cpp:211
+#: port/frontend/shell/setup.cpp:208
 msgid "JIT memory from your HEN: games run at full speed"
 msgstr "JIT-memória a HEN-edtől: a játékok teljes sebességgel futnak"
 
-#: port/frontend/shell/setup.cpp:212
+#: port/frontend/shell/setup.cpp:209
 msgid "Executable memory: games run at full speed, no HEN grant needed"
 msgstr "Végrehajtható memória: a játékok teljes sebességgel futnak, HEN-engedély nélkül"
 
-#: port/frontend/shell/setup.cpp:213
+#: port/frontend/shell/setup.cpp:210
 msgid "Wii U and 3DS games need special memory from your HEN, or that Playtendoh makes itself, to run at full speed."
 msgstr "A Cemu és az Azahar újrafordítói futás közben a PS5 kódjára alakítják a játékok kódját. Olyan memória kell nekik, amelybe kódot írhatnak és onnan futtathatják: a HEN-ed JIT-memóriája, vagy a Playtendoh által létrehozott végrehajtható memória."
 
-#: port/frontend/shell/setup.cpp:218
+#: port/frontend/shell/setup.cpp:215
 msgid "No JIT memory: Wii U games will run much slower"
 msgstr "Nincs JIT- és végrehajtható memória: a Wii U-játékok a sokkal lassabb értelmezőn futnak"
 
-#: port/frontend/shell/setup.cpp:219
+#: port/frontend/shell/setup.cpp:216
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendoh again. Settings > Diagnostics shows what it got."
 msgstr "Sem a HEN-ed JIT-memóriáját, sem végrehajtható memóriát nem sikerült létrehozni, így a Wii U-játékok a Cemu értelmezőjére váltanak. Add hozzá a PPSA99360-at a HEN-ed alkalmazás-jailbreak listájához, majd indítsd újra a Playtendoh-t; a Beállítások > Diagnosztika mutatja, mit kapott."
 
-#: port/frontend/shell/setup.cpp:246 port/frontend/shell/shell.cpp:905 port/libretro/game.cpp:1078 port/main_ps5.cpp:762 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:243 port/frontend/shell/shell.cpp:901 port/libretro/game.cpp:1078 port/main_ps5.cpp:762 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendoh."
 msgstr "Ennek az oldalnak az emulátora nincs benne a Playtendoh ezen példányában."
 
 #. {1} is a folder
-#: port/frontend/shell/setup.cpp:247 port/frontend/shell/setup.cpp:278
+#: port/frontend/shell/setup.cpp:244 port/frontend/shell/setup.cpp:275
 msgid "{0} game in {1}"
 msgid_plural "{0} games in {1}"
 msgstr[0] "{0} játék itt: {1}"
 msgstr[1] "{0} játék itt: {1}"
 
-#: port/frontend/shell/setup.cpp:248 port/frontend/shell/setup.cpp:279
+#: port/frontend/shell/setup.cpp:245 port/frontend/shell/setup.cpp:276
 msgid "None in {0} yet"
 msgstr "Itt még nincs játék: {0}"
 
-#: port/frontend/shell/setup.cpp:249 port/frontend/shell/setup.cpp:280 port/retro/library.cpp:354
+#: port/frontend/shell/setup.cpp:246 port/frontend/shell/setup.cpp:277 port/retro/library.cpp:354
 msgid "{0} cannot be read"
 msgstr "Nem olvasható: {0}"
 
 #. what the QR code opens: "Scan it for the GameCube and Wii page"
-#: port/frontend/shell/setup.cpp:256
+#: port/frontend/shell/setup.cpp:253
 msgid "the GameCube and Wii page"
 msgstr ""
 
 #. what the QR code opens: "Scan it for the GameCube and Wii page"
-#: port/frontend/shell/setup.cpp:256 port/frontend/shell/setup.cpp:411
+#: port/frontend/shell/setup.cpp:253 port/frontend/shell/setup.cpp:408
 msgid "the classic consoles page"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:281
+#: port/frontend/shell/setup.cpp:278
 msgid "Where your 3DS games go"
 msgstr "Hova kerülnek a 3DS-játékaid"
 
-#: port/frontend/shell/setup.cpp:282
+#: port/frontend/shell/setup.cpp:279
 msgid "Where your DS games go"
 msgstr "Hová kerülnek a DS-játékaid"
 
-#: port/frontend/shell/setup.cpp:283
+#: port/frontend/shell/setup.cpp:280
 msgid "Where your Switch games go"
 msgstr "Hová kerülnek a Switch-játékaid"
 
-#: port/frontend/shell/setup.cpp:284
+#: port/frontend/shell/setup.cpp:281
 msgid "Where your Wii U games go"
 msgstr "Hova kerülnek a Wii U-játékaid"
 
-#: port/frontend/shell/setup.cpp:285
+#: port/frontend/shell/setup.cpp:282
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too. Install CIA files from Settings > Game files."
 msgstr "Tedd őket ide: {0}, vagy válassz bármilyen mappát, amit a PS5 olvasni tud, például egy USB-meghajtón. Az almappákban is keres. A CIA-fájlok a 3DS oldalon, a Beállítások > Játékfájlok alatt telepíthetők."
 
-#: port/frontend/shell/setup.cpp:287 port/frontend/shell/setup.cpp:303
+#: port/frontend/shell/setup.cpp:284 port/frontend/shell/setup.cpp:300
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too."
 msgstr "Tedd őket ide: {0}, vagy válassz bármilyen mappát, amit a PS5 olvasni tud, például egy USB-meghajtón. Az almappákban is keres."
 
-#: port/frontend/shell/setup.cpp:289
+#: port/frontend/shell/setup.cpp:286
 msgid "Put .nsp and .xci files in {0}, each alone or in a folder with its update and DLC. You also need your Switch's keys and firmware."
 msgstr "Tedd őket ide: {0}: .nsp és .xci fájlok, önállóan vagy mindegyik a saját mappájában a frissítésével és DLC-ivel. Az Edennek kellenek a Switched kulcsai és firmware-je is."
 
-#: port/frontend/shell/setup.cpp:291
+#: port/frontend/shell/setup.cpp:288
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Install updates and DLC from Settings > Game files (a .wua already has them)."
 msgstr "Tedd őket ide: {0}, vagy válassz bármilyen mappát, amit a PS5 olvasni tud, például egy USB-meghajtón. A frissítések és DLC-k a Beállítások > Játékfájlok alatt települnek, vagy egy .wua fájllal érkeznek."
 
-#: port/frontend/shell/setup.cpp:296
+#: port/frontend/shell/setup.cpp:293
 msgid "code · content · meta"
 msgstr "code · content · meta"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:299 port/frontend/shell/setup.cpp:346
+#: port/frontend/shell/setup.cpp:296 port/frontend/shell/setup.cpp:343
 msgid "the 3DS page"
 msgstr "a 3DS oldal"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:299 port/frontend/shell/setup.cpp:360
+#: port/frontend/shell/setup.cpp:296 port/frontend/shell/setup.cpp:357
 msgid "the DS page"
 msgstr "a DS oldal"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:299 port/frontend/shell/setup.cpp:432
+#: port/frontend/shell/setup.cpp:296 port/frontend/shell/setup.cpp:429
 msgid "the Switch page"
 msgstr "a Switch oldal"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:299 port/frontend/shell/setup.cpp:327
+#: port/frontend/shell/setup.cpp:296 port/frontend/shell/setup.cpp:324
 msgid "the Wii U page"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:302
+#: port/frontend/shell/setup.cpp:299
 msgid "Where your Switch 2 games go"
 msgstr "A Switch 2-játékok helye"
 
-#: port/frontend/shell/setup.cpp:306 port/frontend/shell/setup.cpp:455
+#: port/frontend/shell/setup.cpp:303 port/frontend/shell/setup.cpp:452
 msgid "the Switch 2 page"
 msgstr "a Switch 2-oldal"
 
-#: port/frontend/shell/setup.cpp:319
+#: port/frontend/shell/setup.cpp:316
 msgid "keys.txt has no keys: only encrypted .wud and .wux need them"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:320
+#: port/frontend/shell/setup.cpp:317
 msgid "keys.txt found · {0} key"
 msgid_plural "keys.txt found · {0} keys"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/setup.cpp:322 port/frontend/shell/setup.cpp:355 port/frontend/shell/setup.cpp:402 port/frontend/shell/setup.cpp:427 port/frontend/shell/setup.cpp:437 port/frontend/shell/setup.cpp:451 port/frontend/shell/setup.cpp:459
+#: port/frontend/shell/setup.cpp:319 port/frontend/shell/setup.cpp:352 port/frontend/shell/setup.cpp:399 port/frontend/shell/setup.cpp:424 port/frontend/shell/setup.cpp:434 port/frontend/shell/setup.cpp:448 port/frontend/shell/setup.cpp:456
 msgid "How to"
 msgstr "Útmutató"
 
-#: port/frontend/shell/setup.cpp:323
+#: port/frontend/shell/setup.cpp:320
 msgid "Keys for encrypted discs"
 msgstr "Kulcsok titkosított lemezekhez"
 
-#: port/frontend/shell/setup.cpp:339
+#: port/frontend/shell/setup.cpp:336
 msgid "3DS system files"
 msgstr "3DS-rendszerfájlok"
 
-#: port/frontend/shell/setup.cpp:341
+#: port/frontend/shell/setup.cpp:338
 msgid "Artic Setup is done: the Home Menu can start"
 msgstr "Az Artic Setup lefutott: a HOME menü elindulhat"
 
-#: port/frontend/shell/setup.cpp:341
+#: port/frontend/shell/setup.cpp:338
 msgid "Artic Setup copies them from your 3DS, for the Home Menu"
 msgstr "Az Artic Setup átmásolja őket a 3DS-edről, a HOME menühöz"
 
-#: port/frontend/shell/setup.cpp:343
+#: port/frontend/shell/setup.cpp:340
 msgid "Your 3DS's own files"
 msgstr "A 3DS-ed saját fájljai"
 
-#: port/frontend/shell/setup.cpp:344
+#: port/frontend/shell/setup.cpp:341
 msgid "The 3DS Home Menu and a few games need your 3DS's system files. Start the Artic Setup Tool on your 3DS, then Artic Base here."
 msgstr "A 3DS HOME menüje és az a néhány játék, amelyeknek a konzol rendszerfájljai kellenek, akkor fut, ha az Artic Setup átmásolta őket a saját 3DS-edről a hálózaton: indítsd el az Artic Setup Toolt a 3DS-en, aztán itt az Artic Base-t."
 
-#: port/frontend/shell/setup.cpp:354
+#: port/frontend/shell/setup.cpp:351
 msgid "Your DS BIOS was found and is used"
 msgstr "A DS-ed BIOS-a megvan: a DS-játékok ezzel futnak"
 
-#: port/frontend/shell/setup.cpp:354
+#: port/frontend/shell/setup.cpp:351
 msgid "Using the built-in BIOS. Your own DS BIOS is optional"
 msgstr "A DS-játékokat a melonDS beépített BIOS-a futtatja; a DS-edé nem kötelező"
 
-#: port/frontend/shell/setup.cpp:356
+#: port/frontend/shell/setup.cpp:353
 msgid "Your DS's own BIOS and firmware"
 msgstr "A saját DS-ed BIOS-a és firmware-je"
 
-#: port/frontend/shell/setup.cpp:357
+#: port/frontend/shell/setup.cpp:354
 msgid "DS games run on a built-in BIOS and firmware, which most games are fine with. For the few that aren't, put bios7.bin, bios9.bin and firmware.bin from your own DS in {0}/bios. Playtendoh does not include a BIOS."
 msgstr "A melonDS a saját BIOS-ával (FreeBIOS) és firmware-jével futtatja a DS-játékokat, ami a legtöbb játéknak megfelel. Az a néhány, amelyiknek nem, a saját DS-ed fájljaival fut: bios7.bin, bios9.bin és firmware.bin, róla kimentve, itt: {0}/bios. A Playtendoh nem tartalmaz BIOS-t."
 
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
-#: port/frontend/shell/setup.cpp:399
+#: port/frontend/shell/setup.cpp:396
 msgid "{0} found"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:400
+#: port/frontend/shell/setup.cpp:397
 msgid "{0} is missing: {1} games need it"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:401
+#: port/frontend/shell/setup.cpp:398
 msgid "Using the built-in BIOS. {0} is optional"
 msgstr ""
 
 #. the Setup check's panel for a console's BIOS file
-#: port/frontend/shell/setup.cpp:404
+#: port/frontend/shell/setup.cpp:401
 msgid "The console's own BIOS"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:407
+#: port/frontend/shell/setup.cpp:404
 msgid "{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendoh does not include a BIOS."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:408
+#: port/frontend/shell/setup.cpp:405
 msgid "{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendoh does not include a BIOS."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:422
+#: port/frontend/shell/setup.cpp:419
 msgid "Switch keys"
 msgstr "Switch-kulcsok"
 
-#: port/frontend/shell/setup.cpp:424
+#: port/frontend/shell/setup.cpp:421
 msgid "prod.keys found"
 msgstr "prod.keys megtalálva: az Eden tudja olvasni a játékaidat"
 
-#: port/frontend/shell/setup.cpp:425
+#: port/frontend/shell/setup.cpp:422
 msgid "prod.keys is empty: Switch games need your keys in it"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:428
+#: port/frontend/shell/setup.cpp:425
 msgid "Your Switch's keys"
 msgstr "A Switched kulcsai"
 
-#: port/frontend/shell/setup.cpp:433
+#: port/frontend/shell/setup.cpp:430
 msgid "Switch firmware"
 msgstr "Switch-firmware"
 
-#: port/frontend/shell/setup.cpp:435
+#: port/frontend/shell/setup.cpp:432
 msgid "Firmware found"
 msgstr "Firmware megtalálva: a rendszerfájlokat igénylő játékok is elindulnak"
 
-#: port/frontend/shell/setup.cpp:438
+#: port/frontend/shell/setup.cpp:435
 msgid "Your Switch's firmware"
 msgstr "A Switched firmware-je"
 
-#: port/frontend/shell/setup.cpp:448 port/main_ps5.cpp:591
+#: port/frontend/shell/setup.cpp:445 port/main_ps5.cpp:591
 msgid "Switch 2 keys"
 msgstr "Switch 2-kulcsok"
 
-#: port/frontend/shell/setup.cpp:450
+#: port/frontend/shell/setup.cpp:447
 msgid "prod.keys found for Lichii"
 msgstr "Az Lichii prod.keys fájlja megtalálható"
 
-#: port/frontend/shell/setup.cpp:452
+#: port/frontend/shell/setup.cpp:449
 msgid "Your Switch 2 keys"
 msgstr "A Switch 2-emulátorod kulcsai"
 
-#: port/frontend/shell/setup.cpp:456 port/main_ps5.cpp:593
+#: port/frontend/shell/setup.cpp:453 port/main_ps5.cpp:593
 msgid "Switch 2 firmware"
 msgstr "Switch 2-firmware"
 
-#: port/frontend/shell/setup.cpp:458
+#: port/frontend/shell/setup.cpp:455
 msgid "Firmware found for Lichii"
 msgstr "Az Lichii firmware-e megtalálható"
 
-#: port/frontend/shell/setup.cpp:460
+#: port/frontend/shell/setup.cpp:457
 msgid "Your Switch 2 firmware"
 msgstr "A Switch 2-emulátorod firmware-e"
 
-#: port/frontend/shell/setup.cpp:473
+#: port/frontend/shell/setup.cpp:470
 msgid "what Playtendoh fetches online"
 msgstr "mit tölt le a Playtendoh az internetről"
 
-#: port/frontend/shell/setup.cpp:474
+#: port/frontend/shell/setup.cpp:471
 msgid "Covers from GameTDB"
 msgstr "Borítók a GameTDB-ből"
 
-#: port/frontend/shell/setup.cpp:475
+#: port/frontend/shell/setup.cpp:472
 msgid "Covers for new games come from GameTDB. Offline, game icons are shown and Playtendoh tries again next time."
 msgstr "Amikor egy játék először megjelenik, a borítója a GameTDB-ből érkezik (art.gametdb.com), a dobozán lévő azonosító alapján. Kapcsolat nélkül a játékok ikonjai látszanak, és a következő indítás újra próbálkozik."
 
-#: port/frontend/shell/setup.cpp:480
+#: port/frontend/shell/setup.cpp:477
 msgid "Off: the games' icons are shown instead"
 msgstr "Ki: helyettük a játékok ikonjai látszanak"
 
-#: port/frontend/shell/setup.cpp:481
+#: port/frontend/shell/setup.cpp:478
 msgid "Turn on"
 msgstr "Bekapcsolás"
 
-#: port/frontend/shell/setup.cpp:486
+#: port/frontend/shell/setup.cpp:483
 msgid "GameTDB did not answer: the games' icons are shown instead"
 msgstr "A GameTDB nem válaszolt: helyettük a játékok ikonjai látszanak"
 
-#: port/frontend/shell/setup.cpp:491
+#: port/frontend/shell/setup.cpp:488
 msgid "GameTDB is reachable · {0} cover"
 msgid_plural "GameTDB is reachable · {0} covers"
 msgstr[0] "A GameTDB elérhető · {0} borító"
 msgstr[1] "A GameTDB elérhető · {0} borító"
 
-#: port/frontend/shell/setup.cpp:492
+#: port/frontend/shell/setup.cpp:489
 msgid "On · {0} cover"
 msgid_plural "On · {0} covers"
 msgstr[0] "Be · {0} borító"
 msgstr[1] "Be · {0} borító"
 
-#: port/frontend/shell/setup.cpp:493
+#: port/frontend/shell/setup.cpp:490
 msgid "On: covers download as games are added"
 msgstr "Be: a borítók a játékaid megjelenésével együtt érkeznek"
 
-#: port/frontend/shell/setup.cpp:500
+#: port/frontend/shell/setup.cpp:497
 msgid "System folders"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:503
+#: port/frontend/shell/setup.cpp:500
 msgid "Together in {0}"
 msgstr ""
 
 #. the Setup check: how many of the systems that can move have a folder of their own
-#: port/frontend/shell/setup.cpp:505
+#: port/frontend/shell/setup.cpp:502
 msgid "{0} system in its own folder"
 msgid_plural "{0} systems in their own folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: port/frontend/shell/setup.cpp:507
+#: port/frontend/shell/setup.cpp:504
 msgid "Where each system's files go"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:508
+#: port/frontend/shell/setup.cpp:505
 msgid "Saves, BIOS files and settings for every system are kept together in {0}. You can give the Wii U, 3DS, DS or Switch a folder of its own instead. Cross shows them, each with its own switch."
 msgstr ""
 
 #. what the QR code opens: "Scan it for where your files go"
-#: port/frontend/shell/setup.cpp:513
+#: port/frontend/shell/setup.cpp:510
 msgid "where your files go"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:533
+#: port/frontend/shell/setup.cpp:530
 msgid "Another copy of Playtendoh"
 msgstr ""
 
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
-#: port/frontend/shell/setup.cpp:536
+#: port/frontend/shell/setup.cpp:533
 msgid "In {0}: the home screen may start it instead"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:537
+#: port/frontend/shell/setup.cpp:534
 msgid "{0} in {1}: the home screen may start it instead"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:538
+#: port/frontend/shell/setup.cpp:535
 msgid "Why an old version comes back"
 msgstr ""
 
 #. {0} is where the other copies are
-#: port/frontend/shell/setup.cpp:540
+#: port/frontend/shell/setup.cpp:537
 msgid "Playtendoh is also in {0}. The PS5's home screen can start that copy instead of this one, so an older version seems to come back after a restart. Keep one: delete the copy you don't use, with FTP or a file manager."
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:544
+#: port/frontend/shell/setup.cpp:541
 msgid "the troubleshooting page"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:640
+#: port/frontend/shell/setup.cpp:637
 msgid "Checked again"
 msgstr "Újra ellenőrizve"
 
-#: port/frontend/shell/setup.cpp:664
+#: port/frontend/shell/setup.cpp:661
 msgid "Welcome to Playtendoh"
 msgstr "Üdv a Playtendoh-ban"
 
-#: port/frontend/shell/setup.cpp:664
+#: port/frontend/shell/setup.cpp:661
 msgid "Help"
 msgstr "Súgó"
 
-#: port/frontend/shell/setup.cpp:665
+#: port/frontend/shell/setup.cpp:662
 msgid "Let’s check your setup"
 msgstr "Nézzük át a beüzemelést"
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
-#: port/frontend/shell/setup.cpp:676
+#: port/frontend/shell/setup.cpp:673
 msgid "{0} thing needs you"
 msgid_plural "{0} things need you"
 msgstr[0] ""
 msgstr[1] ""
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
-#: port/frontend/shell/setup.cpp:676
+#: port/frontend/shell/setup.cpp:673
 msgid "Everything is ready"
 msgstr ""
 
 #. the Setup check's summary: {0} checks ready of {1}
-#: port/frontend/shell/setup.cpp:679
+#: port/frontend/shell/setup.cpp:676
 msgid "{0} of {1} ready"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:693
+#: port/frontend/shell/setup.cpp:690
 msgid "{0} · same as the PS5"
 msgstr "{0} · mint a PS5"
 
 #. the Setup check's groups: what needs the player, what is optional, what is ready; {0} how many
-#: port/frontend/shell/setup.cpp:748
+#: port/frontend/shell/setup.cpp:745
 msgid "Needs you · {0}"
 msgstr ""
 
 #. the Setup check's groups: what needs the player, what is optional, what is ready; {0} how many
-#: port/frontend/shell/setup.cpp:748
+#: port/frontend/shell/setup.cpp:745
 msgid "Optional · {0}"
 msgstr ""
 
 #. the Setup check's groups: what needs the player, what is optional, what is ready; {0} how many
-#: port/frontend/shell/setup.cpp:748
+#: port/frontend/shell/setup.cpp:745
 msgid "Ready · {0}"
 msgstr ""
 
-#: port/frontend/shell/setup.cpp:801
+#: port/frontend/shell/setup.cpp:798
 msgid "The menus' language"
 msgstr "A menük nyelve"
 
-#: port/frontend/shell/setup.cpp:802
+#: port/frontend/shell/setup.cpp:799
 msgid "Playtendoh uses your PS5's language. Cross chooses another; you can change it any time in Settings > Language."
 msgstr "A Playtendoh a PS5-ödön beállított nyelvet beszéli. A Kereszt másikat választ; a Beállítások > Nyelv bármikor módosítja."
 
-#: port/frontend/shell/setup.cpp:869
+#: port/frontend/shell/setup.cpp:866
 msgid "The guide, on your phone"
 msgstr "Az útmutató a telefonodon"
 
-#: port/frontend/shell/setup.cpp:872
+#: port/frontend/shell/setup.cpp:869
 msgid "Scan it for {0}: {1}"
 msgstr "Olvasd be ehhez: {0}: {1}"
 
@@ -11102,7 +10985,7 @@ msgstr "Soha semmi nem íródik rá."
 msgid "Saved your place in the library"
 msgstr "A helyed a könyvtárban mentve"
 
-#: port/frontend/shell/shell.cpp:243 port/frontend/shell/shell.cpp:1218 port/frontend/shell/shell.cpp:1232 port/frontend/shell/shell.cpp:1373
+#: port/frontend/shell/shell.cpp:243 port/frontend/shell/shell.cpp:1214 port/frontend/shell/shell.cpp:1228 port/frontend/shell/shell.cpp:1369
 msgid "The game could not start"
 msgstr "A játék nem tudott elindulni"
 
@@ -11145,354 +11028,354 @@ msgstr ""
 msgid "EmulationStation is in. Choose it in Settings > Launcher > Layout."
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:968
+#: port/frontend/shell/shell.cpp:964
 msgid "The Wii U emulator did not start: {0}"
 msgstr "A Cemu nem indult el: {0}"
 
-#: port/frontend/shell/shell.cpp:1112 port/frontend/shell/timeline.cpp:1302 port/frontend/shell/timeline.cpp:1366
+#: port/frontend/shell/shell.cpp:1108 port/frontend/shell/timeline.cpp:1303 port/frontend/shell/timeline.cpp:1360
 msgid "{0} min played"
 msgid_plural "{0} min played"
 msgstr[0] "{0} perc játék"
 msgstr[1] "{0} perc játék"
 
-#: port/frontend/shell/shell.cpp:1128
+#: port/frontend/shell/shell.cpp:1124
 msgid "today"
 msgstr "ma"
 
-#: port/frontend/shell/shell.cpp:1130
+#: port/frontend/shell/shell.cpp:1126
 msgid "yesterday"
 msgstr "tegnap"
 
-#: port/frontend/shell/shell.cpp:1132
+#: port/frontend/shell/shell.cpp:1128
 msgid "{0} day ago"
 msgid_plural "{0} days ago"
 msgstr[0] "{0} napja"
 msgstr[1] "{0} napja"
 
-#: port/frontend/shell/shell.cpp:1134
+#: port/frontend/shell/shell.cpp:1130
 msgid "{0} week ago"
 msgid_plural "{0} weeks ago"
 msgstr[0] "{0} hete"
 msgstr[1] "{0} hete"
 
-#: port/frontend/shell/shell.cpp:1135
+#: port/frontend/shell/shell.cpp:1131
 msgid "{0} month ago"
 msgid_plural "{0} months ago"
 msgstr[0] "{0} hónapja"
 msgstr[1] "{0} hónapja"
 
-#: port/frontend/shell/shell.cpp:1210
+#: port/frontend/shell/shell.cpp:1206
 msgid "Still starting"
 msgstr "A Cemu még indul"
 
-#: port/frontend/shell/shell.cpp:1219
+#: port/frontend/shell/shell.cpp:1215
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
 msgstr "Az Edennek kellenek a Switched kulcsai a játékai olvasásához: a saját Switchedből kimentett prod.keys (és title.keys) ide: {0}/keys. A Beüzemelési ellenőrzés megmondja, mi hiányzik még."
 
-#: port/frontend/shell/shell.cpp:1327
+#: port/frontend/shell/shell.cpp:1323
 msgid "Starting emulator"
 msgstr "Az emulátor indul"
 
-#: port/frontend/shell/shell.cpp:1327
+#: port/frontend/shell/shell.cpp:1323
 msgid "Starting the DS"
 msgstr "A melonDS indul"
 
-#: port/frontend/shell/shell.cpp:1329
+#: port/frontend/shell/shell.cpp:1325
 msgid "Starting the Switch"
 msgstr "Az Eden indul"
 
-#: port/frontend/shell/shell.cpp:1416
+#: port/frontend/shell/shell.cpp:1412
 msgid "Adding {0} to the home screen…"
 msgstr "{0} kezdőképernyő-ikonjának elkészítése…"
 
-#: port/frontend/shell/shell.cpp:1423
+#: port/frontend/shell/shell.cpp:1419
 msgid "Removing {0} from the home screen…"
 msgstr "{0} kezdőképernyő-ikonjának eltávolítása…"
 
-#: port/frontend/shell/shell.cpp:1435
+#: port/frontend/shell/shell.cpp:1431
 msgid "The tile could not be removed"
 msgstr "Az ikont nem sikerült eltávolítani"
 
-#: port/frontend/shell/shell.cpp:1435
+#: port/frontend/shell/shell.cpp:1431
 msgid "The tile could not be added"
 msgstr "Az ikont nem sikerült elkészíteni"
 
-#: port/frontend/shell/shell.cpp:1441
+#: port/frontend/shell/shell.cpp:1437
 msgid "Tile removed"
 msgstr "Az ikon eltávolítva"
 
-#: port/frontend/shell/shell.cpp:1442
+#: port/frontend/shell/shell.cpp:1438
 msgid "If it's still on the home screen, delete it there (Options, then Delete)."
 msgstr "A mappája már nincs a /data/homebrew mappában. Ha a képe a kezdőképernyőn marad, töröld ott (OPTIONS, majd Törlés), vagy indítsd újra a ShadowMount Plust."
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1446
+#: port/frontend/shell/shell.cpp:1442
 msgid "Tile updated"
 msgstr "Az ikon újra elkészült"
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1446
+#: port/frontend/shell/shell.cpp:1442
 msgid "Tile added"
 msgstr "Az ikon elkészült"
 
-#: port/frontend/shell/shell.cpp:1447
+#: port/frontend/shell/shell.cpp:1443
 msgid "Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendoh."
 msgstr "Itt van: {0}. A ShadowMount Plus úgy teszi ki a PS5 kezdőképernyőjére, mint bármelyik homebrew-t: ha nem jelenik meg, indítsd újra a ShadowMount Plust vagy a konzolt. Az ikon a Playtendoh-ban indítja a játékot, és a játék bezárása bezárja az alkalmazást."
 
-#: port/frontend/shell/shell.cpp:1461
+#: port/frontend/shell/shell.cpp:1457
 msgid "The tile's game could not start"
 msgstr "Az ikon játékát nem sikerült elindítani"
 
-#: port/frontend/shell/shell.cpp:1489
+#: port/frontend/shell/shell.cpp:1485
 msgid "Not in the library: {0}"
 msgstr "Nincs a könyvtárban: {0}"
 
-#: port/frontend/shell/shell.cpp:1877
+#: port/frontend/shell/shell.cpp:1873
 msgid "Hide"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:1877
+#: port/frontend/shell/shell.cpp:1873
 msgid "Show"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1956 port/frontend/shell/shell.cpp:1960 port/frontend/shell/shell.cpp:3078 port/frontend/shell/shell.cpp:3146
+#: port/frontend/shell/shell.cpp:1877 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:1958 port/frontend/shell/shell.cpp:3085 port/frontend/shell/shell.cpp:3153
 msgid "Cancel"
 msgstr "Mégse"
 
-#: port/frontend/shell/shell.cpp:1895 port/frontend/shell/shell.cpp:1904 port/frontend/shell/welcome.cpp:100
+#: port/frontend/shell/shell.cpp:1891 port/frontend/shell/shell.cpp:1900 port/frontend/shell/welcome.cpp:87
 msgid "Continue to the Library"
 msgstr "Tovább a könyvtárba"
 
-#: port/frontend/shell/shell.cpp:1900
+#: port/frontend/shell/shell.cpp:1896
 msgid "Change the language"
 msgstr "Nyelv módosítása"
 
-#: port/frontend/shell/shell.cpp:1903
+#: port/frontend/shell/shell.cpp:1899
 msgid "Check again"
 msgstr "Újraellenőrzés"
 
-#: port/frontend/shell/shell.cpp:1925
+#: port/frontend/shell/shell.cpp:1923
 msgid "Filters"
 msgstr "Szűrők"
 
-#: port/frontend/shell/shell.cpp:1932
+#: port/frontend/shell/shell.cpp:1930
 msgid "Back to the buttons"
 msgstr "Vissza a gombokhoz"
 
-#: port/frontend/shell/shell.cpp:1933
+#: port/frontend/shell/shell.cpp:1931
 msgid "Scroll"
 msgstr "Görgetés"
 
-#: port/frontend/shell/shell.cpp:1950
+#: port/frontend/shell/shell.cpp:1948
 msgid "Back to the packs"
 msgstr "Vissza a csomagokhoz"
 
-#: port/frontend/shell/shell.cpp:1957
+#: port/frontend/shell/shell.cpp:1955
 msgid "Assign"
 msgstr "Hozzárendelés"
 
-#: port/frontend/shell/shell.cpp:1957
+#: port/frontend/shell/shell.cpp:1955
 msgid "Clear"
 msgstr "Törlés"
 
-#: port/frontend/shell/shell.cpp:1961
+#: port/frontend/shell/shell.cpp:1959
 msgid "Use this folder"
 msgstr "Ez a mappa"
 
-#: port/frontend/shell/shell.cpp:1964
+#: port/frontend/shell/shell.cpp:1962
 msgid "Number"
 msgstr "Szám"
 
-#: port/frontend/shell/shell.cpp:1964
+#: port/frontend/shell/shell.cpp:1962
 msgid "Keep"
 msgstr "Mentés"
 
-#: port/frontend/shell/shell.cpp:1965
+#: port/frontend/shell/shell.cpp:1963
 msgid "Edit"
 msgstr "Szerkesztés"
 
-#: port/frontend/shell/shell.cpp:1965
+#: port/frontend/shell/shell.cpp:1963
 msgid "Connect"
 msgstr "Kapcsolódás"
 
-#: port/frontend/shell/shell.cpp:1965
+#: port/frontend/shell/shell.cpp:1963
 msgid "Hold to set up"
 msgstr "Tartsd a beállításhoz"
 
-#: port/frontend/shell/shell.cpp:2269
+#: port/frontend/shell/shell.cpp:2275
 msgid "Game hub"
 msgstr "Játékoldal"
 
-#: port/frontend/shell/shell.cpp:2274
+#: port/frontend/shell/shell.cpp:2280
 msgid "Game settings: custom"
 msgstr "Játékbeállítások: egyéni"
 
-#: port/frontend/shell/shell.cpp:2281
+#: port/frontend/shell/shell.cpp:2287
 msgid "Add mods from USB"
 msgstr "Modok hozzáadása USB-ről"
 
-#: port/frontend/shell/shell.cpp:2290 port/frontend/shell/shell.cpp:2743 port/frontend/shell/shell.cpp:2758
+#: port/frontend/shell/shell.cpp:2296 port/frontend/shell/shell.cpp:2749 port/frontend/shell/shell.cpp:2764
 msgid "Remove its update or DLC"
 msgstr "Frissítés vagy DLC eltávolítása"
 
-#: port/frontend/shell/shell.cpp:2291
+#: port/frontend/shell/shell.cpp:2297
 msgid "Not a favourite"
 msgstr "Eltávolítás a kedvencek közül"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2295 port/frontend/shell/shell.cpp:2795
+#: port/frontend/shell/shell.cpp:2301 port/frontend/shell/shell.cpp:2801
 msgid "Show in the Library"
 msgstr "Újra a könyvtárban"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2295
+#: port/frontend/shell/shell.cpp:2301
 msgid "Hide from the Library"
 msgstr "Elrejtés a könyvtárból"
 
-#: port/frontend/shell/shell.cpp:2297
+#: port/frontend/shell/shell.cpp:2303
 msgid "Remove from home screen"
 msgstr "Eltávolítás a kezdőképernyőről"
 
-#: port/frontend/shell/shell.cpp:2299
+#: port/frontend/shell/shell.cpp:2305
 msgid "Add to home screen"
 msgstr "Hozzáadás a kezdőképernyőhöz"
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2323 port/frontend/shell/shell.cpp:2342
+#: port/frontend/shell/shell.cpp:2329 port/frontend/shell/shell.cpp:2348
 msgid "New collection"
 msgstr "Új gyűjtemény"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2330
+#: port/frontend/shell/shell.cpp:2336
 msgid "Could not save the collection"
 msgstr "A gyűjteményt nem sikerült menteni"
 
-#: port/frontend/shell/shell.cpp:2729
+#: port/frontend/shell/shell.cpp:2735
 msgid "The update"
 msgstr "A frissítés"
 
-#: port/frontend/shell/shell.cpp:2734
+#: port/frontend/shell/shell.cpp:2740
 msgid "The DLC"
 msgstr "A DLC"
 
-#: port/frontend/shell/shell.cpp:2739
+#: port/frontend/shell/shell.cpp:2745
 msgid "The update and the DLC"
 msgstr "A frissítés és a DLC"
 
 #. after a Wii U game's update or DLC is removed: Updates and DLC (the game's Options) installs it again
-#: port/frontend/shell/shell.cpp:2750
+#: port/frontend/shell/shell.cpp:2756
 msgid "Removed. Reinstall it from Updates and DLC."
 msgstr "Eltávolítva. A Frissítések és DLC-k visszateszi."
 
-#: port/frontend/shell/shell.cpp:2752
+#: port/frontend/shell/shell.cpp:2758
 msgid "Removed. Reinstall it with Install a CIA file."
 msgstr "Eltávolítva. A CIA-fájl telepítése visszateszi."
 
 #. {0} is the system's reason, as it gives it
-#: port/frontend/shell/shell.cpp:2757
+#: port/frontend/shell/shell.cpp:2763
 msgid "Some files could not be removed: {0}"
 msgstr "Nem sikerült mindent eltávolítani: {0}"
 
-#: port/frontend/shell/shell.cpp:2784
+#: port/frontend/shell/shell.cpp:2790
 msgid "Added to Favourites"
 msgstr "Hozzáadva a kedvencekhez"
 
-#: port/frontend/shell/shell.cpp:2784
+#: port/frontend/shell/shell.cpp:2790
 msgid "Removed from Favourites"
 msgstr "Eltávolítva a kedvencek közül"
 
-#: port/frontend/shell/shell.cpp:2797
+#: port/frontend/shell/shell.cpp:2803
 msgid "Hidden. Find it with the Hidden filter or Search."
 msgstr "Elrejtve. A könyvtár Elrejtett szűrője mutatja, és a Keresés megtalálja."
 
 #. a game just hidden from the Library while its filters' row is off: Search still lists it
-#: port/frontend/shell/shell.cpp:2800
+#: port/frontend/shell/shell.cpp:2806
 msgid "Hidden. Find it with Search."
 msgstr "Elrejtve. A Keresés megtalálja."
 
-#: port/frontend/shell/shell.cpp:3010
+#: port/frontend/shell/shell.cpp:3017
 msgid "Playtendoh {0} is out"
 msgstr "Megjelent a Playtendoh {0}"
 
-#: port/frontend/shell/shell.cpp:3011
+#: port/frontend/shell/shell.cpp:3018
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Ez a verzió: {0}. Letöltöd és telepíted most? A játékaid, mentéseid és beállításaid úgy maradnak, ahogy vannak."
 
-#: port/frontend/shell/shell.cpp:3012
+#: port/frontend/shell/shell.cpp:3019
 msgid "Update now"
 msgstr "Frissítés most"
 
-#: port/frontend/shell/shell.cpp:3012 port/frontend/shell/shell.cpp:3036 port/frontend/shell/shell.cpp:3075 port/frontend/shell/shell.cpp:3096 port/frontend/shell/shell.cpp:3113
+#: port/frontend/shell/shell.cpp:3019 port/frontend/shell/shell.cpp:3043 port/frontend/shell/shell.cpp:3082 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3120
 msgid "Later"
 msgstr "Később"
 
-#: port/frontend/shell/shell.cpp:3012
+#: port/frontend/shell/shell.cpp:3019
 msgid "Skip this version"
 msgstr "Verzió kihagyása"
 
-#: port/frontend/shell/shell.cpp:3015 port/frontend/shell/shell.cpp:3020 port/frontend/shell/shell.cpp:3025
+#: port/frontend/shell/shell.cpp:3022 port/frontend/shell/shell.cpp:3027 port/frontend/shell/shell.cpp:3032
 msgid "Updating to {0}"
 msgstr "Frissítés erre: {0}"
 
-#: port/frontend/shell/shell.cpp:3016
+#: port/frontend/shell/shell.cpp:3023
 msgid "Downloading: {0} of {1} MB"
 msgstr "Letöltés: {0} / {1} MB"
 
-#: port/frontend/shell/shell.cpp:3021
+#: port/frontend/shell/shell.cpp:3028
 msgid "Checking the download"
 msgstr "A letöltés ellenőrzése"
 
-#: port/frontend/shell/shell.cpp:3026
+#: port/frontend/shell/shell.cpp:3033
 msgid "Installing"
 msgstr "Telepítés"
 
-#: port/frontend/shell/shell.cpp:3030
+#: port/frontend/shell/shell.cpp:3037
 msgid "{0} is installed"
 msgstr "Telepítve: {0}"
 
-#: port/frontend/shell/shell.cpp:3032 port/frontend/shell/shell.cpp:3089
+#: port/frontend/shell/shell.cpp:3039 port/frontend/shell/shell.cpp:3096
 msgid "Restarting Playtendoh…"
 msgstr "A Playtendoh újraindul…"
 
-#: port/frontend/shell/shell.cpp:3036 port/frontend/shell/shell.cpp:3041
+#: port/frontend/shell/shell.cpp:3043 port/frontend/shell/shell.cpp:3048
 msgid "Restart now"
 msgstr "Újraindítás most"
 
-#: port/frontend/shell/shell.cpp:3040
+#: port/frontend/shell/shell.cpp:3047
 msgid "Playtendoh will restart to finish the update."
 msgstr "A Playtendoh újraindul a frissítés befejezéséhez."
 
-#: port/frontend/shell/shell.cpp:3045
+#: port/frontend/shell/shell.cpp:3052
 msgid "The update did not finish"
 msgstr "A frissítés nem fejeződött be"
 
-#: port/frontend/shell/shell.cpp:3046
+#: port/frontend/shell/shell.cpp:3053
 msgid "Playtendoh is still {0}."
 msgstr "A Playtendoh továbbra is {0}."
 
-#: port/frontend/shell/shell.cpp:3049
+#: port/frontend/shell/shell.cpp:3056
 msgid "Checking for updates"
 msgstr "Frissítések keresése"
 
-#: port/frontend/shell/shell.cpp:3055
+#: port/frontend/shell/shell.cpp:3062
 msgid "Playtendoh update"
 msgstr "Playtendoh-frissítés"
 
-#: port/frontend/shell/shell.cpp:3076
+#: port/frontend/shell/shell.cpp:3083
 msgid "Restart"
 msgstr "Újraindítás"
 
 #. {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-#: port/frontend/shell/shell.cpp:3092
+#: port/frontend/shell/shell.cpp:3099
 msgid "Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendoh restarts to do it."
 msgstr "A Wii U-, 3DS-, DS- és Switch-fájljaid saját mappákba kerülnek: {0}. Ugyanazon a meghajtón helyeződnek át, sosem másolódnak, így méretüktől függetlenül csak egy pillanat. A Playtendoh ehhez újraindul."
 
-#: port/frontend/shell/shell.cpp:3096
+#: port/frontend/shell/shell.cpp:3103
 msgid "Reorganize"
 msgstr "Átrendezés"
 
 #. under an archived game's name while it is unpacked, the first time it starts
-#: port/frontend/shell/shell.cpp:3135
+#: port/frontend/shell/shell.cpp:3142
 msgid "Unpacking the game. This only happens once."
 msgstr "A játék kicsomagolása az archívumából. Ez csak egyszer történik meg: a másolat megmarad a következő indításhoz."
 
@@ -11789,18 +11672,18 @@ msgstr[1] ""
 msgid "Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:973
+#: port/frontend/shell/timeline.cpp:971
 msgid "{0} of your games"
 msgid_plural "{0} of your games"
 msgstr[0] ""
 msgstr[1] ""
 
 #. on a game's museum label in the Timeline: {0} is the day it came out
-#: port/frontend/shell/timeline.cpp:1215 port/frontend/shell/timeline.cpp:1413
+#: port/frontend/shell/timeline.cpp:1215 port/frontend/shell/timeline.cpp:1407
 msgid "Released {0}"
 msgstr ""
 
-#: port/frontend/shell/timeline.cpp:1225 port/frontend/shell/timeline.cpp:1419
+#: port/frontend/shell/timeline.cpp:1225 port/frontend/shell/timeline.cpp:1413
 msgid "Not played yet"
 msgstr ""
 
@@ -11808,60 +11691,60 @@ msgstr ""
 msgid "An empty shelf"
 msgstr "Üres polc"
 
-#: port/frontend/shell/timeline.cpp:1273 port/frontend/shell/timeline.cpp:1371
+#: port/frontend/shell/timeline.cpp:1273 port/frontend/shell/timeline.cpp:1365
 msgid "Put its games in {0}, on the PS5 or a USB drive."
 msgstr "Tedd a játékait ide: {0}, a PS5-re vagy USB-meghajtóra."
 
-#: port/frontend/shell/timeline.cpp:1326
+#: port/frontend/shell/timeline.cpp:1320
 msgid "Previous or next console"
 msgstr "Előző vagy következő konzol"
 
-#: port/frontend/shell/timeline.cpp:1327
+#: port/frontend/shell/timeline.cpp:1321
 msgid "Previous or next era"
 msgstr ""
 
 #. the Timeline's hint for Up and Down: up to the ruler of years, down to the game's label, manual and console
-#: port/frontend/shell/timeline.cpp:1329
+#: port/frontend/shell/timeline.cpp:1323
 msgid "Years or details"
 msgstr ""
 
-#: port/frontend/shell/welcome.cpp:75
+#: port/frontend/shell/welcome.cpp:62
 msgid "For every system: A on Circle as on Nintendo consoles, or on Cross."
 msgstr "Minden oldalon: A a Körön, mint a Nintendo konzoljain, vagy a Kereszten."
 
-#: port/frontend/shell/welcome.cpp:76
+#: port/frontend/shell/welcome.cpp:63
 msgid "A on Circle and B on Cross as on Nintendo consoles, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. You can change it later in each system's Controls."
 msgstr "A a Körön és B a Kereszten, ahol a Wii U-n, a 3DS-en és a DS-en vannak, vagy A a Kereszten és B a Körön, ahogy a PlayStation-játékok megerősítenek. Az X és az Y ennek megfelelően felcserélődik. Később minden oldal Irányítás oldalán és minden Wii U-játékosnál módosítható."
 
-#: port/frontend/shell/welcome.cpp:90
+#: port/frontend/shell/welcome.cpp:77
 msgid "For Wii U player 1: touch the GamePad screen, or press a button."
 msgstr "A Wii U 1. játékosáé: a GamePad képernyőjének érintése, vagy egy gomb."
 
-#: port/frontend/shell/welcome.cpp:91
+#: port/frontend/shell/welcome.cpp:78
 msgid "What a touchpad click does for Wii U player 1: touch the GamePad screen, or press the button set for Touchpad click (- (Select) if none). Automatic: a touch with the GamePad, a button with other controllers. Other players: Settings > Controls for the Wii U."
 msgstr "Mit csinál az érintőpanel-kattintás a Wii U 1. játékosánál: a GamePad képernyőjének érintése, vagy a Gombok alatt az Érintőpanel-kattintáshoz rendelt gomb (- (Select), ha nincs ilyen). Automatikus: érintés a GamePaddel, gomb a többi kontrollerrel. Játékosonként: Beállítások > Irányítás a Wii U oldalon."
 
-#: port/frontend/shell/welcome.cpp:101
+#: port/frontend/shell/welcome.cpp:88
 msgid "Everything here is in Settings too."
 msgstr "Itt minden a Beállításokban is megvan."
 
-#: port/frontend/shell/welcome.cpp:102
+#: port/frontend/shell/welcome.cpp:89
 msgid "Continue. You don't have to choose now: everything here is also in Settings."
 msgstr "Továbblép. Itt most semmit sem kell kiválasztani: az oldal minden sora a Beállításokban is megvan, a saját oldalán."
 
-#: port/frontend/shell/welcome.cpp:190 port/frontend/shell/whatsnew.cpp:83
+#: port/frontend/shell/welcome.cpp:177 port/frontend/shell/whatsnew.cpp:83
 msgid "Playtendoh {0}"
 msgstr "Playtendoh {0}"
 
-#: port/frontend/shell/welcome.cpp:191
+#: port/frontend/shell/welcome.cpp:178
 msgid "New in this version"
 msgstr "Újdonságok ebben a verzióban"
 
-#: port/frontend/shell/welcome.cpp:192
+#: port/frontend/shell/welcome.cpp:179
 msgid "A few new options to set up. They're also in Settings."
 msgstr "Néhány új beállítás, amelyet egyszer kell megadni. Mind megvan a Beállításokban is."
 
-#: port/frontend/shell/welcome.cpp:232
+#: port/frontend/shell/welcome.cpp:219
 msgid "This row"
 msgstr "Ez a sor"
 

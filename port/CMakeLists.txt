@@ -250,7 +250,6 @@ add_library(CemuPS5 STATIC
 	frontend/shell/shell_internal.h
 	frontend/shell/welcome.cpp
 	frontend/shell/firststart.cpp
-	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/console_menus.cpp
 	frontend/shell/settings_across.cpp
@@ -388,7 +387,6 @@ set_source_files_properties(
 	frontend/shell/shell.cpp
 	frontend/shell/welcome.cpp
 	frontend/shell/firststart.cpp
-	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/console_menus.cpp
 	frontend/shell/settings_across.cpp
