@@ -263,9 +263,9 @@ emulator libretro has comes in the same way. What the frontend has to do once, f
   and the core options as rows of the system's settings.
 - **The DualSense** mapped to the RetroPad per system, with the touchpad's shortcuts as on the other
   sides (Touchpad click + Options for the in-game menu).
-- **Where a core lives:** linked into one runtime program started as Eden is (`retro/eboot.bin`,
-  LoadExec, back to the launcher when the game ends), or loaded as a module if the PS5 lets the app
-  load one (the payload SDK has a `dlfcn.c`: to check). A program per few cores is the fallback.
+- **Where a core lives:** in the app, linked in as now or loaded as a core file by the loader Porpoise
+  already has (see [Next: every emulator in the app](#next-every-emulator-in-the-app)). The payload
+  SDK's `dlfcn.c` is no way in: without a dynamic loader its calls fail (`tools/link.sh`).
 - **Its own core per system first, the best one** (below), and a second core as a choice where one
   is faster.
 
@@ -530,6 +530,100 @@ old app to delete: the in-app update replaces the files in place as it does now.
 - **To check on a console:** reorganizing on `/data`, on a USB drive and on extended storage; tiles made
   before; Go back after reorganizing; Not now, then Reorganize from Settings; an update from the
   release before straight to this one.
+
+## Next: every emulator in the app
+
+Asked for on 21 December 2026: "All the emulators should be embedded not a separate app", Eden,
+Lichii, Porpoise and Cemu named. Every game plays in the app's own process, as the 3DS's, the DS's and
+the libretro cores' do, and goes back to the library there with no restart. **Effort:** L, most of it
+on consoles: memory, stopping a game cleanly, and speed against the separate programs. None of it is
+written yet.
+
+### Where it stands
+
+- **In the app:** Azahar (3DS) and melonDS (DS) linked in, started for a game and shut down after it
+  (`ps5azahar`, `ps5melonds`); the libretro cores the same way (`ps5libretro`, `port/main_ps5.cpp`).
+- **In the app until the game ends:** Cemu (Wii U). Its stop is already a clean one, desktop Cemu's
+  End emulation (`StopGame`, `port/app/emulator.cpp`: the cores, then the GPU thread with the
+  renderer and VideoOut), and the app then starts over (`RestartToLibrary`), because Cemu cannot yet
+  start a second game in the same process.
+- **Programs of their own,** started with LoadExec and starting the app again at the end: Eden
+  (`eden/eboot.bin`, ProsperoEdenX), Lichii (`ps5eglantine`, EglantinePS5) and Porpoise X
+  (`retro/porpoise`). Each draws Playtendoh's loading screen and in-game menu inside itself, from the
+  session file the launcher writes (`ps5eden::WriteSession`, the theme's colours in it too).
+- **What makes it possible:** Porpoise X already loads Dolphin as a separate core file into its own
+  process and unloads it again: Mihawk's in-process ELF loader from his PS5 RetroArch
+  (`src/core_loader_ps5.cpp`, GPL-3.0-or-later). It puts a core's code in executable direct memory
+  (`ps5platform/exec.h`, as Azahar's recompiler uses), binds the core's imports by name to a table the
+  program exports (`core_imports.inc`), and registers its unwind frames. A core has its own copy of
+  everything it links, so Eden's and Lichii's `Common::`, Dynarmic and fmt never meet Azahar's or each
+  other's: linked into one program, they would clash.
+- **Shared already:** Eden's build pins the same RADV (PS5_Mesa `7b59ef27`), payload SDK fork
+  (`b83202be`) and boilerplate as the app, fmt 12.1 and Boost 1.90 as the app has, and builds with
+  emulated TLS (the loader does not take `PT_TLS`). Porpoise builds with this app's RADV and SDK fork.
+- **Already run games one after another in one process:** Eden (its program's own loop, and a stop
+  past 10 s starts the app again: `headless/stop_limit.h`) and Dolphin. Cemu does not.
+
+### How it goes, in order
+
+0. **Measure on a console first** (S): memory free at a game's first frame in the app against inside
+   Eden's, EglantinePS5's and Porpoise's programs (the launcher's textures and GPU objects are given
+   back before a game, `Gfx::Stop`; the linked-in emulators' code is not), and executable memory
+   left once a JIT has its cache. The Switch 2 is the one at risk: Mario Kart World already needed
+   memory work on a PS5 without Pro memory.
+1. **The loader in the app** (M): Porpoise's loader in `port/ps5/`, credited, with the app's own import
+   table: the C and C++ runtime, the RADV the app links (one driver and one VideoOut for every core),
+   audio, pads, files and network shares, and Playtendoh's services (log, settings, reports). Host
+   tests: two small cores that define the same names load side by side and each calls its own, one
+   unloads and loads again with its memory zeroed, and one that throws finds its frames.
+2. **GameCube and Wii first** (M): Dolphin is already a core file and stops cleanly. Porpoise X's PS5
+   frontend (its Picks and per-game profiles, Wii Remotes, the DolphinBar, GBA link, Move, the
+   microphone) becomes a library the app links, with a `main` only for its own standalone build; the
+   changes are Porpoise-X's (premohq/Porpoise-X, `ps5-ecam`). The app's in-game menu and loading screen
+   draw over Dolphin's frames as they do over Azahar's, which takes the place of step 4 of *GameCube and
+   Wii: Porpoise X as Eden is*.
+3. **The Wii U back to the library at once** (M, can go alongside 1 and 2): after `StopGame`, the
+   launcher shows in the same process instead of starting over. Cemu's guest memory (`MemMapperPS5`),
+   recompiler cache and threads have to be given back for that, and checked by starting another side's
+   game straight after. A second Wii U game still starts the app over until Cemu's state resets
+   (worth offering upstream to cemu-project); a stop past 5 s still does, as now.
+4. **The Switch** (L): ProsperoEdenX builds Eden as a core file as well as its program (a `make core`
+   beside its package), with a small C interface (start a game with its settings, run, stop, and the
+   in-game menu's actions) in place of `headless/main.cpp`'s loop; changes in premohq/ProsperoEdenX.
+   Its fault handler for fast memory is chained with the app's crash handler, not put in its place.
+   The app's side keeps `port/eden/ingame.cpp` and its settings, now called directly: no session file,
+   argument file or `colour.` lines (`port/app/menu_theme.h` goes). The 10 s stop limit stays: past it
+   the app starts over on the Switch side, as Eden's program does now.
+5. **The Switch 2** (L, after 6.0's step 1 has moved it onto Lichii's newest): EglantinePS5 as a core
+   file the same way. Only if step 0 shows its games fit in the app on a PS5 without Pro memory;
+   otherwise it stays a program of its own, and this page says why.
+6. **The programs leave the package** once each side's core has played on consoles: `eden/`, the
+   Switch 2's program and `retro/porpoise`, with their own RADV and runtime copies. Until then the
+   program is used when its core file is missing, so a build without a core still plays.
+
+### What needs care
+
+- **Memory:** the app's code and data stay while a core runs. The cores are loaded only for a game and
+  unloaded after it, and the launcher's threads (library scans, music, covers) wait while one plays.
+- **A crash or a hang takes the app with it,** where today it ends only the other program. The side
+  is remembered before the game starts (as now), the crash report names the core, and a stop limit
+  starts the app over on that side.
+- **Speed:** each core measured against its own program with the same games and settings (frame
+  rate, first frame, shader compiles) before it replaces it. The likely costs: the app's allocator in
+  place of a core's own, and thread-locals in a core not yet built with emulated TLS (Eden's is).
+- **One RADV:** Eden's and EglantinePS5's driver patches, if any differ from `patches/mesa`, join
+  them there.
+- **The owner's choices:** whether Lichii, an Eden with Switch 2 support, could later play both
+  Switch sides as one core (only if it plays Switch games as well as ProsperoEdenX's Eden); and
+  whether Cemu should become a core file too, so the app holds no emulator while a game plays (only if
+  step 0 shows the Switch cores need that memory).
+- **Licences:** Eden, Eglantine, Porpoise X and the loader are GPL-3.0-or-later, Dolphin
+  GPL-2.0-or-later and Cemu MPL-2.0, which all go into the app's GPL-3.0-or-later as Azahar and
+  melonDS already do.
+- **To check on a console,** for each side as it moves: ten games in a row without a restart, the
+  memory free at the library after each; every row of the in-game menu; save states; Quit while a game
+  is loading; a stop held past its limit; a game started from EmulationStation and from a home screen
+  tile; data on a USB drive; and the frame rate against the program it replaces.
 
 ## Later: Playtendoh beyond the PS5
 
