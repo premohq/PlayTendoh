@@ -565,7 +565,7 @@ namespace ps5shell
 		if (!m_shares.editing)
 		{
 			if (m_shares.list.empty())
-				canvas.Text(Style({22, ui::Weight::Regular, 1.45f}), kListX, kTop + kRowH + 20,
+				canvas.Text(Style({24, ui::Weight::Regular, 1.45f}), kListX, kTop + kRowH + 20,
 					Tr("Turn on file sharing for a folder on your computer or NAS, then add it here. The PS5 only reads from it. Wired is better than Wi-Fi for Wii U games."),
 					Secondary(), kListW, 4);
 			return;
@@ -599,7 +599,7 @@ namespace ps5shell
 		if (!m_shares.message.empty())
 		{
 			canvas.Draw(m_shares.messageGood ? Icon::Check : Icon::Warning, {sheet.x + 48, sheet.Bottom() - 60, 28, 28}, m_shares.messageGood ? kGood : kWarn);
-			canvas.Text(Style({21, ui::Weight::Medium, 1.3f}), sheet.x + 88, sheet.Bottom() - 62, m_shares.message, m_shares.messageGood ? kGood : kText,
+			canvas.Text(Style({20, ui::Weight::Medium, 1.3f}), sheet.x + 88, sheet.Bottom() - 62, m_shares.message, m_shares.messageGood ? kGood : kText,
 				sheet.w - 136, 2);
 		}
 	}

@@ -659,7 +659,7 @@ namespace ps5shell
 		// what this is, and how far along: a card of glass with one bar, rather than a dash for each check
 		canvas.PushAlpha(Enter(0));
 		canvas.Text(Style(kOverlineStyle), kSafeX, 92, m_setupFirst ? Tr("Welcome to Playtendoh") : Tr("Help"), Secondary(), 1100, 1);
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("Let’s check your setup"), kText, 1100, 1);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("Let’s check your setup"), kText, 1100, 1);
 		const int ready = (int)std::count_if(m_checks.begin(), m_checks.end(), [](const Check& check) { return check.state != 1; });
 		const int needs = count - ready;
 		{
@@ -759,7 +759,7 @@ namespace ps5shell
 			float right = row.Right() - 28;
 			if (!check.action.empty() && (!slim || focused || group == 1))
 			{
-				const ui::TextBlock action = m_fonts.Layout(Style({21, ui::Weight::SemiBold, 1.0f}), check.action, 280, 1);
+				const ui::TextBlock action = m_fonts.Layout(Style({20, ui::Weight::SemiBold, 1.0f}), check.action, 280, 1);
 				right -= action.width;
 				canvas.Text(action, right, row.CentreY() - action.height * 0.5f, focused ? kText : Secondary());
 				if (focused)
@@ -773,14 +773,14 @@ namespace ps5shell
 			const float tx = icon.Right() + 20;
 			if (slim)
 			{
-				const ui::TextBlock title = canvas.Text(Style({23, ui::Weight::SemiBold, 1.0f}), tx, row.CentreY() - 12, check.title, kText,
+				const ui::TextBlock title = canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), tx, row.CentreY() - 12, check.title, kText,
 					std::max(100.0f, (right - tx) * 0.45f), 1);
-				canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), tx + title.width + 16, row.CentreY() - 10, check.detail, Secondary(),
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), tx + title.width + 16, row.CentreY() - 10, check.detail, Secondary(),
 					std::max(60.0f, right - tx - title.width - 16), 1);
 			}
 			else
 			{
-				canvas.Text(Style({25, ui::Weight::SemiBold, 1.2f}), tx, row.y + 11, check.title, kText, std::max(100.0f, right - tx), 1);
+				canvas.Text(Style({24, ui::Weight::SemiBold, 1.2f}), tx, row.y + 11, check.title, kText, std::max(100.0f, right - tx), 1);
 				canvas.Text(Style({20, ui::Weight::Regular, 1.25f}), tx, row.y + 45, check.detail, Secondary(), std::max(100.0f, right - tx), 1);
 			}
 			if (focused)
@@ -800,7 +800,7 @@ namespace ps5shell
 		const Check& check = m_setupOnLanguage ? language : m_checks[m_setupRow];
 		const float inner = kAsideWidth - 2 * kAsidePad;
 		const ui::TextBlock heading = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.2f}), check.aboutTitle, inner, 2);
-		const ui::TextBlock about = m_fonts.Layout(Style({21, ui::Weight::Regular, 1.55f}), check.about, inner, 9);
+		const ui::TextBlock about = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.55f}), check.about, inner, 9);
 		float chipsHeight = 0;
 		{
 			float cx = 0;
@@ -863,10 +863,10 @@ namespace ps5shell
 			code = m_qrCodes.emplace(check.guide, ui::QrCode(check.guide)).first;
 		ui::DrawQr(canvas, code->second, {ax, y, qr, qr}, 12);
 		const float tx = ax + qr + 24, tw = aside.Right() - kAsidePad - tx;
-		const ui::TextBlock guideTitle = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.3f}), Tr("The guide, on your phone"), tw, 2);
+		const ui::TextBlock guideTitle = m_fonts.Layout(Style({24, ui::Weight::SemiBold, 1.3f}), Tr("The guide, on your phone"), tw, 2);
 		// tr: {0} is what the QR code opens ("the HEN setup guide"), {1} the site
 		const ui::TextBlock guideText =
-			m_fonts.Layout(Style({19, ui::Weight::Regular, 1.5f}), TrF("Scan it for {0}: {1}", check.guideTitle, kSite), tw, 4);
+			m_fonts.Layout(Style({20, ui::Weight::Regular, 1.5f}), TrF("Scan it for {0}: {1}", check.guideTitle, kSite), tw, 4);
 		const float ty = y + (qr - guideTitle.height - 6 - guideText.height) * 0.5f;
 		canvas.Text(guideTitle, tx, ty, kText);
 		canvas.Text(guideText, tx, ty + guideTitle.height + 6, Secondary());

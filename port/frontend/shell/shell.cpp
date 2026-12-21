@@ -1723,7 +1723,7 @@ namespace ps5shell
 				canvas.Rect(pad, 7, kText);
 			else
 				canvas.Ring(pad, 7, 2, Wash(0.35f));
-			const ui::TextBlock text = m_fonts.Layout({14, ui::Weight::Bold, 1.0f}, fmt::format("P{}", player + 1));
+			const ui::TextBlock text = m_fonts.Layout({18, ui::Weight::Bold, 1.0f}, fmt::format("P{}", player + 1));
 			canvas.Text(text, pad.CentreX() - text.width * 0.5f, pad.CentreY() - text.height * 0.5f, player == 0 ? kInk1 : Secondary());
 			right -= 44;
 			pads = true;
@@ -1992,7 +1992,7 @@ namespace ps5shell
 		// ink for it
 		if (!ink)
 			ink = Secondary();
-		const ui::TextStyle style = Style({22, ui::Weight::Medium, 1.0f});
+		const ui::TextStyle style = Style({24, ui::Weight::Medium, 1.0f});
 		float x = 1920 - kSafeX;
 		const float y = 1080 - kHintsBottom - 30;
 		for (auto it = hints.rbegin(); it != hints.rend(); ++it)
@@ -2986,7 +2986,7 @@ namespace ps5shell
 			canvas.Text(Style(kHeadingStyle), sheet.x + 80, sheet.y + 26, typed.empty() ? empty : typed + "_", typed.empty() ? Tertiary() : kText,
 				sheet.w - 120 - (m_keyboard.raw ? 260 : 0), 1);
 			// the page R1 goes to, by the letters it has ("abc", "äöü", "абв", "#+=")
-			canvas.Text(Style({22, ui::Weight::Medium, 1.0f}), sheet.Right() - 40 - 240, sheet.y + 34,
+			canvas.Text(Style({24, ui::Weight::Medium, 1.0f}), sheet.Right() - 40 - 240, sheet.y + 34,
 				TrF("L1 R1: {0}", pages[(pageIndex + 1) % pages.size()].label), Secondary(), 240, 1, ui::Align::Right);
 			const int actionRow = (int)page.rows.size();
 			for (int row = 0; row <= actionRow; row++)

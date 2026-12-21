@@ -697,7 +697,7 @@ namespace ps5shell
 			if (on)
 				Focus(button, radius);
 			if (named)
-				ConsoleNameOver(canvas, dock[i].label, button, mix, 28);
+				ConsoleNameOver(canvas, dock[i].label, button, mix, 26);
 		}
 	}
 
@@ -778,7 +778,7 @@ namespace ps5shell
 			{
 				// Play, in the frame's foot under the picture
 				canvas.PushAlpha(mix);
-				const ui::TextBlock play = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.0f}), Tr("Play"), frame.w - 24 - 8 - 32, 1);
+				const ui::TextBlock play = m_fonts.Layout(Style({24, ui::Weight::SemiBold, 1.0f}), Tr("Play"), frame.w - 24 - 8 - 32, 1);
 				const float playY = art.Bottom() + (frame.Bottom() - art.Bottom()) * 0.5f;
 				const float playX = frame.CentreX() - (24 + 8 + play.width) * 0.5f;
 				canvas.Draw(Icon::Cross, {playX, playY - 12, 24, 24}, onAccent);
@@ -994,9 +994,9 @@ namespace ps5shell
 				canvas.Rect(art, kRadiusCard, Surface2());
 				ConsoleArt(canvas, focused, art, kRadiusCard);
 				const float textX = art.Right() + 28, textW = pad.Right() - textX;
-				const ui::TextBlock title = m_fonts.Layout(Style({grid ? 32.0f : 28.0f, ui::Weight::Bold, 1.15f}), name, textW, 3);
+				const ui::TextBlock title = m_fonts.Layout(Style({grid ? 32.0f : 26.0f, ui::Weight::Bold, 1.15f}), name, textW, 3);
 				const std::string by = focused < offset ? std::string() : Byline(m_games[m_shelf[focused - offset]]);
-				const ui::TextBlock byline = m_fonts.Layout(Style({22, ui::Weight::Regular, 1.3f}), by, textW, 2);
+				const ui::TextBlock byline = m_fonts.Layout(Style({24, ui::Weight::Regular, 1.3f}), by, textW, 2);
 				const float blockH = title.height + (by.empty() ? 0 : 10 + byline.height);
 				const float y = art.CentreY() - blockH / 2;
 				canvas.Text(title, textX, y, kText);
@@ -1016,7 +1016,7 @@ namespace ps5shell
 			}
 			else
 			{
-				const ui::TextBlock label = m_fonts.Layout(Style({36, ui::Weight::SemiBold, 1.0f}), SystemName(m_side), pad.w, 1);
+				const ui::TextBlock label = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.0f}), SystemName(m_side), pad.w, 1);
 				canvas.Text(label, top.CentreX() - label.width / 2, top.CentreY() - label.height / 2, Secondary());
 			}
 		}
@@ -1100,7 +1100,7 @@ namespace ps5shell
 		std::tm local{};
 		if (localtime_r(&now, &local))
 			std::strftime(clock, sizeof(clock), "%H:%M", &local);
-		const ui::TextBlock time = m_fonts.Layout(Style({52, ui::Weight::SemiBold, 1.0f, 0, false, true}), clock);
+		const ui::TextBlock time = m_fonts.Layout(Style({44, ui::Weight::SemiBold, 1.0f, 0, false, true}), clock);
 		canvas.Text(time, bar.CentreX() - time.width / 2, bar.y + 14, kText);
 		const ui::TextBlock name = m_fonts.Layout(Style({24, ui::Weight::Medium, 1.0f}), ConsoleFocusName(), 540, 1);
 		canvas.Text(name, bar.CentreX() - name.width / 2, bar.y + 82, Secondary());
@@ -1155,11 +1155,11 @@ namespace ps5shell
 		if (focused >= 0)
 		{
 			canvas.PushAlpha(focusedMix);
-			const ui::TextBlock title = m_fonts.Layout(Style({34, ui::Weight::SemiBold, 1.0f}), ConsoleFocusName(), 1200, 1);
+			const ui::TextBlock title = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.0f}), ConsoleFocusName(), 1200, 1);
 			canvas.Text(title, kCx - title.width / 2, kCy + kBig / 2 + 34, kText);
 			if (focused >= offset)
 			{
-				const ui::TextBlock by = m_fonts.Layout(Style({22, ui::Weight::Regular, 1.0f}), Byline(m_games[m_shelf[focused - offset]]), 1200, 1);
+				const ui::TextBlock by = m_fonts.Layout(Style({24, ui::Weight::Regular, 1.0f}), Byline(m_games[m_shelf[focused - offset]]), 1200, 1);
 				canvas.Text(by, kCx - by.width / 2, kCy + kBig / 2 + 34 + title.height + 10, Secondary());
 			}
 			canvas.PopAlpha();

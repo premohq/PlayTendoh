@@ -315,7 +315,7 @@ namespace ps5shell
 				DrawManualQr(canvas, manual, {card.x + 20, card.y + 20, 132, 132});
 				canvas.Text(Style({26, ui::Weight::SemiBold, 1.2f}), card.x + 176, card.y + 22, Tr("Manual"), kText, card.w - 200, 1);
 				// tr: in the Game hub, beside a QR code to a game's manual on Nintendo's site
-				canvas.Text(Style({21, ui::Weight::Regular, 1.4f}), card.x + 176, card.y + 62, Tr("Scan it with your phone to read the manual on Nintendo's site."),
+				canvas.Text(Style({20, ui::Weight::Regular, 1.4f}), card.x + 176, card.y + 62, Tr("Scan it with your phone to read the manual on Nintendo's site."),
 					Secondary(), card.w - 200, 3);
 			}
 		}
@@ -341,7 +341,7 @@ namespace ps5shell
 			else
 				// tr: {0} is a status from the compatibility list, such as Playable
 				notes = TrF("The compatibility list has it as “{0}”.", TrC("status", report.status));
-			canvas.Text(Style({21, ui::Weight::Regular, 1.4f}), card.x + 24, card.y + 66, notes, Secondary(), card.w - 48, 3);
+			canvas.Text(Style({20, ui::Weight::Regular, 1.4f}), card.x + 24, card.y + 66, notes, Secondary(), card.w - 48, 3);
 		}
 		canvas.PopOffset();
 		canvas.PopAlpha();

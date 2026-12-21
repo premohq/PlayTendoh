@@ -412,7 +412,7 @@ namespace ps5shell
 		void ConsoleArt(Canvas& canvas, int tile, const Box& art, float radius, bool round = false); // a game's picture, in any of them
 		uint64_t ConsoleTileKey(int tile) const;	// and its focus's key
 		std::string ConsoleFocusName() const;	// what has the focus, named: a game, a tool
-		void ConsoleNameOver(Canvas& canvas, const std::string& words, const Box& over, float alpha, float size = 30); // in the side's colour
+		void ConsoleNameOver(Canvas& canvas, const std::string& words, const Box& over, float alpha, float size = 32); // in the side's colour
 		void ConsoleToolsDraw(Canvas& canvas, bool named); // the dock's buttons, where the menu has them
 		void OpenSort(); // the Library's orders, then Surprise me (and its collections, where it has no filter row)
 		// the layouts' pictures, on the layout question's cards (orbit.cpp)

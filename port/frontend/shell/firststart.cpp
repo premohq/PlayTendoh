@@ -362,8 +362,8 @@ namespace ps5shell
 		const float slide = (m_startForward ? 1 : -1) * 40.0f;
 		canvas.PushAlpha(Enter(1));
 		canvas.PushOffset((1 - Enter(1)) * slide, 0);
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 150, question, kText, 1920 - 2 * kSafeX, 1);
-		canvas.Text(Style({24, ui::Weight::Regular, 1.35f}), kSafeX, 228, line, Secondary(), 1300, 2);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 150, question, kText, 1920 - 2 * kSafeX, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.35f}), kSafeX, 216, line, Secondary(), 1300, 2);
 		canvas.PopOffset();
 		canvas.PopAlpha();
 	}
@@ -376,7 +376,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(3));
 		const float y = 1080 - kHintsBottom - 30;
 		canvas.Draw(Icon::Gear, {kSafeX, y, 30, 30}, Tertiary());
-		canvas.Text(Style({22, ui::Weight::Regular, 1.0f}), kSafeX + 42, y + 4, note, Tertiary(), 900, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.0f}), kSafeX + 42, y + 4, note, Tertiary(), 900, 1);
 		canvas.PopAlpha();
 	}
 
@@ -395,8 +395,8 @@ namespace ps5shell
 			canvas.PopOffset();
 			canvas.PopAlpha();
 		};
-		const ui::TextStyle nameStyle = Style({34, ui::Weight::SemiBold, 1.1f});
-		const ui::TextStyle aboutStyle = Style({21, ui::Weight::Regular, 1.4f});
+		const ui::TextStyle nameStyle = Style({32, ui::Weight::SemiBold, 1.1f});
+		const ui::TextStyle aboutStyle = Style({20, ui::Weight::Regular, 1.4f});
 
 		switch (step)
 		{
@@ -424,7 +424,7 @@ namespace ps5shell
 				{
 					// tr: the first start's languages: a tag on the PS5's own language
 					const std::string tag = Tr("PS5");
-					const ui::TextBlock text = m_fonts.Layout(Style({16, ui::Weight::SemiBold, 1.0f}), tag);
+					const ui::TextBlock text = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), tag);
 					const Box pill{right - text.width - 20, drawn.CentreY() - 14, text.width + 20, 28};
 					canvas.Rect(pill, 14, ui::SetAlpha(Accent(), 0.18f));
 					canvas.Text(text, pill.x + 10, pill.CentreY() - text.height * 0.5f, Accent());
@@ -435,7 +435,7 @@ namespace ps5shell
 					canvas.Draw(Icon::Check, {drawn.x + 22, drawn.CentreY() - 12, 24, 24}, Accent());
 				}
 				const float tx = drawn.x + (chosen ? 56 : 28);
-				canvas.Text(Style({22, ui::Weight::Medium, 1.0f}), tx, drawn.CentreY() - 12, name, kText, right - tx, 1);
+				canvas.Text(Style({24, ui::Weight::Medium, 1.0f}), tx, drawn.CentreY() - 12, name, kText, right - tx, 1);
 				if (on)
 					Focus(drawn, drawn.h / 2);
 			}
@@ -625,7 +625,7 @@ namespace ps5shell
 			canvas.Text(Style({24, ui::Weight::SemiBold, 1.2f}), tx, strip.y + 34, Tr("What a report never has"), kText, tw, 1);
 			canvas.Text(aboutStyle, tx, strip.y + 76,
 				Tr("Your PSN name or ID, your console's serial or addresses, your accounts, folders, saves or game list."), Secondary(), tw, 2);
-			canvas.Text(Style({19, ui::Weight::Regular, 1.3f}), tx, strip.Bottom() - 50, Tr("Scan the code for every field a report has."), Tertiary(), tw, 1);
+			canvas.Text(Style({20, ui::Weight::Regular, 1.3f}), tx, strip.Bottom() - 50, Tr("Scan the code for every field a report has."), Tertiary(), tw, 1);
 			bodyEnd();
 			StartFooter(canvas, Tr("Change it later in Settings > Accounts and updates > Send reports."));
 			break;
@@ -671,8 +671,8 @@ namespace ps5shell
 					total += found[i].games;
 					const float x = games.x + 36 + (i % kColumns) * cellW, y = games.y + 82 + (i / kColumns) * cellH;
 					DrawBareConsole(canvas, found[i].side, {x, y + 8, 76, 76}, true);
-					canvas.Text(Style({22, ui::Weight::SemiBold, 1.0f}), x + 94, y + 18, SystemName(found[i].side), kText, cellW - 108, 1);
-					canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), x + 94, y + 52, TrP(found[i].games, "{0} game", "{0} games", found[i].games), Secondary(),
+					canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), x + 94, y + 18, SystemName(found[i].side), kText, cellW - 108, 1);
+					canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), x + 94, y + 52, TrP(found[i].games, "{0} game", "{0} games", found[i].games), Secondary(),
 						cellW - 108, 1);
 				}
 				for (int i = 12; i < (int)found.size(); i++)
@@ -708,7 +708,7 @@ namespace ps5shell
 				const Box icon{row.x + 16, row.CentreY() - 20, 40, 40};
 				canvas.Rect(icon, 20, ui::SetAlpha(kWarn, 0.16f));
 				canvas.Draw(Icon::Warning, icon.Inset(9), kWarn);
-				canvas.Text(Style({22, ui::Weight::SemiBold, 1.1f}), icon.Right() + 16, row.y + 14, check.title, kText, row.Right() - icon.Right() - 32, 1);
+				canvas.Text(Style({24, ui::Weight::SemiBold, 1.1f}), icon.Right() + 16, row.y + 14, check.title, kText, row.Right() - icon.Right() - 32, 1);
 				canvas.Text(Style({18, ui::Weight::Regular, 1.2f}), icon.Right() + 16, row.y + 46, check.detail, Secondary(), row.Right() - icon.Right() - 32, 1);
 				y += 92;
 			}
@@ -717,7 +717,7 @@ namespace ps5shell
 			{
 				y += 8;
 				canvas.Draw(Icon::Download, {side.x + 36, y + 2, 28, 28}, Secondary());
-				canvas.Text(Style({19, ui::Weight::Regular, 1.35f}), side.x + 76, y,
+				canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), side.x + 76, y,
 					Tr("EmulationStation downloads when you start (about 850 MB). It opens next time Playtendoh starts."), Secondary(), side.w - 112, 3);
 			}
 			// the focused one's guide, on a phone
@@ -731,7 +731,7 @@ namespace ps5shell
 				canvas.Rect(qrBox.Inset(-8), 12, 0xffffffff);
 				ui::DrawQr(canvas, code->second, qrBox, 8);
 				const float tx = qrBox.Right() + 28, tw = side.Right() - 36 - tx;
-				const ui::TextBlock title = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.3f}), check.aboutTitle, tw, 2);
+				const ui::TextBlock title = m_fonts.Layout(Style({24, ui::Weight::SemiBold, 1.3f}), check.aboutTitle, tw, 2);
 				const ui::TextBlock about = m_fonts.Layout(Style({18, ui::Weight::Regular, 1.4f}), Tr("Scan it for how, on your phone."), tw, 2);
 				const float ty = qrBox.y + (kQr - title.height - 6 - about.height) * 0.5f;
 				canvas.Text(title, tx, ty, kText);

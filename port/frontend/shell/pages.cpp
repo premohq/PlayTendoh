@@ -355,7 +355,7 @@ namespace ps5shell
 		y += 34;
 		const ui::TextBlock name = canvas.Text(Style(kHeadingStyle), x, y, pack->name, kText, kDetailWidth - 80, 2);
 		y += name.height + 10;
-		const ui::TextBlock description = canvas.Text(Style({22, ui::Weight::Regular, 1.45f}), x, y,
+		const ui::TextBlock description = canvas.Text(Style({24, ui::Weight::Regular, 1.45f}), x, y,
 			pack->description.empty() ? std::string(Tr("This pack has no description.")) : pack->description, Secondary(), kDetailWidth - 80, 6);
 		y += description.height + 30;
 		const int choices = (int)pack->choices.size();
@@ -964,7 +964,7 @@ namespace ps5shell
 		canvas.Rect(input, kRadiusCard, m_capture.active ? ui::SetAlpha(Accent(), 0.18f) : Wash(0.07f));
 		if (m_capture.active)
 			canvas.Ring(input, kRadiusCard, 2, Accent());
-		canvas.Text(Style({40, ui::Weight::SemiBold, 1.0f}), input.x + 20, input.CentreY() - 20,
+		canvas.Text(Style({44, ui::Weight::SemiBold, 1.0f}), input.x + 20, input.CentreY() - 20,
 			m_capture.active ? std::string(Tr("Press a button")) : mapping.input.empty() ? std::string(Tr("Not set")) : InputName(mapping.input),
 			m_capture.active ? kText : Accent(), input.w - 40, 1, ui::Align::Centre);
 		std::string message;
@@ -1317,7 +1317,7 @@ namespace ps5shell
 		{
 			const std::vector<std::string> tabs = BrowseTabs();
 			const int current = BrowseTab();
-			const ui::TextStyle style = Style({21, ui::Weight::Medium, 1.0f});
+			const ui::TextStyle style = Style({20, ui::Weight::Medium, 1.0f});
 			float x = kListX + 44;
 			const float y = 200, h = 44;
 			canvas.Draw(Icon::L1, {kListX, y + 7, 34, 30}, tabs.size() > 1 ? Secondary() : Tertiary());
@@ -1500,7 +1500,7 @@ namespace ps5shell
 			canvas.Rect({bar.x, bar.y, bar.w * m_installFraction, bar.h}, 6, Accent());
 			y += 36;
 		}
-		ui::TextStyle body = Style({23, ui::Weight::Regular, 1.45f});
+		ui::TextStyle body = Style({24, ui::Weight::Regular, 1.45f});
 		body.tabular = true;
 		canvas.Text(body, panel.x + 40, y, message, Secondary(), panel.w - 80, 8);
 		canvas.PopAlpha();

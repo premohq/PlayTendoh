@@ -322,7 +322,7 @@ namespace ps5shell
 		if (row.kind == Row::Kind::Slider)
 		{
 			if (!row.help.empty())
-				canvas.Text(Style({21, ui::Weight::Regular, 1.45f}), panel.x + 36, top + 4, row.help, Secondary(), panel.w - 72,
+				canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), panel.x + 36, top + 4, row.help, Secondary(), panel.w - 72,
 					std::max(1, (int)((bottom - top) / (21 * 1.45f))));
 			return;
 		}
@@ -464,7 +464,7 @@ namespace ps5shell
 		{
 			// (each page's name goes with its icon, so the name under the focus is always the icon's over it)
 			const SettingsPage& current = pages[page];
-			const ui::TextStyle style = Style({28, ui::Weight::SemiBold, 1.0f});
+			const ui::TextStyle style = Style({26, ui::Weight::SemiBold, 1.0f});
 			for (int i = 0; i < (int)pages.size(); i++)
 			{
 				const float cx = kCatX + pageX(i) - m_acrossPage.value, near = std::clamp(1 - std::fabs(cx - kCatX) / kCatStep * 2, 0.0f, 1.0f);
@@ -629,7 +629,7 @@ namespace ps5shell
 			}
 			if (!panelText.empty())
 			{
-				const ui::TextStyle style = Style({m_page == "about" ? 20.0f : 21.0f, ui::Weight::Regular, 1.45f});
+				const ui::TextStyle style = Style({20, ui::Weight::Regular, 1.45f});
 				canvas.Text(style, kCatX - 40, kFocusTop, panelText, Secondary(), textW, lines(kPanelBottom - kFocusTop, style));
 			}
 		}
@@ -646,7 +646,7 @@ namespace ps5shell
 			DrawSupport(canvas, {panel.Right() - cardW, panel.y, cardW, std::min(panel.h, 540.0f)});
 			if (!panelText.empty())
 			{
-				const ui::TextStyle small = Style({19, ui::Weight::Regular, 1.45f});
+				const ui::TextStyle small = Style({20, ui::Weight::Regular, 1.45f});
 				canvas.Text(small, panel.x, panel.y + 8, panelText, Secondary(), panel.w - cardW - 32, lines(panel.h - 8, small));
 			}
 		}
@@ -654,7 +654,7 @@ namespace ps5shell
 		{
 			// the row's help, on glass; under it, the page's own words when it has some
 			const float pad = 36, w = panel.w - 2 * pad;
-			const ui::TextStyle helpStyle = Style({22, ui::Weight::Regular, 1.45f});
+			const ui::TextStyle helpStyle = Style({20, ui::Weight::Regular, 1.45f});
 			const std::string help = focused->help.empty() ? focused->description : focused->help;
 			const ui::TextBlock title = m_fonts.Layout(Style(kOverlineStyle), focused->label, w, 1);
 			const ui::TextBlock text = m_fonts.Layout(helpStyle, help, w, std::min(9, lines(panel.h - 2 * pad - 40, helpStyle)));
@@ -664,8 +664,8 @@ namespace ps5shell
 			canvas.Text(text, panel.x + pad, panel.y + pad + title.height + 16, Secondary());
 			const float under = panel.y + cardH + 26;
 			if (!panelText.empty() && under < kPanelBottom - 30)
-				canvas.Text(Style({19, ui::Weight::Regular, 1.45f}), panel.x + 8, under, panelText, Tertiary(), panel.w - 16,
-					lines(kPanelBottom - under, Style({19, ui::Weight::Regular, 1.45f})));
+				canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), panel.x + 8, under, panelText, Tertiary(), panel.w - 16,
+					lines(kPanelBottom - under, Style({20, ui::Weight::Regular, 1.45f})));
 		}
 		canvas.PopOffset();
 		canvas.PopAlpha();

@@ -345,7 +345,7 @@ namespace ps5shell
 		if (focus)
 		{
 			Game& g = *focus;
-			const ui::TextBlock title = canvas.Text(Style({48, ui::Weight::SemiBold, 1.12f}), x, 396, g.entry.game.name, kText, width, 2);
+			const ui::TextBlock title = canvas.Text(Style({44, ui::Weight::SemiBold, 1.12f}), x, 396, g.entry.game.name, kText, width, 2);
 			float y = 396 + title.height + 22, chipX = x;
 			auto chip = [&](const std::string& words, const char* kind = "") {
 				const float w = Chip(canvas, chipX, y, words, kind);

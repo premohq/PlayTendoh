@@ -175,8 +175,8 @@ namespace ps5shell
 		// what this is
 		canvas.PushAlpha(Enter(0));
 		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendoh {0}", ps5update::Readable(PS5CEMU_VERSION)), Secondary(), 1100, 1);
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("New in this version"), kText, 1100, 1);
-		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 206, Tr("A few new options to set up. They're also in Settings."), Secondary(), 1100, 1);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("New in this version"), kText, 1100, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 194, Tr("A few new options to set up. They're also in Settings."), Secondary(), 1100, 1);
 		canvas.PopAlpha();
 
 		// the rows: those past the screen's foot scroll with the focus
@@ -202,9 +202,9 @@ namespace ps5shell
 		// Triangle)
 		const Row& row = rows[m_welcomeRow];
 		const float inner = kAsideWidth - 2 * kAsidePad;
-		const ui::TextBlock heading = m_fonts.Layout(Style({30, ui::Weight::SemiBold, 1.2f}), row.label, inner, 2);
+		const ui::TextBlock heading = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.2f}), row.label, inner, 2);
 		const float top = kListTop + 10;
-		const ui::TextStyle aboutStyle = Style({21, ui::Weight::Regular, 1.55f});
+		const ui::TextStyle aboutStyle = Style({20, ui::Weight::Regular, 1.55f});
 		const float aboutRoom = kListBottom - top - (kAsidePad + 18 + 10 + heading.height + 14 + kAsidePad);
 		const int aboutLines = std::clamp((int)(aboutRoom / (aboutStyle.size * aboutStyle.lineHeight)), 1, 12);
 		const ui::TextBlock about = m_fonts.Layout(aboutStyle, row.help, inner, aboutLines);

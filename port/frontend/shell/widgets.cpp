@@ -244,7 +244,7 @@ namespace ps5shell
 	Box Shell::PillButton(Canvas& canvas, float x, float y, const std::string& label, bool primary, bool focused, Icon icon, bool withIcon, float height,
 		float maxWidth)
 	{
-		ui::TextStyle style = Style({28, ui::Weight::SemiBold, 1.0f});
+		ui::TextStyle style = Style({26, ui::Weight::SemiBold, 1.0f});
 		const float pad = height * 0.55f;
 		const float room = maxWidth > 0 ? maxWidth - pad * 2 - (withIcon ? 28 + 14 : 0) : 0.0f;
 		// a label wider than the button may be: a size or two smaller, then cut
@@ -309,7 +309,7 @@ namespace ps5shell
 
 	float Shell::Badge(Canvas& canvas, float x, float y, System side)
 	{
-		const ui::TextStyle style = Style({17, ui::Weight::Bold, 1.0f, 1.5f, true});
+		const ui::TextStyle style = Style({18, ui::Weight::Bold, 1.0f, 1.5f, true});
 		const char* text = SideTitle(side);
 		const float width = 10 + 18 + 8 + m_fonts.Width(style, text) + 14;
 		const uint32_t colour = AccentOf(side);
@@ -595,7 +595,7 @@ namespace ps5shell
 		float& valueMost = out.valueMost;
 		ui::TextStyle& segment = out.segment;
 		float& segmentShare = out.segmentShare;
-		segment = Style({22, ui::Weight::SemiBold, 1.0f});
+		segment = Style({24, ui::Weight::SemiBold, 1.0f});
 		switch (row.kind)
 		{
 		case Row::Kind::Toggle: fixed = 64; break;

@@ -3703,11 +3703,11 @@ namespace ps5shell
 		const float tw = card.Right() - pad - tx;
 		const bool working = state.kind == ps5stream::State::Kind::Waiting || state.kind == ps5stream::State::Kind::Showing;
 		const ui::TextBlock overline = m_fonts.Layout(Style(kOverlineStyle), working ? Tr("Scan it, or open") : Tr("Remote touch screen"), tw, 1);
-		const ui::TextBlock address = m_fonts.Layout(Style({46, ui::Weight::SemiBold, 1.1f}), state.address, tw, 1);
+		const ui::TextBlock address = m_fonts.Layout(Style({44, ui::Weight::SemiBold, 1.1f}), state.address, tw, 1);
 		const std::string what = ps5stream::Describe(state.kind);
-		const ui::TextStyle chipStyle = Style({22, ui::Weight::Medium, 1.0f});
+		const ui::TextStyle chipStyle = Style({24, ui::Weight::Medium, 1.0f});
 		const float chipW = m_fonts.Width(chipStyle, what) + 60, chipH = 44;
-		const ui::TextBlock note = m_fonts.Layout(Style({21, ui::Weight::Regular, 1.5f}),
+		const ui::TextBlock note = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.5f}),
 			working ? Tr("Use a device on the same network as the PS5. No app needed. Sound stays on the PS5. Anyone on the network can open it.") :
 					  Tr("Turn it off and on again once that is fixed."),
 			std::min(tw, 660.0f), 3);
@@ -3875,8 +3875,8 @@ namespace ps5shell
 		// above the title: the page a › page is on (the rail says whose settings these are)
 		if (sub)
 			canvas.Text(Style({20, ui::Weight::SemiBold, 1.0f, 3.0f, true}), px, ty + 6, current.title + "  ›", ui::SetAlpha(accent, 0.95f), pw, 1);
-		canvas.Text(Style({60, ui::Weight::Bold, 1.05f, -0.8f}), px, ty + 32, sub ? m_subTitle : current.title, kText, pw, 1);
-		canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), px, ty + 104, sub ? m_subLine : current.subtitle, Secondary(), pw, 1);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.05f, -0.8f}), px, ty + 32, sub ? m_subTitle : current.title, kText, pw, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), px, ty + 92, sub ? m_subLine : current.subtitle, Secondary(), pw, 1);
 		auto rows = SettingRows(m_page);
 		m_settingRow = std::clamp(m_settingRow, 0, std::max(0, (int)rows.size() - 1));
 		const float ry = ty + 152;
@@ -3949,7 +3949,7 @@ namespace ps5shell
 			}
 			if (!panel.empty() && under < bottom - 30)
 			{
-				const ui::TextStyle style = Style({m_page == "about" ? 20.0f : 21.0f, ui::Weight::Regular, 1.45f});
+				const ui::TextStyle style = Style({20, ui::Weight::Regular, 1.45f});
 				const int lines = std::max(1, (int)((bottom - under) / (style.size * style.lineHeight)));
 				canvas.Text(style, px + 8, under, panel, Secondary(), textW - 8, lines);
 			}
