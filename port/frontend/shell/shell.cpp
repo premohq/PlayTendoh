@@ -1910,22 +1910,28 @@ namespace ps5shell
 				std::vector<std::string> buttons;
 				return OrbitHints(!m_orbitHome && LibraryState(kicker, title, text, buttons));
 			}
-			if (m_timelineStop)
-				return {{Icon::Cross, Tr("Open")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
+			// what the focus does, then the two every place in the Library has: the tabs, the next console
+			std::vector<Hint> hints;
 			std::string kicker, title, text;
 			std::vector<std::string> buttons;
-			if (LibraryState(kicker, title, text, buttons))
-				return buttons.empty() ? std::vector<Hint>{{Icon::Touchpad, other}} : std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::Touchpad, other}};
-			if (ConsoleMenu())
-				return m_consoleDock >= 0 ? std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::Circle, Tr("Back")}, {Icon::R2, tabs}, {Icon::Touchpad, other}} :
-					std::vector<Hint>{{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
-			if (m_libraryZone == 1)
-				return {{Icon::LeftRight, Tr("Filters")}, {Icon::Square, Tr("Sort")}, {Icon::Triangle, Tr("Search")}, {Icon::Touchpad, other}};
-			if (m_libraryZone == 2 && m_libraryIndex < ArticTiles())
-				return {{Icon::Cross, Tr("Open")}, {Icon::Touchpad, other}};
-			if (m_libraryZone == 0)
-				return {{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}, {Icon::LeftRight, Tr("Move")}, {Icon::Touchpad, other}};
-			return {{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
+			if (m_timelineStop)
+				hints = {{Icon::Cross, Tr("Open")}};
+			else if (LibraryState(kicker, title, text, buttons))
+			{
+				if (!buttons.empty())
+					hints = {{Icon::Cross, Tr("Choose")}};
+			}
+			else if (ConsoleMenu() && m_consoleDock >= 0)
+				hints = {{Icon::Cross, Tr("Choose")}, {Icon::Circle, Tr("Back")}};
+			else if (!ConsoleMenu() && m_libraryZone == 1)
+				hints = {{Icon::LeftRight, Tr("Filters")}, {Icon::Square, Tr("Sort")}, {Icon::Triangle, Tr("Search")}};
+			else if (!ConsoleMenu() && m_libraryZone == 2 && m_libraryIndex < ArticTiles())
+				hints = {{Icon::Cross, Tr("Open")}};
+			else
+				hints = {{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}}; // a game, in the row or the list
+			hints.push_back({Icon::R2, tabs});
+			hints.push_back({Icon::Touchpad, other});
+			return hints;
 		}
 		case ScreenId::Hub: return {{Icon::Cross, m_hubAbout ? Tr("Back to the buttons") : Tr("Choose")}, {Icon::Options, Tr("Options")},
 			{Icon::UpDown, Tr("Scroll")}, {Icon::Circle, Tr("Back")}};
@@ -1940,9 +1946,10 @@ namespace ps5shell
 					return {{Icon::Cross, Tr("Choose")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
 				return {{Icon::LeftRight, Tr("Change")}, {Icon::Square, Tr("Default")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
 			}
+			// the rows as the pages: what they do, then the tabs and the next console, which work on either
 			if (!m_onRows)
 				return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Close")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
-			return {{Icon::LeftRight, Tr("Change")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
+			return {{Icon::LeftRight, Tr("Change")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
 		case ScreenId::Packs:
 			return m_presetsFocus ?
 				std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::LeftRight, Tr("Change")}, {Icon::Circle, Tr("Back to the packs")}} :
