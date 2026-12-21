@@ -702,8 +702,12 @@ namespace ps5shell
 			m_listed = false;
 			if (!first || m_frames > 0)
 			{
-				// what is happening shows while the side starts (Cemu takes a few seconds)
-				Show(ScreenId::Library);
+				// what is happening shows while the side starts (Cemu takes a few seconds), on the tab it
+				// was asked from: Settings stays Settings (a frame of the Library flashed between)
+				if (m_screen == ScreenId::Settings)
+					SettingsOnSide();
+				else
+					Show(ScreenId::Library);
 				Frame();
 			}
 			m_prepare(side);
@@ -735,6 +739,18 @@ namespace ps5shell
 		LibraryRefresh();
 		m_tab = ScreenId::Library;
 		Show(m_tab);
+	}
+
+	void Shell::SettingsOnSide()
+	{
+		// the same page where the side has it, its rows from the top; there already, as the Library is when
+		// its side changes (not arriving again: the frame drawn while a side starts is up for seconds)
+		const auto pages = SettingsPages();
+		if (std::none_of(pages.begin(), pages.end(), [this](const SettingsPage& page) { return page.id == m_page; }))
+			m_page = pages.front().id;
+		m_onRows = false;
+		m_settingRow = 0;
+		m_screenAt = m_now - 10;
 	}
 
 	System Shell::NextShownSide(System side) const
@@ -794,12 +810,7 @@ namespace ps5shell
 		OpenSide(side, false);
 		ShowTab(tab);
 		if (tab == ScreenId::Settings)
-		{
-			// the same page where the side has it
-			const auto pages = SettingsPages();
-			if (std::none_of(pages.begin(), pages.end(), [this](const SettingsPage& page) { return page.id == m_page; }))
-				m_page = pages.front().id;
-		}
+			SettingsOnSide();
 		// the focus on the side's games (or pages)
 		m_onBar = false;
 		m_barFocus = BarIndex(m_side);

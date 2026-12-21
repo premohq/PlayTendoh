@@ -284,6 +284,7 @@ namespace ps5shell
 		std::vector<uint64_t>& RecentOf(System side) { return side == System::WiiU ? m_settings.recent : Handheld(side).recent; }
 		void OpenSide(System side, bool first);
 		void SwitchSide(System side);
+		void SettingsOnSide(); // Settings, on the side just opened
 		void LoadGames();
 		void PollGames();
 		void PollCore(); // Cemu's library, loading beside the launcher (ps5emu::StartCore): ready, or why not
