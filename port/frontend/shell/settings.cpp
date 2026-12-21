@@ -666,7 +666,7 @@ namespace ps5shell
 			own(choice("border", Tr("Border"), Options(kBorderThemes), hand.border, Tr("Artwork around the screen."),
 					Tr("Artwork around the screen."), Kind::Swatches),
 				"border");
-			own(slider("volume", Tr("Volume"), hand.volume, 100, Tr("The games' sound."), Tr("The game's sound. Left and Right change it by 10%.")),
+			own(slider("volume", Tr("Volume"), hand.volume, 100, Tr("The games' sound."), Tr("The game's sound.")),
 				"volume");
 			// and the emulator's own picture and sound options, behind a › row each
 			if (OnCore())
@@ -1338,7 +1338,7 @@ namespace ps5shell
 				which = others.empty() ? 0 : std::clamp(which, 0, (int)others.size() - 1);
 				Row* remove = cemu(action(Kind::Hold, "deleteaccount", Tr("Delete an account"),
 					others.empty() ? std::string(Tr("Only one")) : others[which] + "  ·  " + Tr("Hold Cross"),
-					others.empty() ? Tr("There is only one account, and games start on it.") : Tr("Left and Right choose which. Its saves stay in the Wii U's storage."),
+					others.empty() ? Tr("There is only one account, and games start on it.") : Tr("Its saves stay in the Wii U's storage."),
 					Tr("Removes the account. Its saves stay in the Wii U's storage and backups. You can't delete the account games start on.")));
 				remove->options = others;
 				remove->index = which;
@@ -1396,7 +1396,7 @@ namespace ps5shell
 				if (running && saves.restoring)
 					restoreValue = TrF("Copying: {0}", Percent(saves.total ? (int)(saves.copied * 100 / saves.total) : 0));
 				Row* restore = action(Kind::Hold, "restore", Tr("Restore from USB"), restoreValue,
-					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Left and Right choose which backup, the newest first."),
+					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Choose which backup, the newest first."),
 					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
 					TrF("Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendoh then restarts.",
 						ps5paths::Root()));
@@ -1678,7 +1678,7 @@ namespace ps5shell
 				TrF("Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}.",
 					ps5sound::MusicFolder()));
 			slider("musicvolume", Tr("Music volume"), settings.musicVolume, 100, Tr("Menu music volume."),
-				Tr("How loud the launcher's music is. Left and Right change it by 10%."));
+				Tr("How loud the launcher's music is."));
 			toggle("menusounds", Tr("Menu sounds"), settings.menuSounds, Tr("The sounds of moving and choosing."),
 				Tr("The launcher's sounds as you move, choose and go back."));
 			endSub();
@@ -1717,7 +1717,7 @@ namespace ps5shell
 		if (page == "system")
 		{
 			own(slider("volume", IsWiiU() ? Tr("Wii U games' volume") : Is3ds() ? Tr("3DS games' volume") : IsSwitch2() ? Tr("Switch 2 games' volume") : IsSwitch() ? Tr("Switch games' volume") : Tr("DS games' volume"),
-					IsWiiU() ? settings.volume : hand.volume, 100, Tr("The games' sound."), Tr("Game volume for this system. Left and Right change it by 10%.")),
+					IsWiiU() ? settings.volume : hand.volume, 100, Tr("The games' sound."), Tr("Game volume for this system.")),
 				"volume");
 			if (IsWiiU())
 				toggle("gamepadspeaker", Tr("GamePad speaker"), settings.gamePadSpeaker, Tr("GamePad sound from the DualSense speaker."),
@@ -2181,7 +2181,7 @@ namespace ps5shell
 		restore.value = backups.empty() ? std::string(Tr("No backups found")) : backups[chosen] + "  ·  " + Tr("Hold Cross");
 		if (running && status.restoring)
 			restore.value = TrF("Copying: {0}", Percent(status.total ? (int)(status.copied * 100 / status.total) : 0));
-		restore.description = backups.empty() ? Tr("No backup with this game's saves was found.") : Tr("Left and Right choose which backup, the newest first.");
+		restore.description = backups.empty() ? Tr("No backup with this game's saves was found.") : Tr("Choose which backup, the newest first.");
 		// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
 		restore.help = TrF("Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost.", ps5paths::Root());
 		restore.options = backups;

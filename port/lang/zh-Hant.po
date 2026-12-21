@@ -474,7 +474,7 @@ msgstr ""
 msgid "the PS5 Vulkan driver did not start"
 msgstr "PS5 Vulkan驅動程式未能啟動"
 
-#: port/app/emulator.cpp:532 port/frontend/shell/settings.cpp:3388 port/frontend/shell/shell.cpp:2437
+#: port/app/emulator.cpp:532 port/frontend/shell/settings.cpp:3388 port/frontend/shell/shell.cpp:2455
 msgid "Playtendoh cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendoh無法寫入{0}。HEN是否已載入？"
 
@@ -1395,7 +1395,7 @@ msgstr "正在讀取圖形包…"
 msgid "There are no graphic packs for this game."
 msgstr "社群圖形包中沒有此遊戲的圖形包。"
 
-#: port/app/ingame.cpp:283 port/app/ingame.cpp:405 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:306 port/frontend/shell/shell.cpp:2286
+#: port/app/ingame.cpp:283 port/app/ingame.cpp:405 port/frontend/shell/hub.cpp:243 port/frontend/shell/pages.cpp:306 port/frontend/shell/shell.cpp:2304
 #, menu
 msgid "Graphic packs"
 msgstr "圖形包"
@@ -1469,7 +1469,7 @@ msgstr "Cemu模擬傳送門上的Skylanders、Disney Infinity與LEGO Dimensions�
 msgid "Volume"
 msgstr "音量"
 
-#: port/app/ingame.cpp:323 port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:592 port/frontend/shell/settings.cpp:669
+#: port/app/ingame.cpp:323 port/app/ingame3ds.cpp:716 port/eden/ingame.cpp:592
 #, menu
 msgid "The game's sound. Left and Right change it by 10%."
 msgstr "遊戲的聲音。按左右每次調整10%。"
@@ -1738,12 +1738,12 @@ msgid "Running"
 msgstr "執行中"
 
 #. the first start's setup: Cross on its last step
-#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/firststart.cpp:306 port/frontend/shell/orbit.cpp:447 port/frontend/shell/settings_across.cpp:291 port/frontend/shell/settings_across.cpp:422 port/frontend/shell/setup.cpp:503 port/frontend/shell/shares.cpp:524 port/frontend/shell/shell.cpp:1877 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1918 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1930 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:3082 port/frontend/shell/shell.cpp:3120
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/firststart.cpp:306 port/frontend/shell/orbit.cpp:447 port/frontend/shell/settings_across.cpp:291 port/frontend/shell/settings_across.cpp:422 port/frontend/shell/setup.cpp:503 port/frontend/shell/shares.cpp:524 port/frontend/shell/shell.cpp:1888 port/frontend/shell/shell.cpp:1892 port/frontend/shell/shell.cpp:1933 port/frontend/shell/shell.cpp:1936 port/frontend/shell/shell.cpp:1947 port/frontend/shell/shell.cpp:1957 port/frontend/shell/shell.cpp:1966 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:3100 port/frontend/shell/shell.cpp:3138
 #, menu
 msgid "Choose"
 msgstr "選擇"
 
-#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:423 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:523 port/frontend/shell/shell.cpp:1890 port/frontend/shell/shell.cpp:1941 port/frontend/shell/shell.cpp:1945 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1962
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:423 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:523 port/frontend/shell/shell.cpp:1901 port/frontend/shell/shell.cpp:1958 port/frontend/shell/shell.cpp:1963 port/frontend/shell/shell.cpp:1966 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:1980
 #, menu
 msgid "Change"
 msgstr "變更"
@@ -1753,7 +1753,7 @@ msgstr "變更"
 msgid "Back to the game"
 msgstr "回到遊戲"
 
-#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/firststart.cpp:308 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:443 port/frontend/shell/settings_across.cpp:291 port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:304 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:526 port/frontend/shell/shell.cpp:1900 port/frontend/shell/shell.cpp:1920 port/frontend/shell/shell.cpp:1931 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1941 port/frontend/shell/shell.cpp:1945 port/frontend/shell/shell.cpp:1949 port/frontend/shell/shell.cpp:1951 port/frontend/shell/shell.cpp:1955 port/frontend/shell/shell.cpp:1959 port/frontend/shell/shell.cpp:1963 port/frontend/shell/timeline.cpp:1329
+#: port/app/ingame.cpp:718 port/app/ingame3ds.cpp:1147 port/eden/ingame.cpp:840 port/frontend/shell/firststart.cpp:308 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:443 port/frontend/shell/settings_across.cpp:291 port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:304 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shares.cpp:520 port/frontend/shell/shares.cpp:526 port/frontend/shell/shell.cpp:1911 port/frontend/shell/shell.cpp:1936 port/frontend/shell/shell.cpp:1948 port/frontend/shell/shell.cpp:1957 port/frontend/shell/shell.cpp:1958 port/frontend/shell/shell.cpp:1963 port/frontend/shell/shell.cpp:1967 port/frontend/shell/shell.cpp:1969 port/frontend/shell/shell.cpp:1973 port/frontend/shell/shell.cpp:1977 port/frontend/shell/shell.cpp:1981 port/frontend/shell/timeline.cpp:1329
 #, menu
 msgid "Back"
 msgstr "返回"
@@ -1822,7 +1822,7 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
-#: port/app/ingame3ds.cpp:208 port/frontend/shell/firststart.cpp:302 port/frontend/shell/firststart.cpp:304 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1927
+#: port/app/ingame3ds.cpp:208 port/frontend/shell/firststart.cpp:302 port/frontend/shell/firststart.cpp:304 port/frontend/shell/shell.cpp:1894
 #, menu
 msgid "Move"
 msgstr "移動"
@@ -2247,7 +2247,7 @@ msgstr "已啟用{0}/{1}個"
 msgid "Achievements"
 msgstr "成就"
 
-#: port/app/ingame3ds.cpp:749 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:326 port/frontend/shell/pages.cpp:943 port/frontend/shell/pages.cpp:1343 port/frontend/shell/shell.cpp:3149
+#: port/app/ingame3ds.cpp:749 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:326 port/frontend/shell/pages.cpp:943 port/frontend/shell/pages.cpp:1343 port/frontend/shell/shell.cpp:3167
 #, menu
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
@@ -2354,7 +2354,7 @@ msgstr "上蓋"
 msgid "Closed"
 msgstr "闔上"
 
-#: port/app/ingame3ds.cpp:800 port/frontend/shell/orbit.cpp:445 port/frontend/shell/settings_across.cpp:419 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1914 port/frontend/shell/shell.cpp:1925 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:1944 port/frontend/shell/shell.cpp:1959 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1325
+#: port/app/ingame3ds.cpp:800 port/frontend/shell/orbit.cpp:445 port/frontend/shell/settings_across.cpp:419 port/frontend/shell/shell.cpp:1894 port/frontend/shell/shell.cpp:1929 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1955 port/frontend/shell/shell.cpp:1962 port/frontend/shell/shell.cpp:1977 port/frontend/shell/timeline.cpp:484 port/frontend/shell/timeline.cpp:1325
 #, menu
 msgid "Open"
 msgstr "打開"
@@ -2646,7 +2646,7 @@ msgstr "已安裝在此處。"
 msgid "An install is already running."
 msgstr "已有安裝正在進行。"
 
-#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3054 port/frontend/shell/shell.cpp:3083 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3122
+#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3072 port/frontend/shell/shell.cpp:3101 port/frontend/shell/shell.cpp:3121 port/frontend/shell/shell.cpp:3140
 #, menu
 msgid "OK"
 msgstr "確定"
@@ -2662,37 +2662,37 @@ msgstr "遊戲要求輸入"
 msgid "Some text"
 msgstr "文字"
 
-#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:2972
+#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:2990
 #, menu
 msgid "L1 R1: {0}"
 msgstr "L1 R1：{0}"
 
 #. the in-game keyboard's keys
-#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:2995
+#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3013
 #, menu
 msgid "Shift: on"
 msgstr "Shift：開啟"
 
 #. the in-game keyboard's keys
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1872 port/frontend/shell/shell.cpp:1875 port/frontend/shell/shell.cpp:2995
+#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1886 port/frontend/shell/shell.cpp:3013
 #, menu
 msgid "Shift"
 msgstr "Shift"
 
-#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:2995
+#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3013
 #, menu
 msgid "Space"
 msgstr "空格"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1872 port/frontend/shell/shell.cpp:1875 port/frontend/shell/shell.cpp:2995
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1568 port/frontend/shell/porpoise_rows.cpp:2057 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1886 port/frontend/shell/shell.cpp:3013
 #, menu
 msgid "Delete"
 msgstr "刪除"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:300 port/frontend/shell/shell.cpp:1872 port/frontend/shell/shell.cpp:1875
+#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:300 port/frontend/shell/shell.cpp:1883 port/frontend/shell/shell.cpp:1886
 #, menu
 msgid "Type"
 msgstr "輸入"
@@ -3497,7 +3497,7 @@ msgstr "這不是Azahar能啟動的3DS遊戲。"
 msgid "The game could not be loaded."
 msgstr "無法載入遊戲。"
 
-#: port/azahar/core.cpp:626 port/frontend/shell/shell.cpp:1228
+#: port/azahar/core.cpp:626 port/frontend/shell/shell.cpp:1239
 #, menu
 msgid "This game is encrypted. Decrypt it on your 3DS with GodMode9 first."
 msgstr "遊戲已加密，不論有無金鑰，Azahar都只能遊玩已解密的遊戲：先在3DS上解密（GodMode9）。"
@@ -3937,7 +3937,7 @@ msgid "Update"
 msgstr "更新"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:417 port/frontend/actions.cpp:496 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1099 port/main_ps5.cpp:590
+#: port/frontend/actions.cpp:417 port/frontend/actions.cpp:496 port/frontend/shell/hub.cpp:210 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1110 port/main_ps5.cpp:590
 msgid "DLC"
 msgstr "DLC"
 
@@ -4052,11 +4052,11 @@ msgstr ""
 msgid "The cheat could not be saved: {0}"
 msgstr ""
 
-#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:783 port/frontend/shell/shell.cpp:1923 port/frontend/shell/shell.cpp:2966
+#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:783 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:2984
 msgid "Search"
 msgstr "搜尋"
 
-#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:398 port/frontend/shell/orbit.cpp:452 port/frontend/shell/shell.cpp:1923
+#: port/frontend/shell/console_menus.cpp:255 port/frontend/shell/library.cpp:398 port/frontend/shell/orbit.cpp:452 port/frontend/shell/shell.cpp:1938
 msgid "Sort"
 msgstr "排序"
 
@@ -4067,22 +4067,22 @@ msgstr "隨便來一個"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/console_menus.cpp:258 port/frontend/shell/library.cpp:397 port/frontend/shell/shell.cpp:2299 port/frontend/shell/shell.cpp:2319 port/frontend/shell/shell.cpp:2345 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/console_menus.cpp:258 port/frontend/shell/library.cpp:397 port/frontend/shell/shell.cpp:2317 port/frontend/shell/shell.cpp:2337 port/frontend/shell/shell.cpp:2363 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "收藏集"
 
-#: port/frontend/shell/console_menus.cpp:259 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1235 port/frontend/shell/shell.cpp:2288
+#: port/frontend/shell/console_menus.cpp:259 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1235 port/frontend/shell/shell.cpp:2306
 msgid "Updates and DLC"
 msgstr "更新與DLC"
 
 #. the Timeline's name under it in the console lists
 #. the view of every console's games on one shelf, a stop of its own in the console lists
-#: port/frontend/shell/console_menus.cpp:260 port/frontend/shell/shell.cpp:1819 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:959
+#: port/frontend/shell/console_menus.cpp:260 port/frontend/shell/shell.cpp:1830 port/frontend/shell/timeline.cpp:473 port/frontend/shell/timeline.cpp:959
 msgid "Timeline"
 msgstr "時間軸"
 
 #. the launcher's tabs
-#: port/frontend/shell/console_menus.cpp:261 port/frontend/shell/shell.cpp:1722
+#: port/frontend/shell/console_menus.cpp:261 port/frontend/shell/shell.cpp:1733
 msgctxt "tab"
 msgid "Settings"
 msgstr "設定"
@@ -4091,7 +4091,7 @@ msgstr "設定"
 msgid "Play from your 3DS"
 msgstr "從3DS遊玩"
 
-#: port/frontend/shell/console_menus.cpp:781 port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:760 port/frontend/shell/orbit.cpp:365 port/frontend/shell/orbit.cpp:450 port/frontend/shell/shell.cpp:1921 port/frontend/shell/shell.cpp:1927 port/frontend/shell/shell.cpp:1928 port/frontend/shell/shell.cpp:2261 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1316 port/frontend/shell/timeline.cpp:1327
+#: port/frontend/shell/console_menus.cpp:781 port/frontend/shell/hub.cpp:237 port/frontend/shell/library.cpp:760 port/frontend/shell/orbit.cpp:365 port/frontend/shell/orbit.cpp:450 port/frontend/shell/shell.cpp:1942 port/frontend/shell/shell.cpp:2279 port/frontend/shell/timeline.cpp:1262 port/frontend/shell/timeline.cpp:1316 port/frontend/shell/timeline.cpp:1327
 msgid "Play"
 msgstr "遊玩"
 
@@ -4336,7 +4336,7 @@ msgid "Copy your games to the PS5 or a USB drive, each console's in its own fold
 msgstr ""
 
 #. how many games the Library has
-#: port/frontend/shell/firststart.cpp:675 port/frontend/shell/library.cpp:775 port/frontend/shell/orbit.cpp:329 port/frontend/shell/pages.cpp:1403 port/frontend/shell/shell.cpp:1824 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:965 port/frontend/shell/timeline.cpp:1122 port/frontend/shell/timeline.cpp:1363
+#: port/frontend/shell/firststart.cpp:675 port/frontend/shell/library.cpp:775 port/frontend/shell/orbit.cpp:329 port/frontend/shell/pages.cpp:1403 port/frontend/shell/shell.cpp:1835 port/frontend/shell/timeline.cpp:478 port/frontend/shell/timeline.cpp:965 port/frontend/shell/timeline.cpp:1122 port/frontend/shell/timeline.cpp:1363
 msgid "{0} game"
 msgid_plural "{0} games"
 msgstr[0] "{0}個遊戲"
@@ -4386,7 +4386,7 @@ msgstr[0] "{0}個DLC"
 msgid "Experimental"
 msgstr "實驗性"
 
-#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2297
+#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2315
 msgid "Favourite"
 msgstr "最愛"
 
@@ -4399,7 +4399,7 @@ msgstr[0] "圖形包 · 已啟用{0}個"
 msgid "Game settings · custom"
 msgstr "遊戲設定 · 自訂"
 
-#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/hub.cpp:248 port/frontend/shell/shell.cpp:2298
 msgid "Game settings"
 msgstr "遊戲設定"
 
@@ -4520,7 +4520,7 @@ msgstr[0] "已安裝{0}個"
 msgid "Everything found is installed already"
 msgstr "找到的項目都已安裝"
 
-#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3149
+#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3167
 msgid "Stopping…"
 msgstr "正在停止…"
 
@@ -4528,7 +4528,7 @@ msgstr "正在停止…"
 msgid "Stop"
 msgstr "停止"
 
-#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1298 port/frontend/shell/shell.cpp:1959
+#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1298 port/frontend/shell/shell.cpp:1977
 msgid "Install"
 msgstr "安裝"
 
@@ -4563,7 +4563,7 @@ msgstr[0] "{0}個可安裝的新項目。"
 msgid "Everything found is installed."
 msgstr "找到的項目都已安裝。"
 
-#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:267 port/frontend/shell/settings.cpp:291 port/frontend/shell/shares.cpp:535 port/frontend/shell/shell.cpp:3108
+#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:250 port/frontend/shell/settings.cpp:267 port/frontend/shell/settings.cpp:291 port/frontend/shell/shares.cpp:535 port/frontend/shell/shell.cpp:3126
 msgid "Game files"
 msgstr "遊戲檔案"
 
@@ -4679,7 +4679,7 @@ msgstr "環境檢查"
 msgid "Diagnostics"
 msgstr "診斷"
 
-#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1326 port/frontend/shell/shell.cpp:3139
+#: port/frontend/shell/library.cpp:167 port/frontend/shell/shell.cpp:1337 port/frontend/shell/shell.cpp:3157
 msgid "Getting ready"
 msgstr "正在啟動Cemu"
 
@@ -4744,7 +4744,7 @@ msgid "How about {0}?"
 msgstr "試試{0}如何？"
 
 #. the launcher's tabs
-#: port/frontend/shell/library.cpp:398 port/frontend/shell/library.cpp:770 port/frontend/shell/shell.cpp:1722 port/frontend/shell/shell.cpp:2319
+#: port/frontend/shell/library.cpp:398 port/frontend/shell/library.cpp:770 port/frontend/shell/shell.cpp:1733 port/frontend/shell/shell.cpp:2337
 msgctxt "tab"
 msgid "Library"
 msgstr "遊戲庫"
@@ -4764,7 +4764,7 @@ msgstr "本週"
 msgid "Earlier"
 msgstr "更早"
 
-#: port/frontend/shell/library.cpp:764 port/frontend/shell/orbit.cpp:366 port/frontend/shell/orbit.cpp:453 port/frontend/shell/shell.cpp:1921 port/frontend/shell/shell.cpp:1927 port/frontend/shell/shell.cpp:1928 port/frontend/shell/shell.cpp:1930
+#: port/frontend/shell/library.cpp:764 port/frontend/shell/orbit.cpp:366 port/frontend/shell/orbit.cpp:453 port/frontend/shell/shell.cpp:1942 port/frontend/shell/shell.cpp:1947
 msgid "Options"
 msgstr "選項"
 
@@ -4786,7 +4786,7 @@ msgid "Sort: {0}"
 msgstr "排序：{0}"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:813 port/frontend/shell/shell.cpp:2316
+#: port/frontend/shell/library.cpp:813 port/frontend/shell/shell.cpp:2334
 msgctxt "filter"
 msgid "All"
 msgstr "全部"
@@ -4842,7 +4842,7 @@ msgstr "首頁"
 msgid "Console {0} of {1}"
 msgstr "第 {0} 台主機(共 {1} 台)"
 
-#: port/frontend/shell/orbit.cpp:309 port/frontend/shell/shell.cpp:1888
+#: port/frontend/shell/orbit.cpp:309 port/frontend/shell/shell.cpp:1899
 msgid "Continue"
 msgstr "繼續"
 
@@ -4851,7 +4851,7 @@ msgstr "繼續"
 msgid "Recently played on every console"
 msgstr "所有主機上最近玩過的遊戲"
 
-#: port/frontend/shell/orbit.cpp:331 port/frontend/shell/shell.cpp:1109 port/frontend/shell/timeline.cpp:1303 port/frontend/shell/timeline.cpp:1360
+#: port/frontend/shell/orbit.cpp:331 port/frontend/shell/shell.cpp:1120 port/frontend/shell/timeline.cpp:1303 port/frontend/shell/timeline.cpp:1360
 msgid "{0} h played"
 msgid_plural "{0} h played"
 msgstr[0] "已玩{0}小時"
@@ -4877,7 +4877,7 @@ msgid "Turn the dial"
 msgstr "轉動轉盤"
 
 #. the hint for L2 and R2, which go to the Library and Settings tabs
-#: port/frontend/shell/orbit.cpp:455 port/frontend/shell/shell.cpp:1867
+#: port/frontend/shell/orbit.cpp:455 port/frontend/shell/shell.cpp:1878
 msgid "Library or Settings"
 msgstr ""
 
@@ -4905,7 +4905,7 @@ msgstr "此圖形包沒有說明。"
 msgid "No presets"
 msgstr "沒有預設集"
 
-#: port/frontend/shell/pages.cpp:362 port/frontend/shell/shell.cpp:1949
+#: port/frontend/shell/pages.cpp:362 port/frontend/shell/shell.cpp:1967
 msgid "Presets"
 msgstr "預設集"
 
@@ -5338,7 +5338,7 @@ msgstr "沒有（melonDS內建的BIOS可執行大多數遊戲）"
 msgid "Missing (only .wud/.wux need it)"
 msgstr "缺少（只有.wud/.wux需要）"
 
-#: port/frontend/shell/pages.cpp:1448 port/frontend/shell/shell.cpp:2849 port/frontend/shell/shell.cpp:2876
+#: port/frontend/shell/pages.cpp:1448 port/frontend/shell/shell.cpp:2867 port/frontend/shell/shell.cpp:2894
 msgid "In use"
 msgstr "使用中"
 
@@ -5922,7 +5922,7 @@ msgstr "Dolphin 縮放畫面的方式。銳利雙線性可保持像素清晰。"
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
 #. Settings > Launcher: a row that opens Larger text, High contrast, Reduce motion and Hold to confirm
-#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:901 port/frontend/shell/settings.cpp:1097 port/frontend/shell/settings.cpp:1136 port/frontend/shell/settings.cpp:1656 port/frontend/shell/settings_across.cpp:303 port/frontend/shell/settings_across.cpp:598 port/frontend/shell/shell.cpp:1941 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/porpoise_rows.cpp:175 port/frontend/shell/settings.cpp:901 port/frontend/shell/settings.cpp:1097 port/frontend/shell/settings.cpp:1136 port/frontend/shell/settings.cpp:1656 port/frontend/shell/settings_across.cpp:303 port/frontend/shell/settings_across.cpp:598 port/frontend/shell/shell.cpp:1958 port/frontend/shell/switch_extras.cpp:73 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "預設"
 
@@ -6474,7 +6474,7 @@ msgstr "每次遊戲前設定"
 msgid "Shows the Wii Remote's setup when a game starts."
 msgstr "遊戲啟動時顯示 Wii 遙控器的設定。"
 
-#: port/frontend/shell/porpoise_rows.cpp:303
+#: port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/settings.cpp:669
 msgid "The game's sound."
 msgstr "遊戲的聲音。"
 
@@ -6554,7 +6554,7 @@ msgstr "麥克風"
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr "把 DualSense 的麥克風用作 GameCube 麥克風和 Wii Speak。"
 
-#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2272
+#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/shell.cpp:2290
 msgid "Resume where you left off"
 msgstr "從上次離開處繼續"
 
@@ -6930,7 +6930,7 @@ msgstr "方向鍵左"
 msgid "D-pad right"
 msgstr "方向鍵右"
 
-#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3082 port/frontend/shell/shell.cpp:3120
+#: port/frontend/shell/porpoise_rows.cpp:616 port/frontend/shell/shell.cpp:3100 port/frontend/shell/shell.cpp:3138
 msgid "Select"
 msgstr "確定"
 
@@ -7556,7 +7556,7 @@ msgstr "被模擬的主機及其執行方式。"
 msgid "Where this system's games are."
 msgstr ""
 
-#: port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:352 port/frontend/shell/shell.cpp:2283
+#: port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:352 port/frontend/shell/shell.cpp:2301
 msgid "Saves"
 msgstr "存檔"
 
@@ -7750,7 +7750,7 @@ msgstr "已安裝：{0}"
 msgid "{0}: Cross to install"
 msgstr "{0}：按交叉按鈕安裝"
 
-#: port/frontend/shell/settings.cpp:413 port/frontend/shell/settings.cpp:1471 port/frontend/shell/settings.cpp:1594 port/frontend/shell/shell.cpp:3023
+#: port/frontend/shell/settings.cpp:413 port/frontend/shell/settings.cpp:1471 port/frontend/shell/settings.cpp:1594 port/frontend/shell/shell.cpp:3041
 msgid "Downloading…"
 msgstr "下載中…"
 
@@ -8898,7 +8898,7 @@ msgid "Installs a CIA file. Updates and DLC join their game; games join the libr
 msgstr "將CIA安裝到3DS的儲存空間，與Azahar的「安裝CIA」相同：更新或DLC會歸入對應的遊戲，遊戲會加入遊戲庫。執行中按圓圈按鈕可取消。"
 
 #. Settings > Game files: a row opening the list of every system's folder; {0} how many have a folder of their own, {1} how many systems
-#: port/frontend/shell/settings.cpp:1266 port/frontend/shell/shell.cpp:3109
+#: port/frontend/shell/settings.cpp:1266 port/frontend/shell/shell.cpp:3127
 msgid "A folder for each system"
 msgstr "每個系統一個資料夾"
 
@@ -9032,8 +9032,8 @@ msgid "There is only one account, and games start on it."
 msgstr "只有一個帳號，遊戲會以此帳號啟動。"
 
 #: port/frontend/shell/settings.cpp:1341
-msgid "Left and Right choose which. Its saves stay in the Wii U's storage."
-msgstr "按左右選擇帳號。其存檔會留在Wii U的儲存空間中。"
+msgid "Its saves stay in the Wii U's storage."
+msgstr "其存檔會留在Wii U的儲存空間中。"
 
 #: port/frontend/shell/settings.cpp:1342
 msgid "Removes the account. Its saves stay in the Wii U's storage and backups. You can't delete the account games start on."
@@ -9076,8 +9076,8 @@ msgid "Back up first, or plug in the drive with your backups."
 msgstr "先進行備份，或插入存有備份的裝置。"
 
 #: port/frontend/shell/settings.cpp:1399 port/frontend/shell/settings.cpp:2184
-msgid "Left and Right choose which backup, the newest first."
-msgstr "按左右選擇備份，最新的在前。"
+msgid "Choose which backup, the newest first."
+msgstr "選擇備份，最新的在前。"
 
 #. {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:1401
@@ -9432,7 +9432,7 @@ msgstr "Cemu的遊戲，顯示在列中。"
 msgid "Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."
 msgstr "列中是否顯示Wii U模式（Cemu）。隱藏時，其遊戲與設定會保留，重新開啟後恢復。至少會保留一個模式開啟。"
 
-#: port/frontend/shell/settings.cpp:1623 port/frontend/shell/shell.cpp:1883
+#: port/frontend/shell/settings.cpp:1623 port/frontend/shell/shell.cpp:1894
 msgid "Switch"
 msgstr "切換"
 
@@ -9628,8 +9628,8 @@ msgid "Menu music volume."
 msgstr "選單音樂的音量。"
 
 #: port/frontend/shell/settings.cpp:1681
-msgid "How loud the launcher's music is. Left and Right change it by 10%."
-msgstr "啟動器音樂的音量。按左右每次調整10%。"
+msgid "How loud the launcher's music is."
+msgstr "啟動器音樂的音量。"
 
 #: port/frontend/shell/settings.cpp:1682
 msgid "Menu sounds"
@@ -9710,8 +9710,8 @@ msgid "DS games' volume"
 msgstr "DS遊戲音量"
 
 #: port/frontend/shell/settings.cpp:1720
-msgid "Game volume for this system. Left and Right change it by 10%."
-msgstr "此模式遊戲的聲音。按左右每次調整10%。"
+msgid "Game volume for this system."
+msgstr "此模式遊戲的聲音。"
 
 #: port/frontend/shell/settings.cpp:1723
 msgid "GamePad speaker"
@@ -10138,7 +10138,7 @@ msgstr "連接埠是1到65535之間的數字。"
 msgid "Password (leave empty if none)"
 msgstr "它的密碼（留空：無）"
 
-#: port/frontend/shell/settings.cpp:3284 port/frontend/shell/shell.cpp:1324 port/frontend/shell/shell.cpp:3139
+#: port/frontend/shell/settings.cpp:3284 port/frontend/shell/shell.cpp:1335 port/frontend/shell/shell.cpp:3157
 msgid "Starting the 3DS"
 msgstr "正在啟動3DS"
 
@@ -10247,23 +10247,23 @@ msgstr "Playtendoh是免費的。如果它讓你重新玩到自己的遊戲，�
 msgid "{0} settings"
 msgstr "{0}設定"
 
-#: port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:304 port/frontend/shell/shell.cpp:1873 port/frontend/shell/shell.cpp:1875 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:2995
+#: port/frontend/shell/settings_across.cpp:292 port/frontend/shell/settings_across.cpp:304 port/frontend/shell/shell.cpp:1884 port/frontend/shell/shell.cpp:1886 port/frontend/shell/shell.cpp:1955 port/frontend/shell/shell.cpp:3013
 msgid "Done"
 msgstr "完成"
 
-#: port/frontend/shell/settings_across.cpp:296 port/frontend/shell/shell.cpp:1938 port/frontend/shell/shell.cpp:1944
+#: port/frontend/shell/settings_across.cpp:296 port/frontend/shell/shell.cpp:1955 port/frontend/shell/shell.cpp:1962
 msgid "Pages"
 msgstr "頁面"
 
-#: port/frontend/shell/settings_across.cpp:299 port/frontend/shell/shell.cpp:1890 port/frontend/shell/shell.cpp:1940 port/frontend/shell/shell.cpp:1941 port/frontend/shell/shell.cpp:1945 port/frontend/shell/shell.cpp:1951
+#: port/frontend/shell/settings_across.cpp:299 port/frontend/shell/shell.cpp:1901 port/frontend/shell/shell.cpp:1957 port/frontend/shell/shell.cpp:1958 port/frontend/shell/shell.cpp:1963 port/frontend/shell/shell.cpp:1969
 msgid "More info"
 msgstr "詳細資訊"
 
-#: port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shell.cpp:1879 port/frontend/shell/shell.cpp:1881 port/frontend/shell/shell.cpp:1944
+#: port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shell.cpp:1890 port/frontend/shell/shell.cpp:1892 port/frontend/shell/shell.cpp:1962
 msgid "Close"
 msgstr "關閉"
 
-#: port/frontend/shell/settings_across.cpp:421 port/frontend/shell/shell.cpp:1949
+#: port/frontend/shell/settings_across.cpp:421 port/frontend/shell/shell.cpp:1967
 msgid "On / off"
 msgstr "開啟／關閉"
 
@@ -10337,7 +10337,7 @@ msgstr "沒有JIT或可執行記憶體：Wii U遊戲以慢得多的直譯器執�
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendoh again. Settings > Diagnostics shows what it got."
 msgstr "既無法取得HEN的JIT記憶體，也無法建立可執行記憶體，因此Wii U遊戲改用Cemu的直譯器。將PPSA99360加入HEN的應用程式越獄清單，再重新啟動Playtendoh；「設定 > 診斷」會顯示取得的結果。"
 
-#: port/frontend/shell/setup.cpp:243 port/frontend/shell/shell.cpp:901 port/libretro/game.cpp:1078 port/main_ps5.cpp:762 port/retro/launch.cpp:38 port/retro/launch.cpp:48
+#: port/frontend/shell/setup.cpp:243 port/frontend/shell/shell.cpp:912 port/libretro/game.cpp:1078 port/main_ps5.cpp:762 port/retro/launch.cpp:38 port/retro/launch.cpp:48
 msgid "This system's emulator is not in this copy of Playtendoh."
 msgstr "此Playtendoh中沒有此模式的模擬器。"
 
@@ -10940,7 +10940,7 @@ msgstr "不會寫入任何內容。"
 msgid "Saved your place in the library"
 msgstr "已記住你在遊戲庫中的位置"
 
-#: port/frontend/shell/shell.cpp:243 port/frontend/shell/shell.cpp:1214 port/frontend/shell/shell.cpp:1228 port/frontend/shell/shell.cpp:1369
+#: port/frontend/shell/shell.cpp:243 port/frontend/shell/shell.cpp:1225 port/frontend/shell/shell.cpp:1239 port/frontend/shell/shell.cpp:1380
 msgid "The game could not start"
 msgstr "遊戲無法啟動"
 
@@ -10983,350 +10983,350 @@ msgstr ""
 msgid "EmulationStation is in. Choose it in Settings > Launcher > Layout."
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:964
+#: port/frontend/shell/shell.cpp:975
 msgid "The Wii U emulator did not start: {0}"
 msgstr "Cemu未能啟動：{0}"
 
-#: port/frontend/shell/shell.cpp:1108 port/frontend/shell/timeline.cpp:1303 port/frontend/shell/timeline.cpp:1360
+#: port/frontend/shell/shell.cpp:1119 port/frontend/shell/timeline.cpp:1303 port/frontend/shell/timeline.cpp:1360
 msgid "{0} min played"
 msgid_plural "{0} min played"
 msgstr[0] "已玩{0}分鐘"
 
-#: port/frontend/shell/shell.cpp:1124
+#: port/frontend/shell/shell.cpp:1135
 msgid "today"
 msgstr "今天"
 
-#: port/frontend/shell/shell.cpp:1126
+#: port/frontend/shell/shell.cpp:1137
 msgid "yesterday"
 msgstr "昨天"
 
-#: port/frontend/shell/shell.cpp:1128
+#: port/frontend/shell/shell.cpp:1139
 msgid "{0} day ago"
 msgid_plural "{0} days ago"
 msgstr[0] "{0}天前"
 
-#: port/frontend/shell/shell.cpp:1130
+#: port/frontend/shell/shell.cpp:1141
 msgid "{0} week ago"
 msgid_plural "{0} weeks ago"
 msgstr[0] "{0}週前"
 
-#: port/frontend/shell/shell.cpp:1131
+#: port/frontend/shell/shell.cpp:1142
 msgid "{0} month ago"
 msgid_plural "{0} months ago"
 msgstr[0] "{0}個月前"
 
-#: port/frontend/shell/shell.cpp:1206
+#: port/frontend/shell/shell.cpp:1217
 msgid "Still starting"
 msgstr "Cemu仍在啟動中"
 
-#: port/frontend/shell/shell.cpp:1215
+#: port/frontend/shell/shell.cpp:1226
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
 msgstr "Eden需要你Switch的金鑰才能讀取遊戲：從你自己的Switch匯出的prod.keys（與title.keys），放在{0}/keys。環境檢查會告訴你還缺少什麼。"
 
-#: port/frontend/shell/shell.cpp:1323
+#: port/frontend/shell/shell.cpp:1334
 msgid "Starting emulator"
 msgstr "正在啟動模擬器"
 
-#: port/frontend/shell/shell.cpp:1323
+#: port/frontend/shell/shell.cpp:1334
 msgid "Starting the DS"
 msgstr "正在啟動melonDS"
 
-#: port/frontend/shell/shell.cpp:1325
+#: port/frontend/shell/shell.cpp:1336
 msgid "Starting the Switch"
 msgstr "正在啟動Eden"
 
-#: port/frontend/shell/shell.cpp:1412
+#: port/frontend/shell/shell.cpp:1423
 msgid "Adding {0} to the home screen…"
 msgstr "正在製作{0}的主頁圖示…"
 
-#: port/frontend/shell/shell.cpp:1419
+#: port/frontend/shell/shell.cpp:1430
 msgid "Removing {0} from the home screen…"
 msgstr "正在移除{0}的主頁圖示…"
 
-#: port/frontend/shell/shell.cpp:1431
+#: port/frontend/shell/shell.cpp:1442
 msgid "The tile could not be removed"
 msgstr "無法移除圖示"
 
-#: port/frontend/shell/shell.cpp:1431
+#: port/frontend/shell/shell.cpp:1442
 msgid "The tile could not be added"
 msgstr "無法製作圖示"
 
-#: port/frontend/shell/shell.cpp:1437
+#: port/frontend/shell/shell.cpp:1448
 msgid "Tile removed"
 msgstr "圖示已移除"
 
-#: port/frontend/shell/shell.cpp:1438
+#: port/frontend/shell/shell.cpp:1449
 msgid "If it's still on the home screen, delete it there (Options, then Delete)."
 msgstr "其資料夾已從/data/homebrew移除。如果圖片仍留在主頁上，請在那裡刪除（OPTIONS按鈕，然後選擇「刪除」），或重新啟動ShadowMount Plus。"
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1442
+#: port/frontend/shell/shell.cpp:1453
 msgid "Tile updated"
 msgstr "已重新製作圖示"
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1442
+#: port/frontend/shell/shell.cpp:1453
 msgid "Tile added"
 msgstr "圖示已製作"
 
-#: port/frontend/shell/shell.cpp:1443
+#: port/frontend/shell/shell.cpp:1454
 msgid "Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendoh."
 msgstr "它位於{0}。ShadowMount Plus會像對待其他自製軟體一樣，將它加入PS5的主頁：如果沒有顯示，請重新啟動ShadowMount Plus或主機。此圖示會在Playtendoh中啟動遊戲，關閉遊戲即會關閉應用程式。"
 
-#: port/frontend/shell/shell.cpp:1457
+#: port/frontend/shell/shell.cpp:1468
 msgid "The tile's game could not start"
 msgstr "無法啟動圖示的遊戲"
 
-#: port/frontend/shell/shell.cpp:1485
+#: port/frontend/shell/shell.cpp:1496
 msgid "Not in the library: {0}"
 msgstr "不在遊戲庫中：{0}"
 
-#: port/frontend/shell/shell.cpp:1873
+#: port/frontend/shell/shell.cpp:1884
 msgid "Hide"
 msgstr "隱藏"
 
-#: port/frontend/shell/shell.cpp:1873
+#: port/frontend/shell/shell.cpp:1884
 msgid "Show"
 msgstr "顯示"
 
-#: port/frontend/shell/shell.cpp:1877 port/frontend/shell/shell.cpp:1954 port/frontend/shell/shell.cpp:1958 port/frontend/shell/shell.cpp:3085 port/frontend/shell/shell.cpp:3153
+#: port/frontend/shell/shell.cpp:1888 port/frontend/shell/shell.cpp:1972 port/frontend/shell/shell.cpp:1976 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3171
 msgid "Cancel"
 msgstr "取消"
 
-#: port/frontend/shell/shell.cpp:1891 port/frontend/shell/shell.cpp:1900 port/frontend/shell/welcome.cpp:87
+#: port/frontend/shell/shell.cpp:1902 port/frontend/shell/shell.cpp:1911 port/frontend/shell/welcome.cpp:87
 msgid "Continue to the Library"
 msgstr "前往遊戲庫"
 
-#: port/frontend/shell/shell.cpp:1896
+#: port/frontend/shell/shell.cpp:1907
 msgid "Change the language"
 msgstr "變更語言"
 
-#: port/frontend/shell/shell.cpp:1899
+#: port/frontend/shell/shell.cpp:1910
 msgid "Check again"
 msgstr "重新檢查"
 
-#: port/frontend/shell/shell.cpp:1923
+#: port/frontend/shell/shell.cpp:1938
 msgid "Filters"
 msgstr "篩選"
 
-#: port/frontend/shell/shell.cpp:1930
+#: port/frontend/shell/shell.cpp:1947
 msgid "Back to the buttons"
 msgstr "回到按鈕"
 
-#: port/frontend/shell/shell.cpp:1931
+#: port/frontend/shell/shell.cpp:1948
 msgid "Scroll"
 msgstr "捲動"
 
-#: port/frontend/shell/shell.cpp:1948
+#: port/frontend/shell/shell.cpp:1966
 msgid "Back to the packs"
 msgstr "回到圖形包"
 
-#: port/frontend/shell/shell.cpp:1955
+#: port/frontend/shell/shell.cpp:1973
 msgid "Assign"
 msgstr "指派"
 
-#: port/frontend/shell/shell.cpp:1955
+#: port/frontend/shell/shell.cpp:1973
 msgid "Clear"
 msgstr "清除"
 
-#: port/frontend/shell/shell.cpp:1959
+#: port/frontend/shell/shell.cpp:1977
 msgid "Use this folder"
 msgstr "使用此資料夾"
 
-#: port/frontend/shell/shell.cpp:1962
+#: port/frontend/shell/shell.cpp:1980
 msgid "Number"
 msgstr "數字"
 
-#: port/frontend/shell/shell.cpp:1962
+#: port/frontend/shell/shell.cpp:1980
 msgid "Keep"
 msgstr "保留"
 
-#: port/frontend/shell/shell.cpp:1963
+#: port/frontend/shell/shell.cpp:1981
 msgid "Edit"
 msgstr "編輯"
 
-#: port/frontend/shell/shell.cpp:1963
+#: port/frontend/shell/shell.cpp:1981
 msgid "Connect"
 msgstr "連線"
 
-#: port/frontend/shell/shell.cpp:1963
+#: port/frontend/shell/shell.cpp:1981
 msgid "Hold to set up"
 msgstr "按住以建置"
 
-#: port/frontend/shell/shell.cpp:2275
+#: port/frontend/shell/shell.cpp:2293
 msgid "Game hub"
 msgstr "遊戲頁面"
 
-#: port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/shell.cpp:2298
 msgid "Game settings: custom"
 msgstr "遊戲設定：自訂"
 
-#: port/frontend/shell/shell.cpp:2287
+#: port/frontend/shell/shell.cpp:2305
 msgid "Add mods from USB"
 msgstr "從USB新增模組"
 
-#: port/frontend/shell/shell.cpp:2296 port/frontend/shell/shell.cpp:2749 port/frontend/shell/shell.cpp:2764
+#: port/frontend/shell/shell.cpp:2314 port/frontend/shell/shell.cpp:2767 port/frontend/shell/shell.cpp:2782
 msgid "Remove its update or DLC"
 msgstr "移除其更新或DLC"
 
-#: port/frontend/shell/shell.cpp:2297
+#: port/frontend/shell/shell.cpp:2315
 msgid "Not a favourite"
 msgstr "從最愛移除"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2301 port/frontend/shell/shell.cpp:2801
+#: port/frontend/shell/shell.cpp:2319 port/frontend/shell/shell.cpp:2819
 msgid "Show in the Library"
 msgstr "重新顯示在遊戲庫"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2301
+#: port/frontend/shell/shell.cpp:2319
 msgid "Hide from the Library"
 msgstr "在遊戲庫中隱藏"
 
-#: port/frontend/shell/shell.cpp:2303
+#: port/frontend/shell/shell.cpp:2321
 msgid "Remove from home screen"
 msgstr "從主頁移除"
 
-#: port/frontend/shell/shell.cpp:2305
+#: port/frontend/shell/shell.cpp:2323
 msgid "Add to home screen"
 msgstr "加入主頁"
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2329 port/frontend/shell/shell.cpp:2348
+#: port/frontend/shell/shell.cpp:2347 port/frontend/shell/shell.cpp:2366
 msgid "New collection"
 msgstr "新增收藏集"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2336
+#: port/frontend/shell/shell.cpp:2354
 msgid "Could not save the collection"
 msgstr "無法儲存收藏集"
 
-#: port/frontend/shell/shell.cpp:2735
+#: port/frontend/shell/shell.cpp:2753
 msgid "The update"
 msgstr "更新"
 
-#: port/frontend/shell/shell.cpp:2740
+#: port/frontend/shell/shell.cpp:2758
 msgid "The DLC"
 msgstr "DLC"
 
-#: port/frontend/shell/shell.cpp:2745
+#: port/frontend/shell/shell.cpp:2763
 msgid "The update and the DLC"
 msgstr "更新與DLC"
 
 #. after a Wii U game's update or DLC is removed: Updates and DLC (the game's Options) installs it again
-#: port/frontend/shell/shell.cpp:2756
+#: port/frontend/shell/shell.cpp:2774
 msgid "Removed. Reinstall it from Updates and DLC."
 msgstr "已移除。「更新與DLC」可重新裝回。"
 
-#: port/frontend/shell/shell.cpp:2758
+#: port/frontend/shell/shell.cpp:2776
 msgid "Removed. Reinstall it with Install a CIA file."
 msgstr "已移除。「安裝CIA檔案」可重新裝回。"
 
 #. {0} is the system's reason, as it gives it
-#: port/frontend/shell/shell.cpp:2763
+#: port/frontend/shell/shell.cpp:2781
 msgid "Some files could not be removed: {0}"
 msgstr "無法全部移除：{0}"
 
-#: port/frontend/shell/shell.cpp:2790
+#: port/frontend/shell/shell.cpp:2808
 msgid "Added to Favourites"
 msgstr "已加入最愛"
 
-#: port/frontend/shell/shell.cpp:2790
+#: port/frontend/shell/shell.cpp:2808
 msgid "Removed from Favourites"
 msgstr "已從最愛移除"
 
-#: port/frontend/shell/shell.cpp:2803
+#: port/frontend/shell/shell.cpp:2821
 msgid "Hidden. Find it with the Hidden filter or Search."
 msgstr "已隱藏。遊戲庫的「已隱藏」篩選中有它，搜尋也能找到。"
 
 #. a game just hidden from the Library while its filters' row is off: Search still lists it
-#: port/frontend/shell/shell.cpp:2806
+#: port/frontend/shell/shell.cpp:2824
 msgid "Hidden. Find it with Search."
 msgstr "已隱藏。搜尋能找到它。"
 
-#: port/frontend/shell/shell.cpp:3017
+#: port/frontend/shell/shell.cpp:3035
 msgid "Playtendoh {0} is out"
 msgstr "Playtendoh {0}已推出"
 
-#: port/frontend/shell/shell.cpp:3018
+#: port/frontend/shell/shell.cpp:3036
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "這是{0}。要立即下載並安裝嗎？你的遊戲、存檔與設定都會維持原樣。"
 
-#: port/frontend/shell/shell.cpp:3019
+#: port/frontend/shell/shell.cpp:3037
 msgid "Update now"
 msgstr "立即更新"
 
-#: port/frontend/shell/shell.cpp:3019 port/frontend/shell/shell.cpp:3043 port/frontend/shell/shell.cpp:3082 port/frontend/shell/shell.cpp:3103 port/frontend/shell/shell.cpp:3120
+#: port/frontend/shell/shell.cpp:3037 port/frontend/shell/shell.cpp:3061 port/frontend/shell/shell.cpp:3100 port/frontend/shell/shell.cpp:3121 port/frontend/shell/shell.cpp:3138
 msgid "Later"
 msgstr "稍後"
 
-#: port/frontend/shell/shell.cpp:3019
+#: port/frontend/shell/shell.cpp:3037
 msgid "Skip this version"
 msgstr "略過此版本"
 
-#: port/frontend/shell/shell.cpp:3022 port/frontend/shell/shell.cpp:3027 port/frontend/shell/shell.cpp:3032
+#: port/frontend/shell/shell.cpp:3040 port/frontend/shell/shell.cpp:3045 port/frontend/shell/shell.cpp:3050
 msgid "Updating to {0}"
 msgstr "正在更新至{0}"
 
-#: port/frontend/shell/shell.cpp:3023
+#: port/frontend/shell/shell.cpp:3041
 msgid "Downloading: {0} of {1} MB"
 msgstr "下載中：{0}/{1} MB"
 
-#: port/frontend/shell/shell.cpp:3028
+#: port/frontend/shell/shell.cpp:3046
 msgid "Checking the download"
 msgstr "正在檢查下載的檔案"
 
-#: port/frontend/shell/shell.cpp:3033
+#: port/frontend/shell/shell.cpp:3051
 msgid "Installing"
 msgstr "安裝中"
 
-#: port/frontend/shell/shell.cpp:3037
+#: port/frontend/shell/shell.cpp:3055
 msgid "{0} is installed"
 msgstr "已安裝{0}"
 
-#: port/frontend/shell/shell.cpp:3039 port/frontend/shell/shell.cpp:3096
+#: port/frontend/shell/shell.cpp:3057 port/frontend/shell/shell.cpp:3114
 msgid "Restarting Playtendoh…"
 msgstr "正在重新啟動Playtendoh…"
 
-#: port/frontend/shell/shell.cpp:3043 port/frontend/shell/shell.cpp:3048
+#: port/frontend/shell/shell.cpp:3061 port/frontend/shell/shell.cpp:3066
 msgid "Restart now"
 msgstr "立即重新啟動"
 
-#: port/frontend/shell/shell.cpp:3047
+#: port/frontend/shell/shell.cpp:3065
 msgid "Playtendoh will restart to finish the update."
 msgstr "Playtendoh會重新啟動以完成更新。"
 
-#: port/frontend/shell/shell.cpp:3052
+#: port/frontend/shell/shell.cpp:3070
 msgid "The update did not finish"
 msgstr "更新未完成"
 
-#: port/frontend/shell/shell.cpp:3053
+#: port/frontend/shell/shell.cpp:3071
 msgid "Playtendoh is still {0}."
 msgstr "Playtendoh仍為{0}。"
 
-#: port/frontend/shell/shell.cpp:3056
+#: port/frontend/shell/shell.cpp:3074
 msgid "Checking for updates"
 msgstr "正在檢查更新"
 
-#: port/frontend/shell/shell.cpp:3062
+#: port/frontend/shell/shell.cpp:3080
 msgid "Playtendoh update"
 msgstr "Playtendoh更新"
 
-#: port/frontend/shell/shell.cpp:3083
+#: port/frontend/shell/shell.cpp:3101
 msgid "Restart"
 msgstr "重新啟動"
 
 #. {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-#: port/frontend/shell/shell.cpp:3099
+#: port/frontend/shell/shell.cpp:3117
 msgid "Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendoh restarts to do it."
 msgstr "Wii U、3DS、DS和Switch的檔案將放入各自的資料夾：{0}。它們在同一儲存裝置上移動，從不複製，因此無論多大都只需片刻。Playtendoh會為此重新啟動。"
 
-#: port/frontend/shell/shell.cpp:3103
+#: port/frontend/shell/shell.cpp:3121
 msgid "Reorganize"
 msgstr "整理"
 
 #. under an archived game's name while it is unpacked, the first time it starts
-#: port/frontend/shell/shell.cpp:3142
+#: port/frontend/shell/shell.cpp:3160
 msgid "Unpacking the game. This only happens once."
 msgstr "正在從壓縮檔解壓縮遊戲。只需解壓縮一次：副本會保留以供下次啟動。"
 
