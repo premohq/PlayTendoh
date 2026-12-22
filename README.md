@@ -104,9 +104,9 @@ Changes in earlier versions are in their [release notes](https://github.com/prem
 
 Playtendoh is free. If it brings your games back, you can support it:
 
-- **Ko-fi:** [ko-fi.com/premohq](https://ko-fi.com/premohq), for a one-off tip or the
-  [$3 a month Early Access tier](https://ko-fi.com/premohq/tiers): highly experimental builds, builds of
-  Playtendoh for other platforms, and new features before anyone else.
+- **Ko-fi:** [ko-fi.com/premohq](https://ko-fi.com/premohq), for a one-off tip or a
+  [$3 a month membership](https://ko-fi.com/premohq/tiers). It supports the work and buys no builds: every
+  build is free, for everyone.
 - **PayPal:** [paypal.me/empthe](https://www.paypal.com/paypalme/empthe), or scan the code (the same one
   as in the app's **Settings > About**):
 
