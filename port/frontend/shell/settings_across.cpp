@@ -321,9 +321,9 @@ namespace ps5shell
 		const float top = panel.y + 136, bottom = panel.Bottom() - 16;
 		if (row.kind == Row::Kind::Slider)
 		{
+			const ui::TextStyle style = Style({20, ui::Weight::Regular, 1.45f});
 			if (!row.help.empty())
-				canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), panel.x + 36, top + 4, row.help, Secondary(), panel.w - 72,
-					std::max(1, (int)((bottom - top) / (21 * 1.45f))));
+				canvas.Text(style, panel.x + 36, top + 4, row.help, Secondary(), panel.w - 72, std::max(1, (int)((bottom - top) / (style.size * style.lineHeight))));
 			return;
 		}
 		const int count = (int)row.options.size();

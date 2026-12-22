@@ -697,7 +697,7 @@ namespace ps5shell
 			m_recentScroll.target = std::max(0.0f, focusRight - rowRight);
 			m_recentScroll.omega = m_settings.ui.reduceMotion ? 60.0f : kScrollOmega;
 			m_recentScroll.Update(m_dt);
-			canvas.PushClip({0, 160, rowRight + 8, kRecentTop + kRecentHeight + 40 - 160});
+			canvas.PushClip({0, 160, rowRight + 8, kRecentTop + kRecentHeight + 100 - 160});
 			float x = kSafeX - m_recentScroll.value;
 			int lastGroup = -1;
 			// the game in focus lifted from its bottom left, so it rises clear of its neighbours, gliding up as

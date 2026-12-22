@@ -125,6 +125,12 @@ namespace ps5shell
 			const float breath = m_settings.ui.reduceMotion ? 0.0f : 0.06f * std::sin((float)(m_now * 2 * 3.14159265 / kBreathSeconds));
 			canvas.Glow(box, radius, 46, ui::WithAlpha(m_ringGlow, 0.42f + breath));
 		}
+		DrawLens(canvas, box, radius);
+		canvas.PopAlpha();
+	}
+
+	void Shell::DrawLens(Canvas& canvas, const Box& box, float radius)
+	{
 		if (m_settings.ui.highContrast)
 		{
 			// high contrast keeps the ring it had: dark, then white, wide
@@ -140,7 +146,6 @@ namespace ps5shell
 			canvas.Ring(box.Inset(-4), radius + 4, 3.5f, ui::SetAlpha(accent, 0.95f));
 			canvas.Ring(box.Inset(-0.5f), radius + 0.5f, 1.5f, ui::SetAlpha(0xffffffff, LightGround() ? 0.9f : 0.55f));
 		}
-		canvas.PopAlpha();
 	}
 
 	bool Shell::LightGround() const

@@ -22,6 +22,7 @@ namespace ps5shell
 	namespace
 	{
 		constexpr float kTop = 310; // the step's cards, under its question
+		constexpr int kLanguageColumns = 5; // wide enough for each language's name in full
 		constexpr float kQr = 150;
 
 		// tr: the first start's steps, as the bar at the top right names them
@@ -251,7 +252,6 @@ namespace ps5shell
 				m_feedback.Play(ui::Cue::Focus);
 			}
 		};
-		constexpr int kLanguageColumns = 6;
 		switch (press.button)
 		{
 		case Button::Left:
@@ -406,7 +406,7 @@ namespace ps5shell
 			// tr: the first start's first question
 			StartHeader(canvas, Tr("Which language?"), Tr("Playtendoh speaks your PS5's language. Pick another if you like."));
 			const std::vector<std::string> codes = StartLanguages();
-			constexpr int kColumns = 6;
+			constexpr int kColumns = kLanguageColumns;
 			constexpr float kGap = 16, kHeight = 72;
 			const float width = (1920 - 2 * kSafeX - (kColumns - 1) * kGap) / kColumns;
 			body(2);

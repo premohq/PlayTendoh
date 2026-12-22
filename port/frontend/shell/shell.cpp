@@ -2959,9 +2959,7 @@ namespace ps5shell
 				canvas.Draw(icon != kIcons.end() ? icon->second : Icon::More, {row.x + 18, row.CentreY() - 14, 28, 28}, focused ? kText : Secondary());
 				canvas.Text(Style(kBodyStyle), row.x + 62, row.CentreY() - 19, m_menu.items[i].second, focused ? kText : Secondary());
 				if (focused)
-				{
-					canvas.Ring(row.Inset(-4), 18, 4, kFocus);
-				}
+					DrawLens(canvas, row, 14);
 			}
 			canvas.PopOffset();
 			canvas.PopAlpha();

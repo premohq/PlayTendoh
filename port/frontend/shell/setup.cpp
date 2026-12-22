@@ -903,8 +903,10 @@ namespace ps5shell
 			canvas.PushClip({seam, 0, 1920 - seam, 1080});
 			DrawWaves(canvas, 0.8f);
 			canvas.PopClip();
-			canvas.LinearGradient({seam - 1, 0, 2, 540}, 0, 0x00ffffff, 0x38ffffff, seam, 0, seam, 540);
-			canvas.LinearGradient({seam - 1, 540, 2, 540}, 0, 0x38ffffff, 0x00ffffff, seam, 540, seam, 1080);
+			// the seam itself: a line of light, or of ink on a light theme, where light would not show
+			const uint32_t line = light ? ui::SetAlpha(kText, 0.16f) : 0x38ffffff, clear = ui::SetAlpha(line, 0);
+			canvas.LinearGradient({seam - 1, 0, 2, 540}, 0, clear, line, seam, 0, seam, 540);
+			canvas.LinearGradient({seam - 1, 540, 2, 540}, 0, line, clear, seam, 540, seam, 1080);
 		}
 		if (!m_settings.ui.highContrast)
 			canvas.Grain(screen, 0x0cffffff);

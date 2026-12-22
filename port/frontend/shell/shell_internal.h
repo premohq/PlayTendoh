@@ -346,6 +346,7 @@ namespace ps5shell
 		// hairline, a chip's ground); what is drawn on a picture stays white instead
 		uint32_t Wash(float alpha) const;
 		void Focus(const Box& box, float radius, uint32_t glow = 0);
+		void DrawLens(Canvas& canvas, const Box& box, float radius); // its look, where it is; a menu over the screen draws its own
 		void DrawFocusRing(Canvas& canvas);
 		// how far a part is into its focused look, 0 to 1, gliding as the focus comes and goes, so what grows
 		// or lifts with the focus does not jump (widgets.cpp); key: what the part is, the same every frame
