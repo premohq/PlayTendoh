@@ -36,6 +36,11 @@ core = $(filter $(1),$(CORES_LIST))
 # release (port/CMakeLists.txt's PLAYTENDOH_DEBUG). Its ZIP and ELF are named -debug.
 DEBUG ?= 0
 export PLAYTENDOH_DEBUG := $(if $(filter 1 on ON yes,$(DEBUG)),ON,OFF)
+# Eden and Porpoise as core files too, which the app plays in its own process instead of starting their
+# programs (docs/ROADMAP.md, every emulator in the app). Off, so in no release, until each has been measured on
+# consoles against its program and is no slower: tools/build-eden.sh, tools/build-retro.py, tools/package.sh
+IN_APP ?= 0
+export PLAYTENDOH_IN_APP := $(if $(filter 1 on ON yes,$(IN_APP)),ON,OFF)
 DIST_NAME := v$(VERSION)$(if $(filter ON,$(PLAYTENDOH_DEBUG)),-debug)
 
 .PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip
@@ -74,6 +79,8 @@ help: ## List the targets
 	@echo '                              the emulators a build takes: all, none (the launcher and the Wii U),'
 	@echo '                              libretro, optional, or names: $(CORES_ALL)'
 	@echo '                              $(CORES_OPTIONAL) (CORES=eden,mgba; CORES=all,optional)'
+	@echo '  IN_APP=$(IN_APP)                    1: Eden and Porpoise play in the app itself, to measure them (no release),'
+	@echo '                              with ProsperoEden'"'"'s driver fixes, 0011 to 0014'
 	@echo '  DEBUG=$(DEBUG)                     1: a debug build (PS5_DevLoop'"'"'s grab of the launcher'"'"'s frame), dist/*-debug'
 
 deps: ## Fetch the pinned inputs and build the libraries Cemu needs for the PS5

@@ -208,6 +208,8 @@ elif [[ -f $PS5CEMU_BUILD/eden/app/eboot.bin ]]; then
     cp -a "$PS5CEMU_BUILD/eden/app" "$app/eden"
     mkdir -p "$app/eden/sce_module"
     cp "$boilerplate/runtime/libc.prx" "$app/eden/sce_module/libc.prx"
+    # an IN_APP=1 build's core file stays out of one without it
+    [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]] || rm -f "$app/eden/eden_core.so"
 elif ((!check)); then
     echo "build/eden is missing (make eden): the Switch side cannot start games" >&2
     [[ ${PS5CEMU_RELEASE:-0} == 1 ]] && exit 2
@@ -245,6 +247,7 @@ for system in porpoise n64 nes mupen64plus fceumm gbc gba; do
         [[ -f $runtime/ECAM-SOURCE.json ]] || { echo "Missing source provenance: $runtime" >&2; exit 2; }
         mkdir -p "$app/retro"
         cp -a "$runtime" "$app/retro/$system"
+        [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]] || rm -f "$app/retro/$system/porpoise_core.so" # as Eden's
     fi
 done
 

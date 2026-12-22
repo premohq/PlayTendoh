@@ -20,8 +20,10 @@ out=$PS5CEMU_BUILD/retro/porpoise
 tree=$PS5CEMU_BUILD/retro-source/porpoise
 
 staged=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("commit", ""))' "$out/ECAM-SOURCE.json" 2>/dev/null || true)
-# a debug build's Porpoise and a release's are not the same: which one was staged (beside it, not in it)
+# a debug build's Porpoise and a release's are not the same, nor one with its core file (make IN_APP=1): which
+# one was staged (beside it, not in it)
 mode=${PLAYTENDOH_DEBUG:-OFF}
+[[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]] && mode+=,IN_APP
 if [[ -f $out/eboot.bin && $staged == "$pin" && $(cat "$out.debug" 2>/dev/null || echo OFF) == "$mode" ]]; then
     echo "==> [porpoise] $out is Porpoise X at ${pin:0:12}"
     exit 0

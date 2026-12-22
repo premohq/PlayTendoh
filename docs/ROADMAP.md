@@ -536,8 +536,14 @@ old app to delete: the in-app update replaces the files in place as it does now.
 Asked for on 21 December 2026: "All the emulators should be embedded not a separate app", Eden,
 Lichii, Porpoise and Cemu named. Every game plays in the app's own process, as the 3DS's, the DS's and
 the libretro cores' do, and goes back to the library there with no restart. **Effort:** L, most of it
-on consoles: memory, stopping a game cleanly, and speed against the separate programs. Steps 0 to 3
+on consoles: memory, stopping a game cleanly, and speed against the separate programs. Steps 0 to 4
 are written (22 December 2026) and pass their PC tests; none has run on a console yet.
+
+**It may not cost speed** (the owner's rule, 22 December 2026). A core file does not make a game faster:
+it is the same emulator, driver and recompiler, and what it brings is the library back without a restart.
+So a side changes over only once its core has been measured on consoles, against its program with the same
+games and settings, as no slower and not short of memory. Until then the core files are in no release:
+`make release IN_APP=1` builds them, to measure, and every other build starts the programs as before.
 
 ### Where it stands
 
@@ -592,12 +598,12 @@ are written (22 December 2026) and pass their PC tests; none has run on a consol
    `port/retro/porpoise_core.h`, which hands it the controllers and the TV's output the driver has open,
    and puts back what a program would have taken with it. Dolphin is still a core file of its own, loaded
    by Porpoise's loader inside. Host test: `tools/tests/test-porpoise-core.sh`. Porpoise's part waits for
-   its pin (`tools/retro/sources.json`) to move to it. To see on a console: a game, back to the library
-   (the boot log says `back to the library in this process`), another of the same side, then one of each
-   other kind; 120 Hz output and V-Sync, which now go through the output the launcher opened; and a
-   PlayStation Move, whose device bus the core loads itself, the app not being linked with it. The app now
-   needs four more of the console's modules as it starts (HTTP, SSL, network state, sysmodule), as
-   Porpoise's program does.
+   its pin (`tools/retro/sources.json`) to move to it, and for an `IN_APP=1` build. To see on a console: a
+   game, back to the library (the boot log says `back to the library in this process`), another of the same
+   side, then one of each other kind; 120 Hz output and V-Sync, which now go through the output the
+   launcher opened; and a PlayStation Move, whose device bus the core loads itself, the app not being
+   linked with it. The app now needs four more of the console's modules as it starts (HTTP, SSL, network
+   state, sysmodule), as Porpoise's program does.
 3. **The Wii U back to the library at once** (M, can go alongside 1 and 2): after `StopGame`, the
    launcher shows in the same process instead of starting over. Cemu's guest memory (`MemMapperPS5`),
    recompiler cache and threads have to be given back for that, and checked by starting another side's
@@ -610,29 +616,36 @@ are written (22 December 2026) and pass their PC tests; none has run on a consol
    the Wii U side`, and the two `[memory]` lines how much came back), then each kind of game after it.
 4. **The Switch** (L): ProsperoEdenX builds Eden as a core file as well as its program (a `make core`
    beside its package), with the interface every core file has (step 2's). Its fault handler for fast
-   memory is chained with the app's crash handler, not put in its place. The 10 s stop limit stays: past
-   it the app starts over on the Switch side, as Eden's program does now. **Written:** in `patches/eden`
-   0028, `headless/core_entry.cpp`, `core.cmake` and `tools/build-core.sh`: the program's own frontend
-   compiled again without what the app has (the driver, the heap, filesystem access, the crash report,
-   OpenGL and the launcher), which ends with every thread, table and stream given up; in the app,
+   memory is chained with the app's crash handler, not put in its place. The 10 s stop limit stays: past it
+   the app starts over on the Switch side, as Eden's program does now. **Written:** in `patches/eden` 0028,
+   `headless/core_entry.cpp`, `core.cmake` and `tools/build-core.sh`: the program's own frontend compiled
+   again without what the app has (the driver, filesystem access, the crash report, OpenGL and the
+   launcher), which ends with every thread, table and stream given up. Its heap is the program's own (an
+   arena a thread, freed blocks kept by their thread), and so is that heap's place at the top of the pool:
+   the app's has eight arenas for all threads, whose locks would slow shader compiles and the recompiler.
+   It goes back to the app whole as the core is unloaded (`eden_heap_release`). In the app,
    `port/eden/eden_core.h`, over `port/ps5/core_play.h`, which Porpoise's side now uses too. The session
    file, the arguments and the result file stay for now, as the program takes them: one way in for both
    until the program goes (step 6), and then `port/app/menu_theme.h` can. ProsperoEden's driver fixes are
-   the app's too (`patches/mesa` 0011-0014). The app now needs two more of the console's modules as it
-   starts, the PS5 keyboard's (for a game's text), as Eden's program does. The file is 42 MB, about 16 in
-   the zip. Host test: `tools/tests/test-eden-core.sh`. To see on a console: the app still starting; a
-   game, back to the library, another Switch game, then one of each other kind (which starts the app over
-   first, as the 3DS's and the DS's do); the first-frame `[memory]` line against the program's; speed
-   against the program, which has a heap of its own; 120 Hz output; a game that asks for text; a game left
-   while it loads; and one whose stop hangs. Without `eden/eden_core.so` in the app's folder the program
-   plays, to compare the two.
-5. **The Switch 2** (L, after 6.0's step 1 has moved it onto Lichii's newest): EglantinePS5 as a core
-   file the same way. Only if step 0 shows its games fit in the app on a PS5 without Pro memory;
-   otherwise it stays a program of its own, and this page says why.
-6. **The programs leave the package** once each side's core has played on consoles: `eden/`, the
-   Switch 2's program and `retro/porpoise`, with their own RADV and runtime copies. Until then the
-   program is used when its core file is missing or of another version, so a build without a core still
-   plays.
+   the app's too in an `IN_APP=1` build (`patches/mesa` 0011-0014: they start every game's shader cache
+   over). The app now needs two more of the console's modules as it starts, the PS5 keyboard's (for a
+   game's text), as Eden's program does. The file is 42 MB, about 16 in the zip. Host test:
+   `tools/tests/test-eden-core.sh`. To see on a console: the app still starting; a game, back to the
+   library, another Switch game, then one of each other kind (which starts the app over first, as the 3DS's
+   and the DS's do); the first-frame `[memory]` line against the program's; speed against the program; 120
+   Hz output; a game that asks for text; a game left while it loads; and one whose stop hangs. An
+   `IN_APP=1` build has the core; without `eden/eden_core.so` in the app's folder the program plays, to
+   compare the two.
+5. **The Switch 2 stays a program of its own.** Its games run short of memory with a whole process to
+   themselves: `patches/eglantine` 0035 records a session whose heap held 1.92 GB, where a write waited 10 s
+   for 2 MiB and the game ended. Started as a program it gets the console's memory with nothing of the app in
+   it; inside the app, the app's own image alone is some 350 MiB, and what earlier games left behind comes on
+   top. To look at again only if step 0's figures show room to spare on a PS5 without Pro memory. It starts
+   from the same library, with the same menus, and goes back to it either way.
+6. **A program leaves the package** only once its side's core has been measured on consoles as no slower,
+   with memory to spare: `eden/` and `retro/porpoise`, with their own RADV and runtime copies. Until then a
+   release plays by the program, and so does an `IN_APP=1` build whose core file is missing or of another
+   version.
 
 ### What needs care
 
@@ -643,7 +656,8 @@ are written (22 December 2026) and pass their PC tests; none has run on a consol
   starts the app over on that side.
 - **Speed:** each core measured against its own program with the same games and settings (frame
   rate, first frame, shader compiles) before it replaces it. The likely costs: the app's allocator in
-  place of a core's own, and thread-locals in a core not yet built with emulated TLS (Eden's is).
+  place of a core's own (Eden's core brings its own; Porpoise's program has the same kind as the app), and
+  thread-locals in a core not yet built with emulated TLS (Eden's is).
 - **One RADV:** Eden's and EglantinePS5's driver patches, if any differ from `patches/mesa`, join
   them there.
 - **The owner's choices:** whether Lichii, an Eden with Switch 2 support, could later play both

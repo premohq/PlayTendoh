@@ -7,11 +7,11 @@
 # it starts PS5-ECAM's eboot.bin again when its game ends (patches/eden). The Switch side never shows
 # ProsperoEden's own screens: Eden draws PS5-ECAM's loading screen and in-game menu (port/eden/ingame.h).
 #
-# The same build then makes eden_core.so (patches/eden/0028), Eden as a core file, which the app loads into its
-# own process and plays instead of starting the program (port/eden/eden_core.h). It stands beside the program,
-# which plays where the core file is missing or of another version.
+# With PLAYTENDOH_IN_APP=ON (make IN_APP=1) the same build then makes eden_core.so (patches/eden/0028), Eden as
+# a core file, which the app loads into its own process and plays instead of starting the program
+# (port/eden/eden_core.h). Off by default: a release plays by the program until the core is measured no slower.
 #
-#   tools/build-eden.sh    apply patches/eden if needed, build, copy the program and the core to build/eden
+#   tools/build-eden.sh    apply patches/eden if needed, build, copy the program to build/eden
 #
 # ProsperoEdenX's build wants CMake 3.31 or later, where Ubuntu 24.04 has 3.28: EDEN_CMAKE_DIR is a
 # folder with a newer cmake (default ~/hosttools/cmake-3.31.8/bin, Kitware's own build), put first on
@@ -51,9 +51,11 @@ export RADV_BUILD_JOBS=${RADV_BUILD_JOBS:-4}
 # this checkout (port/eden/ingame.h, patches/eden: headless/ecam.cmake)
 export PS5ECAM_PORT=$PS5CEMU_ROOT/port
 make -C "$eden" package JOBS="${EDEN_JOBS:-5}"
-make -C "$eden" core JOBS="${EDEN_JOBS:-5}"
-# every name the core asks of the app is in its table: python3 -B tools/core-imports.py add CORE.so
-python3 -B "$PS5CEMU_ROOT/tools/core-imports.py" check "$eden/build/core/eden_core.so"
+if [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]]; then
+    make -C "$eden" core JOBS="${EDEN_JOBS:-5}"
+    # every name the core asks of the app is in its table: python3 -B tools/core-imports.py add CORE.so
+    python3 -B "$PS5CEMU_ROOT/tools/core-imports.py" check "$eden/build/core/eden_core.so"
+fi
 
 # The program and the files it reads from its own folder (storage_paths.h: AppDir() is the app's
 # eden/). Left out: its sce_sys and sce_module (the app's are PS5-ECAM's), its self-updater (the
@@ -74,10 +76,13 @@ mkdir -p "$out/app"
     -exec cp -a {} "$out/app/" \;)
 cp "$eden/LICENSE" "$out/app/LICENSE.ProsperoEden.txt"
 cp "$eden/THIRD_PARTY_NOTICES.md" "$out/app/THIRD_PARTY_NOTICES.md"
-cp "$eden/build/core/eden_core.so" "$out/app/"
 # the unstripped program and core, for their crash reports (ProsperoEdenX's tools/symbolize-crash.py; the
 # core's faults are in the app's own report, by the core's name and the offset in it)
 cp "$eden/build/headless-native/llvm-pie.elf" "$out/eden.elf" 2>/dev/null || true
-cp "$eden/build/core/eden_core.full.so" "$out/eden_core.full.so" 2>/dev/null || true
+if [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]]; then
+    cp "$eden/build/core/eden_core.so" "$out/app/"
+    cp "$eden/build/core/eden_core.full.so" "$out/eden_core.full.so"
+    echo "==> [eden] eden_core.so ($(stat -c %s "$out/app/eden_core.so") bytes): the app plays Switch games itself"
+fi
 git -C "$eden" rev-parse HEAD >"$out/commit"
-echo "==> [eden] $out/app ($(du -sh "$out/app" | cut -f1), eboot.bin $(stat -c %s "$out/app/eboot.bin") bytes, eden_core.so $(stat -c %s "$out/app/eden_core.so") bytes)"
+echo "==> [eden] $out/app ($(du -sh "$out/app" | cut -f1), eboot.bin $(stat -c %s "$out/app/eboot.bin") bytes)"

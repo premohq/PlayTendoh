@@ -22,7 +22,7 @@ sudo apt install clang rsync flex glslang-tools llvm-18-dev libclang-18-dev libc
 ## Targets
 
 ```bash
-make radv      # RADV, the Vulkan driver, with the driver patches RADV_PATCHES names (0006-0009 by default)
+make radv      # RADV, the Vulkan driver, with the driver patches RADV_PATCHES names (0006-0010 by default)
 make azahar    # Azahar's core and its PS5 frontend (build/azahar)
 make melonds   # melonDS's core and its PS5 frontend (build/melonds)
 make release   # the app (build/app/PPSA99360), dist/PS5-ECAM-vVERSION.zip with its SHA256SUMS,
@@ -45,6 +45,13 @@ The names are `azahar`, `melonds`, `eden`, `eglantine`, `porpoise` and the libre
 `mupen64plus`, `fceumm` and `esde` (ES-DE in the app's folder, as `PS5CEMU_WITH_ESDE=1`), which can be named
 on their own too. An emulator left out is not linked or packaged even when an earlier build left it in
 `build/`, and its sides say it is not in this copy.
+
+**Eden and Porpoise in the app.** `make release IN_APP=1` also builds the two as core files
+(`eden_core.so`, `porpoise_core.so`), which the app plays in its own process where they are, instead of
+starting their programs. It is off, and no release has them, until each has been measured on consoles
+against its program with the same games and settings and is no slower ([ROADMAP.md](ROADMAP.md), every
+emulator in the app). To compare on a console, play the same build with the core file and with it taken out
+of `eden/` or `retro/porpoise/`: without it the program plays.
 
 **A debug build.** `make release DEBUG=1` builds the same app with what helps develop and test it on a
 console (`PLAYTENDOH_DEBUG` in `port/CMakeLists.txt`), and names its ZIP and ELFs `-debug`. Now that is
@@ -95,7 +102,7 @@ python3 tools/symbolize-crash.py dist/ps5cemu-v3.0.0.elf boot.log
 - Boost, pugixml, libzip, glslang and RapidJSON
 - Mihawk's PS5_Mesa, PS5_Vulkan and payload SDK fork
 - compiler-rt's emulated TLS and CPU-model builtins
-- ProsperoEdenX, the Switch side's program and its core file, `eden_core.so` (`make eden` builds both)
+- ProsperoEdenX, the Switch side's program (`make eden` builds it; with `IN_APP=1` its core file too)
 - EglantinePS5 at its `tools/deps.json` pin, built as the Switch 2 side's child runtime (`make eglantine`, in
   `.deps/eglantine` with its own inputs beside it)
 
@@ -104,7 +111,7 @@ the payload SDK fork, whose platform layer the PS5 winsys is built on. It then b
 revision again with the port's driver patches (`patches/mesa`) that `RADV_PATCHES` names, configured
 as the recipe configures its release, and that build is the one the app links:
 
-- `RADV_PATCHES=0006,0007,0008,0009,0010,0011,0012,0013,0014`, the default. 0006: VideoOut's refresh rate asked for again once
+- `RADV_PATCHES=0006,0007,0008,0009,0010`, the default. 0006: VideoOut's refresh rate asked for again once
   the new launcher is gone. Without it, a game with **120 Hz output** stays at the launcher's
   59.94 Hz, because the driver opens VideoOut once per process and the new launcher opens it first.
   0007: a destroyed buffer's memory is kept until the GPU has run the work already submitted with
@@ -115,11 +122,13 @@ as the recipe configures its release, and that build is the one the app links:
   (`gpuWaitSleepUs`), and fence status without a clock read. Neither changes anything unless the
   app asks. 0010: the display gets up to 2.5 seconds to settle at 119.88 Hz before the driver goes
   back to 59.94 Hz; right after the change its vblanks come irregularly, and a TV that does refresh
-  at 120 Hz was measured too slow (#103). 0011-0014 are ProsperoEden's own fixes to the same driver,
-  which the Switch's games need now that they can play in the app: a dropped geometry shader draw no
-  longer reads address 0 (a hang), long runs of transfers are split as draws are, a refused shader
-  builds no pipeline instead of crashing, and the shader cache is on whatever ids the HEN left the app.
-  They change the driver's build id, so every game compiles its shaders once more after the update.
+  at 120 Hz was measured too slow (#103).
+- With `IN_APP=1` the default adds 0011-0014, ProsperoEden's own fixes to the same driver, which the
+  Switch's games need once they play in the app: a dropped geometry shader draw no longer reads address
+  0 (a hang), long runs of transfers are split as draws are, a refused shader builds no pipeline instead
+  of crashing, and the shader cache is on whatever ids the HEN left the app. They change the driver's
+  build id, so every game on every system compiles its shaders once more, and none has been measured on
+  a console: no release has them until the cores they are for do.
 - `RADV_PATCHES=0004,0006`: those patches, by number; `RADV_PATCHES=all`: the earlier experiments,
   0001-0007, for [DRIVER-PERFORMANCE.md](DRIVER-PERFORMANCE.md)'s first A/B runs (0008 and 0009
   replace parts of 0001-0003 and do not apply over them); `RADV_PATCHES=` (empty): the recipe's

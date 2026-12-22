@@ -58,8 +58,9 @@ def build(kind, prepare_only=False, reuse_prepared=False):
         app_folder = 'app-cpu' if kind == 'mupen64plus' and options == ['VULKAN=0'] else 'app'
         package = tree / 'ps5/build' / app_folder / 'PPSA99360'
     elif kind == 'porpoise':
-        # and as a core file, which the app plays in its own process (port/retro/porpoise_core.h)
-        os.environ['PORPOISE_CORE_FILE'] = '1'
+        # and as a core file, which the app plays in its own process (port/retro/porpoise_core.h), where asked
+        # for (make IN_APP=1)
+        os.environ['PORPOISE_CORE_FILE'] = '1' if os.environ.get('PLAYTENDOH_IN_APP') == 'ON' else '0'
         run('bash', 'tools/build-porpoise.sh', cwd=tree)
         title = json.loads((tree / 'sce_sys/param.json').read_text())['titleId']
         package = tree / 'dist' / title

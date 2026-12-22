@@ -100,8 +100,8 @@ make retro
 make package
 ```
 
-Porpoise is built twice from the same sources: its program, and `porpoise_core.so` beside it, which the
-app loads into its own process for a game (`port/retro/porpoise_core.h`). The build stops when the core
+With `make IN_APP=1` Porpoise is built twice from the same sources: its program, and `porpoise_core.so`
+beside it, which the app loads into its own process for a game (`port/retro/porpoise_core.h`). The build stops when the core
 needs a name the app's table lacks: add it with `python3 -B tools/core-imports.py add CORE.so`. Without
 the core file, or with one of another version, the program starts instead. Eden is built twice the same
 way (`tools/build-eden.sh`: `eden_core.so` beside its program, `port/eden/eden_core.h`).
