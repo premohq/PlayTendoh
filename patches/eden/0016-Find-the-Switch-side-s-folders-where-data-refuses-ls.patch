@@ -5,7 +5,7 @@ Subject: [PATCH] Find the Switch side's folders where /data refuses lstat
 
 ShadowMountPlus 1.7 mounts /data into an app without a HEN with lstat refused (EPERM) and stat
 answered. ecam_layout's Present took every refused path for one that is there: an install without
-/data/ps5cemu/eden still looked for its files there, and PS5-ECAM's Reorganize could move nothing.
+/data/playtendeux/eden still looked for its files there, and PS5-ECAM's Reorganize could move nothing.
 Status takes stat's answer there, as nothing on /data is a link. The same header as PS5-ECAM's
 port/app/system_layout.h.
 ---

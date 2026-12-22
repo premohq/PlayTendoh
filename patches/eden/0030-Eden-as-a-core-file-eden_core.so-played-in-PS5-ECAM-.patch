@@ -159,12 +159,12 @@ index 0000000..a007a6d
 +    "${PORT_ROOT}/tools/link-core-native.sh" "${PORT_ROOT}/tools/link-headless-native.sh" "${core_tools}/ps5-core.ld")
 diff --git a/headless/core_entry.cpp b/headless/core_entry.cpp
 new file mode 100644
-index 0000000..afa6d9f
+index 0000000..1aa4eea
 --- /dev/null
 +++ b/headless/core_entry.cpp
 @@ -0,0 +1,156 @@
 +// SPDX-License-Identifier: GPL-3.0-or-later
-+// Eden as a core file (headless/core.cmake, tools/build-core.sh): eden_core.so, which Playtendoh
++// Eden as a core file (headless/core.cmake, tools/build-core.sh): eden_core.so, which Playtendeux
 +// loads into its own process, plays a game with and unloads, in place of starting this program with
 +// LoadExec (docs/ROADMAP.md there, Next: every emulator in the app). The interface is every core
 +// file's of the app's (its port/retro/runtime/playtendoh_core.h), the arguments are the ones the
@@ -460,15 +460,15 @@ index 6f81c3f..33288e4 100644
 +    Common::ReleaseMemoryRange(address, size);
 +}
 diff --git a/headless/main.cpp b/headless/main.cpp
-index 470f720..b458931 100644
+index d3e32d2..b02d79b 100644
 --- a/headless/main.cpp
 +++ b/headless/main.cpp
-@@ -479,7 +479,12 @@ static void UpdateGrips(Core::System& system, Eden::Pad& pad) {
+@@ -491,7 +491,12 @@ static void UpdateGrips(Core::System& system, Eden::Pad& pad) {
      }
  }
  
 +#ifdef EDEN_CORE
-+// The same program as a core file, in Playtendoh's own process (core_entry.cpp).
++// The same program as a core file, in Playtendeux's own process (core_entry.cpp).
 +int EdenMain(int argc, char** argv) {
 +#else
  int main(int argc, char** argv) {
@@ -476,18 +476,18 @@ index 470f720..b458931 100644
      try {
          std::FILE* report = stdout;
          SCOPE_EXIT { if (report != stdout) std::fclose(report); };
-@@ -494,6 +499,10 @@ int main(int argc, char** argv) {
+@@ -506,6 +511,10 @@ int main(int argc, char** argv) {
          // The PS5 keyboard's module, for a game's text entry: asked for before anything else
          // changes what the app may load (system_keyboard.h).
          Eden::BootTrace::Line("PS5 keyboard module: %#x", static_cast<unsigned>(Eden::PrepareSystemKeyboard()));
 +#ifdef EDEN_CORE
-+        // Playtendoh's own process, which has its access already: it lists no game without it.
++        // Playtendeux's own process, which has its access already: it lists no game without it.
 +        Eden::FilesystemAccessStatus() = 0;
 +#else
          // The packaged Lapy helper is in this program's folder, PS5-ECAM's eden/ (its
          // tools/build-eden.sh), and /app0 is the app's: else where a ProsperoEden of its own has it.
          const char* const lapy_helper = access("/app0/eden/lapy.elf", R_OK) == 0 ? "/app0/eden/lapy.elf" : "/app0/lapy.elf";
-@@ -524,6 +533,7 @@ int main(int argc, char** argv) {
+@@ -536,6 +545,7 @@ int main(int argc, char** argv) {
          // root, which may set its group.
          if (getegid() != getgid() && setegid(getgid()) != 0)
              Eden::Report("filesystem access", "Could not match the effective group; RADV's disk cache stays off");
@@ -495,7 +495,7 @@ index 470f720..b458931 100644
          if (Eden::FilesystemAccess()) {
              MigrateSandboxData();
              MoveGameFilesOutOfTheApp();
-@@ -552,7 +562,11 @@ int main(int argc, char** argv) {
+@@ -564,7 +574,11 @@ int main(int argc, char** argv) {
              !std::freopen(Eden::LogFile("heap.log").c_str(), "w", stdout)) return 2;
          // Console storage writes take ~25 ms each; a background thread writes both streams out,
          // unless Settings > Diagnostics asks for every line at once (to find a crash).
@@ -507,7 +507,7 @@ index 470f720..b458931 100644
          if (!log_flusher.Start(Eden::LoadPreferences().immediate_logs)) return 2;
          Eden::Crash::Install(Eden::LogsDir(), Eden::kAppVersion, last_crash.restarted);
          Eden::BootTrace::Ready(Eden::LogsDir(), Eden::FilesystemAccess());
-@@ -587,7 +601,11 @@ int main(int argc, char** argv) {
+@@ -599,7 +613,11 @@ int main(int argc, char** argv) {
              // The ids too: Mesa's disk cache turned itself off when the effective and real ids differed
              // (no longer: tools/patch-radv-disk-cache.py).
              const std::string access = "status=" + std::to_string(Eden::FilesystemAccessStatus()) +
@@ -519,7 +519,7 @@ index 470f720..b458931 100644
                  " app=" + Eden::AppDir() + " data=" + Eden::UserDir() + " game_files=" + Eden::AssetsDir() +
                  " uid=" + std::to_string(getuid()) + "/" + std::to_string(geteuid()) +
                  " gid=" + std::to_string(getgid()) + "/" + std::to_string(getegid());
-@@ -787,7 +805,7 @@ int main(int argc, char** argv) {
+@@ -799,7 +817,7 @@ int main(int argc, char** argv) {
  #endif
          std::string selected_game;
          Eden::Crash::SetSession("launcher", false);
@@ -528,7 +528,7 @@ index 470f720..b458931 100644
          // A Vulkan session at 120 Hz handed the output back at 60 Hz as it closed; the launcher
          // opens it once the display has had time to follow (display_refresh.h).
          if (Eden::Display::settle.exchange(false)) {
-@@ -928,6 +946,13 @@ int main(int argc, char** argv) {
+@@ -940,6 +958,13 @@ int main(int argc, char** argv) {
              game_video.renderer >= 0 ?
              (game_video.renderer == 0 ? Eden::GraphicsBackend::OpenGL : Eden::GraphicsBackend::Vulkan) :
              Eden::LoadPreferences().backend;
@@ -594,7 +594,7 @@ index 4cd0ad1..a83929d 100644
  void RestartNow() noexcept;
  // Checks only: another action at the limit, and another limit.
 diff --git a/headless/storage_paths.h b/headless/storage_paths.h
-index e86e948..17d2424 100644
+index 7cd67a3..1865d26 100644
 --- a/headless/storage_paths.h
 +++ b/headless/storage_paths.h
 @@ -15,6 +15,7 @@
@@ -605,7 +605,7 @@ index e86e948..17d2424 100644
  #include <string>
  #include <string_view>
  #include <sys/stat.h>
-@@ -72,6 +73,8 @@ inline constexpr const char* kMountedAppDir = "/system_ex/app/PPSA99360/eden";
+@@ -85,6 +86,8 @@ inline constexpr const char* kMountedAppDir = "/system_ex/app/PPSA99360/eden";
  // /data/homebrew may hold nothing or an older copy.
  inline const std::string& AppDir() {
      static const std::string directory = [] {

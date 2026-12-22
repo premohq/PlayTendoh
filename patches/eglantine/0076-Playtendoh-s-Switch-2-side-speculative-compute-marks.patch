@@ -1,0 +1,425 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 02:07:00 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: speculative compute marks keep
+ off shader code (core 0176)
+
+The shader cache records the device pages it reads native programs from. Compute marks whose write extent is unknown leave those pages out, and downloads of such bytes keep the guest's bytes there and wherever they look like shader code, so the game's code is no longer overwritten by stale buffer copies (EDEN_NX2_SPECULATIVE_SKIP_CODE=0 and EDEN_NX2_SPECULATIVE_CODE_GUARD=0 turn them off).
+---
+ ...eculative-marks-keep-off-shader-code.patch | 407 ++++++++++++++++++
+ 1 file changed, 407 insertions(+)
+ create mode 100644 tools/eglantine-patches/0176-ps5-speculative-marks-keep-off-shader-code.patch
+
+diff --git a/tools/eglantine-patches/0176-ps5-speculative-marks-keep-off-shader-code.patch b/tools/eglantine-patches/0176-ps5-speculative-marks-keep-off-shader-code.patch
+new file mode 100644
+index 0000000..a719ab9
+--- /dev/null
++++ b/tools/eglantine-patches/0176-ps5-speculative-marks-keep-off-shader-code.patch
+@@ -0,0 +1,407 @@
++Yoshi and the Mysterious Book keeps its GPU data buffers and its shader code in one mapping. A native compute binding has no size, and where the dispatch's write extent is unknown its mark runs to the mapping's end, over the code after the data (marks of up to ~1 MiB, every frame); the game's code writes and the buffer cache's downloads met over those pages, and programs lost parts of their code (30 Nov: the book's page art, the depth-of-field compute, at random each run). The shader cache now records the device pages it reads native programs from (VideoCommon::Nx2CodePages); speculative (unknown-extent) compute marks leave those pages out (EDEN_NX2_SPECULATIVE_SKIP_CODE=0 marks them as before), and a download of speculative bytes keeps the guest's bytes on those pages and in 256-byte blocks whose guest bytes look like shader code and differ (EDEN_NX2_SPECULATIVE_CODE_GUARD=0 lands them as before). Marks the dispatch's write extent resolves are unchanged. The frame watch counts both (code_left_out, code_kept_off).
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index bb7c8ad..18856ca 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -6,6 +6,7 @@
++ #pragma once
++ 
++ #include "video_core/buffer_cache/uniform_cache_history.h"
+++#include "video_core/nx2_code_pages.h"
++ #include "video_core/nx2_frame_watch.h"
++ 
++ #include <algorithm>
++@@ -2639,13 +2640,45 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++     if (speculative_gpu_ranges.Intersects(device_addr, size)) {
++         Common::RangeSet<DAddr> guest_wins;
++         Common::RangeSet<DAddr> unchanged;
+++        Common::RangeSet<DAddr> code_wins;
+++        const bool code_guard = VideoCommon::Nx2CodePages::GuardEnabled();
+++        std::array<u8, SPECULATIVE_BLOCK> guest_block;
++         speculative_gpu_ranges.ForEachInRange(device_addr, size, [&](DAddr lower, DAddr upper) {
+++            lower = (std::max)(lower, device_addr);
+++            upper = (std::min)(upper, device_addr + size);
++             for (DAddr page = Common::AlignDown(lower, DEVICE_PAGESIZE); page < upper;
++                  page += DEVICE_PAGESIZE) {
++                 const DAddr begin = (std::max)(lower, page);
++                 const DAddr end = (std::min)(upper, page + DEVICE_PAGESIZE);
++                 if (memory_tracker.IsRegionCpuModified(page, DEVICE_PAGESIZE)) {
++                     guest_wins.Add(begin, end - begin);
+++                    continue;
+++                }
+++                if (!code_guard) {
+++                    continue;
+++                }
+++                // EglantinePS5: shader code under a speculative mark is the guest's: the dispatch
+++                // was never seen writing there (VideoCommon::Nx2CodePages). On a page a program
+++                // was read from, all of it; elsewhere each 256-byte block whose guest bytes look
+++                // like code and differ from the download.
+++                if (VideoCommon::Nx2CodePages::Holds(page)) {
+++                    code_wins.Add(begin, end - begin);
+++                    continue;
+++                }
+++                for (DAddr block = Common::AlignDown(begin, SPECULATIVE_BLOCK); block < end;
+++                     block += SPECULATIVE_BLOCK) {
+++                    const DAddr part_begin = (std::max)(begin, block);
+++                    const DAddr part_end = (std::min)(end, block + SPECULATIVE_BLOCK);
+++                    device_memory.ReadBlockUnsafe(block, guest_block.data(), SPECULATIVE_BLOCK);
+++                    const u8* const downloaded = data + (part_begin - device_addr);
+++                    if (std::memcmp(guest_block.data() + (part_begin - block), downloaded,
+++                                    part_end - part_begin) == 0) {
+++                        continue;
+++                    }
+++                    if (VideoCommon::Nx2CodePages::LooksLikeCode(guest_block.data(),
+++                                                                 SPECULATIVE_BLOCK)) {
+++                        code_wins.Add(part_begin, part_end - part_begin);
+++                    }
++                 }
++             }
++             if (!SpeculativeSnapshotsUsed() || speculative_snapshots.empty()) {
++@@ -2666,8 +2699,25 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++                 }
++             }
++         });
++-        if (!guest_wins.Empty() || !unchanged.Empty()) {
+++        if (!guest_wins.Empty() || !unchanged.Empty() || !code_wins.Empty()) {
++             Common::RangeSet<DAddr> kept_out;
+++            code_wins.ForEach([&](DAddr lower, DAddr upper) {
+++                Common::Nx2PageHistory::Note(nullptr, lower, Common::Nx2PageHistory::Space::Device,
+++                                             upper - lower,
+++                                             "download kept off shader code under a speculative mark");
+++                VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::CodeKeptOff,
+++                                                upper - lower);
+++                static std::atomic<u32> logged{};
+++                if (logged.fetch_add(1, std::memory_order_relaxed) < 16) {
+++                    LOG_INFO(HW_GPU,
+++                             "Download kept off {:#x} bytes of shader code at {:#x} (speculative "
+++                             "compute mark)",
+++                             upper - lower, lower);
+++                }
+++                kept_out.Add(lower, upper - lower);
+++                gpu_modified_ranges.Subtract(lower, upper - lower);
+++                speculative_gpu_ranges.Subtract(lower, upper - lower);
+++            });
++             cpu_written.ForEachInRange(device_addr, size, [&kept_out](DAddr start, DAddr end) {
++                 kept_out.Add(start, end - start);
++             });
++@@ -3438,14 +3488,17 @@ bool BufferCache<P>::BindMultiRangeStorage(const Binding& binding, bool is_writt
++                 // write_mark_limit: the native write mark (BindComputeStorageBuffer), spread over
++                 // the segments in order.
++                 const u32 mark = static_cast<u32>(std::min<u64>(segment.size, write_mark_limit));
++-                if (write_mark_limit != ~u64{0}) {
++-                    // A native compute binding's segment (BindHostComputeStorageBuffers).
++-                    UploadGuestBytesBeforeMark(buffer, segment.device_addr, mark, speculative_mark);
++-                }
++-                MarkWrittenBuffer(segment.buffer_id, segment.device_addr, mark);
++-                if (speculative_mark && SpeculativeMarksYield()) {
++-                    speculative_gpu_ranges.Add(segment.device_addr, mark);
++-                }
+++                ForEachComputeMarkPart(
+++                    segment.device_addr, mark, speculative_mark, [&](DAddr part, u64 part_size) {
+++                        if (write_mark_limit != ~u64{0}) {
+++                            // A native compute binding's segment (BindHostComputeStorageBuffers).
+++                            UploadGuestBytesBeforeMark(buffer, part, part_size, speculative_mark);
+++                        }
+++                        MarkWrittenBuffer(segment.buffer_id, part, static_cast<u32>(part_size));
+++                        if (speculative_mark && SpeculativeMarksYield()) {
+++                            speculative_gpu_ranges.Add(part, part_size);
+++                        }
+++                    });
++                 if (write_mark_limit != ~u64{0}) {
++                     write_mark_limit -= mark;
++                 }
++@@ -3640,16 +3693,20 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
++ 
++         const u32 mark =
++             is_written ? static_cast<u32>(std::min<u64>(size, write_mark_limit)) : 0;
++-        if (mark != 0 && native) {
++-            UploadGuestBytesBeforeMark(buffer, binding.device_addr, mark, speculative);
++-        }
++         if (mark != 0) {
++-            MarkWrittenBuffer(binding.buffer_id, binding.device_addr, mark, true,
++-                              kepler_compute->regs.code_loc.Address() +
++-                                  kepler_compute->launch_description.program_start);
++-            if (speculative && SpeculativeMarksYield()) {
++-                speculative_gpu_ranges.Add(binding.device_addr, mark);
++-            }
+++            const u64 program = kepler_compute->regs.code_loc.Address() +
+++                                kepler_compute->launch_description.program_start;
+++            ForEachComputeMarkPart(
+++                binding.device_addr, mark, native && speculative, [&](DAddr part, u64 part_size) {
+++                    if (native) {
+++                        UploadGuestBytesBeforeMark(buffer, part, part_size, speculative);
+++                    }
+++                    MarkWrittenBuffer(binding.buffer_id, part, static_cast<u32>(part_size), true,
+++                                      program);
+++                    if (speculative && SpeculativeMarksYield()) {
+++                        speculative_gpu_ranges.Add(part, part_size);
+++                    }
+++                });
++         }
++ 
++         if constexpr (NEEDS_BIND_STORAGE_INDEX) {
++@@ -5035,6 +5092,34 @@ void BufferCache<P>::NoteSpeculativeSnapshot(DAddr device_addr, const u8* bytes,
++     }
++ }
++ 
+++template <class P>
+++template <typename Func>
+++void BufferCache<P>::ForEachComputeMarkPart(DAddr device_addr, u64 size, bool speculative,
+++                                            Func&& mark) {
+++    if (!speculative || !VideoCommon::Nx2CodePages::SkipEnabled()) {
+++        mark(device_addr, size);
+++        return;
+++    }
+++    u64 marked = 0;
+++    VideoCommon::Nx2CodePages::ForEachOutside(device_addr, size, [&](u64 begin, u64 length) {
+++        marked += length;
+++        mark(static_cast<DAddr>(begin), length);
+++    });
+++    if (marked == size) {
+++        return;
+++    }
+++    const u64 left_out = size - marked;
+++    VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::CodeLeftOut, left_out);
+++    Common::Nx2PageHistory::Note(nullptr, device_addr, Common::Nx2PageHistory::Space::Device, size,
+++                                 "speculative compute mark left off code pages");
+++    static std::atomic<u32> logged{};
+++    if (logged.fetch_add(1, std::memory_order_relaxed) < 16) {
+++        LOG_INFO(HW_GPU,
+++                 "Speculative compute mark {:#x}+{:#x} left {:#x} bytes of shader code pages out",
+++                 device_addr, size, left_out);
+++    }
+++}
+++
++ template <class P>
++ void BufferCache<P>::ForgetSpeculativeSnapshots(DAddr device_addr, u64 size) {
++     if (speculative_snapshots.empty() || size == 0) {
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 12cc451..2e0fea7 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -959,6 +959,11 @@ private:
++         }();
++         return used;
++     }
+++    /// Calls mark(begin, size) for the parts of a native compute mark over [device_addr, +size)
+++    /// it makes: a speculative one leaves out the pages programs were read from
+++    /// (VideoCommon::Nx2CodePages).
+++    template <typename Func>
+++    void ForEachComputeMarkPart(DAddr device_addr, u64 size, bool speculative, Func&& mark);
++     /// A read download lands only what is still GPU-written (EDEN_NX2_LANDING_GUARD=0: all of it).
++     static bool LandingGuard() {
++         static const bool guarded = [] {
++diff --git a/src/video_core/nx2_code_pages.h b/src/video_core/nx2_code_pages.h
++new file mode 100644
++index 0000000..2ae8d6c
++--- /dev/null
+++++ b/src/video_core/nx2_code_pages.h
++@@ -0,0 +1,136 @@
+++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+++// SPDX-License-Identifier: GPL-3.0-or-later
+++
+++#pragma once
+++
+++#include <algorithm>
+++#include <atomic>
+++#include <cstdlib>
+++#include <cstring>
+++#include <mutex>
+++#include <shared_mutex>
+++#include <unordered_set>
+++#include <utility>
+++#include <vector>
+++
+++#include "common/common_types.h"
+++
+++// EglantinePS5: the device pages the shader cache has read native programs from. Yoshi and the
+++// Mysterious Book keeps its GPU data buffers and its shader code in one mapping; a native compute
+++// binding has no size, and where the dispatch's write extent is unknown its mark runs to the
+++// mapping's end, over the code after the data (~1 MiB marks, every frame). The game's code writes
+++// and the buffer cache's downloads then met over those pages, and programs lost parts of their
+++// code (30 Nov: the book's page art, the depth-of-field compute). Speculative (unknown-extent) marks
+++// leave these pages out, and their downloads keep the guest's bytes there.
+++namespace VideoCommon::Nx2CodePages {
+++
+++constexpr u64 PageBits = 12;
+++constexpr u64 PageSize = u64{1} << PageBits;
+++
+++/// EDEN_NX2_SPECULATIVE_SKIP_CODE=0: speculative marks cover code pages as before.
+++inline bool SkipEnabled() {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_SKIP_CODE");
+++        return value == nullptr || value[0] != '0';
+++    }();
+++    return enabled;
+++}
+++
+++/// EDEN_NX2_SPECULATIVE_CODE_GUARD=0: downloads of speculative bytes land over code-like guest
+++/// bytes as before.
+++inline bool GuardEnabled() {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_CODE_GUARD");
+++        return value == nullptr || value[0] != '0';
+++    }();
+++    return enabled;
+++}
+++
+++struct State {
+++    std::shared_mutex mutex;
+++    std::unordered_set<u64> pages; ///< Device page numbers.
+++    std::atomic<bool> any{false};
+++};
+++
+++inline State& Get() {
+++    static State state;
+++    return state;
+++}
+++
+++/// Records the device page holding `device_addr` as one a program was read from.
+++inline void Add(u64 device_addr) {
+++    auto& state = Get();
+++    {
+++        std::unique_lock lock{state.mutex};
+++        state.pages.insert(device_addr >> PageBits);
+++    }
+++    state.any.store(true, std::memory_order_release);
+++}
+++
+++inline bool Any() {
+++    return Get().any.load(std::memory_order_acquire);
+++}
+++
+++/// Whether the device page holding `device_addr` holds code.
+++inline bool Holds(u64 device_addr) {
+++    if (!Any()) {
+++        return false;
+++    }
+++    auto& state = Get();
+++    std::shared_lock lock{state.mutex};
+++    return state.pages.contains(device_addr >> PageBits);
+++}
+++
+++/// Calls func(begin, size) for each part of [device_addr, +size) off code pages, in order (after
+++/// the registry's lock is dropped).
+++template <typename Func>
+++void ForEachOutside(u64 device_addr, u64 size, Func&& func) {
+++    if (size == 0) {
+++        return;
+++    }
+++    if (!Any()) {
+++        func(device_addr, size);
+++        return;
+++    }
+++    std::vector<std::pair<u64, u64>> parts;
+++    {
+++        auto& state = Get();
+++        std::shared_lock lock{state.mutex};
+++        const u64 end = device_addr + size;
+++        u64 run = device_addr;
+++        for (u64 page = device_addr >> PageBits; (page << PageBits) < end; ++page) {
+++            if (!state.pages.contains(page)) {
+++                continue;
+++            }
+++            const u64 page_begin = (std::max)(device_addr, page << PageBits);
+++            const u64 page_end = (std::min)(end, (page + 1) << PageBits);
+++            if (page_begin > run) {
+++                parts.emplace_back(run, page_begin - run);
+++            }
+++            run = page_end;
+++        }
+++        if (run < end) {
+++            parts.emplace_back(run, end - run);
+++        }
+++    }
+++    for (const auto& [begin, length] : parts) {
+++        func(begin, length);
+++    }
+++}
+++
+++/// Whether bytes look like Ampere shader code: most 128-bit words carry scheduling bits in their
+++/// top word (000fe200, 001fe400, 040fe200 ...); data and zeros do not.
+++inline bool LooksLikeCode(const u8* bytes, u64 length) {
+++    u64 words = 0;
+++    u64 code = 0;
+++    for (u64 offset = 0; offset + 16 <= length; offset += 16, ++words) {
+++        u32 top;
+++        u32 low;
+++        std::memcpy(&top, bytes + offset + 12, sizeof(top));
+++        std::memcpy(&low, bytes + offset, sizeof(low));
+++        code += top != 0 && (top & 0xffU) == 0 && (top >> 28) == 0 && (low & 0xfffU) != 0;
+++    }
+++    return words >= 16 && code * 10 >= words * 4;
+++}
+++
+++} // namespace VideoCommon::Nx2CodePages
++diff --git a/src/video_core/nx2_frame_watch.h b/src/video_core/nx2_frame_watch.h
++index 88359f1..bb09c43 100644
++--- a/src/video_core/nx2_frame_watch.h
+++++ b/src/video_core/nx2_frame_watch.h
++@@ -51,6 +51,8 @@ enum class Counter : u32 {
++     UploadBytes,     ///< Bytes uploaded from guest memory to buffers.
++     CpuInlined,      ///< Guest CPU writes put into a buffer's GPU copy.
++     CpuClaimed,      ///< Held-back guest CPU writes applied over GPU-written bytes.
+++    CodeLeftOut,     ///< Bytes of speculative compute marks left off code pages.
+++    CodeKeptOff,     ///< Bytes of speculative downloads kept off guest code.
++     Count,
++ };
++ 
++@@ -59,6 +61,7 @@ inline constexpr std::array<const char*, static_cast<size_t>(Counter::Count)> Na
++     "disp",   "disp_run", "cond_host", "cond_on",  "cond_off",   "static_off", "carries",
++     "img_new", "img_join", "img_del",  "cpu_reads", "rd_land",  "rd_bytes",   "rd_kept_off",
++     "fence_land", "fence_bytes", "sync_dl", "upload_bytes", "cpu_inline", "cpu_claimed",
+++    "code_left_out", "code_kept_off",
++ };
++ 
++ inline bool Enabled() {
++diff --git a/src/video_core/shader_environment.cpp b/src/video_core/shader_environment.cpp
++index eef94cf..3260c58 100644
++--- a/src/video_core/shader_environment.cpp
+++++ b/src/video_core/shader_environment.cpp
++@@ -38,6 +38,7 @@
++ #include "shader_recompiler/frontend/ampere/program_capture.h"
++ #include "shader_recompiler/frontend/ampere/program_address_map.h"
++ #include "video_core/engines/kepler_compute.h"
+++#include "video_core/nx2_code_pages.h"
++ #include "video_core/memory_manager.h"
++ #include "video_core/native_lowering.h"
++ #include "video_core/nx2_debug_control.h"
++@@ -627,6 +628,21 @@ std::shared_ptr<const LoweredNativeCode> GenericEnvironment::LowerNativeCode(
++     std::vector<Instruction> native;
++     Shader::Ampere::ProgramCaptureState capture;
++     NativeInstructionReader reader{*gpu_memory};
+++    // EglantinePS5: the device pages this program was read from hold code
+++    // (VideoCommon::Nx2CodePages): speculative compute marks leave them out.
+++    const auto note_code_pages = [&](size_t instructions) {
+++        if (!VideoCommon::Nx2CodePages::SkipEnabled() &&
+++            !VideoCommon::Nx2CodePages::GuardEnabled()) {
+++            return;
+++        }
+++        const GPUVAddr end = program_base + native_header_size + instructions * sizeof(Instruction);
+++        for (GPUVAddr page = program_base & ~GPUVAddr{VideoCommon::Nx2CodePages::PageSize - 1};
+++             page < end; page += VideoCommon::Nx2CodePages::PageSize) {
+++            if (const auto device = gpu_memory->GpuToCpuAddress(page)) {
+++                VideoCommon::Nx2CodePages::Add(*device);
+++            }
+++        }
+++    };
++     for (u32 index = 0; index < maximum_instructions; ++index) {
++         const GPUVAddr address = program_base + native_header_size + index * sizeof(Instruction);
++         Instruction instruction;
++@@ -651,6 +667,7 @@ std::shared_ptr<const LoweredNativeCode> GenericEnvironment::LowerNativeCode(
++             break;
++         }
++         if (status == Shader::Ampere::ProgramCaptureState::Result::InvalidTarget) {
+++            note_code_pages(index);
++             if (const char* dir = std::getenv("EDEN_NX2_SHADER_DUMP")) {
++                 const auto path = fmt::format("{}/rejected-{:x}.bin", dir, program_base + native_header_size);
++                 if (std::FILE* file = std::fopen(path.c_str(), "wb")) {
++@@ -667,6 +684,7 @@ std::shared_ptr<const LoweredNativeCode> GenericEnvironment::LowerNativeCode(
++         }
++         if (status == Shader::Ampere::ProgramCaptureState::Result::Complete) break;
++     }
+++    note_code_pages(native.size());
++     const std::vector<u32> verified_traps = NativeTrapOffsets(native);
++     const size_t trap_count = verified_traps.empty() ? 0 : verified_traps.back() / sizeof(Instruction) + 1;
++     if (trap_count && (stage != Shader::Stage::Compute ||

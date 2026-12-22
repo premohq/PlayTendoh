@@ -24,6 +24,8 @@
 #include "../app/gameinfo.h"
 #include "../app/ingame3ds.h"
 #include "../app/lang.h"
+#include "../app/own_status.h"
+#include "../app/paths.h"
 #include "../app/saves.h"
 #include "../app/shots.h"
 #include "../azahar/controls.h"
@@ -102,7 +104,7 @@ namespace ps5libretro
 			if (key == "gb" || key == "sgb") return 4;
 			if (key == "gbc") return 6;
 			if (key == "gba") return 5;
-			if (key == "n64" || key == "ique") return 2;
+			if (key == "n64" || key == "ique" || key == "n64dd") return 2; // a 64DD disk's sets are the N64's
 			if (key == "vb") return 28;
 			if (key == "pokemini") return 24;
 			return 0;
@@ -141,6 +143,40 @@ namespace ps5libretro
 			return codes;
 		}
 
+		// The GBA's e-Reader cartridge, by its game code, as mGBA's overrides tell it: Japan's, its +, America's
+		bool EReaderCartridge(const std::string& path)
+		{
+			char code[4]{};
+			std::ifstream file(path, std::ios::binary);
+			if (!file.seekg(0xac) || !file.read(code, sizeof(code)))
+				return false;
+			const std::string_view game(code, sizeof(code));
+			return game == "PSAJ" || game == "PEAJ" || game == "PSAE";
+		}
+
+		// The e-Reader cards in /data/playtendeux/ereader (the game's loop's): .raw or .bin dumps of a size
+		// mGBA reads (GBACartEReaderScan: a card's dotcode, raw or as its dots), by name
+		std::vector<std::filesystem::path> s_cardFiles;
+		std::vector<std::filesystem::path> EReaderCards()
+		{
+			static constexpr uintmax_t kSizes[] = {1308, 1344, 1872, 2076, 2112, 2912, 3520, 5456};
+			std::vector<std::filesystem::path> cards;
+			std::error_code ec;
+			for (const auto& entry : std::filesystem::directory_iterator(ps5paths::Launcher() + "/ereader", ec))
+			{
+				std::string ext = entry.path().extension().string();
+				for (char& c : ext) c = char(std::tolower((unsigned char)c));
+				std::error_code bad;
+				if ((ext != ".raw" && ext != ".bin") || !std::filesystem::is_regular_file(ps5files::OwnStatus(entry.path(), bad)) || bad)
+					continue;
+				const uintmax_t size = std::filesystem::file_size(entry.path(), bad);
+				if (!bad && std::find(std::begin(kSizes), std::end(kSizes), size) != std::end(kSizes))
+					cards.push_back(entry.path());
+			}
+			std::sort(cards.begin(), cards.end());
+			return cards;
+		}
+
 		bool s_resume = false;
 		std::thread s_emulation;
 		std::atomic_bool s_stop = false;
@@ -160,6 +196,8 @@ namespace ps5libretro
 		bool s_resetPending = false;
 		std::vector<std::string> s_cheatCodes; // the cheats on, when they changed (s_cheatsChanged)
 		bool s_cheatsChanged = false;
+		std::vector<uint8_t> s_card; // an e-Reader card the menu chose, and its file's name
+		std::string s_cardName;
 		std::mutex s_mutex; // s_view, s_pads and the special controller's below
 		View s_view;
 		Pad s_pads[kPlayers];
@@ -866,6 +904,8 @@ namespace ps5libretro
 					std::vector<std::pair<std::string, std::string>> changes;
 					std::vector<std::pair<unsigned, unsigned>> ports;
 					std::vector<std::string> cheats;
+					std::vector<uint8_t> card;
+					std::string cardName;
 					bool reset = false, cheatsChanged = false;
 					{
 						std::lock_guard lock(s_mutex);
@@ -874,6 +914,15 @@ namespace ps5libretro
 						reset = std::exchange(s_resetPending, false);
 						cheatsChanged = std::exchange(s_cheatsChanged, false);
 						cheats.swap(s_cheatCodes);
+						card.swap(s_card);
+						cardName = s_cardName;
+					}
+					if (!card.empty())
+					{
+						// an e-Reader card, read when the e-Reader scans (at once when it waits for one)
+						const bool given = QueueEReaderCard(card);
+						ps5ingame3ds::SetCardMessage(given ? ps5lang::TrF("Scanned {0}", cardName) : std::string(ps5lang::Tr("It did not work")));
+						ps5log::Line("[retro] e-Reader card {} ({} bytes){}", cardName, card.size(), given ? "" : ": not taken");
 					}
 					if (!ports.empty())
 						Plug(ports);
@@ -986,7 +1035,9 @@ namespace ps5libretro
 			retro_system_info info{};
 			core.getSystemInfo(&info);
 			unpacked = archivePath;
-			if (CoreReads(info, archivePath))
+			// ParaLLEl-N64 opens a .zip itself, but the check made before it loads anything (session.cpp: the
+			// first word of an N64 ROM or a 64DD disk) reads the file it is given: its game is unpacked here too
+			if (CoreReads(info, archivePath) && std::string_view(core.name) != "paralleln64")
 				return true;
 			namespace fs = std::filesystem;
 			std::unique_ptr<archive, int (*)(archive*)> reader(archive_read_new(), archive_read_free);
@@ -1076,7 +1127,7 @@ namespace ps5libretro
 		const Core* core = Plays(side) ? Find(ps5retro::Of(side).core) : nullptr;
 		if (!core)
 		{
-			error = ps5lang::Tr("This system's emulator is not in this copy of Playtendoh.");
+			error = ps5lang::Tr("This system's emulator is not in this copy of Playtendeux.");
 			return false;
 		}
 		const ps5retro::System& system = ps5retro::Of(side);
@@ -1093,10 +1144,11 @@ namespace ps5libretro
 		}
 		Configure(settings);
 		Setup setup;
+		// in the one folder (app/folders.h): saves/<console>, its states/, system/<console>; its own data folder before
 		const std::string data = system.data;
-		setup.system = data + "/system";
-		setup.saves = data + "/saves";
-		setup.states = data + "/states";
+		setup.system = ps5paths::RetroSystem(system.key, data);
+		setup.saves = ps5paths::RetroSaves(system.key, data);
+		setup.states = ps5paths::RetroStates(system.key, data);
 		// what the side always gives its core ("key=value;key=value": the Super Game Boy's model, ps5retro::kSystems)
 		for (std::string_view rest = system.options; !rest.empty();)
 		{
@@ -1199,6 +1251,23 @@ namespace ps5libretro
 		s_cheatGame = {side, game.titleId, game.path.string()};
 		s_cheats = TakesCheats() && ps5cheats::KindOf(side) == ps5cheats::Kind::Retro;
 		ps5ingame3ds::SetCheatsShown(s_cheats);
+		// the e-Reader's cartridge on the GBA's side: the menu's e-Reader cards, the dumps in its folder
+		const bool ereader = std::string_view(system.key) == "gba" && core->ereaderQueueCard && EReaderCartridge(path);
+		if (ereader)
+		{
+			// the folder made, so a player sees where the cards go
+			std::error_code made;
+			std::filesystem::create_directories(ps5paths::Launcher() + "/ereader", made);
+		}
+		s_cardFiles = ereader ? EReaderCards() : std::vector<std::filesystem::path>{};
+		std::vector<std::string> cards;
+		for (const std::filesystem::path& card : s_cardFiles)
+			cards.push_back(card.filename().string());
+		ps5ingame3ds::SetCards(ereader, cards);
+		{
+			std::lock_guard lock(s_mutex);
+			s_card.clear();
+		}
 		if (s_cheats)
 		{
 			const std::vector<std::string> on = ShowCheats();
@@ -1311,8 +1380,19 @@ namespace ps5libretro
 			}
 			if (ps5ingame3ds::TakeLevelRequest())
 				s_levelPending = true;
+			// an e-Reader card chosen: its dump read here, given to the core between two frames
+			ps5ingame3ds::ExtrasRequest extras;
+			const bool asked = ps5ingame3ds::TakeExtrasRequest(extras);
+			if (asked && extras.kind == ps5ingame3ds::ExtrasRequest::Card && extras.index >= 0 && extras.index < (int)s_cardFiles.size())
+			{
+				std::ifstream in(s_cardFiles[extras.index], std::ios::binary);
+				std::vector<uint8_t> card((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				std::lock_guard lock(s_mutex);
+				s_card = std::move(card);
+				s_cardName = s_cardFiles[extras.index].filename().string();
+			}
 			// a cheat turned on or off: kept in the game's .cht, given to the core between two frames
-			if (ps5ingame3ds::ExtrasRequest extras; ps5ingame3ds::TakeExtrasRequest(extras) && extras.kind == ps5ingame3ds::ExtrasRequest::Cheat && s_cheats)
+			if (asked && extras.kind == ps5ingame3ds::ExtrasRequest::Cheat && s_cheats)
 			{
 				const std::vector<ps5cheats::Cheat> listed = ps5cheats::List(s_cheatGame);
 				std::string error;

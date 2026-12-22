@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // app/reorganize.cpp on a PC: an install from before given a folder for each system and put back, in a
-// folder of its own (PS5CEMU_DATA, its ps5cemu/ as /data/ps5cemu): nothing lost or changed either way,
+// folder of its own (PS5CEMU_DATA, its ps5cemu/ as /data/playtendeux): nothing lost or changed either way,
 // a file in the way stops it before anything moves, a move that fails puts its system back, and the
 // start after a power cut finishes. Prints PASS lines; exits 1 on a failure.
 #include "app/paths.h"
@@ -93,7 +93,7 @@ int main(int argc, char** argv)
 {
 	if (argc != 2)
 		return 2;
-	const fs::path base = argv[1], shared = base / "ps5cemu";
+	const fs::path base = argv[1], shared = base / "playtendeux";
 	const std::string root = shared.string(), console = ps5paths::kDefaultRoot;
 	if (root != console)
 		throw std::runtime_error("build with -DPS5CEMU_DATA=\"" + root + "\"");
@@ -149,7 +149,7 @@ int main(int argc, char** argv)
 	{
 		auto moved = path;
 		if (moved.starts_with("cemu/games/"))
-			moved = "ps5cemu/games/" + moved.substr(11); // the merged games folder goes back as one
+			moved = "playtendeux/games/" + moved.substr(11); // the merged games folder goes back as one
 		same = same && (back.count(moved) ? back[moved] == text : back.count(path) && back[path] == text);
 	}
 	Check(same, "every file is back, as it was");

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  * Runtime imports are bound to the title's public SDK imports, not websrv hooks.
  */
-// Playtendoh: from Porpoise X (src/core_loader_ps5.cpp at 63f4d47), for any emulator the app loads as
+// Playtendeux: from Porpoise X (src/core_loader_ps5.cpp at 63f4d47), for any emulator the app loads as
 // a core file (core_loader.h). As there, but for the app: a core's file comes from the app's heap,
 // which is already the platform's in direct memory (port/ps5/heap_wrap.c); the loader's lines go to
 // the boot log; a crash report names the core it happened in (ps5_core_at); and on a PC the core's

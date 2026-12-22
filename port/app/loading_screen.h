@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the loading screen a game starts behind on every side whose emulator makes its shaders
+// Playtendeux: the loading screen a game starts behind on every side whose emulator makes its shaders
 // ready first, the Switch's first: the game's cover on its own colours blurred, the system, the
 // game's name, GameTDB's publisher and year, then what the emulator is doing, with a bar for the
 // shaders, and a short fade into the game's first frames. Drawn with ImGui on the menus' 1920x1080
@@ -57,6 +57,7 @@ namespace ps5menu
 		std::string step;	 // what the emulator is doing (ShaderStep, LoadingStep)
 		float progress = -1; // how far, 0 to 1; below 0, not known: a light runs along the bar
 		LoadingPicture cover, blur;
+		Wordmark wordmark; // Playtendeux's name, over the cover
 	};
 
 	// What the emulator is doing, said the same way on every side
@@ -120,6 +121,8 @@ namespace ps5menu
 		const float coverHeight = 520;
 		const float coverWidth = hasCover ? coverHeight * cover.width / cover.height : coverHeight * 0.75f;
 		const float x0 = 200, y0 = (1080 - coverHeight) * 0.5f;
+		// Playtendeux's name above it, as the launcher's bar has it
+		canvas.Wordmark(loading.wordmark, x0, y0 - 92, 40, colours.title);
 		for (int i = 0; i < 8; i++)
 		{
 			const float d = 4.0f + i * 5;
@@ -187,7 +190,7 @@ namespace ps5menu
 		}
 		// the app's name, small, in the corner
 		if (fonts.caption)
-			canvas.TextRight(fonts.caption, kCaption, 1920 - 64, 1080 - 64, colours.copy, "Playtendoh");
+			canvas.TextRight(fonts.caption, kCaption, 1920 - 64, 1080 - 64, colours.copy, "Playtendeux");
 		// fading into the game: everything just drawn, its alpha scaled
 		if (alpha < 1.0f)
 			for (int i = firstVertex; i < draw->VtxBuffer.Size; i++)

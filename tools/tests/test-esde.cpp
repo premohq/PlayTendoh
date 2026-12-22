@@ -59,8 +59,9 @@ int main(int argc, char** argv)
 	Check(named && !ps5esde::SystemName(ique) && !ps5esde::SystemName(ps5launcher::kSideCount) && ps5esde::SideNamed("psx") == -1 &&
 			  ps5esde::SideNamed("switch2") == (int)ps5launcher::System::Switch2,
 		"each registered side has an ES-DE system of its own, but the iQue Player, which ES-DE has none of");
-	Check(std::string(ps5esde::SystemName((int)ps5launcher::System::GameWatch)) == "gameandwatch" && std::string(ps5esde::SystemName((int)ps5launcher::System::VsSystem)) == "arcade",
-		"Game & Watch is ES-DE's gameandwatch, VS. System its arcade");
+	Check(std::string(ps5esde::SystemName((int)ps5launcher::System::GameWatch)) == "gameandwatch" && std::string(ps5esde::SystemName((int)ps5launcher::System::VsSystem)) == "arcade" &&
+			  std::string(ps5esde::SystemName((int)ps5launcher::System::N64dd)) == "n64dd",
+		"Game & Watch is ES-DE's gameandwatch, VS. System its arcade, the 64DD its n64dd");
 	auto maps = [](std::string_view name) {
 		const int side = ps5esde::SideNamed(name);
 		return side >= 0 && name == ps5esde::SystemName(side);
@@ -133,8 +134,8 @@ int main(int argc, char** argv)
 	Check(std::string(nds.child_value("fullname")) == "Nintendo DS (ES-DE)" && std::string(nds.child_value("theme")) == "nds" &&
 			  std::string(nds.child_value("path")) == ds,
 		"a system's full name and theme from ES-DE's own file, its folder the games'");
-	Check(std::string(nds.child_value("command")) == eboot + " --rom %ROM%" && std::string(nds.child("command").attribute("label").value()) == "Playtendoh",
-		"its command names Playtendoh's eboot, which ES-DE looks for, with the game");
+	Check(std::string(nds.child_value("command")) == eboot + " --rom %ROM%" && std::string(nds.child("command").attribute("label").value()) == "Playtendeux",
+		"its command names Playtendeux's eboot, which ES-DE looks for, with the game");
 
 	pugi::xml_document list;
 	Check(list.load_file((home / "ES-DE/gamelists/nds/gamelist.xml").string().c_str()), "the DS's game list is XML");

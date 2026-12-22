@@ -1,0 +1,243 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Tue, 24 Nov 2026 11:17:33 -0600
+Subject: [PATCH] Switch 2 memory: the churn loop cut (give-back sized to the
+ need, settled slots packed first, untouched slots in pieces)
+
+36 minutes of Ocarina of Time (24 Nov): ~1,400 waits each asked the texture give-back for up to 192 MiB (46.5 GB deleted and decoded again; images waiting for their decode drew nothing), 55,068 packs and 53,919 unpacks, and the run ended on GPUBack's write to an untouched slot with no block. Core 0156: a waiting write's give-back asks EDEN_TC_GIVE_BACK_MIB (32). RecoverMemory packs slots that rested 10 s per time they were packed (up to 160 s) first, the rest only for what they did not give (counted: recover_packs, unsettled). An untouched slot written with no whole block takes pieces after the wait, zeroed (EDEN_CRAM_PIECED made ... untouched N).
+---
+ src/guest_memory_service.inc                  | 87 +++++++++++++------
+ ...or-a-waiting-write-sized-to-the-need.patch | 31 +++++++
+ 2 files changed, 91 insertions(+), 27 deletions(-)
+ create mode 100644 tools/eglantine-patches/0156-ps5-give-back-for-a-waiting-write-sized-to-the-need.patch
+
+diff --git a/src/guest_memory_service.inc b/src/guest_memory_service.inc
+index e731edf..d63dc97 100644
+--- a/src/guest_memory_service.inc
++++ b/src/guest_memory_service.inc
+@@ -343,6 +343,8 @@ std::atomic_flag unpackers_lock = ATOMIC_FLAG_INIT;
+ void CountUnpacker(std::size_t slot) noexcept;
+ std::atomic<std::uint64_t> pack_keep_compared{0}, pack_keep_differed{0};
+ std::atomic<std::uint64_t> packed_count{0}, packed_bytes{0}, packs{0}, unpacks{0}, pack_skips{0};
++// Slots packed for memory asked for (RecoverMemory), and of them those that had not rested their time.
++std::atomic<std::uint64_t> recover_packs{0}, recover_unsettled{0};
+ 
+ // The packed store: packed data lives in 2 MiB blocks of direct memory of its own, filled one after
+ // another, outside Eden's heap. Packing then takes no heap memory, so it can run where the heap
+@@ -580,7 +582,7 @@ struct PiecedRecord {
+ std::atomic<PiecedRecord*> pieced_records{nullptr};
+ std::atomic_flag pieced_lock = ATOMIC_FLAG_INIT;
+ std::atomic<std::uint64_t> pieced_made{0}, pieced_refused{0}, pieced_packed{0}, pieced_returned{0};
+-std::atomic<std::uint64_t> pieced_runs{0}, pieced_us{0}, pieced_live{0};
++std::atomic<std::uint64_t> pieced_runs{0}, pieced_us{0}, pieced_live{0}, pieced_zero{0};
+ 
+ // A write that finds no whole block waits this long first (EDEN_CRAM_PIECED_AFTER_MS, 100 ms; it
+ // asks the graphics caches to give memory back meanwhile, WaitForBlock), and only then takes pieces.
+@@ -872,13 +874,16 @@ bool UnpackSlot(SparseRange& range, std::size_t slot) noexcept {
+ }
+ 
+ #ifdef PS5_NATIVE
+-// Packed -> Pieced: the slot's data unpacked into its runs mapped in line in a view of their own,
+-// then the slot's no-access mapping replaced by a reservation and the runs mapped there. A thread
+-// that touches the slot meanwhile faults, waits for the lock and repeats its access. False, with
+-// the slot packed as it was, when the pool or the records have no room.
++// Packed or Zero -> Pieced: the slot's data unpacked (Packed) or zeroes (Zero) into its runs mapped
++// in line in a view of their own, then the slot's mapping replaced by a reservation and the runs
++// mapped there. A thread that touches the slot meanwhile faults, waits for the lock and repeats its
++// access. False, with the slot as it was, when the pool or the records have no room. Zero slots:
++// GPUBack's write to an untouched slot found no block at all and ended Ocarina of Time's run on the
++// load back into Kakariko (24 Nov).
+ bool UnpackPieced(SparseRange& range, std::size_t slot) noexcept {
++    const bool zero = SlotState(range, slot) == SlotZero;
+     PackedSlot* const table = packed_slots.load(std::memory_order_acquire);
+-    if (table == nullptr || table[slot].data == nullptr) std::abort();
++    if (!zero && (table == nullptr || table[slot].data == nullptr)) std::abort();
+     const auto started = std::chrono::steady_clock::now();
+     PiecedRecord* const record = TakeRecord(slot);
+     std::size_t runs = 0;
+@@ -896,19 +901,22 @@ bool UnpackPieced(SparseRange& range, std::size_t slot) noexcept {
+         if (munmap(view, SparseSlot) != 0) std::abort();
+         return refuse();
+     }
+-    if (!UnpackBytes(table[slot], view)) std::abort(); // the guest's data is gone: never carry on
++    if (zero) std::memset(view, 0, SparseSlot);
++    else if (!UnpackBytes(table[slot], view)) std::abort(); // the guest's data is gone: never carry on
+     if (munmap(view, SparseSlot) != 0) std::abort();
+     const std::uintptr_t at = SlotAddress(range, slot);
+     if (!ReserveSlot(at) || !MapPieces(at, *record)) {
+-        if (!MapSlot(at, PROT_NONE, zero_block)) std::abort(); // packed, as it was
++        // As it was: packed with no access, or untouched showing the zero block (as after a read).
++        if (!MapSlot(at, zero ? PROT_READ : PROT_NONE, zero_block)) std::abort();
+         return refuse();
+     }
+-    if (pack_kept != nullptr && pack_kept[slot] >= 0) {
++    if (!zero && pack_kept != nullptr && pack_kept[slot] >= 0) {
+         (void)sceKernelReleaseDirectMemory(pack_kept[slot], SparseSlot);
+         pack_kept[slot] = -1;
+     }
+     range.physical[slot] = -1; // a Pieced slot has no one block: its pieces are in its record
+-    ForgetPacked(slot);
++    if (zero) pieced_zero.fetch_add(1, std::memory_order_relaxed);
++    else ForgetPacked(slot);
+     guest_committed.fetch_add(SparseSlot, std::memory_order_relaxed);
+     const auto us = static_cast<std::uint64_t>(
+         std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
+@@ -917,13 +925,20 @@ bool UnpackPieced(SparseRange& range, std::size_t slot) noexcept {
+     pieced_live.fetch_add(1, std::memory_order_relaxed);
+     if (pieced_made.fetch_add(1, std::memory_order_relaxed) < 8) {
+         char line[160];
+-        const int n = std::snprintf(line, sizeof(line), "EDEN_CRAM_PIECED slot %zu unpacked in %zu runs of pieces, %llu us\n",
+-                                    slot, runs, (unsigned long long)us);
++        const int n = std::snprintf(line, sizeof(line), "EDEN_CRAM_PIECED slot %zu (%s) in %zu runs of pieces, %llu us\n",
++                                    slot, zero ? "untouched" : "packed", runs, (unsigned long long)us);
+         if (n > 0) Note(line);
+     }
+     return true;
+ }
+ 
++// Zero -> Own, or Pieced when no whole block is there and `pieces` allows it; `to` names which.
++bool PromoteZeroAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool pieces) noexcept {
++    if (PromoteZero(range, slot)) return *to = SlotOwn, true;
++    if (PiecedMode() != 0 && pieces && UnpackPieced(range, slot)) return *to = SlotPieced, true;
++    return false;
++}
++
+ // Packed -> Own, or Pieced when no whole block is there and `pieces` allows it (EDEN_CRAM_PIECED);
+ // `to` names which.
+ bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool pieces) noexcept {
+@@ -934,6 +949,10 @@ bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool piec
+     return false;
+ }
+ #else
++bool PromoteZeroAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool) noexcept {
++    *to = SlotOwn;
++    return PromoteZero(range, slot);
++}
+ bool UnpackAny(SparseRange& range, std::size_t slot, std::uint8_t* to, bool) noexcept {
+     *to = SlotOwn;
+     return UnpackSlot(range, slot); // the host never packs
+@@ -1057,7 +1076,7 @@ bool ServiceCommit(SparseRange& range, std::size_t slot) noexcept {
+     const std::uint8_t state = SlotState(range, slot);
+     std::uint8_t to = state;
+     bool ok = true;
+-    if (state == SlotZero) ok = PromoteZero(range, slot), to = SlotOwn;
++    if (state == SlotZero) ok = PromoteZeroAny(range, slot, &to, true);
+     else if (state == SlotFine) ok = PromoteFine(range, slot), to = SlotOwn;
+     else if (state == SlotPacked) ok = UnpackAny(range, slot, &to, true); // (recovered and asked again, then fatal)
+     UnlockSlot(range, slot, ok ? to : state);
+@@ -1537,7 +1556,7 @@ bool HandleGuestWriteFault(void* fault, bool write) noexcept {
+         if (state == SlotFine) {
+             done = PromoteFine(*range, slot);
+         } else if (state == SlotZero) {
+-            done = PromoteZero(*range, slot);
++            done = PromoteZeroAny(*range, slot, &to, pieces);
+             if (done) {
+                 counters.promotions.fetch_add(1, std::memory_order_relaxed);
+                 NoteWriter();
+@@ -2360,8 +2379,9 @@ void ServiceReport(SparseRange& range, const char* when) noexcept {
+     {
+         char pieced_line[256];
+         const int pieced_length = std::snprintf(pieced_line, sizeof(pieced_line),
+-            "EDEN_CRAM_PIECED %s mode=%d after_ms=%u pieced=%zu made=%llu runs=%llu unpack_ms=%llu refused=%llu packed=%llu returned=%llu\n",
+-            when, PiecedMode(), PiecedAfterTries() * 20, pieced, (unsigned long long)pieced_made.load(), (unsigned long long)pieced_runs.load(),
++            "EDEN_CRAM_PIECED %s mode=%d after_ms=%u pieced=%zu made=%llu (untouched %llu) runs=%llu unpack_ms=%llu refused=%llu packed=%llu returned=%llu\n",
++            when, PiecedMode(), PiecedAfterTries() * 20, pieced, (unsigned long long)pieced_made.load(),
++            (unsigned long long)pieced_zero.load(), (unsigned long long)pieced_runs.load(),
+             (unsigned long long)(pieced_us.load() / 1000), (unsigned long long)pieced_refused.load(),
+             (unsigned long long)pieced_packed.load(), (unsigned long long)pieced_returned.load());
+         if (pieced_length > 0) Report(pieced_line);
+@@ -2402,7 +2422,7 @@ void ServiceReport(SparseRange& range, const char* when) noexcept {
+         const int pack_length = std::snprintf(pack_line, sizeof(pack_line),
+             "EDEN_CRAM_PACK %s packed=%lluMiB stored=%lluMiB packs=%llu unpacks=%llu skips=%llu unpack_keep=%lluMiB"
+             " kept_compared=%llu kept_differed=%llu zero_block_dirty=%llu gpu_skips=%llu gpu_marked=%llu"
+-            " known_incompressible=%llu\n", when,
++            " known_incompressible=%llu recover_packs=%llu (unsettled %llu)\n", when,
+             (unsigned long long)(packed_count.load(std::memory_order_relaxed) * (SparseSlot >> 20)),
+             (unsigned long long)(packed_bytes.load(std::memory_order_relaxed) >> 20),
+             (unsigned long long)packs.load(std::memory_order_relaxed), (unsigned long long)unpacks.load(std::memory_order_relaxed),
+@@ -2412,7 +2432,9 @@ void ServiceReport(SparseRange& range, const char* when) noexcept {
+             (unsigned long long)zero_block_dirty.load(std::memory_order_relaxed),
+             (unsigned long long)pack_gpu_skips.load(std::memory_order_relaxed),
+             (unsigned long long)pack_gpu_marked.load(std::memory_order_relaxed),
+-            (unsigned long long)pack_known_incompressible.load(std::memory_order_relaxed));
++            (unsigned long long)pack_known_incompressible.load(std::memory_order_relaxed),
++            (unsigned long long)recover_packs.load(std::memory_order_relaxed),
++            (unsigned long long)recover_unsettled.load(std::memory_order_relaxed));
+         if (pack_length > 0) Report(pack_line);
+         ReportUnpackers();
+     }
+@@ -2793,17 +2815,28 @@ std::size_t RecoverMemory(std::size_t bytes, bool wait, bool driver = true) noex
+             recover_order.push_back(slot);
+     std::sort(recover_order.begin(), recover_order.end(),
+               [](std::size_t a, std::size_t b) { return cold_since[a] < cold_since[b]; });
++    // Slots that rested 10 s per time they were packed (doubled each time, up to 160 s) first, and
++    // the rest only for what they did not give: taken coldest first whatever their past, nearly
++    // every slot packed came back (55,068 packs, 53,919 unpacks in Ocarina of Time's 36 minutes,
++    // 24 Nov), each unpack a write waiting for a block. No allocation here (it runs in the heap too).
++    const auto settled = [now](std::size_t slot) {
++        return now - cold_since[slot] >= (std::uint32_t{10} << std::min<unsigned>(pack_times[slot], 4));
++    };
+     std::size_t freed = 0;
+-    for (const std::size_t slot : recover_order) {
+-        if (freed >= bytes) break;
+-        if (PackSlot(*range, slot)) {
+-            freed += SparseSlot;
+-            cold_since[slot] = now;
+-            if (pack_times[slot] < 255) ++pack_times[slot];
+-        } else if (pack_last_incompressible) {
+-            NoteIncompressible(slot);
++    for (int round = 0; round < 2 && freed < bytes; ++round)
++        for (const std::size_t slot : recover_order) {
++            if (freed >= bytes) break;
++            if (settled(slot) != (round == 0)) continue;
++            if (PackSlot(*range, slot)) {
++                freed += SparseSlot;
++                recover_packs.fetch_add(1, std::memory_order_relaxed);
++                if (round == 1) recover_unsettled.fetch_add(1, std::memory_order_relaxed);
++                cold_since[slot] = now;
++                if (pack_times[slot] < 255) ++pack_times[slot];
++            } else if (pack_last_incompressible) {
++                NoteIncompressible(slot);
++            }
+         }
+-    }
+     const auto calls = recover_calls.fetch_add(1, std::memory_order_relaxed);
+     recovered_bytes.fetch_add(freed, std::memory_order_relaxed);
+     if (calls < 24) {
+diff --git a/tools/eglantine-patches/0156-ps5-give-back-for-a-waiting-write-sized-to-the-need.patch b/tools/eglantine-patches/0156-ps5-give-back-for-a-waiting-write-sized-to-the-need.patch
+new file mode 100644
+index 0000000..f488435
+--- /dev/null
++++ b/tools/eglantine-patches/0156-ps5-give-back-for-a-waiting-write-sized-to-the-need.patch
+@@ -0,0 +1,31 @@
++The texture cache's give-back for a write of the game's memory that waits (staged, before it has waited a second) asks for EDEN_TC_GIVE_BACK_MIB a request, 32 by default, not 192 MiB: the write needs a 2 MiB block. At 192, each of ~1,400 waits in 36 minutes of Ocarina of Time on a base PS5 deleted up to 192 MiB of images unused for 2 frames, 46.5 GB in all; the GPU decoded them again all session, and an image waiting for its decode drew nothing (foliage near Link, Link himself; 24 Nov). A write that has waited a second still takes all.
++
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index a240473..9059fdf 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -5832,6 +5832,10 @@ u64 RasterizerVulkan::ReleaseMemoryNow() {
++         // And once writes have waited a second without a pause, all it can: staged at 192 MiB a
++         // request, it was too little at Ocarina of Time's graveyard-to-Kakariko load (22 Nov 08:19),
++         // which taking everything got through. Writes wait up to 10 s.
+++        // Staged, EDEN_TC_GIVE_BACK_MIB a request (32): a waiting write needs a 2 MiB block. At 192,
+++        // each of ~1,400 waits in 36 minutes of Ocarina of Time deleted up to 192 MiB of images unused
+++        // for 2 frames, 46.5 GB in all; the GPU decoded them again all session, and an image waiting
+++        // for its decode drew nothing (foliage near Link, Link himself; 24 Nov).
++         // Playtendoh's Settings > Performance > Memory > When memory runs short:
++         // EDEN_TC_GIVE_BACK_MODE never (staged only), mixed (the default: all once writes have
++         // waited EDEN_TC_GIVE_BACK_WAIT_MS, 1000) or full (all at every request).
++@@ -5848,7 +5852,12 @@ u64 RasterizerVulkan::ReleaseMemoryNow() {
++             give_back_mode == 2 ||
++             (give_back_mode == 1 && &eden_guest_write_waited_ms != nullptr &&
++              eden_guest_write_waited_ms() >= give_back_wait_ms);
++-        images = texture_cache.CollectNow(8, 2, long_wait ? ~u64{0} : 0);
+++        static const u64 give_back_bytes = [] {
+++            const char* value = std::getenv("EDEN_TC_GIVE_BACK_MIB");
+++            const unsigned long long mib = value != nullptr && *value != '\0' ? std::strtoull(value, nullptr, 10) : 32ULL;
+++            return static_cast<u64>(std::clamp<unsigned long long>(mib, 2, 1024)) << 20;
+++        }();
+++        images = texture_cache.CollectNow(8, 2, long_wait ? ~u64{0} : give_back_bytes);
++     });
++     collect([&] {
++         std::scoped_lock lock{buffer_cache.mutex};

@@ -155,7 +155,8 @@ make -s -C "$PS5CEMU_ROOT/port/payloads" PS5_PAYLOAD_SDK="$PS5_PAYLOAD_SDK" OUTP
 # (tools/render-sounds.py, committed), and the sides' tiles the bar shows (tools/render-icons.py)
 ui=$app/assets/ui
 mkdir -p "$ui/fonts" "$ui/sounds" "$ui/icons"
-cp "$PS5CEMU_ROOT/port/ui/wordmark.png" "$ui/"
+# the logo's name: Play's edge, to tint, and its letters in their colours (tools/render-presentation.py)
+cp "$PS5CEMU_ROOT/port/ui/wordmark.png" "$PS5CEMU_ROOT/port/ui/wordmark-colour.png" "$ui/"
 # the in-game menus' DualSense on their Buttons page: Zacksly's drawing (CC BY 3.0, its licence beside it)
 python3 -B "$PS5CEMU_ROOT/tools/render-pad-art.py" "$PS5CEMU_ROOT/port/ui/dualsense.png" "$ui/dualsense.tga"
 cp "$PS5CEMU_ROOT/port/ui/CC-BY-3.0-Zacksly.txt" "$ui/"
@@ -209,7 +210,7 @@ elif [[ -f $PS5CEMU_BUILD/eden/app/eboot.bin ]]; then
     mkdir -p "$app/eden/sce_module"
     cp "$boilerplate/runtime/libc.prx" "$app/eden/sce_module/libc.prx"
     # an IN_APP=1 build's core file stays out of one without it
-    [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]] || rm -f "$app/eden/eden_core.so"
+    [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]] || rm -f "$app/eden/eden_core.so"
 elif ((!check)); then
     echo "build/eden is missing (make eden): the Switch side cannot start games" >&2
     [[ ${PS5CEMU_RELEASE:-0} == 1 ]] && exit 2
@@ -247,7 +248,7 @@ for system in porpoise n64 nes mupen64plus fceumm gbc gba; do
         [[ -f $runtime/ECAM-SOURCE.json ]] || { echo "Missing source provenance: $runtime" >&2; exit 2; }
         mkdir -p "$app/retro"
         cp -a "$runtime" "$app/retro/$system"
-        [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]] || rm -f "$app/retro/$system/porpoise_core.so" # as Eden's
+        [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]] || rm -f "$app/retro/$system/porpoise_core.so" # as Eden's
     fi
 done
 

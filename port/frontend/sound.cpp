@@ -325,7 +325,7 @@ namespace ps5sound
 
 	std::string MusicFolder()
 	{
-		return ps5paths::Root() + "/music";
+		return ps5paths::Launcher() + "/music";
 	}
 
 	std::vector<std::string> MusicFiles()

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "reports.h"
+#include "log_places.h"
 #include "own_status.h"
 
 #include <rapidjson/document.h>
@@ -446,20 +447,19 @@ namespace ps5reports
 			return scrubbed;
 		}
 
-		// whether a file in an emulator's log folder is a log: *log*, *crash* or *trace*, .log or .txt
-		bool IsLogName(std::string name)
-		{
-			std::transform(name.begin(), name.end(), name.begin(), Lower);
-			const bool text = name.size() > 4 && (name.compare(name.size() - 4, 4, ".log") == 0 || name.compare(name.size() - 4, 4, ".txt") == 0);
-			return text && (name.find("log") != std::string::npos || name.find("crash") != std::string::npos || name.find("trace") != std::string::npos);
-		}
+		// a log's name, a crash's or a hang's, and the folders that hold games: as Copy logs to USB has them
+		// (app/log_places.h)
+		bool IsLogName(const std::string& name) { return ps5logplaces::IsLogName(name); }
+		bool IsProblemLog(const std::string& name) { return ps5logplaces::IsProblemLog(name); }
 
 		struct LogFile
 		{
 			std::string path;
 			int64_t changed = 0;
-			bool crash = false;
+			bool crash = false; // a crash's or a hang's (IsProblemLog)
 		};
+
+		bool HoldsNoLogs(const std::string& name) { return ps5logplaces::HoldsNoLogs(name); }
 
 		// a log folder's logs, three deep, at most so many entries looked at (a data folder can hold games)
 		void FindLogs(const std::string& folder, int depth, int& budget, std::vector<LogFile>& found)
@@ -472,20 +472,19 @@ namespace ps5reports
 				// a link's own status (a linked folder is not walked into), where /data refuses lstat
 				if (fs::is_directory(ps5files::OwnStatus(path, ec)))
 				{
-					if (depth > 1)
+					if (depth > 1 && !HoldsNoLogs(it->path().filename().string()))
 						FindLogs(path, depth - 1, budget, found);
 					continue;
 				}
-				std::string name = it->path().filename().string();
+				const std::string name = it->path().filename().string();
 				if (!IsLogName(name))
 					continue;
-				std::transform(name.begin(), name.end(), name.begin(), Lower);
-				found.push_back({path, 0, name.find("crash") != std::string::npos});
+				found.push_back({path, 0, IsProblemLog(name)});
 			}
 		}
 
 		// The emulator's own logs of a session, as {file name, last lines}: the places a session named
-		// (Session::logs), the files changed between its start and now, a crash first, then the newest
+		// (Session::logs), the files changed between its start and now, a crash or a hang first, then the newest
 		std::vector<std::pair<std::string, std::string>> EmulatorLogs(const std::vector<std::string>& places, int64_t started, int64_t now,
 			const std::vector<std::string>& secrets)
 		{
@@ -500,11 +499,7 @@ namespace ps5reports
 				if (fs::is_directory(status))
 					FindLogs(place, 3, budget, found);
 				else if (fs::is_regular_file(status))
-				{
-					std::string name = fs::path(place).filename().string();
-					std::transform(name.begin(), name.end(), name.begin(), Lower);
-					found.push_back({place, 0, name.find("crash") != std::string::npos});
-				}
+					found.push_back({place, 0, IsProblemLog(fs::path(place).filename().string())});
 			}
 			std::vector<LogFile> changed;
 			for (LogFile& log : found)
@@ -579,6 +574,39 @@ namespace ps5reports
 			fs::remove(IdPath(), ec);
 			fs::remove_all(Outbox(), ec);
 		}
+	}
+
+	const char* Url()
+	{
+#ifdef PLAYTENDEUX_REPORT_URL
+		return PLAYTENDEUX_REPORT_URL;
+#else
+		return "";
+#endif
+	}
+
+	bool Available()
+	{
+		return Url()[0] != 0;
+	}
+
+	bool Prerelease()
+	{
+#ifdef PLAYTENDEUX_PRERELEASE
+		return true;
+#else
+		return false;
+#endif
+	}
+
+	bool Unanswered(bool yes, bool asked, bool askedPrerelease)
+	{
+		return Prerelease() ? !askedPrerelease && !(asked && yes) : !asked;
+	}
+
+	bool Wanted(bool yes, bool asked, bool askedPrerelease)
+	{
+		return Available() && (Unanswered(yes, asked, askedPrerelease) ? Prerelease() : yes);
 	}
 
 	std::string Scrub(std::string_view text, const std::vector<std::string>& secrets)

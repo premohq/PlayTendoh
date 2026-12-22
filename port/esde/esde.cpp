@@ -46,17 +46,18 @@ namespace ps5esde
 			{"wii", "wii", "Nintendo Wii", ".iso .gcm .rvz .ciso .gcz .wia .wbfs .wad .dol .elf .ISO .GCM .RVZ .CISO .GCZ .WIA .WBFS .WAD .DOL .ELF"},
 			{"n64", "n64", "Nintendo 64", ".z64 .n64 .v64 .zip .rom .Z64 .N64 .V64 .ZIP .ROM"},
 			{"nes", "nes", "Nintendo Entertainment System", ".nes .unf .unif .fds .zip .7z .NES .UNF .UNIF .FDS .ZIP .7Z"},
-			{"gb", "gb", "Nintendo Game Boy", ".gb .GB"},
-			{"gbc", "gbc", "Nintendo Game Boy Color", ".gbc .GBC"},
+			{"gb", "gb", "Nintendo Game Boy", ".gb .zip .7z .GB .ZIP .7Z"},
+			{"gbc", "gbc", "Nintendo Game Boy Color", ".gbc .zip .7z .GBC .ZIP .7Z"},
 			{"gba", "gba", "Nintendo Game Boy Advance", ".gba .zip .7z .GBA .ZIP .7Z"},
-			{"snes", "snes", "Nintendo SNES (Super Nintendo)", ".sfc .smc .swc .fig .bs .st .SFC .SMC .SWC .FIG .BS .ST"},
-			{"vb", "virtualboy", "Nintendo Virtual Boy", ".vb .vboy .VB .VBOY"},
+			{"snes", "snes", "Nintendo SNES (Super Nintendo)", ".sfc .smc .swc .fig .bs .st .zip .7z .SFC .SMC .SWC .FIG .BS .ST .ZIP .7Z"},
+			{"vb", "virtualboy", "Nintendo Virtual Boy", ".vb .vboy .zip .7z .VB .VBOY .ZIP .7Z"},
 			{"pokemini", "pokemini", "Nintendo Pokemon Mini", ".min .MIN"},
 			{"fds", "fds", "Nintendo Famicom Disk System", ".fds .FDS"},
-			{"sgb", "sgb", "Nintendo Super Game Boy", ".gb .gbc .GB .GBC"},
+			{"sgb", "sgb", "Nintendo Super Game Boy", ".gb .gbc .zip .7z .GB .GBC .ZIP .7Z"},
 			{"gw", "gameandwatch", "Nintendo Game and Watch", ".mgw .MGW"},
 			{"satellaview", "satellaview", "Nintendo Satellaview", ".bs .BS"},
 			{"vs", "arcade", "Arcade", ".nes .zip .7z .NES .ZIP .7Z"}, // the VS. System's
+			{"n64dd", "n64dd", "Nintendo 64DD", ".ndd .zip .NDD .ZIP"},
 		};
 		// The first four launcher sides predate ps5retro::kSystems. All later sides use their registry
 		// keys. ES-DE metadata is looked up by key so adding a side never changes another side's mapping.
@@ -218,7 +219,7 @@ namespace ps5esde
 
 		pugi::xml_document systemsFile;
 		systemsFile.append_child(pugi::node_comment)
-			.set_value(" Written by Playtendoh before each start of ES-DE, from its library (port/esde/esde.cpp): changes here do not last. ");
+			.set_value(" Written by Playtendeux before each start of ES-DE, from its library (port/esde/esde.cpp): changes here do not last. ");
 		pugi::xml_node list = systemsFile.append_child("systemList");
 		for (const System& system : systems)
 		{
@@ -238,7 +239,7 @@ namespace ps5esde
 			entry.append_child("path").text().set(folder.c_str());
 			entry.append_child("extension").text().set(descriptor->extensions);
 			pugi::xml_node command = entry.append_child("command");
-			command.append_attribute("label").set_value("Playtendoh");
+			command.append_attribute("label").set_value("Playtendeux");
 			command.text().set((eboot + " --rom %ROM%").c_str());
 			entry.append_child("platform").text().set(
 				own != known.end() && !own->second.platform.empty() ? own->second.platform.c_str() : name);

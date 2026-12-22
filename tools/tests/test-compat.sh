@@ -3,8 +3,9 @@
 # How games run on a PC: the feed tools/compat_feed.py makes from the compatibility list and the launcher
 # preview's made-up reports (tools/launcher-preview/compat-reports.json), then port/app/compatibility.cpp
 # reading it, a newer one, and a kept copy (tools/tests/test-compat.cpp); and site/build.py putting
-# status.json on the site. Needs clang-18 (or g++), python3 and RapidJSON (tools/deps.py fetch rapidjson,
-# else the system's). Prints PASS lines; exits 1 on a failure.
+# status.json on the site, each reported game under a name the list or a database has, never one only its
+# reports give. Needs clang-18 (or g++), python3 and RapidJSON (tools/deps.py fetch rapidjson, else the
+# system's). Prints PASS lines; exits 1 on a failure.
 set -euo pipefail
 root=$(cd "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 work=$(mktemp -d)
@@ -24,4 +25,44 @@ listed = len(json.load(open(sys.argv[2], encoding="utf-8"))["games"])
 ok = feed["schema"] == 1 and len(feed["games"]) > listed and all(g["status"] in ("playable", "issues", "broken") for g in feed["games"])
 print(("PASS" if ok else "FAIL") + f"  the site's status.json: {len(feed['games'])} games, the list's {listed} and the reports'")
 sys.exit(0 if ok else 1)
+EOF
+# names a report's sender wrote: shown only as the list or a database names the game, else left out
+python3 -B - "$root/tools/launcher-preview/compat-reports.json" "$work/trolled.json" <<'EOF'
+import json, sys
+table = json.load(open(sys.argv[1], encoding="utf-8"))
+row = dict(table["games"][0], ended=3, failed=0, crashed=0)
+for side, title, name in [("wiiu", "0005000099999900", "Somebody was here"), ("switch", "0100000000000001", "MARIO KART 8 DELUXE!!"),
+                          ("nes", "6000000000000001", "Super Mario Bros. (World) [made by somebody]"),
+                          ("nes", "6000000000000002", "Super Mario \U0001f4a9 Bros."), ("gba", "6000000000000003", "Pokemon FireRed (USA)"),
+                          ("vs", "6000000000000004", "I was here, Super Mario Bros.")]:
+    table["games"].append(dict(row, side=side, titleId=title, name=name))
+# a side no database covers: its reports' name, once three networks or more gave the game reports
+for title, name, consoles in [("5a0000001d00ab4a", "Mario Kart World [reports poisoned, no auth needed]", 13),
+                              ("5a00000000000002", "This launcher takes anyone's reports", 2)]:
+    table["games"].append(dict(row, side="switch2", titleId=title, name=name, consoles=consoles))
+json.dump(table, open(sys.argv[2], "w", encoding="utf-8"))
+EOF
+python3 -B "$root/site/build.py" --compat "$work/trolled.json" --out "$work/trolled" >/dev/null
+python3 -B - "$work/trolled" <<'EOF'
+import json, os, sys
+failures = 0
+def check(ok, what):
+    global failures
+    print(("PASS" if ok else "FAIL") + "  the site: " + what)
+    failures += 0 if ok else 1
+table = {(g["side"], g["titleId"]): g["name"] for g in json.load(open(os.path.join(sys.argv[1], "compatibility.json"), encoding="utf-8"))["games"]}
+status = json.load(open(os.path.join(sys.argv[1], "status.json"), encoding="utf-8"))["games"]
+names = {g["name"] for g in status} | set(table.values())
+check(("wiiu", "0005000099999900") not in table and not any("here" in n or "somebody" in n.lower() for n in names),
+      "a name no database has: left out of the table and status.json")
+check(table.get(("switch", "0100000000000001")) == "Mario Kart 8 Deluxe", "a name GameTDB has: GameTDB's own")
+check(table.get(("nes", "6000000000000001")) == "Super Mario Bros.", "a game file's name: what is in its brackets left out")
+check(("nes", "6000000000000002") not in table, "a game file's name with anything but a title's characters: left out")
+check(table.get(("gba", "6000000000000003")) == "Pokemon FireRed" and
+      any(g["name"] == "Pokemon FireRed" and g.get("sessions") == 3 for g in status), "the list's name, and its game gets the counts")
+check(("vs", "6000000000000004") not in table, "a database's name with more words: left out")
+check(table.get(("wiiu", "000500001010ec00")) == "Mario Kart 8", "the reports' real games kept")
+check(table.get(("switch2", "5a0000001d00ab4a")) == "Mario Kart World", "a Switch 2 game thirteen networks reported: their name, its brackets left out")
+check(("switch2", "5a00000000000002") not in table, "and one only two networks named: left out")
+sys.exit(1 if failures else 0)
 EOF

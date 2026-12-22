@@ -1,0 +1,241 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 21:35:29 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the reverse map keeps every
+ mapping (core 0171)
+
+Unmap cleared a single reverse-map entry whoever it named and walked past a list it was not in, and Map listed a page twice: a device page missing from its physical page's reverse map never learns of the guest CPU's writes, and the next download wrote its buffer's older bytes over them (Yoshi and the Mysterious Book's shader code). Unmap now takes only its own entry, Map lists a page once, and marked ranges are put back into their reverse maps when missing (EDEN_NX2_REVERSE_MAP_REPAIR=0 leaves them).
+---
+ ...-ps5-reverse-map-keeps-every-mapping.patch | 223 ++++++++++++++++++
+ 1 file changed, 223 insertions(+)
+ create mode 100644 tools/eglantine-patches/0171-ps5-reverse-map-keeps-every-mapping.patch
+
+diff --git a/tools/eglantine-patches/0171-ps5-reverse-map-keeps-every-mapping.patch b/tools/eglantine-patches/0171-ps5-reverse-map-keeps-every-mapping.patch
+new file mode 100644
+index 0000000..05d7b31
+--- /dev/null
++++ b/tools/eglantine-patches/0171-ps5-reverse-map-keeps-every-mapping.patch
+@@ -0,0 +1,223 @@
++A guest CPU write reaches the buffers through its physical page's reverse map (the device pages mapping it). Unmap cleared a single entry whoever it named, so unmapping one mapping of some memory dropped another's; unregistered a page from a list it was not in by walking past the list's end; and Map listed a page again where it already was. A device page missing from the reverse map never learns of the CPU's writes, its buffer keeps older bytes, and the next download writes them over the CPU's: Yoshi and the Mysterious Book's shader code (29 Nov page history, core 0170: the game's trapped writes reported to no buffer holding the page, zeros downloaded over the code a millisecond later). Unmap now takes only its own entry and checks the list first; Map lists a page once; and a range marked GPU-written has its device pages put back into their reverse maps when missing (checked again after each mapping change; EDEN_NX2_REVERSE_MAP_REPAIR=0 leaves the maps as they are). Diagnostics: each overwrite names the physical page's reverse map and whether the page is in it, history lines name the device address of device entries, and repairs are logged.
++
++diff --git a/src/common/nx2_page_history.h b/src/common/nx2_page_history.h
++index 22c05c1..05cdd2d 100644
++--- a/src/common/nx2_page_history.h
+++++ b/src/common/nx2_page_history.h
++@@ -212,10 +212,14 @@ inline void ReportPage(std::string_view label, const void* host, u64 device, u64
++         if (const size_t slash = file.find_last_of("/\\"); slash != std::string_view::npos) {
++             file.remove_prefix(slash + 1);
++         }
++-        LOG_ERROR(HW_GPU, "  {:.3f} s ago: {}{} over [{:#x}, {:#x}) of the page ({:#x} bytes from {:#x}) from {}:{}",
+++        LOG_ERROR(HW_GPU, "  {:.3f} s ago: {}{} over [{:#x}, {:#x}) of the page ({:#x} bytes from {:#x}{}) from {}:{}",
++                   static_cast<double>(now_us - entry.time_us) / 1e6, entry.what,
++                   entry.extra != 0 ? fmt::format(" [{:#x}]", entry.extra) : std::string{}, first,
++-                  last, entry.size, begin, file, entry.line);
+++                  last, entry.size, begin,
+++                  entry.space == Space::Device && begin != entry.address
+++                      ? fmt::format(", device {:#x}", entry.address)
+++                      : std::string{},
+++                  file, entry.line);
++     }
++ }
++ 
++diff --git a/src/core/device_memory_manager.h b/src/core/device_memory_manager.h
++index 4eb1ca2..a27010c 100644
++--- a/src/core/device_memory_manager.h
+++++ b/src/core/device_memory_manager.h
++@@ -174,6 +174,11 @@ public:
++     /// process it is backed by, and that page-table entry.
++     [[nodiscard]] std::string DescribePageForDiagnostics(DAddr address);
++ 
+++    /// Every device page over [address, +size) that maps memory appears in that physical page's
+++    /// reverse map (the device addresses a guest CPU write there is reported to); one missing is put
+++    /// back. Returns how many were missing.
+++    size_t EnsureReverseMapped(DAddr address, size_t size);
+++
++     /// Whether every page of [addr, addr + size) is cached: guest CPU writes to it reach the
++     /// rasterizer (Core::Memory's write paths) instead of landing unseen.
++     [[nodiscard]] bool IsRangeCached(DAddr addr, size_t size) const;
++diff --git a/src/core/device_memory_manager.inc b/src/core/device_memory_manager.inc
++index e15318a..5dcee33 100644
++--- a/src/core/device_memory_manager.inc
+++++ b/src/core/device_memory_manager.inc
++@@ -383,6 +383,17 @@ void DeviceMemoryManager<Traits>::Map(DAddr address, VAddr virtual_address, size
++             compressed_device_addr.GetAndFault(phys_addr - 1U) = new_dev;
++             continue;
++         }
+++        // EglantinePS5: mapped again where it already is: listed once.
+++        if (base_dev == new_dev) {
+++            continue;
+++        }
+++        if ((base_dev >> MULTI_FLAG_BITS) != 0) {
+++            Common::ScratchBuffer<u32> listed;
+++            impl->multi_dev_address.GatherValues(base_dev & MULTI_MASK, listed);
+++            if (std::find(listed.begin(), listed.end(), new_dev) != listed.end()) {
+++                continue;
+++            }
+++        }
++         u32 start_id = base_dev & MULTI_MASK;
++         if ((base_dev >> MULTI_FLAG_BITS) == 0) {
++             start_id = impl->multi_dev_address.Register(base_dev);
++@@ -423,10 +434,24 @@ void DeviceMemoryManager<Traits>::Unmap(DAddr address, size_t size) {
++         mapping_asid_plus1.GetAndFault(start_page_d + i).store(0, std::memory_order_release);
++         if (phys_addr != 0) [[likely]] {
++             u32& base_dev = compressed_device_addr.GetAndFault(phys_addr - 1U);
+++            // EglantinePS5: only this device page's own entry goes. Cleared whoever it named, a
+++            // single entry dropped another mapping of the same memory, and the guest CPU's writes
+++            // there no longer reached that mapping's buffers (Yoshi and the Mysterious Book's
+++            // shader code: a stale buffer copy downloaded over it, 29 Nov).
++             if ((base_dev >> MULTI_FLAG_BITS) == 0) [[likely]] {
++-                base_dev = 0;
+++                if (base_dev == static_cast<u32>(start_page_d + i)) {
+++                    base_dev = 0;
+++                }
++                 continue;
++             }
+++            {
+++                Common::ScratchBuffer<u32> listed;
+++                impl->multi_dev_address.GatherValues(base_dev & MULTI_MASK, listed);
+++                if (std::find(listed.begin(), listed.end(), static_cast<u32>(start_page_d + i)) ==
+++                    listed.end()) {
+++                    continue; // not listed: Unregister would walk past the list's end
+++                }
+++            }
++             const auto [more_entries, new_start] = impl->multi_dev_address.Unregister(
++                 static_cast<u32>(start_page_d + i), base_dev & MULTI_MASK);
++             if (!more_entries) {
++@@ -561,8 +586,72 @@ std::string DeviceMemoryManager<Traits>::DescribePageForDiagnostics(DAddr addres
++         const u64 raw = registered_processes[asid.id]->PageEntryRawForDiagnostics(vaddr);
++         entry = fmt::format("entry {:#x}: type {}, marked {}", raw, (raw >> 1) & 3, raw & 1);
++     }
++-    return fmt::format("watch count {}, backed by {:#x} (asid {}), {}", count, vaddr, asid.id,
++-                       entry);
+++    std::string reverse{"no physical page"};
+++    if (const u32 phys = tracked_entries[page].compressed_physical_ptr; phys != 0) {
+++        const u32 base = compressed_device_addr[phys - 1U];
+++        std::vector<u32> listed;
+++        if (base == 0) {
+++        } else if ((base >> MULTI_FLAG_BITS) == 0) {
+++            listed.push_back(base);
+++        } else {
+++            Common::ScratchBuffer<u32> values;
+++            impl->multi_dev_address.GatherValues(base & MULTI_MASK, values);
+++            listed.assign(values.begin(), values.end());
+++        }
+++        const bool includes =
+++            std::find(listed.begin(), listed.end(), static_cast<u32>(page)) != listed.end();
+++        std::string pages;
+++        for (const u32 value : listed) {
+++            pages += fmt::format("{}{:#x}", pages.empty() ? "" : " ",
+++                                 u64{value} << Memory::LICHII_PAGEBITS);
+++        }
+++        reverse = fmt::format("its physical page lists device [{}]: this page {}", pages,
+++                              includes ? "included" : "MISSING");
+++    }
+++    return fmt::format("watch count {}, backed by {:#x} (asid {}), {}; {}", count, vaddr, asid.id,
+++                       entry, reverse);
+++}
+++
+++template <typename Traits>
+++size_t DeviceMemoryManager<Traits>::EnsureReverseMapped(DAddr address, size_t size) {
+++    if (size == 0) {
+++        return 0;
+++    }
+++    size_t restored = 0;
+++    std::scoped_lock lk(mapping_guard);
+++    Common::ScratchBuffer<u32> listed;
+++    const size_t first = address >> Memory::LICHII_PAGEBITS;
+++    const size_t last = (address + size - 1) >> Memory::LICHII_PAGEBITS;
+++    for (size_t page = first; page <= last; ++page) {
+++        const u32 phys = tracked_entries[page].compressed_physical_ptr;
+++        if (phys == 0) {
+++            continue;
+++        }
+++        const u32 dev = static_cast<u32>(page);
+++        u32& base = compressed_device_addr.GetAndFault(phys - 1U);
+++        if (base == dev) {
+++            continue;
+++        }
+++        if (base == 0) {
+++            base = dev;
+++            ++restored;
+++            continue;
+++        }
+++        if ((base >> MULTI_FLAG_BITS) == 0) {
+++            const u32 start = impl->multi_dev_address.Register(base);
+++            impl->multi_dev_address.Register(dev, start);
+++            base = MULTI_FLAG | start;
+++            ++restored;
+++            continue;
+++        }
+++        impl->multi_dev_address.GatherValues(base & MULTI_MASK, listed);
+++        if (std::find(listed.begin(), listed.end(), dev) != listed.end()) {
+++            continue;
+++        }
+++        impl->multi_dev_address.Register(dev, base & MULTI_MASK);
+++        ++restored;
+++    }
+++    return restored;
++ }
++ 
++ template <typename Traits>
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index fcfddb4..0719023 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -3921,6 +3921,41 @@ void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u3
++     }
++     // A mark that knows what it writes: these bytes are the GPU's (a speculative one adds them back).
++     speculative_gpu_ranges.Subtract(device_addr, size);
+++    // EglantinePS5: the guest CPU's writes to these pages must reach this range's device pages,
+++    // or the buffer keeps older bytes the next download writes over the CPU's (Yoshi and the
+++    // Mysterious Book, 29 Nov: a device page missing from its physical page's reverse map, the
+++    // game's trapped writes to its shader code reported elsewhere, zeros downloaded over the code).
+++    // Checked once per mapping change. EDEN_NX2_REVERSE_MAP_REPAIR=0 leaves the maps as they are.
+++    static const bool repair = [] {
+++        const char* const value = std::getenv("EDEN_NX2_REVERSE_MAP_REPAIR");
+++        return value == nullptr || value[0] != '0';
+++    }();
+++    if (repair) {
+++        const u64 generation = device_memory.TranslationGeneration();
+++        if (reverse_map_checked.size() > 65536) {
+++            reverse_map_checked.clear();
+++        }
+++        auto& checked = reverse_map_checked[device_addr];
+++        if (checked.first != generation || checked.second < size) {
+++            checked = {generation, size};
+++            if (const size_t restored = device_memory.EnsureReverseMapped(device_addr, size);
+++                restored != 0) {
+++                reverse_map_restored += restored;
+++                Common::Nx2PageHistory::Note(nullptr, device_addr,
+++                                             Common::Nx2PageHistory::Space::Device, size,
+++                                             "device pages put back into their reverse map");
+++                static u32 logged{};
+++                if (logged < 32) {
+++                    ++logged;
+++                    LOG_WARNING(HW_GPU,
+++                                "{} device pages of {:#x}+{:#x} were missing from their physical "
+++                                "pages' reverse maps (guest CPU writes there reached no buffer): "
+++                                "put back ({} so far)",
+++                                restored, device_addr, size, reverse_map_restored);
+++                }
+++            }
+++        }
+++    }
++     if constexpr (!IS_OPENGL) {
++         if (needs_sync) {
++             Buffer& buffer = slot_buffers[buffer_id];
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 33fe47d..924d4cf 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -1179,6 +1179,10 @@ private:
++     /// uploaded, these yield to guest memory (UploadModifiedMemory, WriteDownloadedMemory) instead
++     /// of being kept as the GPU's. EDEN_NX2_SPECULATIVE_MARKS=0 treats them as GPU-written, as before.
++     Common::RangeSet<DAddr> speculative_gpu_ranges;
+++    /// EglantinePS5: marked ranges whose device pages were checked against their physical pages'
+++    /// reverse maps, by start: (translation generation then, size). Checked again after a map.
+++    std::unordered_map<DAddr, std::pair<u64, u64>> reverse_map_checked;
+++    u64 reverse_map_restored{};
++     static bool SpeculativeMarksYield() {
++         static const bool yield = [] {
++             const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_MARKS");

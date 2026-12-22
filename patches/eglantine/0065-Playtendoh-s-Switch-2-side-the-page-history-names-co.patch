@@ -1,0 +1,291 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 10:48:06 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the page history names compute
+ writers and downloads over code (core 0165)
+
+Diagnostic: compute marks carry their program's address, written native storage bindings are described once, and a download about to replace code-like guest bytes, or non-zero bytes with zeros, is logged with the page's history (EDEN_NX2_PAGE_HISTORY).
+---
+ ...names-compute-writers-and-overwrites.patch | 273 ++++++++++++++++++
+ 1 file changed, 273 insertions(+)
+ create mode 100644 tools/eglantine-patches/0165-ps5-page-history-names-compute-writers-and-overwrites.patch
+
+diff --git a/tools/eglantine-patches/0165-ps5-page-history-names-compute-writers-and-overwrites.patch b/tools/eglantine-patches/0165-ps5-page-history-names-compute-writers-and-overwrites.patch
+new file mode 100644
+index 0000000..14d27cc
+--- /dev/null
++++ b/tools/eglantine-patches/0165-ps5-page-history-names-compute-writers-and-overwrites.patch
+@@ -0,0 +1,273 @@
++EDEN_NX2_PAGE_HISTORY, third step (29 Nov run on core 0163-0164: the shader pages are marked GPU-written by native compute storage bindings that start inside the shader heap and span up to 1.4 MiB, re-marked at every dispatch, and a download then writes the GPU copy's zeros over code the game wrote). Each compute mark carries its program's address; each written native storage binding is described once (program, slot, where its pointer was read, binding, how much is marked and whether the write extent came from the dispatch); and a download about to replace code-like guest bytes, or non-zero bytes with zeros, is logged with the bytes before and after and the page's history, to tell compute writes that land in the wrong place from marks wider than the writes.
++
++diff --git a/src/common/nx2_page_history.h b/src/common/nx2_page_history.h
++index 574a0be..99f820d 100644
++--- a/src/common/nx2_page_history.h
+++++ b/src/common/nx2_page_history.h
++@@ -9,6 +9,7 @@
++ #include <cstdlib>
++ #include <mutex>
++ #include <source_location>
+++#include <string>
++ #include <string_view>
++ #include <vector>
++ 
++@@ -37,6 +38,7 @@ struct Entry {
++     u64 size{};
++     const char* what{};
++     const char* file{};
+++    u64 extra{}; ///< What the writer adds (a compute mark's program address), 0 for nothing.
++     u32 line{};
++     Space space{};
++ };
++@@ -73,9 +75,9 @@ inline u64 NowUs(const State& state) {
++ }
++ 
++ /// Records a write of `size` bytes through `host`, which also lands at `address` in `space`,
++-/// however small (a guest CPU store).
++-inline void Record(const void* host, u64 address, Space space, u64 size, const char* what,
++-                   std::source_location where = std::source_location::current()) {
+++/// however small (a guest CPU store), with `extra` shown beside it.
+++inline void RecordExtra(const void* host, u64 address, Space space, u64 size, const char* what,
+++                        u64 extra, std::source_location where = std::source_location::current()) {
++     if (!Enabled()) [[likely]] {
++         return;
++     }
++@@ -91,11 +93,17 @@ inline void Record(const void* host, u64 address, Space space, u64 size, const c
++         .size = size,
++         .what = what,
++         .file = where.file_name(),
+++        .extra = extra,
++         .line = where.line(),
++         .space = space,
++     };
++ }
++ 
+++inline void Record(const void* host, u64 address, Space space, u64 size, const char* what,
+++                   std::source_location where = std::source_location::current()) {
+++    RecordExtra(host, address, space, size, what, 0, where);
+++}
+++
++ /// Record, leaving out writes smaller than MinimumSize.
++ inline void Note(const void* host, u64 address, Space space, u64 size, const char* what,
++                  std::source_location where = std::source_location::current()) {
++@@ -168,9 +176,10 @@ inline void ReportPage(std::string_view label, const void* host, u64 device, u64
++         if (const size_t slash = file.find_last_of("/\\"); slash != std::string_view::npos) {
++             file.remove_prefix(slash + 1);
++         }
++-        LOG_ERROR(HW_GPU, "  {:.3f} s ago: {} over [{:#x}, {:#x}) of the page ({:#x} bytes from {:#x}) from {}:{}",
++-                  static_cast<double>(now_us - entry.time_us) / 1e6, entry.what, first, last,
++-                  entry.size, begin, file, entry.line);
+++        LOG_ERROR(HW_GPU, "  {:.3f} s ago: {}{} over [{:#x}, {:#x}) of the page ({:#x} bytes from {:#x}) from {}:{}",
+++                  static_cast<double>(now_us - entry.time_us) / 1e6, entry.what,
+++                  entry.extra != 0 ? fmt::format(" [{:#x}]", entry.extra) : std::string{}, first,
+++                  last, entry.size, begin, file, entry.line);
++     }
++ }
++ 
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 3459978..b8aaf1b 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -14,7 +14,9 @@
++ #include <cstring>
++ #include <memory>
++ #include <numeric>
+++#include <set>
++ #include <stdexcept>
+++#include <tuple>
++ #include <utility>
++ #include <vector>
++ #include <fmt/ranges.h>
++@@ -2237,6 +2239,7 @@ void BufferCache<P>::BindComputeStorageBuffer(size_t ssbo_index, u32 cbuf_index,
++     // binding is up to 8 MiB past it, and marking all of it defers the CPU's later writes to those
++     // pages until the next fence and has fences copy the over-marked range back.
++     u64 mark = binding.size;
+++    u64 resolved_extent = ~u64{0};
++     if (native_pointer && is_written && binding.size != 0) {
++         switch (Settings::values.native_compute_write_mark.GetValue()) {
++         case Settings::NativeComputeWriteMark::Auto: {
++@@ -2249,6 +2252,7 @@ void BufferCache<P>::BindComputeStorageBuffer(size_t ssbo_index, u32 cbuf_index,
++                 const GPUVAddr pointer = gpu_memory->Read<u64>(ssbo_addr);
++                 const u64 pad = pointer >= binding.gpu_addr ? pointer - binding.gpu_addr : 0;
++                 mark = std::min<u64>(binding.size, pad + *extent);
+++                resolved_extent = *extent;
++             }
++             break;
++         }
++@@ -2257,6 +2261,32 @@ void BufferCache<P>::BindComputeStorageBuffer(size_t ssbo_index, u32 cbuf_index,
++         }
++     }
++     channel_state->compute_storage_write_marks[ssbo_index] = static_cast<u32>(mark);
+++    // EDEN_NX2_PAGE_HISTORY: each written native binding once (program, slot, where its pointer
+++    // came from, the binding and how much of it the dispatch marks), to tell a compute write that
+++    // lands in the wrong place from a mark wider than the write.
+++    if (Common::Nx2PageHistory::Enabled() && native_pointer && is_written) {
+++        static std::set<std::tuple<GPUVAddr, u32, GPUVAddr, u64>> described;
+++        const GPUVAddr program = kepler_compute->regs.code_loc.Address() + launch_desc.program_start;
+++        if (described.size() < 512 &&
+++            described.emplace(program, static_cast<u32>(ssbo_index), binding.gpu_addr, mark).second) {
+++            const GPUVAddr pointer = binding.size != 0 ? gpu_memory->Read<u64>(ssbo_addr) : 0;
+++            LOG_ERROR(HW_GPU,
+++                      "EDEN_NX2_PAGE_HISTORY compute program {:#x} writes storage {}: pointer {:#x} "
+++                      "read at {:#x} (bank {} +{:#x}{}), binding {:#x}+{:#x} (device {:#x}), marks "
+++                      "{:#x} ({}), grid {}x{}x{} of {}x{}x{}",
+++                      program, ssbo_index, pointer, ssbo_addr, cbuf_index, cbuf_offset,
+++                      table_pointer ? fmt::format(", through table {:#x} +{:#x}", holder,
+++                                                  indirect_offset)
+++                                    : std::string{},
+++                      binding.gpu_addr, binding.size, binding.device_addr, mark,
+++                      resolved_extent != ~u64{0}
+++                          ? fmt::format("write extent {:#x} from the dispatch", resolved_extent)
+++                          : std::string{"write extent unknown: the whole binding"},
+++                      launch_desc.grid_dim_x.Value(), launch_desc.grid_dim_y.Value(),
+++                      launch_desc.grid_dim_z.Value(), launch_desc.block_dim_x.Value(),
+++                      launch_desc.block_dim_y.Value(), launch_desc.block_dim_z.Value());
+++        }
+++    }
++ }
++ 
++ template <class P>
++@@ -2466,6 +2496,7 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++         ForgetEarlyLanded(device_addr, size);
++     }
++     if (!cpu_written.Intersects(device_addr, size)) {
+++        NoteDownloadOverGuest(device_addr, data, size, caller);
++         device_memory.WriteBlockUnsafe(device_addr, data, size, caller);
++         return;
++     }
++@@ -2475,10 +2506,81 @@ void BufferCache<P>::WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_wr
++         parts.Subtract(start, end - start);
++     });
++     parts.ForEach([&](DAddr start, DAddr end) {
+++        NoteDownloadOverGuest(start, data + (start - device_addr), end - start, caller);
++         device_memory.WriteBlockUnsafe(start, data + (start - device_addr), end - start, caller);
++     });
++ }
++ 
+++template <class P>
+++void BufferCache<P>::NoteDownloadOverGuest(DAddr device_addr, const u8* data, u64 size,
+++                                           std::source_location caller) {
+++    if (!Common::Nx2PageHistory::Enabled()) [[likely]] {
+++        return;
+++    }
+++    // Shader code: most 128-bit words carry scheduling bits in their top word (000fe200, 001fe400,
+++    // 040fe200 ...); data and zeros do not.
+++    const auto code_like = [](const u8* bytes, u64 length) {
+++        u64 words = 0;
+++        u64 code = 0;
+++        for (u64 offset = 0; offset + 16 <= length; offset += 16, ++words) {
+++            u32 top;
+++            u32 low;
+++            std::memcpy(&top, bytes + offset + 12, sizeof(top));
+++            std::memcpy(&low, bytes + offset, sizeof(low));
+++            code += top != 0 && (top & 0xffU) == 0 && (top >> 28) == 0 && (low & 0xfffU) != 0;
+++        }
+++        return words >= 16 && code * 10 >= words * 4;
+++    };
+++    static u32 code_logged = 0;
+++    static u32 zero_logged = 0;
+++    static u64 code_seen = 0;
+++    static u64 zero_seen = 0;
+++    std::array<u8, DEVICE_PAGESIZE> guest;
+++    for (DAddr page_addr = device_addr; page_addr < device_addr + size;) {
+++        const DAddr page = Common::AlignDown(page_addr, DEVICE_PAGESIZE);
+++        const DAddr stop = (std::min)(device_addr + size, page + DEVICE_PAGESIZE);
+++        const u64 length = stop - page_addr;
+++        const u8* const incoming = data + (page_addr - device_addr);
+++        device_memory.ReadBlockUnsafe(page_addr, guest.data(), length);
+++        u64 changed = 0;
+++        u64 first_change = length;
+++        u64 guest_nonzero = 0;
+++        bool incoming_zero = true;
+++        for (u64 i = 0; i < length; ++i) {
+++            if (guest[i] != incoming[i]) {
+++                first_change = (std::min)(first_change, i);
+++                ++changed;
+++            }
+++            guest_nonzero += guest[i] != 0;
+++            incoming_zero &= incoming[i] == 0;
+++        }
+++        const bool over_code = changed >= 256 && code_like(guest.data(), length);
+++        const bool zeroing = changed >= 256 && incoming_zero && guest_nonzero >= 64;
+++        if (over_code || zeroing) {
+++            ++(over_code ? code_seen : zero_seen);
+++            u32& logged = over_code ? code_logged : zero_logged;
+++            if (logged < (over_code ? 48U : 16U)) {
+++                ++logged;
+++                const u64 at = first_change & ~u64{15};
+++                std::array<u32, 4> was{};
+++                std::array<u32, 4> now{};
+++                std::memcpy(was.data(), guest.data() + at, (std::min<u64>)(16, length - at));
+++                std::memcpy(now.data(), incoming + at, (std::min<u64>)(16, length - at));
+++                const std::string label = fmt::format(
+++                    "download from {}:{} {} at device {:#x}+{:#x}: {} of {} bytes change, at "
+++                    "+{:#x} {:08x} -> {:08x} ({} so far over code, {} zeroing)",
+++                    caller.file_name(), caller.line(),
+++                    over_code ? "OVER CODE-LIKE BYTES" : "ZEROING NON-ZERO BYTES", page_addr,
+++                    length, changed, length, (page_addr - page) + at, fmt::join(was, " "),
+++                    fmt::join(now, " "), code_seen, zero_seen);
+++                Common::Nx2PageHistory::ReportPage(label, device_memory.GetPointer<u8>(page),
+++                                                   page, 0, DEVICE_PAGESIZE, true, 12);
+++            }
+++        }
+++        page_addr = stop;
+++    }
+++}
+++
++ template <class P>
++ void BufferCache<P>::PopAsyncBuffers() {
++     // The host GPU is past this fence: the read downloads taken before its copies are complete,
++@@ -3310,7 +3412,9 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
++         const u32 mark =
++             is_written ? static_cast<u32>(std::min<u64>(size, write_mark_limit)) : 0;
++         if (mark != 0) {
++-            MarkWrittenBuffer(binding.buffer_id, binding.device_addr, mark, true);
+++            MarkWrittenBuffer(binding.buffer_id, binding.device_addr, mark, true,
+++                              kepler_compute->regs.code_loc.Address() +
+++                                  kepler_compute->launch_description.program_start);
++         }
++ 
++         if constexpr (NEEDS_BIND_STORAGE_INDEX) {
++@@ -3663,9 +3767,15 @@ void BufferCache<P>::UpdateComputeTextureBuffers() {
++ 
++ template <class P>
++ void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync,
++-                                       std::source_location caller) {
++-    Common::Nx2PageHistory::Note(nullptr, device_addr, Common::Nx2PageHistory::Space::Device, size,
++-                                 "marked GPU-written", caller);
+++                                       u64 history_extra, std::source_location caller) {
+++    if (size >= Common::Nx2PageHistory::MinimumSize) {
+++        Common::Nx2PageHistory::RecordExtra(nullptr, device_addr,
+++                                            Common::Nx2PageHistory::Space::Device, size,
+++                                            history_extra != 0
+++                                                ? "marked GPU-written by compute program"
+++                                                : "marked GPU-written",
+++                                            history_extra, caller);
+++    }
++     if constexpr (!IS_OPENGL) {
++         if (needs_sync) {
++             Buffer& buffer = slot_buffers[buffer_id];
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 3e096b9..601fc01 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -301,6 +301,10 @@ public:
++     void WriteDownloadedMemory(const Common::RangeSet<DAddr>& cpu_written, DAddr device_addr,
++                                const u8* data, u64 size,
++                                std::source_location caller = std::source_location::current());
+++    /// EDEN_NX2_PAGE_HISTORY: a download about to replace guest bytes that look like shader code,
+++    /// or non-zero bytes with zeros, is logged with the page's history.
+++    void NoteDownloadOverGuest(DAddr device_addr, const u8* data, u64 size,
+++                               std::source_location caller);
++ 
++     bool OnCPUWrite(DAddr device_addr, u64 size);
++ 
++@@ -708,6 +712,7 @@ private:
++     void UpdateComputeTextureBuffers();
++ 
++     void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync = false,
+++                           u64 history_extra = 0,
++                            std::source_location caller = std::source_location::current());
++ 
++     /// Counts a GPU write to the command list pages in the range (invalidating their copies) and,

@@ -5,9 +5,10 @@
 #
 #   tools/preview-shell.sh [SCRIPT]    default: tools/launcher-preview/shell-screens.txt
 #
-# PREVIEW_FIRST=1 starts it as on a first start, PREVIEW_REMOTE=1 with the remote touch screen on,
+# PREVIEW_FIRST=1 starts it as on a first start, PREVIEW_CONSOLE=1 with a console's drives and /data to find
+# games in (tools/launcher-preview/make-console.py), PREVIEW_REMOTE=1 with the remote touch screen on,
 # PREVIEW_UPDATE=1 with a newer release found, PREVIEW_NO_DATA=1 with /data out of reach,
-# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more games on every side: more than a page of Wii U games, a row of Switch games), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_FESTIVE=1 in Christmas mode (off without it, whatever the day), PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
+# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more games on every side: more than a page of Wii U games, a row of Switch games), PREVIEW_PRERELEASE=C as pre-release C (its watermark), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_FOLDERS=1 with the one folder offered, PREVIEW_FESTIVE=1 in Christmas mode (off without it, whatever the day), PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
 # qps, tools/lang.py pseudo's longer text) in that language, PREVIEW_SYSTEM_LANGUAGE=4 with the PS5 set to
 # its language number.
 #
@@ -16,7 +17,7 @@
 # mesa-vulkan-drivers), FreeType's, zlib's and zstd's headers (libfreetype-dev, zlib1g-dev,
 # libzstd-dev); for the languages Lexend lacks, the Noto fonts (fonts-noto-core, fonts-noto-cjk) stand
 # in for the console's. What the launcher writes (its settings, the catalogue, the 3DS games' icons)
-# goes in build/shell-preview/data, in place of /data/ps5cemu. Box art can be tried by putting TGAs in
+# goes in build/shell-preview/data, in place of /data/playtendeux. Box art can be tried by putting TGAs in
 # build/shell-preview/boxart/<wiiu|3ds|ds>/<ID>.tga.
 
 set -euo pipefail
@@ -93,6 +94,7 @@ games = {
     "n64": ["Super Mario 64 (USA).z64", "The Legend of Zelda - Ocarina of Time (USA).z64", "Mario Kart 64 (USA).z64", "Star Fox 64 (USA).z64",
             "Paper Mario (USA).z64", "Banjo-Kazooie (USA).z64", "Kirby 64 - The Crystal Shards (USA).z64"],
     "ique": ["Super Mario 64 (China).z64", "The Legend of Zelda - Ocarina of Time (China).z64", "Star Fox 64 (China).z64", "Dr. Mario 64 (China).z64"],
+    "n64dd": ["F-Zero X - Expansion Kit (Japan).ndd", "Mario Artist - Paint Studio (Japan).ndd", "Doshin the Giant (Japan).ndd", "SimCity 64 (Japan).ndd"],
     "nes": ["Super Mario Bros. (World).nes", "The Legend of Zelda (USA).nes", "Metroid (USA).nes", "Kirby's Adventure (USA).nes",
             "Punch-Out!! (USA).nes", "Excitebike (World).nes"],
     "snes": ["Super Mario World (USA).sfc", "Super Metroid (USA).sfc", "The Legend of Zelda - A Link to the Past (USA).sfc",
@@ -154,6 +156,11 @@ npdm[0x90:0x98] = struct.pack("<Q", 0x0400486024DEC000)
 npdm[0x400:0x404] = b"ACID"
 open(root + "/exefs/main.npdm", "wb").write(npdm)
 PY
+# the Switch 2 side's own folder (ps5eglantine::DataFolder in shell.cpp): its settings, and that game's
+# update as the core takes it, updates/<title ID>/<version>/exefs, for its Mods page's Version row
+mkdir -p "$out/eglantineps5/config" "$out/eglantineps5/updates/0400486024DEC000/655360/exefs"
+[[ -f $out/eglantineps5/config/eglantineps5.json ]] || echo '{}' >"$out/eglantineps5/config/eglantineps5.json"
+: >"$out/eglantineps5/updates/0400486024DEC000/655360/exefs/main"
 # a game's saves for its Saves page: Breath of the Wild's, two accounts' and the
 # one they share
 for save in 80000001:4100000 80000002:3800000 common:12000; do
@@ -161,6 +168,15 @@ for save in 80000001:4100000 80000002:3800000 common:12000; do
     mkdir -p "$folder"
     head -c "${save#*:}" /dev/zero >"$folder/game_data.sav"
 done
+
+# PREVIEW_CONSOLE=1: a folder standing for the console's / (a USB drive and /data with games, BIOS files and
+# keys put where a newcomer might), every side's games folder its own, for Playtendeux to find them
+# (PREVIEW_CONSOLE=empty: with nothing on them)
+if [[ ${PREVIEW_CONSOLE:-} == 1 || ${PREVIEW_CONSOLE:-} == empty ]]; then
+    rm -rf "$out/console"
+    python3 -B tools/launcher-preview/make-console.py "$out/console" $([[ $PREVIEW_CONSOLE == empty ]] && echo --empty)
+    export PREVIEW_CONSOLE=$out/console
+fi
 
 # the app's folder as the console has it, for the pictures the launcher reads from its assets: the
 # sides' tiles (from the last `make package`, when there was one: tools/render-icons.py draws them)
@@ -183,14 +199,23 @@ done
 
 version=$(sed -n 's/^VERSION := *\([^ ]*\).*/\1/p' Makefile)
 flags=(-std=c++20 -O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -DFMT_HEADER_ONLY
-    -DPS5CEMU_LAUNCHER_PREVIEW "-DPS5CEMU_VERSION=\"$version\"" "-DPS5CEMU_DATA=\"$out/data\"" "-DPLAYTENDOH_REPORT_URL=\"https://reports.example.invalid/v1/report\""
+    -DPS5CEMU_LAUNCHER_PREVIEW "-DPS5CEMU_VERSION=\"$version\"" "-DPS5CEMU_DATA=\"$out/data\"" "-DPLAYTENDEUX_REPORT_URL=\"https://reports.example.invalid/v1/report\""
     -I "$out/include" -I "$PS5CEMU_SYSROOT/include" -I port -I port/app -I tools/launcher-preview
     -I "$PS5CEMU_ROOT/.deps/reshade/deps/stb" $(pkg-config --cflags freetype2))
+# as a pre-release (PREVIEW_PRERELEASE=C): its watermark in the corner (app/prerelease.h); every object again,
+# as the flags changed
+if [[ -n ${PREVIEW_PRERELEASE:-} ]]; then
+    flags+=(-DPLAYTENDEUX_PRERELEASE=1 "-DPLAYTENDEUX_PRERELEASE_LETTER=\"$PREVIEW_PRERELEASE\"")
+fi
+if [[ $(cat "$out/obj/flags" 2>/dev/null) != "${flags[*]}" ]]; then
+    rm -f "$out"/obj/*.o
+    echo "${flags[*]}" >"$out/obj/flags"
+fi
 sources=(tools/launcher-preview/shell.cpp tools/launcher-preview/console.cpp
     port/frontend/shell/hub.cpp port/frontend/shell/installs.cpp port/frontend/shell/library.cpp port/frontend/shell/pages.cpp
-    port/frontend/shell/settings.cpp port/frontend/shell/settings_across.cpp port/frontend/shell/consoles.cpp port/frontend/shell/orbit.cpp port/frontend/shell/console_menus.cpp port/frontend/shell/festive.cpp port/frontend/shell/timeline.cpp port/frontend/shell/porpoise_rows.cpp port/frontend/shell/switch_extras.cpp port/frontend/shell/setup.cpp port/frontend/shell/shares.cpp port/frontend/shell/shell.cpp port/frontend/shell/welcome.cpp port/frontend/shell/firststart.cpp port/frontend/shell/whatsnew.cpp port/frontend/shell/widgets.cpp port/frontend/shell/cheat_rows.cpp
+    port/frontend/shell/settings.cpp port/frontend/shell/settings_across.cpp port/frontend/shell/consoles.cpp port/frontend/shell/orbit.cpp port/frontend/shell/console_menus.cpp port/frontend/shell/festive.cpp port/frontend/shell/timeline.cpp port/frontend/shell/porpoise_rows.cpp port/frontend/shell/switch_extras.cpp port/frontend/shell/setup.cpp port/frontend/shell/discover.cpp port/frontend/shell/shares.cpp port/frontend/shell/shell.cpp port/frontend/shell/welcome.cpp port/frontend/shell/firststart.cpp port/frontend/shell/whatsnew.cpp port/frontend/shell/widgets.cpp port/frontend/shell/cheat_rows.cpp
     port/ui/canvas.cpp port/ui/feedback.cpp port/ui/gfx.cpp port/ui/images.cpp port/ui/input.cpp port/ui/qr.cpp port/ui/text.cpp port/ui/theme.cpp
-    port/ui/vkfn.cpp port/app/catalog.cpp port/app/cheats.cpp port/app/reports.cpp port/app/saves.cpp port/app/reorganize.cpp port/app/gameinfo.cpp port/app/lang.cpp port/app/compatibility.cpp port/app/keyboard.cpp port/frontend/actions.cpp
+    port/ui/vkfn.cpp port/app/catalog.cpp port/app/cheats.cpp port/app/reports.cpp port/app/prerelease.cpp port/app/saves.cpp port/app/reorganize.cpp port/app/folders.cpp port/app/discovery.cpp port/app/gameinfo.cpp port/app/lang.cpp port/app/compatibility.cpp port/app/keyboard.cpp port/frontend/actions.cpp
     port/frontend/settings.cpp port/azahar/library.cpp port/azahar/controls.cpp port/azahar/unavailable.cpp
     port/retro/library.cpp port/retro/launch.cpp port/retro/porpoise_settings.cpp port/retro/porpoise_saves.cpp port/retro/porpoise_game.cpp port/retro/porpoise_banner.cpp port/retro/porpoise_disc.cpp port/melonds/library.cpp port/melonds/unavailable.cpp port/eden/library.cpp port/eden/nx_files.cpp port/eden/controls.cpp port/eden/extras.cpp port/eden/save_transfer.cpp)
 

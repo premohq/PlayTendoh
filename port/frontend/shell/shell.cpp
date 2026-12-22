@@ -19,6 +19,7 @@
 #include "../../app/mods.h"
 #include "../../app/pack_updates.h"
 #include "../../app/reports.h"
+#include "../../app/prerelease.h"
 #include "../../app/paths.h"
 #include "../../app/quotes.h"
 #include "../../app/updates.h"
@@ -121,7 +122,7 @@ namespace ps5shell
 		m_fonts.SetFallbackFolders(host.fontFolders);
 		ApplyTheme();
 		ui::Target target = host.target();
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 		// a debug build answers PS5_DevLoop's grab from the app's own folder (devloop/grab.h)
 		target.grabFolder = ps5paths::AppDir();
 #endif
@@ -143,13 +144,14 @@ namespace ps5shell
 		m_fonts.TakeChanged(first, rows);
 		m_images = std::make_unique<ui::Images>(m_gfx);
 		m_wordmark = host.assets + "/wordmark.png";
+		m_wordmarkColour = host.assets + "/wordmark-colour.png";
 		m_consoleIcons = host.assets + "/consoles";
 		ps5sound::Start(m_settings.music, m_settings.musicVolume, m_settings.menuSounds);
 		ps5boxart::SetEnabled(m_settings.boxArt);
 		ps5boxart::SetSpines(m_settings.ui.boxArt3d);
 		// reports to the project: kept in the data folder's reports/, and only with the player's yes
-		ps5reports::SetFolder(ps5paths::Root() + "/reports");
-		ps5reports::SetEnabled(ps5reports::Available() && m_settings.ui.reports);
+		ps5reports::SetFolder(ps5paths::Launcher() + "/reports");
+		ps5reports::SetEnabled(ps5reports::Wanted(m_settings.ui.reports, m_settings.ui.reportsAsked, m_settings.ui.reportsAskedPrerelease));
 		ps5catalog::Load();
 		m_start = m_now = m_lastFrame = host.clock();
 		m_sideMix.Snap(1); // the backdrop shows from the first frame; switching sides fades it in again
@@ -220,12 +222,24 @@ namespace ps5shell
 			SaveSettings();
 		}
 		const NewsThen then = firstStart ? NewsThen::Welcome : SetupNeeded() ? NewsThen::Setup : updated ? NewsThen::NewOptions : NewsThen::Side;
+		// the games and files the player put anywhere, looked for again at each fresh start (the first start's
+		// look begins with its questions), once the side's own games are listed (discover.cpp)
+		ps5settings::ApplyFound(m_settings);
+		m_discovery.wanted = !firstStart && !returning && m_status.autoLaunch.empty() && m_settings.ui.discover;
+		m_discovery.drives = ConnectedDrives();
+		m_discovery.drivesAt = m_now;
 		if (news)
 			WhatsNewOpen(then);
 		else if (then == NewsThen::Welcome)
 			StartOpen(false); // then the side
 		else if (then == NewsThen::Setup)
-			SetupOpen(true); // then the side (FinishStart)
+		{
+			// the reports question first, never asked yet: the Setup check goes on to the side (FinishStart)
+			if (!returning && m_status.autoLaunch.empty())
+				StartAsk([this] { SetupOpen(true); }, false);
+			else
+				SetupOpen(true); // then the side (FinishStart)
+		}
 		else if (then == NewsThen::NewOptions)
 			WelcomeOpen(); // then the side
 		else
@@ -249,16 +263,16 @@ namespace ps5shell
 		{
 			ps5log::Line("[settings] ps5cemu.json could not be read: kept as {}, the defaults used", broken);
 			OpenHelp(Tr("Your settings could not be read"),
-				// tr: {0} is where the unreadable settings file is kept: /data/ps5cemu/ps5cemu.json.broken
+				// tr: {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
 				TrF("The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like.",
 					broken));
 		}
 		// the session before this one ended in a crash (main_ps5.cpp): said once, with where its log is
 		else if (!m_status.lastCrash.empty())
 		{
-			OpenHelp(Tr("Playtendoh closed after a crash"),
+			OpenHelp(Tr("Playtendeux closed after a crash"),
 				// tr: {0} is the crash report's first line in the log, as it is: "signal 11 at 0x7f3a..."
-				TrF("Last time, Playtendoh crashed: {0}. To report it on GitHub, use Settings > Diagnostics > Copy logs to USB.",
+				TrF("Last time, Playtendeux crashed: {0}. To report it on GitHub, use Settings > Diagnostics > Copy logs to USB.",
 					m_status.lastCrash));
 			m_status.lastCrash.clear();
 		}
@@ -281,7 +295,26 @@ namespace ps5shell
 		m_layout = ps5reorganize::Look(ps5paths::Root(), ps5paths::kDefaultRoot);
 		if (!m_status.reorganized.moved.empty())
 			Toast(Tr("The folders have moved"));
-		// (an install from before is given its folders at the start itself now, main_ps5.cpp: nothing to offer)
+		// the one folder (app/folders.h): what this start did, said once; or, to an install from before with
+		// something to move, the sheet that asks, once a side's library is up, unless Not now was chosen less than
+		// a week ago (Settings > Game files > One folder has it meanwhile)
+		m_folders = ps5folders::Look(ps5paths::Root(), ps5paths::kDefaultRoot);
+		const ps5folders::Outcome& folders = m_status.folders;
+		if (folders.request == ps5folders::Request::PutBack && folders.blocked.empty() && !folders.moved.empty())
+			Toast(Tr("The folders are back as they were"));
+		else if (folders.request == ps5folders::Request::PutBack && !folders.blocked.empty())
+			// tr: {0} is a file or folder already where one would be put back
+			OpenHelp(Tr("The folders could not go back"), TrF("Nothing moved: {0} is in the way.", folders.blocked));
+		else if (!folders.kept.empty() && !folders.moved.empty())
+			OpenHelp(Tr("Everything else is in one folder"),
+				// tr: {0} is the data folder, /data/playtendeux
+				TrF("Some files stayed where they were, and nothing was lost: Settings > Game files > One folder says which, and why. The rest is in {0}.",
+					ps5paths::Root()));
+		else if (!folders.moved.empty() && folders.request != ps5folders::Request::None)
+			Toast(Tr("Everything is in one folder now"));
+		else if (!ps5paths::OneFolder() && m_folders.Moves(false) && ps5folders::Asked(ps5paths::Root()) == ps5folders::Request::None &&
+				 Today() - m_settings.ui.reorganizeAsked >= 7)
+			m_reorganize.offer = true;
 		ps5log::Line("[ui] the new launcher is up in {:.0f} ms", (host.clock() - started) * 1000);
 
 		while (!m_done && !m_failed)
@@ -295,6 +328,7 @@ namespace ps5shell
 			return Outcome::Restart;
 		}
 		// the background work stops behind the launch (4.2, rule 4), the screen kept drawn
+		ps5discover::Stop(); // a look for games or a copy: never while a game runs
 		ps5boxart::Stop();
 		ps5cheats::Stop();
 		ps5packs::Stop();
@@ -344,6 +378,9 @@ namespace ps5shell
 						if (details.empty())
 							details = game.entry.game.publisher; // (no GameTDB entry on a retro side: the library's)
 					}
+				// the cover as it is now: one that came as the game was chosen (CoverFirst), where the list had none yet
+				if (cover.empty())
+					cover = PorpoiseCover(m_choice->game);
 				details += (details.empty() ? "" : "  /  ") + std::string("Porpoise X"); // every side's menu names its emulator here, last
 				// its in-game menu's cover: Porpoise's own covers folder's, given the launcher's when it has none
 				ps5porpoise::ShareCover(ps5porpoise::Data() + "/covers", m_choice->game.gameId, std::filesystem::path(m_choice->game.path).stem().string(), cover);
@@ -360,7 +397,7 @@ namespace ps5shell
 				for (std::string_view name : ps5menu::ThemeColourNames())
 					look.emplace_back("colour." + std::string(name), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
 				ps5porpoise::WriteSession(SystemName(m_side), m_choice->game.name, details, cover,
-					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes, look);
+					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes, look, ps5prerelease::Words());
 				{
 					// every game's Auto Boost: this one's, the first time
 					ps5porpoise::Pick pick;
@@ -375,15 +412,25 @@ namespace ps5shell
 			{
 				ps5eden::Session session{m_choice->game.name};
 				session.titleId = m_choice->game.titleId;
-				if (const int index = FindGame(m_choice->game.titleId); index >= 0)
-				{
-					Game& game = m_games[index];
-					if (game.known)
-						for (const std::string& part : {game.info.publisher, ps5gameinfo::Year(game.info.released)})
-							if (!part.empty())
-								session.details += (session.details.empty() ? "" : "  /  ") + part;
-					session.cover = game.boxArt.empty() ? ps5eden::CoverPath(game.entry.game) : game.boxArt;
-				}
+				// the game in the side's list: by its file, else its title ID (a Switch 2 game's may be none)
+				const Game* listed = nullptr;
+				for (const Game& game : m_games)
+					if (game.entry.game.path == m_choice->game.path)
+						listed = &game;
+				if (const int index = listed || !m_choice->game.titleId ? -1 : FindGame(m_choice->game.titleId); index >= 0)
+					listed = &m_games[index];
+				ps5gameinfo::Info info;
+				if (listed && listed->known)
+					info = listed->info;
+				else if (!m_choice->game.gameId.empty())
+					ps5gameinfo::Find(ps5boxart::System::Switch, m_choice->game.gameId, info);
+				for (const std::string& part : {info.publisher, ps5gameinfo::Year(info.released)})
+					if (!part.empty())
+						session.details += (session.details.empty() ? "" : "  /  ") + part;
+				// the Library's cover, else as it is found now (one that came as the game was chosen: CoverFirst)
+				session.cover = listed && !listed->boxArt.empty() ? listed->boxArt : SwitchCover(m_choice->game);
+				if (session.cover.empty())
+					session.cover = ps5eden::CoverPath(m_choice->game);
 				// every side's menu names its emulator here, last
 				session.details += (session.details.empty() ? "" : "  /  ") + std::string(m_choice->system == ps5launcher::System::Switch2 ? "Lichii" : "Eden");
 				ps5eden::WriteSession(session);
@@ -455,6 +502,7 @@ namespace ps5shell
 		if (m_status.coreStarting)
 			PollCore();
 		PollGames();
+		DiscoverPoll();
 		// how games run: the site's newer feed, fetched as the app started, or the badges turned on or off
 		if (ps5compat::Generation() != m_compatGeneration || m_compatShown != m_settings.ui.compatBadges)
 			FindReports();
@@ -483,6 +531,7 @@ namespace ps5shell
 			!m_keyboard.open && !m_unpack.open && !m_launch.active)
 		{
 			m_reorganize = {};
+			ps5log::Line("[folders] asked: one folder, or the folders as they are");
 			m_reorganize.open = true;
 			m_reorganize.at = m_now;
 		}
@@ -516,13 +565,13 @@ namespace ps5shell
 			m_update.restartAt = -1;
 			ps5update::Restart();
 		}
-		// and a folder for each system's, made as the app starts (app/reorganize.h)
+		// and the one folder's, made as the app starts (app/folders.h)
 		if (m_reorganize.restartAt >= 0 && m_now - m_reorganize.restartAt > 0.15)
 		{
 			m_reorganize.restartAt = -1;
 			ps5update::Restart();
 			// back here only when the PS5 did not start the app again
-			m_reorganize.message = Tr("Close Playtendoh and start it again from the home screen to move the folders.");
+			m_reorganize.message = Tr("Close Playtendeux and start it again from the home screen to move the folders.");
 			m_reorganize.open = true; // said in its sheet, whichever screen asked
 			m_reorganize.at = m_now;
 		}
@@ -568,7 +617,7 @@ namespace ps5shell
 			using State = ps5esdeget::Status::State;
 			m_esdeState = (int)esde.state;
 			if (esde.state == State::Done)
-				Toast(m_settings.ui.emulationStation ? Tr("EmulationStation is in. It opens next time Playtendoh starts.")
+				Toast(m_settings.ui.emulationStation ? Tr("EmulationStation is in. It opens next time Playtendeux starts.")
 													 : Tr("EmulationStation is in. Choose it in Settings > Launcher > Layout."));
 			else if (esde.state == State::Failed)
 				Toast(esde.message);
@@ -577,6 +626,7 @@ namespace ps5shell
 		{
 			if (m_launch.active || m_capture.active)
 				break;
+			m_handlingRepeat = press.repeat;
 			if (OverlayUpdate(press))
 				continue;
 			const bool tabbed = m_screen == ScreenId::Library || m_screen == ScreenId::Settings;
@@ -658,6 +708,16 @@ namespace ps5shell
 		if (overlay)
 			GlassBackdrop(canvas, 1);
 		DrawOverlays(canvas);
+		// a pre-release says so at all times (app/prerelease.h): its words on the scrim in the corner, over
+		// everything, as the in-game layers draw them (ps5menu::DrawWatermark); a release never
+		if (static const std::string words = ps5prerelease::Words(); !words.empty())
+		{
+			using namespace ps5prerelease;
+			const ui::TextBlock block = m_fonts.Layout(kOverlineStyle, words);
+			const Box box{kMargin, 1080 - kMargin - block.height - 2 * kPadY, block.width + 2 * kPadX, block.height + 2 * kPadY};
+			canvas.Rect(box, kRadiusChip, kScrimDefault);
+			canvas.Text(block, box.x + kPadX, box.y + kPadY, kText2Default);
+		}
 		m_drawing = nullptr;
 	}
 
@@ -796,7 +856,7 @@ namespace ps5shell
 
 	void Shell::ApplyTheme()
 	{
-		const std::string folder = ps5paths::Root() + "/themes";
+		const std::string folder = ps5paths::Launcher() + "/themes";
 		std::error_code ec;
 		std::filesystem::create_directories(folder, ec); // where your own go, there to be found over FTP
 		m_themes = ui::AllThemes(folder);
@@ -916,7 +976,7 @@ namespace ps5shell
 
 	void Shell::LoadGames()
 	{
-		if (IsRetro()) m_status.noticeRetro[ps5retro::Slot(SideIndex())] = ps5retro::Available(SideIndex(), m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend) ? ps5retro::ScanError(SideIndex()) : Tr("This system's emulator is not in this copy of Playtendoh.");
+		if (IsRetro()) m_status.noticeRetro[ps5retro::Slot(SideIndex())] = ps5retro::Available(SideIndex(), m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend) ? ps5retro::ScanError(SideIndex()) : Tr("This system's emulator is not in this copy of Playtendeux.");
 		m_scanning = CoreReady() && SystemScanning();
 		// a side not looked through this session (a network share's folder, #75) keeps the list of its last look
 		if (CoreReady() && !m_scanning && !m_status.lastLook[SideIndex()])
@@ -1225,8 +1285,9 @@ namespace ps5shell
 			return;
 		}
 		const ps5emu::Game& game = m_games[index].entry.game;
-		// a Switch game: Eden reads none without the keys of the player's own Switch
-		if (IsSwitch() && !ps5eden::KeysFound())
+		// a Switch game: Eden reads none without the keys of the player's own Switch (the console's own
+		// games, on a Switch 2, need none)
+		if (IsSwitch() && !ps5eden::KeysFound() && !ps5eden::ConsolePlays(game))
 		{
 			m_feedback.Play(ui::Cue::Denied);
 			OpenHelp(Tr("The game could not start"),
@@ -1263,38 +1324,25 @@ namespace ps5shell
 			return;
 		ps5reports::Session session;
 		session.side = SideName(m_side);
+		// where the emulator keeps logs of its own: app/log_places.h's, as Copy logs to USB takes them
+		auto logsOf = [&session](const std::string& emulator) {
+			for (const ps5logplaces::Place& place : ps5logplaces::For(emulator, LogRoots()))
+				session.logs.push_back(place.path);
+		};
 		if (IsWiiU())
-		{
 			session.emulator = "cemu";
-			session.logs = {ps5paths::Logs() + "/cemu.prev.txt", ps5paths::CemuRoot() + "/log.txt"};
-		}
 		else if (Is3ds())
-		{
 			session.emulator = "azahar";
-			session.logs = {ps5paths::Azahar() + "/log"};
-		}
 		else if (m_side == System::Nds)
 			session.emulator = "melonds";
-		else if (m_side == System::Switch2)
-		{
-			session.emulator = "eglantine";
-			session.logs = {ps5eden::Switch2FilesFolder()};
-		}
 		else if (IsSwitch())
-		{
-			// Eden's program: its logs, and what it keeps in the app's sandbox until it reaches /data
-			session.emulator = "eden";
-			const std::string sandbox = ps5paths::SandboxDownload();
-			session.logs = {ps5eden::DataFolder() + "/logs", sandbox + "/boot-trace.txt", sandbox + "/eden-headless-g7"};
-		}
+			// Eden's program, or Lichii's for the Switch 2, laid out alike: logs/ (stderr, and the crash, hang,
+			// thread and stop reports), the core's own log in user/log/, and what they keep in the app's sandbox
+			session.emulator = m_side == System::Switch2 ? "eglantine" : "eden";
 		else if (IsPorpoise())
-		{
 			// its trace and Dolphin's log (the sandbox's trace while /data can't be reached), and its debug
 			// folder's app, crash and each game's logs when that is on
 			session.emulator = "porpoise";
-			session.logs = {ps5porpoise::LogsFolder(), ps5paths::SandboxDownload() + "/" + ps5porpoise::kSandboxTrace,
-				std::string(ps5retro::Of(SideIndex()).data) + "/debug"};
-		}
 		else if (IsRetro())
 		{
 			// the side's libretro core in the app, or a program of its own (the side's, or its alternative),
@@ -1308,9 +1356,10 @@ namespace ps5shell
 				const std::string runtime = program.runtime;
 				const size_t end = runtime.rfind('/'), start = end == std::string::npos ? std::string::npos : runtime.rfind('/', end - 1);
 				session.emulator = start == std::string::npos ? "program" : runtime.substr(start + 1, end - start - 1);
-				session.logs = {program.data};
 			}
 		}
+		// melonDS and the libretro cores have none: they write into the boot log, which every report has
+		logsOf(session.emulator);
 		session.titleId = game.titleId;
 		session.name = game.name;
 		session.started = std::time(nullptr);
@@ -1411,8 +1460,34 @@ namespace ps5shell
 		m_launch.aspect = from.h > 0 ? from.w / from.h : 0.714f;
 		m_launch.game = -1;
 		m_choice = ps5launcher::Choice{m_side, game};
+		CoverFirst(game);
 		m_feedback.Play(ui::Cue::Launch);
 		ps5log::Line("[launcher] {} chosen on the {} side", game.name, SideTitle(m_side));
+	}
+
+	void Shell::CoverFirst(const ps5emu::Game& game)
+	{
+		// the chosen game's cover, when it has none yet, asked for before any other: the launch's animation gives it
+		// the time, and ps5boxart::Stop waits for it, so the game's in-game menu and loading screen show it though
+		// its side's list was never looked at (a game from Orbit's home, the Timeline or a found folder)
+		if (!m_settings.boxArt)
+			return;
+		if (IsPorpoise())
+			ps5boxart::FetchFirst(ps5boxart::System::GameCubeWii, game.gameId);
+		else if (IsRetro())
+		{
+			if (RetroCover(game).empty())
+				ps5boxart::FetchRetroFirst(RetroThumbnails(SideIndex()), std::filesystem::path(game.path).stem().string());
+		}
+		else if (IsSwitch2())
+			return; // GameTDB has none: its NUP's own icon
+		else if (IsSwitch())
+		{
+			if (Handheld(m_side).nxCovers != 1)
+				ps5boxart::FetchFirst(ps5boxart::System::Switch, game.gameId);
+		}
+		else
+			ps5boxart::FetchFirst(BoxOf(game), game.gameId);
 	}
 
 	void Shell::Toast(const std::string& text)
@@ -1462,7 +1537,7 @@ namespace ps5shell
 		}
 		// tr: {0} is the tile's folder, /data/homebrew/PPSA99xxx
 		OpenHelp(status.replaced ? Tr("Tile updated") : Tr("Tile added"),
-			TrF("Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendoh.",
+			TrF("Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendeux.",
 				status.folder));
 	}
 
@@ -1511,6 +1586,12 @@ namespace ps5shell
 
 	void Shell::Show(ScreenId screen)
 	{
+		// Settings left from one of its rows for a page of its own: that row, to come back to
+		if (m_screen == ScreenId::Settings && screen != ScreenId::Settings)
+		{
+			m_settingsLeftPage = m_onRows && m_subPage.empty() && !InGameSettings() ? m_page : std::string();
+			m_settingsLeftRow = m_settingRow;
+		}
 		// Settings' dialog closing onto the screen it was over (6.5): that screen was there all along
 		const bool under = m_screen == ScreenId::Settings && (screen == ScreenId::Library || screen == ScreenId::Hub);
 		if (screen != m_screen)
@@ -1538,6 +1619,13 @@ namespace ps5shell
 
 	void Shell::FocusBar()
 	{
+		// a held Up stops at the top of what it scrolls through; a fresh press goes on up to the bar (the owner: the
+		// focus went where it was not wanted, past a list's top into the bar)
+		if (m_handlingRepeat)
+		{
+			m_feedback.Play(ui::Cue::Edge, true);
+			return;
+		}
 		m_onBar = true;
 		m_barFocus = m_tab == ScreenId::Library ? kSides : kSides + 1;
 		m_feedback.Play(ui::Cue::Focus);
@@ -1725,6 +1813,14 @@ namespace ps5shell
 		float right = 1920 - kSafeX;
 		canvas.Text(clockText, right - clockText.width, y + h / 2 - clockText.height * 0.5f, Secondary());
 		right -= clockText.width + 28;
+		// a look for games or a copy of the files it found going on (discover.cpp): its sign beside the clock,
+		// in every layout and over Settings, breathing while it lasts (still when motion is reduced)
+		if (ps5discover::Busy() || m_discovery.copying)
+		{
+			const float breath = m_settings.ui.reduceMotion ? 1.0f : 0.55f + 0.45f * (float)std::sin(m_now * 3.5);
+			canvas.Draw(m_discovery.copying ? Icon::Download : Icon::Search, {right - 30, y + h / 2 - 15, 30, 30}, ui::SetAlpha(kText, 0.75f * breath));
+			right -= 30 + 20;
+		}
 		bool pads = false;
 		for (int player = ps5pad::kMaxPlayers - 1; player >= 0; player--)
 		{
@@ -1869,11 +1965,22 @@ namespace ps5shell
 		canvas.PopAlpha();
 	}
 
-	std::string Shell::SystemFolders()
+	std::string Shell::FolderSystems(const ps5folders::Plan& plan, bool shared)
 	{
-		const std::string& root = ps5paths::Root();
-		return ecam_layout::Sibling(root, "cemu") + ", " + ecam_layout::Sibling(root, "azahar") + ", " + ecam_layout::Sibling(root, "melonds") + ", " +
-			ecam_layout::Sibling(ps5paths::kDefaultRoot, "eden");
+		std::vector<std::string> names;
+		auto add = [&](const std::string& key) {
+			const std::string name = SideTitle(ps5launcher::SideNamed(key));
+			if (std::find(names.begin(), names.end(), name) == names.end())
+				names.push_back(name);
+		};
+		for (const ps5folders::Group& group : plan.groups)
+			if (group.Moves(shared) && (shared || !group.shared))
+				for (const std::string& key : group.consoles)
+					add(key);
+		std::string text;
+		for (const std::string& name : names)
+			text += (text.empty() ? "" : ", ") + name;
+		return text;
 	}
 
 	int Shell::Today()
@@ -1915,11 +2022,20 @@ namespace ps5shell
 		case ScreenId::Setup:
 		{
 			std::vector<Hint> hints;
-			if (m_setupOnLanguage)
-				hints.push_back({Icon::Cross, Tr("Change the language")});
-			else if (m_setupRow < (int)m_checks.size() && !m_checks[m_setupRow].action.empty())
-				hints.push_back({Icon::Cross, m_checks[m_setupRow].action});
+			if (const Check* check = SetupFocused())
+			{
+				if (!check->action.empty())
+					hints.push_back({Icon::Cross, check->action});
+			}
+			else if (!SetupItems().empty())
+			{
+				const std::vector<SetupItem> items = SetupItems();
+				hints.push_back({Icon::Cross, m_setupOpen[items[std::clamp(m_setupRow, 0, (int)items.size() - 1)].group] ? Tr("Hide") : Tr("Show")});
+			}
 			hints.push_back({Icon::Triangle, Tr("Check again")});
+			if (!m_setupFirst)
+				// tr: the Setup check's button hint: Square runs the first start's questions again
+				hints.push_back({Icon::Square, Tr("First-time setup")});
 			hints.push_back({Icon::Circle, !m_setupFirst ? Tr("Back") : Tr("Continue to the Library")});
 			return hints;
 		}
@@ -1967,12 +2083,21 @@ namespace ps5shell
 					return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Done")}};
 				if (m_page == "gamesaves") // a game's saves: held to move one aside, no defaults
 					return {{Icon::Cross, Tr("Choose")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
-				return {{Icon::LeftRight, Tr("Change")}, {Icon::Square, Tr("Default")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
+				return SettingsRowHints(true);
 			}
 			// the rows as the pages: what they do, then the tabs and the next console, which work on either
 			if (!m_onRows)
 				return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Close")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
-			return {{Icon::LeftRight, Tr("Change")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
+			// Where games were found: a grid of places, each held to stop using it (FoundPlacesDraw)
+			{
+				std::vector<Hint> hints = m_subPage == "foundplaces" ?
+					// tr: the hints of Settings > Finding games > Where games were found
+					std::vector<Hint>{{Icon::LeftRight, Tr("Move")}, {Icon::Cross, Tr("Hold to stop using")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}} :
+					SettingsRowHints(false);
+				hints.push_back({Icon::R2, tabs});
+				hints.push_back({Icon::Touchpad, other});
+				return hints;
+			}
 		case ScreenId::Packs:
 			return m_presetsFocus ?
 				std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::LeftRight, Tr("Change")}, {Icon::Circle, Tr("Back to the packs")}} :
@@ -1997,6 +2122,35 @@ namespace ps5shell
 		return {};
 	}
 
+	std::vector<Hint> Shell::SettingsRowHints(bool game) const
+	{
+		// what the focused row's buttons do (SettingsUpdate): a slider's arrows, else Cross; Left is the page list
+		std::vector<Hint> hints;
+		const auto kind = (Row::Kind)m_focusedKind;
+		if (m_focusedKind < 0)
+			;
+		else if (kind == Row::Kind::Slider)
+			hints.push_back({Icon::LeftRight, Tr("Change")});
+		else if (m_focusedOpens || kind == Row::Kind::Link)
+			hints.push_back({Icon::Cross, Tr("Open")});
+		else if (kind == Row::Kind::Hold)
+		{
+			if (m_focusedChoices)
+				hints.push_back({Icon::LeftRight, Tr("Choose")});
+			// tr: a Settings hint: Cross held until the ring fills
+			hints.push_back({Icon::Cross, Tr("Hold")});
+		}
+		else if (kind == Row::Kind::Action)
+			hints.push_back({Icon::Cross, Tr("Choose")});
+		else
+			hints.push_back({Icon::Cross, Tr("Change")});
+		if (game)
+			hints.push_back({Icon::Square, Tr("Default")});
+		hints.push_back({Icon::Triangle, Tr("More info")});
+		hints.push_back({Icon::Circle, Tr("Back")});
+		return hints;
+	}
+
 	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink)
 	{
 		// one row along the bottom, the same on every screen (Orbit and the Timeline had rows of their own,
@@ -2015,6 +2169,20 @@ namespace ps5shell
 			x -= text.width;
 			canvas.Text(text, x, y + 15 - text.height * 0.5f, ink);
 			x -= 10;
+			// a computer's pad or keyboard: its own names for the face buttons and Options (ps5pad::LabelOf)
+			const uint32_t bit = it->key ? 0 : it->icon == Icon::Cross ? ps5pad::kCross : it->icon == Icon::Circle ? ps5pad::kCircle :
+				it->icon == Icon::Square ? ps5pad::kSquare : it->icon == Icon::Triangle ? ps5pad::kTriangle :
+				it->icon == Icon::Options ? ps5pad::kOptions : 0;
+			if (const char* label = bit ? ps5pad::LabelOf(bit) : ""; *label)
+			{
+				const ui::TextBlock name = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), label);
+				const float width = std::max(30.0f, name.width + 16);
+				x -= width;
+				canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(ink, 0.22f));
+				canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, ink);
+				x -= 4;
+				continue;
+			}
 			if (it->key)
 			{
 				const ui::TextBlock key = m_fonts.Layout(Style({18, ui::Weight::Bold, 1.0f}), it->key);
@@ -2294,7 +2462,7 @@ namespace ps5shell
 		const bool onCore = IsRetro() && ps5libretro::Plays(SideIndex()) && m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend == 0;
 		if (Is3ds() || IsDs() || onCore)
 		{
-			const std::string state = onCore ? std::string(ps5retro::Of(SideIndex()).data) + "/states/" + g.entry.game.path.stem().string() + ".state" +
+			const std::string state = onCore ? ps5paths::RetroStates(ps5retro::Of(SideIndex()).key, ps5retro::Of(SideIndex()).data) + "/" + g.entry.game.path.stem().string() + ".state" +
 					std::to_string(ps5saves::kResumeSlot) :
 											   ps5saves::ResumeState({Is3ds() ? 1 : 2, g.entry.game.titleId, g.entry.game.path.string()});
 			std::error_code ec;
@@ -2437,34 +2605,49 @@ namespace ps5shell
 		}
 		if (m_reorganize.open)
 		{
-			// Reorganize or Later; once it could not, OK
-			const int choices = m_reorganize.restartAt >= 0 ? 0 : m_reorganize.message.empty() ? 2 : 1;
+			// the one folder (app/folders.h): Move them, Keep as they are, Not now; once it could not, OK
+			const int choices = m_reorganize.restartAt >= 0 ? 0 : m_reorganize.message.empty() ? 3 : 1;
 			if ((b == Button::Left || b == Button::Right) && choices > 1)
 			{
-				m_reorganize.choice = 1 - m_reorganize.choice;
-				m_feedback.Play(ui::Cue::Focus);
+				const int next = m_reorganize.choice + (b == Button::Right ? 1 : -1);
+				if (next < 0 || next >= choices)
+					m_feedback.Play(ui::Cue::Edge);
+				else
+				{
+					m_reorganize.choice = next;
+					m_feedback.Play(ui::Cue::Focus);
+				}
 			}
-			else if (choices > 0 && (b == Button::Circle || (b == Button::Cross && (m_reorganize.choice == 1 || choices == 1))))
+			else if (choices > 0 && (b == Button::Circle || (b == Button::Cross && (m_reorganize.choice == 2 || choices == 1))))
 			{
-				// Later: asked again in a week, and Settings > Game files has it meanwhile
-				if (choices == 2)
+				// Not now: asked again in a week, and Settings > Game files > One folder has it meanwhile
+				if (choices == 3)
 				{
 					m_settings.ui.reorganizeAsked = Today();
 					SaveSettings();
-					ps5log::Line("[reorganize] put off: asked again in a week");
+					ps5log::Line("[folders] put off: asked again in a week");
 				}
 				m_reorganize.open = false;
 				m_feedback.Play(b == Button::Circle ? ui::Cue::Back : ui::Cue::Select);
 			}
-			else if (b == Button::Cross && choices == 2)
+			else if (b == Button::Cross && choices == 3)
 			{
-				if (ps5reorganize::Ask(ps5paths::Root(), ps5reorganize::Request::Separate))
+				// Move them: made as the app starts again; Keep as they are: written down at the next start, which then
+				// uses every folder where it is
+				const bool move = m_reorganize.choice == 0;
+				if (ps5folders::Ask(ps5paths::Root(), move ? ps5folders::Request::Move : ps5folders::Request::Keep))
 				{
-					ps5log::Line("[reorganize] asked for: the folders move as the app starts again");
-					m_reorganize.restartAt = m_now; // once a frame has said so (Frame)
+					ps5log::Line("[folders] {}", move ? "Move them: the folders move as the app starts again" : "Keep as they are: from the next start");
+					if (move)
+						m_reorganize.restartAt = m_now; // once a frame has said so (Frame)
+					else
+					{
+						m_reorganize.open = false;
+						Toast(Tr("Your folders stay as they are"));
+					}
 				}
 				else
-					m_reorganize.message = TrF("Playtendoh cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
+					m_reorganize.message = TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", ps5paths::Root());
 				m_feedback.Play(ui::Cue::Select);
 			}
 			return true;
@@ -3042,7 +3225,7 @@ namespace ps5shell
 			switch (status.state)
 			{
 			case State::Available:
-				title = TrF("Playtendoh {0} is out", next);
+				title = TrF("Playtendeux {0} is out", next);
 				text = TrF("You have {0}. Download and install it now? Your games, saves and settings are kept.", mine);
 				choices = {Tr("Update now"), Tr("Later"), Tr("Skip this version")};
 				break;
@@ -3064,7 +3247,7 @@ namespace ps5shell
 			case State::Ready:
 				title = TrF("{0} is installed", next);
 				if (m_update.restartAt >= 0)
-					text = Tr("Restarting Playtendoh…");
+					text = Tr("Restarting Playtendeux…");
 				else if (!status.message.empty())
 				{
 					text = status.message; // the PS5 did not start it again
@@ -3072,13 +3255,13 @@ namespace ps5shell
 				}
 				else
 				{
-					text = Tr("Playtendoh will restart to finish the update.");
+					text = Tr("Playtendeux will restart to finish the update.");
 					choices = {Tr("Restart now")};
 				}
 				break;
 			case State::Failed:
 				title = Tr("The update did not finish");
-				text = status.message + "\n" + TrF("Playtendoh is still {0}.", mine);
+				text = status.message + "\n" + TrF("Playtendeux is still {0}.", mine);
 				choices = {Tr("OK")};
 				break;
 			default: title = Tr("Checking for updates"); break;
@@ -3087,7 +3270,7 @@ namespace ps5shell
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
-			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Playtendoh update"), Secondary(), sheet.w - 96, 1);
+			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Playtendeux update"), Secondary(), sheet.w - 96, 1);
 			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, title, kText, sheet.w - 96, 1);
 			ui::TextStyle body = Style(kBodyStyle);
 			body.tabular = true;
@@ -3115,27 +3298,30 @@ namespace ps5shell
 			canvas.PopAlpha();
 		}
 
-		// a folder for each system, offered to an install from before (app/reorganize.h)
+		// the one folder, offered to an install from before (app/folders.h)
 		if (m_reorganize.open)
 		{
 			const float a = appear(m_reorganize.at);
 			Scrim(canvas, 0.8f * a);
 			const bool restarting = m_reorganize.restartAt >= 0;
-			const std::string text = restarting					 ? std::string(Tr("Restarting Playtendoh…")) :
+			const std::string text = restarting					 ? std::string(Tr("Restarting Playtendeux…")) :
 				!m_reorganize.message.empty() ? m_reorganize.message :
-												// tr: {0} lists the four folders: /data/cemu, /data/azahar, /data/melonds, /data/eden
-												TrF("Your Wii U, 3DS, DS and Switch files will move into their own folders in {0}. It only takes a moment. Playtendoh restarts to do it.",
-													SystemFolders());
+												// tr: {0} is the data folder (/data/playtendeux); {1} names the systems whose files move: "Wii U, Nintendo 3DS, Super Nintendo"
+												TrF("Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. {1} move. Nothing is copied or deleted, games you keep elsewhere stay where they are, and so do folders other apps use. Playtendeux restarts to do it.",
+													ps5paths::Root(),
+													// tr: the one folder's sheet, what moves when no system's files do: "Playtendeux's own files move."
+													FolderSystems(m_folders).empty() ? std::string(Tr("Playtendeux's own files")) : FolderSystems(m_folders));
 			std::vector<std::string> choices;
 			if (!restarting)
-				choices = m_reorganize.message.empty() ? std::vector<std::string>{Tr("Reorganize"), Tr("Later")} : std::vector<std::string>{Tr("OK")};
-			const Box sheet{960 - 520, 280, 1040, 480};
+				choices = m_reorganize.message.empty() ? std::vector<std::string>{Tr("Move them"), Tr("Keep as they are"), Tr("Not now")} :
+														 std::vector<std::string>{Tr("OK")};
+			const Box sheet{960 - 520, 250, 1040, 540};
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
 			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Game files"), Secondary(), sheet.w - 96, 1);
-			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, Tr("A folder for each system"), kText, sheet.w - 96, 1);
-			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140, text, Secondary(), sheet.w - 96, 6);
+			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, Tr("Everything in one folder"), kText, sheet.w - 96, 1);
+			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140, text, Secondary(), sheet.w - 96, 8);
 			m_reorganize.choice = std::min<int>(m_reorganize.choice, std::max<int>(0, (int)choices.size() - 1));
 			float x = sheet.x + 48;
 			for (int i = 0; i < (int)choices.size(); i++)
@@ -3145,7 +3331,7 @@ namespace ps5shell
 			}
 			DrawFocusRing(canvas);
 			if (choices.size() > 1)
-				DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}, {Icon::Cross, Tr("Select")}, {Icon::Circle, Tr("Later")}});
+				DrawHints(canvas, {{Icon::LeftRight, Tr("Choose")}, {Icon::Cross, Tr("Select")}, {Icon::Circle, Tr("Not now")}});
 			else if (!choices.empty())
 				DrawHints(canvas, {{Icon::Cross, Tr("OK")}});
 			canvas.PopOffset();

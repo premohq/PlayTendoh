@@ -66,7 +66,7 @@ work=$vulkan/.deps/work
 
 # the patches asked for, in order
 usual=0006,0007,0008,0009,0010
-if [[ ${PLAYTENDOH_IN_APP:-OFF} == ON ]]; then
+if [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]]; then
     usual+=,0011,0012,0013,0014
 fi
 wanted=${RADV_PATCHES-$usual}

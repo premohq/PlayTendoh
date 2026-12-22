@@ -21,7 +21,7 @@
  * hands back the result. Attributes and the start routine pass through unchanged;
  * the caller waits, so the pointers it passes stay valid until the factory is done.
  */
-// Playtendoh: from Porpoise X (src/core_threads_ps5.cpp at 63f4d47), for the app's core loader
+// Playtendeux: from Porpoise X (src/core_threads_ps5.cpp at 63f4d47), for the app's core loader
 // (core_loader.h). The factory's pthread_create is the app's (port/ps5/threads.cpp, __wrap_pthread_create),
 // so a core's threads are placed as the app's are; Porpoise's own processor mask and sampler stay there.
 // A core's thread_local destructors and keys are kept here too, apart from the app's: its code goes, and the

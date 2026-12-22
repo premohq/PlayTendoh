@@ -1,0 +1,39 @@
+From: Playtendoh
+Subject: [PATCH] Libretro: an e-Reader card queued for the e-Reader cartridge's next scan
+
+mGBA reads e-Reader cards (src/gba/cart/ereader.c: GBACartEReaderQueueCard), and its own frontends have
+Scan e-Reader dotcodes, but its libretro core has no way to give it one. retro_ereader_queue_card does, for
+the frontend's in-game menu: the card's dotcode as a .raw or .bin dump holds it (the sizes
+GBACartEReaderScan knows), and it is read when the e-Reader scans. Nothing else changes.
+
+---
+diff --git a/src/platform/libretro/libretro.c b/src/platform/libretro/libretro.c
+index abed4cc..351b608 100644
+--- a/src/platform/libretro/libretro.c
++++ b/src/platform/libretro/libretro.c
+@@ -2171,6 +2171,25 @@ bool retro_unserialize(const void* data, size_t size) {
+ 	return success;
+ }
+ 
++/* Playtendeux: an e-Reader card's dotcode (a .raw or .bin dump), for the e-Reader cartridge to read at its
++ * next scan, as mGBA's own Scan e-Reader dotcodes does. Called between two frames; false for a game that is not
++ * the e-Reader's. */
++bool retro_ereader_queue_card(const void* data, size_t size) {
++#ifdef M_CORE_GBA
++	if (core && data && size && core->platform(core) == mPLATFORM_GBA) {
++		struct GBA* gba = core->board;
++		if (gba->memory.hw.devices & HW_EREADER) {
++			GBACartEReaderQueueCard(gba, data, size);
++			return true;
++		}
++	}
++#else
++	UNUSED(data);
++	UNUSED(size);
++#endif
++	return false;
++}
++
+ void retro_cheat_reset(void) {
+ 	mCheatDeviceClear(core->cheatDevice(core));
+ }

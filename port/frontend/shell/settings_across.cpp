@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Settings across, how Settings opens unless Settings > Launcher > Classic Settings is on. After
+// Playtendeux: Settings across, how Settings opens unless Settings > Launcher > Classic Settings is on. After
 // the PS3's menu: the pages stand side by side in a row across the screen, the one open held a little in
 // from the left, and its rows go down a column crossing that row; the row in focus sits under the page's
 // name on glass, the rows before it above the pages, fading, the rows after it below. A ribbon of light
@@ -27,7 +27,7 @@ namespace ps5shell
 	namespace
 	{
 		// the cross: the row of pages' height, where the open page stands on it, how far apart pages are,
-		// and the room before Playtendoh's own pages, the same on every side
+		// and the room before Playtendeux's own pages, the same on every side
 		constexpr float kCatY = 372, kCatX = 400, kCatStep = 176, kAppGap = 64;
 		// the column: a row's glyph over the open page, its words after it; the row in focus under the page's
 		// name, a row's height, and the column's right edge
@@ -112,18 +112,21 @@ namespace ps5shell
 			if (pages[i].id == m_page)
 				page = i;
 		m_page = pages[page].id;
-		// Settings opened afresh (ShowTab, SettingsOpen with the pages focused): no › page, no list
+		// a page's focused row, kept by side and page (a game's apart), as the classic layout keeps it
+		auto rowKey = [this](const std::string& id) {
+			return std::string(InGameSettings() ? "game/" : "") + ps5launcher::SideName(m_side) + "/" + id;
+		};
+		auto keptRow = [&](const std::string& id) {
+			const auto kept = m_pageRows.find(rowKey(id));
+			return kept == m_pageRows.end() ? 0 : kept->second;
+		};
+		// Settings opened afresh (ShowTab, SettingsOpen with the pages focused): no › page, no list, and the row it had
 		if (!m_onRows)
 		{
 			m_subPage.clear();
 			m_subParents.clear();
 			m_acrossOpen = false;
-		}
-		// opened again, or on another side (which opens it again): every page from its top
-		if (m_acrossOpenedAt != m_screenAt)
-		{
-			m_acrossOpenedAt = m_screenAt;
-			m_acrossRows.clear();
+			m_settingRow = keptRow(m_page);
 		}
 		auto rows = SettingRows(m_page);
 		if (!m_subPage.empty() && rows.empty())
@@ -136,6 +139,8 @@ namespace ps5shell
 		// the column has the focus whenever the page has rows: the pages are along it, not a list of their own
 		m_onRows = !rows.empty();
 		m_settingRow = std::clamp(m_settingRow, 0, std::max(0, (int)rows.size() - 1));
+		if (m_onRows && m_subPage.empty())
+			m_pageRows[rowKey(m_page)] = m_settingRow;
 		const Row* row = rows.empty() ? nullptr : &rows[m_settingRow];
 		if (m_acrossOpen && (!row || !HasList(*row)))
 			m_acrossOpen = false;
@@ -210,10 +215,8 @@ namespace ps5shell
 				break;
 			}
 			// each page keeps the row it was left on
-			m_acrossRows[pages[page].id] = m_settingRow;
 			m_page = pages[next].id;
-			const auto kept = m_acrossRows.find(m_page);
-			m_settingRow = kept == m_acrossRows.end() ? 0 : kept->second;
+			m_settingRow = keptRow(m_page);
 			m_message.clear();
 			m_feedback.Play(ui::Cue::Focus);
 			break;
@@ -443,7 +446,7 @@ namespace ps5shell
 		m_acrossPage.Update(m_dt);
 		if (firstApp > 0)
 		{
-			// the pages the same on every system past a line: Playtendoh's own
+			// the pages the same on every system past a line: Playtendeux's own
 			const float lx = kCatX + (pageX(firstApp - 1) + pageX(firstApp)) * 0.5f - m_acrossPage.value;
 			canvas.Rect({lx, kCatY - 34, 1.5f, 68}, 0, ui::SetAlpha(kText, light ? 0.18f : 0.16f));
 		}
@@ -476,7 +479,7 @@ namespace ps5shell
 			// above it all, to the right: whose settings these are, and what the page is for
 			const float hx = kPanelX, hw = 1920 - kSafeX - hx;
 			// tr: above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
-			std::string head = InGameSettings() ? m_gameName : current.app ? TrF("{0} settings", "Playtendoh") : TrF("{0} settings", SystemName(m_side));
+			std::string head = InGameSettings() ? m_gameName : current.app ? TrF("{0} settings", "Playtendeux") : TrF("{0} settings", SystemName(m_side));
 			if (sub)
 				head += "  ›  " + current.title;
 			canvas.Text(Style(kOverlineStyle), hx, 150, head, Tertiary(), hw, 1);

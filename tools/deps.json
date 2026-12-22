@@ -154,7 +154,7 @@
     },
     {
       "name": "prosperoedenx",
-      "about": "ProsperoEdenX, premohq's fork of Sword's ProsperoEden (GPL-3.0-or-later): Eden, the Switch emulator, for the PS5, with its launcher and every feature of its own. patches/eden holds the port's changes (tools/eden-patches.sh), Takoroka's eden-nx2 as its Eden among them (0021: Switch 2 games, experimental): it lives in the app's eden/ and keeps its data in /data/eden, with legacy discovery under /data/ps5cemu/eden, and it goes back to PS5-ECAM when its game ends. tools/build-eden.sh builds it with its own Makefile, which fetches its inputs at their pins beside it",
+      "about": "ProsperoEdenX, premohq's fork of Sword's ProsperoEden (GPL-3.0-or-later): Eden, the Switch emulator, for the PS5, with its launcher and every feature of its own. patches/eden holds the port's changes (tools/eden-patches.sh), Takoroka's eden-nx2 as its Eden among them (0021: Switch 2 games, experimental): it lives in the app's eden/ and keeps its data in /data/eden, with legacy discovery under /data/playtendeux/eden, and it goes back to PS5-ECAM when its game ends. tools/build-eden.sh builds it with its own Makefile, which fetches its inputs at their pins beside it",
       "kind": "git",
       "url": "https://github.com/premohq/ProsperoEdenX.git",
       "commit": "a26ba788222465ec7fb94dc813958fc749734e07",
@@ -163,7 +163,7 @@
     },
     {
       "name": "eglantineps5",
-      "about": "heydemoura/EglantinePS5, the PS5 port of Djihads80's Eglantine (Eden with Switch 2 support; GPL-3.0-or-later), on ProsperoEden's frontend as ProsperoEdenX is: the Switch 2 side's child runtime, at its main of 10 November 2026, after v1.000.110 (NUP containers, Ocarina of Time into gameplay, Mario Kart World's memory work). Its core is zortos293's (Lichii, Eglantine's continuation by the same author) at the commit the port pins, 3140648a, with the port's own core patches (its tools/eglantine-patches) over it: the newest Lichii that runs on a PS5. patches/eglantine (tools/eglantine-patches.sh) holds Playtendoh's changes: its launch request, its in-game menu, back to Playtendoh when a game ends, and, until EglantinePS5 has it, upstream Lichii's lowering of Ocarina of Time's helper calls (a core patch of its own, 0076). tools/build-eglantine.sh builds it with its own Makefile, which fetches its inputs at their pins beside it (.deps/eglantine)",
+      "about": "heydemoura/EglantinePS5, the PS5 port of Djihads80's Eglantine (Eden with Switch 2 support; GPL-3.0-or-later), on ProsperoEden's frontend as ProsperoEdenX is: the Switch 2 side's child runtime, at its main of 10 November 2026, after v1.000.110 (NUP containers, Ocarina of Time into gameplay, Mario Kart World's memory work). Its core is zortos293's (Lichii, Eglantine's continuation by the same author) at the commit the port pins, 3140648a, with the port's own core patches (its tools/eglantine-patches) over it: the newest Lichii that runs on a PS5. patches/eglantine (tools/eglantine-patches.sh) holds Playtendeux's changes: its launch request, its in-game menu, back to Playtendeux when a game ends, and, until EglantinePS5 has it, upstream Lichii's lowering of Ocarina of Time's helper calls (a core patch of its own, 0076). tools/build-eglantine.sh builds it with its own Makefile, which fetches its inputs at their pins beside it (.deps/eglantine)",
       "kind": "git",
       "url": "https://github.com/heydemoura/EglantinePS5.git",
       "commit": "972abebdb522c0305a501192c8c7e7a309f980f9",
@@ -191,7 +191,7 @@
     },
     {
       "name": "dr_mp3",
-      "about": "dr_mp3 v0.7.3 (public domain or MIT-0): the MP3 decoder for the launcher's music from /data/ps5cemu/music (port/frontend/sound.cpp)",
+      "about": "dr_mp3 v0.7.3 (public domain or MIT-0): the MP3 decoder for the launcher's music from /data/playtendeux/music (port/frontend/sound.cpp)",
       "kind": "files",
       "dest": ".deps/dr_libs",
       "creates": ".deps/dr_libs/dr_mp3.h",
@@ -304,6 +304,36 @@
       "commit": "8c56053f13ca13a0c050de613706ff69eb615836",
       "path": ".deps/SDL-ps5",
       "creates": ".deps/SDL-ps5/include/SDL.h"
+    },
+    {
+      "name": "sdl3",
+      "about": "SDL 3.4.22 (zlib), from libsdl-org's own repository: the desktop build's window, Vulkan surface, gamepads, keyboard and sound (docs/DESKTOP.md, port/desktop). Fetched for it alone (for: desktop)",
+      "for": "desktop",
+      "kind": "git",
+      "url": "https://github.com/libsdl-org/SDL.git",
+      "commit": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
+      "path": ".deps/SDL3",
+      "creates": ".deps/SDL3/include/SDL3/SDL.h"
+    },
+    {
+      "name": "libounce",
+      "about": "libounce 20261127 (ISC), ouncebrew's libnx for the Switch 2: the Switch 2 build's system library, built into build/switch2/devkitpro by tools/build-switch2.sh. Fetched for it alone (for: switch2)",
+      "for": "switch2",
+      "kind": "git",
+      "url": "https://github.com/ouncebrew/libounce.git",
+      "commit": "00c83479fa023404d71736eaa9afe95fbfc303e8",
+      "path": ".deps/libounce",
+      "creates": ".deps/libounce/nx/switch2_rules"
+    },
+    {
+      "name": "ouncevk",
+      "about": "OunceVK 20261123.1 (Mesa 26.2.2, mostly MIT; its Switch 2 backend MIT): NVK, Mesa's Vulkan driver for NVIDIA's GPUs, with a Switch 2 backend, linked into the Switch 2 build as RADV is into the PS5's. tools/build-ouncevk.sh builds it with its own recipe (switch2/toolchain). Fetched for it alone (for: switch2)",
+      "for": "switch2",
+      "kind": "git",
+      "url": "https://github.com/ouncebrew/ouncevk.git",
+      "commit": "97d70925dcd8ccab07f308e9dfd0ee5812e4a01c",
+      "path": ".deps/ouncevk",
+      "creates": ".deps/ouncevk/switch2/build/configure-native-headless.sh"
     }
   ]
 }

@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 10:50:19 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the shader code checks run
+ everywhere again unless scoped (core 0182)
+
+0179's scoping (the checks only in 2 MiB regions a program was read from) let Yoshi and the Mysterious Book lose 31 programs' code in a run, against 1 without it: its programs lie across ~1 GiB and lose their code before they are first read. The checks run everywhere again; EDEN_NX2_CODE_SCOPE=1 scopes them as 0179 did. A game that pays for the checks turns them off with Playtendoh's Shader memory checks.
+---
+ ...ader-checks-everywhere-unless-scoped.patch | 57 +++++++++++++++++++
+ 1 file changed, 57 insertions(+)
+ create mode 100644 tools/eglantine-patches/0182-ps5-shader-checks-everywhere-unless-scoped.patch
+
+diff --git a/tools/eglantine-patches/0182-ps5-shader-checks-everywhere-unless-scoped.patch b/tools/eglantine-patches/0182-ps5-shader-checks-everywhere-unless-scoped.patch
+new file mode 100644
+index 0000000..811b381
+--- /dev/null
++++ b/tools/eglantine-patches/0182-ps5-shader-checks-everywhere-unless-scoped.patch
+@@ -0,0 +1,57 @@
++diff --git a/src/video_core/nx2_code_pages.h b/src/video_core/nx2_code_pages.h
++index 735fa78..d3355ed 100644
++--- a/src/video_core/nx2_code_pages.h
+++++ b/src/video_core/nx2_code_pages.h
++@@ -34,10 +34,22 @@ constexpr u64 BlockSize = u64{1} << BlockBits;
++ constexpr u64 BlocksPerPage = PageSize / BlockSize;
++ /// A second download over the same code-like block within this time is the GPU writing there.
++ constexpr u64 StrikeWindowMs = 2000;
++-/// The checks run only in memory regions of this size where a program was read from: a game
++-/// that keeps its code apart from its data (Mario Kart World, Ocarina of Time) pays nothing.
+++/// With EDEN_NX2_CODE_SCOPE=1, the checks run only in memory regions of this size where a program
+++/// was read from: a game that keeps its code apart from its data (Mario Kart World, Ocarina of
+++/// Time) pays nothing. Off by default: Yoshi and the Mysterious Book's programs lie across ~1 GiB
+++/// and lose their code before they are first read, outside any such region (30 Nov: 31 programs
+++/// refused with it, 1 without). A game that pays for the checks turns them off instead (Playtendoh's
+++/// Shader memory checks, per game).
++ constexpr u64 RegionBits = 21;
++ 
+++inline bool ScopeEnabled() {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_CODE_SCOPE");
+++        return value != nullptr && value[0] == '1';
+++    }();
+++    return enabled;
+++}
+++
++ /// EDEN_NX2_SPECULATIVE_SKIP_CODE=0: speculative marks cover code as before.
++ inline bool SkipEnabled() {
++     static const bool enabled = [] {
++@@ -101,9 +113,16 @@ inline bool Any() {
++     return Get().any.load(std::memory_order_acquire);
++ }
++ 
++-/// Whether [device_addr, +size) lies in a region a program was read from (where the checks run).
+++/// Whether the checks run over [device_addr, +size): everywhere, or with EDEN_NX2_CODE_SCOPE=1
+++/// only where it lies in a region a program was read from.
++ inline bool NearCode(u64 device_addr, u64 size) {
++-    if (!Any() || size == 0) {
+++    if (size == 0) {
+++        return false;
+++    }
+++    if (!ScopeEnabled()) {
+++        return true;
+++    }
+++    if (!Any()) {
++         return false;
++     }
++     auto& state = Get();
++@@ -172,7 +191,7 @@ void ForEachOutside(u64 device_addr, u64 size, Func&& func) {
++     if (size == 0) {
++         return;
++     }
++-    if (!NearCode(device_addr, size)) {
+++    if (!Any() || !NearCode(device_addr, size)) {
++         func(device_addr, size);
++         return;
++     }

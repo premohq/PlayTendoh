@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Orbit's pictures (shots.h).
+// Playtendeux: Orbit's pictures (shots.h).
 #include "shots.h"
 
 #include "paths.h"
@@ -60,7 +60,7 @@ namespace ps5shots
 			if (!ps5retro::IsRetro(side))
 				return nullptr;
 			static constexpr std::pair<std::string_view, const char*> kFolders[] = {{"gamecube", "Nintendo - GameCube"}, {"wii", "Nintendo - Wii"},
-				{"n64", "Nintendo - Nintendo 64"}, {"ique", "Nintendo - Nintendo 64"}, {"nes", "Nintendo - Nintendo Entertainment System"},
+				{"n64", "Nintendo - Nintendo 64"}, {"ique", "Nintendo - Nintendo 64"}, {"n64dd", "Nintendo - Nintendo 64DD"}, {"nes", "Nintendo - Nintendo Entertainment System"},
 				{"vs", "Nintendo - Nintendo Entertainment System"}, {"fds", "Nintendo - Family Computer Disk System"}, {"gb", "Nintendo - Game Boy"},
 				{"sgb", "Nintendo - Game Boy"}, {"gbc", "Nintendo - Game Boy Color"}, {"gba", "Nintendo - Game Boy Advance"},
 				{"snes", "Nintendo - Super Nintendo Entertainment System"}, {"satellaview", "Nintendo - Satellaview"}, {"vb", "Nintendo - Virtual Boy"},
@@ -139,7 +139,7 @@ namespace ps5shots
 			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 4L);
 			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
-			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendoh/" PS5CEMU_VERSION);
+			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
 			curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, &Progress);
 			if (curl_easy_perform(curl) != CURLE_OK)

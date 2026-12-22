@@ -1,0 +1,232 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 00:27:39 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: extracted updates per title, laid
+ out as mods are (core 0190)
+
+An update dumped as folders goes in the game files' updates folder as updates/<16-hex title ID>/<version>/{exefs,romfs}, the version as its number (655360 for v10). The patch manager takes the highest version folder there that holds an exefs or a romfs: its exefs modules go over the base's and its romfs over the base's, both under the mods (the mods still win). A base without a romfs, whose data is all in the update (Pokemon Pokopia's base dump), gets the update's romfs alone, and the loose loader patches the RomFS for it. The launch log names the update. Update files (NSP, XCI) in the same folder stay Eden's ExternalContentProvider's, as before.
+---
+ ...0190-ps5-extracted-updates-per-title.patch | 214 ++++++++++++++++++
+ 1 file changed, 214 insertions(+)
+ create mode 100644 tools/eglantine-patches/0190-ps5-extracted-updates-per-title.patch
+
+diff --git a/tools/eglantine-patches/0190-ps5-extracted-updates-per-title.patch b/tools/eglantine-patches/0190-ps5-extracted-updates-per-title.patch
+new file mode 100644
+index 0000000..8a3e18d
+--- /dev/null
++++ b/tools/eglantine-patches/0190-ps5-extracted-updates-per-title.patch
+@@ -0,0 +1,214 @@
++diff --git a/src/core/file_sys/patch_manager.cpp b/src/core/file_sys/patch_manager.cpp
++index cf5a203..970711f 100644
++--- a/src/core/file_sys/patch_manager.cpp
+++++ b/src/core/file_sys/patch_manager.cpp
++@@ -5,6 +5,7 @@
++ 
++ #include <algorithm>
++ #include <array>
+++#include <charconv>
++ #include <cstddef>
++ #include <cstring>
++ #include <optional>
++@@ -28,6 +29,7 @@
++ #include "core/file_sys/romfs.h"
++ #include "core/file_sys/vfs/vfs_cached.h"
++ #include "core/file_sys/vfs/vfs_layered.h"
+++#include "core/file_sys/vfs/vfs_real.h"
++ #include "core/file_sys/vfs/vfs_vector.h"
++ #include "core/hle/service/filesystem/filesystem.h"
++ #include "core/hle/service/ns/language.h"
++@@ -955,6 +957,53 @@ VirtualDir FindSubdirectoryCaseless(const VirtualDir dir, std::string_view name)
++ #endif
++ }
++ 
+++// EglantinePS5: an extracted update in the game files' updates folder, laid out as mods are:
+++// updates/<16-hex title ID>/<version>/{exefs,romfs} (the version as its number, 655360 for
+++// v10). The highest version is the one used: its exefs replaces the base's modules and its romfs
+++// goes over the base's, both under the mods. Update files (NSP, XCI) in the same folder stay
+++// Eden's ExternalContentProvider's.
+++struct LooseUpdate {
+++    VirtualDir dir;
+++    u64 version{};
+++};
+++
+++std::optional<LooseUpdate> FindLooseUpdate(u64 title_id) {
+++    if (title_id == 0) {
+++        return std::nullopt;
+++    }
+++    static RealVfsFilesystem real_vfs;
+++    const auto title = fmt::format("{:016x}", title_id);
+++    std::optional<LooseUpdate> newest;
+++    for (const auto& root_path : Settings::values.external_content_dirs) {
+++        const auto root = real_vfs.OpenDirectory(root_path, OpenMode::Read);
+++        if (root == nullptr) {
+++            continue;
+++        }
+++        for (const auto& title_dir : root->GetSubdirectories()) {
+++            if (Common::ToLower(title_dir->GetName()) != title) {
+++                continue;
+++            }
+++            for (const auto& version_dir : title_dir->GetSubdirectories()) {
+++                const auto name = version_dir->GetName();
+++                u64 version{};
+++                const auto [end, error] =
+++                    std::from_chars(name.data(), name.data() + name.size(), version);
+++                if (name.empty() || error != std::errc{} || end != name.data() + name.size()) {
+++                    continue;
+++                }
+++                if (FindSubdirectoryCaseless(version_dir, "exefs") == nullptr &&
+++                    FindSubdirectoryCaseless(version_dir, "romfs") == nullptr) {
+++                    continue;
+++                }
+++                if (!newest || version > newest->version) {
+++                    newest = LooseUpdate{version_dir, version};
+++                }
+++            }
+++        }
+++    }
+++    return newest;
+++}
+++
++ std::optional<std::vector<Core::Memory::CheatEntry>> ReadCheatFileFromFolder(
++     u64 title_id, const PatchManager::BuildID& build_id_, const VirtualDir& base_path, bool upper) {
++     const auto build_id_raw = Common::HexToString(build_id_, upper);
++@@ -1111,6 +1160,18 @@ u64 PatchManager::GetTitleID() const {
++     return title_id;
++ }
++ 
+++std::optional<u64> PatchManager::LooseUpdateVersion() const {
+++    if (const auto update = FindLooseUpdate(title_id)) {
+++        return update->version;
+++    }
+++    return std::nullopt;
+++}
+++
+++bool PatchManager::HasLooseUpdateRomFS() const {
+++    const auto update = FindLooseUpdate(title_id);
+++    return update && FindSubdirectoryCaseless(update->dir, "romfs") != nullptr;
+++}
+++
++ VirtualDir PatchManager::GetModificationLoadRoot(bool sdmc) const {
++     const auto get_root = [&](u64 id) {
++         return sdmc ? fs_controller.GetSDMCModificationLoadRoot(id) : fs_controller.GetModificationLoadRoot(id);
++@@ -1311,6 +1372,14 @@ VirtualDir PatchManager::PatchExeFS(VirtualDir exefs, bool apply_update) const {
++             layers.push_back(std::move(exefs_dir));
++         }
++     }
+++    // An extracted update's modules, under the mods and over the base's (FindLooseUpdate).
+++    if (const auto update = FindLooseUpdate(title_id)) {
+++        if (auto update_exefs = FindSubdirectoryCaseless(update->dir, "exefs")) {
+++            LOG_INFO(Loader, "    ExeFS: update {} (updates/{:016X}/{})", update->version, title_id,
+++                     update->version);
+++            layers.push_back(std::move(update_exefs));
+++        }
+++    }
++     layers.push_back(exefs);
++ 
++     auto layered = LayeredVfsDirectory::MakeLayeredDirectory(std::move(layers));
++@@ -1748,9 +1817,10 @@ std::vector<Core::Memory::CheatEntry> PatchManager::CreateCheatList(const BuildI
++ void PatchManager::ApplyLayeredFS(VirtualFile& romfs, ContentRecordType type) const {
++     const auto load_dir = GetModificationLoadRoot();
++     const auto sdmc_load_dir = GetModificationLoadRoot(true);
+++    const auto update = type == ContentRecordType::Program ? FindLooseUpdate(title_id) : std::nullopt;
++     if ((type != ContentRecordType::Program && type != ContentRecordType::Data &&
++          type != ContentRecordType::HtmlDocument) ||
++-        (load_dir == nullptr && sdmc_load_dir == nullptr)) {
+++        (load_dir == nullptr && sdmc_load_dir == nullptr && !update)) {
++         return;
++     }
++ 
++@@ -1793,18 +1863,29 @@ void PatchManager::ApplyLayeredFS(VirtualFile& romfs, ContentRecordType type) co
++         }
++     }
++ 
+++    // An extracted update's romfs, under the mods and over the base's (FindLooseUpdate).
+++    if (update) {
+++        if (auto update_romfs = FindSubdirectoryCaseless(update->dir, "romfs")) {
+++            layers.emplace_back(std::make_shared<CachedVfsDirectory>(std::move(update_romfs)));
+++            mods.push_back(fmt::format("update {} (romfs)", update->version));
+++        }
+++    }
+++
++     // When there are no layers to apply, return early as there is no need to rebuild the RomFS
++     if (layers.empty() && layers_ext.empty()) {
++         return;
++     }
++ 
++-    auto extracted = ExtractRomFS(romfs);
++-    if (extracted == nullptr) {
++-        return;
+++    // A base without a romfs (its data only in the update: Pokemon Pokopia's base dump) is
+++    // the layers alone.
+++    if (romfs != nullptr) {
+++        auto extracted = ExtractRomFS(romfs);
+++        if (extracted == nullptr) {
+++            return;
+++        }
+++        layers.emplace_back(std::move(extracted));
++     }
++ 
++-    layers.emplace_back(std::move(extracted));
++-
++     auto layered = LayeredVfsDirectory::MakeLayeredDirectory(std::move(layers));
++     auto layered_ext = LayeredVfsDirectory::MakeLayeredDirectory(std::move(layers_ext));
++     if (layered == nullptr && layered_ext == nullptr) {
++diff --git a/src/core/file_sys/patch_manager.h b/src/core/file_sys/patch_manager.h
++index cd3302b..f7892b3 100644
++--- a/src/core/file_sys/patch_manager.h
+++++ b/src/core/file_sys/patch_manager.h
++@@ -104,6 +104,14 @@ public:
++     // - LayeredExeFS
++     [[nodiscard]] VirtualDir PatchExeFS(VirtualDir exefs, bool apply_update = true) const;
++ 
+++    /// EglantinePS5: the version of the newest extracted update for this title in the game files'
+++    /// updates folder (updates/<16-hex title ID>/<version>/ with an exefs or a romfs), if any.
+++    [[nodiscard]] std::optional<u64> LooseUpdateVersion() const;
+++
+++    /// Whether that update carries a romfs: a base without one (its data only in the update) still
+++    /// gets one from PatchRomFS.
+++    [[nodiscard]] bool HasLooseUpdateRomFS() const;
+++
++     // Currently tracked NSO patches:
++     // - IPS
++     // - IPSwitch
++diff --git a/src/core/loader/deconstructed_rom_directory.cpp b/src/core/loader/deconstructed_rom_directory.cpp
++index f5fd116..005e4f2 100644
++--- a/src/core/loader/deconstructed_rom_directory.cpp
+++++ b/src/core/loader/deconstructed_rom_directory.cpp
++@@ -632,10 +632,14 @@ AppLoader_DeconstructedRomDirectory::LoadResult AppLoader_DeconstructedRomDirect
++             return {result, {}};
++         }
++ 
++-        if (override_update) {
++-            const FileSys::PatchManager patch_manager(metadata.GetTitleID(),
++-                                                      system.GetFileSystemController(),
++-                                                      system.GetContentProvider());
+++        // An extracted update's program (updates/<title ID>/<version>/exefs, PatchManager
+++        // FindLooseUpdate) replaces the base's for a loose game too, which this loader is not made
+++        // to patch otherwise: its romfs alone ran the base's older program over newer data
+++        // (Pokemon Pokopia: a black screen).
+++        const FileSys::PatchManager patch_manager(metadata.GetTitleID(),
+++                                                  system.GetFileSystemController(),
+++                                                  system.GetContentProvider());
+++        if (override_update || patch_manager.LooseUpdateVersion()) {
++             dir = patch_manager.PatchExeFS(dir, apply_installed_update);
++         }
++ 
++@@ -653,10 +657,12 @@ AppLoader_DeconstructedRomDirectory::LoadResult AppLoader_DeconstructedRomDirect
++ 
++     // Loose-ExeFS loads bypass the NCA/NSP loaders, which are the ones that normally apply
++     // LayeredFS to the RomFS; apply it here so mods in user/load/<titleid>/ work too.
++-    if (LooseRomFS() != nullptr) {
++-        const FileSys::PatchManager patch_manager(metadata.GetTitleID(),
++-                                                  system.GetFileSystemController(),
++-                                                  system.GetContentProvider());
+++    // A base without a romfs whose extracted update has one gets the update's (PatchManager
+++    // FindLooseUpdate: updates/<title ID>/<version>/romfs).
+++    const FileSys::PatchManager patch_manager(metadata.GetTitleID(),
+++                                              system.GetFileSystemController(),
+++                                              system.GetContentProvider());
+++    if (LooseRomFS() != nullptr || patch_manager.HasLooseUpdateRomFS()) {
++         auto patched = patch_manager.PatchRomFS(nullptr, romfs);
++         if (patched != nullptr) {
++             romfs = std::move(patched);

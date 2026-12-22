@@ -25,7 +25,7 @@ namespace ps5settings
 	struct N3ds
 	{
 		int retroBackend = 0; // N64/NES: 0 original donor, 1 optional alternative; no save migration.
-		std::string gamesFolder = ps5paths::Azahar() + "/games";
+		std::string gamesFolder = ps5paths::N3dsGames();
 		int resolution = 6;			  // the internal resolution, times the 3DS's 400x240
 		int layout = 2;				  // the screens' layout (ps5azahar::Layout): the top one large
 		int textureFilter = 0;		  // none
@@ -59,6 +59,11 @@ namespace ps5settings
 		// the 3DS's 3D, as red and cyan for anaglyph glasses (Azahar's render_3d, the 3D slider all the way
 		// up): Settings > Graphics, and a game's own. Off, the 3DS's 3D screen shows one eye, as before
 		bool anaglyph = false;
+		bool newModel = true;		  // the emulated 3DS a New 3DS (Azahar's is_new_3ds), else the original one
+		bool accurateMul = true;	  // Azahar's shaders_accurate_mul: off is faster, some games draw wrong
+		bool audioStretching = true;  // Azahar's enable_audio_stretching: the sound stretched through a slowdown
+		bool accurateSound = false;	  // Azahar's LLE sound (the 3DS's DSP itself, Teakra): a few games' sound fixed, much slower
+		int dsInterpolation = 0;	  // melonDS's sound interpolation: none, linear, cosine, cubic (its AudioInterpolation)
 		// the DS's games (melonDS: port/melonds)
 		int dsFilter = 0;			  // how the DS's screens are scaled to the TV: sharp, smooth, square pixels (ps5melonds::screens::Filter)
 		int pictureSize = 0;		  // a libretro side's picture on the TV: fit, whole pixels, fill (ps5ingame3ds::kPictureSizes)
@@ -114,6 +119,16 @@ namespace ps5settings
 		int nxTextureMemory = 0;
 		int nxGiveBack = 2;
 		bool nxKeepShaders = false;
+		// the Switch 2's: a write of the game's memory waiting up to 0.1 s for a whole block before it takes the
+		// pool's small pieces (EDEN_CRAM_PIECED_AFTER_MS), and the core's checks that keep a game's shader code whole
+		// where it shares memory with its data (Yoshi and the Mysterious Book), off for the speed (EglantinePS5's env)
+		bool nxMemoryWait = false;
+		bool nxShaderChecks = true;
+		// the Switch 2's: the memory held for the game's writes when the console has no block left (0 automatic:
+		// 128 MiB while packing runs, else 512; 1 256 MiB; 2 512 MiB), and the free memory under which its packed
+		// memory is read where it is (0 64, 1 128, 2 160, 3 256 MiB) (EDEN_CRAM_RESERVE_MIB, _READ_THROUGH_MIB)
+		int nxMemoryReserve = 0;
+		int nxReadThrough = 0;
 		// ProsperoEden's rooms (Settings > Online > Multiplayer): the one a Switch game joins as it starts, none
 		// when nxRoomHost is empty, and the nickname shown in it
 		std::string nxRoomHost, nxRoomName, nxRoomPassword, nxNickname;
@@ -133,7 +148,7 @@ namespace ps5settings
 	inline N3ds DsDefaults()
 	{
 		N3ds nds;
-		nds.gamesFolder = ps5paths::MelonDs() + "/games";
+		nds.gamesFolder = ps5paths::NdsGames();
 		nds.layout = 0;
 		return nds;
 	}
@@ -143,7 +158,7 @@ namespace ps5settings
 	inline N3ds SwitchDefaults()
 	{
 		N3ds nx;
-		nx.gamesFolder = ps5paths::Eden() + "/roms";
+		nx.gamesFolder = ps5paths::SwitchGames();
 		return nx;
 	}
 
@@ -156,9 +171,9 @@ namespace ps5settings
 		nx.gamesFolder = "/data/eglantineps5/roms";
 		nx.nxFastGpu = true;
 		nx.nxReactiveFlushing = false;
-		// 2 GB of textures (1536/2048 MiB thresholds): Ocarina of Time walked the whole of Kokiri Forest with
-		// it, where Lichii's own (about 5 GB) ran out of memory sooner (18-19 Nov)
-		nx.nxTextureMemory = 2;
+		// 1.5 GB of textures (1280/1536 MiB thresholds): Ocarina of Time's market load passed with it where 2 GB
+		// ran out (24 Nov), and Lichii's own (about 5 GB) ran out sooner still (18-19 Nov)
+		nx.nxTextureMemory = 3;
 		return nx;
 	}
 
@@ -182,19 +197,34 @@ namespace ps5settings
 		int gameMenu = 0;			 // the in-game menus' design: 0 the layout's, 1 Classic, 2 Orbit, 3 Console (app/menu_design.h)
 		int festive = 0;			 // Christmas mode: 0 Automatic (December 1 to January 6), 1 on, 2 off (app/festive.h)
 		bool setupDone = false;		 // the Setup check was shown once
-		// reports to the project (app/reports.h): off until the player says yes, asked once (6.0)
+		// reports to the project (app/reports.h): off until the player says yes, asked once (6.0); in a
+		// nightly, on until the player says no in one (ps5reports::Wanted)
 		bool reports = false;
 		bool reportsAsked = false;
+		bool reportsAskedPrerelease = false; // answered in a nightly
 		// the sides the bar offers, Wii U 1, 3DS 2, DS 4, Switch 8 (Settings > Launcher > Sides, and the
 		// first start's Make it yours); at least one
 		int sides = 15 | (1 << ps5retro::kSideCount); // the first four and Switch 2, after every ps5retro::kSystems side
 		bool switchOffered = true;	 // the Switch side was offered: those whose sides predate it (4.0.2) see it once
 		bool switch2Offered = true;
+		// the sides the player hid in Settings > Launcher > Systems (sides' bits): Playtendeux never shows one
+		// again by itself, games found for it or not
+		int sidesHidden = 0;
+		// Playtendeux looks for games and files by itself (app/discovery.h): at each start and when a drive is
+		// plugged in (Settings > Launcher > Find games by itself); off, only when asked (the Setup check)
+		bool discover = true;
+		// where it found each side's games, by the side's name ("snes": its folders), looked through beside the
+		// side's own folder while that is still the side's own (FoundFolders)
+		std::map<std::string, std::vector<std::string>> found;
+		// the places the player asked Playtendeux to stop using (Settings > Finding games > Where games were found),
+		// by the side's name: never added again, until they ask it to look in them again
+		std::map<std::string, std::vector<std::string>> forgotten;
 		std::string lastVersion;	 // the version that ran last: a newer one says what it brings, once (Make it yours)
 		// a release the start does not offer (the update's Skip this version, or one gone back from), as
 		// ps5update::Readable writes it; Settings > Online still finds it
 		std::string skipVersion;
-		// the day (since 1970) A folder for each system was put off (Not now): asked again a week later
+		// the day (since 1970) the one folder's sheet was put off (Not now): asked again a week later (it was A
+		// folder for each system's, whose name the settings keep)
 		int reorganizeAsked = 0;
 		std::string theme;			 // the launcher's look (ui/theme.h): a built-in theme's id, or user:<file> in themes/; empty: the default
 		bool libraryFilters = false;		 // the Library's filter row (Settings > Launcher); off: every game, as All
@@ -217,10 +247,11 @@ namespace ps5settings
 		// MihawkGen's picture between each two frames of a game at two refreshes a frame or more
 		// (port/cemu/FrameGenPS5.h, #66): off until measured on the console
 		bool frameGeneration = false;
-		// ReShade's preset on the TV's picture (port/cemu/ReShadePS5.h): /data/ps5cemu/reshade's
+		// ReShade's preset on the TV's picture (port/cemu/ReShadePS5.h): /data/playtendeux/reshade's
 		// ReShadePreset.ini, or the game's own in presets/
 		bool reshade = false;
 		bool overlay = false;		  // Cemu's performance overlay from the start
+		int overlayCorner = 0;		  // its corner: 0 top left, 1 top right, 2 bottom left, 3 bottom right (Settings > Graphics)
 		bool asyncShaders = true;	  // Cemu's async_compile (Settings > Graphics, and the in-game menu's Graphics)
 		bool shaderNotices = true;	  // Cemu's "compiled shaders/pipelines" notices over a game (its notification.shader_compiling, #37)
 		bool gamePadSpeaker = false;  // the GamePad's sound on player 1's DualSense speaker (Settings > System)
@@ -356,10 +387,11 @@ namespace ps5settings
 		N3ds nds = DsDefaults();
 		N3ds nx = SwitchDefaults();
 		N3ds nx2 = Switch2Defaults(); // Switch 2's side settings, separate from Switch
-		// 1: the Switch 2 side's GPU shortcuts are Switch2Defaults' (saved before: the Switch's, once replaced)
-		int switch2Defaults = 1;
+		// 1: the Switch 2 side's GPU shortcuts are Switch2Defaults' (saved before: the Switch's, once replaced);
+		// 2: its texture memory too, where it was still the old default (2 GB, now 1.5 GB)
+		int switch2Defaults = 2;
 		// the other sides', in ps5retro::kSystems' order, each with its default games folder
-		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5retro::kSystems[i].games; return values; }();
+		std::array<N3ds, ps5retro::kSystems.size()> retro = [] { std::array<N3ds, ps5retro::kSystems.size()> values{}; for (size_t i = 0; i < values.size(); i++) values[i].gamesFolder = ps5paths::RetroGames(ps5retro::kSystems[i].key, ps5retro::kSystems[i].games); return values; }();
 		// games' own settings, by GameKey: "3ds:0004000000055d00" -> {"resolution": 3}
 		std::map<std::string, GameValues> games;
 		// and a libretro side's games' own core options (Game settings > Emulator), by GameKey:
@@ -382,6 +414,20 @@ namespace ps5settings
 
 	Launcher Load();
 	bool Save(const Launcher& settings);
+
+	// -- where each side's games are -----------------------------------------------------------------
+	// A side's own games folder, as a new install has it (the Switch's: Eden's roms); side as ps5cemu.json
+	// names it
+	std::string DefaultGamesFolder(const std::string& side);
+	// The player chose the side's games folder (Settings > Game files): it is the side's only folder, and
+	// Playtendeux adds none it finds
+	bool ChoseGamesFolder(const Launcher& settings, const std::string& side);
+	// The folders Playtendeux found the side's games in that its library looks through too: none once the
+	// player chose a folder
+	std::vector<std::string> FoundFolders(const Launcher& settings, const std::string& side);
+	// Every side's, given to the libraries (app/found_folders.h) before they look: at the start, and when
+	// they change
+	void ApplyFound(const Launcher& settings);
 	// A ps5cemu.json Load could not read is moved to ps5cemu.json.broken, and the defaults used, so the
 	// next Save does not write over it (a hand edit's slip costs nothing): where it went, once, then empty
 	std::string TakeBrokenFile();

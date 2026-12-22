@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 12:40:42 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the buffer cache marks every GPU
+ use it missed (core 0186, from Orchid 1851f4d17c)
+
+Ported from Orchid (MythosOfs/Orchid 1851f4d17c, GPL-3.0): an upload to bytes the open command buffer still reads may be reordered into the upload command buffer in front of that work only when the bytes are unmarked, and three uses were never marked: buffers obtained through ObtainCPUBuffer other than for a write (DMA buffer and image copies, indirect dispatches, query writes), vertex bindings left unchanged since the last draw (after TickFrame reset the tracker), and draw-indirect parameters. The older copy then won for a frame. Orchid measured Yoshi and the Mysterious Book's one-frame glitches in the book scene at 3 of 9 runs before, 0 of 10 after. Its MarkUploaded part is already Lichii's (CanReorderUpload stamps every upload, #2652).
+---
+ ...6-orchid-1851f4d17c-mark-buffer-uses.patch | 48 +++++++++++++++++++
+ 1 file changed, 48 insertions(+)
+ create mode 100644 tools/eglantine-patches/0186-orchid-1851f4d17c-mark-buffer-uses.patch
+
+diff --git a/tools/eglantine-patches/0186-orchid-1851f4d17c-mark-buffer-uses.patch b/tools/eglantine-patches/0186-orchid-1851f4d17c-mark-buffer-uses.patch
+new file mode 100644
+index 0000000..fa458b4
+--- /dev/null
++++ b/tools/eglantine-patches/0186-orchid-1851f4d17c-mark-buffer-uses.patch
+@@ -0,0 +1,48 @@
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 0106c39..5264acf 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -1917,10 +1917,13 @@ std::pair<typename P::Buffer*, u32> BufferCache<P>::ObtainCPUBuffer(
++         break;
++     }
++ 
+++    // The caller's GPU work (DMA buffer and image copies, indirect dispatches, query writes) uses
+++    // these bytes whatever it does with them: unmarked, a later upload to them in the same command
+++    // buffer was reordered in front of that work (Orchid 1851f4d17c).
+++    buffer.MarkUsage(buffer.Offset(device_addr), size);
++     switch (post_op) {
++     case ObtainBufferOperation::MarkAsWritten:
++         MarkWrittenBuffer(buffer_id, device_addr, size);
++-        buffer.MarkUsage(buffer.Offset(device_addr), size);
++         break;
++     case ObtainBufferOperation::DiscardWrite: {
++         ClearDownload(device_addr, size);
++@@ -3135,14 +3138,17 @@ void BufferCache<P>::BindHostVertexBuffers() {
++             Buffer& buffer = slot_buffers[binding.buffer_id];
++             TouchBufferOnce(vertex_touches[index], buffer, binding.buffer_id);
++             SynchronizeGeometryBuffer(index, binding.buffer_id, binding.device_addr, binding.size);
+++            const u32 offset = buffer.Offset(binding.device_addr);
+++            // Still read by this draw when the binding is unchanged: unmarked, a later upload to
+++            // these vertices was reordered in front of the draw once TickFrame reset the tracker
+++            // (Orchid 1851f4d17c: Yoshi and the Mysterious Book's one-frame glitches).
+++            buffer.MarkUsage(offset, binding.size);
++             if (!flags[Dirty::VertexBuffer0 + index]) {
++                 flush_bindings();
++                 continue;
++             }
++             flags[Dirty::VertexBuffer0 + index] = false;
++             const u32 stride = maxwell3d->regs.vertex_streams[index].stride;
++-            const u32 offset = buffer.Offset(binding.device_addr);
++-            buffer.MarkUsage(offset, binding.size);
++             if (!bindings.buffers.empty() && index != last_index + 1) {
++                 flush_bindings();
++             }
++@@ -3203,6 +3209,8 @@ void BufferCache<P>::BindHostDrawIndirectBuffers() {
++         Buffer& buffer = slot_buffers[binding.buffer_id];
++         TouchBuffer(buffer, binding.buffer_id);
++         SynchronizeBuffer(buffer, binding.device_addr, binding.size);
+++        // The draw reads these parameters: keep later uploads to them behind it (Orchid 1851f4d17c).
+++        buffer.MarkUsage(buffer.Offset(binding.device_addr), binding.size);
++     };
++     if (current_draw_indirect->include_count) {
++         bind_buffer(channel_state->count_buffer_binding);

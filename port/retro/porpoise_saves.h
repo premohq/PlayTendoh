@@ -16,7 +16,7 @@ namespace ps5porpoise
 	ps5titlesaves::Container ReadWiiSaves(const std::string& savesDir);
 	// The first USB drive, or empty
 	std::string FirstUsbDrive();
-	// Copied to the drive as a backup like the app's others, <drive>/PS5CEMU-HAR-saves/<stamp>/retro/porpoise/
+	// Copied to the drive as a backup like the app's others, <drive>/Playtendeux-saves/<stamp>/retro/porpoise/
 	// (app/saves.h), so Restore from USB lists it; where: the copy. A whole-card image's saves aren't separate.
 	bool ExportSave(const std::string& savesDir, const ps5titlesaves::TitleSave& save, const std::string& drive, const std::string& stamp, std::string& where, std::string& error);
 	// A whole card, its folder or its image, the same way

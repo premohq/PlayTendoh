@@ -1,4 +1,4 @@
-/* Playtendoh's site. Colours from the launcher's tokens (port/ui/tokens.json): its inks, and each side's
+/* Playtendeux's site. Colours from the launcher's tokens (port/ui/tokens.json): its inks, and each side's
    colour, the Wii U's blue, the 3DS's gold, the DS's green and the Switch's red. */
 
 @font-face { font-family: "Lexend"; src: url("fonts/Lexend-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
@@ -175,7 +175,11 @@ code { font-size: 0.86em; background: var(--code); border-radius: 6px; padding: 
 .hero-inner { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .lockup { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .hero-mark { width: clamp(112px, 30vw, 172px); height: auto; aspect-ratio: 1; filter: drop-shadow(0 18px 40px rgba(10, 15, 27, 0.28)); animation: breathe 4.8s ease-in-out infinite; }
-.wordmark { width: min(86vw, 560px); aspect-ratio: 966 / 226; background: var(--text); -webkit-mask: url("wordmark.png") center / contain no-repeat; mask: url("wordmark.png") center / contain no-repeat; }
+/* the name: Play in the text's colour (masked), tendeux in its own colours */
+.wordmark { position: relative; width: min(86vw, 560px); aspect-ratio: 1065 / 226; }
+.wordmark::before, .wordmark::after { content: ""; position: absolute; inset: 0; }
+.wordmark::before { background: var(--text); -webkit-mask: url("wordmark.png") center / contain no-repeat; mask: url("wordmark.png") center / contain no-repeat; }
+.wordmark::after { background: url("wordmark-colour.png") center / contain no-repeat; }
 .tagline { margin-top: 14px; color: var(--text-2); font-weight: 500; font-size: clamp(1rem, 0.9rem + 0.7vw, 1.4rem); letter-spacing: 0.005em; }
 .lede { max-width: 720px; margin-top: 30px; color: var(--text-2); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); }
 .lede a { color: var(--text); text-decoration-color: var(--line-2); }
@@ -369,6 +373,8 @@ code { font-size: 0.86em; background: var(--code); border-radius: 6px; padding: 
 /* Credits */
 .founders { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 860px) { .founders { grid-template-columns: 1fr 1.6fr; } }
+/* a creator's card that is not a founder's: the whole row, under the founders' */
+.founders .person:not(.founder) { grid-column: 1 / -1; }
 .person { display: flex; gap: 16px; align-items: flex-start; padding: 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
 .person img { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
 .founder { padding: 24px; box-shadow: var(--shadow); }

@@ -92,14 +92,14 @@
       out.append(el('p', 'picker-verdict', fw >= 1400 ?
         'Nothing public runs homebrew on ' + shown + ' yet.' :
         'This guide knows of no way in for ' + shown + '. The newest firmware with one is ' + data.newest + '.'));
-      out.append(el('p', '', 'Playtendoh runs on a jailbroken PS5, so it can\'t run on this one for now. Keep its updates off: a way in, when one comes, covers the firmwares it was found on.'));
+      out.append(el('p', '', 'Playtendeux runs on a jailbroken PS5, so it can\'t run on this one for now. Keep its updates off: a way in, when one comes, covers the firmwares it was found on.'));
       return;
     }
 
     var first = found.usable[0];
     var road = way(data, first.way);
     var target = first.way + '.html#' + first.id;
-    out.append(el('p', 'picker-verdict', shown + ' can run Playtendoh. This is everything it needs, in order.'));
+    out.append(el('p', 'picker-verdict', shown + ' can run Playtendeux. This is everything it needs, in order.'));
     // what to know before the first step: the YouTube app's erasing the console, a firmware's own
     var notes = data.notes.filter(function (n) { return within(fw, n); }).map(function (n) { return n.text; });
     if (road.caution) notes.unshift(road.caution);
@@ -115,10 +115,10 @@
     }
     if (others.length) li.append(el('span', 'picker-also', 'Also works on ' + shown + ': ' + others.join('; ') + '.'));
     step(list, 'Your HEN: ' + hen.name + '.', hen.why, 'jailbreak.html#hen', 'Load a HEN');
-    step(list, 'Let Playtendoh in.', hen.letIn, 'jailbreak.html#' + hen.id, hen.name + '\'s steps');
-    step(list, 'Install Playtendoh.', 'Copy the `PPSA99360` folder to `/data/homebrew`. It updates itself from inside the app after that.',
-      'install.html', 'Install Playtendoh');
-    step(list, 'After every restart.', capital(road.again) + ', load ' + hen.name + ', then start Playtendoh. Rest mode keeps the jailbreak.');
+    step(list, 'Let Playtendeux in.', hen.letIn, 'jailbreak.html#' + hen.id, hen.name + '\'s steps');
+    step(list, 'Install Playtendeux.', 'Copy the `PPSA99360` folder to `/data/homebrew`. It updates itself from inside the app after that.',
+      'install.html', 'Install Playtendeux');
+    step(list, 'After every restart.', capital(road.again) + ', load ' + hen.name + ', then start Playtendeux. Rest mode keeps the jailbreak.');
     out.append(list);
     var go = link(target, 'Continue to ' + road.name + ' ');
     go.className = 'btn primary';

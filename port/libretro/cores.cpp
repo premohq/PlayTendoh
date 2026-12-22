@@ -39,13 +39,13 @@
 	void core##_retro_cheat_set(unsigned, bool, const char*) __attribute__((weak, visibility("hidden"))); \
 	}
 
-#define PS5LIBRETRO_ENTRY(core) \
+#define PS5LIBRETRO_ENTRY(core, ereader) \
 	ps5libretro::Core{#core, core##_retro_init, core##_retro_deinit, core##_retro_api_version, core##_retro_get_system_info, \
 		core##_retro_get_system_av_info, core##_retro_set_environment, core##_retro_set_video_refresh, core##_retro_set_audio_sample, \
 		core##_retro_set_audio_sample_batch, core##_retro_set_input_poll, core##_retro_set_input_state, \
 		core##_retro_set_controller_port_device, core##_retro_reset, core##_retro_run, core##_retro_serialize_size, core##_retro_serialize, \
 		core##_retro_unserialize, core##_retro_load_game, core##_retro_unload_game, core##_retro_get_memory_data, core##_retro_get_memory_size, \
-		core##_retro_cheat_reset, core##_retro_cheat_set}
+		core##_retro_cheat_reset, core##_retro_cheat_set, ereader}
 
 // tools/build-libretro.py's cores (its cores(), and ps5retro::kSystems' core)
 PS5LIBRETRO_CORE(mesen)
@@ -55,19 +55,21 @@ PS5LIBRETRO_CORE(beetlevb)
 PS5LIBRETRO_CORE(pokemini)
 PS5LIBRETRO_CORE(paralleln64)
 PS5LIBRETRO_CORE(gw)
+// mGBA's e-Reader (patches/libretro/mgba), an entry point no other core has
+extern "C" bool mgba_retro_ereader_queue_card(const void*, size_t) __attribute__((weak, visibility("hidden")));
 
 namespace ps5libretro
 {
 	namespace
 	{
 		const Core kCores[] = {
-			PS5LIBRETRO_ENTRY(mesen),
-			PS5LIBRETRO_ENTRY(mesens),
-			PS5LIBRETRO_ENTRY(mgba),
-			PS5LIBRETRO_ENTRY(beetlevb),
-			PS5LIBRETRO_ENTRY(pokemini),
-			PS5LIBRETRO_ENTRY(paralleln64),
-			PS5LIBRETRO_ENTRY(gw),
+			PS5LIBRETRO_ENTRY(mesen, nullptr),
+			PS5LIBRETRO_ENTRY(mesens, nullptr),
+			PS5LIBRETRO_ENTRY(mgba, mgba_retro_ereader_queue_card),
+			PS5LIBRETRO_ENTRY(beetlevb, nullptr),
+			PS5LIBRETRO_ENTRY(pokemini, nullptr),
+			PS5LIBRETRO_ENTRY(paralleln64, nullptr),
+			PS5LIBRETRO_ENTRY(gw, nullptr),
 		};
 
 		// a side's program of its own (PR #87's and #91's), when this copy of the app has it

@@ -38,6 +38,9 @@ namespace ps5libretro
 		// its cheats (retro_cheat_reset, retro_cheat_set); null in a core built without them
 		void (*cheatReset)();
 		void (*cheatSet)(unsigned index, bool enabled, const char* code);
+		// an e-Reader card for the e-Reader cartridge's next scan (mGBA's, patches/libretro/mgba): false for
+		// another game; null in every other core
+		bool (*ereaderQueueCard)(const void* data, size_t size);
 	};
 
 	// The core of that name, when this build links it (build/libretro/objects.txt); null when not

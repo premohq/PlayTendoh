@@ -34,7 +34,9 @@
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
 // PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows, PREVIEW_CLASSIC_SETTINGS its
-// Classic Settings (Settings' pages down the left, as before).
+// Classic Settings (Settings' pages down the left, as before). PREVIEW_CONSOLE names a folder that
+// stands for the console's / (mnt/usb0..., data/), every side's folder its own, for Playtendeux to find games
+// and files in (app/discovery.h): tools/launcher-preview/make-console.py makes one.
 
 #include "console.h"
 
@@ -106,18 +108,25 @@ int main(int argc, char* argv[])
 	preview::LoadScript(argv[2]);
 
 	ps5settings::Launcher settings;
-	settings.gamesFolder = argv[3];
-	settings.n3ds.gamesFolder = argv[4];
-	settings.nds.gamesFolder = argv[5];
-	// the other sides' games in the games folder's folder of their key (gba/: preview-shell.sh puts a few there)
-	for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
-		settings.retro[i].gamesFolder = std::string(argv[3]) + "/" + std::string(ps5retro::kSystems[i].key);
-	settings.nx2.gamesFolder = std::string(argv[3]) + "/switch2"; // preview-shell.sh's Switch 2 game
+	// PREVIEW_CONSOLE: a folder standing for the console's / (its mnt/usb0... and data/), every side's games
+	// folder its own, as on a new install, for Playtendeux to find what is put there (app/discovery.h)
+	if (!std::getenv("PREVIEW_CONSOLE"))
+	{
+		settings.gamesFolder = argv[3];
+		settings.n3ds.gamesFolder = argv[4];
+		settings.nds.gamesFolder = argv[5];
+		// the other sides' games in the games folder's folder of their key (gba/: preview-shell.sh puts a few there)
+		for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
+			settings.retro[i].gamesFolder = std::string(argv[3]) + "/" + std::string(ps5retro::kSystems[i].key);
+		settings.nx2.gamesFolder = std::string(argv[3]) + "/switch2"; // preview-shell.sh's Switch 2 game
+	}
 	if (!std::getenv("PREVIEW_FIRST"))
 	{
 		// earlier sessions: the side last used, the games last played, the counts their scans saved
 		settings.ui.setupDone = true;
-		settings.ui.reportsAsked = std::getenv("PREVIEW_REPORTS_PROMPT") == nullptr;
+		settings.ui.reportsAsked = settings.ui.reportsAskedPrerelease = std::getenv("PREVIEW_REPORTS_PROMPT") == nullptr;
+		if (!std::getenv("PREVIEW_FOLDERS"))
+			settings.ui.reorganizeAsked = 1 << 30; // Everything in one folder: put off for good
 		// the version run last: this one, unless the preview is of what an update brings
 		settings.ui.lastVersion = std::getenv("PREVIEW_WHATSNEW") ? "3.5.0" : PS5CEMU_VERSION;
 		settings.ui.lastSide = "wiiu";
@@ -167,13 +176,13 @@ int main(int argc, char* argv[])
 	ps5lang::SetFolder("port/lang");
 	ps5lang::Load(settings.ui.language);
 	ps5launcher::Status status;
-	status.diagnostics = {"Playtendoh preview: Cemu at 32e6628, Azahar at 4aef900", "Jailbroken by the HEN: /data reachable, executable memory",
-		"Boot log: /data/ps5cemu/logs/boot.log", "Cemu's log: " + ps5paths::CemuRoot() + "/log.txt"};
+	status.diagnostics = {"Playtendeux preview: Cemu at 32e6628, Azahar at 4aef900", "Jailbroken by the HEN: /data reachable, executable memory",
+		"Boot log: /data/playtendeux/logs/boot.log", "Cemu's log: " + ps5paths::CemuRoot() + "/log.txt"};
 	if (std::getenv("PREVIEW_NO_DATA"))
 		status.notice = status.notice3ds = status.noticeDs = status.noticeSwitch =
-			"Playtendoh cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendoh.";
+			"Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux.";
 	else if (std::getenv("PREVIEW_LAUNCH_ERROR"))
-		status.launchError = ps5lang::Tr("This is not a Wii U game Playtendoh can start.") + std::string(" ") +
+		status.launchError = ps5lang::Tr("This is not a Wii U game Playtendeux can start.") + std::string(" ") +
 			ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::CemuRoot());
 
 	// as main_ps5.cpp's: a side opens when the launcher opens it (the preview's Cemu starts at once)
@@ -201,7 +210,8 @@ namespace ps5eglantine
 {
 	bool KeysFound() { return true; }
 	bool FirmwareFound() { return true; }
-	std::string DataFolder() { return "/data/eglantineps5"; }
+	// beside the preview's data, made by preview-shell.sh: its settings and the Switch 2 game's update
+	std::string DataFolder() { return std::string(PS5CEMU_DATA) + "/../eglantineps5"; }
 	std::string ClearShaderCache(uint64_t) { return ps5lang::TrP(2, "{0} file deleted ({1} MB)", "{0} files deleted ({1} MB)", 412); }
 }
 

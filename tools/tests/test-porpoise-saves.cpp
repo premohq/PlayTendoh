@@ -113,8 +113,8 @@ int main(int, char** argv)
 	fs::create_directories(drive);
 	const TitleSave& gci = cards[0].saves[0];
 	CHECK(ExportSave(saves, gci, drive, "stamp1", where, error));
-	CHECK(fs::exists(where) && where.find("PS5CEMU-HAR-saves/stamp1/retro/porpoise/gc/USA/Card A/") != std::string::npos);
-	CHECK(fs::exists(drive + "/PS5CEMU-HAR-saves/stamp1/backup.json"));
+	CHECK(fs::exists(where) && where.find("Playtendeux-saves/stamp1/retro/porpoise/gc/USA/Card A/") != std::string::npos);
+	CHECK(fs::exists(drive + "/Playtendeux-saves/stamp1/backup.json"));
 	CHECK(!ExportSave(saves, cards[1].saves[0], drive, "stamp2", where, error));
 	CHECK(ExportSave(saves, wii.saves[0], drive, "stamp3", where, error));
 	CHECK(fs::exists(where + "/sub/save.dat") && where.find("retro/porpoise/wii/title/00010000/524d4345/data") != std::string::npos);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PS5-ECAM: /data/ps5cemu open to every user (file_modes.h).
+// PS5-ECAM: /data/playtendeux open to every user (file_modes.h).
 
 #include "file_modes.h"
 #include "paths.h"
@@ -9,6 +9,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include <dirent.h>
 #include <pthread.h>
@@ -28,7 +29,7 @@ namespace ps5filemodes
 		// while some are left. A build that opens more raises the number, and the walk is made again once
 		std::string WalkedPath()
 		{
-			return ps5paths::Root() + "/files-opened";
+			return ps5paths::Launcher() + "/files-opened";
 		}
 		constexpr int kVersion = 3;
 		constexpr size_t kExamples = 3; // of those the app may not change, in the boot log
@@ -127,6 +128,12 @@ namespace ps5filemodes
 			for (const std::string& root : {ps5paths::CemuRoot(), ps5paths::Azahar(), ps5paths::MelonDs(), ps5paths::Eden()})
 				for (const char* sub : {"/games", "/roms", "/updates", "/dlc", "/keys", "/firmware", "/bios", "/mods"})
 					if (path == root + sub) return true;
+			// in the one folder (app/folders.h): the games, mods, BIOS and keys, each console's and the folders in it
+			// (roms/wiiu/updates, roms/ds/slot2, system/switch/keys...)
+			if (ps5paths::OneFolder())
+				for (const char* kind : {"/roms/", "/mods/", "/system/"})
+					if (path.starts_with(ps5paths::Root() + kind) && std::count(path.begin() + (long)(ps5paths::Root().size() + std::strlen(kind)), path.end(), '/') <= 1)
+						return true;
 			return false;
 		}
 

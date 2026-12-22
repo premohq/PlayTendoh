@@ -15,7 +15,7 @@ namespace ecam_frontend
 	}
 	inline std::string& Home()
 	{
-		static std::string home = "/data/ps5cemu/es-de";
+		static std::string home = "/data/playtendeux/es-de";
 		return home;
 	}
 }

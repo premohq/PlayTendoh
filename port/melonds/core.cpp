@@ -15,6 +15,7 @@
 #include "melonds.h"
 #include "frontend.h"
 #include "archive.h"
+#include "../app/paths.h"
 #include "library.h"
 #include "screens.h"
 #include "slot2.h"
@@ -192,9 +193,11 @@ namespace ps5melonds
 			return 0;
 		}
 
-		std::string Folder(const char* name)
+		// melonDS's saves, states, cheats and BIOS: in the one folder's saves/ds, mods/ds, system/ds (app/folders.h)
+		std::string Folder(const std::string& name)
 		{
-			return Root() + "/" + name;
+			return name == "saves" ? ps5paths::NdsSaves() : name == "states" ? ps5paths::NdsStates() : name == "cheats" ? ps5paths::NdsCheats() :
+				   name == "bios"  ? ps5paths::NdsBios()  : Root() + "/" + name;
 		}
 
 		std::string SavePath()
@@ -932,7 +935,7 @@ namespace ps5melonds
 		if (!title.readable)
 		{
 			// tr: why a DS game did not start
-			error = ps5lang::Tr("This is not a DS game Playtendoh can read.");
+			error = ps5lang::Tr("This is not a DS game Playtendeux can read.");
 			return false;
 		}
 		if (title.dsiOnly)
@@ -971,13 +974,13 @@ namespace ps5melonds
 		auto cart = melonDS::NDSCart::ParseROM(std::move(rom), romLength, nullptr, std::move(cartArgs));
 		if (!cart)
 		{
-			error = ps5lang::Tr("This is not a DS game Playtendoh can read.");
+			error = ps5lang::Tr("This is not a DS game Playtendeux can read.");
 			return false;
 		}
 
 		// a GBA cartridge in Slot-2, when it is on and the game has one (melonds/slot2/<game>.gba): a game
 		// without one starts with the slot empty, and so does one whose cartridge cannot be read, saying why
-		auto slot = slot2::Load(Root(), s_stem, settings.dsSlot2);
+		auto slot = slot2::Load(ps5paths::NdsSlot2(), ps5paths::NdsSlot2Saves(), s_stem, settings.dsSlot2);
 		std::unique_ptr<melonDS::GBACart::CartCommon> gba;
 		if (!slot.rom.empty())
 		{
@@ -1058,6 +1061,8 @@ namespace ps5melonds
 		s_bootName = game.path.filename().string();
 		s_nds->SetupDirectBoot(s_bootName);
 		static_cast<melonDS::SoftRenderer&>(s_nds->GetRenderer3D()).SetThreaded(true, s_nds->GPU);
+		// the sound's interpolation, Settings > System's (none, as melonDS has it, to cubic)
+		s_nds->SPU.SetInterpolation((melonDS::AudioInterpolation)std::clamp(settings.dsInterpolation, 0, 3));
 		s_cheats = std::make_unique<melonDS::ARCodeFile>(CheatPath());
 		s_nds->AREngine.Cheats = s_cheats->GetCodes();
 		s_nds->Start();

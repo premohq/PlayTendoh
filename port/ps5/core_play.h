@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: an emulator built as a core file (retro/runtime/playtendoh_core.h) played in the app's own
+// Playtendeux: an emulator built as a core file (retro/runtime/playtendoh_core.h) played in the app's own
 // process: loaded for a game (core_loader.h), run on this thread, and unloaded after it, with what it changed
 // in the process put back. Porpoise (retro/porpoise_core.h) and Eden (eden/eden_core.h) are played so.
 #pragma once

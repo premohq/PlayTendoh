@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the in-game menus' designs beside Classic's sheet (side_menu.h, which includes this): Orbit's dial,
+// Playtendeux: the in-game menus' designs beside Classic's sheet (side_menu.h, which includes this): Orbit's dial,
 // and Console's, each after its console's own menu over a game and none of them a copy: every shape here is the
 // app's own, drawn in the theme's colours and the side's. What is in the menu, and the list's rows, are
 // side_menu.h's; here is where they go and what is around them.
@@ -97,6 +97,12 @@ namespace ps5menu
 			canvas.TextRight(fonts.body, kBody, right, y, colour, text);
 		}
 
+		// Playtendeux's name, its middle at x
+		inline void Name(const Canvas& canvas, const Header& header, float x, float centreY, float height = 26)
+		{
+			canvas.Wordmark(header.wordmark, x - height * kWordmarkAspect / 2, centreY, height, canvas.colours.title);
+		}
+
 		// The badges: the console, and Running or Paused
 		inline void Chips(const Canvas& canvas, const Fonts& fonts, const Header& header, float x, float y)
 		{
@@ -139,7 +145,7 @@ namespace ps5menu
 			draw->AddCircleFilled(canvas.At(cx + ring, cy), (60 + i * 26) * s, Fade(c.accent, 0.011f), 64);
 		draw->AddCircleFilled(canvas.At(cx, cy), radius * s, Colour(0x121826), 160);
 		draw->AddCircle(canvas.At(cx, cy), radius * s, Colour(0xffffff, 0x18), 160, std::max(1.0f, 1.5f * s));
-		m_turn += ((float)m_tile - m_turn) * (m_ringSeen ? 1.0f - std::exp(-11.0f * std::clamp(ImGui::GetIO().DeltaTime, 0.0f, 0.1f)) : 1.0f);
+		m_turn += ((float)m_tile - m_turn) * (m_ringSeen && !CurrentAccess().still ? 1.0f - std::exp(-11.0f * std::clamp(ImGui::GetIO().DeltaTime, 0.0f, 0.1f)) : 1.0f);
 		m_ringSeen = true;
 		// its marks, a turn's worth between two of the quick actions, turning with it
 		constexpr float kStep = 0.4625f; // radians between two
@@ -192,6 +198,7 @@ namespace ps5menu
 		// beside it: the game, the list
 		constexpr float x = 688, width = 540;
 		Chips(canvas, fonts, header, x, 84);
+		canvas.Wordmark(header.wordmark, x, 56, 26, c.title);
 		canvas.TextFit(fonts.heading, 40, x, 132, c.title, header.title, 900);
 		canvas.TextFit(fonts.caption, kCaption, x, 190, c.copy, header.details, 700);
 		draw->AddLine(canvas.At(x, 236), canvas.At(x + width, 236), Colour(0xffffff, 0x1c), std::max(1.0f, s));
@@ -224,6 +231,7 @@ namespace ps5menu
 
 		Cover(canvas, Alpha(c.sheet, 0xe4), Alpha(c.sheetFoot, 0xd0));
 		Shade(canvas, 0, 0, 1920, 520, Fade(c.accent, 0.16f), Fade(c.accent, 0.16f), Fade(c.accent, 0), Fade(c.accent, 0));
+		Name(canvas, header, 960, 52);
 		Clock(canvas, fonts, kLeft + kPage, 36, c.copy);
 		Chips(canvas, fonts, header, kLeft, 34);
 
@@ -321,6 +329,7 @@ namespace ps5menu
 
 		Cover(canvas, Alpha(c.sheet, 0xe8), Alpha(c.sheet, 0xe0));
 		Chips(canvas, fonts, header, 144, 60);
+		Name(canvas, header, 960, 78);
 		Clock(canvas, fonts, 1776, 60, c.title);
 
 		if (!DrawButtons(scene) && !header.beside)
@@ -364,7 +373,7 @@ namespace ps5menu
 			const float x = 960 + (i - (count - 1) * 0.5f) * step;
 			const bool focused = m_onTiles && i == m_tile;
 			if (focused)
-				draw->AddCircle(canvas.At(x, y), (radius + 9) * s, Fade(c.accent, 0.75f + 0.25f * std::sin((float)ImGui::GetTime() * 4.2f)), 56, 4 * s);
+				draw->AddCircle(canvas.At(x, y), (radius + 9) * s, Fade(c.accent, Breath()), 56, 4 * s);
 			if (!second)
 				draw->AddCircleFilled(canvas.At(x, y + 4), (radius + 1) * s, Colour(0x000000, 0x24), 56);
 			if (!second || focused)
@@ -434,6 +443,7 @@ namespace ps5menu
 			}
 			const float room = topX + topW - 32 - textX;
 			Chips(canvas, fonts, header, textX, y + 6);
+			Name(canvas, header, topX + topW - 32 - 22 * kWordmarkAspect / 2, y + 23, 22);
 			canvas.TextFit(fonts.heading, 36, textX, y + 60, c.title, header.title, room);
 			canvas.TextFit(fonts.caption, kCaption, textX, y + 114, c.copy, header.details, room);
 			// what is in focus
@@ -532,11 +542,12 @@ namespace ps5menu
 
 		Box(canvas, mx + mw / 2 - w / 2 - 22, slotY + 9, w + 44, 5, Colour(0x000000, 0x8c), 2.5f);
 
-		// its light: the side's colour, red as the game is on its way out
+		// its maker's name on it, and its light: the side's colour, red as the game is on its way out
 		const ImU32 light = leaving ? c.bad : c.accent;
 		draw->AddCircleFilled(canvas.At(mx + mw - 34, my + 32), 10 * s, Fade(light, 0.25f), 24);
 		draw->AddCircleFilled(canvas.At(mx + mw - 34, my + 32), 5 * s, light, 20);
 
+		Name(canvas, header, 740 - 24 * kWordmarkAspect / 2, my + 79, 24);
 		Chips(canvas, fonts, header, 140, my + 62);
 		canvas.TextFit(fonts.heading, 34, 140, my + 108, c.title, header.title, 600);
 		canvas.TextFit(fonts.caption, kCaption, 140, my + 152, c.faint, header.details, 600);

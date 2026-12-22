@@ -2,6 +2,8 @@
 #include "library.h"
 #include "azahar.h"
 #include "../app/game_archives.h"
+#include "../app/found_folders.h"
+#include "../app/media_folders.h"
 #include "../app/lang.h"
 #include "../app/paths.h"
 #include "../ps5/log.h"
@@ -705,8 +707,9 @@ namespace ps5azahar
 			{
 				if (entry.is_directory(ec))
 				{
-					// (the copies unpacked from archives are not games of their own)
-					if (depth < kScanDepth && entry.path() != ps5archive::UnpackedRoot())
+					// (the copies unpacked from archives are not games of their own, nor a front end's covers,
+					// manuals or videos beside them: app/media_folders.h)
+					if (depth < kScanDepth && entry.path() != ps5archive::UnpackedRoot() && !ps5files::MediaFolder(entry.path().filename().string()))
 						Scan(entry.path(), depth + 1, games, probes);
 					continue;
 				}
@@ -845,13 +848,19 @@ namespace ps5azahar
 		// Azahar's folders from the first start, so there is somewhere to put games and keys before
 		// a game has run: the default games folder, and sysdata for aes_keys.txt
 		std::error_code ec;
-		for (const char* sub : {"updates", "dlc", "games", "sysdata", "sdmc"})
-			fs::create_directories(fs::path(Root()) / sub, ec);
+		for (const std::string& sub : {ps5paths::N3dsUpdates(), ps5paths::N3dsDlc(), ps5paths::N3dsGames(), ps5paths::N3dsSysData(), Root() + "/sdmc"})
+			fs::create_directories(sub, ec);
 		std::thread([folder] {
 			const auto started = std::chrono::steady_clock::now();
 			std::vector<ps5emu::Game> games;
 			ps5archive::Probes probes(Root() + "/archives.bin");
-			Scan(folder, 0, games, probes);
+			// the side's folder, then those Playtendeux found its games in (app/found_folders.h)
+			for (const std::string& scanned : ps5found::With("3ds", folder))
+			{
+				std::error_code missing;
+				if (scanned == folder || fs::is_directory(scanned, missing))
+					Scan(scanned, 0, games, probes);
+			}
 			probes.Save();
 			// a game in an archive and in a file of its own too: the file's, which starts without unpacking
 			std::set<uint64_t> files;

@@ -3,11 +3,13 @@
 #include "ingame.h"
 #include "library.h"
 #include "load_status.h"
+#include "../app/menu_access.h"
 #include "../app/lang.h"
 #include "../app/festive.h"
 #include "../app/menu_design.h"
 #include "../app/menu_theme.h"
 #include "../app/netfs.h"
+#include "../app/prerelease.h"
 #include "../app/paths.h"
 #include "../app/tga.h"
 #include "../ps5/log.h"
@@ -184,11 +186,26 @@ namespace ps5eden
 			else
 				ps5log::Line("[switch] the cover {} could not be read for the in-game menu", cover);
 		}
+		// and Playtendeux's name for its menu and loading screen, Play and tendeux (assets/ui/wordmark*.png), as
+		// TGAs beside it too, made again when the app's pictures are newer (533 by 113: ps5menu::kWordmarkWidth)
+		std::string wordmark[2];
+		for (int part = 0; part < 2; part++)
+		{
+			namespace fs = std::filesystem;
+			const std::string png = ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png");
+			const std::string tga = (fs::path(file).parent_path() / (part ? "ecam-wordmark-colour.tga" : "ecam-wordmark.tga")).string();
+			std::error_code ec, older;
+			const bool kept = fs::exists(tga, ec) && fs::last_write_time(tga, ec) >= fs::last_write_time(png, older) && !older;
+			if (kept || (ps5tga::Load(png, 533, 113, rgba, width, height, ui::DecodeFile) && ps5tga::Save(tga, rgba, width, height)))
+				wordmark[part] = tga;
+		}
 		{
 			std::ofstream out(staged, std::ios::trunc);
 			line(out, "title", session.title);
 			line(out, "details", session.details);
 			line(out, "cover", cover);
+			line(out, "wordmark", wordmark[0]);
+			line(out, "wordmark_colour", wordmark[1]);
 			line(out, "language", ps5lang::Current());
 			line(out, "font", ps5lang::GetMenuFont().path);
 			line(out, "face", std::to_string(ps5lang::GetMenuFont().face));
@@ -201,7 +218,12 @@ namespace ps5eden
 			line(out, "menu", std::to_string((int)ps5menu::s_design));
 			line(out, "corners", fmt::format("{:.2f}", ps5menu::Corners()));
 			line(out, "festive", std::to_string(ps5festive::Session())); // Christmas mode (festive.h)
-			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
+			line(out, "root", ps5paths::Launcher());					 // the launcher's folder, for its amiibo/
+			line(out, "watermark", ps5prerelease::Words());			 // a pre-release's, drawn at all times; none in a release
+			// Settings > Accessibility, for its menu (app/menu_access.h): larger text, high contrast, reduce motion; and
+			// whether the launcher's theme is light, which its sheet follows
+			const ps5menu::Access& access = ps5menu::CurrentAccess();
+			line(out, "access", std::string(access.larger ? "1" : "0") + (access.contrast ? "1" : "0") + (access.still ? "1" : "0"));
 			if (!out)
 			{
 				ps5log::Line("[switch] {} could not be written: Eden shows its own loading screen", staged);
@@ -305,7 +327,7 @@ namespace ps5eden
 			return switch2 ?
 				// tr: a Switch 2 game crashed or was closed by the console; {0} is Lichii's logs folder
 				TrF("The Switch 2 game stopped unexpectedly. Logs are in {0}.", files + "/logs") :
-				TrF("The Switch game stopped unexpectedly. Logs are in {0}.", DataFolder() + "/logs");
+				TrF("The Switch game stopped unexpectedly. Logs are in {0}.", LogsFolder());
 		if (result.state != "failed" || result.error.empty())
 			return {};
 		// a room that could not be joined: "room:" its name, a tab, Eden's words

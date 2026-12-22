@@ -108,8 +108,8 @@ int main()
 	Check(effects.nx.nxAntiAliasing == 2 && effects.nx.nxSharpening == 50 && effects.nx.nxSpeedLimit == 4 && sides.nx2.nxAntiAliasing == 0,
 		"a Switch 2 game's anti-aliasing, sharpening and speed limit reach the launch (nx), the side's stay");
 	// Settings > Performance > Memory: texture memory, how textures go, the shaders kept, the side's and a game's
-	Check(Launcher{}.nx2.nxTextureMemory == 2 && Launcher{}.nx2.nxGiveBack == 2 && !Launcher{}.nx2.nxKeepShaders,
-		"Switch 2's memory rows start at 2 GB of textures, all after 1 s, shaders let go");
+	Check(Launcher{}.nx2.nxTextureMemory == 3 && Launcher{}.nx2.nxGiveBack == 2 && !Launcher{}.nx2.nxKeepShaders,
+		"Switch 2's memory rows start at 1.5 GB of textures, all after 1 s, shaders let go");
 	for (const char* name : {"nxTextureMemory", "nxGiveBack", "nxKeepShaders"})
 		Check(std::find(switch2Settings.begin(), switch2Settings.end(), name) != switch2Settings.end(), name);
 	sides.nx2.nxTextureMemory = 1;

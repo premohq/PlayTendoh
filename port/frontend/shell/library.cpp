@@ -178,8 +178,37 @@ namespace ps5shell
 			return true;
 		}
 		const std::string& folder = GamesFolder(m_side);
+		// a look for games everywhere going on (discover.cpp): what it is doing
+		if (ps5discover::Busy())
+		{
+			kicker = SystemName(m_side);
+			title = Tr("Looking for games…");
+			text = DiscoverStatus();
+			return true;
+		}
 		kicker = Tr("Welcome");
 		title = Tr("Your games go here");
+		// the console's own games (on a Switch 2, eden/library.h): those it has installed, nothing to put anywhere
+		if (IsSwitch() && ps5eden::kConsoleGames)
+		{
+			// tr: the Switch and Switch 2 Library with no games, where the app runs on a Switch 2
+			text = Tr("The games installed on this system show here, and start as they do from its home screen.");
+			return true;
+		}
+		// the side's folder still its own: anywhere is fine, Playtendeux finds them
+		if (!ps5settings::ChoseGamesFolder(m_settings, SideName(m_side)))
+		{
+			// tr: the Library of a system with no games yet; {0} is the drop folder, /data/playtendeux
+			text = TrF("Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendeux finds them each time it starts and when you plug in a drive. Or choose a folder of your own.",
+				"/data/playtendeux");
+			if (IsSwitch() && !IsSwitch2())
+				text += " " + TrF("You also need your Switch's keys in {0}/keys and firmware in {0}/firmware.", ps5eden::GameFilesFolder());
+			// tr: the empty Library's button: Playtendeux looks on the drives and in /data now
+			buttons = {Tr("Look for games"), Tr("Choose a folder"), Tr("Setup check")};
+			if (Is3ds())
+				buttons.insert(buttons.begin() + 2, Tr("Play from your 3DS")); // Artic Base needs no games here
+			return true;
+		}
 		// tr: {0} is the games folder
 		text = IsRetro() ? TrF("Put this system's games in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too.", folder) : Is3ds() ? TrF("Put your decrypted 3DS games (.3ds, .cci, .cxi, .3dsx, or in .zip, .7z or .rar) in {0}, or choose any folder, such as one on a USB drive.",
 							 folder) :
@@ -187,8 +216,8 @@ namespace ps5shell
 							 folder) :
 			// the Switch 2 side's are Lichii's, with its own keys and firmware: the Setup page's words
 			IsSwitch2() ? TrF("Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder.", ps5eden::ScanFolder(folder)) + " " +
-							  TrF("Put your own prod.keys in {0}/keys. Playtendoh and Lichii do not include keys.", ps5eglantine::DataFolder()) + " " +
-							  TrF("Put your own Switch firmware files in {0}/firmware. Playtendoh and Lichii do not include firmware.", ps5eglantine::DataFolder()) :
+							  TrF("Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys.", ps5eglantine::DataFolder()) + " " +
+							  TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", ps5eglantine::DataFolder()) :
 			// tr: {1} is Eden's game files folder, which has keys/ and firmware/ in it
 			IsSwitch2() ? TrF("Put this system's games in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too.", folder) :
 			IsSwitch() ? TrF("Put your Switch games (.nsp or .xci, each alone or in a folder with its update and DLC) in {0}. You also need your Switch's keys in {1}/keys and firmware in {1}/firmware.",
@@ -227,6 +256,11 @@ namespace ps5shell
 			const std::string& chosen = buttons[std::clamp(m_stateButton, 0, count - 1)];
 			if (chosen == Tr("Setup check"))
 				SetupOpen(false);
+			else if (chosen == Tr("Look for games"))
+			{
+				m_discovery.announce = true;
+				DiscoverStart();
+			}
 			else if (chosen == Tr("Play from your 3DS"))
 			{
 				m_pageFrom = ScreenId::Library;
@@ -441,7 +475,14 @@ namespace ps5shell
 		m_libraryZone = std::max(m_libraryZone, top);
 		if (m_libraryZone == 1 && !filters)
 			m_libraryZone = 2;
+		// from one of the Library's parts to the next (Recently played, the filters, the games): a fresh press only, so a
+		// held Up or Down stops at the end of the part it scrolls through
 		auto zone = [&](int to) {
+			if (press.repeat)
+			{
+				m_feedback.Play(ui::Cue::Edge, true);
+				return;
+			}
 			m_libraryZone = to;
 			m_feedback.Play(ui::Cue::Focus);
 		};
@@ -587,17 +628,18 @@ namespace ps5shell
 					m_feedback.Play(ui::Cue::Focus);
 				}
 			};
+			// held, it goes faster the longer it is held (ui::Stride): a thousand games are seconds away
 			switch (b)
 			{
 			case Button::Up:
 				if (at > 0)
-					move(at - 1);
+					move(at - ui::Stride(press));
 				else if (top < 2)
 					zone(filters ? 1 : 0);
 				else
 					FocusBar();
 				break;
-			case Button::Down: move(at + 1); break;
+			case Button::Down: move(at + ui::Stride(press)); break;
 			default: break;
 			}
 		}

@@ -51,6 +51,7 @@ MENU_FILES = {
     "port/app/usb_devices.cpp",
     "port/ps5/display.h",
     "port/app/lang.cpp",
+    "port/app/prerelease.cpp",
 }
 
 # code: (nplurals, plural expression), as lang.cpp's PluralIndex numbers the forms
@@ -243,7 +244,7 @@ def quote(text):
 def header(code):
     rule = PLURALS[LANGUAGES[code]] if code in LANGUAGES else PLURALS["two"]
     return (
-        "Project-Id-Version: Playtendoh\n"
+        "Project-Id-Version: Playtendeux\n"
         f"Language: {code}\n"
         "MIME-Version: 1.0\n"
         "Content-Type: text/plain; charset=UTF-8\n"

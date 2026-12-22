@@ -6,10 +6,10 @@
 
 <!-- See CONTRIBUTING.md. Tick what applies, and say why for anything left unticked. -->
 
-- [ ] From a branch of my fork, rebased on the newest `PS5-ECAM` branch, fix-up commits squashed
+- [ ] From a branch of my fork, against and rebased on the newest `nightly`, fix-up commits squashed
 - [ ] On docs/ROADMAP.md, or the owner agreed to it in an issue first
 - [ ] Works the same on every side it can, not on one alone
-- [ ] A new or changed emulator is the system's best, from its official upstream, pinned in `tools/deps.json`, run through Playtendoh's own frontend
+- [ ] A new or changed emulator is the system's best, from its official upstream, pinned in `tools/deps.json`, run through Playtendeux's own frontend
 - [ ] No hard-coded side counts or indices (`ps5retro::kSystems`)
 - [ ] On screen: only the design tokens (`port/ui/tokens.json`), in the launcher's existing places and the in-game sheet (`port/app/side_menu.h`); PC preview pictures below
 - [ ] Words in the app's voice (CONTRIBUTING.md, The voice), translated in every `port/lang/*.po`; `tools/lang.py check` passes

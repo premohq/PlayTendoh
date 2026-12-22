@@ -1,0 +1,411 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 11:16:21 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a present watch diagnostic (core
+ 0183)
+
+EDEN_NX2_PRESENT_WATCH=1 logs one line for each frame composited: the layers presented (address, size, format, blending, stack) and the large render targets the frame wrote, in the order first written (draws, skipped draws, clears, the last pixel program; '*' on a presented layer), and its large compute dispatches, with the wall clock (UTC). Yoshi and the Mysterious Book shows most frames smeared, its menu text too, and now and then a frame sharp but without the painted backdrop, sometimes from another moment.
+---
+ .../0183-ps5-present-watch-diagnostic.patch   | 393 ++++++++++++++++++
+ 1 file changed, 393 insertions(+)
+ create mode 100644 tools/eglantine-patches/0183-ps5-present-watch-diagnostic.patch
+
+diff --git a/tools/eglantine-patches/0183-ps5-present-watch-diagnostic.patch b/tools/eglantine-patches/0183-ps5-present-watch-diagnostic.patch
+new file mode 100644
+index 0000000..2ac8b42
+--- /dev/null
++++ b/tools/eglantine-patches/0183-ps5-present-watch-diagnostic.patch
+@@ -0,0 +1,393 @@
++diff --git a/src/video_core/engines/draw_manager.cpp b/src/video_core/engines/draw_manager.cpp
++index b7f1379..053098e 100644
++--- a/src/video_core/engines/draw_manager.cpp
+++++ b/src/video_core/engines/draw_manager.cpp
++@@ -3,6 +3,7 @@
++ 
++ // SPDX-License-Identifier: GPL-2.0-or-later
++ 
+++#include <algorithm>
++ #include <cstring>
++ #include <set>
++ #include <tuple>
++@@ -10,13 +11,34 @@
++ #include "common/settings.h"
++ #include "video_core/dirty_flags.h"
++ #include "video_core/nx2_frame_watch.h"
+++#include "video_core/nx2_present_watch.h"
++ #include "video_core/engines/maxwell_3d.h"
+++#include "video_core/memory_manager.h"
++ #include "video_core/rasterizer_interface.h"
++ #include "video_core/render_trace.h"
++ 
++ namespace Tegra::Engines {
++ namespace {
++ 
+++/// EDEN_NX2_PRESENT_WATCH: the color targets a draw writes (nx2_present_watch.h).
+++void NotePresentTargets(Maxwell3D& maxwell3d) {
+++    if (!VideoCommon::Nx2PresentWatch::Enabled()) [[likely]] {
+++        return;
+++    }
+++    const auto& regs = maxwell3d.regs;
+++    const u64 ps = (u64{regs.pipelines[5].reserved[0] & 0xff} << 32) | regs.pipelines[5].reserved[1];
+++    const u32 count = (std::min)(static_cast<u32>(regs.rt_control.count),
+++                                 static_cast<u32>(Maxwell3D::Regs::NumRenderTargets));
+++    for (u32 index = 0; index < count; ++index) {
+++        const auto& rt = regs.rt[regs.rt_control.Map(index)];
+++        VideoCommon::Nx2PresentWatch::NoteTarget(
+++            VideoCommon::Nx2PresentWatch::Kind::Draw, rt.Address(), rt.width, rt.height,
+++            static_cast<u32>(rt.format), ps, [&](u64 gpu) {
+++                return u64{maxwell3d.GetMemoryManager().GpuToCpuAddress(gpu).value_or(0)};
+++            });
+++    }
+++}
+++
++ void TraceSuppressedDraw(const Maxwell3D& maxwell3d, bool indirect) {
++     if (!VideoCommon::RenderTrace::Enabled()) {
++         return;
++@@ -94,6 +116,18 @@ void Maxwell3D::DrawManager::ProcessMethodCall(Maxwell3D& maxwell3d, u32 method,
++ void Maxwell3D::DrawManager::Clear(Maxwell3D& maxwell3d, u32 layer_count) {
++     if (maxwell3d.ShouldExecute()) {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::Clears);
+++        if (VideoCommon::Nx2PresentWatch::Enabled()) [[unlikely]] {
+++            const auto& clear = maxwell3d.regs.clear_surface;
+++            if ((clear.R || clear.G || clear.B || clear.A) &&
+++                clear.RT < Maxwell3D::Regs::NumRenderTargets) {
+++                const auto& rt = maxwell3d.regs.rt[clear.RT];
+++                VideoCommon::Nx2PresentWatch::NoteTarget(
+++                    VideoCommon::Nx2PresentWatch::Kind::Clear, rt.Address(), rt.width, rt.height,
+++                    static_cast<u32>(rt.format), 0, [&](u64 gpu) {
+++                        return u64{maxwell3d.GetMemoryManager().GpuToCpuAddress(gpu).value_or(0)};
+++                    });
+++            }
+++        }
++         maxwell3d.rasterizer->Clear(layer_count);
++     } else {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::ClearsOff);
++@@ -347,6 +381,7 @@ void Maxwell3D::DrawManager::ProcessDraw(Maxwell3D& maxwell3d, bool draw_indexed
++     UpdateTopology(maxwell3d);
++     if (maxwell3d.ShouldExecute()) {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::Draws);
+++        NotePresentTargets(maxwell3d);
++         maxwell3d.rasterizer->Draw(draw_indexed, instance_count);
++     } else {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::DrawsOff);
++@@ -361,6 +396,7 @@ void Maxwell3D::DrawManager::ProcessDrawIndirect(Maxwell3D& maxwell3d) {
++     if (maxwell3d.ShouldExecute()) {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::Draws);
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::DrawsIndirect);
+++        NotePresentTargets(maxwell3d);
++         maxwell3d.rasterizer->DrawIndirect();
++     } else {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::DrawsOff);
++diff --git a/src/video_core/engines/kepler_compute.cpp b/src/video_core/engines/kepler_compute.cpp
++index ff1cb4c..0137a58 100644
++--- a/src/video_core/engines/kepler_compute.cpp
+++++ b/src/video_core/engines/kepler_compute.cpp
++@@ -25,6 +25,7 @@
++ #include "core/core.h"
++ #include "video_core/gpu_split.h"
++ #include "video_core/nx2_frame_watch.h"
+++#include "video_core/nx2_present_watch.h"
++ #include "video_core/dlss_contract.h"
++ #include "video_core/fire_emblem_upscale.h"
++ #include "video_core/front_qmd.h"
++@@ -818,6 +819,10 @@ bool KeplerCompute::DispatchNativeCompute(const NativeQmdScheduler::Descriptor&
++     bool dispatched = true;
++     try {
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::Dispatches);
+++        VideoCommon::Nx2PresentWatch::NoteDispatch(
+++            regs.code_loc.Address(),
+++            u64{launch_description.grid_dim_x.Value()} * launch_description.block_dim_x.Value(),
+++            u64{launch_description.grid_dim_y.Value()} * launch_description.block_dim_y.Value());
++         rasterizer->DispatchCompute();
++     } catch (const VideoCommon::FireEmblemUpscale::DispatchReplaced&) {
++         return true;
++@@ -1812,6 +1817,10 @@ void KeplerCompute::ProcessLaunch() {
++     memory_manager.ReadBlockUnsafe(launch_desc_loc, &launch_description,
++                                    LaunchParams::NUM_LAUNCH_PARAMETERS * sizeof(u32));
++     VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::Dispatches);
+++    VideoCommon::Nx2PresentWatch::NoteDispatch(
+++        regs.code_loc.Address(),
+++        u64{launch_description.grid_dim_x.Value()} * launch_description.block_dim_x.Value(),
+++        u64{launch_description.grid_dim_y.Value()} * launch_description.block_dim_y.Value());
++     rasterizer->DispatchCompute();
++ }
++ 
++diff --git a/src/video_core/nx2_present_watch.h b/src/video_core/nx2_present_watch.h
++new file mode 100644
++index 0000000..cf0219b
++--- /dev/null
+++++ b/src/video_core/nx2_present_watch.h
++@@ -0,0 +1,220 @@
+++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+++// SPDX-License-Identifier: GPL-3.0-or-later
+++
+++#pragma once
+++
+++#include <algorithm>
+++#include <chrono>
+++#include <cstdlib>
+++#include <mutex>
+++#include <span>
+++#include <string>
+++#include <vector>
+++
+++#include <fmt/format.h>
+++
+++#include "common/common_types.h"
+++#include "common/logging.h"
+++#include "video_core/framebuffer_config.h"
+++
+++// EglantinePS5: EDEN_NX2_PRESENT_WATCH=1 logs one line for each frame the renderer composites:
+++// the layers it presents (address, size, format, blending) and the large render targets the frame
+++// wrote, in the order it first wrote them (draws, those the rasterizer skipped, clears, the last
+++// pixel program), and its large compute dispatches, with the wall clock (UTC) to match a video.
+++// Yoshi and the Mysterious Book (30 Nov) shows most frames smeared, even its menu text, and one or
+++// two frames now and then sharp but without the painted backdrop, sometimes from another moment:
+++// the picture it presents is put together from the wrong images. A '*' marks the target that is a
+++// presented layer.
+++namespace VideoCommon::Nx2PresentWatch {
+++
+++inline bool Enabled() {
+++    static const bool enabled = [] {
+++        const char* const value = std::getenv("EDEN_NX2_PRESENT_WATCH");
+++        return value != nullptr && value[0] != '\0' && value[0] != '0';
+++    }();
+++    return enabled;
+++}
+++
+++/// Targets and dispatches kept per frame (the rest are counted, not listed).
+++constexpr size_t MostTargets = 256;
+++constexpr size_t MostDispatches = 256;
+++/// Listed when at least this share of the largest presented layer (1/denominator).
+++constexpr u64 LargeDenominator = 4;
+++/// Most listed in a line.
+++constexpr size_t ListedTargets = 16;
+++constexpr size_t ListedDispatches = 8;
+++
+++enum class Kind { Draw, Skip, Clear };
+++
+++struct Target {
+++    u64 gpu{};
+++    u64 device{};
+++    u32 width{};
+++    u32 height{};
+++    u32 format{};
+++    u32 draws{};
+++    u32 skipped{};
+++    u32 clears{};
+++    u64 last_ps{};
+++};
+++
+++struct Dispatch {
+++    u64 program{};
+++    u64 threads_x{};
+++    u64 threads_y{};
+++    u32 count{};
+++};
+++
+++struct State {
+++    std::mutex mutex;
+++    std::vector<Target> targets;
+++    std::vector<Dispatch> dispatches;
+++    u64 frame{};
+++};
+++
+++inline State& Get() {
+++    static State state;
+++    return state;
+++}
+++
+++/// A draw, a skipped draw or a clear into the render target at `gpu`. `translate` gives its
+++/// device address (0 when unmapped), asked once a frame for each target.
+++template <typename Translate>
+++void NoteTarget(Kind kind, u64 gpu, u32 width, u32 height, u32 format, u64 pixel_program,
+++                Translate&& translate) {
+++    if (!Enabled() || gpu == 0 || width == 0 || height == 0) [[likely]] {
+++        return;
+++    }
+++    auto& state = Get();
+++    std::scoped_lock lock{state.mutex};
+++    auto it = std::find_if(state.targets.begin(), state.targets.end(), [&](const Target& target) {
+++        return target.gpu == gpu && target.width == width && target.height == height &&
+++               target.format == format;
+++    });
+++    if (it == state.targets.end()) {
+++        if (state.targets.size() >= MostTargets) {
+++            return;
+++        }
+++        state.targets.push_back({gpu, translate(gpu), width, height, format});
+++        it = std::prev(state.targets.end());
+++    }
+++    switch (kind) {
+++    case Kind::Draw:
+++        ++it->draws;
+++        it->last_ps = pixel_program;
+++        break;
+++    case Kind::Skip:
+++        ++it->skipped;
+++        break;
+++    case Kind::Clear:
+++        ++it->clears;
+++        break;
+++    }
+++}
+++
+++/// A compute dispatch of the program at `program` over threads_x by threads_y threads.
+++inline void NoteDispatch(u64 program, u64 threads_x, u64 threads_y) {
+++    if (!Enabled()) [[likely]] {
+++        return;
+++    }
+++    auto& state = Get();
+++    std::scoped_lock lock{state.mutex};
+++    auto it = std::find_if(state.dispatches.begin(), state.dispatches.end(),
+++                           [&](const Dispatch& dispatch) {
+++                               return dispatch.program == program &&
+++                                      dispatch.threads_x == threads_x &&
+++                                      dispatch.threads_y == threads_y;
+++                           });
+++    if (it == state.dispatches.end()) {
+++        if (state.dispatches.size() >= MostDispatches) {
+++            return;
+++        }
+++        state.dispatches.push_back({program, threads_x, threads_y});
+++        it = std::prev(state.dispatches.end());
+++    }
+++    ++it->count;
+++}
+++
+++/// Logs the frame: its presented layers, large targets and large dispatches; starts the next.
+++inline void Present(std::span<const Tegra::FramebufferConfig> framebuffers) {
+++    if (!Enabled()) [[likely]] {
+++        return;
+++    }
+++    std::vector<Target> targets;
+++    std::vector<Dispatch> dispatches;
+++    u64 number;
+++    {
+++        auto& state = Get();
+++        std::scoped_lock lock{state.mutex};
+++        targets.swap(state.targets);
+++        dispatches.swap(state.dispatches);
+++        number = ++state.frame;
+++    }
+++    u64 largest = 0;
+++    std::string line;
+++    for (const auto& layer : framebuffers) {
+++        largest = (std::max)(largest, u64{layer.width} * layer.height);
+++        line += fmt::format(" {:#x}+{:#x} {}x{} f{} b{} s{:#x};", layer.address, layer.offset,
+++                            layer.width, layer.height, static_cast<u32>(layer.pixel_format),
+++                            static_cast<u32>(layer.blending), layer.layer_stack_mask);
+++    }
+++    if (largest == 0) {
+++        largest = u64{1920} * 1080;
+++    }
+++    const auto presented = [&](const Target& target) {
+++        return std::any_of(framebuffers.begin(), framebuffers.end(), [&](const auto& layer) {
+++            return target.device != 0 && target.device == layer.address + layer.offset;
+++        });
+++    };
+++    line += " rts:";
+++    size_t listed = 0;
+++    size_t small = 0;
+++    for (const Target& target : targets) {
+++        const bool large = u64{target.width} * target.height * LargeDenominator >= largest;
+++        if (!presented(target) && (!large || listed >= ListedTargets)) {
+++            ++small;
+++            continue;
+++        }
+++        ++listed;
+++        line += fmt::format(" {}{:#x} {}x{} f{:#x} d{}", presented(target) ? "*" : "",
+++                            target.device != 0 ? target.device : target.gpu, target.width,
+++                            target.height, target.format, target.draws);
+++        if (target.skipped != 0) {
+++            line += fmt::format(" s{}", target.skipped);
+++        }
+++        if (target.clears != 0) {
+++            line += fmt::format(" c{}", target.clears);
+++        }
+++        if (target.last_ps != 0) {
+++            line += fmt::format(" ps{:#x}", target.last_ps);
+++        }
+++        line += ';';
+++    }
+++    if (small != 0) {
+++        line += fmt::format(" +{} others;", small);
+++    }
+++    line += " cs:";
+++    size_t shown = 0;
+++    size_t rest = 0;
+++    for (const Dispatch& dispatch : dispatches) {
+++        if (dispatch.threads_x * dispatch.threads_y * LargeDenominator < largest ||
+++            shown >= ListedDispatches) {
+++            ++rest;
+++            continue;
+++        }
+++        ++shown;
+++        line += fmt::format(" {:#x} {}x{} n{};", dispatch.program, dispatch.threads_x,
+++                            dispatch.threads_y, dispatch.count);
+++    }
+++    if (rest != 0) {
+++        line += fmt::format(" +{} others;", rest);
+++    }
+++    const u64 ms = static_cast<u64>(std::chrono::duration_cast<std::chrono::milliseconds>(
+++                                        std::chrono::system_clock::now().time_since_epoch())
+++                                        .count());
+++    const u64 day_ms = ms % (u64{86400} * 1000);
+++    LOG_INFO(HW_GPU, "nx2 present {} utc {:02}:{:02}:{:02}.{:03} layers:{}", number,
+++             day_ms / 3600000, day_ms / 60000 % 60, day_ms / 1000 % 60, day_ms % 1000, line);
+++}
+++
+++} // namespace VideoCommon::Nx2PresentWatch
++diff --git a/src/video_core/renderer_vulkan/renderer_vulkan.cpp b/src/video_core/renderer_vulkan/renderer_vulkan.cpp
++index 2aee108..771879d 100644
++--- a/src/video_core/renderer_vulkan/renderer_vulkan.cpp
+++++ b/src/video_core/renderer_vulkan/renderer_vulkan.cpp
++@@ -22,6 +22,7 @@
++ #include "core/frontend/graphics_context.h"
++ #include "video_core/capture.h"
++ #include "video_core/nx2_frame_watch.h"
+++#include "video_core/nx2_present_watch.h"
++ #include "video_core/gpu.h"
++ #include "video_core/gpu_split.h"
++ #include "video_core/nx2_profile.h"
++@@ -290,6 +291,7 @@ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebu
++         return;
++     }
++     VideoCommon::Nx2FrameWatch::EndFrame();
+++    VideoCommon::Nx2PresentWatch::Present(framebuffers);
++     const bool trace = Common::DkbFrameTrace::Enabled();
++     const auto entered = trace ? std::chrono::steady_clock::now()
++                                : std::chrono::steady_clock::time_point{};
++diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++index 6cddfcb..9a57107 100644
++--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++@@ -28,6 +28,7 @@
++ 
++ #include "video_core/renderer_vulkan/renderer_vulkan.h"
++ #include "video_core/nx2_frame_watch.h"
+++#include "video_core/nx2_present_watch.h"
++ 
++ #include "common/assert.h"
++ #include "common/dkb_frame_trace.h"
++@@ -1181,6 +1182,18 @@ void RasterizerVulkan::PrepareDraw(bool is_indexed, Func&& draw_func, bool is_in
++         VideoCommon::Nx2FrameWatch::Add(VideoCommon::Nx2FrameWatch::Counter::DrawsSkipped);
++         static std::set<std::tuple<u64, u64, std::string_view>> seen;
++         const auto& regs = maxwell3d->regs;
+++        if (VideoCommon::Nx2PresentWatch::Enabled()) [[unlikely]] {
+++            const u32 count = (std::min)(static_cast<u32>(regs.rt_control.count),
+++                                         static_cast<u32>(Maxwell::NumRenderTargets));
+++            for (u32 index = 0; index < count; ++index) {
+++                const auto& rt = regs.rt[regs.rt_control.Map(index)];
+++                VideoCommon::Nx2PresentWatch::NoteTarget(
+++                    VideoCommon::Nx2PresentWatch::Kind::Skip, rt.Address(), rt.width, rt.height,
+++                    static_cast<u32>(rt.format), 0, [&](u64 gpu) {
+++                        return u64{gpu_memory->GpuToCpuAddress(gpu).value_or(0)};
+++                    });
+++            }
+++        }
++         const u64 vs = (u64{regs.pipelines[1].reserved[0] & 0xff} << 32) | regs.pipelines[1].reserved[1];
++         const u64 ps = (u64{regs.pipelines[5].reserved[0] & 0xff} << 32) | regs.pipelines[5].reserved[1];
++         if (seen.size() < 64 && seen.emplace(vs, ps, reason).second) {

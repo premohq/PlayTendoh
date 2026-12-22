@@ -3,24 +3,28 @@
 // (ingame3ds.cpp) and the Switch's (port/eden/ingame.cpp). What is in them and what the controller does is the
 // same everywhere: the game, its quick actions, then the list. A row is a setting, an action, or a category that
 // opens in place to show its own rows (one open at a time), its current value beside it so most visits need no
-// opening; the list scrolls when an open category makes it longer than its place. With the list, the focused row's
-// help; at the bottom, the controller hints.
+// opening; the list scrolls when an open category makes it longer than its place. With the list, the help of what
+// has the focus; at the bottom, the controller hints.
 //
 // How it is drawn is the launcher's layout's (menu_design.h: Settings > Launcher > In-game menu), a design each:
 //
 //   Classic  one full-height glass sheet against the left edge of the screen over the game (6.0), dimmed more on
-//            the left than on the right, as the launcher's Quick Menu: below, in this file
+//            the left than on the right, as the launcher's Quick Menu, and its list as the launcher's Settings: the
+//            rows on a card (leaving the game on one of its own), a hairline between them, the focus a tint of the
+//            side's colour inside an edge of it, the focused row's help rising in under its label, the row growing to
+//            hold it: below, in this file
 //   Orbit    its dial, the quick actions around it and the game in its middle, the list beside it
 //   Console  as each console's own menu over a game: a page and a dock, a tile and round buttons, two screens, or
 //            the machine its cartridge is in; Orbit's and these are menu_designs.h's
 //
-// The menu reads the controller itself, as the launcher does: Up and Down move (held, they repeat),
-// from the list's ends onto the quick actions; Left and Right move along the quick actions or change
-// a setting; Cross chooses, or opens and closes a category (Right opens it, Left closes it); Circle
-// closes the open category, else the menu. What cannot be undone (leaving the game, loading a state)
-// is held: a ring fills over 600 ms. The focus is a tint of the side's colour with a bar at its left,
-// gliding between rows; on the quick actions, the focused one is filled in that colour. An open
-// category's rows hang off a thin guide line. tools/preview-menu.sh draws it on the PC.
+// The menu reads the controller itself, as the launcher does: Up and Down move (held, they repeat), the list
+// stopping at its ends as the launcher's do, and past the end the quick actions are at (above it, or under it in a
+// dock) a fresh press goes onto them; Left and Right move along the quick actions or change a setting; Cross
+// chooses, or opens and closes a category (Right opens it, Left closes it); Circle closes the open category, else
+// the menu. What cannot be undone (leaving the game, loading a state) is held: a ring fills over 600 ms. The focus
+// glides between rows; on the quick actions, the focused one is filled in the side's colour. An on or off setting
+// is a switch, and an open category's rows hang off a thin guide line, in every design. In a light launcher theme
+// the menus are light (menu_canvas.h's Themed). tools/preview-menu.sh draws it on the PC.
 
 #pragma once
 
@@ -31,6 +35,7 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -84,6 +89,7 @@ namespace ps5menu
 		// machine (the box art on a drawn one without it)
 		ImTextureID media = nullptr;
 		float mediaWidth = 0, mediaHeight = 0;
+		Wordmark wordmark; // Playtendeux's name, at the menu's top, as the launcher's bar has it
 		bool beside = false; // something of the menu's is drawn where Beside puts it, in place of what a design has there
 	};
 
@@ -96,6 +102,8 @@ namespace ps5menu
 		static constexpr float kInsetX = 64, kInnerWidth = 576; // the content's column
 		static constexpr float kTilesTop = 232, kTileHeight = 132, kTileGap = 0;
 		static constexpr float kRowHeight = 56, kPitch = 60, kApart = 26;
+		// what Classic's focused row grows by for its help under its label: a line of it, or two
+		static constexpr float kDescribedLine = 28, kDescribedLines = 52;
 		static constexpr float kListBottom = kY + kHeight - 164;
 		static constexpr float kFooter = kY + kHeight - 100; // the hairline over the hints
 		static constexpr uint64_t kHoldUs = 600000;
@@ -169,8 +177,8 @@ namespace ps5menu
 				m_onTiles = true;
 			m_tile = tiles.empty() ? 0 : std::clamp(m_tile, 0, (int)tiles.size() - 1);
 			int at = Focused(shown);
-			// Orbit's dial: Up and Down (or L1 and R1, as in the launcher) turn it, Right goes on to the list, which goes
-			// round from end to end; Left on a row that is not changed by it, or L1 and R1, come back
+			// Orbit's dial: Up and Down (or L1 and R1, as in the launcher) turn it, Right goes on to the list; Left on a
+			// row that is not changed by it, or L1 and R1, come back
 			const bool dial = m_look == Look::Orbit && !tiles.empty();
 			const uint32_t turn = pressed & (ps5pad::kL1 | ps5pad::kR1);
 			bool left = goLeft, right = goRight;
@@ -193,17 +201,25 @@ namespace ps5menu
 			}
 			else if (up || down)
 			{
+				// as the launcher's lists: no going round from the end to the start. The quick actions are past one end
+				// of it, reached from there with a fresh press (a held button stops at the list's end), and left the way
+				// they were come to: from over the list to its first row, from under it to the row it was on
+				const bool fresh = (pressed & (up ? ps5pad::kUp : ps5pad::kDown)) != 0;
+				const bool under = TilesUnder(m_look);
 				const int last = (int)shown.size() - 1;
 				if (m_onTiles)
 				{
-					m_onTiles = shown.empty();
-					at = down ? 0 : last;
+					if (!shown.empty() && (under ? up : down))
+					{
+						m_onTiles = false;
+						at = under ? at : 0;
+					}
 				}
-				else if (!dial && !tiles.empty() && ((up && at == 0) || (down && at == last)))
-					m_onTiles = true;
-				else if (!shown.empty())
-					at = (at + (down ? 1 : last)) % (last + 1);
-				if (!m_onTiles)
+				else if (!dial && !tiles.empty() && (under ? down && at == last : up && at == 0))
+					m_onTiles = fresh;
+				else if (!shown.empty() && !(up && at == 0) && !(down && at == last))
+					at += down ? 1 : -1;
+				if (!m_onTiles && !shown.empty())
 					m_focus = shown[at].row->id;
 			}
 
@@ -332,7 +348,7 @@ namespace ps5menu
 		// and how it draws a row in focus
 		enum class FocusStyle
 		{
-			Bar,	// a tint of the side's colour with a bar at its left (Classic)
+			Card,	// the list on a card, a tint of the side's colour inside an edge of it (Classic, the launcher's Settings)
 			Pill,	// filled in the words' colour, its words dark (Orbit's Play)
 			Tile,	// each row a tile of glass, the one in focus framed in the side's colour (the page)
 			Ring,	// a ring in the side's colour, a little apart (the row)
@@ -353,6 +369,11 @@ namespace ps5menu
 			case Look::Slot: return {140, 600, 568, 900, 52, 56};
 			default: return {kInsetX, kInnerWidth, tiles ? kTilesTop + kTileHeight + 24 : kTilesTop + 8, kListBottom};
 			}
+		}
+		// Whether a design has the quick actions under the list (a dock, a row of buttons, the second screen's foot)
+		static bool TilesUnder(Look look)
+		{
+			return look == Look::Page || look == Look::Row || look == Look::Row2 || look == Look::Screens || look == Look::Screens2;
 		}
 		static Place BesideOf(Look look)
 		{
@@ -380,16 +401,38 @@ namespace ps5menu
 			const float line = std::max(1.0f, s);
 			const float dt = std::clamp(ImGui::GetIO().DeltaTime, 0.0f, 0.1f);
 			const float kRow = frame.height;
+			const bool lit = LightSheet() && Lightness(c.title) < 0.5f; // (a design that is dark on every theme stays so)
+			const ImU32 track = lit ? Colour(0x0b1220, 0x2e) : Colour(0xffffff, 0x2e);
 			auto box = [&](float x, float y, float w, float h, ImU32 colour, float radius) {
 				draw->AddRectFilled(canvas.At(x, y), canvas.At(x + w, y + h), colour, radius * s);
 			};
+			if (kind == FocusStyle::Card)
+				Grow(scene, dt);
 			// the rows, scrolled so the focused one is in view
-			const std::vector<Shown> shown = Visible(scene.rows);
+			const std::vector<Shown> shown = Visible(scene.rows, true);
 			const int at = Focused(shown);
 			const float listTop = frame.top, room = frame.bottom - frame.top;
 			m_scrollShown += (m_scroll - m_scrollShown) * (m_ringValid ? 1.0f - std::exp(-16.0f * dt) : 1.0f);
 			draw->PushClipRect(canvas.At(frame.x - 64, listTop - 8), canvas.At(frame.x + frame.width + 60, frame.bottom + 8), true);
 
+			// the rows on cards, as the launcher's Settings has them: one for the list, another for what is set apart
+			// (leaving the game), a hairline between two rows of the list
+			for (int first = 0; kind == FocusStyle::Card && first < (int)shown.size();)
+			{
+				int last = first;
+				while (last + 1 < (int)shown.size() && !shown[last + 1].row->apart)
+					last++;
+				const float top = listTop + shown[first].y - m_scrollShown - 6, bottom = listTop + shown[last].y + shown[last].height - m_scrollShown + 6;
+				box(frame.x - 22, top, frame.width + 28, bottom - top, c.row, 20 * corner);
+				draw->AddRect(canvas.At(frame.x - 22, top), canvas.At(frame.x + frame.width + 6, bottom), c.rowEdge, 20 * corner * s, 0, line);
+				for (int i = first; i < last; i++)
+					if (shown[i].depth == 0 && shown[i + 1].depth == 0 && (m_onTiles || (i != at && i + 1 != at)))
+					{
+						const float between = listTop + (shown[i].y + shown[i].height + shown[i + 1].y) / 2 - m_scrollShown;
+						draw->AddLine(canvas.At(frame.x + 4, between), canvas.At(frame.x + frame.width - 10, between), c.line, line);
+					}
+				first = last + 1;
+			}
 			// the focus, gliding to the focused row
 			if (kind == FocusStyle::Tile)
 				for (const Shown& one : shown)
@@ -410,7 +453,7 @@ namespace ps5menu
 				m_ring[0] += (targetX - m_ring[0]) * k;
 				m_ring[1] += (targetY - m_ring[1]) * k;
 				m_ring[2] += (targetWidth - m_ring[2]) * k;
-				m_ring[3] = kRow;
+				m_ring[3] = shown[at].height;
 				m_ringValid = true;
 				const ImU32 tint = shown[at].row->apart ? c.bad : c.accent;
 				DrawFocus(canvas, kind, tint);
@@ -426,7 +469,7 @@ namespace ps5menu
 					int last = i;
 					while (last + 1 < (int)shown.size() && shown[last + 1].depth > 0)
 						last++;
-					const float top = listTop + shown[i].y - m_scrollShown + 8, bottom = listTop + shown[last].y - m_scrollShown + kRow - 8;
+					const float top = listTop + shown[i].y - m_scrollShown + 8, bottom = listTop + shown[last].y + shown[last].height - m_scrollShown - 8;
 					box(frame.x + 4, top, 2, bottom - top, Fade(c.accent, 0.45f), 1);
 				}
 
@@ -434,9 +477,9 @@ namespace ps5menu
 			{
 				const Row& row = *shown[i].row;
 				const float y = listTop + shown[i].y - m_scrollShown;
-				if (y + kRow < listTop - 8 || y > frame.bottom + 8)
+				if (y + shown[i].height < listTop - 8 || y > frame.bottom + 8)
 					continue;
-				if (row.apart)
+				if (row.apart && kind != FocusStyle::Card) // (Classic's has a card of its own)
 					draw->AddLine(canvas.At(frame.x, y - kApart / 2), canvas.At(frame.x + frame.width, y - kApart / 2), Alpha(c.wash, 0x14), line);
 				const bool focused = !m_onTiles && i == at;
 				const bool child = shown[i].depth > 0;
@@ -457,13 +500,13 @@ namespace ps5menu
 				const ImU32 on = kind == FocusStyle::Button || (row.apart && kind == FocusStyle::Pill) ? (row.apart ? Colour(0x1a0505) : c.accentInk) : c.ink;
 				const bool solid = filled && focused;
 				const ImU32 labelColour = solid ? on : row.apart ? c.bad : focused ? c.title : child ? c.copy : c.text;
-				const ImU32 quiet = solid ? Fade(on, 0.8f) : c.copy, faint = solid ? Fade(on, 0.75f) : focused ? c.text : c.faint;
-				const ImU32 mark = solid ? on : c.accent;
+				const ImU32 quiet = solid ? Fade(on, 0.8f) : focused ? c.text : c.copy;
+				const ImU32 mark = solid ? on : c.kicker;
 				const bool category = !row.rows.empty();
 				float right = x + width - 14;
 				if (category)
 				{
-					canvas.Chevron(right - 4, y + kRow / 2, faint, m_open == row.id ? Canvas::Point::Down : Canvas::Point::Right);
+					canvas.Chevron(right - 4, y + kRow / 2, focused ? mark : c.faint, m_open == row.id ? Canvas::Point::Down : Canvas::Point::Right);
 					right -= 28;
 				}
 				// what goes right of the label: a hold's ring, a slider, the value
@@ -479,6 +522,20 @@ namespace ps5menu
 					const char* hold = ps5lang::Tr("Hold");
 					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + (kRow - 28) / 2, quiet, hold, 140, Canvas::Align::Right);
 				}
+				else if (row.setting && (row.value == ps5lang::Tr("On") || row.value == ps5lang::Tr("Off")))
+				{
+					// an on or off setting: a switch, as the launcher's (Shell::DrawToggle's: a 64 by 36 track, its thumb
+					// 28, here at the menus' row height); in a focus of the side's colour, in the ink on it
+					const bool flipped = row.value == ps5lang::Tr("On"), inked = solid && kind == FocusStyle::Button;
+					const float w = 58, h = 32, left = right - w, top = y + (kRow - h) / 2;
+					box(left, top, w, h, flipped ? (inked ? on : c.accent) : solid ? Fade(on, 0.28f) : track, h / 2);
+					if (CurrentAccess().contrast)
+						draw->AddRect(canvas.At(left, top), canvas.At(left + w, top + h), solid ? on : flipped ? Fade(c.accent, 0.9f) : c.focusEdge, h / 2 * s, 0, line);
+					const float knobX = flipped ? left + w - h / 2 : left + h / 2;
+					draw->AddCircleFilled(canvas.At(knobX, top + h / 2), (h / 2 - 4) * s,
+						flipped ? (inked ? c.accent : Colour(0xffffff)) : lit || solid ? Colour(0xffffff) : focused ? Colour(0xd8dde6) : Colour(0xb4bac6), 24);
+					valueLeft = left - 12;
+				}
 				else if (!row.value.empty())
 				{
 					const bool arrows = focused && row.setting;
@@ -488,21 +545,23 @@ namespace ps5menu
 						right -= 22;
 					}
 					const float labelRoom = canvas.Width(labelFont, labelSize, row.label) + 36;
-					const float sliderWidth = row.slider >= 0 ? 150 : 0;
-					// the value has what the label leaves it, and at least a third of the row
-					const float valueRoom = std::max(width * 0.34f, right - x - 20 - labelRoom - sliderWidth);
-					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + (kRow - 28) / 2, faint, row.value, valueRoom,
-											Canvas::Align::Right);
 					if (row.slider >= 0)
 					{
-						// the slider: a thin track, filled in the side's colour to a small knob
-						const float trackRight = valueLeft - 18, trackLeft = trackRight - 128, middle = y + kRow / 2;
+						// the slider, as the launcher's: its track at the right, filled in the side's colour to a white knob,
+						// the value before it
+						const float trackRight = right - 8, trackLeft = trackRight - 150, middle = y + kRow / 2;
 						const float knob = trackLeft + (trackRight - trackLeft) * std::clamp(row.slider, 0.0f, 1.0f);
-						box(trackLeft, middle - 2, trackRight - trackLeft, 4, solid ? Fade(on, 0.25f) : Alpha(c.wash, 0x1c), 2);
-						box(trackLeft, middle - 2, knob - trackLeft, 4, focused ? mark : Fade(c.accent, 0.7f), 2);
-						draw->AddCircleFilled(canvas.At(knob, middle), (focused ? 8 : 6) * s, solid ? on : c.title, 24);
-						valueLeft = trackLeft - 12;
+						box(trackLeft, middle - 3, trackRight - trackLeft, 6, solid ? Fade(on, 0.25f) : track, 3);
+						box(trackLeft, middle - 3, knob - trackLeft, 6, solid ? on : c.accent, 3);
+						draw->AddCircleFilled(canvas.At(knob, middle), 11 * s, solid ? on : Colour(0xffffff), 24);
+						if (!solid && (lit || CurrentAccess().contrast))
+							draw->AddCircle(canvas.At(knob, middle), 11 * s, c.focusEdge, 24, line);
+						right = trackLeft - 16;
 					}
+					// the value has what the label leaves it, and at least a third of the row
+					const float valueRoom = std::max(width * (row.slider >= 0 ? 0.16f : 0.34f), right - x - 20 - labelRoom);
+					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + (kRow - 28) / 2, quiet, row.value, valueRoom,
+											Canvas::Align::Right);
 					if (arrows)
 					{
 						canvas.Chevron(valueLeft - 14, y + kRow / 2, mark, Canvas::Point::Left);
@@ -510,14 +569,19 @@ namespace ps5menu
 					}
 				}
 				canvas.TextFit(labelFont, labelSize, x + 20, y + (child ? (kRow - 28) / 2 : (kRow - 32) / 2), labelColour, row.label, std::max(80.0f, valueLeft - x - 40));
+				// Classic's: its help under the label while it is focused, rising in (and the row it left, going)
+				const float mix = kind != FocusStyle::Card ? 0.0f : row.id == m_grow ? m_growMix : row.id == m_shrink ? m_shrinkMix : 0.0f;
+				if (mix > 0.02f && !row.help.empty())
+					canvas.TextLines(fonts.caption, kCaption, x + 20, y + kRow - 8 + 6 * (1.0f - mix), Fade(row.apart ? c.bad : c.copy, mix * mix),
+						row.help.substr(0, row.help.find('\n')), width - 40, 2);
 			}
 			draw->PopClipRect();
 			// a scroll bar, when the list is longer than its place
-			const float total = shown.empty() ? 0 : shown.back().y + kRow;
+			const float total = shown.empty() ? 0 : shown.back().y + shown.back().height;
 			if (total > room)
 			{
 				const float barTop = listTop + room * m_scrollShown / total, barHeight = room * room / total;
-				box(frame.x + frame.width + (kind == FocusStyle::Bar ? 42 : 14), barTop, 3, barHeight, Alpha(c.wash, 0x40), 1.5f);
+				box(frame.x + frame.width + (kind == FocusStyle::Card ? 48 : 14), barTop, 3, barHeight, Alpha(c.wash, 0x40), 1.5f);
 			}
 		}
 
@@ -546,7 +610,7 @@ namespace ps5menu
 				break;
 			case FocusStyle::Ring:
 			{
-				const float breath = 0.75f + 0.25f * std::sin((float)ImGui::GetTime() * 4.2f);
+				const float breath = Breath();
 				fill(0, Fade(tint, 0.1f), 6 * corner);
 				ring(5, Fade(tint, breath), 10 * corner, 4);
 				ring(9, Fade(tint, 0.22f * breath), 14 * corner, 4);
@@ -559,12 +623,50 @@ namespace ps5menu
 				break;
 			case FocusStyle::Lamp:
 				fill(0, Alpha(c.wash, 0x16), 10 * corner);
+				if (CurrentAccess().contrast)
+					ring(0, tint, 10 * corner, 3 * line / s);
 				break;
 			default:
-				fill(0, Fade(tint, 0.17f), 14 * corner);
-				ring(0, Fade(tint, 0.38f), 14 * corner, line / s);
-				draw->AddRectFilled(canvas.At(x + 6, y + 14), canvas.At(x + 10, y + h - 14), tint, 2 * s);
+				fill(0, Fade(tint, LightSheet() ? 0.12f : 0.17f), 14 * corner);
+				ring(0, Fade(tint, 0.9f), 14 * corner, (CurrentAccess().contrast ? 3.0f : 2.0f) * line / s);
 				break;
+			}
+		}
+
+		// How bright a ring that breathes is; still with Reduce motion
+		static float Breath()
+		{
+			return CurrentAccess().still ? 1.0f : 0.75f + 0.25f * std::sin((float)ImGui::GetTime() * 4.2f);
+		}
+
+		// Classic's focused row's help rises in under its label, as the launcher's rows have it: the row grows to hold it
+		// (one line or two, as measured here) and the one the focus left shrinks back, both gliding (at once with
+		// Reduce motion)
+		void Grow(const Scene& scene, float dt) const
+		{
+			const std::string described = m_onTiles ? std::string() : m_focus;
+			if (described != m_grow)
+			{
+				m_shrink = m_grow;
+				m_shrinkMix = m_growMix;
+				m_grow = described;
+				m_growMix = 0;
+			}
+			const float glide = CurrentAccess().still ? 1.0f : 1.0f - std::exp(-14.0f * dt);
+			m_growMix += (1.0f - m_growMix) * glide;
+			m_shrinkMix -= m_shrinkMix * glide;
+			auto measure = [&](const Row& row, float indent) {
+				if (row.help.empty())
+					return;
+				const std::string first = row.help.substr(0, row.help.find('\n'));
+				m_described[row.id] = scene.canvas.Width(scene.fonts.caption, kCaption, first) > kInnerWidth - indent - 40 ? kDescribedLines : kDescribedLine;
+			};
+			for (const Row& row : scene.rows)
+			{
+				measure(row, 0);
+				if (m_open == row.id)
+					for (const Row& child : row.rows)
+						measure(child, 28);
 			}
 		}
 
@@ -657,12 +759,15 @@ namespace ps5menu
 			// hairline with a soft shadow beyond it
 			const ImVec2 sheetA = canvas.At(kX, kY), sheetB = canvas.At(kX + kWidth, kY + kHeight);
 			draw->AddRectFilledMultiColor({0, sheetA.y}, sheetB, c.sheet, c.sheet, c.sheetFoot, c.sheetFoot);
-			draw->AddRectFilledMultiColor({0, sheetA.y}, canvas.At(kX + kWidth, kY + 420), Fade(c.accent, 0.11f), Fade(c.accent, 0.11f),
+			const float tinted = LightSheet() ? 0.06f : 0.11f;
+			draw->AddRectFilledMultiColor({0, sheetA.y}, canvas.At(kX + kWidth, kY + 420), Fade(c.accent, tinted), Fade(c.accent, tinted),
 				Fade(c.accent, 0.0f), Fade(c.accent, 0.0f));
 			draw->AddRectFilledMultiColor({sheetB.x, sheetA.y}, {sheetB.x + 36 * s, sheetB.y}, Colour(0x000000, 0x50), Colour(0x000000, 0),
 				Colour(0x000000, 0), Colour(0x000000, 0x50));
 			draw->AddLine({sheetB.x, sheetA.y}, {sheetB.x, sheetB.y}, Fade(c.accent, 0.35f), line);
 
+			// Playtendeux's name over it all, as at the launcher's top left
+			canvas.Wordmark(header.wordmark, kInsetX, ps5festive::s_on ? 54 : 34, 26, c.title); // (under Christmas mode's lights)
 			// the game: its cover (or a place for it), its name, its badges and facts
 			constexpr float kCoverX = kInsetX, kCoverY = 72, kCoverBox = 124;
 			float coverWidth = kCoverBox * 0.75f, coverHeight = kCoverBox;
@@ -722,12 +827,12 @@ namespace ps5menu
 				}
 			}
 
-			DrawRows(scene, FrameOf(m_look, !tiles.empty()), FocusStyle::Bar);
+			DrawRows(scene, FrameOf(m_look, !tiles.empty()), FocusStyle::Card);
 
-			// the focused row's help, on two lines at most, under the list: a little smaller, then cut, never clipped
-			// mid-line
+			// a quick action's help, on two lines at most, under the list: a little smaller, then cut, never clipped
+			// mid-line (a row's is under its label)
 			const std::string help = HelpOf(scene);
-			if (!help.empty())
+			if (m_onTiles && !help.empty())
 				canvas.TextLines(fonts.caption, kCaption, kInsetX, kListBottom + 14, c.faint, help, kInnerWidth, 2);
 			// the hints, under a hairline
 			draw->AddLine(canvas.At(kInsetX, kFooter), canvas.At(kInsetX + kInnerWidth, kFooter), Alpha(c.wash, 0x14), line);
@@ -863,7 +968,8 @@ namespace ps5menu
 		{
 			const Row* row;
 			int depth;
-			float y; // from the list's top
+			float y;	  // from the list's top
+			float height; // with the help it shows (Classic's focused row's)
 		};
 
 		// Cross held on a row or quick action that asks for it: what it does once the ring is full
@@ -888,23 +994,35 @@ namespace ps5menu
 			return {id, 1, true};
 		}
 
-		std::vector<Shown> Visible(const std::vector<Row>& rows) const
+		// The rows as they are laid out: Classic's focused one grown for its help, as it will be (drawn: as it is now,
+		// gliding)
+		std::vector<Shown> Visible(const std::vector<Row>& rows, bool drawn = false) const
 		{
+			const Frame frame = FrameOf(m_look, true);
+			auto grown = [&](const Row& row) {
+				if (m_look != Look::Classic || row.help.empty())
+					return 0.0f;
+				const auto known = m_described.find(row.id);
+				const float room = known != m_described.end() ? known->second : kDescribedLine;
+				if (!drawn)
+					return !m_onTiles && row.id == m_focus ? room : 0.0f;
+				return room * (row.id == m_grow ? m_growMix : row.id == m_shrink ? m_shrinkMix : 0.0f);
+			};
 			std::vector<Shown> shown;
-			const float pitch = FrameOf(m_look, true).pitch;
 			float y = 0;
+			auto add = [&](const Row& row, int depth) {
+				const float height = frame.height + grown(row);
+				shown.push_back({&row, depth, y, height});
+				y += height + frame.pitch - frame.height;
+			};
 			for (const Row& row : rows)
 			{
 				if (row.apart && !shown.empty())
 					y += kApart;
-				shown.push_back({&row, 0, y});
-				y += pitch;
+				add(row, 0);
 				if (!row.rows.empty() && m_open == row.id)
 					for (const Row& child : row.rows)
-					{
-						shown.push_back({&child, 1, y});
-						y += pitch;
-					}
+						add(child, 1);
 			}
 			return shown;
 		}
@@ -926,10 +1044,10 @@ namespace ps5menu
 			if (m_onTiles)
 				return;
 			const Frame frame = FrameOf(m_look, m_tilesShown);
-			const float room = frame.bottom - frame.top, total = shown.back().y + frame.height;
-			// the focused row, and the one after it where there is one, in view
+			const float room = frame.bottom - frame.top, total = shown.back().y + shown.back().height;
+			// the focused row with its help, and the one after it where there is one, in view
 			const float top = shown[at].y - (at > 0 ? frame.pitch * 0.5f : 0.0f);
-			const float bottom = shown[at].y + frame.height + (at + 1 < (int)shown.size() ? frame.pitch * 0.5f : 0.0f);
+			const float bottom = shown[at].y + shown[at].height + (at + 1 < (int)shown.size() ? frame.pitch * 0.5f : 0.0f);
 			if (top < m_scroll)
 				m_scroll = top;
 			if (bottom > m_scroll + room)
@@ -954,6 +1072,11 @@ namespace ps5menu
 		mutable float m_scrollShown = 0;
 		mutable float m_ring[4] = {};
 		mutable bool m_ringValid = false;
+		// Classic's focused row's help risen in under its label (Grow): the row it is in growing, the one it left
+		// shrinking, and each row's room for it as last measured (a line or two)
+		mutable std::string m_grow, m_shrink;
+		mutable float m_growMix = 1.0f, m_shrinkMix = 0.0f;
+		mutable std::map<std::string, float> m_described;
 		mutable float m_turn = 0; // Orbit's dial's turn, in quick actions
 		mutable bool m_ringSeen = false;
 	};

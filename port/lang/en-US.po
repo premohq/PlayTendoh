@@ -1,13 +1,13 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Playtendoh\n"
+"Project-Id-Version: Playtendeux\n"
 "Language: en-US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: port/app/buttons_menu.h:271 port/app/buttons_menu.h:275 port/frontend/shell/pages.cpp:897 port/frontend/shell/pages.cpp:904
+#: port/app/buttons_menu.h:271 port/app/buttons_menu.h:275 port/frontend/shell/pages.cpp:899 port/frontend/shell/pages.cpp:906
 #, menu
 msgid "Cancelled. Nothing changed."
 msgstr "Canceled. Nothing changed."
@@ -29,17 +29,17 @@ msgstr "Tower defense"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:208 port/eden/ingame.cpp:89 port/frontend/shell/settings.cpp:81
+#: port/app/ingame.cpp:211 port/eden/ingame.cpp:92 port/frontend/shell/settings.cpp:83
 #, menu
 msgid "Nearest neighbour"
 msgstr "Nearest neighbor"
 
-#: port/app/ingame3ds.cpp:677 port/frontend/shell/settings.cpp:659
+#: port/app/ingame3ds.cpp:691 port/frontend/shell/settings.cpp:685
 #, menu
 msgid "Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too."
 msgstr "Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colors of a tube TV, Curved CRT its rounded glass too."
 
-#: port/app/ingame3ds.cpp:822
+#: port/app/ingame3ds.cpp:847
 #, menu
 msgid "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapped too."
 msgstr "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapped too."
@@ -49,71 +49,71 @@ msgstr "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapp
 msgid "Centre pad"
 msgstr "Center pad"
 
-#: port/frontend/shell/hub.cpp:230 port/frontend/shell/shell.cpp:2327
+#: port/frontend/shell/hub.cpp:231 port/frontend/shell/shell.cpp:2495
 msgid "Favourite"
 msgstr "Favorite"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:813
+#: port/frontend/shell/library.cpp:855
 msgid "Favourites"
 msgstr "Favorites"
 
-#: port/frontend/shell/library.cpp:880
+#: port/frontend/shell/library.cpp:922
 msgid "Press Options on a game and choose Favourite to add it here."
 msgstr "Press Options on a game and choose Favorite to add it here."
 
-#: port/frontend/shell/pages.cpp:1097
+#: port/frontend/shell/pages.cpp:1099
 msgid "Cancelling and removing copied files…"
 msgstr "Canceling and removing copied files…"
 
-#: port/frontend/shell/pages.cpp:1102
+#: port/frontend/shell/pages.cpp:1104
 msgid "Cancelling and restoring the previous install…"
 msgstr "Canceling and restoring the previous install…"
 
-#: port/frontend/shell/pages.cpp:1284
+#: port/frontend/shell/pages.cpp:1288
 msgid "Cancelled. The copied files and any earlier copy were removed. Install it again to play. Saves are kept."
 msgstr "Canceled. The copied files and any earlier copy were removed. Install it again to play. Saves are kept."
 
-#: port/frontend/shell/pages.cpp:1286
+#: port/frontend/shell/pages.cpp:1290
 msgid "Cancelled. The previous install is unchanged."
 msgstr "Canceled. The previous install is unchanged."
 
-#: port/frontend/shell/settings.cpp:172
+#: port/frontend/shell/settings.cpp:174
 msgid "Frosted glass over each system's colours."
 msgstr "Frosted glass over each system's colors."
 
-#: port/frontend/shell/settings.cpp:687
+#: port/frontend/shell/settings.cpp:716
 msgid "Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 msgstr "Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbor keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 
-#: port/frontend/shell/settings.cpp:769
+#: port/frontend/shell/settings.cpp:842
 msgid "Shows the 3DS's 3D for red and cyan glasses, with the 3D slider all the way up. Colours change with it. Applies to the next game."
 msgstr "Shows the 3DS's 3D for red and cyan glasses, with the 3D slider all the way up. Colors change with it. Applies to the next game."
 
-#: port/frontend/shell/settings.cpp:1568
+#: port/frontend/shell/settings.cpp:1701
 msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change."
 msgstr "The launcher's colors, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colors too; games don't change."
 
-#: port/frontend/shell/settings.cpp:1640
+#: port/frontend/shell/settings.cpp:1773
 msgid "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."
 msgstr "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colors."
 
-#: port/frontend/shell/settings.cpp:1645
+#: port/frontend/shell/settings.cpp:1778
 msgid "A row of filters above the list."
 msgstr "A row of filters above the list."
 
-#: port/frontend/shell/settings.cpp:1646
+#: port/frontend/shell/settings.cpp:1779
 msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
 msgstr "Filters above the list: All, Recently added (last 30 days), Favorites, and for Wii U, Graphic packs on. Off: just Sort and Search."
 
-#: port/frontend/shell/shell.cpp:2327
+#: port/frontend/shell/shell.cpp:2495
 msgid "Not a favourite"
 msgstr "Not a favorite"
 
-#: port/frontend/shell/shell.cpp:2820
+#: port/frontend/shell/shell.cpp:3003
 msgid "Added to Favourites"
 msgstr "Added to Favorites"
 
-#: port/frontend/shell/shell.cpp:2820
+#: port/frontend/shell/shell.cpp:3003
 msgid "Removed from Favourites"
 msgstr "Removed from Favorites"

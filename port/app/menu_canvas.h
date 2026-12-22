@@ -11,9 +11,11 @@
 #include "festive.h"
 #include "keyboard.h"
 #include "lang.h"
-#include "paths.h"
-#include "../ui/text.h"
+#include "menu_access.h"
 #include "menu_theme.h"
+#include "paths.h"
+#include "prerelease.h"
+#include "../ui/text.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -154,11 +156,41 @@ namespace ps5menu
 		return 0.2126f * linear(colour & 255) + 0.7152f * linear(colour >> 8 & 255) + 0.0722f * linear(colour >> 16 & 255);
 	}
 
+	// A palette as High contrast has it (Settings > Accessibility, app/menu_access.h): panels solid, text
+	// and edges at full strength, the scrim behind a sheet darker
+	inline Palette Contrasted(Palette p)
+	{
+		// each only made stronger (a light sheet's rows are near solid already)
+		auto alpha = [](ImU32 colour, unsigned a) {
+			a = std::max(a, (unsigned)((colour >> IM_COL32_A_SHIFT) & 255));
+			return (colour & ~IM_COL32_A_MASK) | ((ImU32)a << IM_COL32_A_SHIFT);
+		};
+		p.copy = alpha(p.copy, 0xff);
+		p.faint = alpha(p.faint, 0xd0);
+		p.line = alpha(p.line, 0x55);
+		p.panel = alpha(p.panel, 0xff);
+		p.panelEdge = alpha(p.panelEdge, 0x70);
+		p.row = alpha(p.row, 0x24);
+		p.rowEdge = alpha(p.rowEdge, 0x70);
+		p.focus = alpha(p.focus, 0x30);
+		p.dim = alpha(p.dim, 0xe0);
+		p.sheet = alpha(p.sheet, 0xff);
+		p.sheetFoot = alpha(p.sheetFoot, 0xff);
+		return p;
+	}
+
+	// Whether the menus are drawn light: the theme's words are dark
+	inline bool LightSheet()
+	{
+		return Lightness(ui::tokens::kText) < 0.5f;
+	}
+
 	// A side's colours in the launcher's theme: its tokens as the theme set them (ui/theme.h; Eden's program
 	// has them from the session the launcher leaves it: menu_theme.h), so the menus over a game look as the
 	// launcher did, a light theme's sheet light with dark words. accent and accentInk are the kit's colours
 	// (tokens.h: R in the lowest byte, as ImGui's); on a light ground what is written on the side's colour is
-	// white where its own dark would not read. With the tokens as tokens.json has them, this is Side's.
+	// white where its own dark would not read. With the tokens as tokens.json has them, this is Side's. In High contrast,
+	// Contrasted.
 	inline Palette Themed(uint32_t accent, uint32_t accentInk)
 	{
 		using namespace ui::tokens;
@@ -168,10 +200,10 @@ namespace ps5menu
 				out |= (uint32_t)((a >> shift & 255) + ((float)(b >> shift & 255) - (a >> shift & 255)) * t + 0.5f) << shift;
 			return out;
 		};
-		const bool light = Lightness(kText) < 0.5f;
-		const ImU32 onAccent = light && Lightness(accent) < 0.6f ? 0xffffffffu : accentInk;
-		return {kText, kText, kText2, accent, accent, kLine, Alpha(kInk1, 0xeb), kGlassEdge, kGlass, kGlassEdge, kGlass2, kFocus, kScrim,
+		const ImU32 onAccent = LightSheet() && Lightness(accent) < 0.6f ? 0xffffffffu : accentInk;
+		const Palette p{kText, kText, kText2, accent, accent, kLine, Alpha(kInk1, 0xeb), kGlassEdge, kGlass, kGlassEdge, kGlass2, kFocus, kScrim,
 			kInk0, kText3, onAccent, kBad, kGood, Alpha(mix(kInk1, kInk2, 0.3f), 0xee), Alpha(kInk0, 0xf6), Alpha(kText, 0xff)};
+		return CurrentAccess().contrast ? Contrasted(p) : p;
 	}
 	// The same side at night, whatever the theme: for what is dark on every theme (Orbit's dial, the machine a cartridge
 	// is in) or over the dimmed game. A light theme's darker accent is lifted, to read on it
@@ -185,12 +217,39 @@ namespace ps5menu
 			const float part = (float)(c.accent >> shift & 255);
 			accent |= (uint32_t)(part + (255 - part) * 0.28f) << (16 - shift);
 		}
-		return Side(accent, 0x0a0f1b);
+		const Palette p = Side(accent, 0x0a0f1b);
+		return CurrentAccess().contrast ? Contrasted(p) : p;
 	}
 	constexpr Palette kBlue = Side(0x5aa9ff, 0x071a33);
 	constexpr Palette kGold = Side(0xf4b63f, 0x2a1a02);
 	constexpr Palette kGreen = Side(0x7ed957, 0x0c2606); // the DS side's melon green
 	constexpr Palette kRed = Side(0xf2434f, 0x2e0508);   // the Switch side's (port/eden/ingame.h)
+
+	// A pre-release's watermark (app/prerelease.h), every frame, over everything: its words in capitals, in the
+	// badges' type (18 SemiBold, the launcher's overline) and text-2, on the scrim with a chip's corners, in the
+	// screen's bottom-left corner, as the launcher draws it. No words (a release): nothing.
+	inline void DrawWatermark(ImDrawList* draw, ImFont* font, float scale, const std::string& words)
+	{
+		if (!draw || !font || words.empty())
+			return;
+		const std::string text = ui::Upper(words, ps5lang::Current() == "tr");
+		const ImVec2 size = font->CalcTextSizeA(18 * scale, FLT_MAX, 0.0f, text.c_str());
+		const float height = ImGui::GetIO().DisplaySize.y, margin = ps5prerelease::kMargin * scale;
+		const float padX = ps5prerelease::kPadX * scale, padY = ps5prerelease::kPadY * scale;
+		const ImVec2 corner{margin, height - margin - size.y - 2 * padY};
+		draw->AddRectFilled(corner, {corner.x + size.x + 2 * padX, height - margin}, Colour(0x03050a, 0x9e), 12 * scale);
+		draw->AddText(font, 18 * scale, {corner.x + padX, corner.y + padY}, Colour(0xf5f7fb, 0xb3), text.c_str());
+	}
+
+	// Playtendeux's name as the launcher draws it (Shell::DrawWordmark, tools/render-presentation.py): Play, a white
+	// shape tinted to the text's colour, and tendeux in its own colours (assets/ui/wordmark.png and
+	// wordmark-colour.png, the same size). Each menu makes the two pictures its own way.
+	struct Wordmark
+	{
+		ImTextureID play = nullptr, letters = nullptr;
+	};
+	inline constexpr float kWordmarkAspect = 1065.0f / 226.0f;
+	inline constexpr int kWordmarkWidth = 533, kWordmarkHeight = 113; // the size each menu loads it at
 
 	// The type styles the menus use, each a font made at its size
 	struct Fonts
@@ -277,12 +336,12 @@ namespace ps5menu
 			static std::unordered_map<Key, Lines, Hash> kept;
 			if (kept.size() > 512)
 				kept.clear();
-			auto [at, added] = kept.try_emplace(Key{font, size, width, text});
+			auto [at, added] = kept.try_emplace(Key{font, Grown(size), width, text});
 			Lines& lines = at->second;
 			if (added)
 			{
 				const std::u32string shaped = Shaped(font, ui::Decode(text));
-				const float unit = size / font->FontSize;
+				const float unit = Grown(size) / font->FontSize;
 				lines.rtl = ui::RightToLeftParagraph(shaped, ps5lang::RightToLeft());
 				lines.logical = ui::BreakLines(shaped, width, [&](char32_t c) { return c == 0x200b ? 0.0f : font->GetCharAdvance((ImWchar)c) * unit; });
 				for (const std::u32string& line : lines.logical)
@@ -293,7 +352,7 @@ namespace ps5menu
 
 		float Measure(ImFont* font, float size, const std::string& drawn) const
 		{
-			return font->CalcTextSizeA(size * scale, FLT_MAX, 0.0f, drawn.c_str()).x / scale;
+			return font->CalcTextSizeA(Grown(size) * scale, FLT_MAX, 0.0f, drawn.c_str()).x / scale;
 		}
 
 		float Width(ImFont* font, float size, const std::string& text) const
@@ -330,7 +389,7 @@ namespace ps5menu
 			for (size_t i = 0; i < drawn.size(); i++)
 			{
 				const float at = rtl && wrap > 0 ? x + wrap - Measure(font, size, drawn[i]) : x;
-				draw->AddText(font, size * scale, At(at, y + size * (float)i), colour, drawn[i].c_str());
+				draw->AddText(font, Grown(size) * scale, At(at, y + Grown(size) * (float)i), colour, drawn[i].c_str());
 			}
 		}
 
@@ -345,16 +404,19 @@ namespace ps5menu
 		// breathing a little (±6 % over 2.4 s) and glowing in the side's colour
 		void Ring(float x, float y, float width, float height, float radius, float time) const
 		{
-			const float breath = 0.94f + 0.06f * std::sin(time * 6.2831853f / 2.4f);
+			// still with Reduce motion, thicker with High contrast (app/menu_access.h)
+			const Access& access = CurrentAccess();
+			const float breath = access.still ? 1.0f : 0.94f + 0.06f * std::sin(time * 6.2831853f / 2.4f);
+			const float thick = access.contrast ? 1.6f : 1.0f;
 			for (int glow = 3; glow >= 1; glow--)
 			{
 				const float out = 4.0f + 5.0f * glow;
 				draw->AddRect(At(x - out, y - out), At(x + width + out, y + height + out), Fade(colours.accent, 0.06f * breath),
 					(radius + out) * scale, 0, 5 * scale);
 			}
-			draw->AddRect(At(x - 2, y - 2), At(x + width + 2, y + height + 2), Fade(colours.ink, 0.9f), (radius + 2) * scale, 0, 4 * scale);
-			draw->AddRect(At(x - 5.5f, y - 5.5f), At(x + width + 5.5f, y + height + 5.5f), Fade(colours.focusEdge, breath),
-				(radius + 5.5f) * scale, 0, 3.5f * scale);
+			draw->AddRect(At(x - 2, y - 2), At(x + width + 2, y + height + 2), Fade(colours.ink, 0.9f), (radius + 2) * scale, 0, 4 * thick * scale);
+			draw->AddRect(At(x - 5.5f * thick, y - 5.5f * thick), At(x + width + 5.5f * thick, y + height + 5.5f * thick), Fade(colours.focusEdge, breath),
+				(radius + 5.5f * thick) * scale, 0, 3.5f * thick * scale);
 		}
 
 		// A card: glass at rest; brighter glass in the ring when focused
@@ -371,7 +433,7 @@ namespace ps5menu
 		{
 			if (wrap <= 0 && Plain(text))
 			{
-				draw->AddText(font, size * scale, At(x, y), colour, text.c_str());
+				draw->AddText(font, Grown(size) * scale, At(x, y), colour, text.c_str());
 				return;
 			}
 			const Lines lines = Break(font, size, text, std::max(0.0f, wrap));
@@ -486,8 +548,8 @@ namespace ps5menu
 				return x + Width(font, size, text);
 			}
 			Letters(text, [&](const std::string& letter) {
-				draw->AddText(font, size * scale, At(x, y), colour, letter.c_str());
-				x += font->CalcTextSizeA(size * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + tracking;
+				draw->AddText(font, Grown(size) * scale, At(x, y), colour, letter.c_str());
+				x += font->CalcTextSizeA(Grown(size) * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + tracking;
 			});
 			return x - tracking;
 		}
@@ -499,7 +561,7 @@ namespace ps5menu
 			const std::string text = ui::Upper(words, ps5lang::Current() == "tr");
 			float width = 24 + (dot ? 22 : 0);
 			if (Spaced(text))
-				Letters(text, [&](const std::string& letter) { width += font->CalcTextSizeA(kChip * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + 1.5f; });
+				Letters(text, [&](const std::string& letter) { width += font->CalcTextSizeA(Grown(kChip) * scale, FLT_MAX, 0.0f, letter.c_str()).x / scale + 1.5f; });
 			else
 				width += Width(font, kChip, text) + 1.5f;
 			draw->AddRectFilled(At(x, y), At(x + width, y + 34), fill, 10 * scale);
@@ -694,6 +756,19 @@ namespace ps5menu
 				}
 				draw->AddPolyline(base, 24, colour, ImDrawFlags_Closed, thick);
 			}
+		}
+
+		// Playtendeux's name, Play in the text's colour (white on a dark ground, ink on a light one); its width
+		float Wordmark(const ps5menu::Wordmark& mark, float x, float centreY, float height, ImU32 text) const
+		{
+			if (!mark.play)
+				return 0;
+			const float width = height * kWordmarkAspect;
+			const ImVec2 a = At(x, centreY - height / 2), b = At(x + width, centreY + height / 2);
+			draw->AddImage(mark.play, a, b, {0, 0}, {1, 1}, text);
+			if (mark.letters)
+				draw->AddImage(mark.letters, a, b);
+			return width;
 		}
 
 		// Hold to confirm: a ring that fills from the top over the hold

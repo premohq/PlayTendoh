@@ -30,15 +30,18 @@ press right
 wait 30
 shot across-second
 press right                   # System
-press cross                   # the games' volume, a slider, beside it
+press down cross              # the games' volume, a slider, beside it
 wait 30
 shot across-slider
 press circle
-press down down down cross    # the remote touch screen's page (PREVIEW_REMOTE=1: its code)
+press down down down down cross # the remote touch screen's page (PREVIEW_REMOTE=1: its code)
 wait 30
 shot across-remote
 press circle
-press right right right right right # Launcher
+press right right right right right # Accessibility
+wait 30
+shot across-accessibility
+press right                   # Launcher
 wait 30
 shot across-launcher
 press cross                   # Theme's values, beside it
@@ -50,6 +53,9 @@ press cross
 wait 25
 shot across-sub
 press circle
+press right                   # Finding games
+wait 30
+shot across-finding
 press right right right right right right right right # About
 wait 30
 shot across-about

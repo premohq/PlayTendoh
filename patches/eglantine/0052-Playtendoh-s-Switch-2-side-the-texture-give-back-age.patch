@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Tue, 24 Nov 2026 03:50:15 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the texture give-back ages images
+ by time while no frame is drawn (core 0154)
+
+At Ocarina of Time's Castle Town load the frame count stood still and the give-back deleted nothing 6 times in 10 while the pool ran out. With no frame for 2 s or more, images the last drawn frame used count as old enough (never the current frame's).
+---
+ ...ages-by-time-while-no-frame-is-drawn.patch | 66 +++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+ create mode 100644 tools/eglantine-patches/0154-ps5-give-back-ages-by-time-while-no-frame-is-drawn.patch
+
+diff --git a/tools/eglantine-patches/0154-ps5-give-back-ages-by-time-while-no-frame-is-drawn.patch b/tools/eglantine-patches/0154-ps5-give-back-ages-by-time-while-no-frame-is-drawn.patch
+new file mode 100644
+index 0000000..52fa0cc
+--- /dev/null
++++ b/tools/eglantine-patches/0154-ps5-give-back-ages-by-time-while-no-frame-is-drawn.patch
+@@ -0,0 +1,66 @@
++The texture cache's give-back (CollectNow, asked for while a write of the game's memory waits for a block) takes images unused for 2+ frames. While no frame is drawn (a loading screen) the frame count stands still and nothing ages: at Ocarina of Time's Castle Town load on a base PS5 the give-back found 100 MiB of 1.2 GiB unused for 2+ frames (all GPU-written, kept) and deleted nothing 6 times in 10 while the pool ran out, then 180 MiB once a single frame was drawn (24 Nov). With no frame counted for 2 s or more, the images the last drawn frame used count as old enough too (age 1: never what the current frame used). The give-back's log says how long no frame was drawn.
++
++diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
++index 21ae084..ab85d92 100644
++--- a/src/video_core/texture_cache/texture_cache.h
+++++ b/src/video_core/texture_cache/texture_cache.h
++@@ -1366,6 +1366,21 @@ size_t TextureCache<P>::CollectNow(size_t passes, u64 emergency_frames, u64 emer
++         });
++         return bucket;
++     };
+++    // EglantinePS5: no frame drawn for 2 s or more (a loading screen): images the last drawn frame
+++    // used count as old enough too. The frame count stands still while a load runs, so nothing
+++    // aged: at Ocarina of Time's Castle Town load the give-back found 100 MiB of 1.2 GiB unused
+++    // for 2+ frames (all GPU-written, kept) and deleted nothing 6 times in 10 while the pool ran
+++    // out, then 180 MiB once a single frame was drawn (24 Nov). Deleting clears an image's bindings
+++    // and its memory waits for the GPU, as at any age.
+++    const s64 since_frame_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+++                                   std::chrono::steady_clock::now().time_since_epoch())
+++                                   .count() -
+++                               frame_counted_ms.load(std::memory_order_relaxed);
+++    const bool standing_still =
+++        emergency_frames > 1 && frame_counted_ms.load(std::memory_order_relaxed) != 0 && since_frame_ms >= 2000;
+++    if (standing_still) {
+++        emergency_frames = 1;
+++    }
++     const bool measure = emergency_frames != 0;
++     Bucket all, old_short, old_long;
++     if (measure) {
++@@ -1407,10 +1422,11 @@ size_t TextureCache<P>::CollectNow(size_t passes, u64 emergency_frames, u64 emer
++         s64 last = logged_at.load(std::memory_order_relaxed);
++         if (now - last >= 1000 && logged_at.compare_exchange_strong(last, now, std::memory_order_relaxed)) {
++             LOG_INFO(HW_GPU,
++-                     "EDEN_TC_GIVE_BACK{} deleted {} images ({} MiB) of {} ({} MiB, {} GPU-written {} MiB); "
+++                     "EDEN_TC_GIVE_BACK{}{} deleted {} images ({} MiB) of {} ({} MiB, {} GPU-written {} MiB); "
++                      "unused {}+ frames {} ({} MiB: {} GPU-written {} MiB, {} costly {} MiB, {} plain {} "
++                      "MiB, {} decoding), 10+ frames {} ({} MiB, {} GPU-written {} MiB); frame {}",
++                      EmergencyTarget == ~u64{0} ? " (full sweep)" : "",
+++                     standing_still ? fmt::format(" (no frame for {} ms)", since_frame_ms) : std::string{},
++                      deleted, (used_before - std::min(used_before, total_used_memory)) >> 20,
++                      all.images, all.bytes >> 20, all.written, all.written_bytes >> 20,
++                      emergency_frames, old_short.images, old_short.bytes >> 20, old_short.written,
++@@ -1912,6 +1928,10 @@ void TextureCache<P>::TickFrame() {
++ 
++     runtime.TickFrame();
++     ++frame_tick;
+++    frame_counted_ms.store(std::chrono::duration_cast<std::chrono::milliseconds>(
+++                               std::chrono::steady_clock::now().time_since_epoch())
+++                               .count(),
+++                           std::memory_order_relaxed);
++ 
++     if constexpr (IMPLEMENTS_ASYNC_DOWNLOADS) {
++         for (auto& buffer : async_buffers_death_ring) {
++diff --git a/src/video_core/texture_cache/texture_cache_base.h b/src/video_core/texture_cache/texture_cache_base.h
++index 9c61bb2..1aec460 100644
++--- a/src/video_core/texture_cache/texture_cache_base.h
+++++ b/src/video_core/texture_cache/texture_cache_base.h
++@@ -1019,6 +1019,9 @@ private:
++     u64 modification_tick = 0;
++     u64 frame_tick = 0;
++     u64 emergency_age = 0; ///< EglantinePS5: CollectNow's, for its passes only
+++    /// EglantinePS5: when the last frame was counted (steady clock, ms), for CollectNow while no
+++    /// frame is drawn
+++    std::atomic<s64> frame_counted_ms{0};
++ 
++     Common::ThreadWorker texture_decode_worker{1, "TextureDecoder", {},
++                                                Common::ThreadPlacement::Efficiency};

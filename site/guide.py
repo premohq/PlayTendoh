@@ -6,7 +6,8 @@ library only (site/build.py calls build()).
 Each page is Markdown with what the guide needs and nothing more: headings (an id of its own as
 `## Title {#id}`, else one made from the title), paragraphs, **bold**, *italics*, `code`, links, lists
 (numbered or not, nested by indenting), fenced code, tables, `---`, and GitHub's notes (`> [!NOTE]`,
-`[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`). A link to another page is written `install.md`
+`[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), and pictures on a line of their own
+(`![caption](img/name.jpg)`, from site/guide/img). A link to another page is written `install.md`
 (it works on GitHub too) and becomes `install.html`. A line `<!-- firmware-picker -->` is Get started's
 picker: a firmware and a disc drive in, that console's way in, HEN and steps out (site/guide.js, from
 guide/firmware.json); on GitHub it is a comment, and the table after it says the same.
@@ -24,6 +25,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 
 SITE = os.path.dirname(os.path.abspath(__file__))
@@ -31,7 +33,7 @@ REPO_ROOT = os.path.dirname(SITE)
 SOURCE = os.path.join(SITE, "guide")
 SETUP = os.path.join(REPO_ROOT, "port/frontend/shell/setup.cpp")
 DISCORD = "https://discord.gg/grrqkv4xWw"
-REPO = "https://github.com/premohq/PlayTendoh"
+REPO = "https://github.com/premohq/Playtendeux"
 
 # (page, its name in the sidebar, its group[, the step it is a choice of]); the first group's pages are
 # the numbered steps
@@ -42,16 +44,17 @@ PAGES = [
     ("youtube", "The YouTube app", "Set up", "get-started"),
     ("blu-ray", "A Blu-ray disc", "Set up", "get-started"),
     ("jailbreak", "Jailbreak and HEN", "Set up"),
-    ("install", "Install Playtendoh", "Set up"),
+    ("install", "Install Playtendeux", "Set up"),
     ("setup-check", "The first start", "Set up"),
     ("files", "Where your files go", "Set up"),
-    ("wii-u", "Wii U", "Your systems"),
-    ("3ds", "Nintendo 3DS", "Your systems"),
-    ("ds", "Nintendo DS", "Your systems"),
-    ("switch", "Nintendo Switch", "Your systems"),
-    ("switch-2", "Switch 2", "Your systems"),
-    ("gamecube-wii", "GameCube and Wii", "Your systems"),
-    ("classics", "The classics", "Your systems"),
+    ("using", "Using Playtendeux", "Playing"),
+    ("wii-u", "Wii U", "Playing"),
+    ("3ds", "Nintendo 3DS", "Playing"),
+    ("ds", "Nintendo DS", "Playing"),
+    ("switch", "Nintendo Switch", "Playing"),
+    ("switch-2", "Switch 2", "Playing"),
+    ("gamecube-wii", "GameCube and Wii", "Playing"),
+    ("classics", "The classics", "Playing"),
     ("updating", "Updating", "When something's wrong"),
     ("troubleshooting", "Troubleshooting", "When something's wrong"),
     ("help", "Getting help", "When something's wrong"),
@@ -63,6 +66,7 @@ FIRMWARE = os.path.join(SOURCE, "firmware.json")
 PICKER = re.compile(r"^\s*<!--\s*firmware-picker\s*-->\s*$")
 
 NOTES = {"NOTE": "Note", "TIP": "Tip", "IMPORTANT": "Important", "WARNING": "Warning", "CAUTION": "Caution"}
+PICTURE = re.compile(r"^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$")
 HEADING = re.compile(r"^(#{1,4})\s+(.+?)(?:\s+\{#([A-Za-z0-9_-]+)\})?\s*$")
 LIST = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
 FENCE = re.compile(r"^\s*```")
@@ -87,6 +91,7 @@ class Page:
         self.title = ""
         self.ids = set()
         self.links = []  # (page, id) of the guide's own links, to check
+        self.pictures = []  # img/... the page shows
 
     # -- inline ---------------------------------------------------------------------------------------
 
@@ -173,6 +178,13 @@ class Page:
                     i += 1
                 i += 1
                 out.append("<pre><code>" + html.escape("\n".join(code), quote=False) + "</code></pre>")
+            elif m := PICTURE.match(line):
+                caption, source = m.group(1), m.group(2)
+                self.pictures.append(source)
+                alt = html.escape(re.sub(r"[*`]", "", caption))
+                out.append(f'<figure><img src="{html.escape(source)}" alt="{alt}" loading="lazy" width="1280" height="720">'
+                           f"<figcaption>{self.inline(caption)}</figcaption></figure>")
+                i += 1
             elif PICKER.match(line):
                 out.append(self.picker())
                 i += 1
@@ -219,7 +231,7 @@ class Page:
             else:
                 para = []
                 while i < len(lines) and lines[i].strip() and not (
-                        FENCE.match(lines[i]) or HEADING.match(lines[i]) or LIST.match(lines[i]) or RULE.match(lines[i])
+                        FENCE.match(lines[i]) or HEADING.match(lines[i]) or LIST.match(lines[i]) or RULE.match(lines[i]) or PICTURE.match(lines[i])
                         or lines[i].lstrip().startswith(("|", ">"))):
                     para.append(lines[i].strip())
                     i += 1
@@ -303,7 +315,7 @@ def template(page, title, body, description):
     elif page in steps and page != "index":
         kicker = f"Step {steps.index(page)} of {len(steps) - 1}"
     else:
-        kicker = "The Playtendoh guide" if page == "index" else group
+        kicker = "The Playtendeux guide" if page == "index" else group
     at = [p[0] for p in flow].index(step or page)
     previous = PAGES[names.index(step)] if step else (flow[at - 1] if at > 0 else None)
     following = flow[at + 1] if at + 1 < len(flow) else None
@@ -323,16 +335,16 @@ def template(page, title, body, description):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · The Playtendoh guide</title>
+<title>{html.escape(title)} · The Playtendeux guide</title>
 <meta name="description" content="{html.escape(description)}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Playtendoh">
-<meta property="og:title" content="{html.escape(title)} · The Playtendoh guide">
+<meta property="og:site_name" content="Playtendeux">
+<meta property="og:title" content="{html.escape(title)} · The Playtendeux guide">
 <meta property="og:description" content="{html.escape(description)}">
-<meta property="og:image" content="https://premohq.github.io/PlayTendoh/banner.png">
+<meta property="og:image" content="https://premohq.github.io/Playtendeux/banner.png">
 <link rel="icon" href="../mark.svg" type="image/svg+xml">
 <link rel="icon" href="../icon.png" type="image/png" sizes="512x512">
 <link rel="stylesheet" href="../style.css">
@@ -344,7 +356,7 @@ def template(page, title, body, description):
 <a class="skip" href="#content">Skip to the content</a>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="brand" href="../"><img class="brand-mark" src="../mark.svg" alt=""><span>Playtendoh</span></a>
+    <a class="brand" href="../"><img class="brand-mark" src="../mark.svg" alt=""><span>Playtendeux</span></a>
     <nav class="guide-links" aria-label="Site">
       <a href="index.html"{' aria-current="page"' if page == "index" else ""}>Guide</a>
       <a href="troubleshooting.html">Troubleshooting</a>
@@ -362,12 +374,12 @@ def template(page, title, body, description):
     <h1>{html.escape(title)}</h1>
 {body}
     {pager}
-    <p class="guide-foot">Something on this page wrong, out of date or unclear? <a href="{REPO}/edit/Playtendoh/site/guide/{page}.md">Fix it on GitHub</a>, or tell us on the <a href="{DISCORD}">Discord</a>.</p>
+    <p class="guide-foot">Something on this page wrong, out of date or unclear? <a href="{REPO}/edit/Playtendeux/site/guide/{page}.md">Fix it on GitHub</a>, or tell us on the <a href="{DISCORD}">Discord</a>.</p>
   </main>
 </div>
 <footer class="footer">
   <div class="wrap">
-    <p>Playtendoh is an independent homebrew project, not affiliated with or endorsed by Sony Interactive Entertainment or Nintendo. No firmware, keys, games or BIOS files are included, and this guide never links to them: dump your own, from consoles and games you own.</p>
+    <p>Playtendeux is an independent homebrew project, not affiliated with or endorsed by Sony Interactive Entertainment or Nintendo. No firmware, keys, games or BIOS files are included, and this guide never links to them: dump your own, from consoles and games you own.</p>
   </div>
 </footer>
 </body>
@@ -413,8 +425,14 @@ def build(out):
             missing.append(f"setup.cpp opens guide/{target}, which is not a page of the guide")
         elif anchor and anchor not in pages[target][0].ids:
             missing.append(f"setup.cpp opens guide/{target}#{anchor}, which has no such heading")
+    for page, (doc, _, _) in pages.items():
+        for picture in doc.pictures:
+            if not os.path.isfile(os.path.join(SOURCE, picture)):
+                missing.append(f"{page}.md shows {picture}, which is not in site/guide")
     if missing:
         sys.exit("guide:\n  " + "\n  ".join(missing))
+    if os.path.isdir(os.path.join(SOURCE, "img")):
+        shutil.copytree(os.path.join(SOURCE, "img"), os.path.join(out, "img"), dirs_exist_ok=True)
     for page, (doc, body, description) in pages.items():
         with open(os.path.join(out, page + ".html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(template(page, doc.title, body, description))

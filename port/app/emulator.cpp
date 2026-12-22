@@ -14,6 +14,7 @@
 #include "ingame.h"
 #include "pack_updates.h"
 #include "lang.h"
+#include "media_folders.h"
 #include "paths.h"
 #include "updates.h"
 #include "usb_devices.h"
@@ -262,7 +263,7 @@ namespace ps5emu
 			}
 			if (config.game_paths.empty())
 				config.game_paths = {ps5paths::Games()};
-			// a settings.xml from /data/ps5cemu, moved with the rest to the app's drive (#52): its
+			// a settings.xml from /data/playtendeux, moved with the rest to the app's drive (#52): its
 			// folders follow it there
 			config.mlc_path = ps5paths::Relocated(config.mlc_path.GetValue());
 			if (config.mlc_path.GetValue() == ps5paths::Root() + "/mlc01" ||
@@ -382,6 +383,10 @@ namespace ps5emu
 		// the game playing and the settings it started with (SetGameSettings)
 		uint64_t s_gameTitle = 0;
 		std::unique_ptr<ps5settings::Launcher> s_gameSettings;
+		// the performance overlay's corner (Options::overlayCorner), as Cemu's ScreenPosition has the four
+		int s_overlayCorner = 0;
+		constexpr ScreenPosition kCorners[] = {ScreenPosition::kTopLeft, ScreenPosition::kTopRight, ScreenPosition::kBottomLeft,
+			ScreenPosition::kBottomRight};
 
 		// The menu's settings: Cemu's in settings.xml, and those the launcher also has in its file,
 		// which it writes into Cemu's when the next game starts (ApplyOptions): into the game's own
@@ -482,11 +487,11 @@ namespace ps5emu
 		constexpr long long kRestartSeconds = 30; // a restart that took starts the app well within this
 		std::string RestartRecordFile()
 		{
-			return ps5paths::Root() + "/restart.txt";
+			return ps5paths::Launcher() + "/restart.txt";
 		}
 		std::string RefusedRestartsFile()
 		{
-			return ps5paths::Root() + "/restart-refused.txt";
+			return ps5paths::Launcher() + "/restart-refused.txt";
 		}
 		std::vector<std::string> RefusedRestarts()
 		{
@@ -541,17 +546,21 @@ namespace ps5emu
 		std::set<fs::path> failedWriteAccess;
 		ActiveSettings::SetPaths(false, ps5paths::Eboot(), ps5paths::CemuRoot(), ps5paths::CemuRoot(), ps5paths::CemuCache(),
 			ps5paths::CemuData(), failedWriteAccess);
+		// the one folder's (app/folders.h): the saves, the console's files and the graphic packs where it keeps
+		// them (patches/cemu 0055); before an install has chosen, Cemu's own
+		if (ps5paths::OneFolder())
+			ActiveSettings::SetPS5Folders(ps5paths::WiiUSaves(), ps5paths::WiiUSystem(), ps5paths::WiiUMods());
 		if (!failedWriteAccess.empty())
 		{
-			error = ps5lang::TrF("Playtendoh cannot write to {0}. Is the HEN loaded?", _pathToUtf8(*failedWriteAccess.begin()));
+			error = ps5lang::TrF("Playtendeux cannot write to {0}. Is the HEN loaded?", _pathToUtf8(*failedWriteAccess.begin()));
 			return false;
 		}
 		cemuLog_createLogFile(false); // log.txt in CemuRoot(), beside its settings
 		CreateDirectories(ActiveSettings::GetConfigPath("controllerProfiles"));
-		CreateDirectories(fs::path(ps5paths::Root()) / "amiibo"); // both emulators' in-game menus scan from here
+		CreateDirectories(fs::path(ps5paths::Launcher()) / "amiibo"); // both emulators' in-game menus scan from here
 		CreateDirectories(ps5paths::Games());
-		CreateDirectories(ps5paths::CemuRoot() + "/updates");
-		CreateDirectories(ps5paths::CemuRoot() + "/dlc");
+		CreateDirectories(ps5paths::WiiUUpdates());
+		CreateDirectories(ps5paths::WiiUDlc());
 		CreateDirectories(ps5paths::Logs());
 		ps5log::Line("[emu] app folder: {}", ps5paths::AppDir());
 		ps5log::Line("[emu] Cemu data folder: {}{}", ps5paths::CemuRoot(),
@@ -569,7 +578,7 @@ namespace ps5emu
 		}
 		if (!CreateDefaultMlcFiles(ActiveSettings::GetMlcPath()))
 		{
-			error = ps5lang::TrF("Playtendoh cannot create the folder {0}", _pathToUtf8(ActiveSettings::GetMlcPath()));
+			error = ps5lang::TrF("Playtendeux cannot create the folder {0}", _pathToUtf8(ActiveSettings::GetMlcPath()));
 			return false;
 		}
 		// the community graphic packs are not in the app (#74): GitHub's latest, downloaded in the
@@ -643,12 +652,14 @@ namespace ps5emu
 		config.pad_device = options.gamePadSpeaker ? L"ps5-padspeaker" : L""; // PS5AudioAPI::kPadSpeakerId
 		if (options.gamePadSpeaker && config.pad_volume <= 0)
 			config.pad_volume = 100;
-		config.overlay.position = options.overlay ? ScreenPosition::kTopLeft : ScreenPosition::kDisabled;
+		s_overlayCorner = std::clamp(options.overlayCorner, 0, 3);
+		config.overlay.position = options.overlay ? kCorners[s_overlayCorner] : ScreenPosition::kDisabled;
 		// read as Cemu draws its notices, so the in-game menu's change shows at once (#37)
 		config.notification.shader_compiling = options.shaderNotices;
 		for (int player = 0; player < 4; player++)
 			ApplyTouchpadClick(player, options.touchpadClick[player]);
-		if (options.overlay)
+		// what it shows is Settings' choice (CemuSettings); with nothing chosen, the frame rate, CPU and memory
+		if (options.overlay && !config.overlay.fps && !config.overlay.drawcalls && !config.overlay.cpu_usage && !config.overlay.ram_usage)
 			config.overlay.fps = config.overlay.cpu_usage = config.overlay.ram_usage = true;
 		const auto folders = ps5paths::GameFolders({options.gamesFolder});
 		const bool newFolder = !options.gamesFolder.empty() && config.game_paths != folders;
@@ -663,6 +674,48 @@ namespace ps5emu
 			ps5log::Line("[emu] games folder is now {}", options.gamesFolder);
 		}
 		GetConfigHandle().Save();
+	}
+
+	int OverlayCorner()
+	{
+		return s_overlayCorner;
+	}
+
+	CemuSettings GetCemuSettings()
+	{
+		const auto& config = GetConfig();
+		CemuSettings settings;
+		settings.stretch = config.fullscreen_scaling == kStretch;
+		settings.accurateBarriers = config.vk_accurate_barriers;
+		settings.drawDoneSync = config.gx2drawdone_sync;
+		settings.language = std::clamp((int)config.console_language.GetValue(), 0, 11);
+		// 0: never set (Cemu's own default), which turning the GamePad speaker on makes 100 (ApplyOptions)
+		settings.padVolume = config.pad_volume > 0 ? std::clamp((int)config.pad_volume, 0, 100) : 100;
+		settings.overlayFps = config.overlay.fps;
+		settings.overlayDrawCalls = config.overlay.drawcalls;
+		settings.overlayCpu = config.overlay.cpu_usage;
+		settings.overlayRam = config.overlay.ram_usage;
+		return settings;
+	}
+
+	void SetCemuSettings(const CemuSettings& settings)
+	{
+		auto& config = GetConfig();
+		// each read where Cemu uses it (the renderer's draws, GX2DrawDone, the overlay as it is drawn); the
+		// language as a game starts
+		config.fullscreen_scaling = settings.stretch ? kStretch : kKeepAspectRatio;
+		config.vk_accurate_barriers = settings.accurateBarriers;
+		config.gx2drawdone_sync = settings.drawDoneSync;
+		config.console_language = (CafeConsoleLanguage)std::clamp(settings.language, 0, 11);
+		config.pad_volume = std::clamp(settings.padVolume, 0, 100);
+		config.overlay.fps = settings.overlayFps;
+		config.overlay.drawcalls = settings.overlayDrawCalls;
+		config.overlay.cpu_usage = settings.overlayCpu;
+		config.overlay.ram_usage = settings.overlayRam;
+		GetConfigHandle().Save();
+		ps5log::Line("[emu] Cemu's settings from Settings: picture {}, accurate barriers {}, full sync {}, language {}, GamePad volume {}",
+			settings.stretch ? "stretched" : "original", settings.accurateBarriers ? "on" : "off", settings.drawDoneSync ? "on" : "off",
+			settings.language, settings.padVolume);
 	}
 
 	void SetSubmitDraws(int draws)
@@ -800,10 +853,10 @@ namespace ps5emu
 			const CafeTitleFileType fileType = DetermineCafeSystemFileType(game.path);
 			if (fileType != CafeTitleFileType::RPX && fileType != CafeTitleFileType::ELF)
 			{
-				error = ps5lang::Tr("This is not a Wii U game Playtendoh can start.");
+				error = ps5lang::Tr("This is not a Wii U game Playtendeux can start.");
 				if (launchTitle.GetInvalidReason() == TitleInfo::InvalidReason::NO_DISC_KEY)
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-					error += std::string(" ") + ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::CemuRoot());
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+					error += std::string(" ") + ps5lang::TrF("Its disc key is missing from {0}/keys.txt.", ps5paths::WiiUSystem());
 				else if (launchTitle.GetInvalidReason() == TitleInfo::InvalidReason::NO_TITLE_TIK)
 					error += std::string(" ") + ps5lang::Tr("Its title.tik is missing.");
 				return false;
@@ -1117,7 +1170,7 @@ namespace ps5emu
 		ps5log::Line("[emu] back to the library: starting PS5Cemu over");
 		LoadExecApp("eboot.bin", {}, false);
 		// none took: the app ends, which is said rather than it just closing
-		ps5notify::Send(ps5lang::Tr("Playtendoh could not restart. Start it again from the home screen."));
+		ps5notify::Send(ps5lang::Tr("Playtendeux could not restart. Start it again from the home screen."));
 		ps5log::FlushAll();
 	}
 
@@ -1179,6 +1232,12 @@ uint32 PS5Cemu_FrameGeneration()
 uint32 PS5Cemu_ReShade()
 {
 	return ps5emu::s_reshade.load(std::memory_order_relaxed);
+}
+
+// patches/cemu 0054, Cemu's game scan: a front end's covers, manuals and videos are not looked into
+bool PS5Cemu_MediaFolder(std::string_view name)
+{
+	return ps5files::MediaFolder(name);
 }
 
 uint32 PS5Cemu_RefreshMilliHz()

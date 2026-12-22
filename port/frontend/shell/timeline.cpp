@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the Timeline, a museum of the library (6.0). It is a stop of its own in the console lists, after
+// Playtendeux: the Timeline, a museum of the library (6.0). It is a stop of its own in the console lists, after
 // the last console (the Classic carousel's, Orbit's dial), whose card opens it. Every console's games on one
 // shelf, oldest console to newest, each game drawn as what it came on, in that thing's true shape: GameTDB's
 // picture of its disc or card where it has one (the GameCube's, Wii's and Wii U's discs, the DS's, 3DS's and
@@ -45,7 +45,7 @@ namespace ps5shell
 		enum MediaKind
 		{
 			kWatch, kNesCart, kVsBoard, kDiskCard, kGbPak, kGbcPak, kSnesCart, kMemoryPak, kVbPak, kN64Cart, kGbaPak, kMiniDisc,
-			kMiniPak, kIqueCard, kDsCard, kWiiDisc, k3dsCard, kWiiUDisc, kSwitchCard, kSwitch2Card
+			kMiniPak, kIqueCard, kDsCard, kWiiDisc, k3dsCard, kWiiUDisc, kSwitchCard, kSwitch2Card, kDdDisk
 		};
 		struct Media
 		{
@@ -74,6 +74,7 @@ namespace ps5shell
 			{120, 120, TrMark("12 cm disc")},
 			{21, 31, TrMark("Game Card")},
 			{21, 31, TrMark("Game Card")},
+			{101, 104, TrMark("Disk")},
 		};
 		bool Round(int kind) { return kind == kMiniDisc || kind == kWiiDisc || kind == kWiiUDisc; }
 
@@ -119,6 +120,7 @@ namespace ps5shell
 			{System::VirtualBoy, 1995, "VB", kVbPak, TrMark("3D in red and black, in a visor on a stand.")},
 			{System::N64, 1996, "N64", kN64Cart, TrMark("The analog stick, the Rumble Pak and four controller ports.")},
 			{System::Gbc, 1998, "GBC", kGbcPak, TrMark("The Game Boy in colour, and it still plays the old games.")},
+			{System::N64dd, 1999, "64DD", kDdDisk, TrMark("A disk drive under the N64, in Japan, with disks a game could write to.")},
 			{System::Gba, 2001, "GBA", kGbaPak, TrMark("A 32-bit Game Boy, with shoulder buttons.")},
 			{System::GameCube, 2001, "GC", kMiniDisc, TrMark("8 cm discs, and a handle on the back.")},
 			{System::PokemonMini, 2001, "mini", kMiniPak, TrMark("The smallest cartridges, with rumble and a shake sensor.")},
@@ -349,6 +351,16 @@ namespace ps5shell
 				rect(0, 0, 21, 31, 2, body);
 				rect(6, 27, 9, 1.4f, 0.7f, ui::Mix(body, 0xffffffff, 0.2f));
 				return label(2, 2, 17, 23, 1);
+			}
+			case kDdDisk:
+			{
+				// a 64DD disk: grey, its label at the top, the metal shutter across the foot and its write tab
+				const uint32_t body = Rgb(0x4b4d55);
+				rect(0, 0, 101, 104, 4, body);
+				rect(14, 62, 73, 38, 2, Rgb(0xb7bac2));
+				rect(18, 66, 65, 30, 1.5f, darker(Rgb(0xb7bac2), 0.12f));
+				rect(4, 92, 6, 8, 1, darker(body, 0.3f));
+				return label(8, 6, 85, 50, 2);
 			}
 			default:
 			{
@@ -1450,7 +1462,7 @@ namespace ps5shell
 			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x + 22, label.y + 22, std::string(SystemName(shelf.side)) + " · " + std::to_string(shelf.year), kInk3, width, 1);
 			canvas.Rect({x, label.y + 24, 12, 12}, 6, AccentOf(shelf.side) | 0xff000000);
 			const ui::TextBlock title = canvas.Text(Style({64, ui::Weight::Bold, 1.04f}), x, label.y + 50, Tr("An empty shelf"), kInk, width, 1);
-			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, label.y + 62 + title.height, TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)), kInk2, width, 2);
+			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, label.y + 62 + title.height, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), kInk2, width, 2);
 		}
 
 		// the console: its placard is the machine the game goes in, its slot on top (over the hints' row, as a
@@ -1545,7 +1557,7 @@ namespace ps5shell
 				canvas.Text(Style({22, ui::Weight::SemiBold, 1.2f}), tx + 24, y,
 					Joined({shelf.games.empty() ? std::string(Tr("No games yet")) : TrP((int)shelf.games.size(), "{0} game", "{0} games"), hours}), white, tw - 24, 1);
 				if (shelf.games.empty())
-					canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), tx, y + 44, TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)), soft, tw, 2);
+					canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), tx, y + 44, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), soft, tw, 2);
 				else
 				{
 					// its games on a shelf of their own along the card's foot, as many as it holds

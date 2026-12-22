@@ -134,6 +134,8 @@ add_library(CemuPS5 STATIC
 	app/reports.cpp
 	app/reports.h
 	app/report_send.cpp
+	app/prerelease.cpp
+	app/prerelease.h
 	app/compatibility.cpp
 	app/compatibility.h
 	app/compat_fetch.cpp
@@ -161,6 +163,11 @@ add_library(CemuPS5 STATIC
 	app/updates.h
 	app/reorganize.cpp
 	app/reorganize.h
+	app/folders.cpp
+	app/folders.h
+	app/discovery.cpp
+	app/discovery.h
+	app/found_folders.h
 	app/usb_devices.cpp
 	app/usb_devices.h
 	app/wiiu_archives.cpp
@@ -261,6 +268,7 @@ add_library(CemuPS5 STATIC
 	frontend/shell/cheat_rows.cpp
 	frontend/shell/switch_extras.cpp
 	frontend/shell/setup.cpp
+	frontend/shell/discover.cpp
 	frontend/shell/shares.cpp
 	frontend/shell/shell.cpp
 	frontend/shell/shell_internal.h
@@ -367,8 +375,11 @@ set_source_files_properties(
 	app/shots.cpp
 	app/saves.cpp
 	app/reorganize.cpp
+	app/folders.cpp
+	app/discovery.cpp
 	app/catalog.cpp
 	app/compatibility.cpp
+	app/prerelease.cpp
 	app/gameinfo.cpp
 	azahar/controls.cpp
 	azahar/library.cpp
@@ -409,6 +420,7 @@ set_source_files_properties(
 	frontend/shell/cheat_rows.cpp
 	frontend/shell/switch_extras.cpp
 	frontend/shell/setup.cpp
+	frontend/shell/discover.cpp
 	frontend/shell/shares.cpp
 	frontend/shell/shell.cpp
 	frontend/shell/welcome.cpp
@@ -475,25 +487,37 @@ target_include_directories(CemuPS5 PRIVATE
 )
 # the version the launcher and the boot log show (the app's param.json has it as 02.000.004)
 # Reports to the project (app/reports.h): the intake's address, given at build time (make
-# PLAYTENDOH_REPORT_URL=https://...): none, and the app asks nothing and sends nothing. And the commit a
+# PLAYTENDEUX_REPORT_URL=https://...): none, and the app asks nothing and sends nothing. And the commit a
 # report names, which pins every emulator's revision (tools/deps.json)
-set(PLAYTENDOH_REPORT_URL "$ENV{PLAYTENDOH_REPORT_URL}" CACHE STRING "the report intake's address (tools/log-intake); empty: no reports")
-if(PLAYTENDOH_REPORT_URL)
-	target_compile_definitions(CemuPS5 PRIVATE PLAYTENDOH_REPORT_URL="${PLAYTENDOH_REPORT_URL}")
+set(PLAYTENDEUX_REPORT_URL "$ENV{PLAYTENDEUX_REPORT_URL}" CACHE STRING "the report intake's address (tools/log-intake); empty: no reports")
+if(PLAYTENDEUX_REPORT_URL)
+	target_compile_definitions(CemuPS5 PRIVATE PLAYTENDEUX_REPORT_URL="${PLAYTENDEUX_REPORT_URL}")
+endif()
+# A nightly (make's CHANNEL=nightly): reports from the first start, until the player says no in one
+# (app/reports.h, Prerelease). Read in reports.cpp alone, as the intake's address is.
+# And its letter, A to Z (make's PRERELEASE), on its watermark (app/prerelease.h)
+option(PLAYTENDEUX_PRERELEASE "a pre-release (nightly) build: reports on until the player says no in one" OFF)
+set(PLAYTENDEUX_PRERELEASE_LETTER "" CACHE STRING "a pre-release's letter, A to Z (make's PRERELEASE)")
+if(PLAYTENDEUX_PRERELEASE)
+	if(NOT PLAYTENDEUX_PRERELEASE_LETTER MATCHES "^[A-Z]$")
+		message(FATAL_ERROR "a pre-release needs its letter, A to Z (make's PRERELEASE), not '${PLAYTENDEUX_PRERELEASE_LETTER}'")
+	endif()
+	target_compile_definitions(CemuPS5 PRIVATE PLAYTENDEUX_PRERELEASE=1 PLAYTENDEUX_PRERELEASE_LETTER="${PLAYTENDEUX_PRERELEASE_LETTER}")
+	message(STATUS "Playtendeux: pre-release ${PLAYTENDEUX_PRERELEASE_LETTER}: its watermark, and reports on until the player says no")
 endif()
 # the commit a report names; PUBLIC, for main_ps5.cpp (CemuBin) sends it
-execute_process(COMMAND git -C "${CMAKE_CURRENT_LIST_DIR}/.." rev-parse --short=7 HEAD OUTPUT_VARIABLE PLAYTENDOH_COMMIT
+execute_process(COMMAND git -C "${CMAKE_CURRENT_LIST_DIR}/.." rev-parse --short=7 HEAD OUTPUT_VARIABLE PLAYTENDEUX_COMMIT
 	OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-if(NOT PLAYTENDOH_COMMIT)
-	set(PLAYTENDOH_COMMIT "unknown")
+if(NOT PLAYTENDEUX_COMMIT)
+	set(PLAYTENDEUX_COMMIT "unknown")
 endif()
-target_compile_definitions(CemuPS5 PUBLIC PLAYTENDOH_COMMIT="${PLAYTENDOH_COMMIT}")
+target_compile_definitions(CemuPS5 PUBLIC PLAYTENDEUX_COMMIT="${PLAYTENDEUX_COMMIT}")
 # A debug build (make release DEBUG=1): what helps develop and test the app on a console, kept out of a
 # release. Now PS5_DevLoop's grab: the frame shown, on request (devloop/grab.h; the launcher's in ui/gfx.cpp)
-option(PLAYTENDOH_DEBUG "a debug build: PS5_DevLoop's grab of the frame shown" OFF)
-if(PLAYTENDOH_DEBUG)
-	target_compile_definitions(CemuPS5 PRIVATE PLAYTENDOH_DEBUG=1)
-	message(STATUS "PS5-ECAM: a debug build (PLAYTENDOH_DEBUG)")
+option(PLAYTENDEUX_DEBUG "a debug build: PS5_DevLoop's grab of the frame shown" OFF)
+if(PLAYTENDEUX_DEBUG)
+	target_compile_definitions(CemuPS5 PRIVATE PLAYTENDEUX_DEBUG=1)
+	message(STATUS "PS5-ECAM: a debug build (PLAYTENDEUX_DEBUG)")
 endif()
 # SteamGridDB's key for this build (boxart.h): from the environment, a secret in CI, never in the source
 if(PS5ECAM_STEAMGRIDDB_KEY)

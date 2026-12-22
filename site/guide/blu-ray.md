@@ -22,7 +22,7 @@ or [the YouTube app](youtube.md). Not sure which fits? [Pick your firmware](get-
 - **A computer with a Blu-ray burner**, and software that burns a disc image.
 - **A blank BD-R or BD-RE.** A BD-RE can be erased and burned again when a new version comes out.
 - **BD-JB's disc image** for your firmware's exploit, from its project's page.
-- **A computer or a phone on the same network**, for later: it copies Playtendoh to the PS5.
+- **A computer or a phone on the same network**, for later: it copies Playtendeux to the PS5.
 
 ## Section I: Prep work {#prep}
 
@@ -62,13 +62,13 @@ Run the one for your firmware.
 ## Section IV: Load the HEN {#hen}
 
 The disc loads a HEN once the exploit has run, or has you pick one, as BD-JB's page says. On 12.00 and
-lower that's **etaHEN**, the HEN Playtendoh is tested with most.
+lower that's **etaHEN**, the HEN Playtendeux is tested with most.
 
 Wait for the HEN's notification before you go on. The next page has each HEN, and the one setting
-Playtendoh needs in it.
+Playtendeux needs in it.
 
 ## After every restart {#again}
 
 The jailbreak doesn't survive turning the PS5 off. After every full power-off: start the disc again,
-load your HEN, then start Playtendoh. Rest mode keeps the jailbreak, so you can usually put the PS5 in
+load your HEN, then start Playtendeux. Rest mode keeps the jailbreak, so you can usually put the PS5 in
 rest mode instead.

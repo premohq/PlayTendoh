@@ -47,9 +47,11 @@ namespace ps5ingamenx
 		// the game, from the session file (Start)
 		std::mutex s_mutex;
 		std::string s_title, s_details, s_coverPath;
+		std::string s_wordmarkPath[2]; // Playtendeux's name: Play, tendeux (TGAs: port/eden/launch.cpp)
 		std::string s_root;		// the app's data folder (its amiibo/)
 		std::string s_game;		// the title ID the launcher keeps the game's settings under
 		bool s_session = false; // a session file was there: this side's screens are drawn
+		std::string s_watermark;  // a pre-release's words, drawn in the corner every frame (ps5menu::DrawWatermark)
 		Settings s_settings;	// under s_mutex
 		bool s_changed = false;
 		bool s_everChanged = false; // for the result file: the launcher keeps what the menu changed
@@ -168,6 +170,7 @@ namespace ps5ingamenx
 			bool pending = false; // a frame's draw data waits for the render pass
 			bool picturesTried = false;
 			Texture cover, blur, pad; // pad: the Buttons page's DualSense (assets/ui/dualsense.tga)
+			Texture wordmarkPlay, wordmarkLetters; // Playtendeux's name, as TGAs the launcher left beside the session
 		};
 		Gpu g;
 		ps5menu::SideMenu s_side;
@@ -357,6 +360,16 @@ namespace ps5ingamenx
 			int width = 0, height = 0;
 			if (ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 				g.pad = MakeTexture(cmd, rgba, width, height);
+			for (int part = 0; part < 2; part++)
+			{
+				std::string file;
+				{
+					std::lock_guard lock(s_mutex);
+					file = s_wordmarkPath[part];
+				}
+				if (!file.empty() && ps5tga::Load(file, ps5menu::kWordmarkWidth, ps5menu::kWordmarkHeight, rgba, width, height))
+					(part ? g.wordmarkLetters : g.wordmarkPlay) = MakeTexture(cmd, rgba, width, height);
+			}
 			if (path.empty() || !ps5tga::Load(path, ps5menu::kLoadingCoverWidth, ps5menu::kLoadingCoverHeight, rgba, width, height))
 			{
 				ps5log::Line("[ingamenx] no cover for the menu ({})", path.empty() ? "none given" : path);
@@ -411,7 +424,7 @@ namespace ps5ingamenx
 			std::string title;
 			{
 				std::lock_guard lock(s_mutex);
-				title = s_title;
+				title = s_title + s_watermark; // the watermark's letters too
 			}
 			const ImWchar* ranges = ps5menu::GlyphRanges(title);
 			int mergeFace = 0;
@@ -428,7 +441,7 @@ namespace ps5ingamenx
 					fonts = false;
 					return nullptr;
 				}
-				ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), size * scale, &config, ranges);
+				ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), ps5menu::Grown(size) * scale, &config, ranges);
 				if (!merge.empty())
 				{
 					ImFontConfig second{};
@@ -436,7 +449,7 @@ namespace ps5ingamenx
 					second.MergeMode = true;
 					second.FontNo = mergeFace;
 					second.OversampleH = 2;
-					g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), size * scale, &second, ranges);
+					g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), ps5menu::Grown(size) * scale, &second, ranges);
 				}
 				return font;
 			};
@@ -498,7 +511,7 @@ namespace ps5ingamenx
 			}
 		}
 
-		// Playtendoh's loading screen (app/loading_screen.h), as every side draws it; alpha falls as it
+		// Playtendeux's loading screen (app/loading_screen.h), as every side draws it; alpha falls as it
 		// fades into the game
 		void DrawLoading(float scale, float time, float alpha)
 		{
@@ -514,6 +527,7 @@ namespace ps5ingamenx
 				loading.progress = (float)s_shadersDone / of;
 			loading.cover = {g.cover.id, g.cover.width, g.cover.height};
 			loading.blur = {g.blur.id, g.blur.width, g.blur.height};
+			loading.wordmark = {g.wordmarkPlay.id, g.wordmarkLetters.id};
 			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(),
 				{g.big, g.chip, g.body, g.row, g.small}, loading, time, alpha);
 		}
@@ -611,7 +625,7 @@ namespace ps5ingamenx
 				Tr("Puts every button back to default. Hold Cross to confirm.")));
 			// tr: amiibo is Nintendo's name for its figures, as it writes it in the language
 			Row amiibo{"amiibo", Tr("Amiibo"), AmiiboValue(), true,
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 				s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", s_root) :
 								   Tr("Left and Right choose an amiibo. Cross scans it when the game asks; press again to remove it.")};
 			if (s_amiibo.size() > 1)
@@ -646,7 +660,7 @@ namespace ps5ingamenx
 			// a home screen tile's game closes the app instead, as the row says (#48)
 			Row leave = exitAfterGame ?
 				Row{"leave", Tr("Quit to the home screen"), "", false,
-					Tr("Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross.")} :
+					Tr("Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross.")} :
 				Row{"leave", Tr("Quit to the library"), "", false,
 					Tr("Closes the game and goes to the library. Unsaved progress is lost. Hold Cross.")};
 			leave.apart = true;
@@ -845,6 +859,7 @@ namespace ps5ingamenx
 			header.coverWidth = (float)g.cover.width;
 			header.coverHeight = (float)g.cover.height;
 			header.pad = g.pad.id;
+			header.wordmark = {g.wordmarkPlay.id, g.wordmarkLetters.id};
 			s_side.Draw(canvas, {g.head, g.body, g.row, g.small, g.chip}, header, MenuRows(settings, s_exitAfterGame), Tiles(settings),
 				{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
 		}
@@ -872,7 +887,8 @@ namespace ps5ingamenx
 	void Start(const Settings& settings)
 	{
 		std::ifstream in(SessionFile());
-		std::string title, details, cover, language, font, game, root = ps5paths::kDefaultRoot;
+		std::string title, details, cover, language, font, game, watermark, root = ps5paths::kDefaultRoot;
+		std::string wordmark[2];
 		int face = 0;
 		bool exitAfterGame = false;
 		for (std::string line; std::getline(in, line);)
@@ -887,6 +903,10 @@ namespace ps5ingamenx
 				details = value;
 			else if (key == "cover")
 				cover = value;
+			else if (key == "wordmark")
+				wordmark[0] = value;
+			else if (key == "wordmark_colour")
+				wordmark[1] = value;
 			else if (key == "language")
 				language = value;
 			else if (key == "font")
@@ -911,6 +931,10 @@ namespace ps5ingamenx
 				if (uint32_t* colour = ps5menu::ThemeColour(std::string_view(key).substr(7)))
 					*colour = (uint32_t)std::strtoul(value.c_str(), nullptr, 16);
 			}
+			else if (key == "watermark")
+				watermark = value; // a pre-release's (app/prerelease.h), in the menus' language; none in a release
+			else if (key == "access" && value.size() >= 3) // Settings > Accessibility (app/menu_access.h)
+				ps5menu::CurrentAccess() = {value[0] == '1', value[1] == '1', value[2] == '1'};
 		}
 		const bool session = in.is_open() && !title.empty();
 		in.close();
@@ -922,8 +946,11 @@ namespace ps5ingamenx
 			s_title = title;
 			s_details = details;
 			s_coverPath = cover;
+			s_wordmarkPath[0] = wordmark[0];
+			s_wordmarkPath[1] = wordmark[1];
 			s_game = game;
 			s_root = root;
+			s_watermark = watermark;
 			s_session = session;
 			s_settings = settings;
 			s_everChanged = false;
@@ -931,7 +958,7 @@ namespace ps5ingamenx
 			s_loading = session;
 		}
 		ps5log::Line("[ingamenx] {}: {}", session ? title : std::string("no session file"),
-			session ? "Playtendoh's loading screen and menu" : "Eden's own loading screen, no menu");
+			session ? "Playtendeux's loading screen and menu" : "Eden's own loading screen, no menu");
 		// from here until Eden's program says otherwise, a session that never ends was a crash
 		if (session)
 			WriteResult("running");
@@ -1134,7 +1161,12 @@ namespace ps5ingamenx
 			}
 			if (!g.picturesTried)
 				MakePictures(target.commandBuffer);
-			if (!loading && !open && !fading)
+			std::string watermark;
+			{
+				std::lock_guard lock(s_mutex);
+				watermark = s_watermark;
+			}
+			if (!loading && !open && !fading && watermark.empty())
 				return; // made ready for the menu, nothing to draw
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};
@@ -1154,8 +1186,9 @@ namespace ps5ingamenx
 			}
 			else if (open)
 				DrawMenu(drawScale);
-			else
+			else if (fading)
 				DrawLoading(drawScale, (now - first) / 1e6f, ps5menu::LoadingFadeAlpha(sinceEnd));
+			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), g.chip, drawScale, watermark);
 			ImGui::Render();
 			g.pending = true;
 			return;

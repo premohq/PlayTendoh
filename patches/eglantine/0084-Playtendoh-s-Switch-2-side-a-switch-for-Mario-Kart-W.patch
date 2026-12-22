@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 11:42:58 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a switch for Mario Kart World's
+ tick timestamps (core 0184)
+
+EDEN_NX2_TICK_TIMESTAMPS=1 gives every Switch 2 title the GPU tick timestamps Mario Kart World keeps, =0 gives none of them; unset, the title list decides as before. Yoshi and the Mysterious Book sizes its dynamic resolution from GPU timestamps as Mario Kart World does: with nanoseconds its levels drew below 960x540 and were scaled up to 1080p. The choice is logged once a title starts.
+---
+ .../0184-ps5-tick-timestamps-switch.patch     | 61 +++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+ create mode 100644 tools/eglantine-patches/0184-ps5-tick-timestamps-switch.patch
+
+diff --git a/tools/eglantine-patches/0184-ps5-tick-timestamps-switch.patch b/tools/eglantine-patches/0184-ps5-tick-timestamps-switch.patch
+new file mode 100644
+index 0000000..dd9a797
+--- /dev/null
++++ b/tools/eglantine-patches/0184-ps5-tick-timestamps-switch.patch
+@@ -0,0 +1,61 @@
++diff --git a/src/video_core/gpu.cpp b/src/video_core/gpu.cpp
++index 3c18c5e..3a1d074 100644
++--- a/src/video_core/gpu.cpp
+++++ b/src/video_core/gpu.cpp
++@@ -279,17 +279,19 @@ struct GPU::Impl {
++             if (program_id == 0) {
++                 return false;
++             }
++-            const s8 found = UsesLegacyAmpereTimestamps(program_id) ? 1 : 0;
+++            const s8 found = UsesTickTimestamps(program_id) ? 1 : 0;
++             if (legacy_timestamps.compare_exchange_strong(known, found,
++                                                           std::memory_order_relaxed)) {
++                 known = found;
+++                LOG_INFO(HW_GPU, "GPU timestamps for {:016x}: {}", program_id,
+++                         found != 0 ? "ticks" : "nanoseconds");
++             }
++         }
++         return known != 0;
++     }
++ 
++     void NotifyApplicationChanged(u64 program_id) {
++-        legacy_timestamps.store(UsesLegacyAmpereTimestamps(program_id) ? 1 : 0,
+++        legacy_timestamps.store(UsesTickTimestamps(program_id) ? 1 : 0,
++                                 std::memory_order_relaxed);
++     }
++ 
++diff --git a/src/video_core/gpu_timestamp.h b/src/video_core/gpu_timestamp.h
++index dce8d6d..8262bc3 100644
++--- a/src/video_core/gpu_timestamp.h
+++++ b/src/video_core/gpu_timestamp.h
++@@ -3,6 +3,8 @@
++ 
++ #pragma once
++ 
+++#include <cstdlib>
+++
++ #include "common/common_types.h"
++ #include "common/game_presets.h"
++ #include "common/settings_enums.h"
++@@ -30,6 +32,21 @@ namespace Tegra {
++     return program_id == Settings::MarioKartWorldProgramId;
++ }
++ 
+++/// EglantinePS5: EDEN_NX2_TICK_TIMESTAMPS=1 gives every Switch 2 title the tick timestamps Mario
+++/// Kart World keeps, =0 gives none of them (Mario Kart World too); unset, the list above decides.
+++/// Yoshi and the Mysterious Book (30 Nov) sizes its dynamic resolution from GPU timestamps the
+++/// same way: with nanoseconds its levels drew below 960x540 and were scaled up to 1080p.
+++[[nodiscard]] inline bool UsesTickTimestamps(u64 program_id) {
+++    static const int forced = [] {
+++        const char* const value = std::getenv("EDEN_NX2_TICK_TIMESTAMPS");
+++        if (value == nullptr || value[0] == '\0') {
+++            return -1;
+++        }
+++        return value[0] == '0' ? 0 : 1;
+++    }();
+++    return forced < 0 ? UsesLegacyAmpereTimestamps(program_id) : forced == 1;
+++}
+++
++ /// The last present's CoreTiming time and the GPU clock latched with it, packed into one word so
++ /// both change together: a GPU Clocks change takes effect at the next present, never mid-frame.
++ struct AmpereAnchor {

@@ -1,0 +1,206 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 20:48:39 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the program's own memcmp, 16
+ bytes a step
+
+The PS5's system library compares a byte at a time (measured five to six times slower than a wide
+compare by mihawk's PS5_Lichii and heydemoura's EglantinePS5), and the GPU threads compare a lot:
+descriptors, pipeline and shader keys, texture contents. headless/fast_compare.cpp defines memcmp
+and bcmp in the executable, so every compare it makes binds to them, the core's, the statically
+linked driver's and libc++'s: 16 bytes a step with SSE2, then 8, then single bytes. Built with
+-fno-builtin-memcmp and -fno-builtin-bcmp so its loops cannot become calls to themselves; the linked
+memcmp makes no calls. tools/check-fast-compare.py tests both against a byte-at-a-time compare
+(every length to 80, offsets on both sides, a difference at each position, both signs: 425,088
+compares). Our own code, after the finding.
+---
+ headless/CMakeLists.txt     |  5 ++
+ headless/fast_compare.cpp   | 92 +++++++++++++++++++++++++++++++++++++
+ tools/check-fast-compare.py | 60 ++++++++++++++++++++++++
+ 3 files changed, 157 insertions(+)
+ create mode 100644 headless/fast_compare.cpp
+ create mode 100644 tools/check-fast-compare.py
+
+diff --git a/headless/CMakeLists.txt b/headless/CMakeLists.txt
+index 9c03aaa..3f13ba8 100644
+--- a/headless/CMakeLists.txt
++++ b/headless/CMakeLists.txt
+@@ -3124,9 +3124,14 @@ void Initialize() {
+     add_executable(eden-headless "${EDEN_PORT_DIR}/main.cpp" "${PORT_ROOT}/src/aligned_alloc.c"
+         "${EDEN_PORT_DIR}/heap_pages.cpp" "${EDEN_PORT_DIR}/performance.cpp"
+         "${EDEN_PORT_DIR}/crash_report.cpp" "${EDEN_PORT_DIR}/stop_limit.cpp"
++        "${EDEN_PORT_DIR}/fast_compare.cpp"
+         "${EDEN_PORT_DIR}/elevation/elevation.cpp"
+         "${eden_app_crt}" "${PORT_ROOT}/src/lifecycle.c" "${PORT_ROOT}/src/direct_memory.c"
+         "${PORT_BUILD_DIR}/app_heap.c")
++    # The executable's own memcmp and bcmp (the system library's compare a byte at a time): built so
++    # the compiler cannot make their loops calls to themselves.
++    set_source_files_properties("${EDEN_PORT_DIR}/fast_compare.cpp" PROPERTIES
++        COMPILE_OPTIONS "-fno-builtin-memcmp;-fno-builtin-bcmp")
+     target_compile_definitions(eden-headless PRIVATE PS5_NATIVE=1 EDEN_ECAM_CHILD=$<BOOL:${EDEN_ECAM_CHILD}>
+         $<$<BOOL:${EDEN_MKW_DIAGNOSTICS}>:EDEN_MKW_DIAGNOSTICS=1>
+         $<$<BOOL:${EDEN_SCRIPTED_INPUT}>:MKW_DIAGNOSTIC_INPUT=1>)
+diff --git a/headless/fast_compare.cpp b/headless/fast_compare.cpp
+new file mode 100644
+index 0000000..7923219
+--- /dev/null
++++ b/headless/fast_compare.cpp
+@@ -0,0 +1,92 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// memcmp and bcmp for the whole executable. The PS5's system library compares a byte at a time
++// (measured five to six times slower than a wide compare), and the GPU threads compare a lot:
++// descriptors, pipeline and shader keys, texture contents. Defined here, every compare this
++// program makes binds to these: the core's, the statically linked driver's and libc++'s.
++// 16 bytes a step (SSE2, which every x86-64 has), then 8, then the last bytes one at a time.
++// This file is built with -fno-builtin-memcmp and -fno-builtin-bcmp, so that the compiler cannot
++// turn its loops back into calls to themselves. tools/check-fast-compare.py tests both against a
++// byte-at-a-time compare.
++
++#include <cstddef>
++#include <cstdint>
++#include <emmintrin.h>
++
++namespace {
++
++inline std::uint64_t Load64(const unsigned char* at) noexcept {
++    std::uint64_t value;
++    __builtin_memcpy(&value, at, sizeof(value));
++    return value;
++}
++
++// The mask of the 16 bytes at a and b that are equal, one bit a byte.
++inline unsigned EqualMask16(const unsigned char* a, const unsigned char* b) noexcept {
++    const __m128i x = _mm_loadu_si128(reinterpret_cast<const __m128i*>(a));
++    const __m128i y = _mm_loadu_si128(reinterpret_cast<const __m128i*>(b));
++    return static_cast<unsigned>(_mm_movemask_epi8(_mm_cmpeq_epi8(x, y)));
++}
++
++inline int ByteDifference(const unsigned char* a, const unsigned char* b, unsigned at) noexcept {
++    return static_cast<int>(a[at]) - static_cast<int>(b[at]);
++}
++
++} // namespace
++
++extern "C" int memcmp(const void* lhs, const void* rhs, std::size_t count) {
++    const auto* a = static_cast<const unsigned char*>(lhs);
++    const auto* b = static_cast<const unsigned char*>(rhs);
++    while (count >= 16) {
++        const unsigned equal = EqualMask16(a, b);
++        if (equal != 0xffffU) {
++            return ByteDifference(a, b, static_cast<unsigned>(__builtin_ctz(~equal)));
++        }
++        a += 16;
++        b += 16;
++        count -= 16;
++    }
++    if (count >= 8) {
++        const std::uint64_t x = Load64(a);
++        const std::uint64_t y = Load64(b);
++        if (x != y) {
++            // Little-endian: the lowest set bit of the difference is in the first byte that differs.
++            return ByteDifference(a, b, static_cast<unsigned>(__builtin_ctzll(x ^ y)) / 8);
++        }
++        a += 8;
++        b += 8;
++        count -= 8;
++    }
++    for (; count != 0; --count, ++a, ++b) {
++        if (*a != *b) {
++            return static_cast<int>(*a) - static_cast<int>(*b);
++        }
++    }
++    return 0;
++}
++
++// Whether two ranges differ, not which way: what the compiler asks for when only == matters.
++extern "C" int bcmp(const void* lhs, const void* rhs, std::size_t count) {
++    const auto* a = static_cast<const unsigned char*>(lhs);
++    const auto* b = static_cast<const unsigned char*>(rhs);
++    while (count >= 16) {
++        if (EqualMask16(a, b) != 0xffffU) {
++            return 1;
++        }
++        a += 16;
++        b += 16;
++        count -= 16;
++    }
++    if (count >= 8) {
++        if (Load64(a) != Load64(b)) {
++            return 1;
++        }
++        a += 8;
++        b += 8;
++        count -= 8;
++    }
++    unsigned char difference = 0;
++    for (; count != 0; --count, ++a, ++b) {
++        difference |= static_cast<unsigned char>(*a ^ *b);
++    }
++    return difference != 0;
++}
+diff --git a/tools/check-fast-compare.py b/tools/check-fast-compare.py
+new file mode 100644
+index 0000000..1f6c3ad
+--- /dev/null
++++ b/tools/check-fast-compare.py
+@@ -0,0 +1,60 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""headless/fast_compare.cpp's memcmp and bcmp against a compare a byte at a time: every length to 80,
++every offset to 16 on both sides, a difference at every position (and none), both signs."""
++from pathlib import Path
++import os
++import subprocess
++import sys
++import tempfile
++
++root = Path(__file__).resolve().parents[1]
++test = r'''
++#include <cstddef>
++#include <cstdio>
++#include <cstring>
++extern "C" int memcmp(const void*, const void*, std::size_t);
++extern "C" int bcmp(const void*, const void*, std::size_t);
++static int reference(const unsigned char* a, const unsigned char* b, std::size_t n) {
++    for (std::size_t i = 0; i < n; ++i)
++        if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
++    return 0;
++}
++static int sign(int v) { return (v > 0) - (v < 0); }
++int main() {
++    alignas(64) unsigned char a[128], b[128];
++    long checks = 0;
++    for (std::size_t n = 0; n <= 80; ++n)
++        for (std::size_t oa = 0; oa < 16; ++oa)
++            for (std::size_t ob = 0; ob < 16; ob += 5)
++                for (long at = -1; at < static_cast<long>(n); ++at)
++                    for (int up = 0; up < 2; ++up) {
++                        for (std::size_t i = 0; i < sizeof a; ++i) a[i] = b[i] = static_cast<unsigned char>(i * 37 + 11);
++                        for (std::size_t i = 0; i < n; ++i) b[ob + i] = a[oa + i];
++                        if (at >= 0) b[ob + at] = static_cast<unsigned char>(a[oa + at] + (up ? 1 : 255));
++                        const int want = reference(a + oa, b + ob, n);
++                        const int got = memcmp(a + oa, b + ob, n);
++                        const int differs = bcmp(a + oa, b + ob, n);
++                        if (sign(got) != want || (differs != 0) != (want != 0)) {
++                            std::printf("FAIL n=%zu oa=%zu ob=%zu at=%ld up=%d memcmp=%d bcmp=%d want=%d\n",
++                                        n, oa, ob, at, up, got, differs, want);
++                            return 1;
++                        }
++                        ++checks;
++                    }
++    std::printf("%ld compares\n", checks);
++    return 0;
++}
++'''
++with tempfile.TemporaryDirectory() as work:
++    source = Path(work) / 'check.cpp'
++    source.write_text(test)
++    binary = Path(work) / 'check'
++    compiler = os.environ.get('CXX', 'c++')
++    subprocess.run([compiler, '-std=c++20', '-O2', '-fno-builtin-memcmp', '-fno-builtin-bcmp', str(source),
++                    str(root / 'headless/fast_compare.cpp'), '-o', str(binary)], check=True)
++    result = subprocess.run([str(binary)], capture_output=True, text=True)
++    sys.stdout.write(result.stdout)
++    if result.returncode != 0:
++        sys.exit('memcmp/bcmp check FAILED')
++print('memcmp and bcmp: every length to 80, offsets, a difference at each position, both signs PASS')

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Christmas mode in the launcher (Settings > Launcher): snow falling behind every screen and lying along
+// Playtendeux: Christmas mode in the launcher (Settings > Launcher): snow falling behind every screen and lying along
 // its foot, a string of lights along its top, and a hat on the logo. Where the lights and flakes are is app/festive.h's,
 // which the loading screens and the in-game menus draw too. It goes behind what a screen has on it (the snow at
 // the foot under the hints), so it is never in the way of a word.

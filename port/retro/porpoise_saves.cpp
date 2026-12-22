@@ -488,7 +488,7 @@ namespace ps5porpoise
 
 	namespace
 	{
-		constexpr const char* kBackups = "/PS5CEMU-HAR-saves";
+		constexpr const char* kBackups = "/Playtendeux-saves";
 
 		std::string BackupRoot(const std::string& drive, const std::string& stamp) { return drive + kBackups + "/" + stamp; }
 

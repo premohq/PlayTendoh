@@ -63,6 +63,23 @@ int main(int argc, char** argv) {
         if (mode == "drive-console") Check(fs::exists(target / "user/save/data"), "console Switch save remains untouched");
         return 0;
     }
+    if (mode == "onefolder" || mode == "onefolder-kept") {
+        // 6.0's one folder (app/folders.h): folders.txt in the launcher's data folder, read by both programs; the
+        // Switch's in cores/eden, or kept in /data/eden
+        Put(shared / ecam_layout::kFolders, std::string(ecam_layout::kFoldersHeader) + "\n" + (mode == "onefolder-kept" ? "at\tcores/eden\teden\n" : ""));
+        Eden::FilesystemAccessStatus() = 0;
+        const fs::path expected = mode == "onefolder-kept" ? target : shared / "cores/eden";
+        Check(Eden::OneFolder() && Eden::DataDir() == expected.string(), "the one folder: Eden's program takes its folder from folders.txt");
+        Check(ps5paths::Eden() == Eden::DataDir(), "the launcher and Eden's program select the same folder");
+        ps5paths::DecideSystemRoots();
+        Check(ps5paths::Eden() == Eden::DataDir() && ps5paths::EdenRequestFile() == Eden::DataDir() + "/launch-request.txt",
+            "and after the launcher decides its folders: launch requests agree");
+        Check(ecam_layout::SwitchFiles(Eden::Folders(), "keys") == (shared / "system/switch/keys").string() &&
+                  ecam_layout::SwitchFiles(Eden::Folders(), "roms/") == (shared / "roms/switch").string() + "/" &&
+                  Eden::Folders().Of("saves/switch") == ps5paths::SwitchSaves(),
+            "the keys, games and saves where the launcher has them");
+        return 0;
+    }
     if (mode != "fresh") Put(legacy / "user/save/data", "original save");
     if (mode == "activated") Put(target / ecam_layout::kMarker, ecam_layout::kVersion);
     if (mode == "invalid") Put(target / ecam_layout::kMarker, "incomplete");

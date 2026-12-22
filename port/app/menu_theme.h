@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PS5-ECAM: the launcher's theme's colours, which the in-game menus are drawn with (menu_canvas.h's
+// Playtendeux: the launcher's theme's colours, which the in-game menus are drawn with (menu_canvas.h's
 // Themed), by tokens.json's names. In the app they are as the launcher's theme set them (ui/theme.h);
 // Eden's program, which draws the Switch's menus, is not the app: the launcher leaves them in the
 // session it writes it (ps5eden::WriteSession) and its menu sets them as it starts (ingame.h's Start).

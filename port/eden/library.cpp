@@ -5,7 +5,9 @@
 #include "switch_file.h"
 #include "nx_files.h"
 #include "../eglantine/launch.h"
+#include "../app/found_folders.h"
 #include "../app/gameinfo.h"
+#include "../app/media_folders.h"
 #include "../app/paths.h"
 #include "../ps5/log.h"
 
@@ -68,7 +70,7 @@ namespace ps5eden
 		// The game's path as Eden keys it: in its roms/ ("Game.nsp", "Game/Game.nsp"), else the file's name
 		std::string CoverKey(const fs::path& path)
 		{
-			const std::string roms = GameFilesFolder() + "/roms/", full = path.string();
+			const std::string roms = Files("roms") + "/", full = path.string();
 			return full.compare(0, roms.size(), roms) == 0 ? full.substr(roms.size()) : path.filename().string();
 		}
 
@@ -76,7 +78,7 @@ namespace ps5eden
 		{
 			char name[24];
 			std::snprintf(name, sizeof(name), "/%08x.%s", HashPath(CoverKey(path)), extension);
-			return DataFolder() + "/covers" + name;
+			return CoversFolder() + name;
 		}
 
 		// A title ID in a dump's name (Switch IDs begin 01, Switch 2 IDs begin 04), else 0
@@ -206,7 +208,7 @@ namespace ps5eden
 			if (name.empty() || !SavedTitle(path).empty())
 				return;
 			std::error_code ec;
-			fs::create_directories(DataFolder() + "/covers", ec);
+			fs::create_directories(CoversFolder(), ec);
 			const std::string file = CoverFile(path, "name"), staged = file + ".new";
 			{
 				std::ofstream out(staged, std::ios::binary | std::ios::trunc);
@@ -256,7 +258,8 @@ namespace ps5eden
 			for (const auto& entry : fs::directory_iterator(folder, ec))
 			{
 				const std::string name = entry.path().filename().string();
-				if (name.empty() || name[0] == '.')
+				// (nor a front end's covers, manuals or videos: app/media_folders.h)
+				if (name.empty() || name[0] == '.' || ps5files::MediaFolder(name))
 					continue;
 				if (entry.is_directory(ec))
 				{
@@ -313,11 +316,12 @@ namespace ps5eden
 		// once) and name. Without keys, or for a file they do not open, its name says. covers: the games
 		// whose icons are to be read after (no cover yet). The updates and DLC there and in Eden's updates/
 		// and dlc/ go with their games (addons.h): the update's version and how many DLC, on its page.
-		void ScanWithKeys(const std::string& folder, std::vector<ps5emu::Game>& games, std::vector<fs::path>& covers,
+		void ScanWithKeys(const std::vector<std::string>& folders, std::vector<ps5emu::Game>& games, std::vector<fs::path>& covers,
 			std::vector<addons::File>& found, bool switch2Side)
 		{
 			std::vector<fs::path> files;
-			Collect(folder, files);
+			for (const std::string& folder : folders)
+				Collect(folder, files);
 			const size_t inFolder = files.size();
 			{
 				std::set<std::string> seen;
@@ -325,14 +329,14 @@ namespace ps5eden
 					seen.insert(path.lexically_normal().string());
 				std::vector<fs::path> more;
 				for (const char* sub : {"/updates", "/dlc"})
-					CollectAll(GameFilesFolder(switch2Side) + sub, more);
+					CollectAll(Files(sub + 1, switch2Side), more);
 				for (fs::path& path : more)
 					if (seen.insert(path.lexically_normal().string()).second)
 						files.push_back(std::move(path));
 			}
 			found.clear();
 			nx::Keys keys;
-			const bool keyed = nx::LoadKeys(GameFilesFolder(switch2Side) + "/keys", keys);
+			const bool keyed = nx::LoadKeys(Files("keys", switch2Side), keys);
 			std::map<std::string, Known> known = LoadKnown();
 			size_t read = 0, failed = 0, addOns = 0;
 			for (size_t i = 0; i < files.size(); i++)
@@ -408,9 +412,9 @@ namespace ps5eden
 			if (!lock.owns_lock() || paths.empty())
 				return;
 			nx::Keys keys;
-			const bool keyed = nx::LoadKeys(GameFilesFolder() + "/keys", keys);
+			const bool keyed = nx::LoadKeys(Files("keys"), keys);
 			std::error_code ec;
-			fs::create_directories(DataFolder() + "/covers", ec);
+			fs::create_directories(CoversFolder(), ec);
 			size_t made = 0;
 			for (const fs::path& path : paths)
 			{
@@ -438,9 +442,19 @@ namespace ps5eden
 		return ps5paths::Eden();
 	}
 
+	std::string CoversFolder()
+	{
+		return ecam_layout::EdenCovers(ps5paths::Folders(), DataFolder());
+	}
+
+	std::string LogsFolder()
+	{
+		return ecam_layout::EdenLogs(ps5paths::Folders(), DataFolder());
+	}
+
 	std::string DefaultGamesFolder(bool switch2Side)
 	{
-		return (switch2Side ? Switch2FilesFolder() : DataFolder()) + "/roms";
+		return switch2Side ? Switch2FilesFolder() + "/roms" : ps5paths::SwitchGames();
 	}
 
 	std::string Switch2FilesFolder()
@@ -448,28 +462,53 @@ namespace ps5eden
 		return ps5eglantine::DataFolder();
 	}
 
+	namespace
+	{
+		// The game files folder chosen in Eden's settings, or a standalone ProsperoEden's when only that has keys;
+		// empty for Eden's own
+		std::string Chosen()
+		{
+			// prosperoeden.json's game_files, which its Settings > Game files saves (one for every profile); saved
+			// before the one folder's move, where it went
+			if (std::FILE* file = std::fopen((DataFolder() + "/config/prosperoeden.json").c_str(), "rb"))
+			{
+				std::string text;
+				char buffer[4096];
+				for (size_t got; (got = std::fread(buffer, 1, sizeof(buffer), file)) > 0;)
+					text.append(buffer, got);
+				std::fclose(file);
+				rapidjson::Document json;
+				if (!json.Parse(text.c_str()).HasParseError() && json.IsObject() && json.HasMember("game_files") && json["game_files"].IsString())
+				{
+					const std::string saved = ps5paths::Followed(json["game_files"].GetString());
+					if (saved.size() > 1 && saved[0] == '/' && saved.back() != '/')
+						return saved == std::string(ps5paths::kDefaultRoot) + "/eden" || saved == DataFolder() ? std::string() : saved;
+				}
+			}
+			const std::string keys = "/keys/prod.keys";
+			if (!Exists((ps5paths::OneFolder() ? ecam_layout::SwitchFiles(ps5paths::Folders(), "keys") : DataFolder() + "/keys") + "/prod.keys") &&
+				Exists(kStandaloneData + keys))
+				return kStandaloneData;
+			return {};
+		}
+	}
+
+	std::string Files(const std::string& child, bool switch2Side)
+	{
+		if (switch2Side)
+			return Switch2FilesFolder() + "/" + child;
+		const std::string chosen = Chosen();
+		if (!chosen.empty() || !ps5paths::OneFolder())
+			return (chosen.empty() ? DataFolder() : chosen) + "/" + child;
+		const std::string part = ecam_layout::SwitchFiles(ps5paths::Folders(), child);
+		return part.empty() ? DataFolder() + "/" + child : part;
+	}
+
 	std::string GameFilesFolder()
 	{
-		// prosperoeden.json's game_files, which its Settings > Game files saves (one for every profile)
-		if (std::FILE* file = std::fopen((DataFolder() + "/config/prosperoeden.json").c_str(), "rb"))
-		{
-			std::string text;
-			char buffer[4096];
-			for (size_t got; (got = std::fread(buffer, 1, sizeof(buffer), file)) > 0;)
-				text.append(buffer, got);
-			std::fclose(file);
-			rapidjson::Document json;
-			if (!json.Parse(text.c_str()).HasParseError() && json.IsObject() && json.HasMember("game_files") && json["game_files"].IsString())
-			{
-				const std::string saved = json["game_files"].GetString();
-				if (saved.size() > 1 && saved[0] == '/' && saved.back() != '/')
-					return saved == std::string(ps5paths::kDefaultRoot) + "/eden" ? DataFolder() : saved;
-			}
-		}
-		const std::string keys = "/keys/prod.keys";
-		if (!Exists(DataFolder() + keys) && Exists(kStandaloneData + keys))
-			return kStandaloneData;
-		return DataFolder();
+		if (const std::string chosen = Chosen(); !chosen.empty())
+			return chosen;
+		return ps5paths::OneFolder() ? ps5paths::Folders().Of("system/switch") : DataFolder();
 	}
 
 	std::string GameFilesFolder(bool switch2Side)
@@ -479,18 +518,18 @@ namespace ps5eden
 
 	std::string ScanFolder(const std::string& folder, bool switch2Side)
 	{
-		return folder.empty() || folder == DefaultGamesFolder(switch2Side) ? GameFilesFolder(switch2Side) + "/roms" : folder;
+		return folder.empty() || folder == DefaultGamesFolder(switch2Side) ? Files("roms", switch2Side) : folder;
 	}
 
 	bool KeysFound()
 	{
-		return Exists(GameFilesFolder() + "/keys/prod.keys");
+		return Exists(Files("keys/prod.keys"));
 	}
 
 	bool FirmwareFound()
 	{
 		std::error_code ec;
-		const fs::path firmware = GameFilesFolder() + "/firmware";
+		const fs::path firmware = Files("firmware");
 		return fs::is_directory(firmware, ec) && !fs::is_empty(firmware, ec) && !ec;
 	}
 
@@ -523,18 +562,49 @@ namespace ps5eden
 	{
 		if (s_scanning.exchange(true))
 			return;
+#ifdef PLAYTENDEUX_SWITCH2
+		// the console's own games: both sides' at once (ListGames takes each its own), their icons as covers
+		std::thread([] {
+			const auto started = std::chrono::steady_clock::now();
+			std::vector<ps5emu::Game> games;
+			std::error_code ec;
+			fs::create_directories(CoversFolder(), ec);
+			for (InstalledGame& installed : InstalledGames())
+			{
+				const std::string cover = CoverFile(installed.game.path, "tga");
+				if (!installed.icon.empty() && !Exists(cover) && nx::WriteIconTga(installed.icon, cover))
+					s_coverArrivals++;
+				installed.game.gameId = ps5gameinfo::FindByTitle(ps5boxart::System::Switch, installed.game.name);
+				games.push_back(std::move(installed.game));
+			}
+			std::sort(games.begin(), games.end(), [](const ps5emu::Game& a, const ps5emu::Game& b) { return Lower(a.name) < Lower(b.name); });
+			ps5log::Line("[switch] {} games installed on the console ({} ms)", games.size(),
+				(long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
+			{
+				std::lock_guard lock(s_mutex);
+				s_games = std::move(games);
+				s_addOns.clear();
+			}
+			s_scanning = false;
+		}).detach();
+		return;
+#endif
 		// Eden's folders from the first start, so there is somewhere to put keys, firmware and games
 		std::error_code ec;
-		const std::string files = switch2Side ? Switch2FilesFolder() : GameFilesFolder();
 		for (const char* sub : {"keys", "firmware", "roms", "updates", "dlc"})
-			fs::create_directories(fs::path(files) / sub, ec);
+			fs::create_directories(Files(sub, switch2Side), ec);
 		const std::string scanned = ScanFolder(folder, switch2Side);
-		std::thread([scanned, switch2Side] {
+		// the side's folder, then those Playtendeux found its games in (app/found_folders.h)
+		std::vector<std::string> folders;
+		for (const std::string& each : ps5found::With(switch2Side ? "switch2" : "switch", scanned))
+			if (each == scanned || fs::is_directory(each, ec))
+				folders.push_back(each);
+		std::thread([scanned, folders, switch2Side] {
 			const auto started = std::chrono::steady_clock::now();
 			std::vector<ps5emu::Game> games;
 			std::vector<fs::path> covers;
 			std::vector<addons::File> addOns;
-			ScanWithKeys(scanned, games, covers, addOns, switch2Side);
+			ScanWithKeys(folders, games, covers, addOns, switch2Side);
 			// the same game twice (an NSP and an XCI, a copy in a folder): listed once
 			std::set<uint64_t> listed;
 			std::erase_if(games, [&](const ps5emu::Game& game) { return !listed.insert(game.titleId).second; });

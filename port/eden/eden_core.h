@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Switch games in the app's own process. Eden built as a core file (patches/eden: headless/core_entry.cpp)
+// Playtendeux: Switch games in the app's own process. Eden built as a core file (patches/eden: headless/core_entry.cpp)
 // stands beside its program in eden/; it is loaded for a game and unloaded after it (ps5/core_play.h), so
 // the library comes back without the app starting over. Where this copy has no such file, or one of another
 // version, its program starts as it always has (eden.h). What became of the game is in the same result file

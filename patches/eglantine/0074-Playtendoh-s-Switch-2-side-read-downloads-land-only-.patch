@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 00:50:39 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: read downloads land only what is
+ still GPU-written (core 0174)
+
+A read download no longer writes bytes replaced since it was taken (a CPU write applied as it was, a synchronous download, the guest's bytes uploaded over speculative ones), and its read-ahead runs leave out pages the CPU has written since, so shader code the game writes there is not overwritten with older bytes (EDEN_NX2_LANDING_GUARD=0 lands everything).
+---
+ ...-land-only-what-is-still-gpu-written.patch | 86 +++++++++++++++++++
+ 1 file changed, 86 insertions(+)
+ create mode 100644 tools/eglantine-patches/0174-ps5-read-downloads-land-only-what-is-still-gpu-written.patch
+
+diff --git a/tools/eglantine-patches/0174-ps5-read-downloads-land-only-what-is-still-gpu-written.patch b/tools/eglantine-patches/0174-ps5-read-downloads-land-only-what-is-still-gpu-written.patch
+new file mode 100644
+index 0000000..1ce1232
+--- /dev/null
++++ b/tools/eglantine-patches/0174-ps5-read-downloads-land-only-what-is-still-gpu-written.patch
+@@ -0,0 +1,86 @@
++A read download is taken from the GPU's copy and lands in guest memory later. Bytes that stop counting as GPU-written in between were replaced: a guest CPU write the caches took as it was (the page's GPU bytes had landed or been dropped), a synchronous download, the guest's bytes uploaded over speculative ones. The landing wrote the older copy over them: Yoshi and the Mysterious Book (30 Nov) writes new shader code into memory a compute dispatch had written, and read-ahead runs taken just before landed zeros and old data over the code (13 rejected programs at once, skipped draws, missing parts of the book's pictures). A landing now writes only what is still GPU-written, and read-ahead runs leave out the pages the CPU has written since, as the extra copies already did. GPU writes since the take keep their bytes GPU-written (OutdateReadDownloads), so later downloads still bring them. EDEN_NX2_LANDING_GUARD=0 lands everything as before.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 0ebc965..14410e8 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -1378,6 +1378,60 @@ void BufferCache<P>::WriteReadDownloads(u64 tick, VideoCore::AsyncReadback::Land
++                     start = stop;
++                 }
++             }
+++            // EglantinePS5: bytes no longer GPU-written were replaced after this download was
+++            // taken (a guest CPU write the caches took as it was, once the page's GPU bytes had
+++            // landed or been dropped; a synchronous download; the guest's bytes uploaded over
+++            // speculative ones): guest memory holds the newer value. Speculative runs also leave out
+++            // the pages the CPU has written since, as the extra copies above do. Landing them wrote
+++            // stale bytes over Yoshi and the Mysterious Book's freshly written shader code (30 Nov).
+++            // GPU writes since the download was taken keep their bytes GPU-written
+++            // (OutdateReadDownloads), so a later download still brings them.
+++            if (LandingGuard()) {
+++                Common::RangeSet<DAddr> replaced;
+++                download.write_ranges.ForEach([&](DAddr start, DAddr end) {
+++                    DAddr next = start;
+++                    gpu_modified_ranges.ForEachInRange(
+++                        start, end - start, [&](DAddr lower, DAddr upper) {
+++                            if (lower > next) {
+++                                replaced.Add(next, lower - next);
+++                            }
+++                            next = (std::max)(next, upper);
+++                        });
+++                    if (next < end) {
+++                        replaced.Add(next, end - next);
+++                    }
+++                });
+++                if (download.speculative_clean_ranges) {
+++                    Common::RangeSet<DAddr> written_pages;
+++                    download.speculative_clean_ranges->ForEach([&](DAddr start, DAddr end) {
+++                        for (DAddr page = Common::AlignDown(start, DEVICE_PAGESIZE); page < end;
+++                             page += DEVICE_PAGESIZE) {
+++                            if (memory_tracker.IsRegionCpuModified(page, DEVICE_PAGESIZE) ||
+++                                !memory_tracker.IsRegionGpuModified(page, DEVICE_PAGESIZE)) {
+++                                const DAddr lower = (std::max)(start, page);
+++                                const DAddr upper = (std::min)(end, page + DEVICE_PAGESIZE);
+++                                written_pages.Add(lower, upper - lower);
+++                            }
+++                        }
+++                    });
+++                    written_pages.ForEach([&](DAddr lower, DAddr upper) {
+++                        download.speculative_clean_ranges->Subtract(lower, upper - lower);
+++                        replaced.Add(lower, upper - lower);
+++                    });
+++                }
+++                replaced.ForEach([&](DAddr lower, DAddr upper) {
+++                    if (!download.write_ranges.Intersects(lower, upper - lower)) {
+++                        return;
+++                    }
+++                    Common::Nx2PageHistory::Note(
+++                        nullptr, lower, Common::Nx2PageHistory::Space::Device, upper - lower,
+++                        "download kept off bytes replaced since it was taken");
+++                    download.write_ranges.Subtract(lower, upper - lower);
+++                    if (download.check) {
+++                        download.check->changed.Add(lower, upper - lower);
+++                    }
+++                });
+++            }
++             const u8* const base = download.staging.mapped_span.data();
++             for (const BufferCopy& copy : download.copies) {
++                 const DAddr copy_addr = static_cast<DAddr>(copy.src_offset);
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index cd65473..12cc451 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -959,6 +959,14 @@ private:
++         }();
++         return used;
++     }
+++    /// A read download lands only what is still GPU-written (EDEN_NX2_LANDING_GUARD=0: all of it).
+++    static bool LandingGuard() {
+++        static const bool guarded = [] {
+++            const char* const value = std::getenv("EDEN_NX2_LANDING_GUARD");
+++            return value == nullptr || value[0] != '0';
+++        }();
+++        return guarded;
+++    }
++ 
++     void InlineMemoryImplementation(DAddr dest_address, size_t copy_size,
++                                     std::span<const u8> inlined_buffer);

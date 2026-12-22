@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 05:50:51 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: memory wait and shader checks
+ from Playtendoh's settings
+
+The launcher turns Playtendoh's "memory_wait" into EDEN_CRAM_PIECED_AFTER_MS (100 ms on, 0 off) and "shader_checks" off into the core's nine switches for the shader code checks, env.txt's own lines winning. A write that finds no whole block now takes pieces at once by default (the market ran faster with it, 26 Nov), and the read-through window opens under 64 MiB free, the values the console's env.txt has been setting.
+---
+ headless/main.cpp            | 16 ++++++++++++++++
+ src/guest_memory_service.inc | 16 ++++++++++------
+ 2 files changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 3957802..f27978b 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -809,6 +809,22 @@ int main(int argc, char** argv) {
+             setenv("EDEN_TC_GIVE_BACK_WAIT_MS", waits[give_back], 0);
+         }
+         if (Eden::EcamSetting(forwarded, "keep_shaders") == 1) setenv("EDEN_SHADER_PROGRAMS_KEEP", "1", 0);
++        // Settings > Performance > Memory > Wait for memory: a write that finds no whole block waits
++        // up to 100 ms (the graphics caches give memory back meanwhile) before taking pieces.
++        if (const int wait = Eden::EcamSetting(forwarded, "memory_wait"); wait == 0 || wait == 1)
++            setenv("EDEN_CRAM_PIECED_AFTER_MS", wait == 1 ? "100" : "0", 0);
++        // Settings > Performance > Accuracy > Shader memory checks: off turns the core's checks that
++        // keep a game's shader code whole where its code shares memory with its data (Yoshi and the
++        // Mysterious Book) off, and the fixes that came with them (patches/eglantine 0063-0077).
++        if (Eden::EcamSetting(forwarded, "shader_checks") == 0) {
++            for (const char* name :
++                 {"EDEN_NX2_DMA_APPLY_WRITES", "EDEN_NX2_MARK_UPLOADS_GUEST", "EDEN_NX2_SPECULATIVE_MARKS",
++                  "EDEN_NX2_DROP_ORPHANED_GPU_WRITES", "EDEN_NX2_REVERSE_MAP_REPAIR",
++                  "EDEN_NX2_SPECULATIVE_SNAPSHOTS", "EDEN_NX2_LANDING_GUARD",
++                  "EDEN_NX2_SPECULATIVE_SKIP_CODE", "EDEN_NX2_SPECULATIVE_CODE_GUARD"}) {
++                setenv(name, "0", 0);
++            }
++        }
+ #endif
+         // (Lichii reads the switch as set or not.)
+         if (const char* mesh = std::getenv("EDEN_NX2_FORCE_MESH_FALLBACK"); mesh != nullptr && mesh[0] == '0')
+diff --git a/src/guest_memory_service.inc b/src/guest_memory_service.inc
+index d63dc97..a5a5eeb 100644
+--- a/src/guest_memory_service.inc
++++ b/src/guest_memory_service.inc
+@@ -84,7 +84,7 @@ std::size_t GraphicsFloor() noexcept;
+ std::atomic<bool> floor_touched{false};
+ // The read-through window (eden_guest_read_through_copy): open while the pool is near its end, shut
+ // 10 s after it was last: a write of the game's memory waits for a block, the reserve is under half,
+-// or the pool's free memory in all is under 160 MiB (EDEN_CRAM_READ_THROUGH_MIB; read every 500 ms,
++// or the pool's free memory in all is under 64 MiB (EDEN_CRAM_READ_THROUGH_MIB; read every 500 ms,
+ // eden_pool_free_bytes in headless/performance.cpp). Its largest free block says nothing here: the
+ // pool is in small pieces (median 4 MiB) all session, so the window was open nearly always (below).
+ // Only while a write waited, it opened too late for a load: the castle area's graphics reads
+@@ -584,15 +584,18 @@ std::atomic_flag pieced_lock = ATOMIC_FLAG_INIT;
+ std::atomic<std::uint64_t> pieced_made{0}, pieced_refused{0}, pieced_packed{0}, pieced_returned{0};
+ std::atomic<std::uint64_t> pieced_runs{0}, pieced_us{0}, pieced_live{0}, pieced_zero{0};
+ 
+-// A write that finds no whole block waits this long first (EDEN_CRAM_PIECED_AFTER_MS, 100 ms; it
+-// asks the graphics caches to give memory back meanwhile, WaitForBlock), and only then takes pieces.
++// A write that finds no whole block can wait this long first (EDEN_CRAM_PIECED_AFTER_MS; it asks
++// the graphics caches to give memory back meanwhile, WaitForBlock), and only then takes pieces.
+ // Taken at once, pieces gave the game's writes the pool's last small gaps every time and the writes
+ // never waited: the caches were never asked, and the driver's buffers and descriptor pools were
+-// refused instead, 637 times in Ocarina of Time's market until the session ended (24 Nov).
++// refused instead, 637 times in Ocarina of Time's market until the session ended (24 Nov). Waiting
++// 100 ms first doubled the time the game spent waiting and slowed the market, though (26 Nov: 43 s
++// against 21 s, 57 against 44 ms a frame), so pieces are taken at once by default; Playtendoh's
++// Switch 2 setting "Wait for memory" sets 100 ms.
+ unsigned PiecedAfterTries() noexcept {
+     static const unsigned tries = [] {
+         const char* value = std::getenv("EDEN_CRAM_PIECED_AFTER_MS");
+-        const unsigned long long ms = value != nullptr ? std::strtoull(value, nullptr, 10) : 100;
++        const unsigned long long ms = value != nullptr ? std::strtoull(value, nullptr, 10) : 0;
+         return static_cast<unsigned>(std::min<unsigned long long>(ms, 10000) / 20);
+     }();
+     return tries;
+@@ -1708,7 +1711,8 @@ void ReserveKeeper() {
+             static const bool wait_only = mode != nullptr && std::strcmp(mode, "wait") == 0;
+             static const std::uint64_t floor_bytes = [] {
+                 const char* value = std::getenv("EDEN_CRAM_READ_THROUGH_MIB");
+-                const unsigned long long mib = value != nullptr ? std::strtoull(value, nullptr, 10) : 160;
++                // 64 MiB: what Ocarina of Time's and Mario Kart World's runs settled on (23-29 Nov)
++                const unsigned long long mib = value != nullptr ? std::strtoull(value, nullptr, 10) : 64;
+                 return static_cast<std::uint64_t>(std::clamp<unsigned long long>(mib, 32, 2048)) << 20;
+             }();
+             bool short_now = memory_waiters.load(std::memory_order_acquire) != 0 ||

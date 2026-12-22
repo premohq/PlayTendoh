@@ -6,9 +6,9 @@
 // (main_ps5.cpp). Its picture is the game's box art, or its icon, made square. ShadowMount Plus puts
 // the folder on the home screen as it does any homebrew; Forwarder Manager can edit it. Without a HEN
 // the app may not make folders in /data/homebrew (root's): the tile is then made in
-// /data/ps5cemu/tiles/pending and moved in by tile-installer.elf (port/payloads), which elfldr runs as
+// /data/playtendeux/tiles/pending and moved in by tile-installer.elf (port/payloads), which elfldr runs as
 // root, as the tiles' own launcher needs elfldr anyway; a tile is taken away the same way, asked for in
-// /data/ps5cemu/tiles/remove.
+// /data/playtendeux/tiles/remove.
 
 #pragma once
 
@@ -45,6 +45,9 @@ namespace ps5forwarders
 	void Start(const Request& request);
 	// Whether the game (its path, as --rom has it) has a tile of PS5-ECAM's in /data/homebrew
 	bool HasTile(const std::string& rom);
+	// The tiles made before 6.0 asked the PS5 for 256 MB of download data each, which it sets aside: each one in
+	// /data/homebrew that starts this app made to ask for none (app/tile_param.h). At a fresh start
+	void ShrinkOld();
 	// Takes the game's tile away (its folder in /data/homebrew), on a thread of its own
 	void StartRemove(const Request& request);
 	Status GetStatus();

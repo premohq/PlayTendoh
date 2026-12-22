@@ -87,9 +87,11 @@ namespace ps5shell
 
 	void Shell::ApplyCemuOptions()
 	{
-		ps5emu::ApplyOptions({m_settings.gamesFolder, m_settings.overlay, m_settings.volume, m_settings.upscaleFilter, m_settings.asyncShaders,
+		ps5emu::Options options{m_settings.gamesFolder, m_settings.overlay, m_settings.volume, m_settings.upscaleFilter, m_settings.asyncShaders,
 			m_settings.gamePadSpeaker, m_settings.shaderNotices,
-			{m_settings.touchpadClick[0], m_settings.touchpadClick[1], m_settings.touchpadClick[2], m_settings.touchpadClick[3]}});
+			{m_settings.touchpadClick[0], m_settings.touchpadClick[1], m_settings.touchpadClick[2], m_settings.touchpadClick[3]}};
+		options.overlayCorner = m_settings.overlayCorner;
+		ps5emu::ApplyOptions(options);
 	}
 
 	void Shell::DrawPageHeader(Canvas& canvas, const std::string& kicker, const std::string& title, const std::string& copy)
@@ -609,7 +611,7 @@ namespace ps5shell
 		std::vector<Row> rows(kPlayerRows);
 		rows[kRowType] = {Row::Kind::Choice, "", Tr("Emulated controller"), TypeName(controls.type), Tr("The controller the game sees.")};
 		rows[kRowMotion] = {Row::Kind::Toggle, "", Tr("Motion controls"), controls.hasMotion ? (controls.motion ? Tr("On") : Tr("Off")) : Tr("None on this one"),
-			controls.hasMotion ? Tr("Use DualSense motion.") :
+			controls.hasMotion ? (kOnPs5 ? Tr("Use DualSense motion.") : Tr("Use the controller's motion.")) :
 								 // F9 (#25): what to choose instead, where the real controller has no motion sensors
 								 TrF("The {0} has no motion sensors. For motion, choose the GamePad or a Wii Remote.", TypeName(controls.type))};
 		rows[kRowMotion].on = controls.motion;
@@ -644,7 +646,7 @@ namespace ps5shell
 			rows[kRowTouchpad].options = {Tr(kTouchpadClicks[0]), Tr(kTouchpadClicks[1]), Tr(kTouchpadClicks[2])};
 			rows[kRowTouchpad].index = click;
 		}
-		rows[kRowButtons] = {Row::Kind::Link, "", Tr("Buttons"), TrP(mapped, "{0} button set", "{0} buttons set"), Tr("Choose the DualSense button for each button.")};
+		rows[kRowButtons] = {Row::Kind::Link, "", Tr("Buttons"), TrP(mapped, "{0} button set", "{0} buttons set"), (kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."))};
 		rows[kRowReset] = {Row::Kind::Hold, "", Tr("Reset to defaults"), m_message.empty() ? std::string(Tr("Hold Cross")) : m_message,
 			Tr("Puts buttons, vibration, motion and deadzones back to default.")};
 		if (realRemote)
@@ -845,7 +847,7 @@ namespace ps5shell
 				else
 					ps5emu::SetMapping(m_player, m_mapSelected, ps5emu::PadInput::None);
 				// every Switch button is on a DualSense button: Square puts its default back
-				m_mapMessage = m_mappingSide == System::Switch || !m_porpoiseButtons.empty() ? Tr("Done.") : Tr("Cleared. No DualSense button is set for it.");
+				m_mapMessage = m_mappingSide == System::Switch || !m_porpoiseButtons.empty() ? Tr("Done.") : (kOnPs5 ? Tr("Cleared. No DualSense button is set for it.") : Tr("Cleared. No controller button is set for it."));
 				m_feedback.Play(ui::Cue::Back);
 			}
 			break;
@@ -930,7 +932,7 @@ namespace ps5shell
 		m_mapSelected = std::clamp(m_mapSelected, 0, std::max(0, count - 1));
 		if (m_mappingSide != System::WiiU)
 			DrawPageHeader(canvas, std::string(SystemName(m_mappingSide)) + " · " + Tr("Controls"), Tr("Buttons"),
-				TrF("The DualSense button for each {0} button", SideTitle(m_mappingSide)));
+				kOnPs5 ? TrF("The DualSense button for each {0} button", SideTitle(m_mappingSide)) : TrF("The controller button for each {0} button", SideTitle(m_mappingSide)));
 		else
 		{
 			const auto controls = ps5emu::GetPlayerControls(m_player);
@@ -972,8 +974,8 @@ namespace ps5shell
 		{
 			const int seconds = (int)std::max(0.0, m_capture.until - m_now) + 1;
 			// tr: {0} is a button of the Wii U's or the 3DS's controller
-			message = (m_porpoiseButtons.empty() ? TrF("Press the DualSense button, trigger or stick direction for {0} now.", ButtonName(mapping.button)) :
-							TrF("Press the DualSense button or trigger for {0} now.", ButtonName(mapping.button))) + "\n" +
+			message = (m_porpoiseButtons.empty() ? (kOnPs5 ? TrF("Press the DualSense button, trigger or stick direction for {0} now.", ButtonName(mapping.button)) : TrF("Press the controller button, trigger or stick direction for {0} now.", ButtonName(mapping.button))) :
+							(kOnPs5 ? TrF("Press the DualSense button or trigger for {0} now.", ButtonName(mapping.button)) : TrF("Press the controller button or trigger for {0} now.", ButtonName(mapping.button)))) + "\n" +
 				(m_mappingSide == System::WiiU || m_mappingSide == System::Switch || (ps5retro::IsRetro((int)m_mappingSide) && m_porpoiseButtons.empty()) ?
 						TrP(seconds, "{0} second left, or nothing changes. Touchpad click can be chosen too.",
 							"{0} seconds left, or nothing changes. Touchpad click can be chosen too.") :
@@ -984,12 +986,12 @@ namespace ps5shell
 				(!m_porpoiseButtons.empty() ?
 						// tr: a GameCube or GBA button's mapping: a DualSense button, never a stick's direction or the touchpad
 						(m_mapSelected == 0 ? Tr("Left and Right, or Cross, choose the layout. Built-in layouts can't be changed; choose one of your own to set buttons.") :
-							m_porpoiseButtons == "gba" ? Tr("Cross chooses what this DualSense button does. If another button already did that, the two swap.\nSquare makes it do nothing.") :
-							Tr("Cross chooses what this DualSense button does. If another button already did that, the two swap.\nSquare makes it do nothing.")) :
+							m_porpoiseButtons == "gba" ? (kOnPs5 ? Tr("Cross chooses what this DualSense button does. If another button already did that, the two swap.\nSquare makes it do nothing.") : Tr("Cross chooses what this controller button does. If another button already did that, the two swap.\nSquare makes it do nothing.")) :
+							(kOnPs5 ? Tr("Cross chooses what this DualSense button does. If another button already did that, the two swap.\nSquare makes it do nothing.") : Tr("Cross chooses what this controller button does. If another button already did that, the two swap.\nSquare makes it do nothing."))) :
 				m_mappingSide == System::Switch ?
 						// tr: a Switch button's mapping: each is on a DualSense button (the touchpad's click too), never on none
-						Tr("Press Cross, then a DualSense button or touchpad click to use for this. If another button had it, the two swap.\nSquare restores the default.") :
-						Tr("Press Cross, then a DualSense button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it."));
+						(kOnPs5 ? Tr("Press Cross, then a DualSense button or touchpad click to use for this. If another button had it, the two swap.\nSquare restores the default.") : Tr("Press Cross, then a controller button or touchpad click to use for this. If another button had it, the two swap.\nSquare restores the default.")) :
+						(kOnPs5 ? Tr("Press Cross, then a DualSense button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it.") : Tr("Press Cross, then a controller button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it.")));
 		ui::TextStyle body = Style({24, ui::Weight::Regular, 1.45f});
 		body.tabular = true;
 		canvas.Text(body, panel.x + 40, panel.y + 280, message, Secondary(), panel.w - 80, 7);
@@ -1189,6 +1191,8 @@ namespace ps5shell
 		if (m_filesMode == 0)
 		{
 			GamesFolder(m_filesSide) = m_browseFolder;
+			// a folder of the player's own is the side's only one; its own folder again, and what was found joins it
+			ps5settings::ApplyFound(m_settings);
 			const bool saved = ps5settings::Save(m_settings);
 			const bool here = m_filesSide == m_side;
 			if (here)
@@ -1221,7 +1225,7 @@ namespace ps5shell
 			else
 				m_rescan[SideIndex(m_filesSide)] = true;
 			m_filesMessage = !saved ? Tr("The folder could not be saved. Please try again.") :
-				here			   ? Tr("Saved. Playtendoh is looking for games there.") :
+				here			   ? Tr("Saved. Playtendeux is looking for games there.") :
 									 Tr("Saved. Games will be found there when this system opens.");
 			m_feedback.Play(saved ? ui::Cue::Select : ui::Cue::Denied);
 			if (saved && here)
@@ -1323,7 +1327,7 @@ namespace ps5shell
 			canvas.Draw(Icon::L1, {kListX, y + 7, 34, 30}, tabs.size() > 1 ? Secondary() : Tertiary());
 			for (int i = 0; i < (int)tabs.size(); i++)
 			{
-				const std::string label = i == 0 ? std::string(Tr("PS5")) : DriveName(tabs[i]);
+				const std::string label = i == 0 ? std::string(kOnPs5 ? Tr("PS5") : Tr("System")) : DriveName(tabs[i]);
 				const float w = m_fonts.Width(style, label) + 66;
 				const Box tab{x, y, w, h};
 				const bool on = i == current;
@@ -1405,7 +1409,7 @@ namespace ps5shell
 			{
 				// Azahar's own keys are built in, and it plays only decrypted games: an aes_keys.txt is
 				// shown only when there, as it then takes the place of all of them
-				if (IsFile(ps5azahar::Root() + "/sysdata/aes_keys.txt"))
+				if (IsFile(ps5paths::N3dsSysData() + "/aes_keys.txt"))
 				{
 					lines[1] = {"aes_keys.txt", Tr("Found")};
 					ready[1] = true;
@@ -1435,14 +1439,14 @@ namespace ps5shell
 			else if (nds)
 			{
 				const bool bios = ps5melonds::OwnBiosFound();
-				lines[1] = {Tr("Your DS's BIOS"), bios ? Tr("Found in melonds/bios") : Tr("Not found (most games run without it)")};
+				lines[1] = {Tr("Your DS's BIOS"), bios ? (ps5paths::OneFolder() ? Tr("Found in system/ds") : Tr("Found in melonds/bios")) : Tr("Not found (most games run without it)")};
 				ready[1] = bios;
 			}
 			else
 			{
 				const bool keys = IsFile(ps5paths::DiscKeys());
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-				lines[1] = {"keys.txt", keys ? TrF("Found in {0}", ps5paths::CemuRoot()) : std::string(Tr("Missing (only .wud/.wux need it)"))};
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+				lines[1] = {"keys.txt", keys ? TrF("Found in {0}", ps5paths::WiiUSystem()) : std::string(Tr("Missing (only .wud/.wux need it)"))};
 				ready[1] = keys;
 			}
 			lines[2] = {Tr("In use"), ShortPath(GamesFolder(m_filesSide), 40)};

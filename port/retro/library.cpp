@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "library.h"
 #include "../app/lang.h"
+#include "../app/found_folders.h"
+#include "../app/paths.h"
+#include "../app/media_folders.h"
 #include "../app/own_status.h"
 #if defined(__PROSPERO__)
 #include "../ps5/log.h"
@@ -15,6 +18,7 @@
 #include <rapidjson/document.h>
 #include <memory>
 #include <map>
+#include <set>
 #include <thread>
 // Wii banner extraction
 #include "porpoise_banner.h"
@@ -112,8 +116,43 @@ namespace ps5retro
 			}
 		}
 
+		// The name of a ZIP's first file, from its local header (PK\3\4, the name's length at 26, the name
+		// at 30): empty when it cannot be read
+		std::string FirstZipName(const fs::path& path)
+		{
+			unsigned char header[30]{};
+			std::ifstream in(path, std::ios::binary);
+			if (!in.read(reinterpret_cast<char*>(header), sizeof(header)) || header[0] != 'P' || header[1] != 'K' || header[2] != 3 || header[3] != 4)
+				return {};
+			std::string name(size_t(header[26] | header[27] << 8), '\0');
+			if (name.empty() || !in.read(name.data(), (std::streamsize)name.size()))
+				return {};
+			for (char& c : name) c = char(std::tolower((unsigned char)c));
+			return name;
+		}
+
+		// a found folder's game in a .zip: the side its first file is for, as in a mixed folder of every console's
+		// archives; a .7z, whose names are not at its start, none
+		bool ArchiveMatches(std::string_view side, const fs::path& path)
+		{
+			const auto ext = Extension(path);
+			if (ext == ".7z")
+				return false;
+			if (ext != ".zip")
+				return true;
+			const std::string name = FirstZipName(path);
+			return !name.empty() && Extension(name) != ".zip" && HasExtension(side, name);
+		}
+
 		bool DiscMatches(std::string_view side, const fs::path& path)
 		{
+			// the Game Boy and the Game Boy Color share a games folder: a .zip goes to the side its game's
+			// file is for, and one that holds neither to none (a .7z, whose names are not at its start, to both)
+			if ((side == "gb" || side == "gbc") && Extension(path) == ".zip")
+			{
+				const std::string name = FirstZipName(path);
+				return side == "gbc" ? name.ends_with(".gbc") || name.ends_with(".cgb") : name.ends_with(".gb");
+			}
 			if (side != "gamecube" && side != "wii") return true;
 			const auto ext = Extension(path);
 			unsigned char header[0x100]{};
@@ -137,19 +176,20 @@ namespace ps5retro
 
 	std::string_view Formats(std::string_view side)
 	{
-		if (side == "gb") return ".gb";
-		if (side == "gbc") return ".gbc";
+		if (side == "gb") return ".gb .zip .7z";
+		if (side == "gbc") return ".gbc .zip .7z";
 		if (side == "gba") return ".gba .zip .7z";
 		if (side == "nes") return ".nes .unf .unif .fds .zip .7z";
-		if (side == "snes") return ".sfc .smc .swc .fig .bs .st";
-		if (side == "vb") return ".vb .vboy";
+		if (side == "snes") return ".sfc .smc .swc .fig .bs .st .zip .7z";
+		if (side == "vb") return ".vb .vboy .zip .7z";
 		if (side == "pokemini") return ".min";
 		if (side == "fds") return ".fds";
-		if (side == "sgb") return ".gb .gbc";
+		if (side == "sgb") return ".gb .gbc .zip .7z";
 		if (side == "gw") return ".mgw";
 		if (side == "satellaview") return ".bs";
 		if (side == "vs") return ".nes .zip .7z";
 		if (side == "ique") return ".z64 .n64 .v64 .zip";
+		if (side == "n64dd") return ".ndd .zip";
 		if (side == "n64") return ".z64 .n64 .v64 .zip .rom";
 		if (side == "gamecube") return ".iso .gcm .rvz .ciso .gcz .wia";
 		if (side == "wii") return ".iso .gcm .rvz .ciso .gcz .wia .wbfs .wad .dol .elf";
@@ -250,7 +290,7 @@ namespace ps5retro
 		std::vector<fs::path> folders{game.path.parent_path(), game.path.parent_path() / "covers"};
 		for (int backend = 0; backend < 2; backend++)
 		{
-			const fs::path data = BackendFor(side, backend).data;
+			const fs::path data = ps5paths::OnConsole(BackendFor(side, backend).data);
 			folders.push_back(data / "covers"); folders.push_back(data / "cache");
 			if (Is(side, "nes")) folders.push_back(data / "covers" / ((game.path.extension() == ".fds" || game.path.extension() == ".FDS") ? "FDS" : "NES"));
 		}
@@ -287,6 +327,27 @@ namespace ps5retro
 		const char* tooLarge = Tr("This game is too large for this system's emulator.");
 		std::string ext = fs::path(path).extension().string();
 		for (char& c : ext) c = char(std::tolower((unsigned char)c));
+		if (Is(side, "n64dd"))
+		{
+			// a 64DD disk: an .ndd no larger than a disk (0x435B0C0 bytes), its first word its region's (Japan's
+			// or America's), which is how the N64's core tells a disk from a cartridge; or a .zip of one
+			unsigned char h[4]{};
+			std::ifstream in(path, std::ios::binary);
+			in.read(reinterpret_cast<char*>(h), sizeof(h));
+			const bool disk = (h[0] == 0xe8 && h[1] == 0x48 && h[2] == 0xd3 && h[3] == 0x16) || (h[0] == 0x22 && h[1] == 0x63 && h[2] == 0xee && h[3] == 0x56);
+			if (ext == ".ndd" && size > 0x435b0c0ull) { error = tooLarge; return false; }
+			if (ext == ".ndd" && (!in || !disk)) { error = damaged; return false; }
+			if (ext == ".zip" && (size < 22 || size > 512ull * 1024 * 1024 || h[0] != 'P' || h[1] != 'K' || h[2] != 3 || h[3] != 4)) { error = TrF("This {0} archive is damaged or too large.", "ZIP"); return false; }
+			// the drive's own IPL, which the core reads from the side's system folder (libretro/game.cpp)
+			const fs::path ipl = fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) / "64DD_IPL.bin";
+			if (!fs::is_regular_file(ipl, ec) || ec)
+			{
+				// tr: {0} is the folder 64DD_IPL.bin goes in
+				error = TrF("64DD games need its BIOS, 64DD_IPL.bin, in {0}.", ipl.parent_path().string());
+				return false;
+			}
+			error.clear(); return true;
+		}
 		// the N64's and the NES's emulators have their limits below (the iQue Player's is the N64's); the
 		// others' are a handheld's
 		const bool n64 = Is(side, "n64") || Is(side, "ique");
@@ -329,14 +390,16 @@ namespace ps5retro
 		else if (ext == ".fds")
 		{
 			// a side on its core finds it in the core's own folder (port/libretro/game.cpp: <data>/system)
-			const fs::path data = BackendFor(side, backend).data;
-			const fs::path bios = !*BackendFor(side, backend).runtime ? data / "system/disksys.rom" : backend == 1 ? data / "bios/disksys.rom" : data / "disksys.rom";
+			const fs::path data = ps5paths::OnConsole(BackendFor(side, backend).data);
+			const fs::path bios = !*BackendFor(side, backend).runtime ? fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) / "disksys.rom" :
+								  backend == 1 ? data / "bios/disksys.rom" : data / "disksys.rom";
 			if (!fs::is_regular_file(bios, ec) || fs::file_size(bios, ec) != 8192 || ec) { error = TrF("Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}.", bios.parent_path().string()); return false; }
 		}
 		else if (ext == ".bs")
 		{
 			// Mesen-S's Satellaview, in the core's own folder
-			const fs::path bios = fs::path(BackendFor(side, backend).data) / "system/BS-X.bin";
+			const fs::path bios = !*BackendFor(side, backend).runtime ? fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) / "BS-X.bin" :
+								  fs::path(ps5paths::OnConsole(BackendFor(side, backend).data)) / "system/BS-X.bin";
 			if (!fs::is_regular_file(bios, ec) || ec)
 			{
 				// tr: {0} is the folder BS-X.bin goes in
@@ -344,9 +407,35 @@ namespace ps5retro
 				return false;
 			}
 		}
+		else if (ext == ".st")
+		{
+			// the Sufami Turbo's, in Mesen-S's folder too (patches/libretro/Mesen-S: STBIOS.bin, or Mesen 2's name for it)
+			const fs::path folder = !*BackendFor(side, backend).runtime ? fs::path(ps5paths::RetroSystem(Of(side).key, Of(side).data)) :
+									fs::path(ps5paths::OnConsole(BackendFor(side, backend).data)) / "system";
+			const auto there = [&](const char* name) { return fs::is_regular_file(folder / name, ec) && fs::file_size(folder / name, ec) == 0x40000 && !ec; };
+			if (!there("STBIOS.bin") && !there("SufamiTurbo.sfc"))
+			{
+				// tr: {0} is the folder STBIOS.bin goes in
+				error = TrF("Sufami Turbo games need its BIOS, STBIOS.bin, in {0}.", folder.string());
+				return false;
+			}
+		}
 		error.clear(); return true;
 	}
+	namespace
+	{
+		std::vector<ps5emu::Game> ScanFolder(const std::string& side, const std::string& folder, std::string& error, bool found);
+	}
+
 	std::vector<ps5emu::Game> Scan(const std::string& side, const std::string& folder, std::string& error)
+	{
+		return ScanFolder(side, folder, error, false);
+	}
+
+	namespace
+	{
+	// found: a folder Playtendeux found the side's games in, where an archive goes by its first file
+	std::vector<ps5emu::Game> ScanFolder(const std::string& side, const std::string& folder, std::string& error, bool found)
 	{
 		std::vector<ps5emu::Game> result;
 		if (!Find(side)) { error = "Unknown emulator system."; return result; }
@@ -358,9 +447,14 @@ namespace ps5retro
 		{
 			if (++inspected > 100000) { error = TrF("Only the first {0} files in {1} were searched. Choose a folder with fewer files.", 100000, folder); break; }
 			if (it.depth() >= 4) it.disable_recursion_pending();
+			// the name first, which costs nothing: a status is a call to the computer on a network share,
+			// and a front end's covers, manuals and videos (app/media_folders.h) are not looked into
+			const std::string name = it->path().filename().string();
+			if (ps5files::MediaFolder(name)) { it.disable_recursion_pending(); continue; }
+			if (!HasExtension(side, name)) continue;
 			std::error_code statusError;
 			const auto status = ps5files::OwnStatus(it->path(), statusError);
-			if (statusError || !fs::is_regular_file(status) || !HasExtension(side, it->path().filename().string()) || !DiscMatches(side, it->path())) continue;
+			if (statusError || !fs::is_regular_file(status) || !DiscMatches(side, it->path()) || (found && !ArchiveMatches(side, it->path()))) continue;
 			ps5emu::Game game;
 			game.path = it->path(); game.name = game.path.stem().string();
 			game.format = game.path.extension().string().substr(1); for (char& c : game.format) c = char(std::toupper((unsigned char)c));
@@ -391,6 +485,19 @@ namespace ps5retro
 		}
 		std::sort(result.begin(), result.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
 		return result;
+	}
+	}
+
+	int DiscSystem(const std::string& path)
+	{
+		const auto ext = Extension(path);
+		unsigned char header[0x100]{};
+		if (!ReadDiscHeader(path, ext, header))
+			return -1;
+		for (int side = kFirst; side < kSideCount; side++)
+			if (Disc(side) && CheckDiscHeader(header, Of(side).key))
+				return side;
+		return -1;
 	}
 
 	int IdentifySystem(const std::string& path)
@@ -434,7 +541,28 @@ namespace ps5retro
 			for (;;)
 			{
 				std::string error; std::vector<ps5emu::Game> games;
-				try { games = Scan(Of(side).key, current, error); } catch (const std::exception& e) { error = e.what(); }
+				try
+				{
+					// the side's own folder, then those its games were found in (app/found_folders.h): each game once
+					const std::string key = Of(side).key;
+					std::set<std::string> listed;
+					for (const std::string& scanned : ps5found::With(key, current))
+					{
+						std::string why;
+						const bool own = scanned == current;
+						std::error_code ec;
+						if (!own && !fs::is_directory(scanned, ec))
+							continue; // a drive taken out: its games come back with it
+						for (ps5emu::Game& game : ScanFolder(key, scanned, why, !own))
+							if (listed.insert(game.path.string()).second)
+								games.push_back(std::move(game));
+						// the side's own folder not made yet is no error while its games are found elsewhere
+						if (own && (fs::is_directory(scanned, ec) || ps5found::Of(key).empty()))
+							error = why;
+					}
+					std::sort(games.begin(), games.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+				}
+				catch (const std::exception& e) { error = e.what(); }
 				std::lock_guard lock(state.mutex);
 				if (state.pending)
 				{

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: how games run (port/app/compatibility.cpp) on a PC, run by test-compat.sh: the feed
+// Playtendeux: how games run (port/app/compatibility.cpp) on a PC, run by test-compat.sh: the feed
 // tools/compat_feed.py made (argv[1]: the list and made-up reports), found by side and title ID, by name
 // whatever its case and punctuation, never on another side; the kept copy chosen over the bundled one,
 // a fetched feed kept with its ETag, one that does not parse turned away, and the reports found before a

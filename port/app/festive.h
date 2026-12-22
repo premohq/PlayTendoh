@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Christmas mode (Settings > Launcher): snow falling and a string of lights along the top, in the
+// Playtendeux: Christmas mode (Settings > Launcher): snow falling and a string of lights along the top, in the
 // launcher (frontend/shell/festive.cpp), on the loading screens and over the in-game menus (menu_canvas.h). Here:
 // when it is on, and where each light and flake is at a time, on the 1920x1080 layout, so the launcher's kit and
 // the menus' ImGui draw the same ones. Nothing of it is kept: each is worked out from its number and the time.

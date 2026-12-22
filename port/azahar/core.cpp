@@ -23,6 +23,7 @@
 #include "../app/gameinfo.h"
 #include "../app/ingame3ds.h"
 #include "../app/lang.h"
+#include "../app/paths.h"
 #include "../ps5/display.h"
 #include "../ps5/kernel.h"
 #include "../ps5/log.h"
@@ -246,7 +247,7 @@ namespace ps5azahar
 		// Amiibo dumps for both emulators' menus (the Wii U side reads the same folder)
 		std::string AmiiboFolder()
 		{
-			return ps5paths::Root() + "/amiibo";
+			return ps5paths::Launcher() + "/amiibo";
 		}
 		std::vector<std::string> s_amiiboFiles;
 
@@ -368,6 +369,17 @@ namespace ps5azahar
 		{
 			std::call_once(s_setUp, [] {
 				FileUtil::SetUserPath(Root() + "/");
+				// the one folder's (app/folders.h): the saves (patches/azahar 0039), states, mods, cheats and system
+				// files where it keeps them; Azahar's own (its NAND, the games installed on its SD card) in Root()
+				if (ps5paths::OneFolder())
+					for (const auto& [path, folder] : {std::pair{FileUtil::UserPath::SDSaveDir, ps5paths::N3dsSaves()},
+							 std::pair{FileUtil::UserPath::StatesDir, ps5paths::N3dsStates()}, std::pair{FileUtil::UserPath::LoadDir, ps5paths::N3dsMods()},
+							 std::pair{FileUtil::UserPath::CheatsDir, ps5paths::N3dsCheats()}, std::pair{FileUtil::UserPath::SysDataDir, ps5paths::N3dsSysData()}})
+					{
+						std::error_code ec;
+						std::filesystem::create_directories(folder, ec);
+						FileUtil::UpdateUserPath(path, folder);
+					}
 				Common::Log::Filter filter;
 				filter.ParseFilterString("*:Info");
 				Common::Log::Initialize();
@@ -457,7 +469,10 @@ namespace ps5azahar
 			Pica::Shader::Generator::GLSL::g_ps5InvariantPosition = settings.invariantPosition;
 			if (settings.invariantPosition)
 				ps5log::Line("[azahar] vertex positions invariant (the Outline fix)");
-			values.is_new_3ds = true;
+			// a New 3DS unless Settings > System says the original (a game that runs on only one)
+			values.is_new_3ds = settings.newModel;
+			// exact multiplication in the GPU's shaders, as Azahar has it; off is faster (Settings > Graphics > Shaders)
+			values.shaders_accurate_mul = settings.accurateMul;
 			// automatic (-1) takes the game's own region; a game made for another one may refuse to
 			// start or show other languages (#17)
 			values.region_value = std::clamp(settings.region, -1, 6);
@@ -466,8 +481,12 @@ namespace ps5azahar
 			values.preload_textures = false;
 			values.async_custom_loading = true;
 			values.output_type = AudioCore::SinkType::PS5;
-			values.audio_emulation = Settings::AudioEmulation::HLE;
-			values.enable_audio_stretching = true;
+			// the DSP imitated (HLE), or run itself on its own thread (Teakra), which a few games' sound needs (Settings > System)
+			values.audio_emulation = settings.accurateSound ? Settings::AudioEmulation::LLEMultithreaded : Settings::AudioEmulation::HLE;
+			values.enable_audio_stretching = settings.audioStretching;
+			if (!settings.newModel || !settings.accurateMul || settings.accurateSound || !settings.audioStretching)
+				ps5log::Line("[azahar] {} 3DS, accurate multiplication {}, {} sound, stretching {}", settings.newModel ? "New" : "original",
+					settings.accurateMul ? "on" : "off", settings.accurateSound ? "LLE" : "HLE", settings.audioStretching ? "on" : "off");
 			values.volume = std::clamp(settings.volume, 0, 100) / 100.0f;
 			values.input_type = AudioCore::InputType::Null;
 			// the 3DS's cameras see a picture from azahar/camera, the newest (camera.h): the PS5 has no camera to lend
@@ -618,7 +637,7 @@ namespace ps5azahar
 			switch (status)
 			{
 			// tr: why a 3DS game did not start
-			case Status::ErrorGetLoader: return ps5lang::Tr("This is not a 3DS game Playtendoh can start.");
+			case Status::ErrorGetLoader: return ps5lang::Tr("This is not a 3DS game Playtendeux can start.");
 			case Status::ErrorLoader: return ps5lang::Tr("The game could not be loaded.");
 			case Status::ErrorLoader_ErrorEncrypted:
 				// Azahar plays no encrypted game, whatever keys it has (NCCHContainer, "Encrypted NCCH are not
@@ -668,7 +687,7 @@ namespace ps5azahar
 				target.inside_render_pass, target.generation});
 		}
 
-		// Azahar's shader cache made ready before the game's first step, behind Playtendoh's loading screen
+		// Azahar's shader cache made ready before the game's first step, behind Playtendeux's loading screen
 		// (app/loading_screen.h, drawn in the frames presented meanwhile: ingame3ds.cpp): a frame at most
 		// 30 times a second, saying how far into each of the cache's parts Azahar is (its vertex,
 		// fragment and geometry shaders, then its pipelines). Only this thread presents until Emulate's
@@ -1224,10 +1243,10 @@ namespace ps5azahar
 			case Result::ErrorFileNotFound:
 			case Result::ErrorFailedToOpenFile: s_install.message = ps5lang::Tr("the file could not be read"); break;
 			case Result::ErrorAborted:
-				// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 				s_install.message = ps5lang::TrF("The install stopped part-way. See {0}/azahar/log/azahar_log.txt", ecam_layout::Parent(ps5paths::Azahar()));
 				break;
-			default: s_install.message = ps5lang::Tr("it is not a CIA file Playtendoh can install"); break;
+			default: s_install.message = ps5lang::Tr("it is not a CIA file Playtendeux can install"); break;
 			}
 			if (result != Result::Success && result != Result::Cancelled)
 				s_install.state = ps5emu::InstallStatus::State::Failed;

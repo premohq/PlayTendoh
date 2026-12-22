@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: EmulationStation (ES-DE, port/esde/esde.h) as a download from inside the app, so the
+// Playtendeux: EmulationStation (ES-DE, port/esde/esde.h) as a download from inside the app, so the
 // release stays small and only who wants it fetches it. Settings > Launcher (and the setup's launcher
 // question) ask for it: GitHub's release tagged kTag holds ES-DE-PS5.zip (the es-de folder, made by
 // `make esde-zip`); its SHA-256 is the digest GitHub gives the asset. It is unpacked beside the app's

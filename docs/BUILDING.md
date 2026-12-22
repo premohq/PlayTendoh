@@ -1,4 +1,4 @@
-# Building Playtendoh
+# Building Playtendeux
 
 `make release` builds everything from source on Linux and writes the app to `build/app/PPSA99360`
 and `dist/PS5-ECAM-vVERSION.zip`. Ubuntu 24.04 is what it is built on; WSL works.
@@ -53,8 +53,15 @@ against its program with the same games and settings and is no slower ([ROADMAP.
 emulator in the app). To compare on a console, play the same build with the core file and with it taken out
 of `eden/` or `retro/porpoise/`: without it the program plays.
 
+**A pre-release or a release.** A build from a release's tag (`v6.0.0`) or from `Playtendeux`, the main branch, is a release; any other,
+from `nightly`, is a pre-release (`make release CHANNEL=release` or `CHANNEL=nightly` says which). A pre-release
+has a letter, A to Z, the pre-releases of a version counted: the Makefile's `PRERELEASE`, beside `VERSION`; move
+it on for each one given to testers. It shows "Pre-release 6.0.0 C" in the screen's bottom-left corner at all
+times, the launcher and every game (`port/app/prerelease.h`), sends reports from its first start until the
+player says no in one (`docs/REPORTS.md`), and its ZIP and ELFs are named `-pre-C`. A release has none of that.
+
 **A debug build.** `make release DEBUG=1` builds the same app with what helps develop and test it on a
-console (`PLAYTENDOH_DEBUG` in `port/CMakeLists.txt`), and names its ZIP and ELFs `-debug`. Now that is
+console (`PLAYTENDEUX_DEBUG` in `port/CMakeLists.txt`), and names its ZIP and ELFs `-debug`. Now that is
 [PS5_DevLoop](https://github.com/griches/PS5_DevLoop)'s `grab`: the frame shown, on request, as a PNG.
 `port/devloop/grab.h` sits where a program shows its frames (`vkQueuePresentKHR`), so a grab is what the
 screen shows, with in-game menus and loading screens over the game: every few frames the program tries to
@@ -66,7 +73,7 @@ Vulkan's present) have it. A program that shows its frames otherwise than throug
 `devloop::Asked` before each frame and `devloop::SaveRgba` with it read back. DevLoop's `titles.json` names the app:
 
 ```json
-"playtendoh": {
+"playtendeux": {
   "title_id": "PPSA99360",
   "request": "/data/homebrew/PPSA99360/devloop-shot",
   "folder": "/data/homebrew/PPSA99360/devloop-shots"
@@ -74,7 +81,7 @@ Vulkan's present) have it. A program that shows its frames otherwise than throug
 ```
 
 Porpoise X answers it at its one present, where it draws its in-game menu over the game in the same pass:
-`tools/retro/prepare.py` puts it there, with this checkout's `grab.h`, and gives Porpoise's build `PLAYTENDOH_DEBUG`
+`tools/retro/prepare.py` puts it there, with this checkout's `grab.h`, and gives Porpoise's build `PLAYTENDEUX_DEBUG`
 in a debug build. A staged Porpoise is kept only for the same mode (debug or not).
 Mupen64Plus and FCEUmm (`CORES=optional`) answer it from the picture their frontends draw, as it is presented
 (`tools/retro/prepare.py`); each of these is kept staged only for the same mode too.
@@ -207,7 +214,7 @@ and drawn again:
 | `tools/render-background.py` | The Wii U Homebrew Launcher's background as a still picture, which the icons, the home screen background and the banner draw on. The launcher draws it moving (`port/frontend/shell/shell.cpp`) |
 | `tools/render-icons.py` | The launcher's icons: the GamePad on the bubbles, the 3DS on the waves, the DS on melon green with its pixels, and the Wii U and 3DS side by side. Run by `package.sh` |
 | `tools/render-shaders.sh` | The UI kit's and the DS screens' SPIR-V (`port/ui/shaders.h`, `port/melonds/shaders.h`, committed), with a glslangValidator |
-| `tools/render-presentation.py` | Playtendoh's art: the logo (the launcher's mark: every console's controller in a ring, as `port/frontend/shell/consoles.cpp` draws it) with its name, as the PS5 home screen's background (`sce_sys/pic0.dds`, installed as `pic0.dds` and `pic1.dds`, a 3840x2160 BC7 DDS it encodes itself), its tile (`sce_sys/icon0.png`) with `--banner` the README's `docs/banner.png`, with `--wordmark` and `--mark-svg` the site's `site/wordmark.png` and `site/mark.svg`. Needs Pillow, numpy and the fonts: the name's is Typodermic's Zrnic, whose licence allows fixed artwork but not sharing the font, so it is not in this repository and `--title-font` names your own copy; "tendoh" is in a second face, Sayunu's Nu Hanafudaya (images made with it may be published, the font may not be shared), which `--tail-font` names, your own copy too. Its output is committed, so the build does not |
+| `tools/render-presentation.py` | Playtendeux's art: the logo (the launcher's mark: every console's controller in a ring, as `port/frontend/shell/consoles.cpp` draws it) with its name, as the PS5 home screen's background (`sce_sys/pic0.dds`, installed as `pic0.dds` and `pic1.dds`, a 3840x2160 BC7 DDS it encodes itself), its tile (`sce_sys/icon0.png`) with `--banner` the README's `docs/banner.png`, with `--wordmark` and `--mark-svg` the site's `site/wordmark.png` and `site/mark.svg`. Needs Pillow, numpy and the fonts: the name's is Typodermic's Zrnic, whose licence allows fixed artwork but not sharing the font, so it is not in this repository and `--title-font` names your own copy; "tendeux" is in a second face, Sayunu's Nu Hanafudaya (images made with it may be published, the font may not be shared), which `--tail-font` names, your own copy too. Its output is committed, so the build does not |
 | `tools/render-banner.py` | 4.0's banner (three bands, `docs/banner.svg` when it is run), kept for the trailers; the README's is `render-presentation.py --banner`'s |
 
 All but `render-presentation.py` and `render-menu-fonts.py` need only Python's standard library.
@@ -224,6 +231,13 @@ buttons and says when to save a screen. It needs `make deps` first, and zlib's h
 `tools/launcher-preview/shell-screens.txt` (every screen), `shell-first.txt` (a first start, with
 `PREVIEW_FIRST=1`) and `shell-remote.txt` (the remote touch screen's page on each side, with
 `PREVIEW_REMOTE=1`).
+
+`tools/settings-check.sh` builds the same code with a check of every console's Settings in place of the
+screens: each row that holds a value is changed as Left or Right changes it, and must show the change,
+keep it past a restart and leave every other console's settings as they were (but those every console
+shares); each game's own settings likewise. Run it after a change to Settings' pages or rows, or to how
+settings are kept. With bubblewrap (`bwrap`) it runs in a sandbox with a `/data` of its own, so
+Porpoise's rows, which write `/data/porpoise`, are checked too.
 
 ## The remote touch screen on a PC
 

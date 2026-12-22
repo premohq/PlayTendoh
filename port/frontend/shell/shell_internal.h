@@ -14,6 +14,7 @@
 #include "../../app/catalog.h"
 #include "../../app/cheats.h"
 #include "../../app/compatibility.h"
+#include "../../app/discovery.h"
 #include "../../app/game_archives.h"
 #include "../../app/gameinfo.h"
 #include "../../app/lang.h"
@@ -57,6 +58,7 @@ namespace ps5shell
 	using ui::Button;
 	using ui::Canvas;
 	using ui::Icon;
+	using ps5lang::kOnPs5;
 	using ps5lang::Tr;
 	using ps5lang::TrC;
 	using ps5lang::TrF;
@@ -166,7 +168,7 @@ namespace ps5shell
 	{
 		std::string id, title, subtitle;
 		Icon icon;
-		bool app = false; // Playtendoh's own, the same on every side: under the side's, past a line
+		bool app = false; // Playtendeux's own, the same on every side: under the side's, past a line
 	};
 
 	class Shell
@@ -210,11 +212,11 @@ namespace ps5shell
 		static int SideIndex(System side) { return (int)side; } // 0 Wii U, 1 3DS, 2 DS, 3 Switch: its bit in ui.sides, its catalogue
 		int SideIndex() const { return SideIndex(m_side); }
 		// the bar's order (the owner's, 2026-10-22): Wii U, Switch, DS, 3DS; m_barFocus counts in it
-		// (a later side beside its family's: Switch 2 after the Switch, the iQue Player after the N64, Satellaview
-		// after the SNES, the Famicom Disk System and VS. System after the NES, the Super Game Boy after the
-		// Game Boy, Game & Watch last)
+		// (a later side beside its family's: Switch 2 after the Switch, the 64DD and the iQue Player after the N64,
+		// Satellaview after the SNES, the Famicom Disk System and VS. System after the NES, the Super Game Boy after
+		// the Game Boy, Game & Watch last)
 		static constexpr System kBarOrder[kSides] = {System::WiiU, System::Switch, System::Switch2, System::Nds, System::N3ds, System::GameCube,
-			System::Wii, System::N64, System::Ique, System::Snes, System::Satellaview, System::Nes, System::Fds, System::VsSystem, System::Gba,
+			System::Wii, System::N64, System::N64dd, System::Ique, System::Snes, System::Satellaview, System::Nes, System::Fds, System::VsSystem, System::Gba,
 			System::Gbc, System::Gb, System::Sgb, System::VirtualBoy, System::PokemonMini, System::GameWatch};
 		static int BarIndex(System side)
 		{
@@ -486,10 +488,12 @@ namespace ps5shell
 		enum class StartStep
 		{
 			Language,
+			Easier,	 // larger text, high contrast, less motion
 			Layout,
-			Covers,
 			Buttons,
 			Reports,
+			Finding, // while the look for games goes on (discover.cpp), once the questions are answered
+			Files,	 // copy the keys and BIOS found into place?
 			Ready,
 		};
 		void StartOpen(bool fromSettings);
@@ -497,8 +501,10 @@ namespace ps5shell
 		// whether to send reports to the project), asked once, on its screens; then goes on (at once when
 		// there are none)
 		bool StartUnasked() const;
-		void StartAsk(std::function<void()> then);
+		void StartAsk(std::function<void()> then, bool layout = true); // layout: which layout, too; else the reports only
+		bool ReportsUnasked() const; // whether to send reports (app/reports.h): never answered, by a build with an intake
 		void StartShow();
+		void StartReturn(); // the first start opened again, left or done: back where it was opened from
 		void StartUpdate(const ui::Press& press);
 		void StartDraw(Canvas& canvas);
 		std::vector<Hint> StartHints() const;
@@ -510,12 +516,37 @@ namespace ps5shell
 		Box StartCard(Canvas& canvas, const Box& box, bool focused, bool chosen, std::string_view key);
 		void StartHeader(Canvas& canvas, const std::string& question, const std::string& line);
 		void StartFooter(Canvas& canvas, const std::string& note);
+		void StartLookDone(); // the look ended: on from Finding, to what it found
+		void StartToggleEasier(int which); // 0 larger text, 1 high contrast, 2 reduce motion
+		void StartEasierDraw(Canvas& canvas);
+		void StartFindingDraw(Canvas& canvas);
+		void StartFilesDraw(Canvas& canvas);
+		void StartReadyDraw(Canvas& canvas);
 		int m_startStep = 0;
-		int m_startFocus[6] = {};		 // each step's focus, kept going back and forth
+		int m_startFocus[8] = {};		 // each step's focus, kept going back and forth
+		// the look for games, as the questions end: waited for (Finding) while it goes on, then the files it
+		// found to copy, asked about once (Files); kept as they were when asked, while the look goes on
+		bool m_startWaiting = false;
+		std::vector<ps5discover::File> m_startFiles;
 		bool m_startForward = true;		 // the step came from the left (back) or the right
-		bool m_startFromSettings = false; // Settings > Make it yours: back there when done
+		bool m_startFromSettings = false; // opened again, from Settings > Diagnostics or the Setup check: back there when done
 		std::function<void()> m_startThen; // StartAsk: its questions only, then this
 		bool m_startAskLayout = false, m_startAskReports = false;
+		bool m_startFromCheck = false;	  // from the Setup check (Square), which goes back where it was opened from
+		// the Settings row a page of its own was opened from (Game files' folder, updates and mods, network shares,
+		// Artic Base, the Setup check): back on it, not on the page's first row (Show, SettingsOpen)
+		std::string m_settingsLeftPage;
+		int m_settingsLeftRow = 0;
+		// each Settings page's focused row, by side and page (a game's apart): back on it from the page list
+		std::map<std::string, int> m_pageRows;
+		// the press being handled is a held button's repeat: it moves within a list, never out of it (FocusBar, the
+		// Library's rows of games, filters and Recently played)
+		bool m_handlingRepeat = false;
+		int m_focusedKind = -1;		 // the focused Settings row's Row::Kind (-1: none), for its hints
+		bool m_focusedOpens = false; // and whether it opens a › page
+		bool m_focusedChoices = false; // or is held with choices (which account, which backup), Left and Right choosing
+		std::vector<Hint> SettingsRowHints(bool game) const;
+		ScreenId m_startCheckFrom = ScreenId::Settings;
 		float m_startShown = 0;			 // the layout cards, turning to the focused one
 		void WelcomeOpen(); // an update's new options, once
 		void WelcomeUpdate(const ui::Press& press, const ui::Actions& actions);
@@ -580,7 +611,7 @@ namespace ps5shell
 		void AcrossStep(const Row& row, int step, bool repeat); // a step in a row's list of values
 		void AcrossList(Canvas& canvas, const Row& row, const Box& panel);
 		Box SettingsDialog() const { return {200, 136, 1520, 820}; } // over the Library, on every side and theme (6.5)
-		std::vector<SettingsPage> SettingsPages() const; // the side's then Playtendoh's (or the game's, in game settings)
+		std::vector<SettingsPage> SettingsPages() const; // the side's then Playtendeux's (or the game's, in game settings)
 		std::vector<SettingsPage> SidePages() const;	 // the side's own: its emulator's, its files, its accounts, its box art
 		std::vector<SettingsPage> GamePages() const;	 // a game's: what it can have its own of
 		// a libretro side whose games its core in the app plays (not its second emulator, a program of its own)
@@ -601,6 +632,8 @@ namespace ps5shell
 		bool ApplyRow(ps5settings::Launcher& settings, const Row& row, int step, bool cross);
 		void SetRowIndex(ps5settings::Launcher& settings, const std::string& id, int index);
 		void ChooseIndex(const Row& row, int index); // a dropdown's choice
+		void ChangeCemu(const Row& row, int step, bool cross); // a Wii U row of Cemu's own ("cemu:", ps5emu::CemuSettings)
+		void SetCemu(const std::string& id, int value);
 		void DrawRemoteScreen(Canvas& canvas, const Box& card); // the remote touch screen's card
 		void DrawSupport(Canvas& canvas, const Box& card);		 // About's: the developer's PayPal.me, as a QR code
 		void SettingsChanged(const std::string& id); // the side's settings changed: saved, and what they change at once
@@ -656,6 +689,7 @@ namespace ps5shell
 		void CheatsRefresh(); // what a download changed read again
 		uint32_t m_cheatArrivals = 0;
 		std::string PorpoiseCover(const ps5emu::Game& game) const;
+		void CoverFirst(const ps5emu::Game& game); // the chosen game's cover asked for before any other (ps5boxart::FetchFirst)
 		void ChoosePorpoiseSave(const Row& row);
 		void ImportPorpoiseSaves();
 		std::vector<ps5titlesaves::Container> m_porpoiseSaves;
@@ -754,6 +788,7 @@ namespace ps5shell
 			std::vector<ps5netfs::Share> list;
 			std::vector<std::string> status; // each share's last test, in words
 			int selected = 0;				 // in list, and Add a share after it
+			float scroll = 0;				 // the list's, when it is longer than the page
 			ScreenId from = ScreenId::Settings;
 			bool editing = false;			 // the sheet is open
 			int index = -1;					 // the share it changes; -1 a new one
@@ -901,7 +936,8 @@ namespace ps5shell
 
 		// the hub
 		int m_hubGame = -1;
-		std::string m_wordmark; // the logo's name as a picture, a white shape to tint (port/ui/wordmark.png)
+		std::string m_wordmark; // the logo's name: Play, a white shape to tint (port/ui/wordmark.png)
+		std::string m_wordmarkColour; // and tendeux in its own colours, drawn beside it (wordmark-colour.png)
 		std::string m_consoleIcons; // the consoles' icons' folder (port/ui/consoles)
 		int m_esdeState = 0; // ES-DE's download's state last frame (app/esde_get.h), to say how it ended
 		// Orbit
@@ -975,12 +1011,9 @@ namespace ps5shell
 		ui::Spring m_rowsScroll; // Settings' rows, gliding to keep the focus in sight
 		std::string m_rowsScrollPage; // the page they were on: a new one starts at its top
 		// Settings across: the pages gliding along, the column gliding to its focus and sliding in with a new
-		// page, a list of values gliding to its own; the row each page was left on, while Settings stays open
-		// (and when it was opened); whether a row's values are open beside it; the side, page (and › page) the
-		// column shows, how deep, and from which page
+		// page, a list of values gliding to its own; whether a row's values are open beside it; the side, page
+		// (and › page) the column shows, how deep, and from which page
 		ui::Spring m_acrossPage, m_acrossRow, m_acrossDepth, m_acrossList;
-		std::map<std::string, int> m_acrossRows;
-		double m_acrossOpenedAt = -1;
 		bool m_acrossOpen = false;
 		std::string m_acrossShown;
 		int m_acrossLevel = 0, m_acrossPageWas = 0;
@@ -1091,9 +1124,38 @@ namespace ps5shell
 		float m_welcomeScroll = 0;
 		NewsThen m_newsThen = NewsThen::Side; // what follows What's new
 
+		// Finding games and files (discover.cpp, app/discovery.h)
+		static std::string DropFolder(); // /data/playtendeux: a player's games, BIOS and keys put anywhere in it are found
+		std::vector<ps5discover::Root> DiscoverRoots() const;
+		ps5discover::Targets DiscoverTargets() const;
+		void DiscoverStart(); // a look, in the background (none while one goes on)
+		void DiscoverPoll();  // each frame: a look or a copy finished, a drive plugged in
+		void DiscoverApply(const ps5discover::Found& found);
+		void DiscoverCopy(); // what was found to copy, into place
+		std::string DiscoverStatus() const; // "Looking in USB drive 1…"
+		std::string FileWords(const ps5discover::File& file) const; // "Switch keys", "GBA BIOS (gba_bios.bin)"
+		std::string FilesSummary(const std::vector<ps5discover::File>& files) const;
+		std::string FoundWhere(System side) const; // where most of the side's games were found
+		int FoundGames(System side) const;		   // and how many, everywhere
+		void FoundFolderRow(Row& row) const;	   // Settings > Game files' folder row, with where its games were found
+		bool AnyGames() const;					   // a console shown has games (Orbit's Home: else where they can go)
+		void ForgetPlace(const std::string& side, const std::string& folder); // Settings > Finding games: stop using a found place
+		// Settings > Finding games > Where games were found: its rows as a grid of cards, all of them in sight
+		static int FoundGridColumns(int count) { return count > 21 ? 4 : 3; }
+		void FoundPlacesDraw(Canvas& canvas, const std::vector<Row>& rows, const Box& area);
+		struct Discovery
+		{
+			bool ran = false;	   // a look finished this session
+			bool wanted = false;   // a later start's look, once the side's games are listed
+			bool announce = false; // what it finds said in toasts (a later start's, a drive plugged in)
+			bool copying = false;
+			ps5discover::Found found; // the last look's
+			std::vector<std::string> drives; // the drives at the last look at them
+			double drivesAt = 0;
+		} m_discovery;
+
 		// Setup check
 		bool m_setupFirst = false; // as the app starts, before a side opens
-		bool m_setupOnLanguage = false; // the focus on the language, above the checks
 		int m_setupRow = 0;
 		ui::Spring m_setupScroll; // the Setup check's list, gliding with the focus
 		ScreenId m_setupFrom = ScreenId::Settings; // where Circle goes back to, when not at the start
@@ -1107,6 +1169,17 @@ namespace ps5shell
 			int games = -1;						  // a console's games check: how many were found
 		};
 		std::vector<Check> m_checks;
+		// the Setup check's list as it shows (6.0): what needs you, then Optional and Ready, each folded into one
+		// row until opened; check: m_checks' index, -1 for a group's own row
+		struct SetupItem
+		{
+			int check;
+			int group; // 0 needs you, 1 optional, 2 ready
+		};
+		static int CheckGroup(const Check& check) { return check.state == 1 ? 0 : check.state == 2 ? 1 : 2; }
+		std::vector<SetupItem> SetupItems() const;
+		const Check* SetupFocused() const; // null on a group's own row
+		bool m_setupOpen[3] = {true, false, false};
 		std::vector<const Check*> StartNeeds() const; // the setup's summary: what stands in the way of playing
 		void RunChecks();
 		std::unordered_map<std::string, ui::QrCode> m_qrCodes; // made once each
@@ -1165,17 +1238,21 @@ namespace ps5shell
 		// a folder for each system (app/reorganize.h): what can be done, looked at as the launcher starts
 		// (Settings > Game files' row), and the sheet that offers it to an install from before, once a start
 		ps5reorganize::Layout m_layout;
+		// the one folder (app/folders.h): what a move would do, looked at as the launcher starts, for the sheet that
+		// asks an install from before (m_reorganize's) and Settings > Game files > One folder
+		ps5folders::Plan m_folders;
 		struct ReorganizeSheet
 		{
 			bool offer = false; // to open once a side's library is up and nothing else asks
 			bool open = false;
 			int choice = 0;
 			double at = 0;
-			double restartAt = -1; // Reorganize chosen: the app starts again a few frames after
+			double restartAt = -1; // Move them chosen: the app starts again a few frames after
 			std::string message;   // why it did not: the request not written, or the PS5 not starting the app again
 		} m_reorganize;
-		// the four systems' own folders, for the texts that name them
-		static std::string SystemFolders();
+		// the systems whose files a one-folder move takes (its plan's, but the folders other apps use): "Wii U, Nintendo
+		// 3DS, Super Nintendo"
+		static std::string FolderSystems(const ps5folders::Plan& plan, bool shared = false);
 		static int Today(); // days since 1970
 		struct Unpacking
 		{

@@ -4,8 +4,11 @@
 #include "actions.h"
 #include "../app/game_archives.h"
 #include "../app/lang.h"
+#include "../app/log_places.h"
 #include "../app/netfs.h"
 #include "../app/paths.h"
+#include "../eden/library.h"
+#include "../eglantine/launch.h"
 #include "../retro/porpoise_settings.h"
 #include "../retro/registry.h"
 #include "../ps5/kernel.h"
@@ -24,6 +27,7 @@
 #include <filesystem>
 #include <fstream>
 #include <netinet/in.h>
+#include <set>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -97,30 +101,110 @@ namespace ps5actions
 		return folder == "/" ? "/" + name : folder + "/" + name;
 	}
 
+	std::string ConsoleRoot()
+	{
+		return ps5paths::ConsoleRoot();
+	}
+
+	// A drive mounted at path: a folder on a file system of its own, not /mnt's. An empty mount point
+	// (/mnt/usb0 with the drive in another port) is /mnt's, and what is written there never reaches a drive
+	static bool MountedDrive(const std::string& path)
+	{
+		struct stat info{}, mnt{};
+		if (!ConsoleRoot().empty()) // the preview's stand-ins: folders on the PC's disk
+			return stat(path.c_str(), &info) == 0 && S_ISDIR(info.st_mode);
+		return stat(path.c_str(), &info) == 0 && S_ISDIR(info.st_mode) && (stat("/mnt", &mnt) != 0 || info.st_dev != mnt.st_dev);
+	}
+
 	// The drives plugged in (USB, and the PS5's extended storage), for the folder browser to list
 	// first: otherwise reached only by climbing to / and into /mnt
 	std::vector<std::string> ConnectedDrives()
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return ps5paths::DesktopDrives(); // a computer's own disks and USB sticks
+#endif
 		std::vector<std::string> drives;
+		const std::string mnt = ConsoleRoot() + "/mnt";
 		for (int i = 0; i < 8; i++)
-			drives.push_back(fmt::format("/mnt/usb{}", i));
-		drives.push_back("/mnt/ext0");
-		drives.push_back("/mnt/ext1");
-		std::erase_if(drives, [](const std::string& drive) {
-			struct stat info{};
-			return stat(drive.c_str(), &info) != 0 || !S_ISDIR(info.st_mode);
-		});
+			drives.push_back(fmt::format("{}/usb{}", mnt, i));
+		drives.push_back(mnt + "/ext0");
+		drives.push_back(mnt + "/ext1");
+		std::erase_if(drives, [](const std::string& drive) { return !MountedDrive(drive); });
 		return drives;
 	}
 
+	std::string PlaceName(const std::string& folder)
+	{
+		for (const std::string& drive : ConnectedDrives())
+			if (folder == drive || folder.starts_with(drive + "/"))
+			{
+				std::string place = DriveName(drive);
+				for (char c : folder.substr(drive.size()))
+					place += c == '/' ? std::string(" / ") : std::string(1, c);
+				return place;
+			}
+		// the preview's stand-in for the console's /: the console's own path
+		const std::string root = ConsoleRoot();
+		if (!root.empty() && folder.starts_with(root + "/"))
+			return folder.substr(root.size());
+		return folder;
+	}
+
+	// from copied to to, and on the drive when it returns true: written out (fsync) and closed, so a drive
+	// taken out after the row says so has the file
 	static bool CopyFile(const std::string& from, const std::string& to)
 	{
 		std::ifstream in(from, std::ios::binary);
 		if (!in)
 			return false;
-		std::ofstream out(to, std::ios::binary | std::ios::trunc);
-		out << in.rdbuf();
-		return (bool)out;
+		const int out = open(to.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+		if (out < 0)
+			return false;
+		bool ok = true;
+		char buffer[1 << 16];
+		while (ok && in)
+		{
+			in.read(buffer, sizeof(buffer));
+			for (std::streamsize done = 0, got = in.gcount(); ok && done < got;)
+			{
+				const ssize_t wrote = write(out, buffer + done, (size_t)(got - done));
+				ok = wrote > 0;
+				done += ok ? wrote : 0;
+			}
+		}
+		ok = ok && !in.bad() && fsync(out) == 0;
+		return close(out) == 0 && ok;
+	}
+
+	ps5logplaces::Roots LogRoots()
+	{
+		ps5logplaces::Roots roots;
+		roots.logs = ps5paths::Logs();
+		roots.cemu = ps5paths::CemuRoot();
+		roots.azahar = ps5paths::Azahar();
+		roots.eden = ps5paths::Eden();
+		roots.edenLogs = ps5eden::LogsFolder();
+		roots.eglantine = ps5eglantine::DataFolder();
+		roots.porpoise = ps5porpoise::Data();
+		roots.esde = ps5paths::Launcher() + "/es-de"; // its program's home (port/esde/ps5/main_ecam.cpp)
+		roots.sandbox = ps5paths::SandboxDownload();
+		// the sides' programs of their own, but Porpoise (above): by their folder's name, as a report names them
+		auto program = [&](const ps5retro::Backend& backend) {
+			const std::string runtime = backend.runtime;
+			const size_t end = runtime.rfind('/'), start = end == std::string::npos || end == 0 ? std::string::npos : runtime.rfind('/', end - 1);
+			if (start == std::string::npos || !*backend.data || std::string(backend.data) == ps5porpoise::Data())
+				return;
+			const std::string name = runtime.substr(start + 1, end - start - 1);
+			if (std::none_of(roots.programs.begin(), roots.programs.end(), [&](const auto& one) { return one.first == name; }))
+				roots.programs.emplace_back(name, backend.data);
+		};
+		for (int side = ps5retro::kFirst; side < ps5retro::kSideCount; side++)
+		{
+			program(ps5retro::BackendFor(side, 0));
+			if (ps5retro::AlternativeOf(side))
+				program(ps5retro::BackendFor(side, 1));
+		}
+		return roots;
 	}
 
 	// Diagnostics > Copy logs to USB: what a report needs, in a folder of its own on the first
@@ -133,51 +217,47 @@ namespace ps5actions
 		if (const std::tm* local = std::localtime(&now))
 			std::strftime(stamp, sizeof(stamp), "%Y-%m-%d-%H%M%S", local);
 		const std::string logs = ps5paths::Logs();
-		// Azahar's log of the session before too: Azahar renames its log .old.txt as it starts, which the
-		// 3DS side's Settings and Setup check make it do (their Home Menu row), so after a 3DS game failed
-		// and the app started over, its log is that one by the time this runs (#45)
-		std::vector<std::string> files = {logs + "/boot.log", ps5paths::CemuRoot() + "/log.txt", ps5paths::Azahar() + "/log/azahar_log.txt",
-			ps5paths::Azahar() + "/log/azahar_log.old.txt", ps5paths::LauncherSettings(), ps5paths::CemuRoot() + "/settings.xml"};
-		// the sessions before, each with Cemu's log of it (port/ps5/log.cpp)
+		// the launcher's: its boot log and the sessions' before (port/ps5/log.cpp), each with Cemu's log of it,
+		// and the settings
+		std::vector<std::string> files = {logs + "/boot.log", ps5paths::LauncherSettings(), ps5paths::CemuRoot() + "/settings.xml"};
 		for (const char* age : {"prev", "2", "3", "4"})
 		{
 			files.push_back(fmt::format("{}/boot.{}.log", logs, age));
 			files.push_back(fmt::format("{}/cemu.{}.txt", logs, age));
 		}
+		// and every emulator's own (app/log_places.h): Cemu's, Azahar's (its log of the session before too:
+		// Azahar renames it .old.txt as it starts, #45), Eden's and Lichii's logs/ and core logs, Porpoise's,
+		// EmulationStation's, the N64's and the NES's programs', and what they keep in the app's sandbox
+		std::vector<ps5logplaces::Place> places;
+		const ps5logplaces::Roots roots = LogRoots();
+		for (const std::string& emulator : ps5logplaces::Emulators(roots))
+			for (const ps5logplaces::Place& place : ps5logplaces::For(emulator, roots))
+				places.push_back(place);
+		const std::vector<ps5logplaces::Found> found = ps5logplaces::Find(places);
 		for (int drive = 0; drive < 8; drive++)
 		{
-			const std::string folder = fmt::format("/mnt/usb{}/PS5-ECAM-logs-{}", drive, stamp);
-			if (!IsFolder(fmt::format("/mnt/usb{}", drive)) || mkdir(folder.c_str(), 0777) != 0)
+			const std::string name = fmt::format("Playtendeux-logs-{}", stamp), folder = fmt::format("/mnt/usb{}/{}", drive, name);
+			if (!MountedDrive(fmt::format("/mnt/usb{}", drive)) || mkdir(folder.c_str(), 0777) != 0)
 				continue;
 			int copied = 0;
+			std::set<std::string> done;
 			for (const std::string& file : files)
-				if (IsFile(file) && CopyFile(file, folder + file.substr(file.find_last_of('/'))))
+				if (IsFile(file) && done.insert(file).second && CopyFile(file, folder + file.substr(file.find_last_of('/'))))
 					copied++;
-			// the Switch side's: Eden's program keeps logs of its own, and its crash reports, in its folder
-			bool listed = false;
-			const std::string edenLogs = ps5paths::Eden() + "/logs";
-			for (const std::string& name : ListEntries(edenLogs, false, listed))
-				if (CopyFile(edenLogs + "/" + name, folder + "/eden-" + name))
+			for (const ps5logplaces::Found& log : found)
+				if (done.insert(log.path).second && CopyFile(log.path, folder + "/" + log.copy))
 					copied++;
-			// and what it keeps in the app's sandbox until it reaches /data, all it has when it never does:
-			// its trace from its first line (the session before too) and its logs
-			const std::string sandbox = ps5paths::SandboxDownload();
-			std::vector<std::string> sandboxFiles = {sandbox + "/boot-trace.txt", sandbox + "/boot-trace.prev.txt"};
-			for (const std::string& name : ListEntries(sandbox + "/eden-headless-g7", false, listed))
-				sandboxFiles.push_back(sandbox + "/eden-headless-g7/" + name);
-			for (const std::string& file : sandboxFiles)
-				if (IsFile(file) && CopyFile(file, folder + "/eden-sandbox-" + file.substr(file.find_last_of('/') + 1)))
-					copied++;
-			// the GameCube and Wii sides': Porpoise's trace and Dolphin's log, of its last two starts, and its
-			// trace in the sandbox when it could not reach /data
-			const std::string porpoiseLogs = ps5porpoise::LogsFolder();
-			for (const std::string& file : {porpoiseLogs + "/trace.txt", porpoiseLogs + "/trace.prev.txt", porpoiseLogs + "/core.log",
-					 porpoiseLogs + "/core.prev.log", sandbox + "/" + ps5porpoise::kSandboxTrace})
-				if (IsFile(file) && CopyFile(file, folder + "/porpoise-" + file.substr(file.find_last_of('/') + 1)))
-					copied++;
+			// the folder's entry on the drive too
+			if (const int entry = open(folder.c_str(), O_RDONLY); entry >= 0)
+			{
+				fsync(entry);
+				close(entry);
+			}
+			sync();
 			ps5log::Line("[launcher] {} log files copied to {}", copied, folder);
+			// the folder's name with the count, to find it on the drive
 			// tr: {1} is the USB drive's number
-			return TrP(copied, "{0} file to USB drive {1}", "{0} files to USB drive {1}", drive + 1);
+			return TrP(copied, "{0} file to USB drive {1}", "{0} files to USB drive {1}", drive + 1) + " · " + name;
 		}
 		ps5log::Line("[launcher] no USB drive took the logs");
 		return Tr("No USB drive found");
@@ -213,10 +293,20 @@ namespace ps5actions
 	// How the browser names a drive: "USB drive 1", "Extended storage 1"
 	std::string DriveName(const std::string& path)
 	{
-		if (path.starts_with("/mnt/usb"))
-			return TrF("USB drive {0}", std::atoi(path.c_str() + 8) + 1);
-		if (path.starts_with("/mnt/ext"))
-			return TrF("Extended storage {0}", std::atoi(path.c_str() + 8) + 1);
+#ifdef PLAYTENDEUX_DESKTOP
+		// a computer's disk: its name (a volume's label, a Windows drive's letter)
+		for (const std::string& drive : ps5paths::DesktopDrives())
+			if (path == drive)
+			{
+				const std::string name = std::filesystem::path(drive).filename().string();
+				return name.empty() ? drive : name;
+			}
+#endif
+		const std::string mnt = ConsoleRoot() + "/mnt/";
+		if (path.starts_with(mnt + "usb"))
+			return TrF("USB drive {0}", std::atoi(path.c_str() + mnt.size() + 3) + 1);
+		if (path.starts_with(mnt + "ext"))
+			return TrF("Extended storage {0}", std::atoi(path.c_str() + mnt.size() + 3) + 1);
 		if (path.starts_with("/net/"))
 			return path.substr(5, path.find('/', 5) == std::string::npos ? std::string::npos : path.find('/', 5) - 5); // a share, by its name
 		return path;
@@ -260,6 +350,30 @@ namespace ps5actions
 			std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return Lower(a) < Lower(b); });
 			return names;
 		}
+		// an entry, by its name and its type as the folder gives it
+		auto take = [&](const std::string& entry, uint8_t type) {
+			if (entry.empty() || entry == "." || entry == "..")
+				return;
+			bool isFolder = type == DT_DIR, isFile = type == DT_REG;
+			if (type == DT_UNKNOWN || type == DT_LNK)
+			{
+				const std::string full = JoinPath(path, entry);
+				isFolder = IsFolder(full);
+				isFile = IsFile(full);
+			}
+			if (folders ? isFolder : isFile)
+				names.push_back(entry);
+		};
+#ifdef PLAYTENDEUX_SWITCH2
+		// the Switch 2's C library reads a folder with readdir, and has no sceKernelGetdents (switch2/system.cpp)
+		DIR* dir = opendir(path.c_str());
+		if (!dir)
+			return names;
+		while (const dirent* entry = readdir(dir))
+			take(entry->d_name, entry->d_type);
+		closedir(dir);
+		ok = true;
+#else
 		const int fd = open(path.c_str(), O_RDONLY | O_DIRECTORY);
 		if (fd < 0)
 			return names;
@@ -285,20 +399,11 @@ namespace ps5actions
 				const char* name = buffer.data() + offset + offsetof(dirent, d_name);
 				const std::string entry(name, strnlen(name, length - offsetof(dirent, d_name)));
 				offset += length;
-				if (entry.empty() || entry == "." || entry == "..")
-					continue;
-				bool isFolder = type == DT_DIR, isFile = type == DT_REG;
-				if (type == DT_UNKNOWN || type == DT_LNK)
-				{
-					const std::string full = JoinPath(path, entry);
-					isFolder = IsFolder(full);
-					isFile = IsFile(full);
-				}
-				if (folders ? isFolder : isFile)
-					names.push_back(entry);
+				take(entry, type);
 			}
 		}
 		close(fd);
+#endif
 		std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return Lower(a) < Lower(b); });
 		return names;
 	}
@@ -385,6 +490,13 @@ namespace ps5actions
 			const std::string path = JoinPath(folder, name);
 			if (IsFolder(path + "/code") || IsFile(path + "/title.tmd"))
 				count++;
+			else
+			{
+				// Code in capitals, as some dumps name it (Cemu reads it so: patches/cemu 0053)
+				bool read = false;
+				const auto parts = ListEntries(path, true, read);
+				count += std::any_of(parts.begin(), parts.end(), [](const std::string& part) { return Lower(part) == "code"; });
+			}
 		}
 		return count;
 	}

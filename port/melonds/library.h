@@ -5,7 +5,7 @@
 // A DS game's name and publisher are its banner's English title (two or three lines: the name, a
 // subtitle, the publisher), its box ID the game code in its header (AMCE: GameTDB's, for its box art),
 // and its icon the banner's 32x32 picture (16 colours in 8x8 tiles), written once as a TGA the
-// launcher shows (in /data/ps5cemu/covers/ds). A DS game has no title ID like a 3DS game's, so it is
+// launcher shows (in /data/playtendeux/covers/ds). A DS game has no title ID like a 3DS game's, so it is
 // given one from its header (kIdTag, its game code and its header's checksum), which stays the same
 // wherever the file is kept.
 //

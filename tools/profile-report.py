@@ -5,7 +5,7 @@
     profile-report.py ELF LOGS [--top N] [--thread NAME]
 
 ELF is the unstripped build/cemu/ps5cemu.elf of the build that ran; LOGS the folder with boot.log,
-profile.bin and profile-threads.txt copied from /data/ps5cemu/logs. With "profile": true in
+profile.bin and profile-threads.txt copied from /data/playtendeux/logs. With "profile": true in
 ps5cemu.json the app samples every few milliseconds of its CPU time the thread that used it, so a
 thread's share of the samples is its share of the CPU, and its samples are where it spent it.
 

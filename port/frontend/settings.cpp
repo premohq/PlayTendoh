@@ -69,7 +69,7 @@ namespace ps5settings
 		}
 
 		// relocate: a folder in the data folder follows it to a drive (the Switch's does not: Eden's
-		// program resolves /data/eden or its legacy /data/ps5cemu/eden wherever ours is)
+		// program resolves /data/eden or its legacy /data/playtendeux/eden wherever ours is)
 		void ReadN3ds(const rapidjson::Value& json, N3ds& n3ds, bool relocate = true)
 		{
 			ReadInt(json, "retroBackend", n3ds.retroBackend, 0, 1);
@@ -87,6 +87,11 @@ namespace ps5settings
 			ReadInt(json, "cpuClock", n3ds.cpuClock, 25, 400);
 			ReadBool(json, "tscClock", n3ds.tscClock);
 			ReadBool(json, "invariantPosition", n3ds.invariantPosition);
+			ReadBool(json, "newModel", n3ds.newModel);
+			ReadBool(json, "accurateMul", n3ds.accurateMul);
+			ReadBool(json, "audioStretching", n3ds.audioStretching);
+			ReadBool(json, "accurateSound", n3ds.accurateSound);
+			ReadInt(json, "dsInterpolation", n3ds.dsInterpolation, 0, 3);
 			ReadBool(json, "hwShaders", n3ds.hwShaders);
 			ReadBool(json, "anaglyph", n3ds.anaglyph);
 			ReadString(json, "turbo", n3ds.turbo);
@@ -138,6 +143,10 @@ namespace ps5settings
 			ReadInt(json, "nxTextureMemory", n3ds.nxTextureMemory, 0, 3);
 			ReadInt(json, "nxGiveBack", n3ds.nxGiveBack, 0, 4);
 			ReadBool(json, "nxKeepShaders", n3ds.nxKeepShaders);
+			ReadBool(json, "nxMemoryWait", n3ds.nxMemoryWait);
+			ReadBool(json, "nxShaderChecks", n3ds.nxShaderChecks);
+			ReadInt(json, "nxMemoryReserve", n3ds.nxMemoryReserve, 0, 2);
+			ReadInt(json, "nxReadThrough", n3ds.nxReadThrough, 0, 3);
 			ReadString(json, "nxRoomHost", n3ds.nxRoomHost);
 			ReadInt(json, "nxRoomPort", n3ds.nxRoomPort, 1, 65535);
 			ReadString(json, "nxRoomName", n3ds.nxRoomName);
@@ -182,6 +191,16 @@ namespace ps5settings
 			writer.Bool(n3ds.tscClock);
 			writer.Key("invariantPosition");
 			writer.Bool(n3ds.invariantPosition);
+			writer.Key("newModel");
+			writer.Bool(n3ds.newModel);
+			writer.Key("accurateMul");
+			writer.Bool(n3ds.accurateMul);
+			writer.Key("audioStretching");
+			writer.Bool(n3ds.audioStretching);
+			writer.Key("accurateSound");
+			writer.Bool(n3ds.accurateSound);
+			writer.Key("dsInterpolation");
+			writer.Int(n3ds.dsInterpolation);
 			writer.Key("hwShaders");
 			writer.Bool(n3ds.hwShaders);
 			writer.Key("anaglyph");
@@ -280,6 +299,14 @@ namespace ps5settings
 			writer.Int(n3ds.nxGiveBack);
 			writer.Key("nxKeepShaders");
 			writer.Bool(n3ds.nxKeepShaders);
+			writer.Key("nxMemoryWait");
+			writer.Bool(n3ds.nxMemoryWait);
+			writer.Key("nxShaderChecks");
+			writer.Bool(n3ds.nxShaderChecks);
+			writer.Key("nxMemoryReserve");
+			writer.Int(n3ds.nxMemoryReserve);
+			writer.Key("nxReadThrough");
+			writer.Int(n3ds.nxReadThrough);
 			writer.Key("nxRoomHost");
 			writer.String(n3ds.nxRoomHost.c_str());
 			writer.Key("nxRoomPort");
@@ -346,6 +373,7 @@ namespace ps5settings
 		ReadBool(json, "frameGeneration", settings.frameGeneration);
 		ReadBool(json, "reshade", settings.reshade);
 		ReadBool(json, "overlay", settings.overlay);
+		ReadInt(json, "overlayCorner", settings.overlayCorner, 0, 3);
 		ReadBool(json, "rumble", settings.rumble);
 		ReadBool(json, "lookOnShares", settings.lookOnShares);
 		ReadString(json, "turbo", settings.turbo);
@@ -394,9 +422,9 @@ namespace ps5settings
 		if (json.HasMember("nds") && json["nds"].IsObject())
 			ReadN3ds(json["nds"], settings.nds);
 		if (settings.n3ds.gamesFolder == ps5paths::Root() + "/azahar/games")
-			settings.n3ds.gamesFolder = ps5paths::Azahar() + "/games";
+			settings.n3ds.gamesFolder = ps5paths::N3dsGames();
 		if (settings.nds.gamesFolder == ps5paths::Root() + "/melonds/games")
-			settings.nds.gamesFolder = ps5paths::MelonDs() + "/games";
+			settings.nds.gamesFolder = ps5paths::NdsGames();
 		if (json.HasMember("switch") && json["switch"].IsObject())
 			ReadN3ds(json["switch"], settings.nx, false);
 		if (json.HasMember("switch2") && json["switch2"].IsObject())
@@ -405,7 +433,7 @@ namespace ps5settings
 			// saved with the Switch's GPU shortcuts (fast GPU off, reactive flushing on), which put
 			// Ocarina of Time's GPU in a stop: EglantinePS5's own instead, once
 			settings.switch2Defaults = 0;
-			ReadInt(json, "switch2Defaults", settings.switch2Defaults, 0, 1);
+			ReadInt(json, "switch2Defaults", settings.switch2Defaults, 0, 2);
 			if (settings.switch2Defaults < 1)
 			{
 				const N3ds proven = Switch2Defaults();
@@ -413,17 +441,25 @@ namespace ps5settings
 				settings.nx2.nxReactiveFlushing = proven.nxReactiveFlushing;
 				settings.switch2Defaults = 1;
 			}
+			// texture memory's default went from 2 GB to 1.5 GB (Ocarina of Time's market load, 24 Nov): saved
+			// at the old default, it takes the new one, once
+			if (settings.switch2Defaults < 2)
+			{
+				if (settings.nx2.nxTextureMemory == 2)
+					settings.nx2.nxTextureMemory = Switch2Defaults().nxTextureMemory;
+				settings.switch2Defaults = 2;
+			}
 		}
 		if (settings.nx2.gamesFolder.empty())
 			settings.nx2.gamesFolder = "/data/eglantineps5/roms";
 		for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
 			if (json.HasMember(ps5retro::kSystems[i].key) && json[ps5retro::kSystems[i].key].IsObject()) ReadN3ds(json[ps5retro::kSystems[i].key], settings.retro[i], false);
 
-		// the Switch's default games folder, saved while Eden's folder was another (/data/ps5cemu/eden,
+		// the Switch's default games folder, saved while Eden's folder was another (/data/playtendeux/eden,
 		// or /data/eden before it went beside the others on the app's drive): where Eden's folder is now
 		if (settings.nx.gamesFolder == std::string(ps5paths::kDefaultRoot) + "/eden/roms" ||
 			settings.nx.gamesFolder == ecam_layout::Sibling(ps5paths::kDefaultRoot, "eden") + "/roms")
-			settings.nx.gamesFolder = ps5paths::Eden() + "/roms";
+			settings.nx.gamesFolder = ps5paths::SwitchGames();
 		if (json.HasMember("games") && json["games"].IsObject())
 			for (const auto& game : json["games"].GetObject())
 			{
@@ -459,10 +495,14 @@ namespace ps5settings
 					settings.gameCoreOptions[game.name.GetString()] = std::move(options);
 			}
 		ReadString(json, "music", settings.music);
-		// the setup theme is the launcher's only music now: the shop theme's players get it
+		// the setup theme is the launcher's only music now: the shop theme's players get it. The player's
+		// own (frontend/sound.h: a file of theirs, or every one shuffled) stays as chosen: read as off, it
+		// went quiet after every game that starts the app again (#120). A file gone since plays the setup
+		// theme (music.cpp)
+		const bool own = (settings.music.rfind("file:", 0) == 0 && settings.music.size() > 5) || settings.music == "shuffle";
 		if (settings.music == "shop")
 			settings.music = "setup";
-		else if (settings.music != "setup")
+		else if (settings.music != "setup" && !own)
 			settings.music = "off";
 		ReadInt(json, "musicVolume", settings.musicVolume, 0, 100);
 		ReadBool(json, "boxArt", settings.boxArt);
@@ -494,8 +534,22 @@ namespace ps5settings
 			ReadInt(ui, "festive", out.festive, 0, 2);
 			ReadBool(ui, "reports", out.reports);
 			ReadBool(ui, "reportsAsked", out.reportsAsked);
+			ReadBool(ui, "reportsAskedPrerelease", out.reportsAskedPrerelease);
 			ReadBool(ui, "setupDone", out.setupDone);
 			ReadInt(ui, "sides", out.sides, 1, (1 << (ps5retro::kSideCount + 1)) - 1);
+			// what is kept by a side's number, from a build with fewer ps5retro::kSystems sides (sideCount: the
+			// sides it had; 21 before it was written, from the Switch 2's side to the 64DD's): the Switch 2's,
+			// the side after them all, moves to its number now, and the sides added since start hidden, as
+			// every later side does
+			int sideCount = 21;
+			ReadInt(ui, "sideCount", sideCount, 21, ps5retro::kSideCount + 1);
+			const int switch2Then = sideCount - 1, switch2Now = ps5retro::kSideCount;
+			auto moveSwitch2 = [&](int& mask) {
+				const int then = 1 << switch2Then;
+				if (switch2Then != switch2Now && (mask & then))
+					mask = (mask & ~then) | 1 << switch2Now;
+			};
+			moveSwitch2(out.sides);
 			// sides chosen before the Switch had one (4.0.1 and earlier): it is shown once, as a new side
 			bool switchOffered = false;
 			ReadBool(ui, "switchOffered", switchOffered);
@@ -507,6 +561,27 @@ namespace ps5settings
 			ReadBool(ui, "switch2Offered", switch2Offered);
 			if (!switch2Offered)
 				out.sides |= 1 << ps5retro::kSideCount;
+			// the sides the player hid; from before 6.0 kept it, a side shown by default and hidden now (the others
+			// started hidden, so their being hidden says nothing)
+			if (ui.HasMember("sidesHidden"))
+			{
+				ReadInt(ui, "sidesHidden", out.sidesHidden, 0, (1 << (ps5retro::kSideCount + 1)) - 1);
+				moveSwitch2(out.sidesHidden);
+			}
+			else
+				out.sidesHidden = Ui{}.sides & ~out.sides;
+			ReadBool(ui, "discover", out.discover);
+			for (auto [key, places] : {std::pair{"found", &out.found}, std::pair{"forgotten", &out.forgotten}})
+				if (ui.HasMember(key) && ui[key].IsObject())
+					for (const auto& side : ui[key].GetObject())
+					{
+						if (!side.value.IsArray())
+							continue;
+						std::vector<std::string>& folders = (*places)[side.name.GetString()];
+						for (const auto& folder : side.value.GetArray())
+							if (folder.IsString() && folder.GetStringLength() > 1 && folder.GetString()[0] == '/' && folders.size() < 16)
+								folders.push_back(folder.GetString());
+					}
 			ReadString(ui, "lastVersion", out.lastVersion);
 			ReadString(ui, "skipVersion", out.skipVersion);
 			ReadInt(ui, "reorganizeAsked", out.reorganizeAsked, 0, 10000000);
@@ -527,6 +602,14 @@ namespace ps5settings
 			};
 			readSides("libraryFilter", out.libraryFilter, 3, 2);
 			readSides("librarySort", out.librarySort, 3, 3);
+			// and the Switch 2's filter and sort, from its number then (the sides added since: their defaults)
+			if (switch2Then != switch2Now)
+				for (int* values : {out.libraryFilter, out.librarySort})
+				{
+					values[switch2Now] = values[switch2Then];
+					for (int side = switch2Then; side < switch2Now; side++)
+						values[side] = 0;
+				}
 		}
 		return settings;
 	}
@@ -550,6 +633,8 @@ namespace ps5settings
 		writer.Bool(settings.reshade);
 		writer.Key("overlay");
 		writer.Bool(settings.overlay);
+		writer.Key("overlayCorner");
+		writer.Int(settings.overlayCorner);
 		writer.Key("rumble");
 		writer.Bool(settings.rumble);
 		writer.Key("lookOnShares");
@@ -725,14 +810,38 @@ namespace ps5settings
 		writer.Bool(settings.ui.reports);
 		writer.Key("reportsAsked");
 		writer.Bool(settings.ui.reportsAsked);
+		writer.Key("reportsAskedPrerelease");
+		writer.Bool(settings.ui.reportsAskedPrerelease);
 		writer.Key("setupDone");
 		writer.Bool(settings.ui.setupDone);
 		writer.Key("sides");
 		writer.Int(settings.ui.sides);
+		writer.Key("sideCount");
+		writer.Int(ps5retro::kSideCount + 1);
 		writer.Key("switchOffered");
 		writer.Bool(settings.ui.switchOffered);
 		writer.Key("switch2Offered");
 		writer.Bool(settings.ui.switch2Offered);
+		writer.Key("sidesHidden");
+		writer.Int(settings.ui.sidesHidden);
+		writer.Key("discover");
+		writer.Bool(settings.ui.discover);
+		for (auto [key, places] : {std::pair{"found", &settings.ui.found}, std::pair{"forgotten", &settings.ui.forgotten}})
+		{
+			writer.Key(key);
+			writer.StartObject();
+			for (const auto& [side, folders] : *places)
+			{
+				if (folders.empty())
+					continue;
+				writer.Key(side.c_str());
+				writer.StartArray();
+				for (const std::string& folder : folders)
+					writer.String(folder.c_str());
+				writer.EndArray();
+			}
+			writer.EndObject();
+		}
 		writer.Key("lastVersion");
 		writer.String(settings.ui.lastVersion.c_str());
 		writer.Key("skipVersion");
@@ -767,6 +876,57 @@ namespace ps5settings
 			file << buffer.GetString() << '\n';
 		}
 		return std::rename(temporary.c_str(), ps5paths::LauncherSettings().c_str()) == 0;
+	}
+
+	std::string DefaultGamesFolder(const std::string& side)
+	{
+		if (side == "wiiu")
+			return ps5paths::Games();
+		if (side == "3ds")
+			return ps5paths::N3dsGames();
+		if (side == "ds")
+			return ps5paths::NdsGames();
+		if (side == "switch")
+			return ps5paths::SwitchGames();
+		if (side == "switch2")
+			return Switch2Defaults().gamesFolder;
+		if (const ps5retro::System* system = ps5retro::Find(side))
+			return ps5paths::RetroGames(system->key, system->games);
+		return {};
+	}
+
+	bool ChoseGamesFolder(const Launcher& settings, const std::string& side)
+	{
+		std::string folder = side == "wiiu" ? settings.gamesFolder : Handheld(settings, side).gamesFolder;
+		while (folder.size() > 1 && folder.back() == '/')
+			folder.pop_back();
+		if (folder.empty())
+			return false;
+		// the side's own, wherever the data is (on the app's drive, #52), and the Wii U's from before its folder
+		const std::string own = DefaultGamesFolder(side);
+		if (folder == own || folder == ps5paths::Relocated(own))
+			return false;
+		if (side == "wiiu" && (folder == ps5paths::Root() + "/games" || folder == ps5paths::Root() + "/cemu/games"))
+			return false;
+		if (side == "switch" && (folder == std::string(ps5paths::kDefaultRoot) + "/eden/roms" || folder == "/data/eden/roms"))
+			return false;
+		return true;
+	}
+
+	std::vector<std::string> FoundFolders(const Launcher& settings, const std::string& side)
+	{
+		const auto found = settings.ui.found.find(side);
+		if (found == settings.ui.found.end() || ChoseGamesFolder(settings, side))
+			return {};
+		return found->second;
+	}
+
+	void ApplyFound(const Launcher& settings)
+	{
+		for (const char* side : {"wiiu", "3ds", "ds", "switch", "switch2"})
+			ps5found::Set(side, FoundFolders(settings, side));
+		for (const ps5retro::System& system : ps5retro::kSystems)
+			ps5found::Set(system.key, FoundFolders(settings, system.key));
 	}
 
 	std::string TakeBrokenFile()
@@ -836,6 +996,11 @@ namespace ps5settings
 				{"dsTouchY", nullptr, nullptr, &N3ds::dsTouchY, nullptr, -20, 20},
 				{"dsTouchScale", nullptr, nullptr, &N3ds::dsTouchScale, nullptr, 50, 150},
 				{"invariantPosition", nullptr, nullptr, nullptr, &N3ds::invariantPosition},
+				{"newModel", nullptr, nullptr, nullptr, &N3ds::newModel},
+				{"accurateMul", nullptr, nullptr, nullptr, &N3ds::accurateMul},
+				{"audioStretching", nullptr, nullptr, nullptr, &N3ds::audioStretching},
+				{"accurateSound", nullptr, nullptr, nullptr, &N3ds::accurateSound},
+				{"dsInterpolation", nullptr, nullptr, &N3ds::dsInterpolation, nullptr, 0, 3},
 				{"hwShaders", nullptr, nullptr, nullptr, &N3ds::hwShaders},
 				{"anaglyph", nullptr, nullptr, nullptr, &N3ds::anaglyph},
 				{"nxResolution", nullptr, nullptr, &N3ds::nxResolution, nullptr, 0, 6},
@@ -865,6 +1030,10 @@ namespace ps5settings
 				{"nxTextureMemory", nullptr, nullptr, &N3ds::nxTextureMemory, nullptr, 0, 3},
 				{"nxGiveBack", nullptr, nullptr, &N3ds::nxGiveBack, nullptr, 0, 4},
 				{"nxKeepShaders", nullptr, nullptr, nullptr, &N3ds::nxKeepShaders},
+				{"nxMemoryWait", nullptr, nullptr, nullptr, &N3ds::nxMemoryWait},
+				{"nxShaderChecks", nullptr, nullptr, nullptr, &N3ds::nxShaderChecks},
+				{"nxMemoryReserve", nullptr, nullptr, &N3ds::nxMemoryReserve, nullptr, 0, 2},
+				{"nxReadThrough", nullptr, nullptr, &N3ds::nxReadThrough, nullptr, 0, 3},
 			};
 			return fields;
 		}
@@ -907,16 +1076,17 @@ namespace ps5settings
 		static const std::vector<std::string> wiiu = {"upscaleFilter", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
 			"volume"};
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
-			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph"};
+			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",
+			"audioStretching", "accurateSound"};
 		static const std::vector<std::string> nds = {"dsFilter", "dsRotation", "screenGap", "hiddenTouch", "dsJit", "layout", "border", "volume", "language", "dsOwnBios",
-			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus"};
+			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus", "dsInterpolation"};
 		static const std::vector<std::string> nx = {"nxResolution", "nxFilter", "nxAstc", "nxFrameGeneration", "nxDocked", "nxSpeedLimit", "volume",
 			"nxAntiAliasing", "nxSharpening", "nxController", "nxDeadzone", "performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxMemory", "nxAsyncShaders", "nxFastGpu",
 			"nxUnsafeCpu", "nxUnsafeDma", "nxReactiveFlushing", "nxSkipInvalidation", "nxBlockList", "nxCompactMemory"};
 		static const std::vector<std::string> nx2 = {"nxResolution", "nxFilter", "nxFrameGeneration", "nxDocked", "volume", "nxController", "nxDeadzone",
 			"performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxAsyncShaders", "nxBlockList", "nxFastGpu", "nxUnsafeCpu", "nxUnsafeDma",
 			"nxReactiveFlushing", "nxSkipInvalidation", "nxPacking", "nxAntiAliasing", "nxSharpening", "nxSpeedLimit",
-			"nxTextureMemory", "nxGiveBack", "nxKeepShaders"};
+			"nxTextureMemory", "nxGiveBack", "nxKeepShaders", "nxMemoryWait", "nxShaderChecks", "nxMemoryReserve", "nxReadThrough"};
 		// the other sides' (their in-game menu's, port/libretro)
 		static const std::vector<std::string> retro = {"dsFilter", "border", "volume", "pictureSize", "pictureShape", "retroController"};
 		static const std::vector<std::string> none;

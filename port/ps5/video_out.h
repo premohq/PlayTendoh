@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the TV's output as the driver has it open. RADV's window system opens it once a process, for
+// Playtendeux: the TV's output as the driver has it open. RADV's window system opens it once a process, for
 // the launcher or the game, whichever draws first; tools/link.sh binds that call here, so an emulator
 // loaded as a core file is given the handle (retro/porpoise_core.h), as Porpoise waits on its vblank.
 #pragma once

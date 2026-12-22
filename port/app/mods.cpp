@@ -186,7 +186,7 @@ namespace ps5mods
 							   "titleIds = {:016X}\n"
 							   "name = {}\n"
 							   "path = \"{}/Mods/{}\"\n"
-							   "description = Added from a USB drive by Playtendoh: its files take the game's place.\n"
+							   "description = Added from a USB drive by Playtendeux: its files take the game's place.\n"
 							   "version = 6\n",
 				mod.titleId, name, game, name);
 		}
@@ -323,14 +323,14 @@ namespace ps5mods
 
 	std::string Folder()
 	{
-		return ps5paths::CemuRoot() + "/graphicPacks/mods";
+		return ps5paths::WiiUMods() + "/mods";
 	}
 
 	std::vector<std::string> Folders(const std::vector<std::string>& drives)
 	{
 		std::vector<std::string> folders;
 		for (const std::string& drive : drives)
-			for (const char* folder : {"ps5cemu/mods", "PS5CEMU/mods", "ps5cemu/Mods", "PS5CEMU/Mods", "mods", "Mods"})
+			for (const char* folder : {"playtendeux/mods", "ps5cemu/mods", "PS5CEMU/mods", "ps5cemu/Mods", "PS5CEMU/Mods", "mods", "Mods"})
 			{
 				std::error_code ec;
 				const fs::path path = fs::path(drive) / folder;

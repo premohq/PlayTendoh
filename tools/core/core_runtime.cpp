@@ -4,7 +4,7 @@
  * Copyright (C) 2026 Mihawk
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-// Playtendoh: from Porpoise X (tooling/native/core_cxx_runtime.cpp at 63f4d47), linked into every core file
+// Playtendeux: from Porpoise X (tooling/native/core_cxx_runtime.cpp at 63f4d47), linked into every core file
 // (tools/core/ps5-core.ld). A core's static objects and atexit handlers are kept in the core itself, never on
 // the app's list: that one runs as the app exits, when the core's code may be long gone. The loader
 // (port/ps5/core_loader.cpp) runs a core's .fini_array before its memory goes, and that runs these.

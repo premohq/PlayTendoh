@@ -7,7 +7,7 @@ Subject: [PATCH] PS5-ECAM's Switch side: its launch request in a file,
 PS5-ECAM 5.0.0's Switch games never started (its #67): it gave this program the game only as
 LoadExec's arguments, which the console does not carry (MihawkOS saw argc 1 on every restart), and
 under etaHEN this program had no /data.
-- The arguments PS5-ECAM starts this program with are in /data/ps5cemu/eden/launch-request.txt too,
+- The arguments PS5-ECAM starts this program with are in /data/playtendeux/eden/launch-request.txt too,
   one a line: taken once with filesystem access (forwarded_launch.h, TakeLaunchRequest), else the
   program's own arguments, as before. The boot trace says which.
 - etaHEN's app jailbreak is asked first (/download0/etahen_jailbreak, the request PS5-ECAM makes for

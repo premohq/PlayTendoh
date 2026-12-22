@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for reporting. Almost every problem needs the logs, so please attach them: copy them
         off the console (FTP or a file manager) **right after the problem**, before starting the app
-        again. Check the [compatibility list](https://premohq.github.io/PlayTendoh/compatibility.html)
+        again. Check the [compatibility list](https://premohq.github.io/Playtendeux/compatibility.html)
         first to see whether the game is already known.
 
   - type: dropdown
@@ -31,7 +31,7 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: Playtendoh version
+      label: Playtendeux version
       description: Shown on the launcher's top line and in Settings > Diagnostics.
       placeholder: "2.0.0b"
     validations:
@@ -88,9 +88,9 @@ body:
       label: Logs
       description: |
         Drag the files in here:
-        - `/data/ps5cemu/logs/boot.log` (or `boot.prev.log` if the app has been started again since)
-        - Wii U: `/data/ps5cemu/log.txt`
-        - 3DS: `/data/ps5cemu/azahar/log/azahar_log.txt`
+        - `/data/playtendeux/logs/boot.log` (or `boot.prev.log` if the app has been started again since)
+        - Wii U: `/data/playtendeux/log.txt`
+        - 3DS: `/data/playtendeux/azahar/log/azahar_log.txt`
     validations:
       required: true
 

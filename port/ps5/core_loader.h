@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: emulators as core files, loaded into the app's own process for a game and unloaded after
+// Playtendeux: emulators as core files, loaded into the app's own process for a game and unloaded after
 // it (docs/ROADMAP.md, Next: every emulator in the app). The loader is Mihawk's, from his PS5
 // RetroArch by way of Porpoise X (src/core_loader_ps5.cpp, src/core_threads_ps5.cpp): a core is an
 // ELF64 shared object for FreeBSD's ABI, linked as tools/core/ps5-core.ld lays it out, whose code goes into

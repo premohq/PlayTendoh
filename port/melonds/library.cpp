@@ -3,6 +3,8 @@
 #include "archive.h"
 #include "melonds.h"
 #include "../app/lang.h"
+#include "../app/found_folders.h"
+#include "../app/media_folders.h"
 #include "../app/paths.h"
 #include "../ps5/log.h"
 
@@ -512,7 +514,8 @@ namespace ps5melonds
 			{
 				if (entry.is_directory(ec))
 				{
-					if (depth < kScanDepth)
+					// (not a front end's covers, manuals or videos: app/media_folders.h)
+					if (depth < kScanDepth && !ps5files::MediaFolder(entry.path().filename().string()))
 						Scan(entry.path(), depth + 1, games, probes);
 					continue;
 				}
@@ -532,14 +535,20 @@ namespace ps5melonds
 			return;
 		// the DS side's folders from the first start, so there is somewhere to put games and a BIOS
 		std::error_code ec;
-		for (const char* sub : {"games", "bios", "saves"})
-			fs::create_directories(fs::path(Root()) / sub, ec);
+		for (const std::string& sub : {ps5paths::NdsGames(), ps5paths::NdsBios(), ps5paths::NdsSaves()})
+			fs::create_directories(sub, ec);
 		std::thread([folder] {
 			const auto started = std::chrono::steady_clock::now();
 			std::vector<ps5emu::Game> games;
 			Probes probes;
 			LoadProbes(probes);
-			Scan(folder, 0, games, probes);
+			// the side's folder, then those Playtendeux found its games in (app/found_folders.h)
+			for (const std::string& scanned : ps5found::With("ds", folder))
+			{
+				std::error_code missing;
+				if (scanned == folder || fs::is_directory(scanned, missing))
+					Scan(scanned, 0, games, probes);
+			}
 			SaveProbes(probes);
 			std::sort(games.begin(), games.end(), [](const ps5emu::Game& a, const ps5emu::Game& b) { return Lower(a.name) < Lower(b.name); });
 			// the same game twice (a copy in another folder): listed once, as the 3DS's title IDs are
@@ -569,7 +578,7 @@ namespace ps5melonds
 	{
 		// the sizes melonDS takes: the ARM9's 4 KiB, the ARM7's 16 KiB
 		std::error_code ec;
-		const std::string folder = Root() + "/bios/";
+		const std::string folder = ps5paths::NdsBios() + "/";
 		return fs::file_size(folder + "bios9.bin", ec) == 0x1000 && !ec && fs::file_size(folder + "bios7.bin", ec) == 0x4000 && !ec;
 	}
 }

@@ -69,7 +69,7 @@ def snes():
     rom[0:2] = bytes([0x80, 0xFE])            # 8000: BRA -2
     rom[2] = 0x40                             # 8002: RTI
     header = 0x7FC0
-    rom[header:header + 21] = b"PLAYTENDOH TEST      "
+    rom[header:header + 21] = b"PLAYTENDEUX TEST      "
     rom[header + 0x15] = 0x20                 # LoROM
     rom[header + 0x16] = 0x00                 # ROM only
     rom[header + 0x17] = 0x07                 # 128 KiB
@@ -120,7 +120,7 @@ def gb(colour):
     rom[0x100:0x104] = bytes([0x00, 0xC3, 0x50, 0x01])  # NOP; JP $0150
     logo = known_header()
     rom[0x104:0x104 + len(logo)] = logo
-    rom[0x134:0x143] = b"PLAYTENDOHTEST\x00"
+    rom[0x134:0x143] = b"PLAYTENDEUXTEST\x00"
     rom[0x143] = 0x80 if colour else 0x00
     rom[0x147] = 0x00                        # ROM only
     rom[0x148] = 0x00                        # 32 KiB
@@ -135,7 +135,7 @@ def gb(colour):
 def gba():
     rom = bytearray(0x1000)
     rom[0:4] = struct.pack("<I", 0xEA00002E)  # B $C0
-    rom[0xA0:0xAC] = b"PLAYTENDOH  "
+    rom[0xA0:0xAC] = b"PLAYTENDEUX  "
     rom[0xAC:0xB0] = b"TEST"
     rom[0xB0:0xB2] = b"01"
     rom[0xB2] = 0x96
@@ -151,7 +151,7 @@ def vb():
     # 64 KiB of MOV r0,r0 (zero), its header where the Virtual Boy reads it, at the end
     rom = bytearray(0x10000)
     header = len(rom) - 0x220
-    rom[header:header + 20] = b"PLAYTENDOH TEST     "
+    rom[header:header + 20] = b"PLAYTENDEUX TEST     "
     rom[header + 0x19:header + 0x1B] = b"01"
     rom[header + 0x1B:header + 0x1F] = b"TEST"
     return bytes(rom)
@@ -161,7 +161,7 @@ def pokemini():
     rom = bytearray(0x10000)
     rom[0x2100:0x2102] = b"MN"
     rom[0x21AC:0x21B0] = b"TEST"
-    rom[0x21B0:0x21BC] = b"PLAYTENDOH  "
+    rom[0x21B0:0x21BC] = b"PLAYTENDEUX  "
     rom[0x21BC:0x21C0] = b"2P\x00\x00"
     return bytes(rom)
 
@@ -171,7 +171,7 @@ def n64():
     the console's boot runs from, a jump to itself. No boot code of a real cartridge is in it"""
     rom = bytearray(1 << 20)
     struct.pack_into(">IIII", rom, 0, 0x80371240, 0x0000000F, 0x80000400, 0x00001449)
-    rom[0x20:0x34] = b"PLAYTENDOH TEST     "
+    rom[0x20:0x34] = b"PLAYTENDEUX TEST     "
     rom[0x3B:0x40] = b"NPTE\x00"
     # the video interface set as a game sets it (a 525-line frame, 16-bit colour, 320 wide), so frames end; then a
     # jump to itself (in the RSP's memory the boot code runs in, 0xA4000040 on)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw Playtendoh's art: its logo with its name, as the home screen's background (sce_sys/pic0.dds),
+"""Draw Playtendeux's art: its logo with its name, as the home screen's background (sce_sys/pic0.dds),
 its tile (sce_sys/icon0.png) and the README's banner (docs/banner.png).
 
     render-presentation.py [--title-font FONT] [--tail-font FONT] [--banner PNG] [--wordmark PNG]
@@ -9,9 +9,9 @@ its tile (sce_sys/icon0.png) and the README's banner (docs/banner.png).
 The logo is the launcher's mark at its top left (port/frontend/shell/consoles.cpp, the owner's, 4
 November 2026): a dark disc with every console's controller in a ring, in the bar's order from the
 top, and the NES pad larger in the middle (where the launcher shows the open side's). The
-name, Playtendoh, is beside it on the banner and the background, over the tagline centred under it,
+name, Playtendeux, is beside it on the banner and the background, over the tagline centred under it,
 and under it on the square tile; all of it on the launcher's ink. The name is one word in two faces
-(the owner's, 3 November 2026): "Play" in the PlayStation logo's lettering (--title-font), "tendoh"
+(the owner's, 3 November 2026): "Play" in the PlayStation logo's lettering (--title-font), "tendeux"
 in a Nintendo-like face (--tail-font) at three quarters of the size at which its d would stand as tall
 as Play's l and 85 % as wide, on one baseline, every letter a little closer than its face sets it. --mark-svg writes the mark as an SVG drawing, for the site.
 
@@ -27,7 +27,7 @@ This needs Pillow and numpy, and the fonts: the name's is Typodermic's Zrnic, wh
 the developer use for fixed artwork like these images but not share, so it is not in this
 repository: --title-font names the developer's own copy (--wordmark: the name alone, white on clear, which the site's page masks;
 zrnic rg.otf; without it, Segoe UI Black
-from Windows, or DejaVu Sans Bold, stand in), and --tail-font the owner's copy of tendoh's (Sayunu's
+from Windows, or DejaVu Sans Bold, stand in), and --tail-font the owner's copy of tendeux's (Sayunu's
 Nu Hanafudaya, whose terms allow images made with it but not sharing the font; without one, the
 title's font draws the whole name); the tagline's is Segoe UI Semibold (the launcher's
 Lexend SemiBold, tools/fonts, elsewhere). The output is committed, so the build needs none of them.
@@ -41,7 +41,7 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 W, H = 3840, 2160
 FONT_DIRS = ["C:/Windows/Fonts", "/mnt/c/Windows/Fonts"]
@@ -49,13 +49,14 @@ HEAVY = [os.path.join(d, "seguibl.ttf") for d in FONT_DIRS] + ["/usr/share/fonts
 # the tagline: Segoe UI Semibold from Windows, else the launcher's own Lexend at its semibold weight
 LEXEND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Lexend[wght].ttf")
 SEMIBOLD = [os.path.join(d, "seguisb.ttf") for d in FONT_DIRS] + [LEXEND, "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-NAME = "Playtendoh"
-HEAD, TAIL = "Play", "tendoh"  # the name's two faces' parts
+NAME = "Playtendeux"
+HEAD, TAIL = "Play", "tendeux"  # the name's two faces' parts
 TAIL_FONTS = []  # --tail-font
 TAGLINE = "An all-in-one emulator for PS5"
-TAIL_SCALE, TAIL_WIDTH = 0.75, 0.85  # tendoh beside Play (the owner's): its size and its width
+TAIL_SCALE, TAIL_WIDTH = 0.75, 0.85  # tendeux beside Play (the owner's): its size and its width
 TRACKING = 0.025  # each letter this much of the name's size closer to the last than its face sets it
-JOIN = 0.09  # and tendoh's t this much further from Play's y, which would otherwise touch it
+JOIN = 0.09  # and tendeux's t this much further from Play's y, which would otherwise touch it
+TAIL_COLOURS = [(0x5a, 0xa9, 0xff), (0xf4, 0xb6, 0x3f), (0x7e, 0xd9, 0x57), (0xf2, 0x43, 0x4f)]  # Wii U, 3DS, DS, Switch
 TAGLINE_COLOUR = (0xc9, 0xd3, 0xe0)
 SUPERSAMPLE = 4
 
@@ -100,11 +101,14 @@ def letters(face, text, track):
     return image, pad, pad + ascent, face.getlength(text) - track * (len(text) - 1)
 
 
-def wordmark(size):
+def wordmark_layers(size):
     """The name's two parts as one word on one baseline: HEAD in the title's face at size, TAIL in the
     tail's at TAIL_SCALE of the size at which its d would stand as tall as HEAD's l, TAIL_WIDTH as wide,
-    every letter TRACKING closer than the faces set them. Returns (width, ascent, descent, draw),
-    draw(image, x, baseline) putting it there, its letters' left edge at x."""
+    every letter TRACKING closer than the faces set them. Its look (the owner's, 1 December 2026): HEAD as it
+    always was, solid in the text's colour, and TAIL in the consoles' colours (TAIL_COLOURS, left to right).
+    Returns (play, colour, ascent): Play white on clear, for the one drawing it to tint (the launcher's text
+    colour: white on its dark looks, ink on its light ones), and tendeux in its colours, to draw over it
+    untinted; both the same size, ascent the baseline's y in them."""
     head = font(HEAVY, size)
     if not TAIL_FONTS:
         parts = [(letters(head, NAME, size * TRACKING), 1.0)]
@@ -113,18 +117,44 @@ def wordmark(size):
         tail = font(TAIL_FONTS, max(8, round(matched * TAIL_SCALE)))
         parts = [(letters(head, HEAD, size * TRACKING), 1.0), (letters(tail, TAIL, tail.size * TRACKING), TAIL_WIDTH)]
     base = max(part[2] for part, _ in parts)
-    canvas = Image.new("RGBA", (sum(part[0].width for part, _ in parts), max(part[0].height for part, _ in parts) + round(base)),
-                       (255, 255, 255, 0))
+    shape = (sum(part[0].width for part, _ in parts), max(part[0].height for part, _ in parts) + round(base))
+    masks = []
     pen = parts[0][0][1]  # where the next part's origin goes: after the last letter, TRACKING closer
     for (image, origin, baseline, advance), width in parts:
         if width != 1.0:
             image = image.resize((max(1, round(image.width * width)), image.height), Image.LANCZOS)
             origin, advance = origin * width, advance * width
-        canvas.alpha_composite(image, (max(0, round(pen - origin)), round(base - baseline)))
+        mask = Image.new("L", shape, 0)
+        mask.paste(image.getchannel("A"), (max(0, round(pen - origin)), round(base - baseline)))
+        masks.append(mask)
         pen += advance - size * TRACKING + size * JOIN
-    box = canvas.getchannel("A").getbbox()
-    word = canvas.crop(box)
-    ascent = base - box[1]
+    head_mask = masks[0]
+    tail_mask = masks[1] if len(masks) > 1 else Image.new("L", shape, 0)
+    play = Image.new("RGBA", shape, WHITE[:3] + (0,))
+    play.putalpha(head_mask)
+    colour = Image.new("RGBA", shape, (0, 0, 0, 0))
+    box = tail_mask.getbbox()
+    if box:
+        ramp = Image.new("RGB", (box[2] - box[0], 1))
+        for x in range(ramp.width):
+            t = x / max(1, ramp.width - 1) * (len(TAIL_COLOURS) - 1)
+            i = min(int(t), len(TAIL_COLOURS) - 2)
+            ramp.putpixel((x, 0), tuple(round(a + (b - a) * (t - i)) for a, b in zip(TAIL_COLOURS[i], TAIL_COLOURS[i + 1])))
+        fill = Image.new("RGBA", shape, (0, 0, 0, 0))
+        fill.paste(ramp.resize((box[2] - box[0], shape[1])).convert("RGBA"), (box[0], 0))
+        fill.putalpha(tail_mask)
+        colour.alpha_composite(fill)
+    union = ImageChops.lighter(head_mask, tail_mask).getbbox()  # both parts' letters
+    return play.crop(union), colour.crop(union), base - union[1]
+
+
+def wordmark(size):
+    """The name as the art shows it, on the launcher's dark ink: wordmark_layers' Play in white, tendeux in its
+    colours. Returns (width, ascent, descent, draw), draw(image, x, baseline) putting it there, its letters'
+    left edge at x."""
+    play, colour, ascent = wordmark_layers(size)
+    word = play.copy()
+    word.alpha_composite(colour)
     return word.width, ascent, word.height - ascent, lambda target, x, y: target.alpha_composite(word, (round(x), round(y - ascent)))
 
 
@@ -351,11 +381,10 @@ def tile():
 
 
 def name_alone():
-    """The name alone, white on clear and cut to its letters, as the site's page masks it (site/style.css)."""
-    width, ascent, descent, name = wordmark(240)
-    layer = Image.new("RGBA", (round(width) + 40, round(ascent + descent) + 40), (255, 255, 255, 0))
-    name(layer, 20, 20 + ascent)
-    return layer.crop(layer.getchannel("A").getbbox())
+    """The name alone, cut to its letters, as the launcher (port/ui/wordmark.png and wordmark-colour.png) and the
+    site (site/style.css) draw it: Play white on clear, which each tints to its text's colour, and tendeux in its
+    colours, drawn over it as it is."""
+    return wordmark_layers(240)[:2]
 
 
 def banner():
@@ -479,9 +508,11 @@ def main():
         banner().save(banner_path)
         print(f"{banner_path}: 2560x640")
     if wordmark_path:
-        alone = name_alone()
-        alone.save(wordmark_path)
-        print(f"{wordmark_path}: {alone.width}x{alone.height}")
+        play, colour = name_alone()
+        play.save(wordmark_path)
+        colour_path = os.path.splitext(wordmark_path)[0] + "-colour.png"
+        colour.save(colour_path)
+        print(f"{wordmark_path} and {colour_path}: {play.width}x{play.height}")
     if svg_path:
         with open(svg_path, "w") as out:
             out.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 218">' + mark_svg() + "</svg>\n")

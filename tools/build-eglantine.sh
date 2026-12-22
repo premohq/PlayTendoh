@@ -50,7 +50,7 @@ EDEN_ECAM_CHILD=ON EDEN_PS5_VULKAN=ON EDEN_VULKAN_DRIVER=RADV make -C "$eglantin
 # eglantine/). Left out: its sce_sys and sce_module (the app's are PS5-ECAM's), its self-updater (the
 # app updates eglantine/ with everything else, and the check is off in patches/eglantine), the test
 # program it carries, and its launcher's ui/ (art, font, sounds, translations): as a child runtime it
-# never opens its launcher, and its loading screen, overlay and in-game menu are Playtendoh's (all in
+# never opens its launcher, and its loading screen, overlay and in-game menu are Playtendeux's (all in
 # patches/eglantine), as Eden's are for the Switch side. Its Lapy helper (lapy.elf and its manifest,
 # built for PPSA99360 by patches/eglantine) stays: where no HEN answers its requests, it reaches /data
 # through it.

@@ -15,6 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # node:sqlite, for the report intake's checks over SQLite (tools/log-intake/test.mjs)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Packages
         run: |
           sudo apt-get update
@@ -33,6 +38,17 @@ jobs:
       - name: The setup guide's pages
         run: python3 -B site/guide.py --out "$RUNNER_TEMP/guide"
 
+      # crash triage (docs/CRASH-TRIAGE.md): each report's facts, the catalog well formed, the groups, the
+      # regressions and nothing that names a console in what it writes
+      - name: Crash triage
+        run: |
+          python3 -B tools/triage/signatures.py --check
+          python3 -B tools/tests/test-triage.py
+
+      # a home screen tile asks the PS5 for no download data (port/app/tile_param.h)
+      - name: Home screen tiles
+        run: CXX=clang++-18 bash tools/tests/test-tile-param.sh
+
       - name: String tables
         run: |
           python3 -B tools/tests/test-lang.py
@@ -40,6 +56,10 @@ jobs:
 
       - name: System paths and legacy discovery
         run: bash tools/tests/test-paths.sh
+
+      # games, BIOS files, keys and firmware put anywhere on a drive or in /data, found and used in place
+      - name: Finding games and files anywhere
+        run: bash tools/tests/test-discovery.sh
 
       - name: Separate Eden program paths
         run: |
@@ -67,6 +87,9 @@ jobs:
 
       - name: A folder for each system, and back
         run: bash tools/tests/test-reorganize.sh
+
+      - name: One folder, every layout moved in and put back
+        run: bash tools/tests/test-folders.sh
 
       - name: Verified system migration
         run: python3 -B tools/tests/test-separate-systems.py
@@ -99,7 +122,15 @@ jobs:
       - name: Cheats' files
         run: bash tools/tests/test-cheats.sh
       - name: Reports (scrubber, queue, intake)
-        run: bash tools/tests/test-reports.sh
+        run: |
+          bash tools/tests/test-reports.sh
+          python3 -B tools/tests/test-fetch-reports.py
+
+      - name: Every emulator's logs, for Copy logs to USB and the reports
+        run: bash tools/tests/test-log-places.sh
+
+      - name: A pre-release's watermark, and none in a release
+        run: CXX=clang++-18 bash tools/tests/test-prerelease.sh
 
       - name: How games run (the feed, its fetch's copy, the site's status.json)
         run: bash tools/tests/test-compat.sh

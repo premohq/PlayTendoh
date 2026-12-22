@@ -11,7 +11,8 @@
 #include "../ps5/display.h"
 #include "../ps5/log.h"
 #include "../ps5/vulkan_display.h"
-#ifdef PLAYTENDOH_DEBUG
+#include "../ui/gpu_choice.h"
+#ifdef PLAYTENDEUX_DEBUG
 #include "../app/paths.h"
 #include "../devloop/grab.h"
 #endif
@@ -38,6 +39,7 @@ namespace ps5melonds::screens
 	X(GetDeviceProcAddr)                                                                                               \
 	X(GetPhysicalDeviceSurfaceCapabilitiesKHR)                                                                         \
 	X(GetPhysicalDeviceSurfaceFormatsKHR)                                                                              \
+	X(GetPhysicalDeviceSurfaceSupportKHR)                                                                              \
 	X(DestroySurfaceKHR)
 
 #define DS_VK_DEVICE_FUNCTIONS(X)                                                                                      \
@@ -221,7 +223,7 @@ namespace ps5melonds::screens
 			uint64_t frames = 0;
 		};
 		State s;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 		// a debug build's PS5_DevLoop grab (devloop/grab.h): the frame shown, the DS's or a libretro core's,
 		// with whatever was drawn over it
 		devloop::Grab s_grab;
@@ -392,7 +394,7 @@ namespace ps5melonds::screens
 			info.imageExtent = {s.width, s.height};
 			info.imageArrayLayers = 1;
 			info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			info.imageUsage = devloop::SwapchainUsage(info.imageUsage, caps.supportedUsageFlags);
 #endif
 			info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -408,7 +410,7 @@ namespace ps5melonds::screens
 			s.images.resize(images);
 			vk.GetSwapchainImagesKHR(s.device, s.swapchain, &images, s.images.data());
 			ps5log::Line("[{}] screens: swapchain {}x{}, {} images, format {}", s_who, s.width, s.height, images, (int)s.format);
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			if (s_grab.Init(s.device, vk.GetDeviceProcAddr, s.memory, s.queueFamily, ps5paths::AppDir(),
 					[](const std::string& line) { ps5log::Line("[{}] screens: {}", s_who, line); }))
 				s_grab.SetSwapchain(s.swapchain, s.images, s.format, {s.width, s.height}, info.imageUsage);
@@ -732,13 +734,14 @@ namespace ps5melonds::screens
 		if (!vk.CreateInstance)
 			return Fail(error, "the driver has no vkCreateInstance");
 		VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-		app.pApplicationName = "Playtendoh";
-		app.pEngineName = "Playtendoh DS";
+		app.pApplicationName = "Playtendeux";
+		app.pEngineName = "Playtendeux DS";
 		app.apiVersion = VK_API_VERSION_1_1;
 		VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
 		instanceInfo.pApplicationInfo = &app;
-		instanceInfo.enabledExtensionCount = (uint32_t)std::size(ps5vk::kSurfaceExtensions);
-		instanceInfo.ppEnabledExtensionNames = ps5vk::kSurfaceExtensions;
+		const std::vector<const char*> extensions = ps5vk::SurfaceExtensions();
+		instanceInfo.enabledExtensionCount = (uint32_t)extensions.size();
+		instanceInfo.ppEnabledExtensionNames = extensions.data();
 		VkResult result = vk.CreateInstance(&instanceInfo, nullptr, &s.instance);
 		if (result != VK_SUCCESS)
 			return Fail(error, "vkCreateInstance", result);
@@ -751,25 +754,21 @@ namespace ps5melonds::screens
 			return Fail(error, "the driver reports no GPU");
 		std::vector<VkPhysicalDevice> physicals(count);
 		vk.EnumeratePhysicalDevices(s.instance, &count, physicals.data());
-		s.physical = physicals[0];
-		VkPhysicalDeviceProperties properties;
-		vk.GetPhysicalDeviceProperties(s.physical, &properties);
-		vk.GetPhysicalDeviceMemoryProperties(s.physical, &s.memory);
-		count = 0;
-		vk.GetPhysicalDeviceQueueFamilyProperties(s.physical, &count, nullptr);
-		std::vector<VkQueueFamilyProperties> families(count);
-		vk.GetPhysicalDeviceQueueFamilyProperties(s.physical, &count, families.data());
-		s.queueFamily = UINT32_MAX;
-		for (uint32_t i = 0; i < count && s.queueFamily == UINT32_MAX; i++)
-			if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
-				s.queueFamily = i;
-		if (s.queueFamily == UINT32_MAX)
-			return Fail(error, "the GPU has no graphics queue");
 
 		s.surface = ps5vk::CreateDisplaySurface(s.instance, error);
 		if (!s.surface)
 			return Fail(error, error.empty() ? "no display surface" : error);
 		ps5log::Line("[{}] screens: VideoOut surface", s_who);
+		// the console's one GPU; on a desktop the one that shows on its window (ui/gpu_choice.h)
+		const ui::GpuChoice gpu = ui::ChooseGpu(physicals, s.surface, vk.GetPhysicalDeviceProperties, vk.GetPhysicalDeviceQueueFamilyProperties,
+			vk.GetPhysicalDeviceSurfaceSupportKHR);
+		s.physical = gpu.physical;
+		s.queueFamily = gpu.queueFamily;
+		if (s.queueFamily == UINT32_MAX)
+			return Fail(error, "the GPU has no graphics queue");
+		VkPhysicalDeviceProperties properties;
+		vk.GetPhysicalDeviceProperties(s.physical, &properties);
+		vk.GetPhysicalDeviceMemoryProperties(s.physical, &s.memory);
 
 		const float priority = 1.0f;
 		VkDeviceQueueCreateInfo queueInfo{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
@@ -926,7 +925,7 @@ namespace ps5melonds::screens
 		present.swapchainCount = 1;
 		present.pSwapchains = &s.swapchain;
 		present.pImageIndices = &image;
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 		result = s_grab.QueuePresent(s.queue, present, vk.QueuePresentKHR);
 #else
 		result = vk.QueuePresentKHR(s.queue, &present);
@@ -986,7 +985,7 @@ namespace ps5melonds::screens
 				vk.DestroySwapchainKHR(s.device, s.swapchain, nullptr);
 			if (s.pool)
 				vk.DestroyCommandPool(s.device, s.pool, nullptr);
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 			s_grab.Destroy();
 #endif
 			vk.DestroyDevice(s.device, nullptr);

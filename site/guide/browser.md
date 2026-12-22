@@ -21,7 +21,7 @@ From 5.51 to 6.99 the browser has no way in: use [a Blu-ray disc](blu-ray.md) or
 - **The PS5 on your network**, by Wi-Fi or a cable, with an internet connection.
 - **An exploit host for your exploit**, from its project's page above. Use one the project links to:
   a page that asks for money, an account or your PSN sign-in isn't one.
-- **A computer or a phone on the same network**, for later: it copies Playtendoh to the PS5.
+- **A computer or a phone on the same network**, for later: it copies Playtendeux to the PS5.
 
 ## Section I: Prep work {#prep}
 
@@ -66,14 +66,14 @@ Run the one for your firmware.
 Most exploit hosts load a HEN once the exploit has run, or have you pick one. Pick the one for your
 firmware:
 
-- **Up to 12.70: etaHEN.** It's the HEN Playtendoh is tested with most.
+- **Up to 12.70: etaHEN.** It's the HEN Playtendeux is tested with most.
 - **Above 12.70, to 13.60: Kstuff Lite**, with an ELF loader on port 9021.
 
 Wait for the HEN's notification before you go on. The next page has each HEN, and the one setting
-Playtendoh needs in it.
+Playtendeux needs in it.
 
 ## After every restart {#again}
 
 The jailbreak doesn't survive turning the PS5 off. After every full power-off: open the exploit host
-again, run the exploit, load your HEN, then start Playtendoh. Rest mode keeps the jailbreak, so you can
+again, run the exploit, load your HEN, then start Playtendeux. Rest mode keeps the jailbreak, so you can
 usually put the PS5 in rest mode instead.

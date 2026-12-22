@@ -1,0 +1,183 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 21:04:27 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: the page history follows trapped
+ writes (core 0170)
+
+Diagnostic: what becomes of each trapped CPU write on a page with GPU-written bytes is recorded (no buffer, collected, applied now, own bytes taken out, the page's GPU bytes downloaded or kept), and each download over code names the tracker's GPU bit and whether a buffer is registered (EDEN_NX2_PAGE_HISTORY).
+---
+ ...-page-history-follows-trapped-writes.patch | 165 ++++++++++++++++++
+ 1 file changed, 165 insertions(+)
+ create mode 100644 tools/eglantine-patches/0170-ps5-page-history-follows-trapped-writes.patch
+
+diff --git a/tools/eglantine-patches/0170-ps5-page-history-follows-trapped-writes.patch b/tools/eglantine-patches/0170-ps5-page-history-follows-trapped-writes.patch
+new file mode 100644
+index 0000000..19a690a
+--- /dev/null
++++ b/tools/eglantine-patches/0170-ps5-page-history-follows-trapped-writes.patch
+@@ -0,0 +1,165 @@
++EDEN_NX2_PAGE_HISTORY, fifth step (29 Nov run on core 0169: on one page, a millisecond apart, one trapped guest CPU write reached the buffer cache and another did not, and a download then wrote zeros over the second one's bytes). What becomes of each trapped write on a page with GPU-written bytes is now recorded (at most once per 2 ms per message and page on a thread): no buffer registered, collected because the tracker counts the page GPU-written, applied at once because it does not, the write's own bytes taken out of GPU-written, the page's GPU bytes downloaded first on the owner or kept off it; and on the CPU side whether the caches were asked or the write was collected as this core's last page. Each overwrite also names the tracker's GPU bit for the page and whether a buffer is registered there.
++
++diff --git a/src/common/nx2_page_history.h b/src/common/nx2_page_history.h
++index 99f820d..22c05c1 100644
++--- a/src/common/nx2_page_history.h
+++++ b/src/common/nx2_page_history.h
++@@ -4,6 +4,7 @@
++ #pragma once
++ 
++ #include <algorithm>
+++#include <array>
++ #include <chrono>
++ #include <cstdint>
++ #include <cstdlib>
++@@ -104,6 +105,41 @@ inline void Record(const void* host, u64 address, Space space, u64 size, const c
++     RecordExtra(host, address, space, size, what, 0, where);
++ }
++ 
+++/// Record at most once per 2 ms for the same message and page on a thread: trapped guest CPU writes
+++/// arrive one store at a time.
+++inline void RecordLimited(const void* host, u64 address, Space space, u64 size, const char* what,
+++                          std::source_location where = std::source_location::current()) {
+++    if (!Enabled()) [[likely]] {
+++        return;
+++    }
+++    struct Slot {
+++        const char* what;
+++        u64 page;
+++        u64 us;
+++    };
+++    thread_local std::array<Slot, 8> slots{};
+++    thread_local size_t next_slot = 0;
+++    const u64 page = (host != nullptr ? reinterpret_cast<uintptr_t>(host) : address) >> 12;
+++    const u64 now = NowUs(Get());
+++    Slot* slot = nullptr;
+++    for (Slot& candidate : slots) {
+++        if (candidate.what == what) {
+++            slot = &candidate;
+++            break;
+++        }
+++    }
+++    if (slot == nullptr) {
+++        slot = &slots[next_slot++ % slots.size()];
+++        *slot = Slot{what, ~u64{0}, 0};
+++    }
+++    if (slot->page == page && now - slot->us < 2000) {
+++        return;
+++    }
+++    slot->page = page;
+++    slot->us = now;
+++    Record(host, address, space, size, what, where);
+++}
+++
++ /// Record, leaving out writes smaller than MinimumSize.
++ inline void Note(const void* host, u64 address, Space space, u64 size, const char* what,
++                  std::source_location where = std::source_location::current()) {
++diff --git a/src/core/memory.cpp b/src/core/memory.cpp
++index 88b9117..5f95c7e 100644
++--- a/src/core/memory.cpp
+++++ b/src/core/memory.cpp
++@@ -1177,8 +1177,15 @@ struct Memory::Impl {
++                         p, address, Common::Nx2PageHistory::Space::Device, size,
++                         "guest CPU write into a page holding GPU data (collected)");
++                 } else {
+++                    Common::Nx2PageHistory::RecordLimited(
+++                        p, address, Common::Nx2PageHistory::Space::Device, size,
+++                        "guest CPU write not collected (the caches took it as it was)");
++                     return;
++                 }
+++            } else {
+++                Common::Nx2PageHistory::RecordLimited(
+++                    p, address, Common::Nx2PageHistory::Space::Device, size,
+++                    "guest CPU write collected without asking (this core's last page)");
++             }
++             gpu_dirty_managers[core].Collect(address, size);
++             // A download writing to guest memory here may have looked at the collected writes
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index b229dcb..fcfddb4 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -337,6 +337,9 @@ void BufferCache<P>::WriteMemory(DAddr device_addr, u64 size, bool keep_page_gpu
++         }
++     }
++     if (IsRegionGpuModified(device_addr, size)) {
+++        Common::Nx2PageHistory::RecordLimited(nullptr, device_addr,
+++                                              Common::Nx2PageHistory::Space::Device, size,
+++                                              "CPU write's own bytes taken out of GPU-written");
++         ClearReplacedDownload(device_addr, size);
++         gpu_modified_ranges.Subtract(device_addr, size);
++     }
++@@ -371,9 +374,17 @@ void BufferCache<P>::WriteMemory(DAddr device_addr, u64 size, bool keep_page_gpu
++             return;
++         }
++         if (owner) {
+++            Common::Nx2PageHistory::RecordLimited(
+++                nullptr, device_addr, Common::Nx2PageHistory::Space::Device, size,
+++                "CPU write on the owner: the page's GPU bytes downloaded first");
++             DownloadMemory(page_begin, page_end - page_begin);
++-        } else if (VideoCommon::GpuSplit::OnBackThread()) {
++-            VideoCommon::GpuSplit::Get().NoteGpuPageOffOwner();
+++        } else {
+++            Common::Nx2PageHistory::RecordLimited(
+++                nullptr, device_addr, Common::Nx2PageHistory::Space::Device, size,
+++                "CPU write off the owner: page marked CPU-modified, its other GPU bytes kept");
+++            if (VideoCommon::GpuSplit::OnBackThread()) {
+++                VideoCommon::GpuSplit::Get().NoteGpuPageOffOwner();
+++            }
++         }
++     }
++     memory_tracker.MarkRegionAsCpuModified(device_addr, size);
++@@ -414,15 +425,35 @@ void BufferCache<P>::CachedWriteMemory(DAddr device_addr, u64 size) {
++ 
++ template <class P>
++ bool BufferCache<P>::OnCPUWrite(DAddr device_addr, u64 size) {
+++    using Common::Nx2PageHistory::Space;
++     const bool is_dirty = IsRegionRegistered(device_addr, size);
+++    // EDEN_NX2_PAGE_HISTORY: what becomes of a trapped CPU write on a page with GPU-written bytes.
+++    const bool gpu_page =
+++        Common::Nx2PageHistory::Enabled() &&
+++        gpu_modified_ranges.Intersects(Common::AlignDown(device_addr, DEVICE_PAGESIZE),
+++                                       DEVICE_PAGESIZE);
++     if (!is_dirty) {
+++        if (gpu_page) {
+++            Common::Nx2PageHistory::RecordLimited(nullptr, device_addr, Space::Device, size,
+++                                                  "CPU write: no buffer registered there");
+++        }
++         // No buffer holds these bytes: a GPU-written mark over them has no GPU copy behind it.
++         DropOrphanedGpuWrites(device_addr, size, "written by the CPU with no buffer there");
++         return false;
++     }
++     if (memory_tracker.IsRegionGpuModified(device_addr, size)) {
+++        if (gpu_page) {
+++            Common::Nx2PageHistory::RecordLimited(
+++                nullptr, device_addr, Space::Device, size,
+++                "CPU write: tracker counts the page GPU-written, so it is collected");
+++        }
++         return true;
++     }
+++    if (gpu_page) {
+++        Common::Nx2PageHistory::RecordLimited(
+++            nullptr, device_addr, Space::Device, size,
+++            "CPU write: tracker does NOT count the page GPU-written, applied now");
+++    }
++     WriteMemory(device_addr, size);
++     return false;
++ }
++@@ -2651,7 +2682,8 @@ void BufferCache<P>::NoteDownloadOverGuest(DAddr device_addr, const u8* data, u6
++                 const std::string label = fmt::format(
++                     "download from {}:{} {} at device {:#x}+{:#x}: {} of {} bytes change, at "
++                     "+{:#x} {:08x} -> {:08x} ({} so far over code, {} zeroing; page {}CPU-modified, "
++-                    "{}speculative, {} bytes of held-back CPU writes on it; {})",
+++                    "{}speculative, {} bytes of held-back CPU writes on it; tracker GPU bit {}, "
+++                    "buffer {}registered; {})",
++                     caller.file_name(), caller.line(),
++                     over_code ? "OVER CODE-LIKE BYTES" : "ZEROING NON-ZERO BYTES", page_addr,
++                     length, changed, length, (page_addr - page) + at, fmt::join(was, " "),
++@@ -2665,6 +2697,8 @@ void BufferCache<P>::NoteDownloadOverGuest(DAddr device_addr, const u8* data, u6
++                             [&pending](DAddr lower, DAddr upper) { pending += upper - lower; });
++                         return pending;
++                     }(),
+++                    memory_tracker.IsRegionGpuModified(page, DEVICE_PAGESIZE) ? "on" : "off",
+++                    IsRegionRegistered(page, DEVICE_PAGESIZE) ? "" : "not ",
++                     device_memory.DescribePageForDiagnostics(page));
++                 Common::Nx2PageHistory::ReportPage(label, device_memory.GetPointer<u8>(page),
++                                                    page, 0, DEVICE_PAGESIZE, true, 12);

@@ -7,7 +7,7 @@
 // .zcxi, .z3dsx, .zcia) are read as the file each holds, decompressed as far as what is read. Encrypted
 // dumps cannot be read (Azahar needs decrypted ones too), and are listed by their file names. The
 // icons (48x48 RGB565 in 8x8 tiles) are written once as TGAs the launcher shows (in
-// /data/ps5cemu/covers/3ds).
+// /data/playtendeux/covers/3ds).
 //
 // A game may be in an archive (app/game_archives.h): its first ROM by name is the game, unpacked as
 // it starts. What the library reads of it (its header and SMDH) is kept in Root()/archives.bin by the

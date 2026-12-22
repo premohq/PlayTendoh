@@ -28,6 +28,16 @@ int main(int argc, char** argv)
 	Put(context.settings, "{\"unknown\":{\"keep\":42},\"games\":{\"OTHER\":{\"keep\":true}}}");
 	auto view = Read(context);
 	Check(view.error.empty() && view.mods.size() == 1 && view.cheats.size() == 2, "standalone mod and cheat discovery");
+	// the Switch 2 side's extracted update: the highest version folder with an exefs or a romfs, the title in any case
+	Check(view.update == 0, "no update looked for on the Switch side");
+	Put(root / "files/updates/0100abcdef123000/65536/romfs/file", "data");
+	Put(root / "files/updates/0100abcdef123000/655360/exefs/main", "code");
+	Put(root / "files/updates/0100abcdef123000/9999999/readme.txt", "not an update");
+	Put(root / "files/updates/0100abcdef123000/655360_old/exefs/main", "code");
+	Put(root / "files/updates/0100ABCDEF124000/1310720/exefs/main", "another game's");
+	Context updates = context;
+	updates.updates = true;
+	Check(Read(updates).update == 655360, "the game's newest extracted update (the Switch 2 side)");
 	Put(fs::path(context.user) / "post_presets/random-file.fxp", "name=Global Custom\nchain=effect.fx\n");
 	Put(fs::path(context.gameFolder) / "ReShade/not-the-name.fxp", "name=Game Custom\nchain=other.fx\n");
 	Put(fs::path(context.gameFolder) / "ReShade/invalid.fxp", "name=No Chain\n");

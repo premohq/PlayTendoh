@@ -119,7 +119,7 @@ namespace ps5cheats
 			if (file.empty())
 				return {};
 			return KindOf(game.side) == Kind::Switch ? fs::path(file).parent_path().string() :
-				KindOf(game.side) == Kind::Nds		 ? ps5paths::MelonDs() + "/cheats" :
+				KindOf(game.side) == Kind::Nds		 ? ps5paths::NdsCheats() :
 													   fs::path(file).parent_path().string();
 		}
 
@@ -392,7 +392,7 @@ namespace ps5cheats
 
 		// -- codes.rc24.xyz (GameCube, Wii) ------------------------------------------------------------------
 
-		constexpr const char* kGeckoMark = ": Gecko codes downloaded from codes.rc24.xyz by Playtendoh";
+		constexpr const char* kGeckoMark = ": Gecko codes downloaded from codes.rc24.xyz by Playtendeux";
 
 		Result FromGeckoCodes(CURL* curl, const Game& game)
 		{

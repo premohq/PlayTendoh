@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: which design the in-game menus are drawn in (side_menu.h, menu_designs.h): the launcher's layout's,
+// Playtendeux: which design the in-game menus are drawn in (side_menu.h, menu_designs.h): the launcher's layout's,
 // or the one picked in Settings > Launcher > In-game menu. In the app the launcher sets it as it does the theme
 // (Shell::ApplyTheme); Eden's and Porpoise's programs have it from the session the launcher leaves them.
 

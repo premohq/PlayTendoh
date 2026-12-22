@@ -107,6 +107,12 @@ namespace ui
 		// Font files in a folder and the folders in it, two levels down
 		void FindFonts(const std::string& folder, int depth, std::vector<std::string>& out)
 		{
+			// a font named on its own (a desktop's host gives one for each script, ui/text.h)
+			if (struct stat info{}; stat(folder.c_str(), &info) == 0 && S_ISREG(info.st_mode))
+			{
+				out.push_back(folder);
+				return;
+			}
 			DIR* dir = opendir(folder.c_str());
 			if (!dir)
 				return;

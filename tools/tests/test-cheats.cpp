@@ -14,6 +14,7 @@
 namespace ps5eden
 {
 	std::string GameFilesFolder() { return "/nowhere/eden"; }
+	std::string Files(const std::string& child, bool) { return "/nowhere/eden/" + child; }
 }
 namespace ps5porpoise
 {

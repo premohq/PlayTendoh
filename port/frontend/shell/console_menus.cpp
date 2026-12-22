@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the Library's third layout, Console: each side drawn in its console's own style, as its menu
+// Playtendeux: the Library's third layout, Console: each side drawn in its console's own style, as its menu
 // laid out its games, or (a console without a menu) as its games would stand on a shelf. The bar, the
 // backdrop and the Library underneath stay the app's: its order, its search, its game menu, Cross to play.
 // Under the games, the tools the Library has besides them (Search, Sort, Surprise me, Collections, Updates

@@ -7,6 +7,8 @@
 #   tools/preview-menu.sh [BACKDROP.png]     the backdrop stands in for the game behind the menu
 #   PREVIEW_THEME=midnight tools/preview-menu.sh   in a theme of the launcher's (its id; Light when unset)
 #
+# PREVIEW_LARGER_TEXT=1 and PREVIEW_HIGH_CONTRAST=1 draw them as Settings > Accessibility asks (app/menu_access.h).
+#
 # Needs what tools/preview-shell.sh needs (it builds the launcher's objects this links), and Cemu's
 # ImGui from .deps/Cemu (`make deps`).
 set -euo pipefail

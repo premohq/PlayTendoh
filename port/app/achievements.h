@@ -4,7 +4,7 @@
 // only: save states, cheats and the speed settings stay as they are.
 //
 // The account: Settings > Online on the DS side signs in with a user name and password, once; only
-// the token RetroAchievements answers with is kept, in /data/ps5cemu/retroachievements.json, with the
+// the token RetroAchievements answers with is kept, in /data/playtendeux/retroachievements.json, with the
 // user name and the points as of the last sign-in. Signing out forgets them.
 //
 // A DS game (port/melonds/core.cpp): StartGame as it starts, signed in, identifies its ROM and loads

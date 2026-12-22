@@ -367,6 +367,23 @@ namespace ps5pad
 	bool TouchpadButton(int player) { return s_touchpadButton[player & 3]; }
 	void SetTurbo(uint32_t) {}
 	uint32_t ApplyTurbo(uint32_t buttons) { return buttons; }
+	// PREVIEW_LABELS=xbox, nintendo or keyboard: the hints as a computer's pad or keyboard names its buttons
+	Labels ButtonLabels()
+	{
+		const char* labels = std::getenv("PREVIEW_LABELS");
+		const std::string name = labels ? labels : "";
+		return name == "xbox" ? Labels::Xbox : name == "nintendo" ? Labels::Nintendo : name == "keyboard" ? Labels::Keyboard : Labels::PlayStation;
+	}
+	const char* LabelOf(uint32_t button)
+	{
+		switch (ButtonLabels())
+		{
+		case Labels::Xbox: return button == kCross ? "A" : button == kCircle ? "B" : button == kSquare ? "X" : button == kTriangle ? "Y" : button == kOptions ? "Menu" : "";
+		case Labels::Nintendo: return button == kCross ? "B" : button == kCircle ? "A" : button == kSquare ? "Y" : button == kTriangle ? "X" : button == kOptions ? "+" : "";
+		case Labels::Keyboard: return button == kCross ? "Enter" : button == kCircle ? "Esc" : button == kSquare ? "C" : button == kTriangle ? "V" : button == kOptions ? "Tab" : "";
+		default: return "";
+		}
+	}
 }
 
 // -- GameTDB's box art, in brief: what the preview's own folder has ---------------------------------
@@ -409,6 +426,8 @@ namespace ps5boxart
 	}
 	void FetchCarts(const std::vector<std::string>&) {}
 	void Fetch(System, const std::vector<std::string>&) {}
+	void FetchFirst(System, const std::string&) {}
+	void FetchRetroFirst(const std::string&, const std::string&) {}
 	void Refetch(System, const std::vector<std::string>&, bool) {}
 	// a libretro side's cover, the same way: build/preview/boxart/retro/<folder>/<the game file's name>.tga
 	std::string RetroPath(const std::string& system, const std::string& name)
@@ -496,7 +515,7 @@ namespace ps5usb
 	}
 	std::string Folder(Device device)
 	{
-		return std::string("/data/ps5cemu/figures/") + (device == Device::Skylanders ? "skylanders" : device == Device::Infinity ? "infinity" : "dimensions");
+		return std::string("/data/playtendeux/figures/") + (device == Device::Skylanders ? "skylanders" : device == Device::Infinity ? "infinity" : "dimensions");
 	}
 	bool Enabled(Device device) { return s_usbOn[(int)device]; }
 	void SetEnabled(Device device, bool on) { s_usbOn[(int)device] = on; }
@@ -706,6 +725,15 @@ namespace ps5emu
 
 	bool Scanning() { return false; }
 	void ApplyOptions(const Options&) {}
+	// Cemu's settings.xml, as the preview keeps it: for as long as it runs
+	CemuSettings& PreviewCemu()
+	{
+		static CemuSettings settings;
+		return settings;
+	}
+	CemuSettings GetCemuSettings() { return PreviewCemu(); }
+	void SetCemuSettings(const CemuSettings& settings) { PreviewCemu() = settings; }
+	int OverlayCorner() { return 0; }
 	// the preview's Cemu is up at once (shell.cpp sets coreReady): nothing loads beside it
 	void StartCore(const Options&) {}
 	bool CoreStarted(bool& ok, std::string&)

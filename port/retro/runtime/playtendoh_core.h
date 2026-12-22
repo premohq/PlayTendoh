@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: Porpoise as a core file (tools/build-core.sh), played in Playtendoh's own process instead of
-// a program of its own. The same header on both sides (PlayTendoh: port/retro/runtime/playtendoh_core.h);
-// a change to it raises the version, and Playtendoh then starts the program instead of a core it doesn't know.
+// Playtendeux: Porpoise as a core file (tools/build-core.sh), played in Playtendeux's own process instead of
+// a program of its own. The same header on both sides (Playtendeux: port/retro/runtime/playtendoh_core.h);
+// a change to it raises the version, and Playtendeux then starts the program instead of a core it doesn't know.
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
@@ -31,7 +31,7 @@ struct PlaytendohHost
 /* Exported by the core file.
  *
  * The core's own folder (its Dolphin, its assets) is the environment's PORPOISE_APP_FOLDER, set before the
- * file is loaded: Playtendoh's process may have no /app0 (src/porpoise_app_folder.hpp).
+ * file is loaded: Playtendeux's process may have no /app0 (src/porpoise_app_folder.hpp).
  *
  * playtendoh_core_version: PLAYTENDOH_CORE_VERSION as it was built.
  * playtendoh_core_run: from the first loading screen to the game's end, on the calling thread, with the

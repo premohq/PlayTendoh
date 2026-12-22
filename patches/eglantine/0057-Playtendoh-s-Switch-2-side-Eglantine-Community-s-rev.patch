@@ -1,0 +1,125 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:25:36 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: Eglantine-Community's review of
+ the Yoshi lowerings (core 0159)
+
+Ported from Eglantine-Community b685a79f5a (Rhys Denno): ATOMG INC/DEC refused (our tree lowered them into plain loads, losing the update), TLD4.B two-component writes and gather-offset scan, BRA.DIV not a closing branch for core 0158's fallback end, and the warm records cut at the closing self-branch.
+---
+ ...munity-review-of-the-yoshi-lowerings.patch | 107 ++++++++++++++++++
+ 1 file changed, 107 insertions(+)
+ create mode 100644 tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch
+
+diff --git a/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch b/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch
+new file mode 100644
+index 0000000..e2f1174
+--- /dev/null
++++ b/tools/eglantine-patches/0159-eglantine-community-review-of-the-yoshi-lowerings.patch
+@@ -0,0 +1,107 @@
++Ported from Eglantine-Community (github.com/Eglantine-Community/Eglantine) b685a79f5a by Rhys Denno, "shader: address review of the Yoshi lowerings" (PR #971, 27 Nov 2026), the parts that apply here (we have no NVN program map): ATOMG at a register address keeps INC and DEC refused (the Maxwell translator turns a U32 ATOM INC/DEC into a plain load, so lowering them dropped the update: our tree accepted them); TLD4.B (0x364) without a second destination writes only its first two components; the gather-offset clobber scan counts 0x364's whole destination as for 0xb63; a self-targeting BRA.DIV is not a closing branch for the capture's fallback end (core 0158); and the shader warm records cut a capture at its closing self-branch as LowerNativeCode does, accepting records cut there.
++
++The Yoshi atomics test expects INC and DEC refused (our Maxwell translator also turns a U32 ATOM INC/DEC into a load).
++
++diff --git a/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h b/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h
++index 16ccc43..9efdc1d 100644
++--- a/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h
+++++ b/src/shader_recompiler/frontend/ampere/lower_to_maxwell.h
++@@ -1511,10 +1511,12 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
++             break;
++         }
++         case 0x3a8: { // ATOMG.E.STRONG.GPU U32 at a 64-bit register address plus an offset.
+++            // INC (3) and DEC (4) stay refused: the Maxwell translator turns a U32 ATOM INC/DEC into a
+++            // plain load, so the update would be lost (Eglantine-Community b685a79f5a).
++             const u32 address = insn.Bits(24, 8), operation = insn.Bits(87, 4);
++             const s32 offset = static_cast<s32>(insn.Bits(40, 24) << 8) >> 8;
++-            if ((insn.words[2] & ~0x07800000U) != 0x001ee100 || operation > 8 || (address & 1) || address >= 246 ||
++-                offset < -0x80000 || offset > 0x7ffff)
+++            if ((insn.words[2] & ~0x07800000U) != 0x001ee100 || operation > 8 || operation == 3 || operation == 4 ||
+++                (address & 1) || address >= 246 || offset < -0x80000 || offset > 0x7ffff)
++                 return fail(index, "native global atomic register mode");
++             emit(0xed00000000000000ULL | predicate | dest | (u64{address} << 8) |
++                 (u64{insn.Bits(32, 8)} << 20) | (u64{static_cast<u32>(offset) & 0xfffff} << 28) |
++@@ -2627,7 +2629,8 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
++             for (u32 i = 0; i < components; ++i) {
++                 const u32 target = !split || i < 2 ? (dest == 255 ? 255U : static_cast<u32>(dest) + i)
++                                                   : second_dest + (i - 2);
++-                if (target != 255) copy(target, 250 + i);
+++                // Without a second destination only the first two components are written.
+++                if (target != 255 && (split || i < 2)) copy(target, 250 + i);
++             }
++             break;
++         }
++@@ -2724,7 +2727,7 @@ inline LoweredProgram LowerToMaxwellWith(std::span<const Instruction> code, u32
++                         break;
++                     }
++                     predicate_clobbered |= (written_predicates & (1U << (native_predicate & 7))) != 0;
++-                    if (op == 0xb63) {
+++                    if (op == 0xb63 || op == 0x364) {
++                         const u32 count = static_cast<u32>(std::popcount(definition.Bits(72, 4)));
++                         const u32 high = definition.Bits(64, 8);
++                         const bool packed = definition.Bits(79, 1);
++diff --git a/src/shader_recompiler/frontend/ampere/program_capture.h b/src/shader_recompiler/frontend/ampere/program_capture.h
++index eb4ef4c..e1dc0b0 100644
++--- a/src/shader_recompiler/frontend/ampere/program_capture.h
+++++ b/src/shader_recompiler/frontend/ampere/program_capture.h
++@@ -66,10 +66,10 @@ public:
++             // A closing self-branch past every branch target also ends programs whose end the
++             // EXIT/RET rules below can't see. Only used when the capture then runs into an
++             // invalid branch (FallbackEnd): ending every capture there broke Donkey Kong Bananza's
++-            // level loading.
+++            // level loading. Not BRA.DIV (mode 2): the lowering drops it, so it doesn't end anything.
++             if (opcode == 0x947 && instruction.Bits(12, 4) == 7 && instruction.Bits(87, 4) == 7 &&
++-                target == s64{index} * 16 && index >= last_forward_target &&
++-                index >= last_call_target && fallback_end == 0)
+++                instruction.Bits(32, 2) != 2 && target == s64{index} * 16 &&
+++                index >= last_forward_target && index >= last_call_target && fallback_end == 0)
++                 fallback_end = index + 1;
++         }
++         if (opcode == 0x949 || opcode == 0x958) computed_branch = true;
++diff --git a/src/tests/video_core/ampere_yoshi_title.cpp b/src/tests/video_core/ampere_yoshi_title.cpp
++index 3db0f41..fee557b 100644
++--- a/src/tests/video_core/ampere_yoshi_title.cpp
+++++ b/src/tests/video_core/ampere_yoshi_title.cpp
++@@ -87,6 +87,12 @@ TEST_CASE("Yoshi global atomics preserve operations and signed address offsets",
++             Set(instruction, 87, 4, operation);
++             const auto lowered = LowerToMaxwell(std::array{instruction, Exit});
++             INFO(lowered.error);
+++            if (operation == 3 || operation == 4) {
+++                // INC and DEC stay refused: the Maxwell translator loads instead of updating
+++                // (Eglantine-Community b685a79f5a).
+++                REQUIRE_FALSE(lowered);
+++                continue;
+++            }
++             REQUIRE(lowered);
++             REQUIRE(lowered.instructions.front() ==
++                     (0xed00000000090004ULL | (u64{2} << 8) | (u64{6} << 20) |
++diff --git a/src/video_core/shader_warm/warm_records.cpp b/src/video_core/shader_warm/warm_records.cpp
++index 22cb947..73eba4f 100644
++--- a/src/video_core/shader_warm/warm_records.cpp
+++++ b/src/video_core/shader_warm/warm_records.cpp
++@@ -67,6 +67,13 @@ std::optional<std::string> LowerProgram(std::span<const u8> program, LoweredCode
++     bool complete = false;
++     for (u32 index = 0; index < native.size(); ++index) {
++         const auto result = capture.Observe(native[index], index);
+++        if (result == Shader::Ampere::ProgramCaptureState::Result::InvalidTarget &&
+++            capture.FallbackEnd() != 0) {
+++            // As LowerNativeCode: the program ended at its closing self-branch.
+++            native.resize(capture.FallbackEnd());
+++            complete = true;
+++            break;
+++        }
++         if (result == Shader::Ampere::ProgramCaptureState::Result::InvalidTarget) {
++             return "Native allocation has an out-of-range branch target";
++         }
++@@ -76,6 +83,11 @@ std::optional<std::string> LowerProgram(std::span<const u8> program, LoweredCode
++             break;
++         }
++     }
+++    // A runtime capture LowerNativeCode cut at the closing self-branch ends there without a
+++    // Complete result.
+++    if (!complete && capture.FallbackEnd() == native.size()) {
+++        complete = true;
+++    }
++     if (!complete) {
++         return "Native allocation lacks a complete runtime capture";
++     }

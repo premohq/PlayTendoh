@@ -1,0 +1,216 @@
+From: Playtendoh
+Subject: [PATCH] Sufami Turbo: its games in slot A, backported from Mesen 2
+
+Mesen-S has no Sufami Turbo; Mesen 2, its successor by the same author, has (Core/SNES/Coprocessors/
+SufamiTurbo/SufamiTurbo.h). Its mapping comes here as it is there: the BIOS (STBIOS.bin, or Mesen 2's
+SufamiTurbo.sfc, 256 KB, in the system folder) at 00-1F and 80-9F, the game in slot A as the
+cartridge's ROM at 20-3F and A0-BF, and its save RAM (by the markers Mesen 2 knows) at 60-63 and E0-E3.
+A .st loads this way. Slot B, which Mesen 2 asks for in a dialog, stays empty: a libretro frontend gives
+a core one game. Mesen 2 is GPL-3.0, as Mesen-S is.
+
+---
+diff --git a/Core/BaseCartridge.cpp b/Core/BaseCartridge.cpp
+index 704b03e..1b398eb 100644
+--- a/Core/BaseCartridge.cpp
++++ b/Core/BaseCartridge.cpp
+@@ -20,6 +20,7 @@
+ #include "Spc7110.h"
+ #include "BsxCart.h"
+ #include "BsxMemoryPack.h"
++#include "SufamiTurbo.h"
+ #include "FirmwareHelper.h"
+ #include "SuperGameboy.h"
+ #include "Gameboy.h"
+@@ -65,6 +66,12 @@ shared_ptr<BaseCartridge> BaseCartridge::CreateCartridge(Console* console, Virtu
+ 			if(!FirmwareHelper::LoadBsxFirmware(console, &cart->_prgRom, cart->_prgRomSize)) {
+ 				return nullptr;
+ 			}
++		} else if(fileExt == ".st") {
++			if(cart->LoadSufamiTurbo(romData)) {
++				return cart;
++			} else {
++				return nullptr;
++			}
+ 		} else if(fileExt == ".gb" || fileExt == ".gbc") {
+ 			if(cart->LoadGameboy(romFile, true)) {
+ 				return cart;
+@@ -540,7 +547,10 @@ bool BaseCartridge::MapSpecificCarts(MemoryMappings &mm)
+ {
+ 	string name = GetCartName();
+ 	string code = GetGameCode();
+-	if(GetCartName() == "DEZAEMON") {
++	if(_sufamiTurbo) {
++		_sufamiTurbo->InitializeMappings(mm, _prgRomHandlers, _saveRamHandlers);
++		return true;
++	} else if(GetCartName() == "DEZAEMON") {
+ 		//LOROM with mirrored SRAM?
+ 		mm.RegisterHandler(0x00, 0x7D, 0x8000, 0xFFFF, _prgRomHandlers);
+ 		mm.RegisterHandler(0x80, 0xFF, 0x8000, 0xFFFF, _prgRomHandlers);
+@@ -568,6 +578,30 @@ bool BaseCartridge::MapSpecificCarts(MemoryMappings &mm)
+ 	return false;
+ }
+ 
++bool BaseCartridge::LoadSufamiTurbo(vector<uint8_t>& romData)
++{
++	//As Mesen 2 loads one: the game in slot A is the cartridge's ROM and save RAM, under the BIOS
++	_sufamiTurbo.reset(SufamiTurbo::Init());
++	if(!_sufamiTurbo) {
++		return false;
++	}
++
++	_prgRomSize = (uint32_t)romData.size();
++	if((_prgRomSize & 0xFFF) != 0) {
++		_prgRomSize = (_prgRomSize & ~0xFFF) + 0x1000;
++	}
++	_prgRom = new uint8_t[_prgRomSize];
++	memset(_prgRom, 0, _prgRomSize);
++	memcpy(_prgRom, romData.data(), romData.size());
++
++	_saveRamSize = SufamiTurbo::GetSaveRamSize(romData);
++	if(_saveRamSize > 0) {
++		_saveRam = new uint8_t[_saveRamSize];
++		memset(_saveRam, 0, _saveRamSize);
++	}
++	return true;
++}
++
+ void BaseCartridge::MapBsxMemoryPack(MemoryMappings& mm)
+ {
+ 	string code = GetGameCode();
+diff --git a/Core/BaseCartridge.h b/Core/BaseCartridge.h
+index 068b0ac..cbf4193 100644
+--- a/Core/BaseCartridge.h
++++ b/Core/BaseCartridge.h
+@@ -15,6 +15,7 @@ class Cx4;
+ class SuperGameboy;
+ class BsxCart;
+ class BsxMemoryPack;
++class SufamiTurbo;
+ class Gameboy;
+ class Console;
+ class SpcFileData;
+@@ -40,6 +41,7 @@ private:
+ 	SuperGameboy *_sgb = nullptr;
+ 	BsxCart* _bsx = nullptr;
+ 	unique_ptr<BsxMemoryPack> _bsxMemPack;
++	unique_ptr<SufamiTurbo> _sufamiTurbo;
+ 	unique_ptr<Gameboy> _gameboy;
+ 
+ 	CartFlags::CartFlags _flags = CartFlags::CartFlags::None;
+@@ -74,6 +76,7 @@ private:
+ 	void LoadRom();
+ 	void LoadSpc();
+ 	bool LoadGameboy(VirtualFile& romFile, bool sgbEnabled);
++	bool LoadSufamiTurbo(vector<uint8_t>& romData);
+ 	void SetupCpuHalt();
+ 	void InitCoprocessor();
+ 	void LoadEmbeddedFirmware();
+diff --git a/Core/FirmwareHelper.h b/Core/FirmwareHelper.h
+index 43f6371..50db3ef 100644
+--- a/Core/FirmwareHelper.h
++++ b/Core/FirmwareHelper.h
+@@ -113,6 +113,18 @@ public:
+ 		return false;
+ 	}
+ 
++	static bool LoadSufamiTurboFirmware(uint8_t** prgRom, uint32_t& prgSize)
++	{
++		//The Sufami Turbo's BIOS (256 KB): the name other emulators know it by, or Mesen 2's
++		prgSize = 0x40000;
++		if(AttemptLoadFirmware(prgRom, "STBIOS.bin", prgSize, "SufamiTurbo.sfc")) {
++			return true;
++		}
++
++		MessageManager::DisplayMessage("Error", "Could not find firmware file for Sufami Turbo");
++		return false;
++	}
++
+ 	static bool LoadSgbFirmware(Console* console, uint8_t** prgRom, uint32_t& prgSize, bool useSgb2)
+ 	{
+ 		string filename = useSgb2 ? "SGB2.sfc" : "SGB1.sfc";
+diff --git a/Core/SufamiTurbo.h b/Core/SufamiTurbo.h
+new file mode 100644
+index 0000000..112c9ff
+--- /dev/null
++++ b/Core/SufamiTurbo.h
+@@ -0,0 +1,67 @@
++#pragma once
++#include "stdafx.h"
++#include "IMemoryHandler.h"
++#include "RomHandler.h"
++#include "MemoryMappings.h"
++#include "FirmwareHelper.h"
++
++//The Sufami Turbo, backported from Mesen 2 (Core/SNES/Coprocessors/SufamiTurbo/SufamiTurbo.h): its BIOS, with the
++//game in slot A as the cartridge's ROM and save RAM (BaseCartridge::LoadSufamiTurbo). Slot B, which Mesen 2
++//asks for in a dialog, is left empty: a libretro frontend gives a core one game.
++class SufamiTurbo
++{
++private:
++	uint8_t* _firmware = nullptr;
++	uint32_t _firmwareSize = 0;
++	vector<unique_ptr<IMemoryHandler>> _firmwareHandlers;
++
++	SufamiTurbo() {}
++
++public:
++	static SufamiTurbo* Init()
++	{
++		SufamiTurbo* st = new SufamiTurbo();
++		if(!FirmwareHelper::LoadSufamiTurboFirmware(&st->_firmware, st->_firmwareSize)) {
++			delete st;
++			return nullptr;
++		}
++
++		for(uint32_t i = 0; i < st->_firmwareSize; i += 0x1000) {
++			st->_firmwareHandlers.push_back(unique_ptr<RomHandler>(new RomHandler(st->_firmware, i, st->_firmwareSize, SnesMemoryType::PrgRom)));
++		}
++		return st;
++	}
++
++	static uint32_t GetSaveRamSize(vector<uint8_t>& cart)
++	{
++		auto checkMarker = [&](string marker) {
++			return std::search((char*)cart.data(), (char*)cart.data() + cart.size(), marker.c_str(), marker.c_str() + marker.size()) != (char*)cart.data() + cart.size();
++		};
++
++		if(checkMarker("POIPOI.Ver") || checkMarker("SDBATTLE ")) {
++			return 0x800;
++		} else if(checkMarker("SD \xB6\xDE\xDD\xC0\xDE\xD1 GN")) {
++			//SD Gundam GN
++			return 0x2000;
++		}
++
++		return 0;
++	}
++
++	void InitializeMappings(MemoryMappings& mm, vector<unique_ptr<IMemoryHandler>>& prgRomHandlers, vector<unique_ptr<IMemoryHandler>>& saveRamHandlers)
++	{
++		mm.RegisterHandler(0x20, 0x3F, 0x8000, 0xFFFF, prgRomHandlers);
++		mm.RegisterHandler(0xA0, 0xBF, 0x8000, 0xFFFF, prgRomHandlers);
++
++		mm.RegisterHandler(0x60, 0x63, 0x8000, 0xFFFF, saveRamHandlers);
++		mm.RegisterHandler(0xE0, 0xE3, 0x8000, 0xFFFF, saveRamHandlers);
++
++		mm.RegisterHandler(0x00, 0x1F, 0x8000, 0xFFFF, _firmwareHandlers);
++		mm.RegisterHandler(0x80, 0x9F, 0x8000, 0xFFFF, _firmwareHandlers);
++	}
++
++	~SufamiTurbo()
++	{
++		delete[] _firmware;
++	}
++};
+diff --git a/Libretro/libretro.cpp b/Libretro/libretro.cpp
+index 6ecae6d..1071948 100644
+--- a/Libretro/libretro.cpp
++++ b/Libretro/libretro.cpp
+@@ -749,7 +749,7 @@ extern "C" {
+ 		info->library_name = "Mesen-S";
+ 		info->library_version = _mesenVersion.c_str();
+ 		info->need_fullpath = false;
+-		info->valid_extensions = "sfc|smc|fig|swc|gb|gbc|bs";
++		info->valid_extensions = "sfc|smc|fig|swc|gb|gbc|bs|st";
+ 		info->block_extract = false;
+ 	}
+ 

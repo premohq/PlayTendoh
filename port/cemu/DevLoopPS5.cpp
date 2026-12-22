@@ -3,7 +3,7 @@
 #include "FrameGenPS5.h"
 #include "ReShadePS5.h"
 
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 #include "../app/paths.h"
 #include "../devloop/grab.h"
 
@@ -22,7 +22,7 @@ namespace
 VkResult PS5Cemu_Present(VkQueue queue, const VkPresentInfoKHR& info, bool tv, VkDevice device, VkPhysicalDevice physical,
 	uint32_t queueFamily, const std::vector<VkImage>& images, VkFormat format, VkExtent2D extent)
 {
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 	if (tv && info.swapchainCount == 1)
 	{
 		if (s_device != device)
@@ -55,7 +55,7 @@ void PS5Cemu_PresentRelease()
 {
 	ps5framegen::End();
 	ps5reshade::End();
-#ifdef PLAYTENDOH_DEBUG
+#ifdef PLAYTENDEUX_DEBUG
 	s_grab.Destroy();
 	s_device = VK_NULL_HANDLE;
 	s_swapchain = VK_NULL_HANDLE;

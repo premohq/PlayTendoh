@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the compatibility feed's fetch (compatibility.h). Three seconds after the launcher is up, on
+// Playtendeux: the compatibility feed's fetch (compatibility.h). Three seconds after the launcher is up, on
 // a thread of its own, once a launch: the site's status.json, asked with the kept copy's ETag (an answer
 // of 304 leaves it as it is), 20 seconds at most. A new one is kept and read, and the launcher's badges
 // change where it differs; anything else (no network, an error, a feed that does not parse) leaves the
@@ -103,7 +103,7 @@ namespace ps5compat
 				headers = curl_slist_append(headers, ("If-None-Match: " + tag).c_str());
 			curl_easy_setopt(curl, CURLOPT_URL, kUrl);
 			curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve);
-			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendoh/" PS5CEMU_VERSION);
+			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
 			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 			curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, ""); // gzip: GitHub Pages sends it

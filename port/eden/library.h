@@ -29,12 +29,20 @@ namespace ps5eden
 {
 	// Eden's data folder (keys/, firmware/, roms/, covers/, config/), as its program has it
 	std::string DataFolder();
+	// Eden's covers and logs: in DataFolder before an install has chosen the one folder, with the launcher's in it
+	// (ecam_layout::EdenCovers, EdenLogs, as Eden's program has them)
+	std::string CoversFolder();
+	std::string LogsFolder();
 	// The Switch side's default games folder: Eden's roms/
 	std::string DefaultGamesFolder(bool switch2Side = false);
 	// The game files folder Eden uses (keys/, firmware/, roms/): its saved choice, else ours, else a
 	// standalone ProsperoEden's when only that has keys
+	// In the one folder (app/folders.h), unless one was chosen: system/switch, where its keys/ and firmware/ are
 	std::string GameFilesFolder();
 	std::string GameFilesFolder(bool switch2Side);
+	// A child of the game files folder ("keys", "roms", "updates", "mods", "cheats/0100..."): where it is, in the
+	// one folder each in its part (ecam_layout::SwitchFiles), else in the game files folder
+	std::string Files(const std::string& child, bool switch2Side = false);
 	// Lichii's own /data/eglantineps5, for Switch 2 keys, firmware, updates, DLC and games
 	std::string Switch2FilesFolder();
 	// The games folder a scan of folder looks in: Eden's roms/ for the default one
@@ -80,4 +88,24 @@ namespace ps5eden
 	// A picture of the game's own beside it (<its name>.png or .jpg, or cover.png or .jpg in its
 	// folder), the box art the launcher shows; else empty
 	std::string BoxArt(const ps5emu::Game& game);
+
+	// Where the app runs on a Switch 2 (docs/SWITCH2.md) the console plays the Switch's games and its own:
+	// the two sides list those it has installed (port/switch2/installed.cpp), each by its title ID
+	// ("installed:/0100ABCD12345000"), named as the console names it and with its icon as its cover, and
+	// start them as the console's HOME Menu does, with no keys and no Eden or Lichii. Elsewhere there are none
+#ifdef PLAYTENDEUX_SWITCH2
+	constexpr bool kConsoleGames = true;
+#else
+	constexpr bool kConsoleGames = false;
+#endif
+	constexpr const char* kInstalled = "installed:/";
+	inline bool ConsolePlays(const ps5emu::Game& game) { return kConsoleGames && game.path.string().rfind(kInstalled, 0) == 0; }
+#ifdef PLAYTENDEUX_SWITCH2
+	struct InstalledGame
+	{
+		ps5emu::Game game;
+		std::vector<uint8_t> icon; // a JPEG
+	};
+	std::vector<InstalledGame> InstalledGames();
+#endif
 }

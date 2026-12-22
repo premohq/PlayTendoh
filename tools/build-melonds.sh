@@ -14,7 +14,7 @@
 # The JIT's code comes from the platform layer RADV is linked with (ps5platform/exec.h, in
 # libps5platform.a), whose headers it is given; there is no fast memory (patch 0002). No BIOS or
 # firmware is built in but melonDS's own replacements (FreeBIOS): a DS's own dumps are read from
-# /data/ps5cemu/melonds/bios when they are there.
+# /data/playtendeux/melonds/bios when they are there.
 
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/env.sh"

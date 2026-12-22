@@ -1,0 +1,1213 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Playtendeux's texture layer: ASTC to BC on the GPU, in one dispatch (port/texture/astc_to_bc.h).
+//
+// The PS5's GPU reads BC1 to BC7 natively and has no ASTC, which is what Switch and Switch 2 games
+// keep their textures in. A workgroup takes a tile of the texture: it decodes the tile's ASTC
+// blocks into its own shared memory, then encodes the tile's 4x4 BC blocks from there and writes
+// them out. Nothing in between goes to video memory: no decoded RGBA8 copy of the texture (four
+// bytes a texel, for the whole mip chain), no second pass reading it back.
+//
+// The ASTC decoding follows the Khronos Data Format Specification's ASTC chapter (LDR profile, 2D
+// blocks), with no tables: the integer sequences, the unquantization and the partition hash are
+// computed in registers. Each texel comes out as the decode_unorm8 rule gives it (the top eight
+// bits of the interpolated value), which is what a GPU with ASTC returns for an 8-bit format.
+// HDR endpoints and malformed blocks decode as the specification's error colour, magenta.
+//
+// The BC encoding fits each block's colours along their principal axis (the covariance's dominant
+// eigenvector, by power iteration), then refines both endpoints by least squares against the
+// indices they gave, keeping whichever pair errs least once quantized to 5:6:5. A block of one
+// colour searches the endpoint pairs whose blend hits that colour more closely than 5:6:5 can.
+// Alpha (BC3, and the BC4 and BC5 channels) tries both of BC4's modes.
+
+#version 450
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+// One dispatch per mip level: groups (tiles across, tiles down, layers). The layout is
+// ps5texture::PushConstants (astc_to_bc.h).
+layout(push_constant) uniform Params {
+    uint width;            // the level, in texels
+    uint height;
+    uint footprint;        // ASTC block width | height << 8 | tile width in blocks << 16 | height << 24
+    uint mode_flags;       // output mode | flags << 8
+    uint in_offset;        // the level's first block, in 16-byte units
+    uint in_layer_stride;  // from one layer's blocks to the next, in 16-byte units
+    uint gob_row_size;     // block-linear: bytes from one row of GOB blocks to the next
+    uint gob_x_shift;      // block-linear: log2 of the bytes of one column of a GOB block
+    uint gob_height_log2;  // block-linear: GOBs in a GOB block's height, log2
+    uint gob_height_mask;
+    uint out_offset;       // the level's first output block, in 8-byte units
+    uint out_layer_stride; // from one layer's output to the next, in 8-byte units
+    uint status_index;     // the word of the status buffer this texture's findings go to
+    uint reserved0;
+    uint reserved1;
+    uint reserved2;
+};
+
+layout(std430, binding = 0) readonly buffer AstcInput {
+    uvec4 astc_blocks[];
+};
+layout(std430, binding = 1) writeonly buffer BcOutput {
+    uvec2 bc_blocks[];
+};
+layout(std430, binding = 2) buffer Status {
+    uint status_words[];
+};
+
+// Output modes (ps5texture::BcFormat).
+const uint MODE_BC1 = 0u;        // opaque
+const uint MODE_BC1_ALPHA = 1u;  // one-bit alpha: texels under 128 transparent
+const uint MODE_BC3 = 2u;
+const uint MODE_BC4 = 3u;        // red
+const uint MODE_BC5 = 4u;        // red, green
+const uint MODE_RGBA8 = 5u;      // the decoded texels, 64 bytes for each 4x4 block (tests)
+
+const uint FLAG_SRGB = 1u;
+const uint FLAG_BLOCK_LINEAR = 2u;
+const uint FLAG_SWITCH2_GOBS = 4u;
+
+// Status bits (ps5texture::kStatus...).
+const uint STATUS_ALPHA = 1u;          // a texel's alpha is not 255
+const uint STATUS_GRADUAL_ALPHA = 2u;  // a texel's alpha is neither 0 nor 255
+const uint STATUS_ERROR_BLOCKS = 4u;   // a block decoded as the error colour
+
+const uint MAX_TILE_BLOCKS = 64u;
+const uint MAX_TILE_TEXELS = 1024u;
+const uint ERROR_COLOR = 0xFFFF00FFu;  // R 255, G 0, B 255, A 255
+
+// A decoded block, per ASTC block of the tile.
+//   s_head: partitions - 1 (2 bits) | partition seed << 2 (10) | dual plane << 12 | plane-2
+//           component << 13 (2) | weight grid width << 15 (4) | height << 19 (4) |
+//           constant colour << 23 | error << 24
+//   s_ends: each partition's two endpoints, RGBA8 (the constant colour in the first)
+//   s_weights: the unquantized weights (0 to 64), one byte each, dual-plane ones interleaved
+shared uint s_head[MAX_TILE_BLOCKS];
+shared uint s_ends[MAX_TILE_BLOCKS * 8u];
+shared uint s_weights[MAX_TILE_BLOCKS * 16u];
+shared uint s_texels[MAX_TILE_TEXELS];
+shared uint s_status;
+
+const uint HEAD_CONSTANT = 1u << 23u;
+const uint HEAD_ERROR = 1u << 24u;
+
+// ---------------------------------------------------------------------------------------------
+// Bits of a 128-bit block
+
+// n (at most 25) bits from bit `pos` of v, those at or past `end` read as zero.
+uint ReadBits(uvec4 v, uint pos, uint n, uint end) {
+    if (pos >= end || n == 0u) {
+        return 0u;
+    }
+    n = min(n, end - pos);
+    const uint word = pos >> 5u;
+    const uint shift = pos & 31u;
+    uint value = v[word] >> shift;
+    if (shift + n > 32u && word < 3u) {
+        value |= v[word + 1u] << (32u - shift);
+    }
+    return value & ((1u << n) - 1u);
+}
+
+uint Bits(uvec4 v, uint pos, uint n) {
+    return ReadBits(v, pos, n, 128u);
+}
+
+// The block with its bit order reversed: the weights are stored from bit 127 down.
+uvec4 Reversed(uvec4 v) {
+    return uvec4(bitfieldReverse(v.w), bitfieldReverse(v.z), bitfieldReverse(v.y),
+                 bitfieldReverse(v.x));
+}
+
+// v (n bits) repeated to fill `to` bits, the most significant first.
+uint Replicate(uint v, uint n, uint to) {
+    if (n == 0u) {
+        return 0u;
+    }
+    uint result = 0u;
+    for (int shift = int(to) - int(n); shift > -int(n); shift -= int(n)) {
+        result |= shift >= 0 ? v << uint(shift) : v >> uint(-shift);
+    }
+    return result & ((1u << to) - 1u);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Integer sequence encoding
+
+// A quantization level, 0 (2 values) to 20 (256), as its encoding: bits per value, and whether
+// each value also has a trit (three values) or a quint (five).
+const uint ISE_BITS = 0u;
+const uint ISE_TRIT = 1u;
+const uint ISE_QUINT = 2u;
+
+void IseShape(uint level, out uint kind, out uint bits) {
+    if (level == 0u) {
+        kind = ISE_BITS;
+        bits = 1u;
+        return;
+    }
+    const uint group = (level - 1u) / 3u;
+    const uint step = (level - 1u) % 3u;
+    kind = step == 0u ? ISE_TRIT : (step == 1u ? ISE_BITS : ISE_QUINT);
+    bits = step == 1u ? group + 2u : group;
+}
+
+uint IseBitCount(uint count, uint level) {
+    uint kind, bits;
+    IseShape(level, kind, bits);
+    uint total = count * bits;
+    if (kind == ISE_TRIT) {
+        total += (count * 8u + 4u) / 5u;
+    } else if (kind == ISE_QUINT) {
+        total += (count * 7u + 2u) / 3u;
+    }
+    return total;
+}
+
+// The five trits packed in eight bits.
+uint TritOf(uint t, uint which) {
+    uint c, t3, t4;
+    if (((t >> 2u) & 7u) == 7u) {
+        c = (((t >> 5u) & 7u) << 2u) | (t & 3u);
+        t4 = 2u;
+        t3 = 2u;
+    } else {
+        c = t & 31u;
+        if (((t >> 5u) & 3u) == 3u) {
+            t4 = 2u;
+            t3 = (t >> 7u) & 1u;
+        } else {
+            t4 = (t >> 7u) & 1u;
+            t3 = (t >> 5u) & 3u;
+        }
+    }
+    uint t0, t1, t2;
+    if ((c & 3u) == 3u) {
+        t2 = 2u;
+        t1 = (c >> 4u) & 1u;
+        t0 = (((c >> 3u) & 1u) << 1u) | (((c >> 2u) & 1u) & ~((c >> 3u) & 1u));
+    } else if (((c >> 2u) & 3u) == 3u) {
+        t2 = 2u;
+        t1 = 2u;
+        t0 = c & 3u;
+    } else {
+        t2 = (c >> 4u) & 1u;
+        t1 = (c >> 2u) & 3u;
+        t0 = (((c >> 1u) & 1u) << 1u) | ((c & 1u) & ~((c >> 1u) & 1u));
+    }
+    switch (which) {
+    case 0u: return t0;
+    case 1u: return t1;
+    case 2u: return t2;
+    case 3u: return t3;
+    default: return t4;
+    }
+}
+
+// The three quints packed in seven bits.
+uint QuintOf(uint q, uint which) {
+    uint q0, q1, q2;
+    if (((q >> 1u) & 3u) == 3u && ((q >> 5u) & 3u) == 0u) {
+        const uint b0 = q & 1u;
+        q2 = (b0 << 2u) | ((((q >> 4u) & 1u) & ~b0 & 1u) << 1u) | (((q >> 3u) & 1u) & ~b0 & 1u);
+        q1 = 4u;
+        q0 = 4u;
+    } else {
+        uint c;
+        if (((q >> 1u) & 3u) == 3u) {
+            q2 = 4u;
+            c = (((q >> 3u) & 3u) << 3u) | ((~(q >> 5u) & 3u) << 1u) | (q & 1u);
+        } else {
+            q2 = (q >> 5u) & 3u;
+            c = q & 31u;
+        }
+        if ((c & 7u) == 5u) {
+            q1 = 4u;
+            q0 = (c >> 3u) & 3u;
+        } else {
+            q1 = (c >> 3u) & 3u;
+            q0 = c & 7u;
+        }
+    }
+    return which == 0u ? q0 : (which == 1u ? q1 : q2);
+}
+
+// Value `index` of the sequence at `start` (bits up to `end`): its low bits, and its trit or
+// quint (0 if it has none). Each value reads its own group's packed trits or quints.
+void IseValue(uvec4 data, uint start, uint end, uint level, uint index, out uint low, out uint high) {
+    uint kind, n;
+    IseShape(level, kind, n);
+    high = 0u;
+    if (kind == ISE_BITS) {
+        low = ReadBits(data, start + index * n, n, end);
+        return;
+    }
+    if (kind == ISE_TRIT) {
+        const uint group = start + (index / 5u) * (5u * n + 8u);
+        const uint which = index % 5u;
+        const uint offsets[5] = uint[](0u, n + 2u, 2u * n + 4u, 3u * n + 5u, 4u * n + 7u);
+        low = ReadBits(data, group + offsets[which], n, end);
+        const uint t = ReadBits(data, group + n, 2u, end) |
+                       (ReadBits(data, group + 2u * n + 2u, 2u, end) << 2u) |
+                       (ReadBits(data, group + 3u * n + 4u, 1u, end) << 4u) |
+                       (ReadBits(data, group + 4u * n + 5u, 2u, end) << 5u) |
+                       (ReadBits(data, group + 5u * n + 7u, 1u, end) << 7u);
+        high = TritOf(t, which);
+    } else {
+        const uint group = start + (index / 3u) * (3u * n + 7u);
+        const uint which = index % 3u;
+        const uint offsets[3] = uint[](0u, n + 3u, 2u * n + 5u);
+        low = ReadBits(data, group + offsets[which], n, end);
+        const uint q = ReadBits(data, group + n, 3u, end) |
+                       (ReadBits(data, group + 2u * n + 3u, 2u, end) << 3u) |
+                       (ReadBits(data, group + 3u * n + 5u, 2u, end) << 5u);
+        high = QuintOf(q, which);
+    }
+}
+
+// A colour endpoint value, 0 to 255.
+uint UnquantizeColor(uint level, uint low, uint high) {
+    uint kind, n;
+    IseShape(level, kind, n);
+    if (kind == ISE_BITS) {
+        return Replicate(low, n, 8u);
+    }
+    const uint a = (low & 1u) * 0x1FFu;
+    const uint b = low >> 1u;
+    uint bb = 0u, c = 0u;
+    if (kind == ISE_TRIT) {
+        switch (n) {
+        case 1u: c = 204u; break;
+        case 2u: bb = b * 0x116u; c = 93u; break;             // b000b0bb0
+        case 3u: bb = b * 0x85u; c = 44u; break;              // cb000cbcb
+        case 4u: bb = b * 0x41u; c = 22u; break;              // dcb000dcb
+        case 5u: bb = (b << 5u) | (b >> 2u); c = 11u; break;  // edcb000ed
+        default: bb = (b << 4u) | (b >> 4u); c = 5u; break;   // fedcb000f
+        }
+    } else {
+        switch (n) {
+        case 1u: c = 113u; break;
+        case 2u: bb = b * 0x10Cu; c = 54u; break;                         // b0000bb00
+        case 3u: bb = (b << 7u) | (b << 1u) | (b >> 1u); c = 26u; break;  // cb0000cbc
+        case 4u: bb = (b << 6u) | (b >> 1u); c = 13u; break;              // dcb0000dc
+        default: bb = (b << 5u) | (b >> 3u); c = 6u; break;               // edcb0000e
+        }
+    }
+    const uint t = (high * c + bb) ^ a;
+    return (a & 0x80u) | (t >> 2u);
+}
+
+// A weight, 0 to 64.
+uint UnquantizeWeight(uint level, uint low, uint high) {
+    uint kind, n;
+    IseShape(level, kind, n);
+    uint value;
+    if (kind == ISE_BITS) {
+        value = Replicate(low, n, 6u);
+    } else if (n == 0u) {
+        value = kind == ISE_TRIT ? (high == 2u ? 63u : high * 32u)
+                                 : high * 16u - (high >= 3u ? 1u : 0u);
+    } else {
+        const uint a = (low & 1u) * 0x7Fu;
+        const uint b = low >> 1u;
+        uint bb = 0u, c;
+        if (kind == ISE_TRIT) {
+            if (n == 1u) {
+                c = 50u;
+            } else if (n == 2u) {
+                bb = b * 0x45u;  // b000b0b
+                c = 23u;
+            } else {
+                bb = b * 0x21u;  // cb000cb
+                c = 11u;
+            }
+        } else if (n == 1u) {
+            c = 28u;
+        } else {
+            bb = b * 0x42u;  // b0000b0
+            c = 13u;
+        }
+        const uint t = (high * c + bb) ^ a;
+        value = (a & 0x20u) | (t >> 2u);
+    }
+    return value > 32u ? value + 1u : value;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Block decoding
+
+// The weight grid and its quantization from the block mode; false for a reserved mode.
+bool DecodeBlockMode(uint mode, out uint grid_x, out uint grid_y, out bool dual, out uint level) {
+    uint r = (mode >> 4u) & 1u;
+    uint h = (mode >> 9u) & 1u;
+    uint d = (mode >> 10u) & 1u;
+    const uint a = (mode >> 5u) & 3u;
+    grid_x = 0u;
+    grid_y = 0u;
+    if ((mode & 3u) != 0u) {
+        r |= (mode & 3u) << 1u;
+        uint b = (mode >> 7u) & 3u;
+        switch ((mode >> 2u) & 3u) {
+        case 0u: grid_x = b + 4u; grid_y = a + 2u; break;
+        case 1u: grid_x = b + 8u; grid_y = a + 2u; break;
+        case 2u: grid_x = a + 2u; grid_y = b + 8u; break;
+        default:
+            b &= 1u;
+            if ((mode & 0x100u) != 0u) {
+                grid_x = b + 2u;
+                grid_y = a + 2u;
+            } else {
+                grid_x = a + 2u;
+                grid_y = b + 6u;
+            }
+            break;
+        }
+    } else {
+        r |= ((mode >> 2u) & 3u) << 1u;
+        if (((mode >> 2u) & 3u) == 0u) {
+            dual = false;
+            level = 0u;
+            return false;
+        }
+        const uint b = (mode >> 9u) & 3u;
+        switch ((mode >> 7u) & 3u) {
+        case 0u: grid_x = 12u; grid_y = a + 2u; break;
+        case 1u: grid_x = a + 2u; grid_y = 12u; break;
+        case 2u: grid_x = a + 6u; grid_y = b + 6u; d = 0u; h = 0u; break;
+        default:
+            if (((mode >> 5u) & 3u) == 0u) {
+                grid_x = 6u;
+                grid_y = 10u;
+            } else if (((mode >> 5u) & 3u) == 1u) {
+                grid_x = 10u;
+                grid_y = 6u;
+            } else {
+                dual = false;
+                level = 0u;
+                return false;
+            }
+            break;
+        }
+    }
+    dual = d != 0u;
+    level = (r - 2u) + 6u * h;
+    return true;
+}
+
+// Moves bits from b's top into a, leaving a signed offset in a (bit_transfer_signed).
+void BitTransferSigned(inout int a, inout int b) {
+    b >>= 1;
+    b |= a & 0x80;
+    a >>= 1;
+    a &= 0x3F;
+    if ((a & 0x20) != 0) {
+        a -= 0x40;
+    }
+}
+
+ivec4 BlueContract(ivec4 c) {
+    return ivec4((c.r + c.b) >> 1, (c.g + c.b) >> 1, c.b, c.a);
+}
+
+uint PackRgba(ivec4 c) {
+    const uvec4 u = uvec4(clamp(c, ivec4(0), ivec4(255)));
+    return u.r | (u.g << 8u) | (u.b << 16u) | (u.a << 24u);
+}
+
+// A partition's two endpoints from its colour values (an LDR endpoint mode).
+void DecodeEndpoints(uint cem, int v[8], out uint e0, out uint e1) {
+    ivec4 lo = ivec4(0), hi = ivec4(0);
+    switch (cem) {
+    case 0u:
+        lo = ivec4(v[0], v[0], v[0], 255);
+        hi = ivec4(v[1], v[1], v[1], 255);
+        break;
+    case 1u: {
+        const int l0 = (v[0] >> 2) | (v[1] & 0xC0);
+        const int l1 = min(l0 + (v[1] & 0x3F), 255);
+        lo = ivec4(l0, l0, l0, 255);
+        hi = ivec4(l1, l1, l1, 255);
+        break;
+    }
+    case 4u:
+        lo = ivec4(v[0], v[0], v[0], v[2]);
+        hi = ivec4(v[1], v[1], v[1], v[3]);
+        break;
+    case 5u:
+        BitTransferSigned(v[1], v[0]);
+        BitTransferSigned(v[3], v[2]);
+        lo = ivec4(v[0], v[0], v[0], v[2]);
+        hi = ivec4(v[0] + v[1], v[0] + v[1], v[0] + v[1], v[2] + v[3]);
+        break;
+    case 6u:
+        lo = ivec4((v[0] * v[3]) >> 8, (v[1] * v[3]) >> 8, (v[2] * v[3]) >> 8, 255);
+        hi = ivec4(v[0], v[1], v[2], 255);
+        break;
+    case 8u:
+    case 12u: {
+        const int a0 = cem == 12u ? v[6] : 255;
+        const int a1 = cem == 12u ? v[7] : 255;
+        if (v[1] + v[3] + v[5] >= v[0] + v[2] + v[4]) {
+            lo = ivec4(v[0], v[2], v[4], a0);
+            hi = ivec4(v[1], v[3], v[5], a1);
+        } else {
+            lo = BlueContract(ivec4(v[1], v[3], v[5], a1));
+            hi = BlueContract(ivec4(v[0], v[2], v[4], a0));
+        }
+        break;
+    }
+    case 9u:
+    case 13u: {
+        BitTransferSigned(v[1], v[0]);
+        BitTransferSigned(v[3], v[2]);
+        BitTransferSigned(v[5], v[4]);
+        int a0 = 255, a1 = 255;
+        if (cem == 13u) {
+            BitTransferSigned(v[7], v[6]);
+            a0 = v[6];
+            a1 = v[6] + v[7];
+        }
+        const ivec4 base = ivec4(v[0], v[2], v[4], a0);
+        const ivec4 sum = ivec4(v[0] + v[1], v[2] + v[3], v[4] + v[5], a1);
+        if (v[1] + v[3] + v[5] >= 0) {
+            lo = base;
+            hi = sum;
+        } else {
+            lo = BlueContract(sum);
+            hi = BlueContract(base);
+        }
+        break;
+    }
+    default:  // 10
+        lo = ivec4((v[0] * v[3]) >> 8, (v[1] * v[3]) >> 8, (v[2] * v[3]) >> 8, v[4]);
+        hi = ivec4(v[0], v[1], v[2], v[5]);
+        break;
+    }
+    e0 = PackRgba(lo);
+    e1 = PackRgba(hi);
+}
+
+bool IsHdrMode(uint cem) {
+    return cem == 2u || cem == 3u || cem == 7u || cem == 11u || cem == 14u || cem == 15u;
+}
+
+void MarkError(uint slot) {
+    s_head[slot] = HEAD_ERROR;
+}
+
+// Decodes block `data` of a block_w x block_h footprint into tile slot `slot`.
+void DecodeBlock(uint slot, uvec4 data, uint block_w, uint block_h) {
+    const uint mode = Bits(data, 0u, 11u);
+    if ((mode & 0x1FFu) == 0x1FCu) {
+        // Void extent: one colour, UNORM16 in LDR (an FP16 one is HDR: an error here).
+        const uint low_s = Bits(data, 12u, 13u), high_s = Bits(data, 25u, 13u);
+        const uint low_t = Bits(data, 38u, 13u), high_t = Bits(data, 51u, 13u);
+        const bool all_ones = low_s == 0x1FFFu && high_s == 0x1FFFu && low_t == 0x1FFFu &&
+                              high_t == 0x1FFFu;
+        if ((mode & 0x200u) != 0u || Bits(data, 10u, 2u) != 3u ||
+            ((low_s >= high_s || low_t >= high_t) && !all_ones)) {
+            MarkError(slot);
+            return;
+        }
+        s_head[slot] = HEAD_CONSTANT;
+        s_ends[slot * 8u] = (data.z >> 8u & 0xFFu) | ((data.z >> 24u) << 8u) |
+                            ((data.w >> 8u & 0xFFu) << 16u) | ((data.w >> 24u) << 24u);
+        return;
+    }
+
+    uint grid_x, grid_y, weight_level;
+    bool dual;
+    if (!DecodeBlockMode(mode, grid_x, grid_y, dual, weight_level) || grid_x > block_w ||
+        grid_y > block_h) {
+        MarkError(slot);
+        return;
+    }
+    const uint partitions = Bits(data, 11u, 2u) + 1u;
+    const uint weight_count = grid_x * grid_y * (dual ? 2u : 1u);
+    if (weight_count > 64u || (dual && partitions == 4u)) {
+        MarkError(slot);
+        return;
+    }
+    const uint weight_bits = IseBitCount(weight_count, weight_level);
+    if (weight_bits < 24u || weight_bits > 96u) {
+        MarkError(slot);
+        return;
+    }
+
+    uint below_weights = 128u - weight_bits;
+    uint cem[4] = uint[](0u, 0u, 0u, 0u);
+    uint seed = 0u;
+    uint color_start;
+    if (partitions == 1u) {
+        cem[0] = Bits(data, 13u, 4u);
+        color_start = 17u;
+    } else {
+        seed = Bits(data, 13u, 10u);
+        const uint low = Bits(data, 23u, 6u);
+        const uint high_size = (low & 3u) != 0u ? 3u * partitions - 4u : 0u;
+        below_weights -= high_size;
+        const uint encoded = low | (Bits(data, below_weights, high_size) << 6u);
+        uint base = encoded & 3u;
+        if (base == 0u) {
+            for (uint p = 0u; p < partitions; ++p) {
+                cem[p] = (encoded >> 2u) & 15u;
+            }
+        } else {
+            base -= 1u;
+            for (uint p = 0u; p < partitions; ++p) {
+                cem[p] = (((encoded >> (2u + p)) & 1u) + base) << 2u;
+            }
+            uint pos = 2u + partitions;
+            for (uint p = 0u; p < partitions; ++p) {
+                cem[p] |= (encoded >> pos) & 3u;
+                pos += 2u;
+            }
+        }
+        color_start = 29u;
+    }
+    uint plane2 = 0u;
+    if (dual) {
+        below_weights -= 2u;
+        plane2 = Bits(data, below_weights, 2u);
+    }
+
+    uint color_count = 0u;
+    for (uint p = 0u; p < partitions; ++p) {
+        if (IsHdrMode(cem[p])) {
+            MarkError(slot);
+            return;
+        }
+        color_count += ((cem[p] >> 2u) + 1u) * 2u;
+    }
+    if (color_count > 18u || below_weights < color_start) {
+        MarkError(slot);
+        return;
+    }
+    const uint color_bits = below_weights - color_start;
+    // The colour values take the finest quantization whose sequence fits.
+    int color_level = -1;
+    for (int level = 20; level >= 4; --level) {
+        if (IseBitCount(color_count, uint(level)) <= color_bits) {
+            color_level = level;
+            break;
+        }
+    }
+    if (color_level < 0) {
+        MarkError(slot);
+        return;
+    }
+    const uint color_end = color_start + IseBitCount(color_count, uint(color_level));
+
+    uint value_index = 0u;
+    for (uint p = 0u; p < partitions; ++p) {
+        int v[8] = int[](0, 0, 0, 0, 0, 0, 0, 0);
+        const uint count = ((cem[p] >> 2u) + 1u) * 2u;
+        for (uint i = 0u; i < count; ++i) {
+            uint low, high;
+            IseValue(data, color_start, color_end, uint(color_level), value_index + i, low, high);
+            v[i] = int(UnquantizeColor(uint(color_level), low, high));
+        }
+        value_index += count;
+        uint e0, e1;
+        DecodeEndpoints(cem[p], v, e0, e1);
+        s_ends[slot * 8u + p * 2u] = e0;
+        s_ends[slot * 8u + p * 2u + 1u] = e1;
+    }
+
+    const uvec4 reversed = Reversed(data);
+    for (uint word = 0u; word < 16u; ++word) {
+        uint packed = 0u;
+        for (uint k = 0u; k < 4u; ++k) {
+            const uint i = word * 4u + k;
+            if (i < weight_count) {
+                uint low, high;
+                IseValue(reversed, 0u, weight_bits, weight_level, i, low, high);
+                packed |= UnquantizeWeight(weight_level, low, high) << (k * 8u);
+            }
+        }
+        s_weights[slot * 16u + word] = packed;
+    }
+    s_head[slot] = (partitions - 1u) | (seed << 2u) | ((dual ? 1u : 0u) << 12u) | (plane2 << 13u) |
+                   (grid_x << 15u) | (grid_y << 19u);
+}
+
+uint Hash52(uint p) {
+    p ^= p >> 15u;
+    p -= p << 17u;
+    p += p << 7u;
+    p += p << 4u;
+    p ^= p >> 5u;
+    p += p << 16u;
+    p ^= p >> 7u;
+    p ^= p >> 3u;
+    p ^= p << 6u;
+    p ^= p >> 17u;
+    return p;
+}
+
+// Which partition texel (x, y) belongs to (the specification's partition hash).
+uint SelectPartition(uint seed, uint x, uint y, uint partitions, bool small_block) {
+    if (small_block) {
+        x <<= 1u;
+        y <<= 1u;
+    }
+    seed += (partitions - 1u) * 1024u;
+    const uint rnum = Hash52(seed);
+    uint s1 = rnum & 15u, s2 = (rnum >> 4u) & 15u, s3 = (rnum >> 8u) & 15u;
+    uint s4 = (rnum >> 12u) & 15u, s5 = (rnum >> 16u) & 15u, s6 = (rnum >> 20u) & 15u;
+    uint s7 = (rnum >> 24u) & 15u, s8 = (rnum >> 28u) & 15u;
+    s1 *= s1; s2 *= s2; s3 *= s3; s4 *= s4; s5 *= s5; s6 *= s6; s7 *= s7; s8 *= s8;
+    uint sh1, sh2;
+    if ((seed & 1u) != 0u) {
+        sh1 = (seed & 2u) != 0u ? 4u : 5u;
+        sh2 = partitions == 3u ? 6u : 5u;
+    } else {
+        sh1 = partitions == 3u ? 6u : 5u;
+        sh2 = (seed & 2u) != 0u ? 4u : 5u;
+    }
+    s1 >>= sh1; s2 >>= sh2; s3 >>= sh1; s4 >>= sh2;
+    s5 >>= sh1; s6 >>= sh2; s7 >>= sh1; s8 >>= sh2;
+    // z is 0 in 2D, so the four seeds that multiply it drop out.
+    const uint a = (s1 * x + s2 * y + (rnum >> 14u)) & 0x3Fu;
+    const uint b = (s3 * x + s4 * y + (rnum >> 10u)) & 0x3Fu;
+    uint c = (s5 * x + s6 * y + (rnum >> 6u)) & 0x3Fu;
+    uint d = (s7 * x + s8 * y + (rnum >> 2u)) & 0x3Fu;
+    if (partitions < 4u) {
+        d = 0u;
+    }
+    if (partitions < 3u) {
+        c = 0u;
+    }
+    if (a >= b && a >= c && a >= d) {
+        return 0u;
+    }
+    if (b >= c && b >= d) {
+        return 1u;
+    }
+    return c >= d ? 2u : 3u;
+}
+
+uint WeightAt(uint slot, uint index) {
+    return (s_weights[slot * 16u + (index >> 2u)] >> ((index & 3u) * 8u)) & 0xFFu;
+}
+
+// The weight of texel (s, t) on a plane, bilinear from the weight grid (the specification's
+// infill, in fixed point).
+uint InfillWeight(uint slot, uint s, uint t, uint block_w, uint block_h, uint grid_x, uint grid_y,
+                  uint plane, bool dual) {
+    const uint ds = (1024u + block_w / 2u) / (block_w - 1u);
+    const uint dt = (1024u + block_h / 2u) / (block_h - 1u);
+    const uint gs = (ds * s * (grid_x - 1u) + 32u) >> 6u;
+    const uint gt = (dt * t * (grid_y - 1u) + 32u) >> 6u;
+    const uint js = gs >> 4u, fs = gs & 15u;
+    const uint jt = gt >> 4u, ft = gt & 15u;
+    const uint w11 = (fs * ft + 8u) >> 4u;
+    const uint w10 = ft - w11;
+    const uint w01 = fs - w11;
+    const uint w00 = 16u - fs - ft + w11;
+    const uint stride = dual ? 2u : 1u;
+    const uint js1 = min(js + 1u, grid_x - 1u);
+    const uint jt1 = min(jt + 1u, grid_y - 1u);
+    const uint p00 = WeightAt(slot, (jt * grid_x + js) * stride + plane);
+    const uint p01 = WeightAt(slot, (jt * grid_x + js1) * stride + plane);
+    const uint p10 = WeightAt(slot, (jt1 * grid_x + js) * stride + plane);
+    const uint p11 = WeightAt(slot, (jt1 * grid_x + js1) * stride + plane);
+    return (p00 * w00 + p01 * w01 + p10 * w10 + p11 * w11 + 8u) >> 4u;
+}
+
+// Texel (s, t) of the block in tile slot `slot`, RGBA8.
+uint DecodeTexel(uint slot, uint s, uint t, uint block_w, uint block_h, bool srgb) {
+    const uint head = s_head[slot];
+    if ((head & HEAD_ERROR) != 0u) {
+        return ERROR_COLOR;
+    }
+    if ((head & HEAD_CONSTANT) != 0u) {
+        return s_ends[slot * 8u];
+    }
+    const uint partitions = (head & 3u) + 1u;
+    const uint seed = (head >> 2u) & 0x3FFu;
+    const bool dual = ((head >> 12u) & 1u) != 0u;
+    const uint plane2 = (head >> 13u) & 3u;
+    const uint grid_x = (head >> 15u) & 15u;
+    const uint grid_y = (head >> 19u) & 15u;
+    const uint part =
+        partitions > 1u ? SelectPartition(seed, s, t, partitions, block_w * block_h < 31u) : 0u;
+    const uint w0 = InfillWeight(slot, s, t, block_w, block_h, grid_x, grid_y, 0u, dual);
+    const uint w1 = dual ? InfillWeight(slot, s, t, block_w, block_h, grid_x, grid_y, 1u, true) : w0;
+    const uint e0 = s_ends[slot * 8u + part * 2u];
+    const uint e1 = s_ends[slot * 8u + part * 2u + 1u];
+    uint texel = 0u;
+    for (uint c = 0u; c < 4u; ++c) {
+        const uint w = dual && c == plane2 ? w1 : w0;
+        const uint lo = (e0 >> (c * 8u)) & 0xFFu;
+        const uint hi = (e1 >> (c * 8u)) & 0xFFu;
+        // sRGB colour endpoints widen with 0x80 below; others (and alpha) repeat their byte.
+        const bool widen = srgb && c < 3u;
+        const uint c0 = widen ? (lo << 8u) | 0x80u : lo * 257u;
+        const uint c1 = widen ? (hi << 8u) | 0x80u : hi * 257u;
+        const uint value = (c0 * (64u - w) + c1 * w + 32u) >> 6u;
+        texel |= (value >> 8u) << (c * 8u);
+    }
+    return texel;
+}
+
+// ---------------------------------------------------------------------------------------------
+// BC encoding
+
+vec3 Rgb(uint texel) {
+    return vec3(float(texel & 0xFFu), float((texel >> 8u) & 0xFFu), float((texel >> 16u) & 0xFFu));
+}
+
+// The 5- or 6-bit value whose widened 8-bit value is nearest to v.
+uint QuantizeChannel(float v, uint bits) {
+    const float top = float((1u << bits) - 1u);
+    const uint lo = uint(clamp(floor(v * top / 255.0), 0.0, top));
+    const uint hi = min(lo + 1u, uint(top));
+    const float wide_lo = float(Replicate(lo, bits, 8u));
+    const float wide_hi = float(Replicate(hi, bits, 8u));
+    return abs(wide_hi - v) < abs(wide_lo - v) ? hi : lo;
+}
+
+uint To565(vec3 c) {
+    return (QuantizeChannel(c.r, 5u) << 11u) | (QuantizeChannel(c.g, 6u) << 5u) |
+           QuantizeChannel(c.b, 5u);
+}
+
+vec3 From565(uint v) {
+    return vec3(float(Replicate((v >> 11u) & 31u, 5u, 8u)), float(Replicate((v >> 5u) & 63u, 6u, 8u)),
+                float(Replicate(v & 31u, 5u, 8u)));
+}
+
+// The indices and squared error of the texels in `mask` against endpoints q0 (index 0) and q1
+// (index 1), in four-colour mode or (three) three-colour mode, where index 3 is transparent.
+float AssignIndices(uint texels[16], uint mask, uint q0, uint q1, bool three, out uint indices) {
+    vec3 palette[4];
+    palette[0] = From565(q0);
+    palette[1] = From565(q1);
+    if (three) {
+        palette[2] = (palette[0] + palette[1]) * 0.5;
+        palette[3] = palette[2];
+    } else {
+        palette[2] = (2.0 * palette[0] + palette[1]) / 3.0;
+        palette[3] = (palette[0] + 2.0 * palette[1]) / 3.0;
+    }
+    const uint entries = three ? 3u : 4u;
+    float error = 0.0;
+    indices = 0u;
+    for (uint i = 0u; i < 16u; ++i) {
+        if (((mask >> i) & 1u) == 0u) {
+            indices |= 3u << (2u * i);
+            continue;
+        }
+        const vec3 c = Rgb(texels[i]);
+        uint best = 0u;
+        vec3 d = c - palette[0];
+        float best_distance = dot(d, d);
+        for (uint p = 1u; p < entries; ++p) {
+            d = c - palette[p];
+            const float distance = dot(d, d);
+            if (distance < best_distance) {
+                best_distance = distance;
+                best = p;
+            }
+        }
+        indices |= best << (2u * i);
+        error += best_distance;
+    }
+    return error;
+}
+
+// Least-squares endpoints for the indices given: false where they leave the system singular.
+bool RefineEndpoints(uint texels[16], uint mask, uint indices, bool three, out vec3 e0, out vec3 e1) {
+    float aa = 0.0, ab = 0.0, bb = 0.0;
+    vec3 ax = vec3(0.0), bx = vec3(0.0);
+    for (uint i = 0u; i < 16u; ++i) {
+        if (((mask >> i) & 1u) == 0u) {
+            continue;
+        }
+        const uint index = (indices >> (2u * i)) & 3u;
+        float alpha;
+        if (three) {
+            alpha = index == 0u ? 1.0 : (index == 1u ? 0.0 : 0.5);
+        } else {
+            alpha = index == 0u ? 1.0 : (index == 1u ? 0.0 : (index == 2u ? 2.0 / 3.0 : 1.0 / 3.0));
+        }
+        const float beta = 1.0 - alpha;
+        const vec3 c = Rgb(texels[i]);
+        aa += alpha * alpha;
+        ab += alpha * beta;
+        bb += beta * beta;
+        ax += alpha * c;
+        bx += beta * c;
+    }
+    const float det = aa * bb - ab * ab;
+    if (abs(det) < 1e-4) {
+        e0 = vec3(0.0);
+        e1 = vec3(0.0);
+        return false;
+    }
+    e0 = clamp((ax * bb - bx * ab) / det, vec3(0.0), vec3(255.0));
+    e1 = clamp((bx * aa - ax * ab) / det, vec3(0.0), vec3(255.0));
+    return true;
+}
+
+// For a block of one colour: per channel, the two endpoint values whose blend (weight on the
+// first) comes nearest to it.
+void FitOneChannel(float target, uint bits, float weight, out uint best_a, out uint best_b) {
+    const float top = float((1u << bits) - 1u);
+    const int centre = int(floor(target * top / 255.0 + 0.5));
+    float best = 1e30;
+    best_a = uint(clamp(centre, 0, int(top)));
+    best_b = best_a;
+    for (int a = centre - 2; a <= centre + 2; ++a) {
+        for (int b = centre - 2; b <= centre + 2; ++b) {
+            if (a < 0 || b < 0 || a > int(top) || b > int(top)) {
+                continue;
+            }
+            const float value = weight * float(Replicate(uint(a), bits, 8u)) +
+                                (1.0 - weight) * float(Replicate(uint(b), bits, 8u));
+            const float distance = abs(value - target);
+            if (distance < best) {
+                best = distance;
+                best_a = uint(a);
+                best_b = uint(b);
+            }
+        }
+    }
+}
+
+// Packs endpoints and indices as the mode needs them: four-colour mode wants q0 > q1 and
+// three-colour mode q0 <= q1, so the endpoints swap (and the indices with them) where they are
+// the other way round. Four colours of one endpoint value cannot be had: that block uses index
+// 0, which both modes decode the same.
+uvec2 PackColorBlock(uint q0, uint q1, uint indices, uint mask, bool three) {
+    if (three) {
+        if (q0 > q1) {
+            uint swapped = 0u;
+            for (uint i = 0u; i < 16u; ++i) {
+                uint index = (indices >> (2u * i)) & 3u;
+                if (index < 2u) {
+                    index ^= 1u;
+                }
+                swapped |= index << (2u * i);
+            }
+            return uvec2(q1 | (q0 << 16u), swapped);
+        }
+        return uvec2(q0 | (q1 << 16u), indices);
+    }
+    if (q0 == q1) {
+        return uvec2(q0 | (q1 << 16u), 0u);
+    }
+    if (q0 < q1) {
+        return uvec2(q1 | (q0 << 16u), indices ^ 0x55555555u);
+    }
+    return uvec2(q0 | (q1 << 16u), indices);
+}
+
+// A BC1 colour block (also BC3's) for the texels in `mask`; three: three-colour mode, the texels
+// outside the mask transparent.
+uvec2 EncodeColor(uint texels[16], uint mask, bool three) {
+    if (mask == 0u) {
+        return uvec2(0u, 0xFFFFFFFFu);
+    }
+    const uint first = texels[findLSB(mask)] & 0xFFFFFFu;
+    bool single = true;
+    vec3 mean = vec3(0.0);
+    float count = 0.0;
+    for (uint i = 0u; i < 16u; ++i) {
+        if (((mask >> i) & 1u) != 0u) {
+            single = single && (texels[i] & 0xFFFFFFu) == first;
+            mean += Rgb(texels[i]);
+            count += 1.0;
+        }
+    }
+    if (single) {
+        const vec3 c = Rgb(first);
+        const float weight = three ? 0.5 : 2.0 / 3.0;
+        uint ra, rb, ga, gb, ba, bb;
+        FitOneChannel(c.r, 5u, weight, ra, rb);
+        FitOneChannel(c.g, 6u, weight, ga, gb);
+        FitOneChannel(c.b, 5u, weight, ba, bb);
+        const uint q0 = (ra << 11u) | (ga << 5u) | ba;
+        const uint q1 = (rb << 11u) | (gb << 5u) | bb;
+        uint indices = 0u;
+        for (uint i = 0u; i < 16u; ++i) {
+            indices |= (((mask >> i) & 1u) != 0u ? 2u : 3u) << (2u * i);
+        }
+        return PackColorBlock(q0, q1, indices, mask, three);
+    }
+    mean /= count;
+
+    // The colours' principal axis: their covariance's dominant eigenvector.
+    float xx = 0.0, xy = 0.0, xz = 0.0, yy = 0.0, yz = 0.0, zz = 0.0;
+    for (uint i = 0u; i < 16u; ++i) {
+        if (((mask >> i) & 1u) != 0u) {
+            const vec3 d = Rgb(texels[i]) - mean;
+            xx += d.x * d.x;
+            xy += d.x * d.y;
+            xz += d.x * d.z;
+            yy += d.y * d.y;
+            yz += d.y * d.z;
+            zz += d.z * d.z;
+        }
+    }
+    vec3 axis = xx >= yy && xx >= zz ? vec3(xx, xy, xz) : (yy >= zz ? vec3(xy, yy, yz) : vec3(xz, yz, zz));
+    for (int k = 0; k < 8; ++k) {
+        const vec3 next = vec3(dot(vec3(xx, xy, xz), axis), dot(vec3(xy, yy, yz), axis),
+                               dot(vec3(xz, yz, zz), axis));
+        const float size = max(max(abs(next.x), abs(next.y)), abs(next.z));
+        if (size < 1e-6) {
+            break;
+        }
+        axis = next / size;
+    }
+    if (dot(axis, axis) < 1e-12) {
+        axis = vec3(1.0);
+    }
+    axis = normalize(axis);
+    float low = 1e30, high = -1e30;
+    for (uint i = 0u; i < 16u; ++i) {
+        if (((mask >> i) & 1u) != 0u) {
+            const float t = dot(Rgb(texels[i]) - mean, axis);
+            low = min(low, t);
+            high = max(high, t);
+        }
+    }
+    vec3 e0 = clamp(mean + axis * high, vec3(0.0), vec3(255.0));
+    vec3 e1 = clamp(mean + axis * low, vec3(0.0), vec3(255.0));
+
+    uint best_q0 = To565(e0), best_q1 = To565(e1), best_indices;
+    float best_error = AssignIndices(texels, mask, best_q0, best_q1, three, best_indices);
+    uint indices = best_indices;
+    for (int pass = 0; pass < 2; ++pass) {
+        if (!RefineEndpoints(texels, mask, indices, three, e0, e1)) {
+            break;
+        }
+        const uint q0 = To565(e0), q1 = To565(e1);
+        const float error = AssignIndices(texels, mask, q0, q1, three, indices);
+        if (error < best_error) {
+            best_error = error;
+            best_q0 = q0;
+            best_q1 = q1;
+            best_indices = indices;
+        } else {
+            break;
+        }
+    }
+    return PackColorBlock(best_q0, best_q1, best_indices, mask, three);
+}
+
+// The value BC4's index `index` stands for, for endpoints a0 and a1.
+float AlphaValue(uint a0, uint a1, uint index) {
+    if (index == 0u) {
+        return float(a0);
+    }
+    if (index == 1u) {
+        return float(a1);
+    }
+    if (a0 > a1) {
+        return (float(8u - index) * float(a0) + float(index - 1u) * float(a1)) / 7.0;
+    }
+    if (index == 6u) {
+        return 0.0;
+    }
+    if (index == 7u) {
+        return 255.0;
+    }
+    return (float(6u - index) * float(a0) + float(index - 1u) * float(a1)) / 5.0;
+}
+
+// A BC4 block for endpoints a0 and a1 (eight values where a0 > a1, else six with 0 and 255).
+uvec2 AlphaBlock(uint values[16], uint a0, uint a1, out float error) {
+    uvec2 block = uvec2(a0 | (a1 << 8u), 0u);
+    error = 0.0;
+    for (uint i = 0u; i < 16u; ++i) {
+        const float v = float(values[i]);
+        uint best = 0u;
+        float best_distance = abs(v - AlphaValue(a0, a1, 0u));
+        for (uint k = 1u; k < 8u; ++k) {
+            const float distance = abs(v - AlphaValue(a0, a1, k));
+            if (distance < best_distance) {
+                best_distance = distance;
+                best = k;
+            }
+        }
+        error += best_distance * best_distance;
+        const uint bit = 16u + 3u * i;
+        if (bit < 32u) {
+            block.x |= best << bit;
+            if (bit > 29u) {
+                block.y |= best >> (32u - bit);
+            }
+        } else {
+            block.y |= best << (bit - 32u);
+        }
+    }
+    return block;
+}
+
+// One channel (eight-bit values) as a BC4 block: the eight-value mode across the values' range,
+// or the six-value one across those that are neither 0 nor 255, whichever errs less.
+uvec2 EncodeChannel(uint values[16]) {
+    uint lo = 255u, hi = 0u, inner_lo = 255u, inner_hi = 0u;
+    for (uint i = 0u; i < 16u; ++i) {
+        lo = min(lo, values[i]);
+        hi = max(hi, values[i]);
+        if (values[i] != 0u && values[i] != 255u) {
+            inner_lo = min(inner_lo, values[i]);
+            inner_hi = max(inner_hi, values[i]);
+        }
+    }
+    if (lo == hi) {
+        return uvec2(lo | (lo << 8u), 0u);
+    }
+    float error8, error6;
+    const uvec2 eight = AlphaBlock(values, hi, lo, error8);
+    if (inner_lo > inner_hi) {
+        inner_lo = 0u;
+        inner_hi = 0u;
+    }
+    const uvec2 six = AlphaBlock(values, inner_lo, inner_hi, error6);
+    return error6 < error8 ? six : eight;
+}
+
+uvec2 EncodeChannelOf(uint texels[16], uint channel) {
+    uint values[16];
+    for (uint i = 0u; i < 16u; ++i) {
+        values[i] = (texels[i] >> (channel * 8u)) & 0xFFu;
+    }
+    return EncodeChannel(values);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Addressing
+
+// The 16-byte unit of ASTC block (bx, by) in `layer`: linear rows, or the Tegra block-linear
+// layout the guest GPU keeps textures in (GOBs of 64 bytes by 8 rows, stacked into GOB blocks).
+uint BlockAddress(uint bx, uint by, uint layer, uint blocks_x, uint flags) {
+    if ((flags & FLAG_BLOCK_LINEAR) == 0u) {
+        return in_offset + layer * in_layer_stride + by * blocks_x + bx;
+    }
+    const uint x = bx << 4u;  // in bytes
+    // Within a GOB: two 32-byte halves across, four pairs of rows down, two 16-byte halves
+    // across, then row parity.
+    uint in_gob = ((x & 32u) << 3u) | ((by & 6u) << 5u) | ((x & 16u) << 1u) | ((by & 1u) << 4u) |
+                  (x & 15u);
+    if ((flags & FLAG_SWITCH2_GOBS) != 0u) {
+        // Switch 2 GOBs have bits 5 and 6 of that offset swapped.
+        const uint differ = ((in_gob >> 5u) ^ (in_gob >> 6u)) & 1u;
+        in_gob ^= (differ << 5u) | (differ << 6u);
+    }
+    const uint gob_y = by >> 3u;
+    const uint bytes = (gob_y >> gob_height_log2) * gob_row_size +
+                       ((gob_y & gob_height_mask) << 9u) + ((x >> 6u) << gob_x_shift) + in_gob;
+    return in_offset + layer * in_layer_stride + (bytes >> 4u);
+}
+
+// ---------------------------------------------------------------------------------------------
+
+void main() {
+    const uint block_w = footprint & 0xFFu;
+    const uint block_h = (footprint >> 8u) & 0xFFu;
+    const uint tile_bx = (footprint >> 16u) & 0xFFu;
+    const uint tile_by = footprint >> 24u;
+    const uint mode = mode_flags & 0xFFu;
+    const uint flags = mode_flags >> 8u;
+    const uint tile_w = tile_bx * block_w;
+    const uint tile_h = tile_by * block_h;
+    const uint blocks_x = (width + block_w - 1u) / block_w;
+    const uint blocks_y = (height + block_h - 1u) / block_h;
+    const uint layer = gl_WorkGroupID.z;
+    const uint local = gl_LocalInvocationIndex;
+    const uint origin_x = gl_WorkGroupID.x * tile_w;
+    const uint origin_y = gl_WorkGroupID.y * tile_h;
+
+    if (local == 0u) {
+        s_status = 0u;
+    }
+    // 1. Each ASTC block of the tile, one to an invocation.
+    if (local < tile_bx * tile_by) {
+        const uint bx = gl_WorkGroupID.x * tile_bx + local % tile_bx;
+        const uint by = gl_WorkGroupID.y * tile_by + local / tile_bx;
+        if (bx < blocks_x && by < blocks_y) {
+            DecodeBlock(local, astc_blocks[BlockAddress(bx, by, layer, blocks_x, flags)], block_w,
+                        block_h);
+        } else {
+            s_head[local] = HEAD_ERROR;
+        }
+    }
+    barrier();
+
+    // 2. The tile's texels, spread over the invocations.
+    const bool srgb = (flags & FLAG_SRGB) != 0u;
+    uint status = 0u;
+    for (uint i = local; i < tile_w * tile_h; i += 64u) {
+        const uint x = i % tile_w;
+        const uint y = i / tile_w;
+        if (origin_x + x >= width || origin_y + y >= height) {
+            continue;
+        }
+        const uint slot = (y / block_h) * tile_bx + x / block_w;
+        const uint texel = DecodeTexel(slot, x % block_w, y % block_h, block_w, block_h, srgb);
+        s_texels[i] = texel;
+        const uint alpha = texel >> 24u;
+        if (alpha != 255u) {
+            status |= STATUS_ALPHA;
+            if (alpha != 0u) {
+                status |= STATUS_GRADUAL_ALPHA;
+            }
+        }
+        if ((s_head[slot] & HEAD_ERROR) != 0u) {
+            status |= STATUS_ERROR_BLOCKS;
+        }
+    }
+    if (status != 0u) {
+        atomicOr(s_status, status);
+    }
+    barrier();
+
+    // 3. The tile's 4x4 blocks, one to an invocation. Texels past the texture's edge repeat its
+    // last row and column, so they do not widen the block's endpoints.
+    const uint out_w = (width + 3u) / 4u;
+    const uint out_h = (height + 3u) / 4u;
+    const uint tile_out_w = tile_w / 4u;
+    for (uint i = local; i < tile_out_w * (tile_h / 4u); i += 64u) {
+        const uint ox = origin_x / 4u + i % tile_out_w;
+        const uint oy = origin_y / 4u + i / tile_out_w;
+        if (ox >= out_w || oy >= out_h) {
+            continue;
+        }
+        uint texels[16];
+        for (uint k = 0u; k < 16u; ++k) {
+            const uint x = min(ox * 4u + (k & 3u), width - 1u) - origin_x;
+            const uint y = min(oy * 4u + (k >> 2u), height - 1u) - origin_y;
+            texels[k] = s_texels[y * tile_w + x];
+        }
+        const uint index = oy * out_w + ox;
+        const uint base = out_offset + layer * out_layer_stride;
+        if (mode == MODE_RGBA8) {
+            for (uint k = 0u; k < 8u; ++k) {
+                bc_blocks[base + index * 8u + k] = uvec2(texels[k * 2u], texels[k * 2u + 1u]);
+            }
+        } else if (mode == MODE_BC3) {
+            bc_blocks[base + index * 2u] = EncodeChannelOf(texels, 3u);
+            bc_blocks[base + index * 2u + 1u] = EncodeColor(texels, 0xFFFFu, false);
+        } else if (mode == MODE_BC4) {
+            bc_blocks[base + index] = EncodeChannelOf(texels, 0u);
+        } else if (mode == MODE_BC5) {
+            bc_blocks[base + index * 2u] = EncodeChannelOf(texels, 0u);
+            bc_blocks[base + index * 2u + 1u] = EncodeChannelOf(texels, 1u);
+        } else {
+            uint opaque = 0xFFFFu;
+            if (mode == MODE_BC1_ALPHA) {
+                opaque = 0u;
+                for (uint k = 0u; k < 16u; ++k) {
+                    opaque |= (texels[k] >> 24u) >= 128u ? 1u << k : 0u;
+                }
+            }
+            bc_blocks[base + index] = EncodeColor(texels, opaque, opaque != 0xFFFFu);
+        }
+    }
+    if (local == 0u && s_status != 0u) {
+        atomicOr(status_words[status_index], s_status);
+    }
+}

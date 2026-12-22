@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 22:50:18 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: large depth images stay at their
+ own size below 1x (core 0151)
+
+At 0.75x a large depth image's scaled copy is made beside it: Ocarina of Time's 12288x12288 D16
+sun shadow map (288 MiB) took about 160 MiB more at the area loads where the PS5 runs out of
+memory. Depth images of 64 MiB or more are not rescaled below 1x now; EDEN_RESCALE_LARGE_DEPTH=1
+scales them as before. Our own code, after waveydude's finding at the Castle Town gate.
+---
+ ...s5-large-depth-stays-native-below-1x.patch | 28 +++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+ create mode 100644 tools/eglantine-patches/0151-ps5-large-depth-stays-native-below-1x.patch
+
+diff --git a/tools/eglantine-patches/0151-ps5-large-depth-stays-native-below-1x.patch b/tools/eglantine-patches/0151-ps5-large-depth-stays-native-below-1x.patch
+new file mode 100644
+index 0000000..f575786
+--- /dev/null
++++ b/tools/eglantine-patches/0151-ps5-large-depth-stays-native-below-1x.patch
+@@ -0,0 +1,28 @@
++Below 1x a large depth image (64 MiB or more: a shadow map) stays at its own size: ImageCanRescale says no. Its scaled copy is made beside the original, so at 0.75x Ocarina of Time's 12288x12288 D16 sun shadow map (288 MiB) took about 160 MiB more, at the area loads where the PS5 runs out of memory, and the shadows were drawn from fewer texels. EDEN_RESCALE_LARGE_DEPTH=1 scales it as before. Our own code; the finding is waveydude's (Eglantine-PS5- 02c2e9b, a 297 MiB shadow map and a 167 MiB copy at the Castle Town gate on a base PS5).
++
++diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
++index c7cba31..21ae084 100644
++--- a/src/video_core/texture_cache/texture_cache.h
+++++ b/src/video_core/texture_cache/texture_cache.h
++@@ -4619,6 +4619,21 @@ bool TextureCache<P>::ImageCanRescale(ImageBase& image) {
++     if (Settings::values.resolution_info.downscale && !image.info.downscaleable) {
++         return false;
++     }
+++    // EglantinePS5: below 1x a large depth image (a shadow map) stays at its own size. Its scaled
+++    // copy is made beside it: Ocarina of Time's 12288x12288 D16 sun shadow map (288 MiB) took
+++    // another ~160 MiB at 0.75x, at the area loads where the PS5 runs out of memory, and its
+++    // shadows are drawn from fewer texels. EDEN_RESCALE_LARGE_DEPTH=1: scaled as before.
+++    if (Settings::values.resolution_info.downscale &&
+++        GetFormatType(image.info.format) != SurfaceType::ColorTexture &&
+++        image.guest_size_bytes >= (u32{64} << 20)) {
+++        static const bool scale_large_depth = [] {
+++            const char* value = std::getenv("EDEN_RESCALE_LARGE_DEPTH");
+++            return value != nullptr && value[0] == '1';
+++        }();
+++        if (!scale_large_depth) {
+++            return false;
+++        }
+++    }
++     if (Settings::values.resolution_info.downscale) {
++         const auto& info = image.info;
++         const auto& resolution = Settings::values.resolution_info;

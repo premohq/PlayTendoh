@@ -158,7 +158,8 @@ def main():
         unknown = set(names) - {item["name"] for item in items}
         if unknown:
             sys.exit(f"no such item: {', '.join(sorted(unknown))}")
-        fetch([item for item in items if not names or item["name"] in names])
+        # all of them but those another build fetches for itself by name (for: desktop, make desktop's)
+        fetch([item for item in items if item["name"] in names] if names else [item for item in items if "for" not in item])
     elif command == "status":
         status(items)
     elif command == "clean":

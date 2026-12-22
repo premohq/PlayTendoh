@@ -30,7 +30,7 @@ Not sure this is your way in? [Pick your firmware](get-started.md#pick).
 - **Y2JB's backup of the old YouTube app** (title ID `PPSA01650`), at the version in the table for
   your firmware, from its project's page.
 - **Your saves backed up:** to PS Plus's cloud storage or a USB drive. The restore erases the console.
-- **A computer on the same network**, to copy Playtendoh to the PS5 later, and to send payloads if
+- **A computer on the same network**, to copy Playtendeux to the PS5 later, and to send payloads if
   your Y2JB setup sends them from one (its instructions say).
 
 ## Section I: Prep work {#prep}
@@ -75,14 +75,14 @@ Run the one for your firmware.
 
 Load the HEN for your firmware, the way Y2JB's instructions send payloads:
 
-- **Up to 12.70: etaHEN.** It's the HEN Playtendoh is tested with most.
+- **Up to 12.70: etaHEN.** It's the HEN Playtendeux is tested with most.
 - **Above 12.70: Kstuff Lite**, with an ELF loader on port 9021.
 
 Wait for the HEN's notification before you go on. The next page has each HEN, and the one setting
-Playtendoh needs in it.
+Playtendeux needs in it.
 
 ## After every restart {#again}
 
 The jailbreak doesn't survive turning the PS5 off. After every full power-off: start the YouTube app
-again, run the exploit, load your HEN, then start Playtendoh. Rest mode keeps the jailbreak, so you can
+again, run the exploit, load your HEN, then start Playtendeux. Rest mode keeps the jailbreak, so you can
 usually put the PS5 in rest mode instead.

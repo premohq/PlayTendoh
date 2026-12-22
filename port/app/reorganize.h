@@ -33,7 +33,7 @@ namespace ps5reorganize
 		std::string blocked;	 // a file already where one would go, or on another drive than its folder
 		bool otherDrive = false; // blocked for that second reason
 	};
-	// root: the launcher's data folder (ps5paths::Root()); console: /data/ps5cemu, where the Switch's
+	// root: the launcher's data folder (ps5paths::Root()); console: /data/playtendeux, where the Switch's
 	// files were whatever root is (Eden's program keeps them in /data)
 	Layout Look(const std::string& root, const std::string& console);
 

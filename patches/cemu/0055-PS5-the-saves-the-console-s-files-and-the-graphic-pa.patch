@@ -1,0 +1,230 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 02:14:09 -0500
+Subject: [PATCH] PS5: the saves, the console's files and the graphic packs in
+ folders the port gives
+
+Playtendeux 6.0 keeps everything in one folder, by kind: the Wii U's saves in saves/wiiu, its keys in
+system/wiiu, its graphic packs in mods/wiiu, and Cemu's own files (its settings, the MLC with the games,
+updates and DLC installed in it, the system titles) in cores/cemu. ActiveSettings::SetPS5Folders gives
+those three folders; empty, each stays where Cemu keeps it.
+
+- The saves: every path in the MLC's usr/save (the games' saves, the accounts in usr/save/system/act)
+  is taken in the saves' folder (GetMlcPath's RedirectSaves, the save list's scan), and the emulated
+  /vol/storage_mlc01/usr/save/ is a mount of its own over the MLC's, which FSC takes first (the deepest
+  mount node wins, fsc_lookupPath).
+- keys.txt, otp.bin and seeprom.bin: GetSystemFilePath.
+- The graphic packs: GetGraphicPacksPath, each pack still named graphicPacks/... (its path in that
+  folder), so the packs settings.xml turns on stay on.
+---
+ src/Cafe/Account/Account.cpp          |  4 ++--
+ src/Cafe/CafeSystem.cpp               |  6 ++++++
+ src/Cafe/Filesystem/FST/KeyCache.cpp  |  2 +-
+ src/Cafe/GraphicPack/GraphicPack2.cpp |  6 ++++--
+ src/Cafe/IOSU/legacy/iosu_crypto.cpp  |  8 ++++----
+ src/Cafe/TitleList/SaveList.cpp       |  3 ++-
+ src/config/ActiveSettings.cpp         | 21 +++++++++++++++++++++
+ src/config/ActiveSettings.h           | 12 +++++++++++-
+ 8 files changed, 51 insertions(+), 11 deletions(-)
+
+diff --git a/src/Cafe/Account/Account.cpp b/src/Cafe/Account/Account.cpp
+index b3e1915..57dcc5f 100644
+--- a/src/Cafe/Account/Account.cpp
++++ b/src/Cafe/Account/Account.cpp
+@@ -437,7 +437,7 @@ OnlineValidator Account::ValidateOnlineFiles() const
+ {
+ 	OnlineValidator result{};
+ 	
+-	const auto otp = ActiveSettings::GetUserDataPath("otp.bin");
++	const auto otp = ActiveSettings::GetSystemFilePath("otp.bin");
+ 	if (!fs::exists(otp))
+ 		result.otp = OnlineValidator::FileState::Missing;
+ 	else if (fs::file_size(otp) != 1024)
+@@ -445,7 +445,7 @@ OnlineValidator Account::ValidateOnlineFiles() const
+ 	else
+ 		result.otp = OnlineValidator::FileState::Ok;
+ 	
+-	const auto seeprom = ActiveSettings::GetUserDataPath("seeprom.bin");
++	const auto seeprom = ActiveSettings::GetSystemFilePath("seeprom.bin");
+ 	if (!fs::exists(seeprom))
+ 		result.seeprom = OnlineValidator::FileState::Missing;
+ 	else if (fs::file_size(seeprom) != 512)
+diff --git a/src/Cafe/CafeSystem.cpp b/src/Cafe/CafeSystem.cpp
+index 6e6504a..995fc51 100644
+--- a/src/Cafe/CafeSystem.cpp
++++ b/src/Cafe/CafeSystem.cpp
+@@ -677,10 +677,16 @@ namespace CafeSystem
+         const auto mlc = ActiveSettings::GetMlcPath();
+         FSCDeviceHostFS_Mount("/cemuBossStorage/", _pathToUtf8(mlc / "usr/boss/"), FSC_PRIORITY_BASE);
+         FSCDeviceHostFS_Mount("/vol/storage_mlc01/", _pathToUtf8(mlc / ""), FSC_PRIORITY_BASE);
++        // PS5: the saves in a folder of their own (ActiveSettings::SetPS5Folders), mounted deeper, which a
++        // lookup takes first
++        if (const fs::path saves = ActiveSettings::GetSavePath(); saves != mlc / "usr/save")
++            FSCDeviceHostFS_Mount("/vol/storage_mlc01/usr/save/", _pathToUtf8(saves / ""), FSC_PRIORITY_BASE);
+     }
+ 
+     void UnmountBaseDirectories()
+     {
++        if (ActiveSettings::GetSavePath() != ActiveSettings::GetMlcPath() / "usr/save")
++            fsc_unmount("/vol/storage_mlc01/usr/save/", FSC_PRIORITY_BASE);
+         fsc_unmount("/vol/storage_mlc01/", FSC_PRIORITY_BASE);
+         fsc_unmount("/cemuBossStorage/", FSC_PRIORITY_BASE);
+     }
+diff --git a/src/Cafe/Filesystem/FST/KeyCache.cpp b/src/Cafe/Filesystem/FST/KeyCache.cpp
+index 423d8d6..631c2a1 100644
+--- a/src/Cafe/Filesystem/FST/KeyCache.cpp
++++ b/src/Cafe/Filesystem/FST/KeyCache.cpp
+@@ -60,7 +60,7 @@ void KeyCache_Prepare()
+ 	sKeyCachePrepared = true;
+ 	g_keyCache.clear();
+ 	// load keys
+-	auto keysPath = ActiveSettings::GetUserDataPath("keys.txt");
++	auto keysPath = ActiveSettings::GetSystemFilePath("keys.txt");
+ 	FileStream* fs_keys = FileStream::openFile2(keysPath);
+ 	if( !fs_keys )
+ 	{
+diff --git a/src/Cafe/GraphicPack/GraphicPack2.cpp b/src/Cafe/GraphicPack/GraphicPack2.cpp
+index 6aecabd..122160d 100644
+--- a/src/Cafe/GraphicPack/GraphicPack2.cpp
++++ b/src/Cafe/GraphicPack/GraphicPack2.cpp
+@@ -96,7 +96,7 @@ void GraphicPack2::LoadGraphicPack(fs::path graphicPackPath)
+ void GraphicPack2::LoadAll()
+ {
+ 	std::error_code ec;
+-	fs::path basePath = ActiveSettings::GetUserDataPath("graphicPacks");
++	fs::path basePath = ActiveSettings::GetGraphicPacksPath();
+ 	for (fs::recursive_directory_iterator it(basePath, ec); it != end(it); ++it)
+ 	{
+ 		if (!it->is_directory(ec))
+@@ -591,7 +591,9 @@ bool GraphicPack2::Reload()
+ 
+ std::string GraphicPack2::GetNormalizedPathString() const
+ {
+-	return _pathToUtf8(MakeRelativePath(ActiveSettings::GetUserDataPath(), GetRulesPath()).lexically_normal());
++	// PS5: named as in Cemu's own folder (graphicPacks/...) wherever the port keeps the packs, so the ones turned on
++	// in settings.xml stay on
++	return _pathToUtf8((fs::path("graphicPacks") / MakeRelativePath(ActiveSettings::GetGraphicPacksPath(), GetRulesPath())).lexically_normal());
+ }
+ 
+ bool GraphicPack2::ContainsTitleId(uint64_t title_id) const
+diff --git a/src/Cafe/IOSU/legacy/iosu_crypto.cpp b/src/Cafe/IOSU/legacy/iosu_crypto.cpp
+index a4f7543..8c30aa4 100644
+--- a/src/Cafe/IOSU/legacy/iosu_crypto.cpp
++++ b/src/Cafe/IOSU/legacy/iosu_crypto.cpp
+@@ -553,7 +553,7 @@ void iosuCrypto_loadSSLCertificates()
+ void iosuCrypto_init()
+ {
+ 	// load OTP dump
+-	if (std::ifstream otp_file(ActiveSettings::GetUserDataPath("otp.bin"), std::ifstream::in | std::ios::binary); otp_file.is_open())
++	if (std::ifstream otp_file(ActiveSettings::GetSystemFilePath("otp.bin"), std::ifstream::in | std::ios::binary); otp_file.is_open())
+ 	{
+ 		otp_file.seekg(0, std::ifstream::end);
+ 		const auto length = otp_file.tellg();
+@@ -576,7 +576,7 @@ void iosuCrypto_init()
+ 		hasOtpMem = false;
+ 	}
+ 
+-	if (std::ifstream seeprom_file(ActiveSettings::GetUserDataPath("seeprom.bin"), std::ifstream::in | std::ios::binary); seeprom_file.is_open())
++	if (std::ifstream seeprom_file(ActiveSettings::GetSystemFilePath("seeprom.bin"), std::ifstream::in | std::ios::binary); seeprom_file.is_open())
+ 	{
+ 		seeprom_file.seekg(0, std::ifstream::end);
+ 		const auto length = seeprom_file.tellg();
+@@ -620,13 +620,13 @@ sint32 iosuCrypt_checkRequirementsForOnlineMode(std::string& additionalErrorInfo
+ {
+ 	std::error_code ec;
+ 	// check if otp.bin is present
+-	const auto otp_file = ActiveSettings::GetUserDataPath("otp.bin");
++	const auto otp_file = ActiveSettings::GetSystemFilePath("otp.bin");
+ 	if(!fs::exists(otp_file, ec))
+ 		return IOS_CRYPTO_ONLINE_REQ_OTP_MISSING;
+ 	if(fs::file_size(otp_file, ec) != 1024)
+ 		return IOS_CRYPTO_ONLINE_REQ_OTP_CORRUPTED;
+ 	// check if seeprom.bin is present
+-	const auto seeprom_file = ActiveSettings::GetUserDataPath("seeprom.bin");
++	const auto seeprom_file = ActiveSettings::GetSystemFilePath("seeprom.bin");
+ 	if (!fs::exists(seeprom_file, ec))
+ 		return IOS_CRYPTO_ONLINE_REQ_SEEPROM_MISSING;
+ 	if (fs::file_size(seeprom_file, ec) != 512)
+diff --git a/src/Cafe/TitleList/SaveList.cpp b/src/Cafe/TitleList/SaveList.cpp
+index d0c0e3e..bb0bbc2 100644
+--- a/src/Cafe/TitleList/SaveList.cpp
++++ b/src/Cafe/TitleList/SaveList.cpp
+@@ -1,6 +1,7 @@
+ #include "SaveList.h"
+ #include <charconv>
+ #include <util/helpers/helpers.h>
++#include "config/ActiveSettings.h"
+ 
+ std::mutex sSLMutex;
+ fs::path sSLMLCPath;
+@@ -64,7 +65,7 @@ void CafeSaveList::RefreshThreadWorker()
+ 	fs::path mlcPath = sSLMLCPath;
+ 	sSLMutex.unlock();
+ 	std::error_code ec;
+-	for (auto it_titleHigh : fs::directory_iterator(mlcPath / "usr/save", ec))
++	for (auto it_titleHigh : fs::directory_iterator(ActiveSettings::RedirectSaves(mlcPath / "usr/save"), ec))
+ 	{
+ 		if(!it_titleHigh.is_directory(ec))
+ 			continue;
+diff --git a/src/config/ActiveSettings.cpp b/src/config/ActiveSettings.cpp
+index 97dccce..0340440 100644
+--- a/src/config/ActiveSettings.cpp
++++ b/src/config/ActiveSettings.cpp
+@@ -305,6 +305,27 @@ bool ActiveSettings::IsCommandLineMlcPath()
+ 	return LaunchSettings::GetMLCPath().has_value();
+ }
+ 
++void ActiveSettings::SetPS5Folders(const fs::path& saves, const fs::path& system, const fs::path& graphicPacks)
++{
++	s_save_path = saves;
++	s_system_path = system;
++	s_graphic_packs_path = graphicPacks;
++}
++
++fs::path ActiveSettings::RedirectSaves(const fs::path& path)
++{
++	if (s_save_path.empty())
++		return path;
++	const fs::path relative = path.lexically_relative(GetMlcPath());
++	auto part = relative.begin();
++	if (part == relative.end() || *part != "usr" || ++part == relative.end() || *part != "save")
++		return path;
++	fs::path redirected = s_save_path;
++	for (++part; part != relative.end(); ++part)
++		redirected /= *part;
++	return redirected;
++}
++
+ fs::path ActiveSettings::GetDefaultMLCPath()
+ {
+ 	return GetUserDataPath("mlc01");
+diff --git a/src/config/ActiveSettings.h b/src/config/ActiveSettings.h
+index 19cce79..4f45ef0 100644
+--- a/src/config/ActiveSettings.h
++++ b/src/config/ActiveSettings.h
+@@ -57,7 +57,16 @@ public:
+ 	[[nodiscard]] static fs::path GetMlcPath();
+ 
+ 	template <typename ...TArgs>
+-	[[nodiscard]] static fs::path GetMlcPath(TArgs&&... args){ return GetPath(GetMlcPath(), std::forward<TArgs>(args)...); };
++	[[nodiscard]] static fs::path GetMlcPath(TArgs&&... args){ return RedirectSaves(GetPath(GetMlcPath(), std::forward<TArgs>(args)...)); };
++	// PS5 (Playtendeux's one folder): the saves (the MLC's usr/save, the accounts with them), the console's own
++	// files (keys.txt, otp.bin, seeprom.bin) and the graphic packs, each in a folder the port gives; empty, where
++	// Cemu keeps them. Set once, before Init
++	static void SetPS5Folders(const fs::path& saves, const fs::path& system, const fs::path& graphicPacks);
++	// A path in the MLC's usr/save, in the saves' folder; any other as it is
++	[[nodiscard]] static fs::path RedirectSaves(const fs::path& path);
++	[[nodiscard]] static fs::path GetSavePath() { return s_save_path.empty() ? GetPath(GetMlcPath(), "usr/save") : s_save_path; }
++	[[nodiscard]] static fs::path GetSystemFilePath(std::string_view name) { return s_system_path.empty() ? GetUserDataPath(name) : s_system_path / name; }
++	[[nodiscard]] static fs::path GetGraphicPacksPath() { return s_graphic_packs_path.empty() ? GetUserDataPath("graphicPacks") : s_graphic_packs_path; }
+ 	static bool IsCustomMlcPath();
+ 	static bool IsCommandLineMlcPath();
+ 
+@@ -73,6 +82,7 @@ private:
+ 	inline static fs::path s_data_path;
+ 	inline static fs::path s_executable_filename; // cemu.exe
+ 	inline static fs::path s_mlc_path;
++	inline static fs::path s_save_path, s_system_path, s_graphic_packs_path;
+ 
+ public:
+ 	// can be called before Init

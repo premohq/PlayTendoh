@@ -86,7 +86,7 @@ namespace
 
 int main(int argc, char** argv)
 {
-	std::string root = "/data/ps5cemu";
+	std::string root = "/data/playtendeux";
 	std::vector<std::string> passed;
 	const std::vector<std::string> arguments = Arguments(argc, argv);
 	for (size_t i = 0; i < arguments.size(); i++)
@@ -150,7 +150,7 @@ int main(int argc, char** argv)
 
 	// quit: PS5-ECAM's own launcher
 	const char* back[] = {"--own-launcher", nullptr};
-	Note("back to Playtendoh: LoadExec", sceSystemServiceLoadExec(eboot.c_str(), back));
+	Note("back to Playtendeux: LoadExec", sceSystemServiceLoadExec(eboot.c_str(), back));
 	for (;;)
 		sceKernelUsleep(100000);
 }

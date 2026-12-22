@@ -160,12 +160,16 @@ namespace ps5ingame3ds
 	bool TakeUndoRequest();
 
 	// The same page's amiibo and cheats. From the game's loop: the amiibo files (names in
-	// /data/ps5cemu/amiibo), the game's cheats (name, on) and what came of the last request; for it,
+	// /data/playtendeux/amiibo), the game's cheats (name, on) and what came of the last request; for it,
 	// what the menu asked for, once.
 	void SetExtras(const std::vector<std::string>& amiibo, const std::vector<std::pair<std::string, bool>>& cheats);
 	void SetExtrasMessage(const std::string& message);
 	// A libretro core's game: whether the page has Cheats (its core takes them); after Start
 	void SetCheatsShown(bool shown);
+	// The GBA's e-Reader cartridge in a libretro core: the page's e-Reader cards (names in
+	// /data/playtendeux/ereader; shown false for every other game) and what came of the last scan; after Start
+	void SetCards(bool shown, const std::vector<std::string>& cards);
+	void SetCardMessage(const std::string& message);
 	struct ExtrasRequest
 	{
 		enum Kind
@@ -174,6 +178,7 @@ namespace ps5ingame3ds
 			Amiibo,		  // scan amiibo[index]
 			RemoveAmiibo,
 			Cheat,		  // turn cheats[index] on or off
+			Card,		  // give the e-Reader cards[index] (SetCards)
 		} kind = None;
 		int index = 0;
 	};
@@ -184,7 +189,7 @@ namespace ps5ingame3ds
 	// top row first; empty for none), and where the screens are on a width x height picture.
 	// tr: the 3DS borders' names (artwork around the screens)
 	constexpr const char* kBorderNames[] = {ps5lang::TrMarkC("border", "None"), ps5lang::TrMarkC("border", "Midnight"),
-		ps5lang::TrMarkC("border", "Waves"), ps5lang::TrMarkC("border", "Aurora"), ps5lang::TrMarkC("border", "Shell"), "Playtendoh"};
+		ps5lang::TrMarkC("border", "Waves"), ps5lang::TrMarkC("border", "Aurora"), ps5lang::TrMarkC("border", "Shell"), "Playtendeux"};
 	constexpr int kBorderCount = (int)std::size(kBorderNames);
 	struct ScreenRect
 	{

@@ -1,0 +1,3038 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:58:05 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: core moved to Lichii nx2
+ d17f0eee8b
+
+From c363fafe26 (22 Nov) to d17f0eee8b (27 Nov, 81 commits: 17 crash/hang fixes, 5 memory, 9 shader translator, 10 rendering, 5 performance). Dropped as upstream: core 0145-0149 (identical) and 0150 (#2464; our part of the layer now in 0124). Refreshed for the new core: 0016, 0096, 0114, 0116 (the Image constructor's unscaled image made on demand, inside upstream's rebuilt constructor), 0120 (layer uploads on upstream's compact-layer path), 0124, 0143. tools/prepare-vulkan-port.py: pick() for anchors upstream rewrote (sparse image creation #2459, the buffer collector's trigger with #2465's else, the multi-range buffer trace after #2517); works on both cores. Rehearsed in a scratch tree: the live core equals it, the compile tree builds with no error, and the generated port files keep all our lines and drop no new upstream line.
+---
+ Eglantine                                     |    2 +-
+ tools/check-gpu-sync-stop.py                  |    1 +
+ .../0016-integer-add-overflow.patch           |   10 +-
+ .../0096-ps5-nup-cache-gives-back.patch       |   17 +-
+ ...hout-index-buffer-memory-is-left-out.patch |   18 +-
+ ...-targets-without-their-unscaled-copy.patch |   78 +-
+ ...t-memory-go-back-to-the-dirty-layers.patch |   88 +-
+ ...-images-made-when-a-frame-needs-them.patch |   51 +-
+ ...ps5-rescale-targets-that-stay-scaled.patch |   20 +-
+ ...nted-buffers-released-through-fences.patch | 1209 -----------------
+ ...3d-gradient-immediate-inputs-guarded.patch |   50 -
+ ...async-unswizzle-cooldown-initialised.patch |   15 -
+ ...mages-kept-through-their-delete-tick.patch |  399 ------
+ ...i-no-repeated-shutdown-when-stopping.patch |  156 ---
+ ...-smaa-and-fsr3-present-images-shared.patch |  396 ------
+ tools/prepare-vulkan-port.py                  |   50 +-
+ 16 files changed, 175 insertions(+), 2385 deletions(-)
+ delete mode 100644 tools/eglantine-patches/0145-lichii-presented-buffers-released-through-fences.patch
+ delete mode 100644 tools/eglantine-patches/0146-lichii-3d-gradient-immediate-inputs-guarded.patch
+ delete mode 100644 tools/eglantine-patches/0147-lichii-async-unswizzle-cooldown-initialised.patch
+ delete mode 100644 tools/eglantine-patches/0148-lichii-retired-images-kept-through-their-delete-tick.patch
+ delete mode 100644 tools/eglantine-patches/0149-lichii-no-repeated-shutdown-when-stopping.patch
+ delete mode 100644 tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch
+
+diff --git a/Eglantine b/Eglantine
+index c363faf..d17f0ee 160000
+--- a/Eglantine
++++ b/Eglantine
+@@ -1 +1 @@
+-Subproject commit c363fafe26195ae6861e2ffa8de4050c0c2ba490
++Subproject commit d17f0eee8befc4de714c16dcd47c9aa1fdbd941b
+diff --git a/tools/check-gpu-sync-stop.py b/tools/check-gpu-sync-stop.py
+index 81c6222..078465d 100644
+--- a/tools/check-gpu-sync-stop.py
++++ b/tools/check-gpu-sync-stop.py
+@@ -30,6 +30,7 @@ struct GPU {
+  bool sync_requests_stopped{},sync_requests_dropped{},is_async=true; // the port's, Lichii's
+  std::atomic_bool shutting_down{};
+  std::atomic<u64> current_sync_fence{};u64 last_sync_fence{};
++ std::atomic<u64> requested_sync_fence{}; // Lichii's lock-free copy of last_sync_fence for TickWork
+  Worker gpu_thread;
+ '''+methods+r'''
+ };
+diff --git a/tools/eglantine-patches/0016-integer-add-overflow.patch b/tools/eglantine-patches/0016-integer-add-overflow.patch
+index cde2338..68c36f8 100644
+--- a/tools/eglantine-patches/0016-integer-add-overflow.patch
++++ b/tools/eglantine-patches/0016-integer-add-overflow.patch
+@@ -1,8 +1,8 @@
+ diff --git a/src/shader_recompiler/backend/glsl/emit_glsl_integer.cpp b/src/shader_recompiler/backend/glsl/emit_glsl_integer.cpp
+-index c3f0e504f6..8d7a76b0b0 100644
++index d9935381fa..eab12d0119 100644
+ --- a/src/shader_recompiler/backend/glsl/emit_glsl_integer.cpp
+ +++ b/src/shader_recompiler/backend/glsl/emit_glsl_integer.cpp
+-@@ -45,7 +45,7 @@ void EmitIAdd32(EmitContext& ctx, IR::Inst& inst, std::string_view a, std::strin
++@@ -44,7 +44,7 @@ void EmitIAdd32(EmitContext& ctx, IR::Inst& inst, std::string_view a, std::strin
+          constexpr u32 s32_max{static_cast<u32>((std::numeric_limits<s32>::max)())};
+          const auto sub_a{fmt::format("{}u-{}", s32_max, a)};
+          const auto positive_result{fmt::format("int({})>int({})", b, sub_a)};
+@@ -12,10 +12,10 @@ index c3f0e504f6..8d7a76b0b0 100644
+          overflow->Invalidate();
+      }
+ diff --git a/src/shader_recompiler/backend/spirv/emit_spirv_integer.cpp b/src/shader_recompiler/backend/spirv/emit_spirv_integer.cpp
+-index 7c9a233fb8..44a1a419e2 100644
++index 7417b759cf..207b767448 100644
+ --- a/src/shader_recompiler/backend/spirv/emit_spirv_integer.cpp
+ +++ b/src/shader_recompiler/backend/spirv/emit_spirv_integer.cpp
+-@@ -50,7 +50,8 @@ Id EmitIAdd32(EmitContext& ctx, IR::Inst* inst, Id a, Id b) {
++@@ -46,7 +46,8 @@ Id EmitIAdd32(EmitContext& ctx, IR::Inst* inst, Id a, Id b) {
+          const Id sub_a{ctx.OpISub(ctx.U32[1], ctx.Const(s32_max), a)};
+  
+          const Id positive_test{ctx.OpSGreaterThan(ctx.U1, b, sub_a)};
+@@ -24,4 +24,4 @@ index 7c9a233fb8..44a1a419e2 100644
+ +        const Id negative_test{ctx.OpSLessThan(ctx.U1, b, negative_limit)};
+          const Id carry_flag{ctx.OpSelect(ctx.U1, is_positive, positive_test, negative_test)};
+          overflow->SetDefinition(carry_flag);
+-         overflow->Invalidate();
++     }
+diff --git a/tools/eglantine-patches/0096-ps5-nup-cache-gives-back.patch b/tools/eglantine-patches/0096-ps5-nup-cache-gives-back.patch
+index 7198c31..ef9e5fc 100644
+--- a/tools/eglantine-patches/0096-ps5-nup-cache-gives-back.patch
++++ b/tools/eglantine-patches/0096-ps5-nup-cache-gives-back.patch
+@@ -1,17 +1,18 @@
+ The NUP decompression caches can be measured and asked for memory back: eden_nup_cache_held() and eden_nup_cache_trim(want) (the app trims while the PS5's shared pool is short), which drops decoded files no open file reads, least recently used first. EDEN_NUP_CACHE_MIB (16 or more) sets a smaller cap on the PS5; unset, 512 MiB as before.
+ 
+ diff --git a/src/core/file_sys/nup_container.cpp b/src/core/file_sys/nup_container.cpp
++index d99fd36e25..9b5b3e01e2 100644
+ --- a/src/core/file_sys/nup_container.cpp
+ +++ b/src/core/file_sys/nup_container.cpp
+-@@ -7,6 +7,7 @@
+- #include <atomic>
++@@ -8,6 +8,7 @@
++ #include <chrono>
+  #include <condition_variable>
+  #include <cstddef>
+ +#include <cstdlib>
+  #include <cstring>
+  #include <list>
+  #include <map>
+-@@ -16,6 +17,7 @@
++@@ -17,6 +18,7 @@
+  #include <span>
+  #include <string_view>
+  #include <unordered_map>
+@@ -19,7 +20,7 @@ diff --git a/src/core/file_sys/nup_container.cpp b/src/core/file_sys/nup_contain
+  
+  #include <fmt/format.h>
+  #include <openssl/evp.h>
+-@@ -276,6 +278,29 @@
++@@ -362,6 +364,29 @@ struct NupDecompressCache {
+          spill_decoders.remove(&member);
+      }
+  
+@@ -49,9 +50,9 @@ diff --git a/src/core/file_sys/nup_container.cpp b/src/core/file_sys/nup_contain
+      /// Stops charging a member's decoder once it is freed.
+      void ReleaseDecoder(std::size_t file_index, const NupMember& member) {
+          std::scoped_lock lock{mutex};
+-@@ -520,6 +545,43 @@
+- 
+- } // namespace
++@@ -622,6 +647,43 @@ u64 NupContainer::CurrentProcessIdForSpills() {
++     return CurrentProcessId();
++ }
+  
+ +// Every container's cache, for the two calls below: a cache keeps up to its cap (512 MiB by
+ +// default) of decompressed files for the whole session, and on the PS5, where the game, the GPU and
+@@ -93,7 +94,7 @@ diff --git a/src/core/file_sys/nup_container.cpp b/src/core/file_sys/nup_contain
+  bool NupContainer::IsNupFile(const VirtualFile& file) {
+      if (file == nullptr || file->GetSize() < SuperblockSize) {
+          return false;
+-@@ -533,6 +595,17 @@
++@@ -635,6 +697,17 @@ NupContainer::NupContainer(VirtualFile file_, std::size_t memory_cache_cap,
+                             std::filesystem::path spill_dir_)
+      : file(std::move(file_)), cache(std::make_shared<NupDecompressCache>()) {
+      cache->cap = memory_cache_cap;
+diff --git a/tools/eglantine-patches/0114-ps5-draw-without-index-buffer-memory-is-left-out.patch b/tools/eglantine-patches/0114-ps5-draw-without-index-buffer-memory-is-left-out.patch
+index c200301..a0b1aa5 100644
+--- a/tools/eglantine-patches/0114-ps5-draw-without-index-buffer-memory-is-left-out.patch
++++ b/tools/eglantine-patches/0114-ps5-draw-without-index-buffer-memory-is-left-out.patch
+@@ -1,10 +1,10 @@
+ A draw whose index buffer the device has no memory for is left out (GraphicsPipeline's configure fails, as for a draw without a pipeline) instead of ending the session: UpdateIndexBuffer finds it through FindBindingBuffer (0104), leaves the index binding empty, marks it dirty so the next draw asks again, and TakeRefusedIndexBuffer tells the pipeline before it binds anything. Ocarina of Time ended loading Castle Town on the PS5 on a 13 KiB index range (0111's log named UpdateIndexBuffer), with the shared 12 GiB full.
+ 
+ diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
+-index 7737fb0e55..e819f7c3b7 100644
++index 58b950253d..ffaf62625e 100644
+ --- a/src/video_core/buffer_cache/buffer_cache.h
+ +++ b/src/video_core/buffer_cache/buffer_cache.h
+-@@ -3229,10 +3229,20 @@ void BufferCache<P>::UpdateIndexBuffer() {
++@@ -3370,10 +3370,20 @@ void BufferCache<P>::UpdateIndexBuffer() {
+          channel_state->index_buffer = NULL_BINDING;
+          return;
+      }
+@@ -27,7 +27,7 @@ index 7737fb0e55..e819f7c3b7 100644
+  }
+  
+ diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
+-index ca55e5105c..3e7dc46c79 100644
++index ceefc075c0..3c3b93fad4 100644
+ --- a/src/video_core/buffer_cache/buffer_cache_base.h
+ +++ b/src/video_core/buffer_cache/buffer_cache_base.h
+ @@ -20,6 +20,7 @@
+@@ -38,7 +38,7 @@ index ca55e5105c..3e7dc46c79 100644
+  #include <vector>
+  
+  #include "common/container/unordered_map.h"
+-@@ -411,6 +412,11 @@ public:
++@@ -415,6 +416,11 @@ public:
+                                                         ObtainBufferSynchronize sync_info,
+                                                         ObtainBufferOperation post_op);
+  
+@@ -50,8 +50,8 @@ index ca55e5105c..3e7dc46c79 100644
+      /// With `allow_refused`, a buffer the device has no memory for is {nullptr, 0} (the caller
+      /// leaves out what it was for) instead of an exception.
+      [[nodiscard]] std::pair<Buffer*, u32> ObtainCPUBuffer(DAddr gpu_addr, u32 size,
+-@@ -940,6 +946,7 @@ private:
+-     std::array<GeometrySync, NUM_VERTEX_BUFFERS + 1> geometry_syncs{};
++@@ -976,6 +982,7 @@ private:
++     std::array<SingleRangeMemo, 64> single_ranges{};
+      /// Counts DeleteBuffer calls: a buffer id older than this count may have been freed or reused.
+      u64 buffer_deletions = 0;
+ +    bool index_buffer_refused = false; ///< UpdateIndexBuffer found no memory (TakeRefusedIndexBuffer)
+@@ -59,10 +59,10 @@ index ca55e5105c..3e7dc46c79 100644
+      /// every 10 s, and each creation of 64 MiB or more with the line that asked for it.
+      struct CreateTrace {
+ diff --git a/src/video_core/renderer_vulkan/vk_graphics_pipeline.cpp b/src/video_core/renderer_vulkan/vk_graphics_pipeline.cpp
+-index 7469bdf951..682b8d5da6 100644
++index 5abe87c32d..dfc1e1f2d1 100644
+ --- a/src/video_core/renderer_vulkan/vk_graphics_pipeline.cpp
+ +++ b/src/video_core/renderer_vulkan/vk_graphics_pipeline.cpp
+-@@ -1392,6 +1392,9 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed, std::optional<PreparedBind
++@@ -1393,6 +1393,9 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed, std::optional<PreparedBind
+          Profile::Scope scope{Profile::Zone::UpdateBuffers};
+          const BufferArena::SideScope side;
+          buffer_cache.UpdateGraphicsBuffers(is_indexed);
+@@ -72,7 +72,7 @@ index 7469bdf951..682b8d5da6 100644
+          buffer_cache.BindHostGeometryBuffers(is_indexed);
+      }
+  
+-@@ -1559,6 +1562,9 @@ bool GraphicsPipeline::ConfigureDelta(bool is_indexed, std::optional<PreparedBin
++@@ -1569,6 +1572,9 @@ bool GraphicsPipeline::ConfigureDelta(bool is_indexed, std::optional<PreparedBin
+          Profile::Scope scope{Profile::Zone::UpdateBuffers};
+          const BufferArena::SideScope side;
+          buffer_cache.UpdateGraphicsBuffers(is_indexed);
+diff --git a/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch b/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch
+index 63198fd..55af834 100644
+--- a/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch
++++ b/tools/eglantine-patches/0116-ps5-rescaled-render-targets-without-their-unscaled-copy.patch
+@@ -1,10 +1,10 @@
+ Rescaled render targets hold their scaled image only, ported from Lichii PR #267 by RsMan-Dev (8e8cdbc343 "vulkan: make the unscaled image of a new render target only when needed" and 761b33240f "vulkan: free the unscaled image once the scaled one holds the contents"; the PR was closed unmerged, these two had no bug reported). A rescaled image kept its 1x image beside the scaled one, so below 1x memory went up (Ocarina of Time at 0.75x on the PS5, 18 Nov). Now a new 2D render target with nothing to take from another image starts scaled (ImageInfo::scaled_only, Image::StartScaled), and a plain 2D image gives its 1x image up once the scaled one holds the contents (freed when the GPU is done, TextureCacheRuntime::DestroyWhenIdle); upload, download and going back to 1x make it again. Changed from the PR for this pin and the PS5: no image pool (MakeImage without its pool arguments); not for images the blit helper scales (its cached views would outlive the 1x image); a 1x image that cannot be made again leaves ScaleDown false and RefreshContents puts the image back (core 0102), and the collector keeps such an image (headless/vulkan_gc_downloads.inc); render-target insertion is UpdateRenderTargets' clearing or drawing scope; the texture cache still counts the 1x image as if made (its collector marks unchanged, and nothing drifts). No change at 1x, where nothing is rescaled.
+ 
+ diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.cpp b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+-index 62eb89fc24..e5ae7fa565 100644
++index 12b42387f4..62bb07c811 100644
+ --- a/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+ +++ b/src/video_core/renderer_vulkan/vk_texture_cache.cpp
+-@@ -1147,6 +1147,33 @@ void TryTransformSwizzleIfNeeded(PixelFormat format, std::array<SwizzleSource, 4
++@@ -1164,6 +1164,33 @@ void TryTransformSwizzleIfNeeded(PixelFormat format, std::array<SwizzleSource, 4
+      return VK_FORMAT_R32_UINT;
+  }
+  
+@@ -38,7 +38,7 @@ index 62eb89fc24..e5ae7fa565 100644
+  void BlitScale(Scheduler& scheduler, VkImage src_image, VkImage dst_image, const ImageInfo& info,
+                 VkImageAspectFlags aspect_mask, const Settings::ResolutionScalingInfo& resolution,
+                 bool up_scaling = true) {
+-@@ -3162,7 +3189,14 @@ void TextureCacheRuntime::ReleaseMsaaScratchImage(VkImage image) {
++@@ -3183,7 +3210,14 @@ void TextureCacheRuntime::ReleaseMsaaScratchImage(VkImage image) {
+      }
+  }
+  
+@@ -53,19 +53,25 @@ index 62eb89fc24..e5ae7fa565 100644
+      // Descriptor allocation/capture can submit between the copy and the draw. Retire at the
+      // frame boundary, after all consuming draws, rather than using the copy's submission tick.
+      for (auto& snapshot : color_feedback_snapshots) {
+-@@ -3218,7 +3252,10 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
+-              VAddr cpu_addr_)
+-     : VideoCommon::ImageBase(info_, gpu_addr_, cpu_addr_), scheduler{&runtime_.scheduler},
+-       runtime{&runtime_},
+--      original_image(MakeImage(runtime_.device, runtime_.memory_allocator,
+-+      original_pending(info_.scaled_only && !UsesSparseLayers(runtime_.device, info_, gpu_addr_) &&
+-+                       !UsesSparseTiles(runtime_.device, info_, gpu_addr_) &&
+-+                       !IsUnwrittenSparse(runtime_.device, info_, gpu_addr_)),
+-+      original_image(original_pending ? vk::Image{} : MakeImage(runtime_.device, runtime_.memory_allocator,
+-                                TrimmedHostInfo(runtime_.device, info, host_level_offset),
+-                                IsHugeAstcArray(runtime_.device, info) ||
+-                                        IsUnevenMipRgba8Astc(runtime_.device, info)
+-@@ -3293,9 +3330,17 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
++@@ -3255,9 +3289,14 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
++                          sparse, aliased, true);
++     };
++     const ImageInfo host = TrimmedHostInfo(device, info, host_level_offset);
++-    original_image = make(host, layered || sparse_tiles || unwritten,
++-                          sparse_tiles && SparseTilesModeOf(device) == SparseTilesMode::Aliased);
++-    if (original_image.IsUnbacked()) {
+++    // EglantinePS5: a render target only ever drawn scaled makes its unscaled image when something
+++    // needs it (MakeOriginalImage), not now.
+++    original_pending = info.scaled_only && !layered && !sparse_tiles && !unwritten;
+++    if (!original_pending) {
+++        original_image = make(host, layered || sparse_tiles || unwritten,
+++                              sparse_tiles && SparseTilesModeOf(device) == SparseTilesMode::Aliased);
+++    }
+++    if (!original_pending && original_image.IsUnbacked()) {
++         if (layered && InitSparseLayers()) {
++             flags |= ImageFlagBits::Unbacked | ImageFlagBits::SparseLayers;
++         } else if (sparse_tiles && InitSparseTiles()) {
++@@ -3333,9 +3372,17 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
+          flags |= VideoCommon::ImageFlagBits::Converted;
+          flags |= VideoCommon::ImageFlagBits::CostlyLoad;
+      }
+@@ -84,16 +90,16 @@ index 62eb89fc24..e5ae7fa565 100644
+      current_image = &Image::original_image;
+      const s32 host_levels =
+          static_cast<s32>(HostMipCount(info)) - static_cast<s32>(host_level_offset);
+-@@ -3460,7 +3505,7 @@ void Image::UploadMemory(VkBuffer buffer, VkDeviceSize offset,
++@@ -3500,7 +3547,7 @@ void Image::UploadMemory(VkBuffer buffer, VkDeviceSize offset,
+      scheduler->RequestOutsideRenderPassOperationContext();
+      auto vk_copies = TransformBufferImageCopies(copies, offset, aspect_mask);
+      const VkBuffer src_buffer = buffer;
+ -    const VkImage vk_image = *original_image;
+ +    const VkImage vk_image = *OriginalImage();
+      const VkImageAspectFlags vk_aspect_mask = aspect_mask;
+-     const bool was_initialized = std::exchange(initialized, true);
+- 
+-@@ -3501,6 +3546,8 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
++     const bool compact = True(flags & ImageFlagBits::CompactLayers);
++     if (compact) {
++@@ -3545,6 +3592,8 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
+              return;
+      }
+  
+@@ -102,7 +108,7 @@ index 62eb89fc24..e5ae7fa565 100644
+      if (!original_image) {
+          LOG_CRITICAL(Render_Vulkan, "Missing image at download: gpu={:#x}, cpu={:#x}, type={}, format={}, flags={:#x}, size={}, dimensions={}x{}",
+                       gpu_addr, cpu_addr, static_cast<u32>(info.type), static_cast<u32>(info.format),
+-@@ -3670,7 +3717,7 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
++@@ -3714,7 +3763,7 @@ void Image::DownloadMemory(std::span<VkBuffer> buffers_span, std::span<size_t> o
+                  TransformBufferImageCopies(copies, offsets_span[index], aspect_mask));
+          }
+          scheduler->RequestOutsideRenderPassOperationContext();
+@@ -111,7 +117,7 @@ index 62eb89fc24..e5ae7fa565 100644
+                             aspect_mask_ = aspect_mask, vk_copies](vk::CommandBuffer cmdbuf) {
+              const VkImageMemoryBarrier read_barrier{
+                  .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+-@@ -4427,6 +4474,62 @@ bool Image::IsRescaled() const noexcept {
++@@ -4471,6 +4520,62 @@ bool Image::IsRescaled() const noexcept {
+      return True(flags & ImageFlagBits::Rescaled);
+  }
+  
+@@ -173,8 +179,8 @@ index 62eb89fc24..e5ae7fa565 100644
+ +
+  bool Image::ScaleUp(bool ignore) {
+      const auto& resolution = runtime->resolution;
+-     if (!resolution.active) {
+-@@ -4458,9 +4561,17 @@ bool Image::ScaleUp(bool ignore) {
++     if (!resolution.active || True(flags & ImageFlagBits::CompactLayers)) {
++@@ -4502,9 +4607,17 @@ bool Image::ScaleUp(bool ignore) {
+          scaled_image = MakeImage(runtime->device, runtime->memory_allocator, scaled_info,
+                                   runtime->ViewFormats(info.format));
+          ignore = false;
+@@ -192,7 +198,7 @@ index 62eb89fc24..e5ae7fa565 100644
+          return true;
+      }
+      if (aspect_mask == 0) {
+-@@ -4472,8 +4583,11 @@ bool Image::ScaleUp(bool ignore) {
++@@ -4516,8 +4629,11 @@ bool Image::ScaleUp(bool ignore) {
+              return false;
+          }
+      } else {
+@@ -205,7 +211,7 @@ index 62eb89fc24..e5ae7fa565 100644
+      return true;
+  }
+  
+-@@ -4486,6 +4600,10 @@ bool Image::ScaleDown(bool ignore) {
++@@ -4530,6 +4646,10 @@ bool Image::ScaleDown(bool ignore) {
+          return false;
+      }
+      ASSERT(info.type != ImageType::Linear);
+@@ -216,7 +222,7 @@ index 62eb89fc24..e5ae7fa565 100644
+      flags &= ~ImageFlagBits::Rescaled;
+      current_image = &Image::original_image;
+      if (ignore) {
+-@@ -4501,7 +4619,7 @@ bool Image::ScaleDown(bool ignore) {
++@@ -4545,7 +4665,7 @@ bool Image::ScaleDown(bool ignore) {
+              return false;
+          }
+      } else {
+@@ -226,7 +232,7 @@ index 62eb89fc24..e5ae7fa565 100644
+      return true;
+  }
+ diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.h b/src/video_core/renderer_vulkan/vk_texture_cache.h
+-index 535d884ba1..1d042f4d66 100644
++index 1a48ad1def..5465beb767 100644
+ --- a/src/video_core/renderer_vulkan/vk_texture_cache.h
+ +++ b/src/video_core/renderer_vulkan/vk_texture_cache.h
+ @@ -112,6 +112,10 @@ public:
+@@ -329,10 +335,10 @@ index f896d33e5c..8fc5278515 100644
+      bool forced_flushed = false;
+      bool dma_downloaded = false;
+ diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
+-index d01a77cb37..f8ba2bd565 100644
++index 7d21ea6abe..3a838e6e48 100644
+ --- a/src/video_core/texture_cache/texture_cache.h
+ +++ b/src/video_core/texture_cache/texture_cache.h
+-@@ -3723,6 +3723,15 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
++@@ -3792,6 +3792,15 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
+              UntrackImage(image, image_id);
+          }
+      };
+@@ -348,7 +354,7 @@ index d01a77cb37..f8ba2bd565 100644
+      bool refused = false;
+      const bool chunked = UploadInChunks(image, refused);
+      if (refused) {
+-@@ -4858,8 +4867,19 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++@@ -4958,8 +4967,19 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
+              }
+          }
+      }
+@@ -368,17 +374,17 @@ index d01a77cb37..f8ba2bd565 100644
+      if constexpr (requires(const Image& image) { image.OutOfMemory(); }) {
+          if (slot_images[new_image_id].OutOfMemory()) {
+              // Left out of the cache: lookups see no image (a null view) and make it again once
+-@@ -4875,6 +4895,9 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++@@ -4975,6 +4995,9 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
+          }
+      }
+      Image& new_image = slot_images[new_image_id];
+ +    if (started_scaled) {
+ +        total_used_memory += GetScaledImageSizeBytes(new_image);
+ +    }
+- 
+-     new_image.allocation_tick = frame_tick;
+-     {
+-@@ -5036,7 +5059,7 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
++     if (can_rescale && True(new_image.flags & ImageFlagBits::CompactLayers)) {
++         can_rescale = false;
++         for (const auto& copy : join_copies_to_do) {
++@@ -5146,7 +5169,7 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
+  
+      if (can_rescale) {
+          ScaleUp(new_image);
+diff --git a/tools/eglantine-patches/0120-ps5-layer-uploads-without-memory-go-back-to-the-dirty-layers.patch b/tools/eglantine-patches/0120-ps5-layer-uploads-without-memory-go-back-to-the-dirty-layers.patch
+index 69c3431..ff5f21c 100644
+--- a/tools/eglantine-patches/0120-ps5-layer-uploads-without-memory-go-back-to-the-dirty-layers.patch
++++ b/tools/eglantine-patches/0120-ps5-layer-uploads-without-memory-go-back-to-the-dirty-layers.patch
+@@ -1,13 +1,14 @@
+ TextureCache::UploadLayers (sparse layered images and images uploaded by layer): layers that find no memory, for the host scratch a layer is read into or for their staging buffer, go back to the image's dirty layers (and the image to CpuModified), to be uploaded the next time it is used, as a whole image's refused upload goes back (core 0102, Lichii #2290). The scratch is grown before the read when a layer is not one span, outside the noexcept read: Mario Kart World on the PS5 (20 Nov, at 0.75x after race 2) ended in std::terminate reading one 85 MiB layer of an 8192x8192x68 array, with the heap unable to grow (as at 04:47 that morning).
+ 
+ diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
+-index 31e7123..4f3469e 100644
++index 3a838e6e48..600a61c1fb 100644
+ --- a/src/video_core/texture_cache/texture_cache.h
+ +++ b/src/video_core/texture_cache/texture_cache.h
+-@@ -3895,38 +3895,71 @@ void TextureCache<P>::UploadLayers(Image& image, std::span<const u32> layers) {
++@@ -4138,7 +4138,22 @@ void TextureCache<P>::UploadLayers(Image& image, std::span<const u32> layers) {
+              }
+              return;
+          }
++-        if (False(image.flags & ImageFlagBits::AcceleratedUpload)) {
+ +        // EglantinePS5: layers that find no memory (host scratch, staging) go back to the image's
+ +        // dirty layers, to be uploaded the next time it is used, as a whole image's upload goes
+ +        // back (core 0102, Lichii #2290): Mario Kart World on the PS5 ended reading one 85 MiB layer
+@@ -23,66 +24,29 @@ index 31e7123..4f3469e 100644
+ +            image.flags |= ImageFlagBits::CpuModified;
+ +            NoteHostOutOfMemory("upload", image);
+ +        };
+-         if (False(image.flags & ImageFlagBits::AcceleratedUpload)) {
+--            // Plain formats: each layer unswizzled on its own into its layer of the image.
+--            ImageInfo layer_info = image.info;
+--            layer_info.resources.layers = 1;
+--            const size_t layer_size = CalculateUnswizzledSizeBytes(layer_info);
+--            auto staging = runtime.UploadStagingBuffer(layer_size * layers.size());
+--            std::vector<BufferImageCopy> copies;
+--            for (size_t i = 0; i < layers.size(); ++i) {
+--                const GPUVAddr layer_addr = image.gpu_addr + u64{layers[i]} * image.info.layer_stride;
+--                Tegra::Memory::GpuGuestMemory<u8, Tegra::Memory::GuestMemoryFlags::UnsafeRead>
+--                    swizzle_data(*gpu_memory, layer_addr, image.info.layer_stride,
+--                                 &swizzle_data_buffer);
+--                auto layer_copies =
+--                    UnswizzleImage(*gpu_memory, layer_addr, layer_info, swizzle_data,
+--                                   staging.mapped_span.subspan(i * layer_size, layer_size));
+--                for (BufferImageCopy copy : layer_copies) {
+--                    copy.buffer_offset += i * layer_size;
+--                    copy.image_subresource.base_layer = static_cast<s32>(layers[i]);
+--                    copies.push_back(copy);
+-+            try {
+-+                // Plain formats: each layer unswizzled on its own into its layer of the image.
+-+                ImageInfo layer_info = image.info;
+-+                layer_info.resources.layers = 1;
+-+                const size_t layer_size = CalculateUnswizzledSizeBytes(layer_info);
+-+                auto staging = runtime.UploadStagingBuffer(layer_size * layers.size());
+-+                std::vector<BufferImageCopy> copies;
+-+                for (size_t i = 0; i < layers.size(); ++i) {
+-+                    const GPUVAddr layer_addr =
+-+                        image.gpu_addr + u64{layers[i]} * image.info.layer_stride;
+-+                    // EglantinePS5: grown here when the layer is not one span, where a refusal can be
+-+                    // answered: the read below fills it in a noexcept function.
+-+                    if (gpu_memory->GetSpan(layer_addr, image.info.layer_stride) == nullptr) {
+-+                        swizzle_data_buffer.resize_destructive(image.info.layer_stride);
+-+                    }
+-+                    Tegra::Memory::GpuGuestMemory<u8, Tegra::Memory::GuestMemoryFlags::UnsafeRead>
+-+                        swizzle_data(*gpu_memory, layer_addr, image.info.layer_stride,
+-+                                     &swizzle_data_buffer);
+-+                    auto layer_copies =
+-+                        UnswizzleImage(*gpu_memory, layer_addr, layer_info, swizzle_data,
+-+                                       staging.mapped_span.subspan(i * layer_size, layer_size));
+-+                    for (BufferImageCopy copy : layer_copies) {
+-+                        copy.buffer_offset += i * layer_size;
+-+                        copy.image_subresource.base_layer = static_cast<s32>(layers[i]);
+-+                        copies.push_back(copy);
+-+                    }
+-                 }
+-+                image.UploadMemory(staging, copies);
+-+                ++images_uploaded;
+-+                uploaded_bytes += u64{image.info.layer_stride} * layers.size();
+-+                ++layer_uploads;
+-+                return;
+-+            } catch (const std::exception&) {
+-+                put_back();
+-+                return;
+-             }
+--            image.UploadMemory(staging, copies);
+--            ++images_uploaded;
+--            uploaded_bytes += u64{image.info.layer_stride} * layers.size();
+--            ++layer_uploads;
+--            return;
+++        if (False(image.flags & ImageFlagBits::AcceleratedUpload)) try {
++             // Plain formats: each layer unswizzled on its own into its layer of the image.
++             ImageInfo layer_info = image.info;
++             layer_info.resources.layers = 1;
++@@ -4159,6 +4174,11 @@ void TextureCache<P>::UploadLayers(Image& image, std::span<const u32> layers) {
++             for (size_t i = 0; i < layers.size(); ++i) {
++                 const GPUVAddr layer_addr =
++                     image.gpu_addr + u64{layers[i]} * image.info.layer_stride + mip_offset;
+++                // EglantinePS5: grown here when the layer is not one span, where a refusal can be
+++                // answered: the read below fills it in a noexcept function.
+++                if (gpu_memory->GetSpan(layer_addr, upload_stride) == nullptr) {
+++                    swizzle_data_buffer.resize_destructive(upload_stride);
+++                }
++                 Tegra::Memory::GpuGuestMemory<u8, Tegra::Memory::GuestMemoryFlags::UnsafeRead>
++                     swizzle_data(*gpu_memory, layer_addr, upload_stride, &swizzle_data_buffer);
++                 auto layer_copies =
++@@ -4176,12 +4196,22 @@ void TextureCache<P>::UploadLayers(Image& image, std::span<const u32> layers) {
++             uploaded_bytes += u64{upload_stride} * layers.size();
++             ++layer_uploads;
++             return;
+++        } catch (const std::exception&) {
+++            put_back();
+++            return;
+          }
+          // Each layer's mip chain from the first level the host keeps on (as UploadImageContents).
+          auto uploads = FullUploadSwizzles(image.info);
+diff --git a/tools/eglantine-patches/0124-ps5-presentation-images-made-when-a-frame-needs-them.patch b/tools/eglantine-patches/0124-ps5-presentation-images-made-when-a-frame-needs-them.patch
+index 4ac9afe..407233b 100644
+--- a/tools/eglantine-patches/0124-ps5-presentation-images-made-when-a-frame-needs-them.patch
++++ b/tools/eglantine-patches/0124-ps5-presentation-images-made-when-a-frame-needs-them.patch
+@@ -1,13 +1,16 @@
+ The present layer makes its raw images (one a frame at the framebuffer's size) and their staging buffer (as large again) for the first frame the rasterizer cannot give as a texture, and lets them go after 600 frames in a row it could; and makes the anti-aliasing pass's images (FXAA or SMAA, at render size) for the first frame that pass draws, which a frame the game anti-aliased or upscaled itself skips. Made up front they held 128 + 128 + 112 MiB of the PS5's 12 GiB in Mario Kart World, which draws through the rasterizer, while the game ran out of memory (20 Nov). RefreshResources keys on resource_ticks instead of the raw images, and ReleaseRawImages lets the views go with the images.
+ 
++On Lichii nx2 d17f0eee8b this also carries what was core 0150 here (Lichii #2464, SMAA and FSR 3 present images shared, merged with this patch: raw images stay ours, the unused CreateRawImage left out): upstream has #2464 now, and this patch is our part of the layer on top of it.
++
+ diff --git a/src/video_core/renderer_vulkan/present/layer.cpp b/src/video_core/renderer_vulkan/present/layer.cpp
+-index aeb637c..9a6d830 100644
++index 559c7645c1..44eb15794d 100644
+ --- a/src/video_core/renderer_vulkan/present/layer.cpp
+ +++ b/src/video_core/renderer_vulkan/present/layer.cpp
+-@@ -121,7 +121,14 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
++@@ -121,8 +121,14 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
+      };
+  
+      if (!use_accelerated) {
++-        CreateRawImage(device, framebuffer, image_index);
+ +        accelerated_frames = 0;
+ +        EnsureRawImages(device, framebuffer);
+          UpdateRawImage(framebuffer, image_index);
+@@ -19,7 +22,7 @@ index aeb637c..9a6d830 100644
+      }
+  
+      VkImage source_image = texture_info ? texture_info->image : *raw_images[image_index];
+-@@ -146,6 +153,7 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
++@@ -147,6 +153,7 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
+      // FXAA or SMAA on top of NVIDIA DLSS's image only blurs it.
+      const bool anti_aliased = already_upscaled || (texture_info && texture_info->anti_aliased);
+      if (!anti_aliased && !hdr_output) {
+@@ -27,18 +30,30 @@ index aeb637c..9a6d830 100644
+          if (auto* fxaa = std::get_if<FXAA>(&anti_alias)) {
+              fxaa->Draw(device, scheduler, image_index, &source_image, &source_image_view);
+          } else if (auto* smaa = std::get_if<SMAA>(&anti_alias)) {
+-@@ -216,7 +224,6 @@ void Layer::CreateStagingBuffer(const Device& device, const Tegra::FramebufferCo
++@@ -216,28 +223,20 @@ void Layer::CreateStagingBuffer(const Device& device, const Tegra::FramebufferCo
++ }
+  
+  void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig& framebuffer) {
+-     const auto format = GetFormat(framebuffer);
++-    // Made on first use (CreateRawImage): only framebuffers the texture cache lacks need one.
+ -    resource_ticks.resize(image_count);
+++    const auto format = GetFormat(framebuffer);
+      raw_images.resize(image_count);
+      raw_image_views.resize(image_count);
+- 
+-@@ -227,9 +234,15 @@ void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig
+-     }
+  }
+  
++-void Layer::CreateRawImage(const Device& device, const Tegra::FramebufferConfig& framebuffer,
++-                           size_t image_index) {
++-    if (raw_images[image_index]) {
++-        return;
++-    }
++-    const auto format = GetFormat(framebuffer);
++-    auto image =
++-        CreateWrappedImage(memory_allocator, {framebuffer.width, framebuffer.height}, format);
++-    auto view = CreateWrappedImageView(device, image, format);
++-    raw_images[image_index] = std::move(image);
++-    raw_image_views[image_index] = std::move(view);
++-}
++-
+ +// EglantinePS5: the raw images (one a frame, at the framebuffer's size) and their staging buffer (as
+ +// large again) are made for the first frame the rasterizer cannot give as a texture
+ +// (EnsureRawImages), and the anti-aliasing pass's images for the first frame it draws
+@@ -52,7 +67,7 @@ index aeb637c..9a6d830 100644
+          return;
+      }
+  
+-@@ -239,15 +252,28 @@ void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfi
++@@ -247,15 +246,28 @@ void Layer::RefreshResources(const Device& device, const Tegra::FramebufferConfi
+      anti_alias.emplace<std::monostate>();
+  
+      ReleaseRawImages();
+@@ -85,20 +100,16 @@ index aeb637c..9a6d830 100644
+  
+      const VkExtent2D render_area{
+          .width = Settings::values.resolution_info.ScaleUp(raw_width),
+-@@ -312,6 +338,7 @@ void Layer::ReleaseRawImages() {
+-     for (const u64 tick : resource_ticks) {
+-         scheduler.Wait(tick);
+-     }
+-+    raw_image_views.clear();
+-     raw_images.clear();
+-     buffer.reset();
+- }
+ diff --git a/src/video_core/renderer_vulkan/present/layer.h b/src/video_core/renderer_vulkan/present/layer.h
+-index ab02040..3ca0908 100644
++index d12f3e9814..3ca0908a03 100644
+ --- a/src/video_core/renderer_vulkan/present/layer.h
+ +++ b/src/video_core/renderer_vulkan/present/layer.h
+-@@ -71,7 +71,12 @@ private:
++@@ -69,11 +69,14 @@ private:
++     void CreateDescriptorSets(const Device& device, VkDescriptorSetLayout layout);
++     void CreateStagingBuffer(const Device& device, const Tegra::FramebufferConfig& framebuffer);
+      void CreateRawImages(const Device& device, const Tegra::FramebufferConfig& framebuffer);
++-    void CreateRawImage(const Device& device, const Tegra::FramebufferConfig& framebuffer,
++-                        size_t image_index);
+  
+      void RefreshResources(const Device& device, const Tegra::FramebufferConfig& framebuffer);
+ +    /// EglantinePS5: the raw images and their staging buffer, made for the first frame that needs
+@@ -110,7 +121,7 @@ index ab02040..3ca0908 100644
+  #ifdef HAS_RESHADE
+      void SetPostProcessPass(const Device& device, bool is_applet);
+  #endif
+-@@ -112,6 +117,7 @@ private:
++@@ -114,6 +117,7 @@ private:
+      VkExtent2D post_process_extent{};
+  #endif
+      std::vector<u64> resource_ticks{};
+diff --git a/tools/eglantine-patches/0143-ps5-rescale-targets-that-stay-scaled.patch b/tools/eglantine-patches/0143-ps5-rescale-targets-that-stay-scaled.patch
+index 0b97b06..0021c84 100644
+--- a/tools/eglantine-patches/0143-ps5-rescale-targets-that-stay-scaled.patch
++++ b/tools/eglantine-patches/0143-ps5-rescale-targets-that-stay-scaled.patch
+@@ -1,7 +1,7 @@
+ A pass whose render targets cannot all be scaled is drawn at 1x, and RescaleRenderTargets scales its targets down without looking at the answer. A scaled target goes back to 1x through its unscaled image, which Lichii's scaled_only images give up and make again on use (PR #267); with no memory for it, ScaleDown says no and the target stays scaled. The pass then lands in the top-left part of it, and it is read as scaled afterwards: the picture stretched by 1/scale. Ocarina of Time at 0.75x, 23 Nov: the top-left three quarters of the scene enlarged 1.33x, in the same seconds as three 1440x810 unscaled images refused. The unscaled images are now made first. When one cannot be, the pass is drawn scaled if all its targets still are (the unscaled images made for the others are given back), else without the targets that stay scaled, as an image with no memory is (a null view, looked up again at the next draw). A refusal is asked again once a frame, not every draw. EDEN_RESCALE_STUCK log lines (eden_log) say which; EDEN_RESCALE_STUCK=old draws as before.
+ 
+ diff --git a/src/video_core/renderer_vulkan/vk_texture_cache.h b/src/video_core/renderer_vulkan/vk_texture_cache.h
+-index 1d042f4..8eab874 100644
++index 5465beb767..b3887741a1 100644
+ --- a/src/video_core/renderer_vulkan/vk_texture_cache.h
+ +++ b/src/video_core/renderer_vulkan/vk_texture_cache.h
+ @@ -646,6 +646,12 @@ public:
+@@ -18,10 +18,10 @@ index 1d042f4..8eab874 100644
+      [[nodiscard]] bool HasOriginalImage() const noexcept {
+          return static_cast<bool>(original_image);
+ diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
+-index 47d8a77..a761fc7 100644
++index 58b8575c52..2af6009b6e 100644
+ --- a/src/video_core/texture_cache/texture_cache.h
+ +++ b/src/video_core/texture_cache/texture_cache.h
+-@@ -2305,6 +2305,36 @@ void TextureCache<P>::SynchronizeComputeDescriptors(const ComputePools& pools) {
++@@ -2325,6 +2325,36 @@ void TextureCache<P>::SynchronizeComputeDescriptors(const ComputePools& pools) {
+      }
+  }
+  
+@@ -58,15 +58,15 @@ index 47d8a77..a761fc7 100644
+  template <class P>
+  bool TextureCache<P>::RescaleRenderTargets() {
+      auto& flags = maxwell3d->dirty.flags;
+-@@ -2312,6 +2342,7 @@ bool TextureCache<P>::RescaleRenderTargets() {
++@@ -2332,6 +2362,7 @@ bool TextureCache<P>::RescaleRenderTargets() {
+      bool rescaled = false;
+      std::array<ImageId, NUM_RT> tmp_color_images{};
+      ImageId tmp_depth_image{};
+ +    bool targets_left_out = false; // EglantinePS5: targets that stayed scaled sat this pass out
+-     do {
+-         flags[Dirty::RenderTargets] = false;
+- 
+-@@ -2372,19 +2403,111 @@ bool TextureCache<P>::RescaleRenderTargets() {
++     const auto& clip = maxwell3d->regs.surface_clip;
++     const bool clip_moved = UsePaddedTargetWidths() &&
++                             render_target_clip.Update(clip.x.Value() + clip.width.Value());
++@@ -2395,19 +2426,111 @@ bool TextureCache<P>::RescaleRenderTargets() {
+              }
+          } else {
+              rescaled = false;
+@@ -185,10 +185,10 @@ index 47d8a77..a761fc7 100644
+          if (image_id != CORRUPT_ID) {
+              Image& image = slot_images[image_id];
+ diff --git a/src/video_core/texture_cache/texture_cache_base.h b/src/video_core/texture_cache/texture_cache_base.h
+-index 8c8db6b..8204009 100644
++index af1730bd61..41ab1860da 100644
+ --- a/src/video_core/texture_cache/texture_cache_base.h
+ +++ b/src/video_core/texture_cache/texture_cache_base.h
+-@@ -414,6 +414,9 @@ public:
++@@ -424,6 +424,9 @@ public:
+      /// Updates the Render Targets if they can be rescaled
+      /// @retval True if the Render Targets have been rescaled.
+      bool RescaleRenderTargets();
+diff --git a/tools/eglantine-patches/0145-lichii-presented-buffers-released-through-fences.patch b/tools/eglantine-patches/0145-lichii-presented-buffers-released-through-fences.patch
+deleted file mode 100644
+index c01c01d..0000000
+--- a/tools/eglantine-patches/0145-lichii-presented-buffers-released-through-fences.patch
++++ /dev/null
+@@ -1,1209 +0,0 @@
+-Upstream Lichii beaf9c350d, "nx2: release presented buffers through fences once composited and due (#1640)" (zortos293/Lichii nx2, 2026-11-22), taken as it is: our core stays pinned at c363fafe26 and takes the crash and memory fixes on our paths as patches.
+-
+-diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+-index 50715e2..649170c 100644
+---- a/src/core/CMakeLists.txt
+-+++ b/src/core/CMakeLists.txt
+-@@ -1087,6 +1087,7 @@ add_library(core STATIC
+-     hle/service/nx2_video_input_queue.h
+-     hle/service/nx2_image_layout.h
+-     hle/service/nx2_present_pacer.h
+-+    hle/service/nx2_present_queue.h
+-     hle/service/nx2_video_ready.h
+-     hle/service/services.cpp
+-     hle/service/services.h
+-diff --git a/src/core/hle/service/nvdrv/core/syncpoint_manager.cpp b/src/core/hle/service/nvdrv/core/syncpoint_manager.cpp
+-index 0c9a9a1..f606e32 100644
+---- a/src/core/hle/service/nvdrv/core/syncpoint_manager.cpp
+-+++ b/src/core/hle/service/nvdrv/core/syncpoint_manager.cpp
+-@@ -46,13 +46,22 @@ u32 SyncpointManager::FindFreeSyncpoint() {
+-             return i;
+-         }
+-     }
+--    ASSERT_MSG(false, "Failed to find a free syncpoint!");
+-     return 0;
+- }
+- 
+- u32 SyncpointManager::AllocateSyncpoint(bool client_managed) {
+-+    const auto id = TryAllocateSyncpoint(client_managed);
+-+    ASSERT_MSG(id.has_value(), "Failed to find a free syncpoint!");
+-+    return id.value_or(0);
+-+}
+-+
+-+std::optional<u32> SyncpointManager::TryAllocateSyncpoint(bool client_managed) {
+-     std::lock_guard lock(reservation_lock);
+--    return ReserveSyncpoint(FindFreeSyncpoint(), client_managed);
+-+    const u32 id = FindFreeSyncpoint();
+-+    if (id == 0) {
+-+        return std::nullopt;
+-+    }
+-+    return ReserveSyncpoint(id, client_managed);
+- }
+- 
+- void SyncpointManager::FreeSyncpoint(u32 id) {
+-diff --git a/src/core/hle/service/nvdrv/core/syncpoint_manager.h b/src/core/hle/service/nvdrv/core/syncpoint_manager.h
+-index efb9dd5..16b42be 100644
+---- a/src/core/hle/service/nvdrv/core/syncpoint_manager.h
+-+++ b/src/core/hle/service/nvdrv/core/syncpoint_manager.h
+-@@ -6,6 +6,7 @@
+- #include <array>
+- #include <atomic>
+- #include <mutex>
+-+#include <optional>
+- 
+- #include "common/common_types.h"
+- #include "core/hle/service/nvdrv/nvdata.h"
+-@@ -51,6 +52,9 @@ public:
+-      */
+-     u32 AllocateSyncpoint(bool client_managed);
+- 
+-+    /// Reserves a free nonzero ID, or reports exhaustion without changing reservations.
+-+    std::optional<u32> TryAllocateSyncpoint(bool client_managed);
+-+
+-     /**
+-      * @url
+-      * https://github.com/Jetson-TX1-AndroidTV/android_kernel_jetson_tx1_hdmi_primary/blob/8f74a72394efb871cb3f886a3de2998cd7ff2990/drivers/gpu/host1x/syncpt.c#L259
+-diff --git a/src/core/hle/service/nx2_gsv.h b/src/core/hle/service/nx2_gsv.h
+-index 9d0fe25..efcbaec 100644
+---- a/src/core/hle/service/nx2_gsv.h
+-+++ b/src/core/hle/service/nx2_gsv.h
+-@@ -20,6 +20,7 @@
+- #include <limits>
+- #include <atomic>
+- #include <deque>
+-+#include <functional>
+- #include <map>
+- #include <optional>
+- #include <memory>
+-@@ -88,6 +89,7 @@
+- #include "core/hle/service/nx2_movie_clock.h"
+- #include "core/hle/service/nx2_video_input_queue.h"
+- #include "core/hle/service/nx2_present_pacer.h"
+-+#include "core/hle/service/nx2_present_queue.h"
+- #include "core/hle/service/nx2_video_ready.h"
+- #include "core/hle/service/sm/sm.h"
+- #include "core/hle/service/server_manager.h"
+-@@ -2044,6 +2046,8 @@ public:
+-     }
+- 
+-     ~INx2Vi2Session() override {
+-+        // Wake waits on outstanding releases before their syncpoint returns to nvdrv.
+-+        m_releases.reset();
+-         // The display stops starting frames for this session's events; other sessions keep
+-         // theirs.
+-         VideoCore::HostVsync::RemoveListener(m_vsync.get());
+-@@ -2063,7 +2067,7 @@ public:
+-         for (auto* event : m_events) {
+-             m_context.CloseEvent(event);
+-         }
+--        // The interval belonged to this session's presents (PaceToVblank).
+-+        // The interval belonged to this session's presents (PresentInterval).
+-         Tegra::g_nx2_guest_frame_interval_ns.store(0, std::memory_order_relaxed);
+-     }
+- 
+-@@ -2073,8 +2077,8 @@ private:
+-     }
+- 
+-     // 229(u64 client token, u32 slot, u32 image, ...fences): result, u64 mask of buffer slots the
+--    // client may acquire next, four zero words. Nothing is shown yet; every slot is handed back
+--    // at once (changes.patch's default mask is 0x7fff).
+-+    // client may acquire next (changes.patch's default mask is 0x7fff), then the presented
+-+    // buffer's release fence (~syncpoint, 0, value, 0), or four zero words when it is free now.
+-     void PresentClientBuffer(HLERequestContext& ctx) {
+-         const auto* w = ctx.CommandBuffer();
+-         ++m_presents;
+-@@ -2153,9 +2157,32 @@ private:
+-         m_previous_fence_id = ~w[22];
+-         m_previous_fence_value = w[24];
+-         const auto waited = std::chrono::steady_clock::now();
+--        Composite(w[5], ~w[22], w[24], w[7], w[8]);
+-+        const auto pacing = PresentInterval(w[12], ctx.GetThread().GetOwnerProcess());
+-+        // With this frame's fence reached, return before its deadline and release the buffer
+-+        // through a fence instead. Not on a wait that can return with the frame unfinished, and
+-+        // not with timestamp recorders, which record after the pacing as before. Single-core
+-+        // keeps the blocking path and its tick-based speed limiter.
+-+        const bool queueable =
+-+            system.IsMulticore() && frames_ahead == 0 && (w[18] & 0xf) == 0 &&
+-+            (~w[22] >= 192 ||
+-+             system.Host1x().GetSyncpointManager().IsReadyGuest(~w[22], w[24]));
+-+        std::optional<Nx2PresentReleases::Release> release;
+-+        std::chrono::steady_clock::time_point hold_until{};
+-+        if (queueable) {
+-+            release = QueueRelease(pacing, hold_until);
+-+        }
+-+        if (!Composite(w[5], ~w[22], w[24], w[7], w[8],
+-+                       release ? release->on_composited : std::function<void()>{}) &&
+-+            release) {
+-+            // Nothing will read the image.
+-+            release->on_composited();
+-+        }
+-         const auto composited = std::chrono::steady_clock::now();
+--        PaceToVblank(w[12], ctx.GetThread().GetOwnerProcess());
+-+        if (!release) {
+-+            PaceToVblank(pacing);
+-+        } else if (composited < hold_until) {
+-+            SleepFor(std::chrono::duration_cast<std::chrono::nanoseconds>(hold_until - composited));
+-+        }
+-         const auto paced = std::chrono::steady_clock::now();
+-         if (const u32 recorder = w[18] & 0xf; recorder != 0) {
+-             m_recorded_ticks[recorder - 1] = system.CoreTiming().GetClockTicks();
+-@@ -2237,14 +2264,77 @@ private:
+-         }
+-         constexpr u64 AvailableSlots = 0x7fff;
+-         TipcReplyWords(ctx, {static_cast<u32>(AvailableSlots),
+--                             static_cast<u32>(AvailableSlots >> 32), 0, 0, 0, 0});
+-+                             static_cast<u32>(AvailableSlots >> 32),
+-+                             release ? ~release->id : 0U, 0, release ? release->value : 0U, 0});
+-+    }
+-+
+-+    struct PresentPacing {
+-+        std::chrono::nanoseconds interval;
+-+        bool capped; ///< #2178's cap for an otherwise unpaced game
+-+    };
+-+
+-+    /**
+-+     * Queues this present's release fence in place of holding it until its deadline: the buffer is
+-+     * released once the deadline has passed and the renderer composited it. A present still holds
+-+     * until the previous release's deadline (`hold_until`), so a game cycling any number of buffer
+-+     * slots stays at most one frame ahead of the pacing. Returns nothing to keep the blocking
+-+     * path: under #2178's cap, which holds every present, or when no release can be queued.
+-+     */
+-+    std::optional<Nx2PresentReleases::Release> QueueRelease(
+-+        const std::optional<PresentPacing>& pacing,
+-+        std::chrono::steady_clock::time_point& hold_until) {
+-+        if (pacing && pacing->capped) {
+-+            return std::nullopt;
+-+        }
+-+        if (!m_releases) {
+-+            m_releases.emplace(
+-+                system.CoreTiming(), system.Host1x().GetSyncpointManager(),
+-+                [this]() -> std::optional<u32> {
+-+                    const auto service =
+-+                        system.ServiceManager().GetService<Nvidia::NVDRV>("nvdrv", false);
+-+                    if (!service) {
+-+                        return std::nullopt;
+-+                    }
+-+                    m_release_module = service->GetModule();
+-+                    return m_release_module->GetContainer().GetSyncpointManager()
+-+                        .TryAllocateSyncpoint(true);
+-+                },
+-+                [this](u32 id) {
+-+                    m_release_module->GetContainer().GetSyncpointManager().FreeSyncpoint(id);
+-+                });
+-+        }
+-+        hold_until = std::chrono::steady_clock::now() + m_releases->RunAhead();
+-+        // Deadlines keep the pacer's interval and catch-up; CoreTiming has another epoch, so the
+-+        // queue gets the time left.
+-+        Nx2PresentPacer pacer{m_present_pacer};
+-+        std::chrono::nanoseconds wait{};
+-+        bool reset = false;
+-+        if (pacing) {
+-+            const auto now = std::chrono::steady_clock::now();
+-+            const auto step = pacer.Advance(now, pacing->interval);
+-+            wait = std::chrono::duration_cast<std::chrono::nanoseconds>(step.deadline - now);
+-+            reset = step.reset;
+-+        }
+-+        auto release = m_releases->Queue(wait);
+-+        if (release) {
+-+            m_present_pacer = pacer;
+-+            if (Common::DkbFrameTrace::Enabled()) {
+-+                m_frame_trace.deadline_reset = reset;
+-+            }
+-+        }
+-+        return release;
+-     }
+- 
+-+    // Release fences of queued presents; m_release_module holds the nvdrv allocator of their
+-+    // syncpoint.
+-+    std::shared_ptr<Nvidia::Module> m_release_module;
+-+    std::optional<Nx2PresentReleases> m_releases;
+-+
+-     // The console's compositor frees a buffer only once its frame's GPU fence has passed, which
+--    // is what keeps a game from running ahead of the GPU. This reply always reports every buffer
+--    // free, so pace the game here instead: wait (bounded, in case the GPU waits on the CPU) until
+--    // Eden's GPU thread has processed the frame. Otherwise the game laps the GPU thread and
+--    // rewrites command memory it hasn't read yet.
+-+    // is what keeps a game from running ahead of the GPU. This reply reports every buffer free or
+-+    // releases it once composited, so pace the game here instead: wait (bounded, in case the GPU
+-+    // waits on the CPU) until Eden's GPU thread has processed the frame. Otherwise the game laps
+-+    // the GPU thread and rewrites command memory it hasn't read yet.
+-     u32 m_wait_timeouts{};
+-     struct PresentStats {
+-         long long frame_us{}, fence_us{}, composite_us{}, pace_us{}, max_fence_us{};
+-@@ -2504,8 +2594,9 @@ private:
+-     }
+- 
+-     /**
+--     * Holds this present until the next vblank its word asks for, or for longer when an FPS limit
+--     * (the setting, or EDEN_NX2_FPS_LIMIT) is below that rate.
+-+     * Returns the interval to hold presents to: the vblank the present word asks for, or longer
+-+     * when an FPS limit (the setting, or EDEN_NX2_FPS_LIMIT) is below that rate. Nothing when
+-+     * presents are not paced.
+-      *
+-      * Fire Emblem: Fortune's Weave sends 0x1003c during its boot logos and 0x2003c (two vblanks
+-      * per frame, 30 fps) after; paced at every vblank it ran at double speed.
+-@@ -2514,7 +2605,7 @@ private:
+-      * @param timing  Present word 12: (swap interval << 16) | refresh rate.
+-      * @param process Owning process, for the Mario Kart World dynamic FPS case; may be null.
+-      */
+--    void PaceToVblank(u32 timing, const Kernel::KProcess* process) {
+-+    std::optional<PresentPacing> PresentInterval(u32 timing, const Kernel::KProcess* process) {
+-         const bool trace = Common::DkbFrameTrace::Enabled();
+-         if (trace) {
+-             if (m_frame_trace.previous_word && *m_frame_trace.previous_word != timing) {
+-@@ -2580,7 +2671,7 @@ private:
+-         }
+-         if (!speed_limited && fps_limit == 0 && unpaced_cap == 0) {
+-             Tegra::g_nx2_guest_frame_interval_ns.store(0, std::memory_order_relaxed);
+--            return;
+-+            return std::nullopt;
+-         }
+-         if (timing != std::exchange(m_swap_word, timing)) {
+-             LOG_INFO(Service,
+-@@ -2601,27 +2692,38 @@ private:
+-         if (trace) {
+-             m_frame_trace.target_ms = std::chrono::duration<double, std::milli>(interval).count();
+-         }
+-+        return PresentPacing{interval, unpaced_cap != 0};
+-+    }
+-+
+-+    /// Holds this present until its deadline from the pacer.
+-+    void PaceToVblank(const std::optional<PresentPacing>& pacing) {
+-+        if (!pacing) {
+-+            return;
+-+        }
+-         const auto now = std::chrono::steady_clock::now();
+--        const auto pacing = m_present_pacer.Advance(now, interval);
+-+        const auto step = m_present_pacer.Advance(now, pacing->interval);
+-+        if (Common::DkbFrameTrace::Enabled()) {
+-+            m_frame_trace.deadline_reset = step.reset;
+-+        }
+-+        if (now < step.deadline) {
+-+            SleepFor(std::chrono::duration_cast<std::chrono::nanoseconds>(step.deadline - now));
+-+        }
+-+    }
+-+
+-+    // Sleeps this service thread in the guest kernel. It runs on guest core 3, and a host sleep
+-+    // held that core for the whole wait: game threads scheduled there ran only between presents
+-+    // (Fortune's Weave's loader read one RomFS block per frame).
+-+    void SleepFor(std::chrono::nanoseconds wait) {
+-+        const bool trace = Common::DkbFrameTrace::Enabled();
+-+        const auto sleep_start = trace ? std::chrono::steady_clock::now()
+-+                                       : std::chrono::steady_clock::time_point{};
+-+        static_cast<void>(Kernel::GetCurrentThread(kernel).Sleep(
+-+            kernel, kernel.HardwareTimer().GetTick() + wait.count() + 2));
+-         if (trace) {
+--            m_frame_trace.deadline_reset = pacing.reset;
+--        }
+--        if (now < pacing.deadline) {
+--            // Sleep this service thread in the guest kernel. It runs on guest core 3, and a host
+--            // sleep held that core for the whole wait: game threads scheduled there ran only
+--            // between presents (Fortune's Weave's loader read one RomFS block per frame).
+--            const auto wait =
+--                std::chrono::duration_cast<std::chrono::nanoseconds>(pacing.deadline - now);
+--            const auto sleep_start = trace ? std::chrono::steady_clock::now()
+--                                           : std::chrono::steady_clock::time_point{};
+--            static_cast<void>(Kernel::GetCurrentThread(kernel).Sleep(
+--                kernel, kernel.HardwareTimer().GetTick() + wait.count() + 2));
+--            if (trace) {
+--                m_frame_trace.sleep_requested_ms =
+--                    std::chrono::duration<double, std::milli>(wait).count();
+--                m_frame_trace.sleep_actual_ms = std::chrono::duration<double, std::milli>(
+--                    std::chrono::steady_clock::now() - sleep_start).count();
+--            }
+-+            m_frame_trace.sleep_requested_ms =
+-+                std::chrono::duration<double, std::milli>(wait).count();
+-+            m_frame_trace.sleep_actual_ms = std::chrono::duration<double, std::milli>(
+-+                std::chrono::steady_clock::now() - sleep_start).count();
+-         }
+-     }
+- 
+-@@ -2733,7 +2835,10 @@ private:
+-     // surface in the console's native GOB layout at GPU address == CPU address.
+-     // shown_size: the present's word 7, ((height - 1) << 16) | (width - 1) of the area the game drew
+-     // into from the image's top-left corner (0 when it gives none). flags: word 8.
+--    void Composite(u32 image_id, u32 fence_id, u32 fence_value, u32 shown_size, u32 flags) {
+-+    // on_composited runs once the renderer has composited the image. Returns whether a composite
+-+    // was requested.
+-+    bool Composite(u32 image_id, u32 fence_id, u32 fence_value, u32 shown_size, u32 flags,
+-+                   std::function<void()> on_composited) {
+-         NotifyHdrChange();
+-         u64 address{};
+-         u32 parent{};
+-@@ -2746,11 +2851,11 @@ private:
+-             std::scoped_lock lk{m_objects->mutex};
+-             const auto image = m_objects->images.find(image_id);
+-             if (image == m_objects->images.end()) {
+--                return;
+-+                return false;
+-             }
+-             const auto memory = m_objects->memories.find(image->second.memory);
+-             if (memory == m_objects->memories.end() || memory->second.address == 0) {
+--                return;
+-+                return false;
+-             }
+-             address = memory->second.address + image->second.offset;
+-             parent = memory->second.parent;
+-@@ -2787,7 +2892,7 @@ private:
+-         if (!device) {
+-             LOG_WARNING(Service, "nx2:vi2 present: image {} at {:#x} has no device mapping",
+-                         image_id, address);
+--            return;
+-+            return false;
+-         }
+-         u32 crop_width = layout.width;
+-         u32 crop_height = layout.height;
+-@@ -2863,12 +2968,14 @@ private:
+-         if (fence_id < 192) {
+-             fences.push_back({static_cast<s32>(fence_id), fence_value});
+-         }
+--        system.GPU().RequestComposite(std::move(layers), std::move(fences));
+-+        system.GPU().RequestComposite(std::move(layers), std::move(fences),
+-+                                      std::move(on_composited));
+-         CaptureFrame();
+-         DumpRanges();
+-         system.SpeedLimiter().DoSpeedLimiting(system.CoreTiming().GetGlobalTimeUs());
+-         system.GetPerfStats().EndSystemFrame();
+-         system.GetPerfStats().BeginSystemFrame();
+-+        return true;
+-     }
+- 
+-     // EDEN_NX2_FRAME_CAPTURE=<dir>: every 120th present, save what the renderer shows as
+-@@ -3282,7 +3389,7 @@ private:
+-                     return std::nullopt;
+-                 });
+-             system.CoreTiming().ScheduleLoopingEvent(VblankInterval, VblankInterval, m_vsync_timer);
+--            // The host's display can start this session's frames (PaceToVblank says when):
+-+            // The host's display can start this session's frames (PresentInterval says when):
+-             // each frame on screen then signals its vsync events, from the presenter's thread
+-             // as host1x syncpoint actions signal theirs from the GPU thread.
+-             VideoCore::HostVsync::AddListener(
+-diff --git a/src/core/hle/service/nx2_present_queue.h b/src/core/hle/service/nx2_present_queue.h
+-new file mode 100644
+-index 0000000..d6df2d3
+---- /dev/null
+-+++ b/src/core/hle/service/nx2_present_queue.h
+-@@ -0,0 +1,263 @@
+-+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+-+// SPDX-License-Identifier: GPL-3.0-or-later
+-+
+-+#pragma once
+-+
+-+#include <algorithm>
+-+#include <chrono>
+-+#include <condition_variable>
+-+#include <deque>
+-+#include <functional>
+-+#include <memory>
+-+#include <mutex>
+-+#include <optional>
+-+#include <utility>
+-+
+-+#include "common/common_types.h"
+-+#include "common/logging.h"
+-+#include "core/core_timing.h"
+-+#include "video_core/host1x/syncpoint_manager.h"
+-+
+-+namespace Service {
+-+
+-+/**
+-+ * Release fences for presented native buffers. A buffer is released, in present order, once its
+-+ * display deadline has passed and the renderer has composited it: a reached GPU fence only says
+-+ * the game's rendering finished, while the composite request is still queued and reads the image
+-+ * later on the GPU thread.
+-+ */
+-+class Nx2PresentReleaseQueue : public std::enable_shared_from_this<Nx2PresentReleaseQueue> {
+-+public:
+-+    // The service advertises fifteen buffer slots.
+-+    static constexpr size_t Capacity = 15;
+-+
+-+    /// Starts an empty queue on an already allocated, session-owned release syncpoint.
+-+    Nx2PresentReleaseQueue(Core::Timing::CoreTiming& timing_,
+-+                           Tegra::Host1x::SyncpointManager& syncpoints_, u32 release_id_)
+-+        : timing{timing_}, syncpoints{syncpoints_}, release_id{release_id_},
+-+          next_value{syncpoints.GetGuestSyncpointValue(release_id)}, target{next_value},
+-+          drained{next_value} {
+-+        timer = Core::Timing::CreateEvent(
+-+            "nx2:vi2 buffer release",
+-+            [this](s64, std::chrono::nanoseconds) -> std::optional<std::chrono::nanoseconds> {
+-+                std::unique_lock lock{mutex};
+-+                timer_armed = false;
+-+                ReleaseReady();
+-+                Drain(lock);
+-+                return std::nullopt;
+-+            });
+-+    }
+-+
+-+    ~Nx2PresentReleaseQueue() {
+-+        Stop();
+-+    }
+-+
+-+    /// Stops the timer before waiting for its callback, then wakes outstanding release waits.
+-+    /// Nothing signals the syncpoint after this returns, so its owner may free it.
+-+    void Stop() {
+-+        {
+-+            std::scoped_lock lock{mutex};
+-+            if (std::exchange(stopped, true)) {
+-+                return;
+-+            }
+-+        }
+-+        timing.UnscheduleEvent(timer);
+-+        std::unique_lock lock{mutex};
+-+        if (!pending.empty()) {
+-+            target = pending.back().value;
+-+            pending.clear();
+-+        }
+-+        if (draining) {
+-+            drain_done.wait(lock, [this] { return !draining; });
+-+        } else {
+-+            Drain(lock);
+-+        }
+-+    }
+-+
+-+    /// How long the newest pending release still waits for its deadline (zero when none does).
+-+    /// A present holds this long before queueing, so the game runs at most one frame ahead of the
+-+    /// display however many buffer slots it cycles through.
+-+    std::chrono::nanoseconds RunAhead() {
+-+        std::scoped_lock lock{mutex};
+-+        if (pending.empty()) {
+-+            return {};
+-+        }
+-+        return (std::max)(std::chrono::nanoseconds{0},
+-+                          pending.back().deadline - timing.GetGlobalTimeNs());
+-+    }
+-+
+-+    /// Queues a release at the CoreTiming time `deadline`, without blocking. Returns the fence
+-+    /// value, or nothing when every slot is pending.
+-+    std::optional<u32> Queue(std::chrono::nanoseconds deadline) {
+-+        std::scoped_lock lock{mutex};
+-+        if (stopped || pending.size() == Capacity) {
+-+            return std::nullopt;
+-+        }
+-+        pending.push_back({deadline, ++next_value, false});
+-+        return next_value;
+-+    }
+-+
+-+    /// The renderer has composited the buffer released at `value`.
+-+    void Composited(u32 value) {
+-+        std::unique_lock lock{mutex};
+-+        if (stopped) {
+-+            return;
+-+        }
+-+        const auto entry = std::ranges::find(pending, value, &PendingRelease::value);
+-+        if (entry == pending.end()) {
+-+            return;
+-+        }
+-+        entry->composited = true;
+-+        ReleaseReady();
+-+        Drain(lock);
+-+    }
+-+
+-+    /// For GPU::RequestComposite, which may run it on the GPU thread after this queue is gone.
+-+    std::function<void()> OnComposited(u32 value) {
+-+        return [queue = weak_from_this(), value] {
+-+            if (const auto shared = queue.lock()) {
+-+                shared->Composited(value);
+-+            }
+-+        };
+-+    }
+-+
+-+private:
+-+    struct PendingRelease {
+-+        std::chrono::nanoseconds deadline;
+-+        u32 value;
+-+        bool composited;
+-+    };
+-+
+-+    /**
+-+     * Signals dequeued releases up to `target`, in order, from a single thread at a time. The
+-+     * increments run outside the lock: each runs the syncpoint's due guest actions on this thread,
+-+     * and one may composite and call Composited. Any other caller, that re-entrant one included,
+-+     * only advances `target` and leaves the signal to the thread already draining.
+-+     */
+-+    void Drain(std::unique_lock<std::mutex>& lock) {
+-+        if (draining) {
+-+            return;
+-+        }
+-+        draining = true;
+-+        while (drained != target) {
+-+            const u32 last = target;
+-+            lock.unlock();
+-+            for (u32 value = drained + 1; static_cast<s32>(value - last) <= 0; ++value) {
+-+                // Without chasing a counter that has already passed the release.
+-+                if (static_cast<s32>(value - syncpoints.GetGuestSyncpointValue(release_id)) > 0) {
+-+                    syncpoints.IncrementGuest(release_id);
+-+                }
+-+            }
+-+            lock.lock();
+-+            drained = last;
+-+        }
+-+        draining = false;
+-+        drain_done.notify_all();
+-+    }
+-+
+-+    /// Under the lock: dequeues ready buffers from the front into `target`, arming the timer for a
+-+    /// deadline.
+-+    void ReleaseReady() {
+-+        if (stopped) {
+-+            return;
+-+        }
+-+        while (!pending.empty()) {
+-+            const auto& entry = pending.front();
+-+            if (!entry.composited) {
+-+                break;
+-+            }
+-+            if (timing.GetGlobalTimeNs() < entry.deadline) {
+-+                if (!timer_armed) {
+-+                    timer_armed = true;
+-+                    timing.ScheduleEvent(entry.deadline, timer, true);
+-+                }
+-+                break;
+-+            }
+-+            target = entry.value;
+-+            pending.pop_front();
+-+        }
+-+    }
+-+
+-+    Core::Timing::CoreTiming& timing;
+-+    Tegra::Host1x::SyncpointManager& syncpoints;
+-+    const u32 release_id;
+-+    u32 next_value;
+-+    u32 target;  ///< Newest dequeued release; releases are consecutive and dequeued in order
+-+    u32 drained; ///< Newest release Drain has signalled
+-+    std::mutex mutex;
+-+    std::condition_variable drain_done;
+-+    bool draining{};
+-+    bool stopped{};
+-+    bool timer_armed{};
+-+    std::deque<PendingRelease> pending;
+-+    std::shared_ptr<Core::Timing::EventType> timer;
+-+};
+-+
+-+/**
+-+ * A session's release fences: the syncpoint is allocated on the first queued present and freed
+-+ * after the queue has woken its waits. Every failure leaves the caller on its blocking pacing.
+-+ */
+-+class Nx2PresentReleases {
+-+public:
+-+    using Allocate = std::function<std::optional<u32>()>;
+-+    using Free = std::function<void(u32)>;
+-+
+-+    struct Release {
+-+        u32 id;
+-+        u32 value;
+-+        std::function<void()> on_composited;
+-+    };
+-+
+-+    Nx2PresentReleases(Core::Timing::CoreTiming& timing_,
+-+                       Tegra::Host1x::SyncpointManager& syncpoints_, Allocate allocate_,
+-+                       Free free_)
+-+        : timing{timing_}, syncpoints{syncpoints_}, allocate{std::move(allocate_)},
+-+          free{std::move(free_)} {}
+-+
+-+    ~Nx2PresentReleases() {
+-+        if (queue) {
+-+            // A composite callback may still hold the queue; it does nothing once stopped.
+-+            queue->Stop();
+-+            free(id);
+-+        }
+-+    }
+-+
+-+    /// See Nx2PresentReleaseQueue::RunAhead.
+-+    std::chrono::nanoseconds RunAhead() {
+-+        return queue ? queue->RunAhead() : std::chrono::nanoseconds{};
+-+    }
+-+
+-+    /// Queues a release `wait` from now (zero or negative: at once). Returns nothing when no
+-+    /// syncpoint can be allocated or every slot is pending.
+-+    std::optional<Release> Queue(std::chrono::nanoseconds wait) {
+-+        if (!queue) {
+-+            const auto allocated = allocate();
+-+            if (!allocated) {
+-+                if (!std::exchange(allocation_logged, true)) {
+-+                    LOG_WARNING(Service, "nx2:vi2 release fences unavailable: no free syncpoint");
+-+                }
+-+                return std::nullopt;
+-+            }
+-+            id = *allocated;
+-+            queue = std::make_shared<Nx2PresentReleaseQueue>(timing, syncpoints, id);
+-+        }
+-+        const auto deadline =
+-+            timing.GetGlobalTimeNs() + (std::max)(std::chrono::nanoseconds{0}, wait);
+-+        const auto value = queue->Queue(deadline);
+-+        if (!value) {
+-+            return std::nullopt;
+-+        }
+-+        return Release{id, *value, queue->OnComposited(*value)};
+-+    }
+-+
+-+private:
+-+    Core::Timing::CoreTiming& timing;
+-+    Tegra::Host1x::SyncpointManager& syncpoints;
+-+    Allocate allocate;
+-+    Free free;
+-+    std::shared_ptr<Nx2PresentReleaseQueue> queue;
+-+    u32 id{};
+-+    bool allocation_logged{};
+-+};
+-+
+-+} // namespace Service
+-diff --git a/src/tests/CMakeLists.txt b/src/tests/CMakeLists.txt
+-index 59ec426..5389299 100644
+---- a/src/tests/CMakeLists.txt
+-+++ b/src/tests/CMakeLists.txt
+-@@ -38,6 +38,8 @@ add_executable(tests
+-     core/nx2_debug_server.cpp
+-     core/nx2_zip.cpp
+-     core/nx2_present_pacer.cpp
+-+    core/nx2_present_queue.cpp
+-+    core/nx2_syncpoint_allocator.cpp
+-     core/nx2_fence_action.cpp
+-     core/nx2_frame_interval.cpp
+-     core/ldn_lan_protocol.cpp
+-diff --git a/src/tests/core/nx2_present_queue.cpp b/src/tests/core/nx2_present_queue.cpp
+-new file mode 100644
+-index 0000000..22f586c
+---- /dev/null
+-+++ b/src/tests/core/nx2_present_queue.cpp
+-@@ -0,0 +1,288 @@
+-+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+-+// SPDX-License-Identifier: GPL-3.0-or-later
+-+
+-+#include <chrono>
+-+#include <functional>
+-+#include <memory>
+-+#include <optional>
+-+#include <thread>
+-+#include <vector>
+-+#include <catch2/catch_test_macros.hpp>
+-+
+-+#include "core/core_timing.h"
+-+#include "core/hle/service/nx2_present_queue.h"
+-+
+-+namespace {
+-+using namespace std::chrono_literals;
+-+using Service::Nx2PresentReleaseQueue;
+-+using Service::Nx2PresentReleases;
+-+constexpr u32 ReleaseId = 1;
+-+
+-+struct Fixture {
+-+    Fixture() {
+-+        timing.SetMulticore(false);
+-+        timing.Initialize([] {});
+-+    }
+-+
+-+    /// Moves single-core CoreTiming past every deadline these tests use and runs due events.
+-+    void Advance() {
+-+        timing.AddTicks(1'000'000'000);
+-+        timing.Advance();
+-+    }
+-+
+-+    u32 Released() const {
+-+        return syncpoints.GetGuestSyncpointValue(ReleaseId);
+-+    }
+-+
+-+    Core::Timing::CoreTiming timing;
+-+    Tegra::Host1x::SyncpointManager syncpoints;
+-+};
+-+} // Anonymous namespace
+-+
+-+TEST_CASE("A present release needs both its deadline and its composite", "[nx2_present]") {
+-+    Fixture f;
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    REQUIRE(queue->Queue(f.timing.GetGlobalTimeNs() + 10ms) == 1U);
+-+
+-+    SECTION("Composited before the deadline") {
+-+        queue->Composited(1);
+-+        f.timing.Advance();
+-+        REQUIRE(f.Released() == 0);
+-+        f.Advance();
+-+    }
+-+    SECTION("Deadline passes before the composite") {
+-+        f.Advance();
+-+        REQUIRE(f.Released() == 0);
+-+        // A reached GPU fence alone does not release: only the composite does.
+-+        f.Advance();
+-+        REQUIRE(f.Released() == 0);
+-+        queue->Composited(1);
+-+    }
+-+    REQUIRE(f.Released() == 1);
+-+    REQUIRE_FALSE(f.timing.Advance().has_value());
+-+}
+-+
+-+TEST_CASE("Present releases stay in present order", "[nx2_present]") {
+-+    Fixture f;
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    const auto now = f.timing.GetGlobalTimeNs();
+-+    REQUIRE(queue->Queue(now) == 1U);
+-+    REQUIRE(queue->Queue(now) == 2U);
+-+    queue->Composited(2);
+-+    REQUIRE(f.Released() == 0);
+-+    queue->Composited(1);
+-+    REQUIRE(f.Released() == 2);
+-+    // Values no pending release has are ignored.
+-+    queue->Composited(7);
+-+    REQUIRE(f.Released() == 2);
+-+}
+-+
+-+TEST_CASE("Present releases signal in order while another thread composites",
+-+          "[nx2_present]") {
+-+    Fixture f;
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    const auto now = f.timing.GetGlobalTimeNs();
+-+    REQUIRE(queue->Queue(now) == 1U);
+-+    REQUIRE(queue->Queue(now) == 2U);
+-+    // A guest action due at release 1 runs inside its increment. The GPU thread composites
+-+    // release 2 meanwhile: it must leave the signal to the thread already signalling 1.
+-+    u32 after_join = 0;
+-+    f.syncpoints.RegisterGuestAction(ReleaseId, 1, [&] {
+-+        std::thread gpu{[&] { queue->Composited(2); }};
+-+        gpu.join();
+-+        after_join = f.Released();
+-+    });
+-+    queue->Composited(1);
+-+    REQUIRE(after_join == 1U);
+-+    REQUIRE(f.Released() == 2U);
+-+}
+-+
+-+TEST_CASE("A guest action on the signalling thread may composite the next release",
+-+          "[nx2_present]") {
+-+    Fixture f;
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    const auto now = f.timing.GetGlobalTimeNs();
+-+    REQUIRE(queue->Queue(now) == 1U);
+-+    REQUIRE(queue->Queue(now) == 2U);
+-+    f.syncpoints.RegisterGuestAction(ReleaseId, 1, [&] { queue->Composited(2); });
+-+    queue->Composited(1);
+-+    REQUIRE(f.Released() == 2U);
+-+}
+-+
+-+TEST_CASE("Present releases hold no more presents than the queue has slots", "[nx2_present]") {
+-+    Fixture f;
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    const auto now = f.timing.GetGlobalTimeNs();
+-+    for (u32 value = 1; value <= Nx2PresentReleaseQueue::Capacity; ++value) {
+-+        REQUIRE(queue->Queue(now) == value);
+-+    }
+-+    REQUIRE_FALSE(queue->Queue(now).has_value());
+-+    for (u32 value = 1; value <= Nx2PresentReleaseQueue::Capacity; ++value) {
+-+        queue->Composited(value);
+-+    }
+-+    REQUIRE(f.Released() == Nx2PresentReleaseQueue::Capacity);
+-+    REQUIRE(queue->Queue(now) == 16U);
+-+}
+-+
+-+TEST_CASE("A present holds until the newest release's deadline", "[nx2_present]") {
+-+    Fixture f;
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    REQUIRE(queue->RunAhead() == 0ns);
+-+    REQUIRE(queue->Queue(f.timing.GetGlobalTimeNs() + 10ms) == 1U);
+-+    REQUIRE(queue->RunAhead() == 10ms);
+-+    f.Advance();
+-+    // Past its deadline, an uncomposited release no longer holds the next present.
+-+    REQUIRE(queue->RunAhead() == 0ns);
+-+}
+-+
+-+TEST_CASE("Stopping a present queue wakes only the releases still pending", "[nx2_present]") {
+-+    Fixture f;
+-+    u32 expected = 2;
+-+    std::function<void()> late_composite;
+-+    {
+-+        const auto queue =
+-+            std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+        const auto deadline = f.timing.GetGlobalTimeNs() + 10ms;
+-+        REQUIRE(queue->Queue(deadline) == 1U);
+-+        REQUIRE(queue->Queue(deadline) == 2U);
+-+        queue->Composited(1);
+-+        late_composite = queue->OnComposited(2);
+-+        SECTION("Outstanding releases are signalled") {}
+-+        SECTION("Counter already reached the target") {
+-+            f.syncpoints.IncrementGuest(ReleaseId);
+-+            f.syncpoints.IncrementGuest(ReleaseId);
+-+        }
+-+        SECTION("Counter already passed the target") {
+-+            expected = 3;
+-+            for (int i = 0; i < 3; ++i) {
+-+                f.syncpoints.IncrementGuest(ReleaseId);
+-+            }
+-+        }
+-+        queue->Stop();
+-+        REQUIRE(f.Released() == expected);
+-+    }
+-+    // The renderer may composite after the session is gone.
+-+    late_composite();
+-+    REQUIRE_FALSE(f.timing.Advance().has_value());
+-+    f.Advance();
+-+    REQUIRE(f.Released() == expected);
+-+}
+-+
+-+TEST_CASE("A present queue continues an existing syncpoint", "[nx2_present]") {
+-+    Fixture f;
+-+    for (u32 i = 0; i < 7; ++i) {
+-+        f.syncpoints.IncrementGuest(ReleaseId);
+-+    }
+-+    const auto queue = std::make_shared<Nx2PresentReleaseQueue>(f.timing, f.syncpoints, ReleaseId);
+-+    REQUIRE(queue->Queue(f.timing.GetGlobalTimeNs()) == 8U);
+-+    queue->Composited(8);
+-+    REQUIRE(f.Released() == 8U);
+-+}
+-+
+-+namespace {
+-+struct Session : Fixture {
+-+    Nx2PresentReleases Releases() {
+-+        return Nx2PresentReleases{
+-+            timing, syncpoints,
+-+            [this]() -> std::optional<u32> {
+-+                ++allocations;
+-+                return allocatable ? std::optional<u32>{ReleaseId} : std::nullopt;
+-+            },
+-+            [this](u32 id) {
+-+                freed.push_back(id);
+-+                released_when_freed = Released();
+-+            }};
+-+    }
+-+
+-+    bool allocatable = true;
+-+    int allocations = 0;
+-+    std::vector<u32> freed;
+-+    u32 released_when_freed = 0;
+-+};
+-+} // Anonymous namespace
+-+
+-+TEST_CASE("A session keeps blocking pacing while no release syncpoint is free", "[nx2_present]") {
+-+    Session s;
+-+    s.allocatable = false;
+-+    {
+-+        auto releases = s.Releases();
+-+        REQUIRE(releases.RunAhead() == 0ns);
+-+        REQUIRE_FALSE(releases.Queue(0ns).has_value());
+-+        REQUIRE_FALSE(releases.Queue(0ns).has_value());
+-+        REQUIRE(s.allocations == 2);
+-+
+-+        // A syncpoint freed later is taken on the next present.
+-+        s.allocatable = true;
+-+        const auto release = releases.Queue(0ns);
+-+        REQUIRE(release.has_value());
+-+        REQUIRE(release->id == ReleaseId);
+-+        REQUIRE(release->value == 1U);
+-+        REQUIRE(s.allocations == 3);
+-+        release->on_composited();
+-+        REQUIRE(s.Released() == 1U);
+-+    }
+-+    REQUIRE(s.freed == std::vector<u32>{ReleaseId});
+-+}
+-+
+-+TEST_CASE("A session releases a zero or late deadline once composited", "[nx2_present]") {
+-+    Session s;
+-+    auto releases = s.Releases();
+-+    std::chrono::nanoseconds wait{};
+-+    SECTION("Zero deadline") {}
+-+    SECTION("Late deadline") {
+-+        wait = -5ms;
+-+    }
+-+    const auto release = releases.Queue(wait);
+-+    REQUIRE(release.has_value());
+-+    REQUIRE(releases.RunAhead() == 0ns);
+-+    REQUIRE(s.Released() == 0U);
+-+    release->on_composited();
+-+    REQUIRE(s.Released() == 1U);
+-+}
+-+
+-+TEST_CASE("A session holds a future deadline after the composite", "[nx2_present]") {
+-+    Session s;
+-+    auto releases = s.Releases();
+-+    const auto release = releases.Queue(10ms);
+-+    REQUIRE(release.has_value());
+-+    REQUIRE(releases.RunAhead() == 10ms);
+-+    release->on_composited();
+-+    s.timing.Advance();
+-+    REQUIRE(s.Released() == 0U);
+-+    s.Advance();
+-+    REQUIRE(s.Released() == 1U);
+-+}
+-+
+-+TEST_CASE("A session falls back to blocking pacing while its release queue is full",
+-+          "[nx2_present]") {
+-+    Session s;
+-+    auto releases = s.Releases();
+-+    std::vector<Nx2PresentReleases::Release> queued;
+-+    for (size_t i = 0; i < Nx2PresentReleaseQueue::Capacity; ++i) {
+-+        auto release = releases.Queue(0ns);
+-+        REQUIRE(release.has_value());
+-+        queued.push_back(std::move(*release));
+-+    }
+-+    REQUIRE_FALSE(releases.Queue(0ns).has_value());
+-+    REQUIRE(s.allocations == 1);
+-+    for (auto& release : queued) {
+-+        release.on_composited();
+-+    }
+-+    REQUIRE(s.Released() == Nx2PresentReleaseQueue::Capacity);
+-+    REQUIRE(releases.Queue(0ns).has_value());
+-+}
+-+
+-+TEST_CASE("A closed session wakes its releases before freeing their syncpoint", "[nx2_present]") {
+-+    Session s;
+-+    std::function<void()> late_composite;
+-+    {
+-+        auto releases = s.Releases();
+-+        const auto release = releases.Queue(10ms);
+-+        REQUIRE(release.has_value());
+-+        late_composite = release->on_composited;
+-+    }
+-+    REQUIRE(s.freed == std::vector<u32>{ReleaseId});
+-+    REQUIRE(s.released_when_freed == 1U);
+-+    late_composite();
+-+    REQUIRE(s.Released() == 1U);
+-+}
+-diff --git a/src/tests/core/nx2_syncpoint_allocator.cpp b/src/tests/core/nx2_syncpoint_allocator.cpp
+-new file mode 100644
+-index 0000000..39a8292
+---- /dev/null
+-+++ b/src/tests/core/nx2_syncpoint_allocator.cpp
+-@@ -0,0 +1,40 @@
+-+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+-+// SPDX-License-Identifier: GPL-3.0-or-later
+-+
+-+#include <memory>
+-+#include <vector>
+-+#include <catch2/catch_test_macros.hpp>
+-+
+-+#include "common/scope_exit.h"
+-+#include "core/core.h"
+-+#include "core/core_timing.h"
+-+#include "core/hle/service/nvdrv/core/syncpoint_manager.h"
+-+#include "tests/core/system_test_context.h"
+-+#include "video_core/host1x/host1x.h"
+-+
+-+// Adapted from Eglantine PR #695, 87d9d59aec88aedeec475becfc39c4ede537fb45.
+-+TEST_CASE("Syncpoint exhaustion keeps ID zero free and permits safe reuse", "[syncpoint_allocator]") {
+-+    ScopedSystemTestContext context;
+-+    Core::System system;
+-+    SCOPE_EXIT {
+-+        system.CoreTiming().Reset();
+-+    };
+-+    system.Initialize();
+-+    auto host = std::make_unique<Tegra::Host1x::Host1x>(system);
+-+    Service::Nvidia::NvCore::SyncpointManager allocator{*host};
+-+    std::vector<u32> allocated;
+-+    const u32 required_id = allocator.AllocateSyncpoint(false);
+-+    REQUIRE(required_id != 0);
+-+    REQUIRE(allocator.IsSyncpointAllocated(required_id));
+-+    allocated.push_back(required_id);
+-+    while (const auto id = allocator.TryAllocateSyncpoint(true)) {
+-+        REQUIRE(*id != 0);
+-+        allocated.push_back(*id);
+-+    }
+-+    REQUIRE_FALSE(allocator.TryAllocateSyncpoint(true).has_value());
+-+    REQUIRE_FALSE(allocator.IsSyncpointAllocated(0));
+-+    allocator.FreeSyncpoint(allocated.back());
+-+    REQUIRE(allocator.TryAllocateSyncpoint(true) == allocated.back());
+-+    REQUIRE_FALSE(allocator.TryAllocateSyncpoint(true).has_value());
+-+    REQUIRE_FALSE(allocator.IsSyncpointAllocated(0));
+-+}
+-diff --git a/src/tests/video_core/due_composites.cpp b/src/tests/video_core/due_composites.cpp
+-index bdce34b..323371f 100644
+---- a/src/tests/video_core/due_composites.cpp
+-+++ b/src/tests/video_core/due_composites.cpp
+-@@ -7,6 +7,7 @@
+- #include <functional>
+- #include <mutex>
+- #include <thread>
+-+#include <utility>
+- #include <vector>
+- 
+- #include <catch2/catch_test_macros.hpp>
+-@@ -84,6 +85,9 @@ struct Presents {
+-     std::mutex shown_mutex;
+-     std::vector<DAddr> shown;
+-     std::vector<std::thread::id> threads;
+-+    // Each present's completion: its address, the composites shown by then, and its thread.
+-+    std::vector<std::pair<DAddr, size_t>> done;
+-+    std::vector<std::thread::id> done_threads;
+-     std::atomic<int> compositing{};
+-     std::atomic<int> overlaps{};
+- 
+-@@ -109,7 +113,12 @@ struct Presents {
+-                 };
+-                 due.Reached(
+-                     layers, std::this_thread::get_id() == owner.Id(), composite,
+--                    [this, composite] { owner.Post([this, composite] { due.Run(composite); }); });
+-+                    [this, composite] { owner.Post([this, composite] { due.Run(composite); }); },
+-+                    [this, address = layers[0].address] {
+-+                        std::scoped_lock lk{shown_mutex};
+-+                        done.emplace_back(address, shown.size());
+-+                        done_threads.push_back(std::this_thread::get_id());
+-+                    });
+-             });
+-         });
+-         owner.Sync();
+-@@ -178,3 +187,22 @@ TEST_CASE("Fences two service threads reach together never overlap composites",
+-         REQUIRE(thread == presents.owner.Id());
+-     }
+- }
+-+
+-+TEST_CASE("A present's completion runs on the owner after its composite",
+-+          "[video_core][due_composites]") {
+-+    Presents presents;
+-+    presents.Present(0x1000, 5, 1);
+-+    presents.Present(0x2000, 5, 2);
+-+    REQUIRE(presents.done.empty());
+-+    std::thread service{[&] {
+-+        presents.syncpoints.IncrementGuest(5);
+-+        presents.syncpoints.IncrementGuest(5);
+-+    }};
+-+    service.join();
+-+    presents.owner.Sync();
+-+    using Done = std::pair<DAddr, size_t>;
+-+    REQUIRE(presents.done == std::vector<Done>{{0x1000, 1}, {0x2000, 2}});
+-+    for (const auto thread : presents.done_threads) {
+-+        REQUIRE(thread == presents.owner.Id());
+-+    }
+-+}
+-diff --git a/src/video_core/due_composites.h b/src/video_core/due_composites.h
+-index b53d68e..c58c6f1 100644
+---- a/src/video_core/due_composites.h
+-+++ b/src/video_core/due_composites.h
+-@@ -4,7 +4,9 @@
+- #pragma once
+- 
+- #include <deque>
+-+#include <functional>
+- #include <mutex>
+-+#include <utility>
+- #include <vector>
+- 
+- #include "video_core/framebuffer_config.h"
+-@@ -21,12 +23,13 @@ public:
+- 
+-     /// On the thread that reached the present's last fence. The owner composites what is due at
+-     /// once; another thread queues it and calls `hand_off`, which must have the owner call Run
+--    /// without waiting for it.
+-+    /// without waiting for it. `done` runs on the owner once the present was composited.
+-     template <typename Composite, typename HandOff>
+--    void Reached(const Layers& layers, bool owner, Composite&& composite, HandOff&& hand_off) {
+-+    void Reached(const Layers& layers, bool owner, Composite&& composite, HandOff&& hand_off,
+-+                 std::function<void()> done = {}) {
+-         {
+-             std::scoped_lock lk{mutex};
+--            due.push_back(layers);
+-+            due.push_back({layers, std::move(done)});
+-         }
+-         if (owner) {
+-             Run(composite);
+-@@ -40,17 +43,25 @@ public:
+-     void Run(Composite&& composite) {
+-         std::unique_lock lk{mutex};
+-         while (!due.empty()) {
+--            const Layers layers = std::move(due.front());
+-+            const Present present = std::move(due.front());
+-             due.pop_front();
+-             lk.unlock();
+--            composite(layers);
+-+            composite(present.layers);
+-+            if (present.done) {
+-+                present.done();
+-+            }
+-             lk.lock();
+-         }
+-     }
+- 
+- private:
+-+    struct Present {
+-+        Layers layers;
+-+        std::function<void()> done;
+-+    };
+-+
+-     std::mutex mutex;
+--    std::deque<Layers> due;
+-+    std::deque<Present> due;
+- };
+- 
+- } // namespace VideoCommon
+-diff --git a/src/video_core/gpu.cpp b/src/video_core/gpu.cpp
+-index 9d1c4d8..81b6a21 100644
+---- a/src/video_core/gpu.cpp
+-+++ b/src/video_core/gpu.cpp
+-@@ -436,7 +436,8 @@ struct GPU::Impl {
+-         gpu_thread.FlushAndInvalidateRegion(addr, size, is_async);
+-     }
+- 
+--    void RequestComposite(std::vector<Tegra::FramebufferConfig>&& layers, std::vector<Service::Nvidia::NvFence>&& fences) {
+-+    void RequestComposite(std::vector<Tegra::FramebufferConfig>&& layers, std::vector<Service::Nvidia::NvFence>&& fences,
+-+                          std::function<void()> on_composited) {
+-         VideoCommon::GpuTrace::NotePresent(layers, fences);
+-         const size_t num_fences{fences.size()};
+-         size_t current_request_counter{};
+-@@ -453,13 +454,13 @@ struct GPU::Impl {
+-         }
+-         pending_composite_fence = RequestSyncOperation(
+-             [this, current_request_counter, num_fences, composite_layers = std::move(layers),
+--             composite_fences = std::move(fences)] {
+-+             composite_fences = std::move(fences), done = std::move(on_composited)] {
+-                 if (num_fences == 0) {
+--                    CompositeOnOwner(composite_layers);
+-+                    CompositeOnOwner(composite_layers, done);
+-                     return;
+-                 }
+-                 auto& syncpoint_manager = system.Host1x().GetSyncpointManager();
+--                const auto executer = [this, current_request_counter, composite_layers]() {
+-+                const auto executer = [this, current_request_counter, composite_layers, done]() {
+-                     {
+-                         std::unique_lock<std::mutex> lk(request_swap_mutex);
+-                         if (--request_swap_counters[current_request_counter] != 0) {
+-@@ -467,7 +468,7 @@ struct GPU::Impl {
+-                         }
+-                         free_swap_counters.push_back(current_request_counter);
+-                     }
+--                    CompositeOnOwner(composite_layers);
+-+                    CompositeOnOwner(composite_layers, done);
+-                 };
+-                 for (size_t i = 0; i < num_fences; i++) {
+-                     syncpoint_manager.RegisterGuestAction(composite_fences[i].id,
+-@@ -479,7 +480,8 @@ struct GPU::Impl {
+- 
+-     /// A present whose fences were all reached, on the thread that reached the last one. Every
+-     /// present goes through due_composites, so none overtakes one queued for the owner.
+--    void CompositeOnOwner(const VideoCommon::DueComposites::Layers& layers) {
+-+    void CompositeOnOwner(const VideoCommon::DueComposites::Layers& layers,
+-+                          std::function<void()> done) {
+-         const auto composite = [this](const VideoCommon::DueComposites::Layers& due) {
+-             renderer->Composite(due);
+-         };
+-@@ -493,7 +495,8 @@ struct GPU::Impl {
+-             composite, [this, composite] {
+-                 (void)RequestSyncOperation([this, composite] { due_composites.Run(composite); });
+-                 gpu_thread.TickGPU(true);
+--            });
+-+            },
+-+            std::move(done));
+-     }
+- 
+-     void WaitForComposite() {
+-@@ -716,8 +719,9 @@ const VideoCore::ShaderNotify& GPU::ShaderNotify() const {
+- }
+- 
+- void GPU::RequestComposite(std::vector<Tegra::FramebufferConfig>&& layers,
+--                           std::vector<Service::Nvidia::NvFence>&& fences) {
+--    impl->RequestComposite(std::move(layers), std::move(fences));
+-+                           std::vector<Service::Nvidia::NvFence>&& fences,
+-+                           std::function<void()> on_composited) {
+-+    impl->RequestComposite(std::move(layers), std::move(fences), std::move(on_composited));
+- }
+- 
+- void GPU::WaitForComposite() {
+-diff --git a/src/video_core/gpu.h b/src/video_core/gpu.h
+-index 984b43c..63886ba 100644
+---- a/src/video_core/gpu.h
+-+++ b/src/video_core/gpu.h
+-@@ -236,8 +236,10 @@ public:
+- 
+-     void RendererFrameEndNotify();
+- 
+-+    /// `on_composited` runs on the GPU thread once the renderer has composited these layers.
+-     void RequestComposite(std::vector<Tegra::FramebufferConfig>&& layers,
+--                          std::vector<Service::Nvidia::NvFence>&& fences);
+-+                          std::vector<Service::Nvidia::NvFence>&& fences,
+-+                          std::function<void()> on_composited = {});
+- 
+-     void WaitForComposite();
+- 
+diff --git a/tools/eglantine-patches/0146-lichii-3d-gradient-immediate-inputs-guarded.patch b/tools/eglantine-patches/0146-lichii-3d-gradient-immediate-inputs-guarded.patch
+deleted file mode 100644
+index 8ecbcca..0000000
+--- a/tools/eglantine-patches/0146-lichii-3d-gradient-immediate-inputs-guarded.patch
++++ /dev/null
+@@ -1,50 +0,0 @@
+-Upstream Lichii f6a3e6ece6, "shader: guard immediate inputs in 3D gradient recognition (#2480)" (zortos293/Lichii nx2, 2026-11-23), taken as it is: our core stays pinned at c363fafe26 and takes the crash and memory fixes on our paths as patches.
+-
+-diff --git a/src/shader_recompiler/ir_opt/constant_propagation_pass.cpp b/src/shader_recompiler/ir_opt/constant_propagation_pass.cpp
+-index 8657833..9644d13 100644
+---- a/src/shader_recompiler/ir_opt/constant_propagation_pass.cpp
+-+++ b/src/shader_recompiler/ir_opt/constant_propagation_pass.cpp
+-@@ -773,6 +773,9 @@ bool FindGradient3DDerivatives(std::array<IR::Value, 3>& results, IR::Value coor
+-     }
+-     const auto check_through_shuffle = [](IR::Value input, IR::Value& result) {
+-         const IR::Value value_1{GetThroughCast(input.Resolve(), IR::Opcode::BitCastF32U32)};
+-+        if (value_1.IsImmediate()) {
+-+            return false;
+-+        }
+-         IR::Inst* const inst2{value_1.InstRecursive()};
+-         if (inst2->GetOpcode() == IR::Opcode::QuadBroadcast) {
+-             if (!inst2->Arg(1).Resolve().IsImmediate()) {
+-diff --git a/src/tests/video_core/maxwell_numeric.cpp b/src/tests/video_core/maxwell_numeric.cpp
+-index 08a1386..32c9c8f 100644
+---- a/src/tests/video_core/maxwell_numeric.cpp
+-+++ b/src/tests/video_core/maxwell_numeric.cpp
+-@@ -502,6 +502,29 @@ TEST_CASE("Maxwell byte conversions emit with native and lowered float64",
+-     }
+- }
+- 
+-+TEST_CASE("3D gradient recognition leaves an NDV sample with a constant shuffle input alone",
+-+          "[shader][maxwell][numeric]") {
+-+    Shader::ObjectPool<IR::Inst> pool;
+-+    IR::Block block{pool};
+-+    IR::IREmitter ir{block};
+-+    NumericEnvironment env;
+-+    IR::Program program;
+-+    program.blocks = {&block};
+-+    program.post_order_blocks = {&block};
+-+
+-+    const auto x = ir.GetAttribute(IR::Attribute::PositionX);
+-+    const auto inner = ir.FSwizzleAdd(ir.Imm32(1.0f), x, ir.Imm32(0U));
+-+    const auto outer = ir.FSwizzleAdd(inner, x, ir.Imm32(0U));
+-+    const auto coords = ir.CompositeConstruct(outer, x, x);
+-+    IR::TextureInstInfo info{};
+-+    info.type.Assign(Shader::TextureType::Color3D);
+-+    info.ndv_is_active.Assign(1);
+-+    const auto sample = ir.ImageSampleImplicitLod(ir.Imm32(0U), coords, {}, {}, {}, info);
+-+
+-+    Shader::Optimization::ConstantPropagationPass(env, program);
+-+    CHECK(sample.InstRecursive()->GetOpcode() == Opcode::BoundImageSampleImplicitLod);
+-+}
+-+
+- TEST_CASE("Maxwell double byte conversions round before narrowing",
+-           "[shader][maxwell][numeric]") {
+-     const std::array<f64, 19> inputs{
+diff --git a/tools/eglantine-patches/0147-lichii-async-unswizzle-cooldown-initialised.patch b/tools/eglantine-patches/0147-lichii-async-unswizzle-cooldown-initialised.patch
+deleted file mode 100644
+index 1e1a25b..0000000
+--- a/tools/eglantine-patches/0147-lichii-async-unswizzle-cooldown-initialised.patch
++++ /dev/null
+@@ -1,15 +0,0 @@
+-Upstream Lichii 91d9de62de, "texture_cache: initialize the async unswizzle cooldown (#2488)" (zortos293/Lichii nx2, 2026-11-23), taken as it is: our core stays pinned at c363fafe26 and takes the crash and memory fixes on our paths as patches.
+-
+-diff --git a/src/video_core/texture_cache/texture_cache_base.h b/src/video_core/texture_cache/texture_cache_base.h
+-index 8204009..e0beb47 100644
+---- a/src/video_core/texture_cache/texture_cache_base.h
+-+++ b/src/video_core/texture_cache/texture_cache_base.h
+-@@ -1012,7 +1012,7 @@ private:
+-     std::vector<std::pair<DAddr, u64>> uploaded_ranges;
+- 
+-     std::deque<PendingUnswizzle> unswizzle_queue;
+--    u8 current_unswizzle_frame;
+-+    u8 current_unswizzle_frame{};
+- 
+-     // Join caching
+-     boost::container::small_vector<ImageId, 4> join_overlap_ids;
+diff --git a/tools/eglantine-patches/0148-lichii-retired-images-kept-through-their-delete-tick.patch b/tools/eglantine-patches/0148-lichii-retired-images-kept-through-their-delete-tick.patch
+deleted file mode 100644
+index 23ae017..0000000
+--- a/tools/eglantine-patches/0148-lichii-retired-images-kept-through-their-delete-tick.patch
++++ /dev/null
+@@ -1,399 +0,0 @@
+-Upstream Lichii 136b9a60d7, "texture_cache: keep retired images through their delete tick (#2485)" (zortos293/Lichii nx2, 2026-11-23), taken as it is: our core stays pinned at c363fafe26 and takes the crash and memory fixes on our paths as patches.
+-
+-diff --git a/src/tests/video_core/texture_cache_gob_layout.cpp b/src/tests/video_core/texture_cache_gob_layout.cpp
+-index ed0527d..2223dac 100644
+---- a/src/tests/video_core/texture_cache_gob_layout.cpp
+-+++ b/src/tests/video_core/texture_cache_gob_layout.cpp
+-@@ -27,6 +27,7 @@ namespace {
+- 
+- struct TestAsyncBuffer {
+-     std::span<u8> mapped_span;
+-+    size_t offset{};
+- };
+- 
+- struct TestRuntime {
+-@@ -38,8 +39,22 @@ struct TestRuntime {
+-     }
+-     void FreeDeferredStagingBuffer(TestAsyncBuffer&) {
+-         staging.clear();
+-+        freed_staging_tick = CurrentTick();
+-     }
+--    u64 CurrentTick() const { return 1; }
+-+    TestAsyncBuffer UploadStagingBuffer(size_t size, bool deferred = false) {
+-+        REQUIRE(deferred);
+-+        staging.resize(size);
+-+        return {staging};
+-+    }
+-+    void AccelerateImageUpload(auto&, const TestAsyncBuffer&,
+-+                               std::span<const VideoCommon::SwizzleParameters>, u32, u32) {
+-+        ++unswizzle_uploads;
+-+    }
+-+    void InsertUploadMemoryBarrier() {}
+-+    bool CanReportMemoryUsage() const { return true; }
+-+    u64 GetDeviceMemoryUsage() const { return 0; }
+-+    void TickFrame() {}
+-+    u64 CurrentTick() const { return current_tick; }
+-     bool IsFree(u64 tick) const { return completed_tick >= tick; }
+-     void FlushDeferredClear() {}
+-     void Finish() { FAIL("A texture lookup must not wait for the GPU"); }
+-@@ -51,8 +66,11 @@ struct TestRuntime {
+-         return false;
+-     }
+-     std::vector<u8> staging;
+-+    u64 current_tick{1};
+-     u64 completed_tick{};
+-+    u64 freed_staging_tick{};
+-     u32 downloads{};
+-+    u32 unswizzle_uploads{};
+- };
+- 
+- struct TestImage : VideoCommon::ImageBase {
+-@@ -64,10 +82,15 @@ struct TestImage : VideoCommon::ImageBase {
+-     TestImage& operator=(TestImage&&) = default;
+-     void DownloadMemory(const TestAsyncBuffer& map,
+-                         std::span<const VideoCommon::BufferImageCopy>) {
+--        REQUIRE(map.mapped_span.size() == gpu_bytes.size());
+--        std::ranges::copy(gpu_bytes, map.mapped_span.begin());
+-+        auto dest = map.mapped_span.subspan(map.offset);
+-+        REQUIRE(dest.size() >= gpu_bytes.size());
+-+        std::ranges::copy(gpu_bytes, dest.begin());
+-+    }
+-+    void UploadMemory(const TestAsyncBuffer&, std::span<const VideoCommon::BufferImageCopy>) {
+-+        FAIL("Unexpected CPU decode upload");
+-     }
+-     std::vector<u8> gpu_bytes;
+-+    std::shared_ptr<int> lifetime;
+- };
+- 
+- struct TestImageView : VideoCommon::ImageViewBase {
+-@@ -110,7 +133,7 @@ struct Policy {
+-     static constexpr bool FRAMEBUFFER_BLITS = false;
+-     static constexpr bool HAS_EMULATED_COPIES = false;
+-     static constexpr bool HAS_DEVICE_MEMORY_INFO = false;
+--    static constexpr bool IMPLEMENTS_ASYNC_DOWNLOADS = false;
+-+    static constexpr bool IMPLEMENTS_ASYNC_DOWNLOADS = true;
+-     static constexpr bool HAS_MSAA_DOWNLOADS = false;
+- };
+- 
+-@@ -184,6 +207,40 @@ struct TextureCacheTestAccess {
+-         cache.slot_images[left].overlapping_images.push_back(right);
+-         cache.slot_images[right].overlapping_images.push_back(left);
+-     }
+-+    template <class C>
+-+    static void Delete(C& cache, ImageId id) {
+-+        const auto alloc = cache.slot_image_allocs.insert();
+-+        cache.image_allocs_table.emplace(cache.slot_images[id].gpu_addr, alloc);
+-+        cache.slot_image_allocs[alloc].images.push_back(id);
+-+        cache.UnregisterImage(id);
+-+        cache.DeleteImage(id);
+-+    }
+-+    template <class C>
+-+    static auto& Image(C& cache, ImageId id) {
+-+        return cache.slot_images[id];
+-+    }
+-+    template <class C>
+-+    static void QueueDownload(C& cache, ImageId id) {
+-+        cache.uncommitted_downloads.push_back({.is_swizzle = true, .object_id = id});
+-+    }
+-+    template <class C>
+-+    static void QueueUnswizzle(C& cache, ImageId id) {
+-+        cache.QueueAsyncUnswizzle(cache.slot_images[id], id);
+-+    }
+-+    template <class C>
+-+    static void ProcessOneUnswizzleSlice(C& cache) {
+-+        cache.swizzle_chunk_size = 512;
+-+        cache.swizzle_slices_per_batch = 1;
+-+        cache.TickAsyncUnswizzle();
+-+    }
+-+    template <class C>
+-+    static std::vector<ImageId> QueuedUnswizzles(const C& cache) {
+-+        std::vector<ImageId> ids;
+-+        for (const auto& task : cache.unswizzle_queue) {
+-+            ids.push_back(task.image_id);
+-+        }
+-+        return ids;
+-+    }
+- };
+- 
+- } // namespace VideoCommon
+-@@ -244,6 +301,78 @@ struct Fixture {
+- 
+- } // namespace
+- 
+-+TEST_CASE("Async image downloads and the delete tick both hold the image alive",
+-+          "[video_core][texture_cache][image_lifetime]") {
+-+    Fixture f;
+-+    auto& cache = *f.cache;
+-+    const auto id = Access::Insert(cache, MakeInfo(), 0x100000, 0x10000);
+-+    auto& image = Access::Image(cache, id);
+-+    image.lifetime = std::make_shared<int>();
+-+    const std::weak_ptr<int> lifetime = image.lifetime;
+-+    Access::WriteGpu(cache, id, std::vector<u8>(image.unswizzled_size_bytes, 0xA5));
+-+    Access::QueueDownload(cache, id);
+-+
+-+    SECTION("An older download can finish before later GPU work") {
+-+        cache.CommitAsyncFlushes();
+-+        f.runtime.current_tick = 2;
+-+        Access::Delete(cache, id);
+-+        REQUIRE(Access::Insert(cache, MakeInfo(), 0x102000, 0x12000) == id);
+-+
+-+        f.runtime.completed_tick = 1;
+-+        cache.PopAsyncFlushes();
+-+        cache.TickFrame();
+-+        CHECK(f.bytes[0] == 0xA5);
+-+        CHECK_FALSE(lifetime.expired());
+-+
+-+        f.runtime.completed_tick = 2;
+-+        cache.TickFrame();
+-+        CHECK(lifetime.expired());
+-+    }
+-+    SECTION("A newer download can still be uncommitted when the delete tick completes") {
+-+        Access::Delete(cache, id);
+-+        REQUIRE(Access::Insert(cache, MakeInfo(), 0x102000, 0x12000) == id);
+-+
+-+        f.runtime.completed_tick = 1;
+-+        f.runtime.current_tick = 2;
+-+        cache.TickFrame();
+-+        REQUIRE_FALSE(lifetime.expired());
+-+        cache.CommitAsyncFlushes();
+-+        f.runtime.completed_tick = 2;
+-+        cache.PopAsyncFlushes();
+-+        CHECK(f.bytes[0] == 0xA5);
+-+        CHECK(lifetime.expired());
+-+    }
+-+}
+-+
+-+TEST_CASE("Deleting an image cancels only its queued unswizzle",
+-+          "[video_core][texture_cache][image_lifetime]") {
+-+    Fixture f;
+-+    auto& cache = *f.cache;
+-+    auto info = MakeInfo();
+-+    info.type = VideoCommon::ImageType::e3D;
+-+    info.format = VideoCore::Surface::PixelFormat::BC1_RGBA_UNORM;
+-+    info.size = {32, 32, 8};
+-+    const auto id = Access::Insert(cache, info, 0x100000, 0x10000);
+-+    const auto other = Access::Insert(cache, info, 0x104000, 0x14000);
+-+    Access::QueueUnswizzle(cache, id);
+-+    Access::QueueUnswizzle(cache, other);
+-+
+-+    bool initialized = false;
+-+    SECTION("Before processing starts") {}
+-+    SECTION("With deferred staging already in use") {
+-+        f.runtime.current_tick = 4;
+-+        Access::ProcessOneUnswizzleSlice(cache);
+-+        REQUIRE(f.runtime.unswizzle_uploads == 1);
+-+        initialized = true;
+-+    }
+-+    f.runtime.current_tick = 5;
+-+    Access::Delete(cache, id);
+-+
+-+    REQUIRE(Access::Insert(cache, MakeInfo(), 0x108000, 0x18000) == id);
+-+    CHECK(Access::QueuedUnswizzles(cache) == std::vector{other});
+-+    CHECK(f.runtime.freed_staging_tick == (initialized ? 5u : 0u));
+-+}
+-+
+- TEST_CASE("Sparse texture iteration skips segments that cannot be translated",
+-           "[video_core][texture_cache][sparse_segments]") {
+-     Fixture f;
+-diff --git a/src/video_core/texture_cache/pending_download.h b/src/video_core/texture_cache/pending_download.h
+-index 385c5d1..6adabe5 100644
+---- a/src/video_core/texture_cache/pending_download.h
+-+++ b/src/video_core/texture_cache/pending_download.h
+-@@ -20,6 +20,8 @@ struct PendingImageDownload {
+-     std::shared_ptr<Image> retired_image{};
+-     /// The image's modification tick when its contents were staged (asynchronous downloads).
+-     u64 tick{};
+-+    /// The GPU submission tick at deletion (0 on OpenGL).
+-+    u64 retired_tick{};
+- 
+-     Image& GetImage(Common::SlotVector<Image>& images) const {
+-         return retired_image ? *retired_image : images[object_id];
+-@@ -40,22 +42,24 @@ size_t DeduplicatePendingImageDownloads(Downloads& downloads, Common::SlotVector
+-     return previous_size - downloads.size();
+- }
+- 
+--// Cache slots may be recycled before queued GPU downloads are submitted or
+--// consumed. Keep the actual image, including its metadata, until those finish.
+-+// Keep the original image past slot reuse. The caller holds the returned reference until
+-+// the delete tick completes, since the download's fence may precede other uses of the image.
+- template <class Image, class Downloads, class Batches>
+--bool RetainPendingImageDownloads(Common::SlotId id, Image& image, Downloads& pending,
+--                                 Batches& submitted) {
+-+std::shared_ptr<Image> RetainPendingImageDownloads(Common::SlotId id, Image& image,
+-+                                                  Downloads& pending, Batches& submitted,
+-+                                                  u64 tick) {
+-     std::shared_ptr<Image> retained;
+-     const auto retain = [&](auto& downloads) {
+-         for (auto& download : downloads) {
+-             if (!download.is_swizzle || download.object_id != id || download.retired_image) continue;
+-             if (!retained) retained = std::make_shared<Image>(std::move(image));
+-             download.retired_image = retained;
+-+            download.retired_tick = tick;
+-         }
+-     };
+-     retain(pending);
+-     for (auto& downloads : submitted) retain(downloads);
+--    return retained != nullptr;
+-+    return retained;
+- }
+- 
+- } // namespace VideoCommon
+-diff --git a/src/video_core/texture_cache/texture_cache.h b/src/video_core/texture_cache/texture_cache.h
+-index a761fc7..c7cba31 100644
+---- a/src/video_core/texture_cache/texture_cache.h
+-+++ b/src/video_core/texture_cache/texture_cache.h
+-@@ -1486,6 +1486,25 @@ void TextureCache<P>::TickFrame() {
+-             gpu_sentenced_bytes -= gpu_sentenced_images.front().bytes;
+-             gpu_sentenced_images.pop_front();
+-         }
+-+        while (!retained_image_keepers.empty() &&
+-+               runtime.IsFree(retained_image_keepers.front().tick)) {
+-+            retained_image_keepers.pop_front();
+-+        }
+-+        if (frame_tick % 600 == 0) {
+-+            const u64 total = free_guard.retained_held + free_guard.landed_early +
+-+                              free_guard.freed_early + free_guard.unswizzle_dropped;
+-+            if (total != free_guard.logged_total) {
+-+                free_guard.logged_total = total;
+-+                LOG_INFO(HW_GPU,
+-+                         "Free guard (session): {} images deleted with a download queued held "
+-+                         "until their delete tick completed, {} downloads landed before that "
+-+                         "tick was known complete, {} images held now, {} early frees "
+-+                         "(must be 0); {} async unswizzles dropped with their image",
+-+                         free_guard.retained_held, free_guard.landed_early,
+-+                         retained_image_keepers.size(), free_guard.freed_early,
+-+                         free_guard.unswizzle_dropped);
+-+            }
+-+        }
+-     }
+-     // If we can obtain the memory info, use it instead of the estimate. Read before the budget
+-     // check below, which counts what isn't images from it.
+-@@ -3589,6 +3608,22 @@ void TextureCache<P>::PopAsyncFlushes() {
+-             auto& download_buffer = download_map[download_info.async_buffer_id];
+-             if (download_info.is_swizzle) {
+-                 const ImageBase& image = download_info.GetImage(slot_images);
+-+                if constexpr (requires { runtime.IsFree(u64{}); }) {
+-+                    if (download_info.retired_image &&
+-+                        !runtime.IsFree(download_info.retired_tick)) {
+-+                        if (download_info.retired_image.use_count() == 1) {
+-+                            ++free_guard.freed_early;
+-+                        }
+-+                        if (free_guard.landed_early++ < 8) {
+-+                            LOG_WARNING(HW_GPU,
+-+                                        "Free guard: image {:#x} ({}x{}) deleted with a download "
+-+                                        "queued; the download landed before the GPU passed the "
+-+                                        "delete (tick {}), kept until it does",
+-+                                        image.gpu_addr, image.info.size.width,
+-+                                        image.info.size.height, download_info.retired_tick);
+-+                        }
+-+                    }
+-+                }
+-                 const auto copies = FullDownloadCopies(image.info);
+-                 download_buffer.offset -= Common::AlignUp(image.unswizzled_size_bytes, 64);
+-                 std::span<u8> download_span =
+-@@ -3893,18 +3928,16 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
+-         return;
+-     }
+- 
+--    const bool gpu_unswizzle_enabled = Settings::values.gpu_unswizzle_enabled.GetValue();
+--
+--    if (gpu_unswizzle_enabled &&
+--        IsPixelFormatBCn(image.info.format) &&
+--        image.info.type == ImageType::e3D &&
+--        image.info.resources.levels == 1 &&
+--        image.info.resources.layers == 1 &&
+--        MapSizeBytes(image) >= gpu_unswizzle_maxsize &&
+--        False(image.flags & ImageFlagBits::GpuModified)) {
+--
+--        QueueAsyncUnswizzle(image, image_id);
+--        return;
+-+    // OpenGL has no deferred upload staging and uploads the whole volume at once.
+-+    if constexpr (requires { runtime.CurrentTick(); }) {
+-+        if (Settings::values.gpu_unswizzle_enabled.GetValue() &&
+-+            IsPixelFormatBCn(image.info.format) && image.info.type == ImageType::e3D &&
+-+            image.info.resources.levels == 1 && image.info.resources.layers == 1 &&
+-+            MapSizeBytes(image) >= gpu_unswizzle_maxsize &&
+-+            False(image.flags & ImageFlagBits::GpuModified)) {
+-+            QueueAsyncUnswizzle(image, image_id);
+-+            return;
+-+        }
+-     }
+-     using TraceClock = std::chrono::steady_clock;
+-     const bool tc_trace = TextureCacheTrace();
+-@@ -6049,6 +6082,24 @@ void TextureCache<P>::DeleteImage(ImageId image_id, bool immediate_delete) {
+-             async_decode->cancelled = true;
+-         }
+-     }
+-+    // The slot can be reused before the next chunk. Return any staging at the current GPU tick
+-+    // so already-recorded chunks can finish reading it.
+-+    for (auto it = unswizzle_queue.begin(); it != unswizzle_queue.end();) {
+-+        if (it->image_id != image_id) {
+-+            ++it;
+-+            continue;
+-+        }
+-+        if (it->initialized) {
+-+            runtime.FreeDeferredStagingBuffer(it->staging_buffer);
+-+        }
+-+        if (free_guard.unswizzle_dropped++ < 8) {
+-+            LOG_WARNING(HW_GPU,
+-+                        "Free guard: async unswizzle of image {:#x} dropped with the image ({} of "
+-+                        "{} bytes read)",
+-+                        image.gpu_addr, it->current_offset, it->total_size);
+-+        }
+-+        it = unswizzle_queue.erase(it);
+-+    }
+-     if (image.HasScaled()) {
+-         total_used_memory -= GetScaledImageSizeBytes(image);
+-     }
+-@@ -6115,14 +6166,22 @@ void TextureCache<P>::DeleteImage(ImageId image_id, bool immediate_delete) {
+-         }
+-         slot_image_views.erase(image_view_id);
+-     }
+--    const bool retained = RetainPendingImageDownloads(image_id, slot_images[image_id],
+--                                                       uncommitted_downloads, committed_downloads);
+-+    u64 delete_tick = 0;
+-+    if constexpr (requires { runtime.CurrentTick(); }) {
+-+        delete_tick = runtime.CurrentTick();
+-+    }
+-+    std::shared_ptr<Image> retained = RetainPendingImageDownloads(
+-+        image_id, slot_images[image_id], uncommitted_downloads, committed_downloads, delete_tick);
+-     if (retained) {
+-         LOG_INFO(Render_Vulkan, "Retained image for queued download: id={}", image_id.Value());
+-+        if constexpr (requires { runtime.CurrentTick(); }) {
+-+            retained_image_keepers.push_back({delete_tick, std::move(retained)});
+-+            ++free_guard.retained_held;
+-+        }
+-     } else if (!immediate_delete) {
+-         if constexpr (requires { runtime.CurrentTick(); }) {
+-             gpu_sentenced_images.push_back(
+--                {runtime.CurrentTick(), freed_bytes, std::move(slot_images[image_id])});
+-+                {delete_tick, freed_bytes, std::move(slot_images[image_id])});
+-             gpu_sentenced_bytes += freed_bytes;
+-         } else {
+-             sentenced_images.Push(std::move(slot_images[image_id]));
+-diff --git a/src/video_core/texture_cache/texture_cache_base.h b/src/video_core/texture_cache/texture_cache_base.h
+-index e0beb47..9c61bb2 100644
+---- a/src/video_core/texture_cache/texture_cache_base.h
+-+++ b/src/video_core/texture_cache/texture_cache_base.h
+-@@ -979,6 +979,21 @@ private:
+-     std::deque<GpuSentencedImage> gpu_sentenced_images;
+-     u64 gpu_sentenced_bytes{};
+- 
+-+    /// Queued downloads can land before later GPU work using the image completes.
+-+    struct RetainedImageKeeper {
+-+        u64 tick;
+-+        std::shared_ptr<Image> image;
+-+    };
+-+    std::deque<RetainedImageKeeper> retained_image_keepers;
+-+    struct FreeGuardStats {
+-+        u64 retained_held{};
+-+        u64 landed_early{};
+-+        u64 freed_early{};
+-+        u64 unswizzle_dropped{};
+-+        u64 logged_total{};
+-+    };
+-+    FreeGuardStats free_guard{};
+-+
+-     /// Bytes of images per device memory block, for the collector (refreshed every 60 frames).
+-     std::unordered_map<u64, u64> block_image_bytes;
+-     u64 block_image_bytes_frame{~0ULL};
+diff --git a/tools/eglantine-patches/0149-lichii-no-repeated-shutdown-when-stopping.patch b/tools/eglantine-patches/0149-lichii-no-repeated-shutdown-when-stopping.patch
+deleted file mode 100644
+index 35a588c..0000000
+--- a/tools/eglantine-patches/0149-lichii-no-repeated-shutdown-when-stopping.patch
++++ /dev/null
+@@ -1,156 +0,0 @@
+-Upstream Lichii e7893bead9, "am, lichii: prevent repeated shutdown when stopping a game (#2502)" (zortos293/Lichii nx2, 2026-11-23), taken as it is: our core stays pinned at c363fafe26 and takes the crash and memory fixes on our paths as patches.
+-
+-diff --git a/src/core/hle/service/am/window_system.cpp b/src/core/hle/service/am/window_system.cpp
+-index d3178b7..2891b37 100644
+---- a/src/core/hle/service/am/window_system.cpp
+-+++ b/src/core/hle/service/am/window_system.cpp
+-@@ -381,7 +381,8 @@ void WindowSystem::PruneTerminatedAppletsLocked() {
+-     }
+- 
+-     // If the last applet has exited, exit the system.
+--    if (m_applets.empty()) {
+-+    if (m_applets.empty() && !m_exit_sent) {
+-+        m_exit_sent = true;
+-         m_system.Exit();
+-     }
+- }
+-diff --git a/src/core/hle/service/am/window_system.h b/src/core/hle/service/am/window_system.h
+-index 0cb0548..0152f42 100644
+---- a/src/core/hle/service/am/window_system.h
+-+++ b/src/core/hle/service/am/window_system.h
+-@@ -93,6 +93,7 @@ private:
+- 
+-     // Applet map by aruid.
+-     std::map<u64, std::shared_ptr<Applet>> m_applets{};
+-+    bool m_exit_sent{};
+-     std::optional<u64> m_pending_application_notification{};
+- };
+- 
+-diff --git a/src/lichii/main_window.cpp b/src/lichii/main_window.cpp
+-index 99007bd..dc42472 100644
+---- a/src/lichii/main_window.cpp
+-+++ b/src/lichii/main_window.cpp
+-@@ -2396,6 +2396,10 @@ bool MainWindow::ConfirmLowRamBoot(const QString& filename,
+- 
+- void MainWindow::BootGame(const QString& filename, Service::AM::FrontendAppletParameters params,
+-                           StartGameType type) {
+-+    if (shutdown_game_in_progress) {
+-+        return;
+-+    }
+-+
+- #ifdef HAS_FLYHIGH
+-     // Frame generation was turned on in the settings, where nothing offers the model: offer it
+-     // once before the first game.
+-@@ -3098,10 +3102,15 @@ void MainWindow::OnEmulationStopped() {
+- }
+- 
+- void MainWindow::ShutdownGame() {
+--    if (!emulation_running) {
+-+    if (!emulation_running || shutdown_game_in_progress) {
+-         return;
+-     }
+- 
+-+    shutdown_game_in_progress = true;
+-+    SCOPE_EXIT {
+-+        shutdown_game_in_progress = false;
+-+    };
+-+
+-     if (bug_report_dialog) {
+-         bug_report_dialog->StopCapture();
+-     }
+-@@ -3979,6 +3988,10 @@ void MainWindow::OnPauseContinueGame() {
+- }
+- 
+- void MainWindow::OnStopGame() {
+-+    if (!emulation_running || shutdown_game_in_progress || shutdown_dialog) {
+-+        return;
+-+    }
+-+
+-     if (ConfirmShutdownGame()) {
+-         play_time_manager->Stop();
+-         if (OnShutdownBegin()) {
+-@@ -4023,6 +4036,12 @@ void MainWindow::OnLoadComplete() {
+- }
+- 
+- void MainWindow::OnExecuteProgram(std::size_t program_index) {
+-+    if (!emulation_running || shutdown_game_in_progress || shutdown_dialog) {
+-+        LOG_WARNING(Frontend, "Dropping ExecuteProgram of index {}: no active session",
+-+                    program_index);
+-+        return;
+-+    }
+-+
+-     const u64 previous_program_id = QtCommon::system->GetApplicationProcessProgramID();
+- 
+-     const auto current_path =
+-@@ -4098,6 +4117,9 @@ void MainWindow::OnLaunchInNewSession(u64 program_id) {
+- }
+- 
+- void MainWindow::OnExit() {
+-+    if (shutdown_dialog) {
+-+        return;
+-+    }
+-     ShutdownGame();
+- }
+- 
+-diff --git a/src/lichii/main_window.h b/src/lichii/main_window.h
+-index 50eaeb6..bc9a57c 100644
+---- a/src/lichii/main_window.h
+-+++ b/src/lichii/main_window.h
+-@@ -581,6 +581,7 @@ private:
+-     LoadingScreen* loading_screen = nullptr;
+-     QTimer shutdown_timer;
+-     QTimer emu_terminate_timer;
+-+    bool shutdown_game_in_progress{};
+-     QElapsedTimer emu_force_stop_clock;
+-     u64 shutdown_progress_seen{};
+-     QTimer nextendo_session_timer;
+-diff --git a/src/tests/CMakeLists.txt b/src/tests/CMakeLists.txt
+-index 5389299..683a49f 100644
+---- a/src/tests/CMakeLists.txt
+-+++ b/src/tests/CMakeLists.txt
+-@@ -32,6 +32,7 @@ add_executable(tests
+-     core/nx2_video_ready.cpp
+-     core/general_channel.cpp
+-     core/home_menu.cpp
+-+    core/window_system.cpp
+-     core/native_home_bootstrap.cpp
+-     core/kernel_finish_termination.cpp
+-     core/nx2_thread_stats.cpp
+-diff --git a/src/tests/core/window_system.cpp b/src/tests/core/window_system.cpp
+-new file mode 100644
+-index 0000000..37fda0e
+---- /dev/null
+-+++ b/src/tests/core/window_system.cpp
+-@@ -0,0 +1,32 @@
+-+// SPDX-FileCopyrightText: Copyright 2026 Lichii contributors
+-+// SPDX-License-Identifier: GPL-3.0-or-later
+-+
+-+#include <catch2/catch_test_macros.hpp>
+-+
+-+#include "core/core.h"
+-+#include "core/hle/service/am/window_system.h"
+-+#include "tests/core/system_test_context.h"
+-+
+-+TEST_CASE("An empty window system requests exit once per session", "[core][am][window_system]") {
+-+    ScopedSystemTestContext environment;
+-+    Core::System system;
+-+    int exit_requests = 0;
+-+    system.RegisterExitCallback([&] {
+-+        ++exit_requests;
+-+        system.SetShuttingDown(true);
+-+    });
+-+
+-+    for (int session = 1; session <= 2; ++session) {
+-+        CAPTURE(session);
+-+        system.SetShuttingDown(false);
+-+        Service::AM::WindowSystem window_system{system};
+-+        window_system.Update();
+-+        REQUIRE(system.IsShuttingDown());
+-+        CHECK(exit_requests == session);
+-+
+-+        for (int update = 0; update < 4096; ++update) {
+-+            window_system.Update();
+-+        }
+-+        CHECK(exit_requests == session);
+-+    }
+-+}
+diff --git a/tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch b/tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch
+deleted file mode 100644
+index f231c72..0000000
+--- a/tools/eglantine-patches/0150-lichii-smaa-and-fsr3-present-images-shared.patch
++++ /dev/null
+@@ -1,396 +0,0 @@
+-Upstream Lichii 437c35bfb4, "Share Vulkan SMAA and FSR 3 present images" (zortos293/Lichii nx2, #2464, 22 Nov), merged with our core 0124: one set of SMAA and FSR 3 intermediate images serves every frame in flight instead of one set each (Mario Kart World at 2560x1440: 211 MiB of SMAA images, 70 MiB a frame), and SMAA's edge pass writes zero where there is no edge instead of discarding. The present layer's raw images stay ours (0124: made for the first frame the rasterizer cannot give, let go after 600 frames it could), so upstream's per-frame CreateRawImage, unused then, is left out.
+-
+-diff --git a/src/video_core/host_shaders/CMakeLists.txt b/src/video_core/host_shaders/CMakeLists.txt
+-index 8b81ad9..7404acf 100644
+---- a/src/video_core/host_shaders/CMakeLists.txt
+-+++ b/src/video_core/host_shaders/CMakeLists.txt
+-@@ -177,7 +177,9 @@ foreach(SOURCE_FILE IN ITEMS ${SHADER_FILES})
+-     # Skip compiling to SPIR-V OpenGL exclusive files
+-     if (NOT ${FILENAME} MATCHES "opengl.*")
+-         set(SPIRV_DEPENDENCIES)
+--        if (FILENAME STREQUAL "convert_abgr8_to_x8d24.frag" OR
+-+        if (FILENAME MATCHES "^smaa_")
+-+            list(APPEND SPIRV_DEPENDENCIES ${CMAKE_CURRENT_SOURCE_DIR}/opengl_smaa.glsl)
+-+        elseif (FILENAME STREQUAL "convert_abgr8_to_x8d24.frag" OR
+-             FILENAME STREQUAL "convert_x8d24_to_abgr8.frag")
+-             list(APPEND SPIRV_DEPENDENCIES ${CMAKE_CURRENT_SOURCE_DIR}/x8d24_conversion.glsl)
+-         endif()
+-diff --git a/src/video_core/host_shaders/opengl_smaa.glsl b/src/video_core/host_shaders/opengl_smaa.glsl
+-index 419f89b..5631ad1 100644
+---- a/src/video_core/host_shaders/opengl_smaa.glsl
+-+++ b/src/video_core/host_shaders/opengl_smaa.glsl
+-@@ -752,9 +752,10 @@ float2 SMAAColorEdgeDetectionPS(float2 texcoord,
+-     // We do the usual threshold:
+-     float2 edges = step(threshold, delta.xy);
+- 
+--    // Then discard if there is no edge:
+-+    // Then write no edge if there is none (upstream SMAA discards here, for a target cleared
+-+    // every frame; the Vulkan renderer loads its edges image instead):
+-     if (dot(edges, float2(1.0, 1.0)) == 0.0)
+--        discard;
+-+        return float2(0.0, 0.0);
+- 
+-     // Calculate right and bottom deltas:
+-     float3 Cright = SMAASamplePoint(colorTex, offset[1].xy).rgb;
+-diff --git a/src/video_core/renderer_vulkan/present/fsr3.cpp b/src/video_core/renderer_vulkan/present/fsr3.cpp
+-index ad1cd6c..cc82072 100644
+---- a/src/video_core/renderer_vulkan/present/fsr3.cpp
+-+++ b/src/video_core/renderer_vulkan/present/fsr3.cpp
+-@@ -39,17 +39,15 @@ FSR3::FSR3(const Device& device, MemoryAllocator& memory_allocator, size_t image
+- FSR3::~FSR3() = default;
+- 
+- void FSR3::CreateImages(const Device& device) {
+--    m_dynamic_images.resize(m_image_count);
+--    for (auto& images : m_dynamic_images) {
+--        images.images[Easu] =
+--            CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+--        images.images[Rcas] =
+--            CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+--        images.image_views[Easu] =
+--            CreateWrappedImageView(device, images.images[Easu], VK_FORMAT_R16G16B16A16_SFLOAT);
+--        images.image_views[Rcas] =
+--            CreateWrappedImageView(device, images.images[Rcas], VK_FORMAT_R16G16B16A16_SFLOAT);
+--    }
+-+    m_frames.resize(m_image_count);
+-+    m_dynamic_images[Easu] =
+-+        CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+-+    m_dynamic_images[Rcas] =
+-+        CreateWrappedImage(m_memory_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+-+    m_dynamic_image_views[Easu] =
+-+        CreateWrappedImageView(device, m_dynamic_images[Easu], VK_FORMAT_R16G16B16A16_SFLOAT);
+-+    m_dynamic_image_views[Rcas] =
+-+        CreateWrappedImageView(device, m_dynamic_images[Rcas], VK_FORMAT_R16G16B16A16_SFLOAT);
+- 
+-     // Allocate a history image for temporal accumulation feedback.
+-     m_prev_frame_image =
+-@@ -60,11 +58,11 @@ void FSR3::CreateImages(const Device& device) {
+- 
+- void FSR3::CreateRenderPasses(const Device& device) {
+-     m_renderpass = CreateWrappedRenderPass(device, VK_FORMAT_R16G16B16A16_SFLOAT);
+--    for (auto& images : m_dynamic_images) {
+--        images.framebuffers[Easu] = CreateWrappedFramebuffer(device, m_renderpass,
+--                                                             images.image_views[Easu], m_extent);
+--        images.framebuffers[Rcas] = CreateWrappedFramebuffer(device, m_renderpass,
+--                                                             images.image_views[Rcas], m_extent);
+-+    for (Frame& frame : m_frames) {
+-+        frame.framebuffers[Easu] = CreateWrappedFramebuffer(device, m_renderpass,
+-+                                                            m_dynamic_image_views[Easu], m_extent);
+-+        frame.framebuffers[Rcas] = CreateWrappedFramebuffer(device, m_renderpass,
+-+                                                            m_dynamic_image_views[Rcas], m_extent);
+-     }
+- }
+- 
+-@@ -96,8 +94,8 @@ void FSR3::CreateDescriptorSetLayout(const Device& device) {
+- 
+- void FSR3::CreateDescriptorSets(const Device& device) {
+-     std::vector<VkDescriptorSetLayout> layouts(MaxStage, *m_descriptor_set_layout);
+--    for (auto& images : m_dynamic_images) {
+--        images.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
+-+    for (Frame& frame : m_frames) {
+-+        frame.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
+-     }
+- }
+- 
+-@@ -129,14 +127,14 @@ void FSR3::CreatePipelines(const Device& device) {
+- 
+- void FSR3::UpdateDescriptorSets(const Device& device, VkImageView image_view,
+-                                 size_t image_index) {
+--    Images& images = m_dynamic_images[image_index];
+-+    Frame& frame = m_frames[image_index];
+-     std::vector<VkDescriptorImageInfo> image_infos;
+-     image_infos.reserve(2);
+-     std::vector<VkWriteDescriptorSet> updates{
+-         CreateWriteDescriptorSet(image_infos, *m_sampler, image_view,
+--                                 images.descriptor_sets[Easu], 0),
+--        CreateWriteDescriptorSet(image_infos, *m_sampler, *images.image_views[Easu],
+--                                 images.descriptor_sets[Rcas], 0),
+-+                                 frame.descriptor_sets[Easu], 0),
+-+        CreateWriteDescriptorSet(image_infos, *m_sampler, *m_dynamic_image_views[Easu],
+-+                                 frame.descriptor_sets[Rcas], 0),
+-     };
+-     device.GetLogical().UpdateDescriptorSets(updates, {});
+- }
+-@@ -145,10 +143,8 @@ void FSR3::UploadImages(const Device& device, Scheduler& scheduler) {
+-     if (!m_images_ready) {
+-         m_images_ready = true;
+-         scheduler.Record([&](vk::CommandBuffer cmdbuf) {
+--            for (auto& image : m_dynamic_images) {
+--                ClearColorImage(cmdbuf, *image.images[Easu]);
+--                ClearColorImage(cmdbuf, *image.images[Rcas]);
+--            }
+-+            ClearColorImage(cmdbuf, *m_dynamic_images[Easu]);
+-+            ClearColorImage(cmdbuf, *m_dynamic_images[Rcas]);
+-             ClearColorImage(cmdbuf, *m_prev_frame_image);
+-         });
+-         scheduler.Finish();
+-@@ -159,14 +155,14 @@ VkImageView FSR3::Draw(const Device& device, Scheduler& scheduler, size_t image_
+-                        VkImage source_image, VkImageView source_image_view,
+-                        VkExtent2D input_image_extent,
+-                        const Common::Rectangle<f32>& crop_rect) {
+--    Images& images = m_dynamic_images[image_index];
+--
+--    VkImage easu_image = *images.images[Easu];
+--    VkImage rcas_image = *images.images[Rcas];
+--    VkDescriptorSet easu_descriptor_set = images.descriptor_sets[Easu];
+--    VkDescriptorSet rcas_descriptor_set = images.descriptor_sets[Rcas];
+--    VkFramebuffer easu_framebuffer = *images.framebuffers[Easu];
+--    VkFramebuffer rcas_framebuffer = *images.framebuffers[Rcas];
+-+    Frame& frame = m_frames[image_index];
+-+
+-+    VkImage easu_image = *m_dynamic_images[Easu];
+-+    VkImage rcas_image = *m_dynamic_images[Rcas];
+-+    VkDescriptorSet easu_descriptor_set = frame.descriptor_sets[Easu];
+-+    VkDescriptorSet rcas_descriptor_set = frame.descriptor_sets[Rcas];
+-+    VkFramebuffer easu_framebuffer = *frame.framebuffers[Easu];
+-+    VkFramebuffer rcas_framebuffer = *frame.framebuffers[Rcas];
+-     VkPipeline easu_pipeline = *m_easu_pipeline;
+-     VkPipeline rcas_pipeline = *m_rcas_pipeline;
+-     VkPipelineLayout pipeline_layout = *m_pipeline_layout;
+-@@ -226,7 +222,7 @@ VkImageView FSR3::Draw(const Device& device, Scheduler& scheduler, size_t image_
+-     });
+- 
+-     ++m_frame_counter;
+--    return *images.image_views[Rcas];
+-+    return *m_dynamic_image_views[Rcas];
+- }
+- 
+- } // namespace Vulkan
+-diff --git a/src/video_core/renderer_vulkan/present/fsr3.h b/src/video_core/renderer_vulkan/present/fsr3.h
+-index 033440e..4126974 100644
+---- a/src/video_core/renderer_vulkan/present/fsr3.h
+-+++ b/src/video_core/renderer_vulkan/present/fsr3.h
+-@@ -78,13 +78,14 @@ private:
+-     vk::RenderPass m_renderpass;
+-     vk::Sampler m_sampler;
+- 
+--    struct Images {
+-+    // One pair of intermediate images shared by every frame in flight, as in SMAA.
+-+    std::array<vk::Image, MaxStage> m_dynamic_images;
+-+    std::array<vk::ImageView, MaxStage> m_dynamic_image_views;
+-+    struct Frame {
+-         vk::DescriptorSets descriptor_sets;
+--        std::array<vk::Image, MaxStage> images;
+--        std::array<vk::ImageView, MaxStage> image_views;
+-         std::array<vk::Framebuffer, MaxStage> framebuffers;
+-     };
+--    std::vector<Images> m_dynamic_images;
+-+    std::vector<Frame> m_frames;
+- 
+-     // Previous-frame history for temporal accumulation
+-     vk::Image m_prev_frame_image;
+-diff --git a/src/video_core/renderer_vulkan/present/layer.cpp b/src/video_core/renderer_vulkan/present/layer.cpp
+-index 9a6d830..44eb157 100644
+---- a/src/video_core/renderer_vulkan/present/layer.cpp
+-+++ b/src/video_core/renderer_vulkan/present/layer.cpp
+-@@ -226,12 +226,6 @@ void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig
+-     const auto format = GetFormat(framebuffer);
+-     raw_images.resize(image_count);
+-     raw_image_views.resize(image_count);
+--
+--    for (size_t i = 0; i < image_count; ++i) {
+--        raw_images[i] =
+--            CreateWrappedImage(memory_allocator, {framebuffer.width, framebuffer.height}, format);
+--        raw_image_views[i] = CreateWrappedImageView(device, raw_images[i], format);
+--    }
+- }
+- 
+- // EglantinePS5: the raw images (one a frame, at the framebuffer's size) and their staging buffer (as
+-diff --git a/src/video_core/renderer_vulkan/present/smaa.cpp b/src/video_core/renderer_vulkan/present/smaa.cpp
+-index b9419a5..5c7a1fa 100644
+---- a/src/video_core/renderer_vulkan/present/smaa.cpp
+-+++ b/src/video_core/renderer_vulkan/present/smaa.cpp
+-@@ -55,22 +55,19 @@ void SMAA::CreateImages(const Device& device) {
+-     m_static_image_views[Search] =
+-         CreateWrappedImageView(device, m_static_images[Search], VK_FORMAT_R8_UNORM);
+- 
+--    for (u32 i = 0; i < m_image_count; i++) {
+--        Images& images = m_dynamic_images.emplace_back();
+--
+--        images.images[Blend] =
+--            CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+--        images.images[Edges] = CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16_SFLOAT);
+--        images.images[Output] =
+--            CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+--
+--        images.image_views[Blend] =
+--            CreateWrappedImageView(device, images.images[Blend], VK_FORMAT_R16G16B16A16_SFLOAT);
+--        images.image_views[Edges] =
+--            CreateWrappedImageView(device, images.images[Edges], VK_FORMAT_R16G16_SFLOAT);
+--        images.image_views[Output] =
+--            CreateWrappedImageView(device, images.images[Output], VK_FORMAT_R16G16B16A16_SFLOAT);
+--    }
+-+    m_dynamic_images[Blend] =
+-+        CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+-+    m_dynamic_images[Edges] = CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16_SFLOAT);
+-+    m_dynamic_images[Output] =
+-+        CreateWrappedImage(m_allocator, m_extent, VK_FORMAT_R16G16B16A16_SFLOAT);
+-+
+-+    m_dynamic_image_views[Blend] =
+-+        CreateWrappedImageView(device, m_dynamic_images[Blend], VK_FORMAT_R16G16B16A16_SFLOAT);
+-+    m_dynamic_image_views[Edges] =
+-+        CreateWrappedImageView(device, m_dynamic_images[Edges], VK_FORMAT_R16G16_SFLOAT);
+-+    m_dynamic_image_views[Output] =
+-+        CreateWrappedImageView(device, m_dynamic_images[Output], VK_FORMAT_R16G16B16A16_SFLOAT);
+-+    m_frames.resize(m_image_count);
+- }
+- 
+- void SMAA::CreateRenderPasses(const Device& device) {
+-@@ -80,16 +77,16 @@ void SMAA::CreateRenderPasses(const Device& device) {
+-     m_renderpasses[NeighborhoodBlending] =
+-         CreateWrappedRenderPass(device, VK_FORMAT_R16G16B16A16_SFLOAT);
+- 
+--    for (auto& images : m_dynamic_images) {
+--        images.framebuffers[EdgeDetection] = CreateWrappedFramebuffer(
+--            device, m_renderpasses[EdgeDetection], images.image_views[Edges], m_extent);
+-+    for (Frame& frame : m_frames) {
+-+        frame.framebuffers[EdgeDetection] = CreateWrappedFramebuffer(
+-+            device, m_renderpasses[EdgeDetection], m_dynamic_image_views[Edges], m_extent);
+- 
+--        images.framebuffers[BlendingWeightCalculation] =
+-+        frame.framebuffers[BlendingWeightCalculation] =
+-             CreateWrappedFramebuffer(device, m_renderpasses[BlendingWeightCalculation],
+--                                     images.image_views[Blend], m_extent);
+-+                                     m_dynamic_image_views[Blend], m_extent);
+- 
+--        images.framebuffers[NeighborhoodBlending] = CreateWrappedFramebuffer(
+--            device, m_renderpasses[NeighborhoodBlending], images.image_views[Output], m_extent);
+-+        frame.framebuffers[NeighborhoodBlending] = CreateWrappedFramebuffer(
+-+            device, m_renderpasses[NeighborhoodBlending], m_dynamic_image_views[Output], m_extent);
+-     }
+- }
+- 
+-@@ -142,8 +139,8 @@ void SMAA::CreateDescriptorSets(const Device& device) {
+-     std::ranges::transform(m_descriptor_set_layouts, layouts.begin(),
+-                            [](auto& layout) { return *layout; });
+- 
+--    for (auto& images : m_dynamic_images) {
+--        images.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
+-+    for (Frame& frame : m_frames) {
+-+        frame.descriptor_sets = CreateWrappedDescriptorSets(m_descriptor_pool, layouts);
+-     }
+- }
+- 
+-@@ -162,28 +159,29 @@ void SMAA::CreatePipelines(const Device& device) {
+- }
+- 
+- void SMAA::UpdateDescriptorSets(const Device& device, VkImageView image_view, size_t image_index) {
+--    Images& images = m_dynamic_images[image_index];
+-+    Frame& frame = m_frames[image_index];
+-     std::vector<VkDescriptorImageInfo> image_infos;
+-     std::vector<VkWriteDescriptorSet> updates;
+-     image_infos.reserve(6);
+- 
+-     updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, image_view,
+--                                               images.descriptor_sets[EdgeDetection], 0));
+-+                                               frame.descriptor_sets[EdgeDetection], 0));
+- 
+--    updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, *images.image_views[Edges],
+--                                               images.descriptor_sets[BlendingWeightCalculation],
+--                                               0));
+-+    updates.push_back(
+-+        CreateWriteDescriptorSet(image_infos, *m_sampler, *m_dynamic_image_views[Edges],
+-+                                 frame.descriptor_sets[BlendingWeightCalculation], 0));
+-     updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, *m_static_image_views[Area],
+--                                               images.descriptor_sets[BlendingWeightCalculation],
+-+                                               frame.descriptor_sets[BlendingWeightCalculation],
+-                                                1));
+-     updates.push_back(
+-         CreateWriteDescriptorSet(image_infos, *m_sampler, *m_static_image_views[Search],
+--                                 images.descriptor_sets[BlendingWeightCalculation], 2));
+-+                                 frame.descriptor_sets[BlendingWeightCalculation], 2));
+- 
+-     updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, image_view,
+--                                               images.descriptor_sets[NeighborhoodBlending], 0));
+--    updates.push_back(CreateWriteDescriptorSet(image_infos, *m_sampler, *images.image_views[Blend],
+--                                               images.descriptor_sets[NeighborhoodBlending], 1));
+-+                                               frame.descriptor_sets[NeighborhoodBlending], 0));
+-+    updates.push_back(
+-+        CreateWriteDescriptorSet(image_infos, *m_sampler, *m_dynamic_image_views[Blend],
+-+                                 frame.descriptor_sets[NeighborhoodBlending], 1));
+- 
+-     device.GetLogical().UpdateDescriptorSets(updates, {});
+- }
+-@@ -202,10 +200,8 @@ void SMAA::UploadImages(const Device& device, Scheduler& scheduler) {
+-                 VK_FORMAT_R8_UNORM, ARRAY_TO_SPAN(searchTexBytes));
+- 
+-     scheduler.Record([&](vk::CommandBuffer cmdbuf) {
+--        for (auto& images : m_dynamic_images) {
+--            for (size_t i = 0; i < MaxDynamicImage; i++) {
+--                ClearColorImage(cmdbuf, *images.images[i]);
+--            }
+-+        for (size_t i = 0; i < MaxDynamicImage; i++) {
+-+            ClearColorImage(cmdbuf, *m_dynamic_images[i]);
+-         }
+-     });
+-     scheduler.Finish();
+-@@ -214,23 +210,23 @@ void SMAA::UploadImages(const Device& device, Scheduler& scheduler) {
+- }
+- 
+- void SMAA::Draw(const Device& device, Scheduler& scheduler, size_t image_index, VkImage* inout_image, VkImageView* inout_image_view) {
+--    Images& images = m_dynamic_images[image_index];
+-+    Frame& frame = m_frames[image_index];
+- 
+-     VkImage input_image = *inout_image;
+--    VkImage output_image = *images.images[Output];
+--    VkImage edges_image = *images.images[Edges];
+--    VkImage blend_image = *images.images[Blend];
+-+    VkImage output_image = *m_dynamic_images[Output];
+-+    VkImage edges_image = *m_dynamic_images[Edges];
+-+    VkImage blend_image = *m_dynamic_images[Blend];
+- 
+--    VkDescriptorSet edge_detection_descriptor_set = images.descriptor_sets[EdgeDetection];
+-+    VkDescriptorSet edge_detection_descriptor_set = frame.descriptor_sets[EdgeDetection];
+-     VkDescriptorSet blending_weight_calculation_descriptor_set =
+--        images.descriptor_sets[BlendingWeightCalculation];
+-+        frame.descriptor_sets[BlendingWeightCalculation];
+-     VkDescriptorSet neighborhood_blending_descriptor_set =
+--        images.descriptor_sets[NeighborhoodBlending];
+-+        frame.descriptor_sets[NeighborhoodBlending];
+- 
+--    VkFramebuffer edge_detection_framebuffer = *images.framebuffers[EdgeDetection];
+-+    VkFramebuffer edge_detection_framebuffer = *frame.framebuffers[EdgeDetection];
+-     VkFramebuffer blending_weight_calculation_framebuffer =
+--        *images.framebuffers[BlendingWeightCalculation];
+--    VkFramebuffer neighborhood_blending_framebuffer = *images.framebuffers[NeighborhoodBlending];
+-+        *frame.framebuffers[BlendingWeightCalculation];
+-+    VkFramebuffer neighborhood_blending_framebuffer = *frame.framebuffers[NeighborhoodBlending];
+- 
+-     UploadImages(device, scheduler);
+-     UpdateDescriptorSets(device, *inout_image_view, image_index);
+-@@ -273,8 +269,8 @@ void SMAA::Draw(const Device& device, Scheduler& scheduler, size_t image_index,
+-         TransitionImageLayout(cmdbuf, output_image, VK_IMAGE_LAYOUT_GENERAL);
+-     });
+- 
+--    *inout_image = *images.images[Output];
+--    *inout_image_view = *images.image_views[Output];
+-+    *inout_image = *m_dynamic_images[Output];
+-+    *inout_image_view = *m_dynamic_image_views[Output];
+- }
+- 
+- } // namespace Vulkan
+-diff --git a/src/video_core/renderer_vulkan/present/smaa.h b/src/video_core/renderer_vulkan/present/smaa.h
+-index ad03094..aaedaaf 100644
+---- a/src/video_core/renderer_vulkan/present/smaa.h
+-+++ b/src/video_core/renderer_vulkan/present/smaa.h
+-@@ -72,13 +72,17 @@ private:
+-     std::array<vk::Image, MaxStaticImage> m_static_images{};
+-     std::array<vk::ImageView, MaxStaticImage> m_static_image_views{};
+- 
+--    struct Images {
+-+    // One set of intermediate images shared by every frame in flight: each pass's layout
+-+    // transitions order it after earlier uses of them on the queue, and every frame rewrites them
+-+    // whole. Descriptor sets and framebuffers stay per frame, as Layer waits only for its own
+-+    // frame's work before updating them.
+-+    std::array<vk::Image, MaxDynamicImage> m_dynamic_images{};
+-+    std::array<vk::ImageView, MaxDynamicImage> m_dynamic_image_views{};
+-+    struct Frame {
+-         vk::DescriptorSets descriptor_sets{};
+--        std::array<vk::Image, MaxDynamicImage> images{};
+--        std::array<vk::ImageView, MaxDynamicImage> image_views{};
+-         std::array<vk::Framebuffer, MaxSMAAStage> framebuffers{};
+-     };
+--    std::vector<Images> m_dynamic_images{};
+-+    std::vector<Frame> m_frames{};
+-     bool m_images_ready{};
+- 
+-     vk::Sampler m_sampler{};
+diff --git a/tools/prepare-vulkan-port.py b/tools/prepare-vulkan-port.py
+index c095d93..1850c63 100644
+--- a/tools/prepare-vulkan-port.py
++++ b/tools/prepare-vulkan-port.py
+@@ -7,6 +7,11 @@ import sys
+ # --report: name every anchor that no longer matches (make update), instead of stopping at the first.
+ report = '--report' in sys.argv
+ source, output = map(Path, [a for a in sys.argv[1:] if a != '--report'])
++def pick(relative, *forms):
++    """The first of `forms` the source file holds: an anchor Lichii rewrote, in its form on the pinned
++    core and on the next one (a core move keeps the script working on both)."""
++    text = (source / relative).read_text()
++    return next((form for form in forms if form in text), forms[0])
+ port = Path(__file__).resolve().parents[1] / 'headless'
+ broken = []
+ def adapt(relative, destination, replacements, optional=False):
+@@ -740,10 +745,14 @@ MemoryAllocator::MemoryAllocator(const Device &device_)'''),
+ """),
+     # An image with nothing bound (the sparse virtual texture arrays no pool could hold): when the driver refuses
+     # it with residency, it is asked for again with binding alone, and what it said is written down.
+-    ('    if (device.GetDispatchLoader().vkCreateImage(*device.GetLogical(), &sparse_ci, nullptr,\n'
+-     '                                                 &sparse) != VK_SUCCESS) {\n'
+-     '        return vk::Image{};\n'
+-     '    }\n',
++    (pick('src/video_core/vulkan_common/vulkan_memory_allocator.cpp',
++          '    if (device.GetDispatchLoader().vkCreateImage(*device.GetLogical(), &sparse_ci, nullptr,\n'
++          '                                                 &sparse) != VK_SUCCESS) {\n'
++          '        return vk::Image{};\n'
++          '    }\n',
++          '    if (dld.vkCreateImage(*device.GetLogical(), &sparse_ci, nullptr, &sparse) != VK_SUCCESS) {\n'
++          '        return vk::Image{};\n'
++          '    }\n'),
+      """    VkResult sparse_result = device.GetDispatchLoader().vkCreateImage(*device.GetLogical(), &sparse_ci, nullptr, &sparse);
+     if (sparse_result != VK_SUCCESS) {
+         VkImageCreateInfo binding_only = ci;
+@@ -1815,16 +1824,23 @@ adapt('src/video_core/texture_cache/texture_cache.h',
+ # memory tracker - once for the index buffer, once per enabled vertex buffer, once per per-stage
+ # segment, every draw, dirty or not. Which of the seven that is cannot be decided by reading it:
+ # the texture-buffer loop looked like the cost of bind and measured 2.8%.
++# The collector's trigger: Lichii #2465 added an else (buffers unused for 3600 frames go below
++# 512 MiB too), which stays.
++collect_form = pick('src/video_core/buffer_cache/buffer_cache.h',
++                    '        if (buffer_bytes >= 512_MiB) {\n'
++                    '            RunGarbageCollector(buffer_bytes >= 1_GiB);\n'
++                    '        } else {\n',
++                    '        if (buffer_bytes >= 512_MiB) {\n'
++                    '            RunGarbageCollector(buffer_bytes >= 1_GiB);\n'
++                    '        }\n')
++collect_end = '        } else {\n' if collect_form.endswith('} else {\n') else '        }\n'
+ adapt('src/video_core/buffer_cache/buffer_cache.h',
+       'vulkan-cache/video_core/buffer_cache/buffer_cache.h', [
+-    ('        if (buffer_bytes >= 512_MiB) {\n'
+-     '            RunGarbageCollector(buffer_bytes >= 1_GiB);\n'
+-     '        }\n',
++    (collect_form,
+      '        // Hard for a second after a refused allocation (performance.h), not whenever the pool reads short.\n'
+      '        const bool memory_short = frame_tick >= 60 && ::Eden::Performance::GraphicsMemoryRefusedRecently();\n'
+      '        if (buffer_bytes >= 512_MiB || memory_short) {\n'
+-     '            RunGarbageCollector(memory_short || buffer_bytes >= 1_GiB);\n'
+-     '        }\n'),
++     '            RunGarbageCollector(memory_short || buffer_bytes >= 1_GiB);\n' + collect_end),
+     ('++frames % 600 == 0', '++frames % 60 == 0'),
+     ('#include "video_core/buffer_cache/buffer_cache_base.h"',
+      '#include "video_core/buffer_cache/buffer_cache_base.h"\n#include "performance.h"'),
+@@ -2302,6 +2318,22 @@ probes = {
+          '        }\n'
+          '    }\n'
+          '}\n\nMultiRangeRef MultiRangeBufferCache::Get('),
++        # The same line on Lichii from #2517 (TickFrame drains to the completed tick, Clear() follows).
++        ('    DrainRetired(completed_tick);\n}\n\nvoid MultiRangeBufferCache::Clear() {',
++         '    DrainRetired(completed_tick);\n'
++         '    static const bool mem_trace = std::getenv("EDEN_NX2_MEM_TRACE") != nullptr;\n'
++         '    if (static std::chrono::steady_clock::time_point last{}; mem_trace) {\n'
++         '        if (const auto now = std::chrono::steady_clock::now(); now - last >= std::chrono::seconds{2}) {\n'
++         '            last = now;\n'
++         '            u64 bytes = 0;\n'
++         '            for (const auto& [key, entry] : entries) {\n'
++         '                bytes += entry.size;\n'
++         '            }\n'
++         '            LOG_INFO(Render_Vulkan, "Memory trace: multi-range buffers {} MiB in {}, {} retired waiting",\n'
++         '                     bytes >> 20, entries.size(), retired.size());\n'
++         '        }\n'
++         '    }\n'
++         '}\n\nvoid MultiRangeBufferCache::Clear() {'),
+         ('#include <algorithm>', '#include <algorithm>\n#include <chrono>\n#include <cstdlib>\n#include "common/logging.h"'),
+         ('#include <algorithm>', '#include <algorithm>\n#include <cstdio>\n#include "dev_vulkan.h"\n#include "diagnostics.h"'),
+         ('    if (bind_result != VK_SUCCESS) {\n        return SparseBuffer{};\n    }',

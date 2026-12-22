@@ -7,6 +7,7 @@
 #pragma once
 
 #include "../app/emulator.h"
+#include "../app/log_places.h"
 #include "../ps5/pad.h"
 
 #include <array>
@@ -42,6 +43,11 @@ namespace ps5actions
 	// the drives plugged in (USB, the PS5's extended storage)
 	std::vector<std::string> ConnectedDrives();
 	std::string DriveName(const std::string& path); // "USB drive 1"
+	// where a folder is, as a person names it: a drive's "USB drive 1 / roms", the PS5's its path
+	std::string PlaceName(const std::string& folder);
+	// the console's / (empty); on the PC preview a folder standing for it, with mnt/ and data/ in it
+	// (PREVIEW_CONSOLE, tools/preview-shell.sh), so the drives and /data can be tried there
+	std::string ConsoleRoot();
 	// a folder's subfolders (folders) or files, sorted without regard to case; ok false when it
 	// cannot be read
 	std::vector<std::string> ListEntries(const std::string& path, bool folders, bool& ok);
@@ -55,6 +61,9 @@ namespace ps5actions
 
 	// Diagnostics: what each did, as its row shows it
 	std::string CopyLogsToUsb();
+	// Where every emulator keeps its logs on this console (app/log_places.h), for Copy logs to USB and the
+	// reports
+	ps5logplaces::Roots LogRoots();
 	std::string ClearShaderCaches(bool n3ds);
 
 	// Artic Base: an IPv4 address's four numbers; the PS5's own, as a first guess

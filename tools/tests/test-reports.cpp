@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the reports (port/app/reports.cpp) on a PC, run by test-reports.sh: what the scrubber takes
+// Playtendeux: the reports (port/app/reports.cpp) on a PC, run by test-reports.sh: what the scrubber takes
 // out and what it leaves, a report made from a log full of made-up personal data with none of it in the
 // result, the session's four endings, the player's no deleting everything at once, the outbox's limits,
 // and the emulator's own logs a session changed. The folder is argv[1], a folder of the test's.
@@ -73,7 +73,7 @@ static const char* const kLog =
 	"[rooms] room: JordansRoom, nickname: JO-Player\n"
 	"[rooms] joined JordansRoom as JO-Player at 192.168.1.37:24872\n"
 	"[mail] jordan.okafor@example.com\n"
-	"[saves] /data/ps5cemu/mlc01/usr/save/00050000/1010ec00/user/80000001/userdata.dat written\n"
+	"[saves] /data/playtendeux/mlc01/usr/save/00050000/1010ec00/user/80000001/userdata.dat written\n"
 	"[driver] radv/ps5 submissions: 120 in 10 s, 30/60 fps\n"
 	"[crash] SIGSEGV at 0x0000000801234567 in ps5emu::Run, fault address 0x10\n"
 	"[main] Mario Kart 8 played for 42 min\n";
@@ -317,6 +317,7 @@ static void EmulatorLogs(const std::string& root)
 	Session session = Game(now - 30);
 	session.side = "gamecube";
 	session.emulator = "porpoise";
+	session.titleId = 0x6a1b2c3d4e5f6071; // as the libretro sides' library makes them (port/retro/library.cpp)
 	session.logs = {data + "/debug", folder + "/cemu.prev.txt", folder + "/not-there.log"};
 	Begin(session);
 	Check(Close({"SIGSEGV in Dolphin's JIT", "", ""}, now + 5), "a crashed game with logs of its emulator's own");
@@ -351,13 +352,100 @@ static void EmulatorLogs(const std::string& root)
 	SetEnabled(false);
 }
 
+// The Switch's and the Switch 2's programs (Eden, Lichii): their logs/ with a hang report, which goes first
+// as a crash does, and the core's own user/log/eden_log.txt; and a data folder walked whole, whose games
+// folder is passed by so its thousands of files leave the walk for the logs
+static void SwitchLogs(const std::string& root)
+{
+	const std::string folder = root + "/switch", data = folder + "/eglantineps5", program = folder + "/PS5N64";
+	SetFolder(folder + "/reports");
+	SetEnabled(true);
+	for (const char* sub : {"/logs", "/user/log", "/firmware"})
+		fs::create_directories(data + sub);
+	fs::create_directories(program + "/games");
+	fs::create_directories(program + "/log");
+	const int64_t now = (int64_t)std::time(nullptr);
+	auto write = [](const std::string& path, const std::string& text, int64_t when) {
+		std::ofstream(path) << text;
+		struct utimbuf at{(time_t)when, (time_t)when};
+		utime(path.c_str(), &at);
+	};
+	write(data + "/logs/hang-20261125-120000.txt", "[hang] the GPU thread waits on fence 42 for 10 s\n", now - 5);
+	write(data + "/user/log/eden_log.txt", "[core] Kirby Air Riders: the menu opens\n", now - 1);
+	write(data + "/logs/stderr.log", "[stderr] the game's session starts\n", now - 10);
+	write(data + "/logs/threads-20261125-120000.txt", "[threads] GPU: waiting\n", now - 20);
+	write(data + "/firmware/0123.nca", "not a log\n", now - 2);
+
+	Session session = Game(now - 30);
+	session.side = "switch2";
+	session.emulator = "eglantine";
+	session.logs = {data + "/logs", data + "/user/log", folder + "/sandbox/boot-trace.txt"};
+	Begin(session);
+	Check(Close({"", "", ""}, now + 5), "a Switch 2 game closed under the player");
+	std::vector<std::string> pending = Pending(now + 5);
+	Check(pending.size() == 1, "its report in the outbox");
+	if (pending.size() == 1)
+	{
+		const rapidjson::Document json = Parse(pending[0]);
+		const bool listed = json.HasMember("logs") && json["logs"].IsArray() && json["logs"].Size() == kEmulatorLogs;
+		Check(listed, "three of Lichii's logs");
+		if (listed)
+		{
+			const auto& logs = json["logs"];
+			Check(std::string(logs[0]["file"].GetString()) == "hang-20261125-120000.txt", "the hang report first");
+			Check(std::string(logs[1]["file"].GetString()) == "eden_log.txt" && Has(logs[1]["text"].GetString(), "the menu opens"),
+				"then the core's own log, from user/log");
+			Check(std::string(logs[2]["file"].GetString()) == "stderr.log", "then the newest of the rest");
+		}
+		Remove(pending[0]);
+	}
+
+	// a program's whole data folder: a library of games first in it, its log after
+	for (int i = 0; i < 2500; i++)
+		std::ofstream(program + "/games/game" + std::to_string(i) + ".z64") << "";
+	write(program + "/log/core.log", "[n64] the core's own log\n", now - 1);
+	session = Game(now - 30);
+	session.side = "n64";
+	session.emulator = "mupen64plus";
+	session.logs = {program};
+	Begin(session);
+	Check(Close({"", "", ""}, now + 5), "a game in a program with its games in its data folder");
+	pending = Pending(now + 5);
+	Check(pending.size() == 1, "its report in the outbox");
+	if (pending.size() == 1)
+	{
+		const rapidjson::Document json = Parse(pending[0]);
+		Check(json.HasMember("logs") && json["logs"].IsArray() && json["logs"].Size() == 1 &&
+				  std::string(json["logs"][0]["file"].GetString()) == "core.log",
+			"its log found past 2,500 games");
+		Remove(pending[0]);
+	}
+	SetEnabled(false);
+}
+
+// The player's answers (Unanswered, Wanted): a release asks and sends nothing until a yes; a nightly
+// (Prerelease) sends until a no in one, and asks once more a player who said no in a release
+static void Answers()
+{
+	const bool nightly = Prerelease(), sends = Available();
+	Check(Unanswered(false, false, false), "never asked: the question is asked");
+	Check(Wanted(false, false, false) == (sends && nightly),
+		nightly ? "a nightly sends before the answer" : "a release sends nothing before the answer");
+	Check(!Unanswered(true, true, false) && Wanted(true, true, false) == sends, "a yes from any build: not asked again, on");
+	Check(Unanswered(false, true, false) == nightly && Wanted(false, true, false) == (sends && nightly),
+		nightly ? "a release's no: asked again in a nightly, on until then" : "a no: off, not asked again");
+	Check(!Unanswered(false, true, true) && !Wanted(false, true, true), "a nightly's no: off, not asked again");
+}
+
 int main(int argc, char* argv[])
 {
 	if (argc != 2)
 		return 2;
+	Answers();
 	Scrubbing();
 	Sessions(argv[1]);
 	EmulatorLogs(argv[1]);
+	SwitchLogs(argv[1]);
 	std::printf("%s\n", failures ? "FAILED" : "all passed");
 	return failures ? 1 : 0;
 }

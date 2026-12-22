@@ -11,6 +11,7 @@
 //     LoadExecApp), as Cemu cannot yet start a second one in a process. A Switch game runs in Eden's own
 //     program instead (eden/eboot.bin, port/eden), which starts PS5-ECAM again on the Switch side when it ends.
 
+#include "app/menu_access.h"
 #include "app/achievements.h"
 #include "app/catalog.h"
 #include "app/compatibility.h"
@@ -20,9 +21,11 @@
 #include "app/game_archives.h"
 #include "app/lang.h"
 #include "app/mods.h"
+#include "app/new_file.h"
 #include "app/netfs.h"
 #include "app/pack_updates.h"
 #include "app/paths.h"
+#include "app/folders.h"
 #include "app/reorganize.h"
 #include "app/updates.h"
 #include "azahar/azahar.h"
@@ -30,6 +33,7 @@
 #include "eden/eden.h"
 #include "eden/eden_core.h"
 #include "eden/library.h"
+#include "eden/switch_file.h"
 #include "eglantine/launch.h"
 #include "esde/esde.h"
 #include "frontend/launcher.h"
@@ -157,7 +161,7 @@ namespace
 	// console does not give the app points where the others it lacks do. Nothing without the file.
 	void DumpImports()
 	{
-		FILE* range = std::fopen((ps5paths::Root() + "/got-range.txt").c_str(), "rb");
+		FILE* range = std::fopen((ps5paths::Launcher() + "/got-range.txt").c_str(), "rb");
 		if (!range)
 			return;
 		char text[128] = {};
@@ -179,7 +183,7 @@ namespace
 	std::vector<std::string> Diagnostics(const ps5privilege::Result& privileges)
 	{
 		return {
-			fmt::format("Playtendoh {}: Cemu at {}, Azahar at {}, melonDS at {}, Eden at {}", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
+			fmt::format("Playtendeux {}: Cemu at {}, Azahar at {}, melonDS at {}, Eden at {}", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
 				PS5CEMU_AZAHAR_COMMIT, PS5CEMU_MELONDS_COMMIT, PS5CEMU_EDEN_COMMIT),
 			ps5lang::TrF("Firmware {0}", Firmware()),
 			privileges.summary,
@@ -190,8 +194,11 @@ namespace
 
 	ps5emu::Options Options(const ps5settings::Launcher& settings)
 	{
-		return {settings.gamesFolder, settings.overlay, settings.volume, settings.upscaleFilter, settings.asyncShaders, settings.gamePadSpeaker,
-			settings.shaderNotices, {settings.touchpadClick[0], settings.touchpadClick[1], settings.touchpadClick[2], settings.touchpadClick[3]}};
+		ps5emu::Options options{settings.gamesFolder, settings.overlay, settings.volume, settings.upscaleFilter, settings.asyncShaders,
+			settings.gamePadSpeaker, settings.shaderNotices,
+			{settings.touchpadClick[0], settings.touchpadClick[1], settings.touchpadClick[2], settings.touchpadClick[3]}};
+		options.overlayCorner = settings.overlayCorner;
+		return options;
 	}
 
 	// The side the launcher opens on when the app starts over (and only then), and why the game did
@@ -275,9 +282,14 @@ namespace
 		for (const char* nx : {".nsp", ".xci"})
 			if (extension == nx)
 				tile.side = ps5launcher::System::Switch;
-		// a game folder's ExeFS main (a Switch 2 title, eden/library.h)
-		if (ps5eden::IsExeFsMain(tile.rom))
+		// a Switch 2 game: a .nup, an .nsp or .xci its library listed (a Switch 2 dump), or a game folder's
+		// ExeFS main (eden/library.h). Not the Wii U's, whose start asked for a disc key in Cemu's keys.txt
+		if (ps5eden::IsSwitch2PackageName(tile.rom) || ps5eden::IsExeFsMain(tile.rom))
 			tile.side = ps5launcher::System::Switch2;
+		else if (tile.side == ps5launcher::System::Switch)
+			for (const ps5catalog::Entry& entry : ps5catalog::Games(ps5catalog::System::Switch2))
+				if (entry.game.path.string() == tile.rom)
+					tile.side = ps5launcher::System::Switch2;
 		// the other sides' games, by their file type (a GameCube or Wii disc by its header)
 		if (const int retro = ps5retro::IdentifySystem(tile.rom); ps5retro::IsRetro(retro))
 			tile.side = (ps5launcher::System)retro;
@@ -334,7 +346,7 @@ int main(int argc, char* argv[])
 	// for it), which the console answers by ending the app before anything is shown (CE-108255-1). What
 	// the app makes is opened to every user by the files' walk at each start instead (app/file_modes.h,
 	// #55, #58).
-	ps5log::Line("[main] Playtendoh {} starting (Cemu at {}, Azahar at {}, melonDS at {}, Eden at {})", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
+	ps5log::Line("[main] Playtendeux {} starting (Cemu at {}, Azahar at {}, melonDS at {}, Eden at {})", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
 		PS5CEMU_AZAHAR_COMMIT, PS5CEMU_MELONDS_COMMIT, PS5CEMU_EDEN_COMMIT);
 	// before any thread starts: the HEN jailbreaks the process as it is. The game folders are read
 	// first, so a HEN is asked only when something the app needs is out of reach without one
@@ -345,25 +357,41 @@ int main(int argc, char* argv[])
 		ps5privilege::Acquire({early.gamesFolder, early.n3ds.gamesFolder, early.nds.gamesFolder}, early.alwaysAskHen);
 	const uint64_t acquired = sceKernelGetProcessTime();
 	ps5reorganize::Outcome reorganized;
+	ps5folders::Outcome folders;
 	if (privileges.filesystem)
 	{
 		// the drives the HEN left out opened first (below for the game folders the settings name):
 		// the data folder may be on the one the app is installed on (app/paths.h, #52), and the boot
 		// log goes in it
 		ps5privilege::ReachFolders({early.gamesFolder, early.n3ds.gamesFolder, early.nds.gamesFolder});
+		// the data folders under the app's names before Playtendeux (/data/ps5cemu, a drive's PS5CEMU-HAR-data),
+		// moved into the new ones before anything opens them
+		std::vector<std::string> renamed;
+		ps5paths::MoveRenamedFolders(renamed);
 		ps5paths::DecideRoot();
 		// a folder for each system, asked for at the last start (or left unfinished by a power cut):
 		// moved before any system's folder is decided or a file of theirs opened (the log's rotation
 		// opens Cemu's log.txt), and said in the log once it is open
 		std::vector<std::string> reorganizing;
 		reorganized = ps5reorganize::Run(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
-		// 6.0: a system with no folder yet keeps its files with the others in the data folder; one of its own
-		// only when the player picks it (Settings > Game files > A folder for each system)
-		ps5reorganize::DefaultTogether(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
+		// 6.0's one folder (app/folders.h): a move asked for at the last start (or left by a power cut) made,
+		// before anything opens an emulator's file or the launcher's; a new install given it at once
+		std::vector<std::string> foldering;
+		folders = ps5folders::Start(ps5paths::Root(), ps5paths::kDefaultRoot, foldering);
+		ps5paths::RefreshFolders();
+		// an install that has not chosen yet: a system with no folder keeps its files with the others in the data
+		// folder, as 6.0's nightlies did
+		if (!ps5paths::OneFolder())
+			ps5reorganize::DefaultTogether(ps5paths::Root(), ps5paths::kDefaultRoot, reorganizing);
 		ps5paths::DecideSystemRoots();
 		ps5log::Open(ps5paths::Logs().c_str());
+		for (const std::string& line : renamed)
+			ps5log::Line("[renamed] {}", line);
 		for (const std::string& line : reorganizing)
 			ps5log::Line("[reorganize] {}", line);
+		for (const std::string& line : foldering)
+			ps5log::Line("[folders] {}", line);
+		ps5log::Line("[folders] {}", ps5paths::OneFolder() ? "one folder: " + ps5paths::Root() : std::string("the folders from before, not asked yet"));
 	}
 	ps5log::Line("[main] firmware {}", Firmware());
 	// (how long the HEN, the probes and the elevation helper took: a start's first wait)
@@ -383,16 +411,18 @@ int main(int argc, char* argv[])
 	ps5threads::Initialize(); // before any thread starts: they inherit the main thread's CPUs
 
 	ps5settings::Launcher settings = ps5settings::Load();
+	// where Playtendeux found each side's games (app/found_folders.h), before any library looks
+	ps5settings::ApplyFound(settings);
 	// the update notice, on a fresh start only (not each time a game hands back to the library)
 	const bool freshStart = settings.side.empty();
 	const TileGame tile = ReadArguments(argc, argv, settings);
 	// reports to the project (app/reports.h), only with the player's yes: the app and the console once,
 	// and the values the scrubber takes out by name
-	ps5reports::SetFolder(ps5paths::Root() + "/reports");
+	ps5reports::SetFolder(ps5paths::Launcher() + "/reports");
 	{
 		const std::string model = HwModel();
 		ps5log::Line("[main] model {}", model.empty() ? "not said" : model);
-		ps5reports::SetConsole({PS5CEMU_VERSION, PLAYTENDOH_COMMIT, Firmware(), ps5reports::ModelClass(model), privileges.jit, privileges.filesystem});
+		ps5reports::SetConsole({PS5CEMU_VERSION, PLAYTENDEUX_COMMIT, Firmware(), ps5reports::ModelClass(model), privileges.jit, privileges.filesystem});
 		std::vector<std::string> secrets;
 		for (int player = 0; player < 4; player++)
 			secrets.push_back(ps5pad::UserName(player));
@@ -403,14 +433,14 @@ int main(int argc, char* argv[])
 		ps5reports::SetSecrets(secrets);
 	}
 	// before anything below can end a game's report (Eden's result, ps5reports::Ended)
-	ps5reports::SetEnabled(ps5reports::Available() && privileges.filesystem && settings.ui.reports);
+	ps5reports::SetEnabled(privileges.filesystem && ps5reports::Wanted(settings.ui.reports, settings.ui.reportsAsked, settings.ui.reportsAskedPrerelease));
 	if (!tile.rom.empty())
 		ps5log::Line("[main] a home screen tile: --rom {}{} ({} side)", tile.rom, tile.exitAfterGame ? " --exit-after-game" : "",
 			ps5launcher::SideTitle(tile.side));
 	// still before any thread: the game folders and drives the HEN may have left out (#16)
 	if (privileges.filesystem)
 		ps5privilege::ReachFolders({settings.gamesFolder, settings.n3ds.gamesFolder, settings.nds.gamesFolder});
-	// and the files another user made in /data/ps5cemu that a walk could not open (app/file_modes.h,
+	// and the files another user made in /data/playtendeux that a walk could not open (app/file_modes.h,
 	// #55, #56): root for this session, so its walk opens them. On a fresh start only: a game starts
 	// the app over
 	if (privileges.filesystem && freshStart && ps5filemodes::ClosedLeft())
@@ -429,9 +459,11 @@ int main(int argc, char* argv[])
 			std::filesystem::create_directories(directory, ec);
 			if (ec) ps5log::Line("[paths] could not create {}: {}", directory, ec.message());
 		}
-		// Only a comment, never a supplied key. Do not create an empty 3DS aes_keys.txt: that
-		// would override Azahar's built-in keys. DS BIOS and Switch keys are supplied by the user.
-		if (FILE* keys = std::fopen(ps5paths::DiscKeys().c_str(), "wx"))
+		// Only a comment, never a supplied key, and only where there is no keys.txt: CreateNew, as the
+		// console's fopen reads "wx" as "w" and emptied the player's keys at every start (5.1.0). Do not
+		// create an empty 3DS aes_keys.txt: that would override Azahar's built-in keys. DS BIOS and
+		// Switch keys are supplied by the user.
+		if (FILE* keys = ps5files::CreateNew(ps5paths::DiscKeys().c_str()))
 		{
 			std::fputs("# Add your Wii U disc keys here, one per line.\n", keys);
 			std::fclose(keys);
@@ -456,7 +488,7 @@ int main(int argc, char* argv[])
 	{
 		// the network shares (6.14), as /net/<name>: connected only when a file on one is first read
 		std::vector<ps5netfs::Share> shares;
-		if (ps5netfs::load(ps5paths::Root() + "/network-shares.txt", shares) && !shares.empty())
+		if (ps5netfs::load(ps5paths::Launcher() + "/network-shares.txt", shares) && !shares.empty())
 		{
 			ps5netfs::set_shares(shares);
 			ps5log::Line("[netfs] {} network share(s)", shares.size());
@@ -594,14 +626,16 @@ int main(int argc, char* argv[])
 			{"switch2-updates", std::string(ps5lang::Tr("Switch 2 games")) + " / " + ps5lang::Tr("Update"), {}, eglantine + "/updates"},
 			{"switch2-dlc", std::string(ps5lang::Tr("Switch 2 games")) + " / " + ps5lang::Tr("DLC"), {}, eglantine + "/dlc"},
 			{"switch2-keys", ps5lang::Tr("Switch 2 keys"),
-				ps5lang::TrF("Put your own prod.keys in {0}/keys. Playtendoh and Lichii do not include keys.", eglantine), eglantine + "/keys"},
+				ps5lang::TrF("Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys.", eglantine), eglantine + "/keys"},
 			{"switch2-firmware", ps5lang::Tr("Switch 2 firmware"),
-				ps5lang::TrF("Put your own Switch firmware files in {0}/firmware. Playtendoh and Lichii do not include firmware.", eglantine), eglantine + "/firmware"},
-			{"amiibo", "Amiibo", "Your amiibo dumps (.bin), for the Wii U and the 3DS.", ps5paths::Root() + "/amiibo"},
+				ps5lang::TrF("Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware.", eglantine), eglantine + "/firmware"},
+			{"amiibo", "Amiibo", "Your amiibo dumps (.bin), for the Wii U and the 3DS.", ps5paths::Launcher() + "/amiibo"},
+			{"ereader", ps5lang::Tr("e-Reader cards"), ps5lang::Tr("Your e-Reader card dumps (.raw or .bin), for the GBA's e-Reader."),
+				ps5paths::Launcher() + "/ereader"},
 			{"3ds-camera", "3DS camera",
 				"A picture (PNG or JPEG) the 3DS's cameras see, the newest sent: a QR code for a game to scan.",
 				ps5paths::Azahar() + "/camera"},
-			{"music", "Launcher music", "MP3 and WAV files, for Settings > System > Launcher sound.", ps5paths::Root() + "/music"},
+			{"music", "Launcher music", "MP3 and WAV files, for Settings > System > Launcher sound.", ps5paths::Launcher() + "/music"},
 		};
 		std::erase_if(folders, [](const ps5stream::Folder& folder) { return folder.path.empty() || ps5netfs::is_net(folder.path); });
 		return folders;
@@ -618,6 +652,7 @@ int main(int argc, char* argv[])
 	status.autoLaunchResume = tile.resume;
 	status.autoLaunchFrontend = tile.frontend && !tile.rom.empty();
 	status.reorganized = reorganized;
+	status.folders = folders;
 	// A game's emulator, shut down whole, gives way to the launcher in this process: no restart, which
 	// the PS5 has answered by closing the app instead (#60, #68). What the in-game menu saved is read
 	// again; the launcher opens on the game's side. A tile's game (--exit-after-game) goes to the PS5's
@@ -646,7 +681,7 @@ int main(int argc, char* argv[])
 	if (!privileges.filesystem)
 	{
 		status.notice = status.notice3ds = status.noticeDs = status.noticeSwitch = status.noticeSwitch2 =
-			ps5lang::Tr("Playtendoh cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendoh.");
+			ps5lang::Tr("Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux.");
 		ps5log::Line("[main] {}", status.notice);
 		ps5notify::Send(status.notice);
 	}
@@ -671,12 +706,16 @@ int main(int argc, char* argv[])
 			(settings.side == "switch2" ? status.launchErrorSwitch2 : status.launchErrorSwitch) = why;
 	// what the Switch side's last game came to in Eden's program (port/eden/eden.h): why it did not start
 	// or stopped, said once on the Switch side, never in ProsperoEden's launcher; and what its in-game
-	// menu changed, kept as the other sides' menus keep theirs. A game of Eden's core file, in this
-	// process, leaves the same as it ends
+	// menu changed, kept as the other sides' menus keep theirs. A program that left a crash report crashed:
+	// its game's report says so (crashed, not failed), as the app's own crash does. A game of Eden's core file, in
+	// this process, leaves the same as it ends
+	std::string programCrash;
 	auto takeSwitchResult = [&] {
 		const ps5eden::Result result = ps5eden::TakeResult();
 		if (!result.found)
 			return;
+		if (result.state == "failed" && result.error.rfind("crash-report:", 0) == 0)
+			programCrash = fmt::format("{} crashed ({})", settings.side == "switch2" ? "Lichii" : "Eden", result.error);
 		if (std::string why = ps5eden::ResultMessage(result, settings.side == "switch2"); !why.empty())
 			(settings.side == "switch2" ? status.launchErrorSwitch2 : status.launchErrorSwitch) = why;
 		// to when the game ended or was being left; a crash leaves "running", written as it started
@@ -763,7 +802,7 @@ int main(int argc, char* argv[])
 		if (ps5retro::IsRetro((int)system))
 		{
 			const int index = (int)system;
-			status.noticeRetro[ps5retro::Slot(index)] = ps5retro::Available(index, settings.retro[ps5retro::Slot(index)].retroBackend) ? std::string() : ps5lang::Tr("This system's emulator is not in this copy of Playtendoh.");
+			status.noticeRetro[ps5retro::Slot(index)] = ps5retro::Available(index, settings.retro[ps5retro::Slot(index)].retroBackend) ? std::string() : ps5lang::Tr("This system's emulator is not in this copy of Playtendeux.");
 			if (!keepList(system, settings.retro[ps5retro::Slot(index)].gamesFolder)) ps5retro::StartScan(index, settings.retro[ps5retro::Slot(index)].gamesFolder);
 			return;
 		}
@@ -816,11 +855,14 @@ int main(int argc, char* argv[])
 	};
 
 	// what this app made since the last start, and earlier builds and sessions as another user, opened
-	// to every user in /data/ps5cemu: at each start, as a game stops the walk
+	// to every user in /data/playtendeux: at each start, as a game stops the walk
 	if (privileges.filesystem)
 		ps5filemodes::Start();
 	if (freshStart && privileges.filesystem)
 		ps5update::Start();
+	// home screen tiles made before asked for 256 MB of download data each: none now (app/tile_param.h)
+	if (freshStart && privileges.filesystem)
+		ps5forwarders::ShrinkOld();
 	bool reportsFirstLook = true; // the session before this process's: its log is boot.prev.log
 	// how long the app took to get here, from the PS5 starting it: the launcher's first frame follows
 	ps5log::Line("[main] the launcher starts {} ms into the app", sceKernelGetProcessTime() / 1000);
@@ -832,7 +874,7 @@ int main(int argc, char* argv[])
 		// sent while the launcher is up
 		{
 			ps5reports::Outcome ended;
-			ended.crash = reportsFirstLook ? status.lastCrash : std::string();
+			ended.crash = !reportsFirstLook ? std::string() : !status.lastCrash.empty() ? status.lastCrash : programCrash;
 			for (const std::string* why : {&status.launchError, &status.launchError3ds, &status.launchErrorDs, &status.launchErrorSwitch, &status.launchErrorSwitch2})
 				if (ended.error.empty() && !why->empty())
 					ended.error = *why;
@@ -847,6 +889,8 @@ int main(int argc, char* argv[])
 		ps5compat::StartFetch();
 		std::optional<ps5launcher::Choice> choice;
 		const ps5shell::Outcome outcome = ps5shell::Run(settings, status, prepare, choice);
+		// the in-game menus and the loading screen look as the launcher left it: its theme, Settings > Accessibility
+		ps5launcher::ApplyLook(settings.ui);
 		const uint64_t stopping = sceKernelGetProcessTime();
 		ps5emu::FinishCoreStart(); // a 3DS or DS game chosen while Cemu's library was still loading waits for it
 		ps5update::Stop(); // nothing of the launcher's runs beside a game
@@ -861,7 +905,7 @@ int main(int argc, char* argv[])
 		{
 			// after a game in this process the launcher could not draw again: from a fresh process, as
 			// before it came back in place
-			ps5log::Line("[main] the launcher could not start again after the game: starting Playtendoh over");
+			ps5log::Line("[main] the launcher could not start again after the game: starting Playtendeux over");
 			RememberSide(ps5launcher::SideName(*gameRan));
 			ps5emu::RestartToLibrary();
 		}
@@ -873,10 +917,10 @@ int main(int argc, char* argv[])
 			// the splash goes, so the notification is seen, and it says why (as 3.0.0's did)
 			sceSystemServiceHideSplashScreen();
 			const std::string& why = ps5shell::LastFailure();
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-			ps5notify::Send(why.empty() ? ps5lang::TrF("The launcher could not start. See the boot log in {0}/logs.", ps5paths::Root()) :
-										  // tr: {0} is why; {1} the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the app's drive
-										  ps5lang::TrF("The launcher could not start: {0}. The boot log in {1}/logs has more.", why, ps5paths::Root()));
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+			ps5notify::Send(why.empty() ? ps5lang::TrF("The launcher could not start. See the boot log in {0}/logs.", ps5paths::Launcher()) :
+										  // tr: {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
+										  ps5lang::TrF("The launcher could not start: {0}. The boot log in {1}/logs has more.", why, ps5paths::Launcher()));
 			for (;;)
 				sceKernelUsleep(1000000);
 		}
@@ -907,7 +951,7 @@ int main(int argc, char* argv[])
 			(*gameRan == ps5launcher::System::WiiU ? !ps5retro::IsRetro((int)choice->system) || inCore || byCore :
 													 choice->system != *gameRan && !ps5retro::IsRetro((int)choice->system)))
 		{
-			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendoh over for it", game.name,
+			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendeux over for it", game.name,
 				ps5launcher::SideTitle(choice->system), ps5launcher::SideTitle(*gameRan));
 			RememberSide(side);
 			std::vector<std::string> args = {"--rom", game.path.string()};
@@ -916,12 +960,12 @@ int main(int argc, char* argv[])
 			ps5emu::LoadExecApp("eboot.bin", args, false);
 			if (*gameRan == ps5launcher::System::WiiU && choice->system == ps5launcher::System::WiiU)
 			{
-				ps5log::Line("[main] Playtendoh did not start again, and Cemu cannot start a second game: back to the launcher");
-				status.launchError = ps5lang::Tr("Playtendoh could not restart. Start it again from the home screen.");
+				ps5log::Line("[main] Playtendeux did not start again, and Cemu cannot start a second game: back to the launcher");
+				status.launchError = ps5lang::Tr("Playtendeux could not restart. Start it again from the home screen.");
 				settings.side = side;
 				continue;
 			}
-			ps5log::Line("[main] Playtendoh did not start again: {} starts in this process", game.name);
+			ps5log::Line("[main] Playtendeux did not start again: {} starts in this process", game.name);
 		}
 		// a tile's game that closes the app after it: its in-game menu says so instead of the library (#48)
 		ps5emu::SetExitAfterGame(tile.exitAfterGame && IsTileGame(tile, game));

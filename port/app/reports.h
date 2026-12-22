@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: reports to the project, for players who said yes (docs/REPORTS.md says exactly what is
+// Playtendeux: reports to the project, for players who said yes (docs/REPORTS.md says exactly what is
 // sent). As the launcher starts a game it notes the session (reports/current.json); the next time the
 // launcher is up, in this process or after the app started over, that becomes one finished report in
 // reports/outbox/ with how the game ended, and the sender (report_send.cpp) posts the outbox while the
@@ -17,18 +17,27 @@
 #include <utility>
 #include <vector>
 
-// The intake's address (tools/log-intake), given to the build as PLAYTENDOH_REPORT_URL. None: the app
-// asks nothing, keeps nothing and sends nothing.
-#ifndef PLAYTENDOH_REPORT_URL
-#define PLAYTENDOH_REPORT_URL ""
-#endif
-
 namespace ps5reports
 {
-	constexpr const char* kUrl = PLAYTENDOH_REPORT_URL;
-	constexpr bool Available() { return kUrl[0] != 0; }
+	// The intake's address (tools/log-intake), given to the build as PLAYTENDEUX_REPORT_URL. None: the app
+	// asks nothing, keeps nothing and sends nothing. Read from reports.cpp, which the build gives it, never
+	// from this header: main_ps5.cpp is built in another target (CemuBin) that was not given it, so it read
+	// none, and its start turned reports off, which deletes the game noted and every report waiting. Every
+	// game that starts the app again after it (the Wii U's, the Switch's, the Switch 2's, the GameCube's and
+	// Wii's, the systems' own programs) lost its report, and each start made a new install ID.
+	const char* Url();
+	bool Available();
+	// A nightly (a pre-release build, make's CHANNEL; PLAYTENDEUX_PRERELEASE) sends reports from its first
+	// start, until the player says no in a nightly; a release sends nothing until a yes. Read in reports.cpp.
+	bool Prerelease();
+	// Whether the question is still to be asked, by the player's answers (ps5cemu.json's reports,
+	// reportsAsked and reportsAskedPrerelease): in a release, until answered; in a nightly, until answered
+	// in one, a yes from any build counting
+	bool Unanswered(bool yes, bool asked, bool askedPrerelease);
+	// Whether reports are on, by those answers: a nightly's unanswered question is a yes
+	bool Wanted(bool yes, bool asked, bool askedPrerelease);
 	// docs/REPORTS.md, field by field what a report holds: the question and Settings point to it
-	constexpr const char* kExplained = "https://github.com/premohq/PlayTendoh/blob/HEAD/docs/REPORTS.md";
+	constexpr const char* kExplained = "https://github.com/premohq/Playtendeux/blob/HEAD/docs/REPORTS.md";
 	constexpr int kSchema = 1;
 	// the outbox: at most this many reports, this many bytes and this old; the oldest go first
 	constexpr int kOutboxFiles = 20;
@@ -106,7 +115,7 @@ namespace ps5reports
 	std::string Read(const std::string& path);
 	void Remove(const std::string& path);
 
-	// The sender (report_send.cpp): the outbox posted to kUrl a few seconds after the launcher is up, on a
+	// The sender (report_send.cpp): the outbox posted to Url() a few seconds after the launcher is up, on a
 	// thread of its own; Stop before a game, as ps5update::Stop. A report the intake turns away (400, 413)
 	// is deleted; one it cannot take now stays for the next time.
 	void StartSending();

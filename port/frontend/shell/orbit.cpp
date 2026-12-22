@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: the Library's second layout, Orbit, and the layouts' pictures for the question that picks
+// Playtendeux: the Library's second layout, Orbit, and the layouts' pictures for the question that picks
 // one (firststart.cpp). The mark, every console's controller in a ring, is a dial as tall as the screen
 // (DrawDial, consoles.cpp) that L1 and R1 turn; the side at its pointer is open beside it, its games in a
 // row under the one in focus, whose picture fills the screen under a dark shade. R3 goes to the NES pad in
@@ -7,6 +7,7 @@
 // search, its game menu.
 
 #include "shell_internal.h"
+#include "../../app/paths.h"
 #include "../collections.h"
 
 #include "../../melonds/melonds.h"
@@ -85,7 +86,7 @@ namespace ps5shell
 		else if (IsRetro() || IsDs())
 		{
 			// ps5shots::SaveStatePicture's, beside each slot and the resume slot
-			const std::string base = IsDs() ? ps5melonds::Root() + "/states/" + stem + ".ml" : std::string(ps5retro::Of(SideIndex()).data) + "/states/" + stem + ".state";
+			const std::string base = IsDs() ? ps5paths::NdsStates() + "/" + stem + ".ml" : ps5paths::RetroStates(ps5retro::Of(SideIndex()).key, ps5retro::Of(SideIndex()).data) + "/" + stem + ".state";
 			for (int slot = 1; slot <= ps5saves::kResumeSlot; slot++)
 				pictures.push_back(base + std::to_string(slot) + ".png");
 		}
@@ -177,6 +178,13 @@ namespace ps5shell
 					const SideGame chosen = m_homeGames[std::clamp(m_homeIndex, 0, count - 1)];
 					StartFromAnySide(chosen.side, chosen.game);
 				}
+				else if (!AnyGames() && !ps5discover::Busy())
+				{
+					// no games on any console yet: Home's Look for games
+					m_feedback.Play(ui::Cue::Select);
+					m_discovery.announce = true;
+					DiscoverStart();
+				}
 				else
 					m_feedback.Play(ui::Cue::Denied);
 				break;
@@ -214,8 +222,10 @@ namespace ps5shell
 		case Button::Left:
 		case Button::Right:
 		{
-			const int next = m_libraryIndex + (b == Button::Right ? 1 : -1);
-			if (next < 0 || next >= total)
+			// held, faster the longer it is held (ui::Stride); a step past either end stops at it
+			const int step = b == Button::Right ? ui::Stride(press) : -ui::Stride(press);
+			const int next = total > 0 ? std::clamp(m_libraryIndex + step, 0, total - 1) : -1;
+			if (next < 0 || next == m_libraryIndex)
 				m_feedback.Play(ui::Cue::Edge, press.repeat);
 			else
 			{
@@ -366,9 +376,22 @@ namespace ps5shell
 			const Box play = PillButton(canvas, x, y, Tr("Play"), true, false, Icon::Cross, true, 64);
 			PillButton(canvas, play.Right() + 16, y, Tr("Options"), false, false, Icon::Options, true, 64);
 		}
-		else if (m_orbitHome)
+		else if (m_orbitHome && AnyGames())
 			// tr: Orbit's Home before any game was played
 			canvas.Text(Style(kBodyStyle), x, 410, Tr("The games you play show up here."), Secondary(), width, 2);
+		else if (m_orbitHome)
+		{
+			// no games on any console yet: where they can go, and a look for them now (discover.cpp)
+			const bool looking = ps5discover::Busy();
+			const ui::TextBlock text = canvas.Text(Style(kBodyStyle), x, 410,
+				looking ? DiscoverStatus() :
+						  // tr: Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendeux
+						  TrF("Put your games anywhere on a USB drive or in {0}, in any folders. Playtendeux finds them each time it starts and when you plug in a drive.",
+							  "/data/playtendeux"),
+				Secondary(), width, 4);
+			if (!looking)
+				PillButton(canvas, x, 410 + text.height + 32, Tr("Look for games"), true, !m_onBar, Icon::Search, true, 64);
+		}
 
 		// the row of games, slid as far as the one in focus needs
 		const int offset = m_orbitHome ? 0 : ArticTiles();
@@ -446,6 +469,12 @@ namespace ps5shell
 			hints.push_back({Icon::Cross, Tr("Open")});
 		else if (state)
 			hints.push_back({Icon::Cross, Tr("Choose")});
+		else if (m_orbitHome && m_homeGames.empty() && !AnyGames())
+		{
+			// no games on any console yet: Home's Look for games
+			if (!ps5discover::Busy())
+				hints.push_back({Icon::Cross, Tr("Look for games")});
+		}
 		else
 		{
 			hints.push_back({Icon::Cross, Tr("Play")});

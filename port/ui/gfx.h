@@ -42,6 +42,10 @@ namespace ui
 		// A debug build's PS5_DevLoop grab (devloop/grab.h): the program's own folder, where the payload asks
 		// for a frame (empty, or a release build: none)
 		std::string grabFolder;
+		// Where the surface can change size (a computer's window, resized or full screen): its size in pixels
+		// now, 0 x 0 while it is hidden. The swapchain is made again when it changes, and the layout keeps its
+		// 16:9 in the middle. None on the console, whose VideoOut keeps its size
+		std::function<void(uint32_t& width, uint32_t& height)> size;
 	};
 
 	// One quad, as the shaders take it (shaders/ui.vert's attributes).
@@ -170,6 +174,7 @@ namespace ui
 		bool MakeImage(Image& image, uint32_t width, uint32_t height, VkFormat format, VkImageUsageFlags usage);
 		void FreeImage(Image& image);
 		bool MakeTarget(std::string& error);
+		bool Resize(std::string& error);
 		bool MakePipeline(std::string& error);
 		VkDescriptorSet MakeSet(VkImageView image);
 		void RecordUploads(FrameSlot& slot, VkCommandBuffer commands);
@@ -192,6 +197,7 @@ namespace ui
 		VkQueue m_queue = VK_NULL_HANDLE;
 		VkSurfaceKHR m_surface = VK_NULL_HANDLE;
 		VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
+		bool m_resize = false; // the swapchain no longer fits its surface: made again before the next frame
 		VkFormat m_format = VK_FORMAT_B8G8R8A8_UNORM;
 		std::vector<VkImage> m_images;
 		std::vector<VkImageView> m_views;

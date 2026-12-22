@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendoh: a real Wii Remote for Cemu's own Wii Remote code (input/api/Wiimote), through a
+// Playtendeux: a real Wii Remote for Cemu's own Wii Remote code (input/api/Wiimote), through a
 // Mayflash DolphinBar in its Wii Remote mode, as Cemu's HidapiWiimote has one on a PC. The PS5 has
 // no hidapi in a title; the hid_* calls here are Project Porpoise's, over the console's USB nodes
 // (ps5/porpoise_usbhid.hpp says how).

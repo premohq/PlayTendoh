@@ -29,14 +29,31 @@ int main(int argc, char** argv)
 	if (argc != 2) return 2;
 	fs::create_directories(argv[1]); const auto root = fs::canonical(argv[1]);
 	std::string error;
-	Check(ps5launcher::kSideCount == 21 && (int)ps5launcher::System::PokemonMini == 13 && (int)ps5launcher::System::Ique == 19 &&
-			  (int)ps5launcher::System::Switch2 == 20,
-		"twenty-one stable side indices: the later ones after the first fourteen, then Switch 2 appended");
+	Check(ps5launcher::kSideCount == 22 && (int)ps5launcher::System::PokemonMini == 13 && (int)ps5launcher::System::Ique == 19 &&
+			  (int)ps5launcher::System::N64dd == 20 && (int)ps5launcher::System::Switch2 == 21,
+		"twenty-two stable side indices: the later ones after the first fourteen, then Switch 2 after them all");
 	for (int i = 0; i < ps5launcher::kSideCount; i++) Check((int)ps5launcher::SideNamed(ps5launcher::SideName((ps5launcher::System)i)) == i, "side names round-trip without changing existing indices");
 	Put(root / "roms/A.NES", std::string("NES\x1a", 4) + std::string(12, '\0')); Put(root / "roms/B.z64"); Put(root / "roms/C.iso", DiscHeader(false)); Put(root / "roms/D.wad"); Put(root / "roms/not-a-game.txt");
 	Put(root / "roms/nested/E.unif"); Put(root / "roms/one/two/three/four/five/too-deep.nes"); fs::create_directory_symlink(root / "roms", root / "roms/loop");
 	const auto nes = ps5retro::Scan("nes", (root / "roms").string(), error);
 	Check(nes.size() == 2 && error.empty(), "NES scan accepts upper-case/nested formats and ignores symlinks");
+	// a front end's media beside the games (ES-DE's covers, manuals, videos): not looked into
+	Put(root / "roms/covers/F.nes", std::string("NES\x1a", 4) + std::string(12, '\0')); Put(root / "roms/Videos/G.nes", std::string("NES\x1a", 4) + std::string(12, '\0'));
+	Check(ps5retro::Scan("nes", (root / "roms").string(), error).size() == 2, "a front end's covers and videos folders are not searched");
+	// the Game Boy's and the Game Boy Color's shared folder: a .zip on the side of the game in it (none for no game), a .7z on both
+	auto zip = [](const std::string& member) {
+		std::string header("PK\x03\x04", 4); header += std::string(22, '\0');
+		header += char(member.size() & 0xff); header += char(member.size() >> 8); header += std::string(2, '\0');
+		return header + member + "data";
+	};
+	Put(root / "gb/Mono.zip", zip("Mono (World).gb")); Put(root / "gb/Color.ZIP", zip("Color (USA).GBC")); Put(root / "gb/Notes.zip", zip("readme.txt"));
+	Put(root / "gb/Either.7z", std::string("7z\xbc\xaf\x27\x1c", 6) + std::string(32, '\0')); Put(root / "gb/Plain.gb");
+	const auto mono = ps5retro::Scan("gb", (root / "gb").string(), error), color = ps5retro::Scan("gbc", (root / "gb").string(), error);
+	auto names = [](const std::vector<ps5emu::Game>& games) { std::string all; for (const auto& game : games) all += game.path.filename().string() + ","; return all; };
+	Check(names(mono) == "Either.7z,Mono.zip,Plain.gb,", "the Game Boy lists its games in .zip and .7z, not a Game Boy Color's .zip or one of no game");
+	Check(names(color) == "Color.ZIP,Either.7z,", "the Game Boy Color lists its games in .zip and .7z, not a Game Boy's .zip or one of no game");
+	Check(ps5retro::HasExtension("snes", "Game.ZIP") && ps5retro::HasExtension("vb", "Game.7z") && ps5retro::HasExtension("sgb", "Game.zip"),
+		"the Super NES, the Virtual Boy and the Super Game Boy take .zip and .7z");
 	Check(ps5retro::Scan("n64", (root / "roms").string(), error).size() == 1, "N64 scan isolates its ROM formats");
 	Check(ps5retro::Scan("gamecube", (root / "roms").string(), error).size() == 1, "GameCube scan excludes Wii channels");
 	Check(ps5retro::Scan("wii", (root / "roms").string(), error).size() == 1, "Wii scan excludes GameCube discs and includes channels");
@@ -147,9 +164,35 @@ int main(int argc, char** argv)
 	Check(!ps5retro::Launch(8, gb[0].path.string(), error) && !ps5retro::Launch(9, gbc[0].path.string(), error) &&
 			  !ps5retro::Launch(10, (root / "handhelds/Advance.gba").string(), error) && !ps5retro::LaunchLibrary(10, error) && called.empty(),
 		"stale Game Boy programs are never the sides' (no core linked here: refused before any handoff)");
+	// the launcher's music, the player's own as chosen, after a start (#120), and nothing else
+	for (const char* music : {"file:My song.mp3", "shuffle", "setup", "off"})
+	{
+		settings.music = music; ps5settings::Save(settings);
+		Check(ps5settings::Load().music == music, "the launcher's music, the player's own too, kept from one start to the next");
+	}
+	for (const char* music : {"file:", "radio", "shop"})
+	{
+		settings.music = music; ps5settings::Save(settings);
+		Check(ps5settings::Load().music == (std::string(music) == "shop" ? "setup" : "off"), "a music the app does not have is off; the shop theme's players get the setup theme");
+	}
 	settings.ui.sides = 2047; settings.ui.librarySort[10] = 2; settings.retro[6].gamesFolder = "/games/gba"; settings.retro[4].gamesFolder = "/games/gb"; ps5settings::Save(settings);
 	const auto eleven = ps5settings::Load();
 	Check(eleven.ui.sides == 2047 && eleven.ui.librarySort[10] == 2 && eleven.retro[6].gamesFolder == "/games/gba" && eleven.retro[4].gamesFolder == "/games/gb", "eleven-side visibility and independent handheld settings persist");
+	// from a build with the Switch 2 one side earlier (21 sides, no sideCount written): its shown bit, hidden
+	// bit, filter and sort move with it, and the 64DD starts hidden
+	{
+		const int then = 20, now = (int)ps5launcher::System::Switch2;
+		std::string sort = "[";
+		for (int i = 0; i < 21; i++) sort += std::string(i ? "," : "") + (i == then ? "2" : "0");
+		Put(ps5paths::LauncherSettings(), "{\"ui\":{\"sides\":" + std::to_string(15 | 1 << then) + ",\"switchOffered\":true,\"switch2Offered\":true,\"sidesHidden\":" +
+			std::to_string(1 << then) + ",\"librarySort\":" + sort + "]}}");
+		const auto moved = ps5settings::Load();
+		Check(moved.ui.sides == (15 | 1 << now) && moved.ui.sidesHidden == 1 << now && moved.ui.librarySort[now] == 2 && moved.ui.librarySort[then] == 0,
+			"the Switch 2's side, shown or hidden, its filter and its sort move to its number when a side comes before it");
+		ps5settings::Save(moved);
+		const auto again = ps5settings::Load();
+		Check(again.ui.sides == moved.ui.sides && again.ui.librarySort[now] == 2, "and stay there once saved with the count of sides");
+	}
 	Put(ps5paths::LauncherSettings(), "{\"ui\":{\"sides\":255,\"librarySort\":[1,2,3,0,1,2,3,1]},\"n64\":{\"retroBackend\":1}}");
 	const auto eight = ps5settings::Load();
 	Check(eight.ui.sides == (255 | 1 << (int)ps5launcher::System::Switch2) && eight.ui.librarySort[7] == 1 && eight.ui.librarySort[10] == 0 &&
@@ -187,7 +230,22 @@ int main(int argc, char** argv)
 	Put(root / "ique/Game.z64");
 	ps5retro::StartScan((int)ps5launcher::System::Ique, (root / "ique").string());
 	ps5retro::FinishScans();
-	Check(ps5retro::ListGames((int)ps5launcher::System::Ique).size() == 1, "the last side has a scanner slot of its own");
+	Check(ps5retro::ListGames((int)ps5launcher::System::Ique).size() == 1, "the iQue Player has a scanner slot of its own");
+	// the 64DD: its disks (.ndd, by their region's first word), the drive's IPL asked for, and its own slot
+	const int dd = (int)ps5launcher::System::N64dd;
+	Put(root / "n64dd/Mario Artist.ndd", std::string("\xe8\x48\xd3\x16", 4) + std::string(0x1000, '\0'));
+	Put(root / "n64dd/Not a disk.ndd", std::string(0x1000, '\0'));
+	ps5retro::StartScan(dd, (root / "n64dd").string());
+	ps5retro::FinishScans();
+	Check(ps5retro::ListGames(dd).size() == 2, "the last side has a scanner slot of its own");
+	Check(ps5retro::HasExtension("n64dd", "Mario Artist.NDD") && !ps5retro::HasExtension("n64", "Mario Artist.ndd") && ps5retro::IdentifySystem("/games/Game.ndd") == dd &&
+			  std::string(ps5retro::Of(dd).core) == "paralleln64" && std::string(ps5retro::Thumbnails(dd)) == "Nintendo - Nintendo 64DD",
+		"a 64DD disk is its side's, on the N64's core, with its own covers");
+	Check(!ps5retro::ValidateRom(dd, (root / "n64dd/Mario Artist.ndd").string(), error) && error.find("64DD_IPL.bin") != std::string::npos &&
+			  error.find(std::string(ps5retro::Of(dd).data) + "/system") != std::string::npos,
+		"a 64DD disk asks for the drive's IPL in its side's folder");
+	Check(!ps5retro::ValidateRom(dd, (root / "n64dd/Not a disk.ndd").string(), error) && error.find("64DD_IPL.bin") == std::string::npos,
+		"an .ndd that does not start as a disk does is turned down as damaged");
 	// the later sides: their files, the older side keeping a file both read, their BIOS, their core's options
 	const int fds = (int)ps5launcher::System::Fds, sgb = (int)ps5launcher::System::Sgb, gw = (int)ps5launcher::System::GameWatch;
 	const int bsx = (int)ps5launcher::System::Satellaview, vs = (int)ps5launcher::System::VsSystem;
@@ -200,6 +258,9 @@ int main(int argc, char** argv)
 	Check(!ps5retro::ValidateRom(fds, (root / "carts/Disk.fds").string(), error) && error.find("disksys.rom") != std::string::npos &&
 		error.find(std::string(ps5retro::Of(fds).data) + "/system") != std::string::npos, "an FDS game on its core asks for its BIOS in the core's folder");
 	Check(!ps5retro::ValidateRom(bsx, (root / "carts/Broadcast.bs").string(), error) && error.find("BS-X.bin") != std::string::npos, "a Satellaview game asks for BS-X.bin");
+	Put(root / "carts/Poipoi.st", std::string(0x80000, '\0'));
+	Check(!ps5retro::ValidateRom((int)ps5launcher::System::Snes, (root / "carts/Poipoi.st").string(), error) && error.find("STBIOS.bin") != std::string::npos,
+		"a Sufami Turbo game on the SNES side asks for STBIOS.bin");
 	Check(std::string(ps5retro::Of(sgb).core) == "mgba" && std::string(ps5retro::Of(sgb).options).find("mgba_gb_model=Super Game Boy") != std::string::npos &&
 		std::string(ps5retro::Of(vs).core) == "mesen" && std::string(ps5retro::Of(gw).core) == "gw" && !*ps5retro::Of(fds).options,
 		"the Super Game Boy is mGBA's Super Game Boy; VS. System Mesen's; Game & Watch gw-libretro's");
@@ -226,7 +287,7 @@ int main(int argc, char** argv)
 	Check(!ps5retro::ValidateRom(nesSide, (root / "roms/fake.zip").string(), error) && error == "This ZIP archive is damaged or too large.", "a refused game's reason is the app's words");
 	Check(!ps5retro::Available(snes) && !ps5retro::Launch(snes, (root / "carts/Game.sfc").string(), error) && !ps5retro::LaunchLibrary(snes, error),
 		"a side with no program and no core linked is not offered, and nothing is started for it");
-	Check(ps5retro::Diagnostics(n64, 0).find("not in this copy of Playtendoh") != std::string::npos && ps5retro::Diagnostics(n64, 1).find("not in this copy") == std::string::npos,
+	Check(ps5retro::Diagnostics(n64, 0).find("not in this copy of Playtendeux") != std::string::npos && ps5retro::Diagnostics(n64, 1).find("not in this copy") == std::string::npos,
 		"diagnostics say whether this copy has the emulator");
 	return failures ? 1 : 0;
 }

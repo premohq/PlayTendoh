@@ -8,6 +8,7 @@
 #include "shell_internal.h"
 #include "../actions.h"
 #include "../../app/emulator.h"
+#include "../../eden/library.h"
 
 #include <algorithm>
 #include <cmath>
@@ -222,7 +223,7 @@ namespace ps5shell
 			cx += Chip(canvas, cx, cy, g.publisher) + 10;
 		if (!g.format.empty())
 			cx += Chip(canvas, cx, cy, g.format) + 10;
-		if (g.format == "Switch 2")
+		if (g.format == "Switch 2" && !ps5eden::ConsolePlays(g))
 			cx += Chip(canvas, cx, cy, Tr("Experimental"), "warn") + 10;
 		if (!Played(game).empty())
 			cx += Chip(canvas, cx, cy, Played(game)) + 10;

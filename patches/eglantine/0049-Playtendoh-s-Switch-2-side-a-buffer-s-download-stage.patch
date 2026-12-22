@@ -1,0 +1,159 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Tue, 24 Nov 2026 00:05:13 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: a buffer's download staged in 16
+ MiB pieces (core 0152)
+
+DownloadBufferMemory staged all a buffer's GPU-written ranges in one staging buffer, which the pool
+rounds up to a power of two: 200 MiB asked for one unbroken 256 MiB block at the area loads where
+the pool is in pieces (Ocarina of Time entering Kakariko, 23 Nov: 317 refusals of 256 MiB, then
+std::terminate on VK_ERROR_OUT_OF_DEVICE_MEMORY). It is staged in pieces of at most 16 MiB now,
+each copied, waited for and written back before the next. The other one-piece download paths log
+EDEN_LARGE_DOWNLOAD with their name when they ask for 64 MiB or more.
+---
+ ...s5-buffer-downloads-staged-in-pieces.patch | 136 ++++++++++++++++++
+ 1 file changed, 136 insertions(+)
+ create mode 100644 tools/eglantine-patches/0152-ps5-buffer-downloads-staged-in-pieces.patch
+
+diff --git a/tools/eglantine-patches/0152-ps5-buffer-downloads-staged-in-pieces.patch b/tools/eglantine-patches/0152-ps5-buffer-downloads-staged-in-pieces.patch
+new file mode 100644
+index 0000000..33a88b7
+--- /dev/null
++++ b/tools/eglantine-patches/0152-ps5-buffer-downloads-staged-in-pieces.patch
+@@ -0,0 +1,136 @@
++A buffer's download (DownloadBufferMemory: a cut or evicted buffer, what the GPU wrote of it) is staged in pieces of at most 16 MiB, each copied, waited for and written back before the next, instead of one staging buffer for all of it, which the staging pool rounds up to a power of two: a buffer the GPU wrote 200 MiB of asked for one unbroken 256 MiB block, at the area loads where the pool is in pieces (Ocarina of Time entering Kakariko on a base PS5, 23 Nov: 256 MiB refused 317 times and 64 MiB 353 times, then the session ended in std::terminate on VK_ERROR_OUT_OF_DEVICE_MEMORY). The other paths that stage a download in one piece (DownloadRangesMemory, RecordReadDownload, CommitAsyncFlushesHigh, DownloadBuffersMemory: some hand their staging to the asynchronous downloads) now log EDEN_LARGE_DOWNLOAD with their name when they ask for 64 MiB or more, so the next run says which of them asked for the rest.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index a6d669e..74d1389 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -35,6 +35,16 @@
++ 
++ namespace VideoCommon {
++ 
+++// EglantinePS5: a download staged in one piece of 64 MiB or more (the staging pool rounds it up to
+++// a power of two, one unbroken block of the pool): which path asked, for the next fix (Ocarina of
+++// Time entering Kakariko, 23 Nov: 256 MiB staging refused 317 times, then the session ended).
+++inline void NoteLargeDownloadStaging(const char* where, u64 bytes) {
+++    static std::atomic<u32> logged{0};
+++    if (bytes >= (u64{64} << 20) && logged.fetch_add(1, std::memory_order_relaxed) < 32) {
+++        LOG_WARNING(HW_GPU, "EDEN_LARGE_DOWNLOAD {} stages {} MiB in one piece", where, bytes >> 20);
+++    }
+++}
+++
++ using Core::DEVICE_PAGESIZE;
++ 
++ template <class P>
++@@ -603,6 +613,7 @@ void BufferCache<P>::DownloadRangesMemory(std::span<const std::pair<DAddr, u64>>
++             }
++             land(nullptr);
++         } else {
+++            NoteLargeDownloadStaging("DownloadRangesMemory", total_size_bytes);
++             auto staging = runtime.DownloadStagingBuffer(total_size_bytes);
++             for (Download& download : staged) {
++                 download.copy.dst_offset += staging.offset;
++@@ -815,6 +826,7 @@ void BufferCache<P>::RecordReadDownload(std::span<const std::pair<DAddr, u64>> r
++             return;
++         }
++         if (!copies.empty()) {
+++            NoteLargeDownloadStaging("RecordReadDownload", total_size_bytes);
++             auto staging = runtime.DownloadStagingBuffer(total_size_bytes, true);
++             for (Copy& entry : copies) {
++                 Buffer& buffer = slot_buffers[entry.buffer_id];
++@@ -2215,6 +2227,7 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
++     }
++     Nx2Profile::Add(Nx2Profile::Counter::DownloadBytes, total_size_bytes);
++     Nx2Profile::Add(Nx2Profile::Counter::DownloadCopies, downloads.size());
+++    NoteLargeDownloadStaging("CommitAsyncFlushesHigh", total_size_bytes);
++     auto download_staging = runtime.DownloadStagingBuffer(total_size_bytes, true);
++     boost::container::small_vector<BufferCopy, 4> normalized_copies;
++     Common::RangeSet<DAddr> download_ranges;
++@@ -4399,6 +4412,7 @@ void BufferCache<P>::DownloadBuffersMemory(std::span<const BufferId> buffer_ids)
++     }
++     std::optional<decltype(runtime.DownloadStagingBuffer(staging_bytes))> staged;
++     if (staging_bytes != 0) {
+++        NoteLargeDownloadStaging("DownloadBuffersMemory", staging_bytes);
++         staged.emplace(runtime.DownloadStagingBuffer(staging_bytes));
++     }
++     u64 total_size_bytes = 0;
++@@ -4425,6 +4439,7 @@ void BufferCache<P>::DownloadBuffersMemory(std::span<const BufferId> buffer_ids)
++     }
++     const StutterTrace::SiteScope site{StutterTrace::Site::BufferDownload};
++     if (!staged || total_size_bytes > staging_bytes) {
+++        NoteLargeDownloadStaging("DownloadBuffersMemory", total_size_bytes);
++         staged.emplace(runtime.DownloadStagingBuffer(total_size_bytes));
++     }
++     auto download_staging = *staged;
++@@ -4507,24 +4522,55 @@ void BufferCache<P>::DownloadBufferMemory(Buffer& buffer, DAddr device_addr, u64
++         }
++     }
++     if constexpr (USE_MEMORY_MAPS) {
++-        auto download_staging = runtime.DownloadStagingBuffer(total_size_bytes);
++-        const u8* const mapped_memory = download_staging.mapped_span.data();
++-        const std::span<BufferCopy> copies_span(copies.data(), copies.data() + copies.size());
++-        for (BufferCopy& copy : copies) {
++-            // Modify copies to have the staging offset in mind
++-            copy.dst_offset += download_staging.offset;
++-            buffer.MarkUsage(copy.src_offset, copy.size);
++-        }
++-        runtime.CopyBuffer(download_staging.buffer, buffer, copies_span, true);
++-        runtime.Finish();
++-        const VideoCore::DownloadLanding landing{landing_begin, landing_end};
++-        const Common::RangeSet<DAddr> cpu_written = PendingCpuWriteRanges();
+++        // EglantinePS5: staged in pieces of at most DownloadPiece bytes, each copied, waited for
+++        // and written back before the next, not all at once: a buffer the GPU wrote 200 MiB of
+++        // asked the staging pool for one 256 MiB buffer (it rounds up to a power of two), one
+++        // unbroken block of the pool, at the area loads where the pool is in pieces (Ocarina of
+++        // Time entering Kakariko, 23 Nov: 317 refusals of 256 MiB, then the session ended).
+++        constexpr u64 DownloadPiece = u64{16} << 20;
+++        constexpr u64 align = 64ULL;
+++        boost::container::small_vector<BufferCopy, 8> pieces;
++         for (const BufferCopy& copy : copies) {
++-            const DAddr copy_device_addr = buffer.CpuAddr() + copy.src_offset;
++-            // Undo the modified offset
++-            const u64 dst_offset = copy.dst_offset - download_staging.offset;
++-            const u8* copy_mapped_memory = mapped_memory + dst_offset;
++-            WriteDownloadedMemory(cpu_written, copy_device_addr, copy_mapped_memory, copy.size);
+++            for (u64 done = 0; done < copy.size; done += DownloadPiece) {
+++                pieces.push_back(BufferCopy{
+++                    .src_offset = copy.src_offset + done,
+++                    .dst_offset = 0,
+++                    .size = (std::min)(DownloadPiece, copy.size - done),
+++                });
+++            }
+++        }
+++        for (size_t first = 0; first < pieces.size();) {
+++            u64 piece_bytes = 0;
+++            size_t last = first;
+++            while (last < pieces.size()) {
+++                const u64 aligned = (pieces[last].size + align - 1) & ~(align - 1);
+++                if (last > first && piece_bytes + aligned > DownloadPiece) {
+++                    break;
+++                }
+++                pieces[last].dst_offset = piece_bytes;
+++                piece_bytes += aligned;
+++                ++last;
+++            }
+++            auto download_staging = runtime.DownloadStagingBuffer(piece_bytes);
+++            const u8* const mapped_memory = download_staging.mapped_span.data();
+++            const std::span<BufferCopy> piece_span(pieces.data() + first, last - first);
+++            for (BufferCopy& copy : piece_span) {
+++                // Modify copies to have the staging offset in mind
+++                copy.dst_offset += download_staging.offset;
+++                buffer.MarkUsage(copy.src_offset, copy.size);
+++            }
+++            runtime.CopyBuffer(download_staging.buffer, buffer, piece_span, true);
+++            runtime.Finish();
+++            const VideoCore::DownloadLanding landing{landing_begin, landing_end};
+++            const Common::RangeSet<DAddr> cpu_written = PendingCpuWriteRanges();
+++            for (const BufferCopy& copy : piece_span) {
+++                const DAddr copy_device_addr = buffer.CpuAddr() + copy.src_offset;
+++                // Undo the modified offset
+++                const u64 dst_offset = copy.dst_offset - download_staging.offset;
+++                const u8* copy_mapped_memory = mapped_memory + dst_offset;
+++                WriteDownloadedMemory(cpu_written, copy_device_addr, copy_mapped_memory, copy.size);
+++            }
+++            first = last;
++         }
++     } else {
++         const std::span<u8> immediate_buffer = ImmediateBuffer(largest_copy);

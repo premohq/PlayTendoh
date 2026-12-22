@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 00:50:38 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: speculative snapshots are
+ forgotten when the buffer changes (core 0173)
+
+A speculative block's snapshot no longer outlives an upload, the CPU's bytes put into the GPU copy, a copy-engine copy or a clear over it, so a dispatch that writes a block back to its old value is downloaded instead of kept out of guest memory (a game waiting on such a value hung).
+---
+ ...ts-forgotten-when-the-buffer-changes.patch | 85 +++++++++++++++++++
+ 1 file changed, 85 insertions(+)
+ create mode 100644 tools/eglantine-patches/0173-ps5-speculative-snapshots-forgotten-when-the-buffer-changes.patch
+
+diff --git a/tools/eglantine-patches/0173-ps5-speculative-snapshots-forgotten-when-the-buffer-changes.patch b/tools/eglantine-patches/0173-ps5-speculative-snapshots-forgotten-when-the-buffer-changes.patch
+new file mode 100644
+index 0000000..27c9a2a
+--- /dev/null
++++ b/tools/eglantine-patches/0173-ps5-speculative-snapshots-forgotten-when-the-buffer-changes.patch
+@@ -0,0 +1,85 @@
++A speculative block's snapshot (core 0172) said what the buffer held when it took the block from the guest, but the buffer's bytes also change by uploads of CPU-modified pages, the CPU's bytes put into the GPU copy, copy-engine copies and clears. A dispatch that then wrote the snapshot's bytes again (a flag set back to what it was, after the CPU cleared it) matched the old snapshot and its write was kept out of guest memory: the game could wait on it for good (Yoshi and the Mysterious Book, 30 Nov: a 20 s white screen after the intro movie, every thread idle). Such changes now drop the snapshots of the blocks they touch, and those blocks are downloaded as usual.
++
++diff --git a/src/video_core/buffer_cache/buffer_cache.h b/src/video_core/buffer_cache/buffer_cache.h
++index 0b6a3b5..0ebc965 100644
++--- a/src/video_core/buffer_cache/buffer_cache.h
+++++ b/src/video_core/buffer_cache/buffer_cache.h
++@@ -1714,6 +1714,7 @@ bool BufferCache<P>::DMACopy(
++     ClearDownload(*cpu_dest_address, amount);
++     MarkVertexBuffersStale(*cpu_dest_address, amount);
++     NoteUniformWrite(*cpu_dest_address, amount);
+++    ForgetSpeculativeSnapshots(*cpu_dest_address, amount);
++ 
++     BufferId buffer_a;
++     BufferId buffer_b;
++@@ -1808,6 +1809,7 @@ bool BufferCache<P>::DMAClear(GPUVAddr dst_address, u64 amount, u32 value) {
++     ClearDownload(*cpu_dst_address, size);
++     gpu_modified_ranges.Subtract(*cpu_dst_address, size);
++     NoteUniformWrite(*cpu_dst_address, size);
+++    ForgetSpeculativeSnapshots(*cpu_dst_address, size);
++     Common::Nx2PageHistory::Note(nullptr, *cpu_dst_address, Common::Nx2PageHistory::Space::Device,
++                                  size, "copy engine clear");
++ 
++@@ -4683,6 +4685,7 @@ bool BufferCache<P>::UploadModifiedMemory(Buffer& buffer, DAddr device_addr, u32
++             if (start == end) return;
++             const u64 range_size = end - start;
++             ForgetUploadedEarlyLanded(start, range_size);  // EDEN_NX2_READ_CHECK
+++            ForgetSpeculativeSnapshots(start, range_size);
++             upload_copies.push_back(BufferCopy{
++                 .src_offset = total_size_bytes,
++                 .dst_offset = start - buffer_start,
++@@ -4747,6 +4750,7 @@ bool BufferCache<P>::UploadModifiedMemory(Buffer& buffer, DAddr device_addr, u32
++         DAddr buffer_start = buffer.CpuAddr();
++         for_each_upload_range([&](u64 device_addr_out, u64 range_size) {
++             ForgetUploadedEarlyLanded(device_addr_out, range_size);  // EDEN_NX2_READ_CHECK
+++            ForgetSpeculativeSnapshots(device_addr_out, range_size);
++             copies.push_back(BufferCopy{
++                 .src_offset = total_size_bytes,
++                 .dst_offset = device_addr_out - buffer_start,
++@@ -4968,6 +4972,23 @@ void BufferCache<P>::NoteSpeculativeSnapshot(DAddr device_addr, const u8* bytes,
++     }
++ }
++ 
+++template <class P>
+++void BufferCache<P>::ForgetSpeculativeSnapshots(DAddr device_addr, u64 size) {
+++    if (speculative_snapshots.empty() || size == 0) {
+++        return;
+++    }
+++    const DAddr first = Common::AlignDown(device_addr, SPECULATIVE_BLOCK);
+++    const DAddr end = device_addr + size;
+++    if ((end - first) / SPECULATIVE_BLOCK > speculative_snapshots.size()) {
+++        std::erase_if(speculative_snapshots,
+++                      [&](const auto& entry) { return entry.first >= first && entry.first < end; });
+++        return;
+++    }
+++    for (DAddr block = first; block < end; block += SPECULATIVE_BLOCK) {
+++        speculative_snapshots.erase(block);
+++    }
+++}
+++
++ template <class P>
++ void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_addr, u64 size,
++                                                 bool speculative) {
++@@ -5027,6 +5048,7 @@ void BufferCache<P>::UploadGuestBytesBeforeMark(Buffer& buffer, DAddr device_add
++ template <class P>
++ void BufferCache<P>::InlineMemoryImplementation(DAddr dest_address, size_t copy_size,
++                                                 std::span<const u8> inlined_buffer) {
+++    ForgetSpeculativeSnapshots(dest_address, copy_size);
++     ClearDownload(dest_address, copy_size);
++     gpu_modified_ranges.Subtract(dest_address, copy_size);
++     MarkVertexBuffersStale(dest_address, copy_size);
++diff --git a/src/video_core/buffer_cache/buffer_cache_base.h b/src/video_core/buffer_cache/buffer_cache_base.h
++index 8010be4..cd65473 100644
++--- a/src/video_core/buffer_cache/buffer_cache_base.h
+++++ b/src/video_core/buffer_cache/buffer_cache_base.h
++@@ -948,6 +948,10 @@ private:
++     static constexpr u64 SPECULATIVE_BLOCK = 256;
++     std::unordered_map<DAddr, u64> speculative_snapshots;
++     void NoteSpeculativeSnapshot(DAddr device_addr, const u8* bytes, u64 size);
+++    /// The buffer's bytes over [device_addr, +size) changed other than by a speculative dispatch
+++    /// (an upload, the CPU's bytes put in, a copy or a clear): their snapshots no longer say what it
+++    /// holds, so those blocks are downloaded as usual.
+++    void ForgetSpeculativeSnapshots(DAddr device_addr, u64 size);
++     static bool SpeculativeSnapshotsUsed() {
++         static const bool used = [] {
++             const char* const value = std::getenv("EDEN_NX2_SPECULATIVE_SNAPSHOTS");

@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Copy a legacy ECAM install to separate system folders after a verified full backup.
 
+For 5.x installs only: 6.0 moves an install into its one folder on the PS5 itself, as it starts, when the
+player says so (port/app/folders.h, docs/SYSTEM-FOLDERS.md).
+
 The default is a read-only plan. Close both programs before --apply. No source is changed,
 no existing destination is overwritten, and a failed run never deletes its partial copies.
 """
@@ -162,7 +165,7 @@ def migrate(legacy, backup=None, apply=False, eden_legacy=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--legacy-root', type=Path, default=Path('/data/ps5cemu'))
+    parser.add_argument('--legacy-root', type=Path, default=Path('/data/playtendeux'))
     parser.add_argument('--eden-legacy', type=Path, help='Old Eden directory when it is outside the launcher root, e.g. with launcher data on USB')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--apply', action='store_true')

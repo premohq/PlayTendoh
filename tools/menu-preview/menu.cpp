@@ -22,6 +22,7 @@
 #include <stb_image_write.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -281,6 +282,8 @@ int main(int argc, char* argv[])
 		return 2;
 	}
 	const std::string out = argv[1], fonts = argv[2], backdrop = argc > 3 ? argv[3] : "";
+	// Settings > Accessibility, as a game gets it (app/menu_access.h): PREVIEW_LARGER_TEXT, PREVIEW_HIGH_CONTRAST
+	ps5menu::CurrentAccess() = {std::getenv("PREVIEW_LARGER_TEXT") != nullptr, std::getenv("PREVIEW_HIGH_CONTRAST") != nullptr, false};
 	// the launcher's theme the menus are drawn in (PREVIEW_THEME: a theme's id, as Settings > Launcher > Theme has
 	// them: link-jack, classic, midnight, eden; the default Light's when unset)
 	ui::ApplyTheme(ui::FindTheme(std::getenv("PREVIEW_THEME") ? std::getenv("PREVIEW_THEME") : "", ""));
@@ -297,7 +300,7 @@ int main(int argc, char* argv[])
 	config.FontDataOwnedByAtlas = false;
 	auto font = [&](std::vector<unsigned char>& file, float size) {
 		// the characters the console's menus build theirs with (quotation marks, the ellipsis...)
-		return io.Fonts->AddFontFromMemoryTTF(file.data(), (int)file.size(), size, &config, ps5menu::GlyphRanges(""));
+		return io.Fonts->AddFontFromMemoryTTF(file.data(), (int)file.size(), ps5menu::Grown(size), &config, ps5menu::GlyphRanges(""));
 	};
 	const ps5menu::Fonts set{font(semi, ps5menu::kHeading), font(medium, ps5menu::kBody), font(regular, ps5menu::kLabel),
 		font(regular, ps5menu::kCaption), font(semi, ps5menu::kChip)};
@@ -312,8 +315,15 @@ int main(int argc, char* argv[])
 	int padW = 0, padH = 0, padN = 0;
 	unsigned char* padPixels = stbi_load((fonts + "/../dualsense.png").c_str(), &padW, &padH, &padN, 4);
 	const Texture pad{padPixels, padW, padH};
+	// Playtendeux's name: Play and tendeux (port/ui/wordmark*.png)
+	int markW = 0, markH = 0, markN = 0, lettersW = 0, lettersH = 0;
+	unsigned char* markPixels = stbi_load((fonts + "/../wordmark.png").c_str(), &markW, &markH, &markN, 4);
+	unsigned char* lettersPixels = stbi_load((fonts + "/../wordmark-colour.png").c_str(), &lettersW, &lettersH, &markN, 4);
+	const Texture markEdge{markPixels, markW, markH}, markLetters{lettersPixels, lettersW, lettersH};
+	const ps5menu::Wordmark wordmark{(ImTextureID)markPixels, (ImTextureID)lettersPixels};
 	ps5menu::Header header;
 	header.pad = (ImTextureID)padPixels;
+	header.wordmark = wordmark;
 	header.system = "3DS";
 	header.status = "Paused";
 	header.title = "Pokémon Ultra Sun";
@@ -328,12 +338,13 @@ int main(int argc, char* argv[])
 		std::vector<uint32_t> presses; // one a frame
 		uint32_t held = 0;
 		bool retro = false; // the libretro game's rows (RetroRows)
+		bool last = false;	// on to the list's last row first (leaving the game)
 	};
 	const std::vector<Shot> shots{
 		{"menu-tiles", {}},
 		{"menu-row", {ps5pad::kDown, 0, ps5pad::kDown, 0, ps5pad::kDown}},
 		{"menu-open", {ps5pad::kDown, 0, ps5pad::kCross, 0, ps5pad::kDown, 0, ps5pad::kDown, 0, ps5pad::kDown}},
-		{"menu-hold", {ps5pad::kUp, 0, ps5pad::kCross}, ps5pad::kCross},
+		{"menu-hold", {ps5pad::kDown, 0}, ps5pad::kCross, false, true},
 		{"menu-buttons", {ps5pad::kDown, 0, ps5pad::kDown, 0, ps5pad::kCross, 0, ps5pad::kDown, 0, ps5pad::kDown}},
 		{"menu-controller", {ps5pad::kDown, 0, ps5pad::kDown, 0, ps5pad::kCross, 0, ps5pad::kDown, 0, ps5pad::kDown}, 0, true},
 	};
@@ -382,8 +393,11 @@ int main(int argc, char* argv[])
 		uint64_t now = 1000000;
 		// the presses, a frame each, then frames for the springs to settle (and a hold to fill)
 		std::vector<uint32_t> frames = shot.presses;
-		if (drawn.design == Design::Orbit && !frames.empty()) // from the dial to the list
-			frames[0] == ps5pad::kDown ? void(frames[0] = ps5pad::kRight) : void(frames.insert(frames.begin(), {ps5pad::kRight, 0}));
+		if (!frames.empty()) // onto the list: right of the dial, over a dock, under the quick actions
+			frames[0] = drawn.design == Design::Orbit ? ps5pad::kRight :
+				drawn.design == Design::Console && drawn.machine != Machine::Slot ? ps5pad::kUp : ps5pad::kDown;
+		for (size_t i = 0; shot.last && i < rows.size(); i++)
+			frames.insert(frames.end(), {i + 1 < rows.size() ? ps5pad::kDown : ps5pad::kCross, 0});
 		for (int i = 0; i < 40; i++)
 			frames.push_back(shot.held);
 		for (size_t f = 0; f < frames.size(); f++)
@@ -417,7 +431,7 @@ int main(int argc, char* argv[])
 			{
 				Image image;
 				Backdrop(image, backdrop);
-				Raster(image, ImGui::GetDrawData(), atlas, {pad, {cover.data(), coverW, coverH}, cart});
+				Raster(image, ImGui::GetDrawData(), atlas, {pad, {cover.data(), coverW, coverH}, cart, markEdge, markLetters});
 				Save(image, out + "/" + drawn.name + "-" + (shot.name + 5) + ".png");
 			}
 		}
@@ -430,7 +444,8 @@ int main(int argc, char* argv[])
 	}
 	// the loading screen, as each side fills it
 	static const std::vector<unsigned char> blur = Shrink(cover, coverW, coverH, ps5menu::kLoadingBlurSize);
-	const std::vector<Texture> pictures{{cover.data(), coverW, coverH}, {blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize}};
+	const std::vector<Texture> pictures{{cover.data(), coverW, coverH}, {blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize},
+		markEdge, markLetters};
 	struct LoadingShot
 	{
 		const char* name;
@@ -454,11 +469,12 @@ int main(int argc, char* argv[])
 		ps5menu::Loading loading;
 		loading.system = shot.system;
 		loading.title = "The Legend of the Stand-in Cover: A Long Name Over Two Lines";
-		loading.details = "Playtendoh  /  2026";
+		loading.details = "Playtendeux  /  2026";
 		loading.step = shot.step;
 		loading.progress = shot.progress;
 		loading.cover = {(ImTextureID)cover.data(), coverW, coverH};
 		loading.blur = {(ImTextureID)blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize};
+		loading.wordmark = wordmark;
 		ImGui::NewFrame();
 		ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), io.DisplaySize, 1.0f, shot.colours, loadingFonts, loading, shot.time, shot.alpha);
 		ImGui::Render();

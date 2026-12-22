@@ -8,6 +8,7 @@
 #include "loading_screen.h"
 #include "paths.h"
 #include "menu_canvas.h"
+#include "prerelease.h"
 #include "remote_menu.h"
 #include "side_menu.h"
 #include "tga.h"
@@ -85,6 +86,10 @@ namespace ps5ingame3ds
 		std::vector<std::string> s_amiibo; // under s_mutex, with the four below
 		std::vector<std::pair<std::string, bool>> s_cheats;
 		bool s_cheatsShown = true; // a libretro core's: only one that takes cheats has the page (SetCheatsShown)
+		bool s_cardsShown = false; // the GBA's e-Reader in a libretro core, under s_mutex with the three below (SetCards)
+		std::vector<std::string> s_cards;
+		std::string s_cardMessage;
+		int s_cardIndex = 0;
 		bool s_cheevosShown = false; // RetroAchievements, under s_mutex with the two below
 		std::string s_cheevosSummary;
 		std::vector<Achievement> s_cheevos;
@@ -138,6 +143,7 @@ namespace ps5ingame3ds
 			ImTextureID border = nullptr;
 			ImTextureID cover = nullptr; // the game's box art, made the first time the menu opens
 			ImTextureID pad = nullptr;	 // the Buttons page's DualSense (assets/ui/dualsense.tga), made then too
+			ps5menu::Wordmark wordmark;	 // Playtendeux's name (assets/ui/wordmark*.png), made then too
 			bool coverTried = false;
 			ImTextureID cartridge = nullptr; // a libretro game's cartridge, looked for each time the menu opens until it is there
 			bool cartridgeTried = false;
@@ -181,6 +187,7 @@ namespace ps5ingame3ds
 			}
 			loading.cover = {g.cover, g.coverWidth, g.coverHeight};
 			loading.blur = g.blur;
+			loading.wordmark = g.wordmark;
 			ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(),
 				{g.big, g.chip, g.body, g.row, g.small}, loading, (sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 		}
@@ -447,6 +454,7 @@ namespace ps5ingame3ds
 			g.cover = nullptr;
 			g.cartridge = nullptr;
 			g.pad = nullptr;
+			g.wordmark = {};
 			g.coverTried = g.cartridgeTried = false;
 			g.retired.clear();
 			g.fontsUploaded = false;
@@ -496,7 +504,7 @@ namespace ps5ingame3ds
 				if (!file.empty())
 				{
 					config.OversampleH = 2;
-					ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), size * scale, &config, ranges);
+					ImFont* font = g.atlas->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), ps5menu::Grown(size) * scale, &config, ranges);
 					if (!merge.empty())
 					{
 						ImFontConfig second{};
@@ -504,13 +512,13 @@ namespace ps5ingame3ds
 						second.MergeMode = true;
 						second.FontNo = mergeFace;
 						second.OversampleH = 2;
-						g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), size * scale, &second, ranges);
+						g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), ps5menu::Grown(size) * scale, &second, ranges);
 					}
 					return font;
 				}
 				static sint32 fallbackSize = 0;
 				static uint8* fallback = extractCafeDefaultFont(&fallbackSize);
-				return g.atlas->AddFontFromMemoryTTF(fallback, fallbackSize, size * scale, &config);
+				return g.atlas->AddFontFromMemoryTTF(fallback, fallbackSize, ps5menu::Grown(size) * scale, &config);
 			};
 			using ps5menu::Weight;
 			g.head = add(Weight::SemiBold, ps5menu::kHeading);
@@ -577,9 +585,9 @@ namespace ps5ingame3ds
 		std::vector<ps5menu::Row> MenuRows(const Settings& settings)
 		{
 			using Row = ps5menu::Row;
-			std::string time, stateMessage, amiibo, amiiboMessage;
+			std::string time, stateMessage, amiibo, amiiboMessage, card, cardMessage;
 			std::vector<std::pair<std::string, bool>> cheats;
-			bool noAmiibo, undo, cheatsShown;
+			bool noAmiibo, undo, cheatsShown, cardsShown, noCards;
 			bool cheevosShown;
 			std::string cheevosSummary;
 			std::vector<Achievement> cheevos;
@@ -598,6 +606,11 @@ namespace ps5ingame3ds
 				amiiboMessage = s_extrasMessage;
 				cheats = s_cheats;
 				cheatsShown = s_cheatsShown;
+				s_cardIndex = s_cards.empty() ? 0 : std::clamp(s_cardIndex, 0, (int)s_cards.size() - 1);
+				cardsShown = s_cardsShown;
+				noCards = s_cards.empty();
+				card = noCards ? Tr("None") : s_cards[s_cardIndex];
+				cardMessage = s_cardMessage;
 			}
 			const int resolution = std::clamp(settings.resolution, 1, 10);
 			const bool ds = s_console == Console::Nds;
@@ -740,10 +753,10 @@ namespace ps5ingame3ds
 					Tr("Cross, Left or Right turns it on or off. It is remembered.")});
 			if (cheats.empty())
 				cheatRows.rows.push_back({"nocheats", Tr("No cheats for this game"), "", false,
-					// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					single ? Tr("Get cheats in the game's settings in the library, or put a .cht file in the system's cheats folder, then restart the game.") :
 					ds ? TrF("Get cheats in the game's settings in the library, or put them in {0}/melonds/cheats/<game file>.mch, then restart the game.", ecam_layout::Parent(ps5paths::MelonDs())) :
-						 // tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
+						 // tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 						 TrF("Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game.", ecam_layout::Parent(ps5paths::Azahar()))});
 			else
 				// tr: how many of the game's cheats are on: {0} of {1}
@@ -773,10 +786,21 @@ namespace ps5ingame3ds
 			{
 				rows.push_back({"amiibos", Tr("Amiibo"), amiibo, false, Tr("Scan an amiibo when the game asks for one."), {
 					{"amiibo", Tr("Amiibo"), amiibo, true,
-						// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-						noAmiibo ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Root()) :
+						// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+						noAmiibo ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Launcher()) :
 								   Tr("Left and Right choose an amiibo. Cross scans it.")},
 					{"noamiibo", Tr("Remove amiibo"), amiiboMessage, false, Tr("Takes the amiibo off the reader.")},
+				}});
+			}
+			if (single && cardsShown)
+			{
+				// the GBA's e-Reader: a card's dump given to it, read when it scans, as the amiibo above are
+				rows.push_back({"cards", Tr("e-Reader cards"), cardMessage.empty() ? card : cardMessage, false,
+					Tr("Scan a card when the e-Reader asks for one."), {
+					{"card", Tr("Card"), card, true,
+						// tr: {0} is the launcher's folder: /data/playtendeux/launcher
+						noCards ? TrF("Put e-Reader cards (.raw or .bin) in {0}/ereader to scan them here.", ps5paths::Launcher()) :
+								  Tr("Left and Right choose a card. Cross scans it.")},
 				}});
 			}
 			// the volume alone, or with the emulator's own sound options behind one row
@@ -860,7 +884,7 @@ namespace ps5ingame3ds
 			// a home screen tile's game closes the app instead, as the row says (#48)
 			Row library = ps5emu::ExitAfterGame() ?
 				Row{"library", Tr("Quit to the home screen"), "", false,
-					Tr("Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross.")} :
+					Tr("Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross.")} :
 				Row{"library", Tr("Quit to the library"), "", false,
 					Tr("Closes the game and goes to the library. Unsaved progress is lost. Hold Cross.")};
 			library.apart = true;
@@ -1078,6 +1102,10 @@ namespace ps5ingame3ds
 					s_extrasRequest = {ExtrasRequest::Amiibo, s_amiiboIndex};
 				else if (id == "noamiibo")
 					s_extrasRequest = {ExtrasRequest::RemoveAmiibo, 0};
+				else if (id == "card" && !chosen && !s_cards.empty())
+					s_cardIndex = (s_cardIndex + change + (int)s_cards.size()) % (int)s_cards.size();
+				else if (id == "card" && !s_cards.empty())
+					s_extrasRequest = {ExtrasRequest::Card, s_cardIndex};
 				else if (id.rfind("cheat", 0) == 0 && id.size() > 5 && std::isdigit((unsigned char)id[5]))
 					s_extrasRequest = {ExtrasRequest::Cheat, std::atoi(id.c_str() + 5)};
 				else if (id == "library")
@@ -1155,6 +1183,7 @@ namespace ps5ingame3ds
 			header.mediaHeight = (float)g.cartridgeHeight;
 			header.pad = g.pad;
 			header.beside = ps5menu::RemoteCardShown(s_side);
+			header.wordmark = g.wordmark;
 			s_side.Draw(canvas, {g.head, g.body, g.row, g.small, g.chip}, header, MenuRows(settings), Tiles(settings),
 				{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
 			ps5menu::DrawRemoteCard(canvas, {g.head, g.body, g.row, g.small, g.chip}, s_side);
@@ -1194,7 +1223,7 @@ namespace ps5ingame3ds
 			ask.maxLength = maxLength > 0 ? maxLength : -1;
 			ask.counted = maxLength > 0;
 			const int button =
-				s_sheet.Draw("Playtendoh##Keyboard3ds", scale, {g.head, g.body, g.row, g.small, g.chip}, Colours(), ask, s_pressed, s_buttons);
+				s_sheet.Draw("Playtendeux##Keyboard3ds", scale, {g.head, g.body, g.row, g.small, g.chip}, Colours(), ask, s_pressed, s_buttons);
 			if (button >= 0)
 				FinishKeyboard(button);
 		}
@@ -1228,6 +1257,8 @@ namespace ps5ingame3ds
 		s_titleId = titleId;
 		s_console = console;
 		s_cheatsShown = console != Console::Retro; // a libretro core's says so (SetCheatsShown)
+		s_cardsShown = false;					  // and the e-Reader's (SetCards)
+		s_cardMessage.clear();
 		s_system = system;
 		// its colours in the launcher's theme (menu_canvas.h). A libretro system's is its own (0xrrggbb), a little
 		// darker on a light theme's ground, as the launcher's side has it (AccentOf); the dark of it for what is
@@ -1382,6 +1413,19 @@ namespace ps5ingame3ds
 	{
 		std::lock_guard lock(s_mutex);
 		s_cheatsShown = shown;
+	}
+
+	void SetCards(bool shown, const std::vector<std::string>& cards)
+	{
+		std::lock_guard lock(s_mutex);
+		s_cardsShown = shown;
+		s_cards = cards;
+	}
+
+	void SetCardMessage(const std::string& message)
+	{
+		std::lock_guard lock(s_mutex);
+		s_cardMessage = message;
 	}
 
 	void SetAchievements(bool shown, const std::string& summary, const std::vector<Achievement>& achievements)
@@ -1573,7 +1617,9 @@ namespace ps5ingame3ds
 				if (fade <= 0)
 					s_loadingFades = false;
 			}
-			if (!open && !performance && !keyboard && !border && !loading && fade <= 0)
+			// a pre-release's watermark (app/prerelease.h): every frame, so the layer draws every frame
+			static const std::string watermark = ps5prerelease::Words();
+			if (!open && !performance && !keyboard && !border && !loading && fade <= 0 && watermark.empty())
 			{
 				s_buttons = 0; // the menu sees a fresh controller when it next opens
 				return;
@@ -1653,6 +1699,11 @@ namespace ps5ingame3ds
 					ps5log::Line("[ingame3ds] no box art for the menu ({})", path.empty() ? "none fetched" : path);
 				if (!g.pad && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 					g.pad = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+				for (int part = 0; part < 2; part++)
+					if (!(part ? g.wordmark.letters : g.wordmark.play) &&
+						ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
+							ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
+						(part ? g.wordmark.letters : g.wordmark.play) = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
 			}
 			// its cartridge, for the design that stands it in its machine: its picture may still be on its way (the launcher
 			// asks for it as the game starts)
@@ -1698,6 +1749,7 @@ namespace ps5ingame3ds
 				if (fade > 0)
 					DrawLoading(scale, fade);
 			}
+			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), g.chip, scale, watermark);
 			ImGui::Render();
 			g.pending = true;
 			return;

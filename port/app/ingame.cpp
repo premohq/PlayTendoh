@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ingame.h"
 #include "amiibo_list.h"
+#include "prerelease.h"
 #include "boxart.h"
 #include "buttons_menu.h"
 #include "emulator.h"
@@ -99,7 +100,7 @@ namespace
 	bool s_keyboardStarted = false;
 	std::u16string s_keyboardText;
 	std::string s_gameName;
-	// amiibo dumps in /data/ps5cemu/amiibo and its folders, a series each (amiibo_list.h), looked for as
+	// amiibo dumps in /data/playtendeux/amiibo and its folders, a series each (amiibo_list.h), looked for as
 	// the menu opens; the series and the figure chosen, and what came of the last scan
 	std::vector<ps5amiibo::Series> s_amiibo;
 	int s_amiiboSeries = 0, s_amiiboIndex = 0;
@@ -110,7 +111,7 @@ namespace
 
 	void FindAmiibo()
 	{
-		s_amiibo = ps5amiibo::Find(ps5paths::Root() + "/amiibo");
+		s_amiibo = ps5amiibo::Find(ps5paths::Launcher() + "/amiibo");
 		s_amiiboSeries = s_amiibo.empty() ? 0 : std::clamp(s_amiiboSeries, 0, (int)s_amiibo.size() - 1);
 		s_amiiboIndex = s_amiibo.empty() ? 0 : std::clamp(s_amiiboIndex, 0, (int)s_amiibo[s_amiiboSeries].files.size() - 1);
 	}
@@ -128,8 +129,9 @@ namespace
 	bool s_coverTried = false;
 	ImTextureID s_cover = nullptr;
 	ImTextureID s_pad = nullptr; // the Buttons page's DualSense (assets/ui/dualsense.tga), made with the cover
+	ps5menu::Wordmark s_wordmark; // Playtendeux's name (assets/ui/wordmark*.png), made then too
 	int s_coverWidth = 0, s_coverHeight = 0;
-	// Playtendoh's loading screen (loading_screen.h) in place of Cemu's shader cache screen, while
+	// Playtendeux's loading screen (loading_screen.h) in place of Cemu's shader cache screen, while
 	// Cemu reads the game's cached shaders and pipelines (PS5Cemu_DrawLoading), then fading over the
 	// game's first frames (PS5Cemu_RenderOverlay): the cover's small copy for its ground, and when it
 	// first showed, when Cemu was done with it and when the game first drew (sceKernelGetProcessTime)
@@ -247,7 +249,7 @@ namespace
 			{"reshade", Tr("ReShade"), ps5emu::ReShade() ? on : off, true,
 				Tr("Applies your ReShade preset. Settings > Graphics shows where to put it.")},
 			{"overlay", Tr("Performance overlay"), overlay ? on : off, true,
-				Tr("Shows frame rate, CPU and memory use in the top-left corner.")},
+				Tr("Shows the frame rate, CPU and memory use in a corner. Settings > Graphics chooses which corner and what it shows.")},
 			{"notices", Tr("Shader notices"), config.notification.shader_compiling ? on : off, true,
 				Tr("Shows a notice while shaders are being built.")},
 		}});
@@ -328,15 +330,15 @@ namespace
 			s_amiibo.empty() ? std::string(Tr("None")) : ps5amiibo::FigureName(s_amiibo[s_amiiboSeries].files[s_amiiboIndex]);
 		// tr: amiibo is Nintendo's name for its figures, as it writes it in the language
 		Row amiibo{"amiibo", Tr("Amiibo"), figure, true,
-			// tr: {0} is the app's data folder: /data/ps5cemu, or the PS5CEMU-HAR-data folder on the drive the app is installed on
-			s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Root()) :
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+			s_amiibo.empty() ? TrF("Put amiibo dumps (.bin) in {0}/amiibo to scan them here.", ps5paths::Launcher()) :
 							   Tr("Left and Right choose an amiibo. Cross scans it when the game asks.")};
 		if (s_amiibo.size() > 1)
 			// dumps in folders, a series each: the series, then the figures in it
 			rows.push_back({"amiibo-page", Tr("Amiibo"), figure, false, amiibo.help, {
 				// tr: a folder of amiibo dumps, as they are shared: Kirby, Metroid...
 				{"amiibo-series", Tr("Amiibo series"), ps5amiibo::SeriesName(s_amiibo[s_amiiboSeries]), true,
-					TrF("Left and Right choose a series (a folder in {0}/amiibo).", ps5paths::Root())},
+					TrF("Left and Right choose a series (a folder in {0}/amiibo).", ps5paths::Launcher())},
 				amiibo,
 			}});
 		else
@@ -388,7 +390,7 @@ namespace
 		// a home screen tile's game closes the app instead, as the row says (#48)
 		Row library = ps5emu::ExitAfterGame() ?
 			Row{"library", Tr("Quit to the home screen"), "", false,
-				Tr("Closes the game and Playtendoh. Unsaved progress is lost. Hold Cross.")} :
+				Tr("Closes the game and Playtendeux. Unsaved progress is lost. Hold Cross.")} :
 			Row{"library", Tr("Quit to the library"), "", false,
 				Tr("Closes the game and goes to the library. Unsaved progress is lost. Hold Cross.")};
 		library.apart = true;
@@ -439,8 +441,12 @@ namespace
 		else if (id == "overlay")
 		{
 			const bool overlay = config.overlay.position != ScreenPosition::kDisabled;
-			config.overlay.position = overlay ? ScreenPosition::kDisabled : ScreenPosition::kTopLeft;
-			config.overlay.fps = config.overlay.cpu_usage = config.overlay.ram_usage = true;
+			// in the corner Settings > Graphics chose, showing what it chose (the frame rate, CPU and memory if nothing)
+			constexpr ScreenPosition kCorners[] = {ScreenPosition::kTopLeft, ScreenPosition::kTopRight, ScreenPosition::kBottomLeft,
+				ScreenPosition::kBottomRight};
+			config.overlay.position = overlay ? ScreenPosition::kDisabled : kCorners[std::clamp(ps5emu::OverlayCorner(), 0, 3)];
+			if (!config.overlay.fps && !config.overlay.drawcalls && !config.overlay.cpu_usage && !config.overlay.ram_usage)
+				config.overlay.fps = config.overlay.cpu_usage = config.overlay.ram_usage = true;
 		}
 		else if (id == "notices")
 		{
@@ -492,7 +498,7 @@ namespace
 				const std::string& file = files[s_amiiboIndex];
 				const std::string name = ps5amiibo::FigureName(file);
 				uint32 nfcError = 0;
-				const bool scanned = nfc::TouchTagFromFile(fs::path(ps5paths::Root()) / "amiibo" / file, &nfcError);
+				const bool scanned = nfc::TouchTagFromFile(fs::path(ps5paths::Launcher()) / "amiibo" / file, &nfcError);
 				// tr: {0} is an amiibo dump's file name
 				s_amiiboMessage = scanned ? TrF("Scanned {0}", name) : TrF("Not scanned (error {0})", fmt::format("{:#x}", nfcError));
 				ps5log::Line("[ingame] amiibo {}: {}", file, s_amiiboMessage);
@@ -616,10 +622,20 @@ namespace
 	bool MenuFonts(float scale, ps5menu::Fonts& fonts)
 	{
 		using ps5menu::Weight;
-		fonts = {ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kHeading * scale), ImGui_GetFontFace((int)Weight::Medium, ps5menu::kBody * scale),
-			ImGui_GetFontFace((int)Weight::Regular, ps5menu::kLabel * scale), ImGui_GetFontFace((int)Weight::Regular, ps5menu::kCaption * scale),
-			ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kChip * scale)};
+		// at the sizes drawn, Larger text's included (app/menu_access.h), so the letters stay sharp
+		using ps5menu::Grown;
+		fonts = {ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kHeading) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
+			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale),
+			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale)};
 		return fonts.heading && fonts.body && fonts.label && fonts.caption && fonts.chip;
+	}
+
+	// A pre-release's watermark (app/prerelease.h), over everything Cemu's ImGui draws in the TV's frame
+	void DrawWatermark(float scale)
+	{
+		static const std::string words = ps5prerelease::Words();
+		if (!words.empty())
+			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), ImGui_GetFontFace((int)ps5menu::Weight::SemiBold, ps5menu::kChip * scale), scale, words);
 	}
 
 	// The loading screen, as every side draws it; alpha falls as it fades into the game
@@ -627,9 +643,10 @@ namespace
 	{
 		const float scale = UiScale();
 		using ps5menu::Weight;
-		const ps5menu::LoadingFonts fonts{ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kLoadingTitle * scale),
-			ImGui_GetFontFace((int)Weight::SemiBold, ps5menu::kChip * scale), ImGui_GetFontFace((int)Weight::Medium, ps5menu::kBody * scale),
-			ImGui_GetFontFace((int)Weight::Regular, ps5menu::kLabel * scale), ImGui_GetFontFace((int)Weight::Regular, ps5menu::kCaption * scale)};
+		using ps5menu::Grown;
+		const ps5menu::LoadingFonts fonts{ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kLoadingTitle) * scale),
+			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
+			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale)};
 		ps5menu::Loading loading;
 		loading.system = "Wii U";
 		{
@@ -643,6 +660,7 @@ namespace
 		loading.progress = progress;
 		loading.cover = {s_cover, s_coverWidth, s_coverHeight};
 		loading.blur = s_blur;
+		loading.wordmark = s_wordmark;
 		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(), fonts, loading,
 			(sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 	}
@@ -716,6 +734,7 @@ namespace
 		header.coverHeight = (float)s_coverHeight;
 		header.pad = s_pad;
 		header.beside = ps5menu::RemoteCardShown(s_side);
+		header.wordmark = s_wordmark;
 		s_side.Draw(canvas, fonts, header, MenuRows(), Tiles(),
 			{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
 		ps5menu::DrawRemoteCard(canvas, fonts, s_side);
@@ -895,6 +914,12 @@ void PS5Cemu_ImguiUploads()
 		if (VulkanRenderer* vulkan = VulkanRenderer::GetInstance();
 			vulkan && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 			s_pad = vulkan->GenerateTextureRGBA(rgba, {width, height});
+		// Playtendeux's name, Play and tendeux, keeping their transparency too
+		if (VulkanRenderer* vulkan = VulkanRenderer::GetInstance())
+			for (int part = 0; part < 2; part++)
+				if (ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
+						ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
+					(part ? s_wordmark.letters : s_wordmark.play) = vulkan->GenerateTextureRGBA(rgba, {width, height});
 	}
 	std::string path;
 	{
@@ -940,7 +965,7 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 	if (!s_loadingFrom)
 	{
 		s_loadingFrom = sceKernelGetProcessTime();
-		ps5log::Line("[ingame] Playtendoh's loading screen in place of Cemu's shader cache screen");
+		ps5log::Line("[ingame] Playtendeux's loading screen in place of Cemu's shader cache screen");
 	}
 	std::string step;
 	float progress = -1;
@@ -957,6 +982,7 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 	if (g_renderer->ImguiBegin(true))
 	{
 		DrawLoading(step, progress, 1.0f);
+		DrawWatermark(UiScale());
 		g_renderer->ImguiEnd();
 	}
 	if (stage >= 3)
@@ -991,7 +1017,7 @@ bool PS5Cemu_DrawKeyboard(std::u16string& text, sint32 maxLength, bool counted, 
 	ps5menu::KeyboardAsk ask;
 	ask.maxLength = std::max(maxLength, 0);
 	ask.counted = counted;
-	const int button = s_keyboard.Draw("Playtendoh##KeyboardWiiU", scale, fonts, Colours(), ask, s_pressed, s_buttons);
+	const int button = s_keyboard.Draw("Playtendeux##KeyboardWiiU", scale, fonts, Colours(), ask, s_pressed, s_buttons);
 	text = ps5keyboard::ToUtf16(s_keyboard.typed);
 	s_keyboardText = text;
 	return button >= 0;
@@ -1014,6 +1040,7 @@ void PS5Cemu_SetGamePadArea(bool visible, sint32 x, sint32 y, sint32 width, sint
 void PS5Cemu_RenderOverlay()
 {
 	const float scale = UiScale();
+	DrawWatermark(scale); // over the menu too: the foreground's
 	if (s_menuOpen)
 	{
 		DrawMenu(scale);

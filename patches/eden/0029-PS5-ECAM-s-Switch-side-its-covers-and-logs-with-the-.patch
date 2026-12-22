@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 07:49:45 -0500
+Subject: [PATCH] PS5-ECAM's Switch side: its covers and logs with the
+ launcher's in the one folder
+
+Once Eden's own folder is the one folder's cores/eden, its covers (the games' icons and names it has read) are
+in launcher/covers/switch and its logs in launcher/logs/eden, with the launcher's, where Copy logs to USB and
+the reports find them too (ecam_layout::EdenCovers, EdenLogs, as the launcher has them). While folders.txt
+keeps Eden's folder where it was, or before an install has chosen, they stay in it.
+---
+ headless/ecam_layout.h   | 11 +++++++++++
+ headless/main.cpp        |  3 ++-
+ headless/storage_paths.h |  5 +++--
+ 3 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/headless/ecam_layout.h b/headless/ecam_layout.h
+index f8dcd8f..de4c6c0 100644
+--- a/headless/ecam_layout.h
++++ b/headless/ecam_layout.h
+@@ -266,6 +266,17 @@ namespace ecam_layout
+         if (first == "cheats") return folders.Of("mods/switch/cheats") + rest;
+         return {};
+     }
++    // Eden's covers (the games' icons and names it has read) and logs: in Eden's own folder (eden) before an install
++    // has chosen, or while folders.txt keeps it where it was; in the one folder, with the launcher's
++    // (launcher/covers/switch, launcher/logs/eden)
++    inline std::string EdenCovers(const Folders& folders, const std::string& eden)
++    {
++        return !folders.decided || folders.Kept("cores/eden") ? eden + "/covers" : folders.Of("launcher") + "/covers/switch";
++    }
++    inline std::string EdenLogs(const Folders& folders, const std::string& eden)
++    {
++        return !folders.decided || folders.Kept("cores/eden") ? eden + "/logs" : folders.Of("launcher") + "/logs/eden";
++    }
+ }
+ 
+ #endif
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 7c7eec8..d3e32d2 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -361,7 +361,8 @@ static void KeepForwardedCover(const std::string& rom) {
+     std::snprintf(name, sizeof(name), "/%08x.name", Eden::HashPath(file));
+     const std::string name_path = Eden::CoversDir() + name;
+     if (Eden::FileExists(cover) && Eden::FileExists(name_path)) return;
+-    (void)mkdir(Eden::CoversDir().c_str(), 0777);
++    std::error_code covers_error;  // (in the one folder a level down: launcher/covers/switch)
++    std::filesystem::create_directories(Eden::CoversDir(), covers_error);
+     char title[513]{};
+     const int found = eden_extract_game_metadata(rom.c_str(), Eden::AssetsPath("keys").c_str(), cover.c_str(), title,
+                                                  sizeof(title));
+diff --git a/headless/storage_paths.h b/headless/storage_paths.h
+index 9bba1c6..7cd67a3 100644
+--- a/headless/storage_paths.h
++++ b/headless/storage_paths.h
+@@ -97,8 +97,9 @@ inline std::string AppFile(std::string_view name) { return AppDir() + "/" + std:
+ // Settings, logs, covers and Eden's user folder.
+ inline std::string ConfigDir() { return std::string{DataDir()} + "/config"; }
+ // The logs alone have a place in the sandbox: they are how a start without access is looked into.
+-inline std::string LogsDir() { return FilesystemAccess() ? std::string{DataDir()} + "/logs" : "/download0/eden-headless-g7"; }
+-inline std::string CoversDir() { return std::string{DataDir()} + "/covers"; }
++// In the one folder, with the launcher's (launcher/logs/eden, launcher/covers/switch: ecam_layout::EdenLogs, EdenCovers)
++inline std::string LogsDir() { return FilesystemAccess() ? ecam_layout::EdenLogs(Folders(), DataDir()) : "/download0/eden-headless-g7"; }
++inline std::string CoversDir() { return ecam_layout::EdenCovers(Folders(), DataDir()); }
+ // The wallpaper images the launcher can show (Settings > Appearance > Wallpaper).
+ inline std::string WallpapersDir() { return std::string{DataDir()} + "/wallpapers"; }
+ // A game's cover in that folder. Covers are keyed by the ROM's file name in the game files

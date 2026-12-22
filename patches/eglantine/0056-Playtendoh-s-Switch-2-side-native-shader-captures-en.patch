@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Phononenom <64574232+Phononenom@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 18:56:05 -0600
+Subject: [PATCH] Playtendoh's Switch 2 side: native shader captures end where
+ their programs do (core 0157-0158)
+
+Yoshi and the Mysterious Book's rejected programs read zeroes or unrelated data from 4 KiB boundaries on, and the GPU's reads matched the game's memory page for page: the capture had run past the end of each program. Core 0157 is Lichii c5311ee75f as it is (a predicated CALL.REL.NOINC is a jump, not a call; Rhys Denno's work, based on MythosOfs' Orchid), with its test. Core 0158 ports Eglantine-Community 8369f19380 (end a capture at its closing self-branch before an invalid branch; from MythosOfs' Orchid).
+---
+ ...l-rel-noinc-is-a-jump-in-the-capture.patch | 54 +++++++++++++++++++
+ ...ture-ends-at-its-closing-self-branch.patch | 53 ++++++++++++++++++
+ 2 files changed, 107 insertions(+)
+ create mode 100644 tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch
+ create mode 100644 tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch
+
+diff --git a/tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch b/tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch
+new file mode 100644
+index 0000000..c2299c3
+--- /dev/null
++++ b/tools/eglantine-patches/0157-lichii-predicated-call-rel-noinc-is-a-jump-in-the-capture.patch
+@@ -0,0 +1,54 @@
++From Lichii (github.com/zortos293/Lichii) c5311ee75f, as it is: "shader: treat a predicated CALL.REL.NOINC as a jump in the native capture" (27 Nov 2026), from Rhys Denno's rdenno/Eglantine yoshi/capture-noinc-jump 7c9571bc84, based on MythosOfs' Orchid cf66896a57. The capture counted every CALL.REL.NOINC as a call; a predicated one is a loop-exit jump, and counted as a call it armed the RET-based end of the capture, which then ran on into whatever followed the shader in GPU memory. Yoshi and the Mysterious Book on a base PS5 (26-28 Nov): its rejected programs read zeroes or unrelated data from 4 KiB boundaries on, and the GPU's reads matched the game's memory page for page (the code was not there: the capture had run past the program's end). With its test (src/tests/video_core/ampere_branch_modifiers.cpp).
++
++diff --git a/src/shader_recompiler/frontend/ampere/program_capture.h b/src/shader_recompiler/frontend/ampere/program_capture.h
++index d63579f..906d930 100644
++--- a/src/shader_recompiler/frontend/ampere/program_capture.h
+++++ b/src/shader_recompiler/frontend/ampere/program_capture.h
++@@ -47,8 +47,13 @@ public:
++             if (target < 0 || target % 16 || target >= MaximumInstructions * 16)
++                 return Result::InvalidTarget;
++             // CALL.REL.NOINC (bit 86) pushes no return address, but its callee still returns
++-            // with RET.REL.NODEC through the link register set ahead of the call.
++-            if (opcode == 0x944) {
+++            // with RET.REL.NODEC through the link register set ahead of the call. A predicated one
+++            // is a loop-exit jump inside the program, as the lowering treats it: counted as a call,
+++            // its target would hold the main EXIT back and the capture would run on past the
+++            // shader.
+++            const bool noinc_jump = opcode == 0x944 && (instruction.words[2] & 0x400000) != 0 &&
+++                                    instruction.Bits(12, 4) != 7;
+++            if (opcode == 0x944 && !noinc_jump) {
++                 last_call_target = std::max(last_call_target, static_cast<u32>(target / 16));
++             } else {
++                 last_forward_target = std::max(last_forward_target, static_cast<u32>(target / 16));
++diff --git a/src/tests/video_core/ampere_branch_modifiers.cpp b/src/tests/video_core/ampere_branch_modifiers.cpp
++index 20a3dc5..b8c5bdb 100644
++--- a/src/tests/video_core/ampere_branch_modifiers.cpp
+++++ b/src/tests/video_core/ampere_branch_modifiers.cpp
++@@ -127,3 +127,27 @@ TEST_CASE("Ampere branch flags preserve negative and invalid destinations",
++                                              0x000fea00}}, 0) == ProgramCaptureState::Result::InvalidTarget);
++     }
++ }
+++
+++TEST_CASE("A predicated CALL.REL.NOINC is a jump and does not arm the RET end",
+++          "[ampere][capture]") {
+++    constexpr Instruction Ret{{0x00007950, 0, 0x03c00000, 0x000fea00}};
+++    const auto observe = [&](u32 call_word, u32 call_mode) {
+++        const Instruction call{{call_word, 0x20, call_mode, 0x000fea00}};
+++        const std::array code{call, Exit, Nop, Ret, Exit};
+++        ProgramCaptureState capture;
+++        std::array<ProgramCaptureState::Result, 5> results;
+++        for (u32 index = 0; index < code.size(); ++index) {
+++            results[index] = capture.Observe(code[index], index);
+++        }
+++        return results;
+++    };
+++    // The unpredicated call's callee returns: the RET after the main EXIT ends the capture.
+++    CHECK(observe(0x00007944, 0x03c00000)[3] == ProgramCaptureState::Result::Complete);
+++    // A predicated one jumps to the instruction after the RET, so the RET ends nothing and the
+++    // capture runs to the next EXIT.
+++    const auto jump = observe(0x00005944, 0x03c00000);
+++    CHECK(jump[3] == ProgramCaptureState::Result::Continue);
+++    CHECK(jump[4] == ProgramCaptureState::Result::Complete);
+++    // Without the NOINC bit it is an ordinary call whatever its predicate.
+++    CHECK(observe(0x00005944, 0x03800000)[3] == ProgramCaptureState::Result::Complete);
+++}
+diff --git a/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch b/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch
+new file mode 100644
+index 0000000..e114e68
+--- /dev/null
++++ b/tools/eglantine-patches/0158-eglantine-community-capture-ends-at-its-closing-self-branch.patch
+@@ -0,0 +1,53 @@
++Ported from Eglantine-Community (github.com/Eglantine-Community/Eglantine) 8369f19380, "shader: end a native capture at its closing self-branch before an invalid branch" (PR #971, 27 Nov 2026), based on MythosOfs' Orchid 17090f9571 (its own code differs from ours here: the same change, placed by hand). A program whose end the EXIT/RET rules can't see was captured on into the data behind it, and the capture threw when that data decoded as a branch outside the program ("Native shader branch outside capture bounds": Yoshi and the Mysterious Book's other rejections, 26-28 Nov). The first unconditional branch to itself past every branch target is remembered, and the program is cut there only when the capture would otherwise hit such a branch; other captures end as before.
++
++diff --git a/src/shader_recompiler/frontend/ampere/program_capture.h b/src/shader_recompiler/frontend/ampere/program_capture.h
++index 906d930..eb4ef4c 100644
++--- a/src/shader_recompiler/frontend/ampere/program_capture.h
+++++ b/src/shader_recompiler/frontend/ampere/program_capture.h
++@@ -63,6 +63,14 @@ public:
++             if (opcode == 0x947 && computed_branch && instruction.Bits(12, 4) == 7 &&
++                 target == s64{index} * 16)
++                 return Result::Complete;
+++            // A closing self-branch past every branch target also ends programs whose end the
+++            // EXIT/RET rules below can't see. Only used when the capture then runs into an
+++            // invalid branch (FallbackEnd): ending every capture there broke Donkey Kong Bananza's
+++            // level loading.
+++            if (opcode == 0x947 && instruction.Bits(12, 4) == 7 && instruction.Bits(87, 4) == 7 &&
+++                target == s64{index} * 16 && index >= last_forward_target &&
+++                index >= last_call_target && fallback_end == 0)
+++                fallback_end = index + 1;
++         }
++         if (opcode == 0x949 || opcode == 0x958) computed_branch = true;
++         if (computed_branch) return Result::Continue;
++@@ -76,7 +84,13 @@ public:
++         return Result::Continue;
++     }
++ 
+++    /// Instruction count up to the first closing self-branch past every branch target, or 0.
+++    u32 FallbackEnd() const {
+++        return fallback_end;
+++    }
+++
++ private:
+++    u32 fallback_end{};
++     std::array<Instruction, 5> exit_setup{};
++     u32 last_call_target{};
++     u32 last_forward_target{};
++diff --git a/src/video_core/shader_environment.cpp b/src/video_core/shader_environment.cpp
++index 0181acb..a771f9d 100644
++--- a/src/video_core/shader_environment.cpp
+++++ b/src/video_core/shader_environment.cpp
++@@ -643,6 +643,13 @@ std::shared_ptr<const LoweredNativeCode> GenericEnvironment::LowerNativeCode(
++         }
++         native.push_back(instruction);
++         const auto status = capture.Observe(instruction, index);
+++        if (status == Shader::Ampere::ProgramCaptureState::Result::InvalidTarget &&
+++            capture.FallbackEnd() != 0) {
+++            // Data past the program's closing self-branch decoded as a branch: the program
+++            // ended there.
+++            native.resize(capture.FallbackEnd());
+++            break;
+++        }
++         if (status == Shader::Ampere::ProgramCaptureState::Result::InvalidTarget) {
++             if (const char* dir = std::getenv("EDEN_NX2_SHADER_DUMP")) {
++                 const auto path = fmt::format("{}/rejected-{:x}.bin", dir, program_base + native_header_size);

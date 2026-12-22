@@ -10,6 +10,10 @@ MAKEFLAGS += --no-print-directory
 
 # The release's version, set here only: port/CMakeLists.txt and tools/package.sh (param.json) read it
 VERSION := 6.0.0
+# A pre-release's letter, A to Z: the pre-releases of VERSION given to testers, counted (6.0.0's: the 13
+# November test build A, the 23 November testers' alpha B). Each nightly shown to testers takes the next;
+# its watermark says "Pre-release 6.0.0 C" (app/prerelease.h). A release (CHANNEL=release) has none.
+PRERELEASE := C
 APP := build/app/PPSA99360
 JOBS ?= $(shell nproc)
 export JOBS
@@ -33,17 +37,25 @@ export PS5CEMU_CORES := $(CORES_LIST)
 core = $(filter $(1),$(CORES_LIST))
 
 # A debug build (make release DEBUG=1): what helps develop and test the app on a console, kept out of a
-# release (port/CMakeLists.txt's PLAYTENDOH_DEBUG). Its ZIP and ELF are named -debug.
+# release (port/CMakeLists.txt's PLAYTENDEUX_DEBUG). Its ZIP and ELF are named -debug.
 DEBUG ?= 0
-export PLAYTENDOH_DEBUG := $(if $(filter 1 on ON yes,$(DEBUG)),ON,OFF)
+export PLAYTENDEUX_DEBUG := $(if $(filter 1 on ON yes,$(DEBUG)),ON,OFF)
 # Eden and Porpoise as core files too, which the app plays in its own process instead of starting their
 # programs (docs/ROADMAP.md, every emulator in the app). Off, so in no release, until each has been measured on
 # consoles against its program and is no slower: tools/build-eden.sh, tools/build-retro.py, tools/package.sh
 IN_APP ?= 0
-export PLAYTENDOH_IN_APP := $(if $(filter 1 on ON yes,$(IN_APP)),ON,OFF)
-DIST_NAME := v$(VERSION)$(if $(filter ON,$(PLAYTENDOH_DEBUG)),-debug)
+export PLAYTENDEUX_IN_APP := $(if $(filter 1 on ON yes,$(IN_APP)),ON,OFF)
+# Which build this is (docs/REPORTS.md): a release, made from a release's tag (v6.0.0) or the main branch (Playtendeux), or a
+# nightly, made from anything else (the nightly branch's work). A nightly sends reports from its first start
+# until the player says no in one; a release asks first. make release CHANNEL=release (or nightly) says so.
+CHANNEL ?= $(if $(or $(shell git describe --exact-match --tags --match 'v[0-9]*' HEAD 2>/dev/null),$(filter Playtendeux,$(shell git rev-parse --abbrev-ref HEAD 2>/dev/null))),release,nightly)
+$(if $(filter-out release nightly,$(CHANNEL)),$(error CHANNEL: release or nightly, not $(CHANNEL)))
+$(if $(and $(filter nightly,$(CHANNEL)),$(filter-out A B C D E F G H I J K L M N O P Q R S T U V W X Y Z,$(PRERELEASE))),$(error PRERELEASE: one letter, A to Z, not '$(PRERELEASE)'))
+export PLAYTENDEUX_CHANNEL := $(CHANNEL)
+export PLAYTENDEUX_PRERELEASE_LETTER := $(if $(filter nightly,$(CHANNEL)),$(PRERELEASE))
+DIST_NAME := v$(VERSION)$(if $(filter nightly,$(CHANNEL)),-pre-$(PRERELEASE))$(if $(filter ON,$(PLAYTENDEUX_DEBUG)),-debug)
 
-.PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip
+.PHONY: mupen64plus fceumm gameboy retro-upgrades retro test-retro help deps deps-status radv azahar melonds libretro eden eglantine porpoise build check package release clean distclean test-contribution esde esde-zip desktop switch2 ouncevk
 
 test-retro: ## Host verification for the additional system integration
 	bash tools/tests/test-retro.sh
@@ -63,7 +75,7 @@ test-contribution: ## Host checks for standalone integrations, transfers, Slot-2
 help: ## List the targets
 	@echo 'PS5-ECAM build - make [target] [VARIABLE=value]'
 	@echo
-	@awk 'BEGIN { FS = ":.*## " } /^[a-z][a-z-]*:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN { FS = ":.*## " } /^[a-z][a-z0-9-]*:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo
 	@echo 'Variables:'
 	@echo '  JOBS=$(JOBS)                parallel compile jobs'
@@ -113,6 +125,11 @@ esde: ## Build EmulationStation (ES-DE), the optional other frontend, with PS5-E
 
 # ES-DE as the app downloads it (port/app/esde_get.h): its folder under PPSA99360/, for the GitHub release
 # tagged as esde_get.h's kTag, asset ES-DE-PS5.zip
+desktop: ## Playtendeux for a computer (docs/DESKTOP.md): build/desktop/playtendeux, with SDL3 fetched for it alone
+	python3 -B tools/deps.py fetch pacbrew rapidjson reshade dr_mp3 sdl3
+	cmake -S desktop -B build/desktop -G Ninja $(if $(filter ON,$(PLAYTENDEUX_DEBUG)),-DPLAYTENDEUX_DEBUG=ON)
+	cmake --build build/desktop
+
 esde-zip: esde ## dist/ES-DE-PS5.zip: EmulationStation, the app's download of it
 	@mkdir -p dist
 	rm -rf build/esde-zip dist/ES-DE-PS5.zip
@@ -124,6 +141,15 @@ esde-zip: esde ## dist/ES-DE-PS5.zip: EmulationStation, the app's download of it
 
 libretro: deps ## Build the libretro cores the other systems play on in the app (NES, SNES, Game Boys, N64, Virtual Boy, Pokemon mini; CORES's): build/libretro
 	python3 tools/build-libretro.py $(call core,$(CORES_LIBRETRO))
+
+# Playtendeux for the Switch 2 (docs/SWITCH2.md), with devkitPro (DEVKITPRO) and libounce and OunceVK at their
+# pins; neither needs the PS5's dependencies
+switch2: ## Playtendeux for the Switch 2 (docs/SWITCH2.md), as homebrew: build/switch2/app/playtendeux.nro
+	bash tools/build-switch2.sh
+
+ouncevk: ## Build OunceVK, the Switch 2's Vulkan driver (NVK), with its own recipe: build/switch2/ouncevk
+	python3 -B tools/deps.py fetch ouncevk
+	bash tools/build-ouncevk.sh
 
 # the emulators linked into the app's program, as CORES names them
 linked := $(call core,azahar melonds) $(if $(call core,$(CORES_LIBRETRO)),libretro)
@@ -147,7 +173,7 @@ retro-upgrades: ## Build optional N64/NES alternative runtimes (prepared toolcha
 mupen64plus fceumm: deps
 	@pin=$$(python3 -c 'import json,sys; print(next(s["commit"] for s in json.load(open("tools/retro/sources.json"))["sources"] if s["name"] == sys.argv[1]))' $@); \
 	staged=$$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("commit", ""))' build/retro/$@/ECAM-SOURCE.json 2>/dev/null || true); \
-	mode=$${PLAYTENDOH_DEBUG:-OFF}; \
+	mode=$${PLAYTENDEUX_DEBUG:-OFF}; \
 	if [[ $$staged == "$$pin" && $$(cat build/retro/$@.debug 2>/dev/null || echo OFF) == "$$mode" ]]; then \
 		echo "==> [$@] build/retro/$@ is at $${pin:0:12}"; \
 	else rm -rf build/retro/$@ build/retro/$@.debug build/retro-source/$@/ps5/build && \
