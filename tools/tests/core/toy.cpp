@@ -8,6 +8,9 @@
 
 // the test's own (test-core-loader.cpp), imported from it
 extern "C" void toy_event(int number, const char* what);
+// what a thread_local object's constructor calls, and pthread_exit, by the names a core imports them
+extern "C" int __cxa_thread_atexit_impl(void (*destructor)(void*), void* object, void* dso) __attribute__((weak));
+extern "C" [[noreturn]] void ps5_pthread_exit(void* value);
 
 int g_shared = 100 * TOY_NUMBER; // one name in both cores, each its own
 static char s_zeroed[70000];	 // .bss, past the file's own pages
@@ -30,6 +33,17 @@ namespace
 		return nullptr;
 	}
 	void AtExit() { toy_event(TOY_NUMBER, "atexit"); }
+
+	// thread_local objects: the second's destructor asks for a third's
+	void LocalEnds(void*) { toy_event(TOY_NUMBER, "local ended"); }
+	void LocalAsks(void*) { __cxa_thread_atexit_impl(LocalEnds, nullptr, &s_object); }
+	void* WorkAndExit(void* argument)
+	{
+		__cxa_thread_atexit_impl(LocalEnds, nullptr, &s_object);
+		*static_cast<int*>(argument) = TOY_NUMBER;
+		ps5_pthread_exit(argument);
+	}
+	void KeyEnds(void*) { toy_event(TOY_NUMBER, "key ended"); }
 }
 
 extern "C"
@@ -70,6 +84,28 @@ extern "C"
 		return pthread_detach(thread);
 	}
 	int toy_atexit() { return std::atexit(AtExit); }
+
+	// Two thread_local objects in the calling thread, which goes on after the core
+	void toy_locals()
+	{
+		__cxa_thread_atexit_impl(LocalEnds, nullptr, &s_object);
+		__cxa_thread_atexit_impl(LocalAsks, nullptr, &s_object);
+	}
+	// A thread that leaves by pthread_exit, joined: what it gave
+	void* toy_exits(int* result)
+	{
+		pthread_t thread;
+		void* value = nullptr;
+		return pthread_create(&thread, nullptr, WorkAndExit, result) == 0 && pthread_join(thread, &value) == 0 ? value : nullptr;
+	}
+	// Keys never deleted, as a C++ library's are, each with a value here: how many could be made
+	int toy_keys(int count)
+	{
+		int made = 0;
+		for (pthread_key_t key; made < count && pthread_key_create(&key, KeyEnds) == 0; made++)
+			pthread_setspecific(key, &s_object);
+		return made;
+	}
 #ifdef TOY_MISSING
 	void toy_not_in_the_app();
 	void toy_also_missing();

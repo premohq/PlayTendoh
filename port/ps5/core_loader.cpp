@@ -180,6 +180,7 @@ namespace
 		size_t finalizer_count;
 	};
 	Module* modules = nullptr;
+	bool stayed = false; // a core whose threads would not end is still mapped
 	pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 	thread_local char error_text[512];
 
@@ -194,23 +195,23 @@ namespace
 	constexpr unsigned max_modules = 8;
 	Placed placed[max_modules];
 
-	void place(const Module* m)
+	void place(const char* path, uintptr_t base, size_t bytes)
 	{
 		for (auto& slot : placed)
 			if (slot.base.load(std::memory_order_acquire) == 0)
 			{
-				const char* name = std::strrchr(m->path, '/');
-				std::snprintf(slot.name, sizeof(slot.name), "%.95s", name ? name + 1 : m->path);
-				slot.bytes.store(m->span, std::memory_order_relaxed);
-				slot.base.store(reinterpret_cast<uintptr_t>(m->base), std::memory_order_release);
+				const char* name = std::strrchr(path, '/');
+				std::snprintf(slot.name, sizeof(slot.name), "%.95s", name ? name + 1 : path);
+				slot.bytes.store(bytes, std::memory_order_relaxed);
+				slot.base.store(base, std::memory_order_release);
 				return;
 			}
 	}
 
-	void unplace(const Module* m)
+	void unplace(uintptr_t base)
 	{
 		for (auto& slot : placed)
-			if (slot.base.load(std::memory_order_acquire) == reinterpret_cast<uintptr_t>(m->base))
+			if (slot.base.load(std::memory_order_acquire) == base)
 				slot.base.store(0, std::memory_order_release);
 	}
 
@@ -262,7 +263,7 @@ namespace
 			frames_unregister(m->eh_frame);
 		if (m->base)
 		{
-			unplace(m);
+			unplace(reinterpret_cast<uintptr_t>(m->base));
 			image_release(m->image);
 		}
 		std::free(m->file);
@@ -629,7 +630,7 @@ namespace
 				frames_register(m->eh_frame);
 			}
 		}
-		place(m);
+		place(m->path, reinterpret_cast<uintptr_t>(m->base), m->span);
 		for (size_t i = 0; i < initializer_count; ++i)
 			reinterpret_cast<void (*)()>(initializers[i])();
 		m->finalizers = finalizers;
@@ -740,15 +741,22 @@ extern "C" int ps5_core_dlclose(void* handle)
 					const timespec settle = {0, 20 * 1000 * 1000};
 					nanosleep(&settle, nullptr);
 				}
-				for (size_t i = m->finalizer_count; i; --i)
-					reinterpret_cast<void (*)()>(m->finalizers[i - 1])();
+				// (its finalizers take down what a thread still running stands on, so not then either)
 				if (live == 0)
 				{
+					ps5_core_thread_done(reinterpret_cast<uintptr_t>(m->base), m->span);
+					for (size_t i = m->finalizer_count; i; --i)
+						reinterpret_cast<void (*)()>(m->finalizers[i - 1])();
 					report("%s: unloaded, %zu finalizers", m->path, m->finalizer_count);
 					release(m);
+					if (!modules && !stayed)
+						ps5_core_keys_done();
 				}
 				else
+				{
+					stayed = true;
 					report("%s: %u core thread(s) still running; the core stays mapped", m->path, live);
+				}
 			}
 			pthread_mutex_unlock(&mutex);
 			return 0;
@@ -777,6 +785,19 @@ extern "C" const char* ps5_core_at(uintptr_t address, uintptr_t* offset)
 		}
 	}
 	return nullptr;
+}
+
+extern "C" void ps5_core_note(const char* path, uintptr_t base, size_t size)
+{
+	if (base && !size)
+		for (const auto& slot : placed)
+			if (slot.base.load(std::memory_order_acquire) == base)
+				ps5_core_thread_done(base, slot.bytes.load(std::memory_order_relaxed));
+	pthread_mutex_lock(&mutex);
+	unplace(base);
+	if (base && size)
+		place(path, base, size);
+	pthread_mutex_unlock(&mutex);
 }
 
 /* The dl* functions a core imports (tools/core-imports.py). They are the console's, as a core's

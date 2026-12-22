@@ -24,22 +24,22 @@
 // Playtendoh: from Porpoise X (src/core_threads_ps5.cpp at 63f4d47), for the app's core loader
 // (core_loader.h). The factory's pthread_create is the app's (port/ps5/threads.cpp, __wrap_pthread_create),
 // so a core's threads are placed as the app's are; Porpoise's own processor mask and sampler stay there.
+// A core's thread_local destructors and keys are kept here too, apart from the app's: its code goes, and the
+// app's threads that ran it, the main one among them, go on.
 
 #include "core_loader.h"
 
 #include <atomic>
 #include <cerrno>
 #include <condition_variable>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <mutex>
+#include <vector>
 
 #include <pthread.h>
-
-// The platform layer's registration of a thread's thread_local destructors (tools/link.sh binds it);
-// none in a link check, which binds it to null.
-extern "C" int __cxa_thread_atexit_impl(void (*destructor)(void*), void* object, void* dso) __attribute__((weak));
 
 namespace
 {
@@ -62,22 +62,76 @@ namespace
 		void* argument;
 	};
 
-	void core_thread_finished(void*)
+	/* The thread_local destructors cores' code has asked for, each thread's own, last asked for first. */
+	struct Destructor
 	{
+		void (*destructor)(void*);
+		void* object;
+		Destructor* next;
+	};
+	pthread_key_t destructors_key, core_thread_key; // the second: set in a thread the trampoline started
+	pthread_once_t keys_once = PTHREAD_ONCE_INIT;
+	bool keys_ready = false;
+
+	/* This thread's whose code is in [base, base + size), from the top again after each, as one may ask
+	 * for another. */
+	void run_destructors(uintptr_t base, size_t size)
+	{
+		for (;;)
+		{
+			auto* const first = static_cast<Destructor*>(pthread_getspecific(destructors_key));
+			Destructor *entry = first, *before = nullptr;
+			while (entry && reinterpret_cast<uintptr_t>(entry->destructor) - base >= size)
+			{
+				before = entry;
+				entry = entry->next;
+			}
+			if (!entry)
+				return;
+			if (before)
+				before->next = entry->next;
+			else
+				pthread_setspecific(destructors_key, entry->next);
+			const Destructor run = *entry;
+			std::free(entry);
+			run.destructor(run.object);
+		}
+	}
+
+	void run_all(void* list)
+	{
+		pthread_setspecific(destructors_key, list);
+		run_destructors(0, SIZE_MAX);
+	}
+
+	void make_keys()
+	{
+		// (the first's destructor is for a thread that is neither a core's nor there when the core goes)
+		keys_ready = pthread_key_create(&destructors_key, run_all) == 0 && pthread_key_create(&core_thread_key, nullptr) == 0;
+	}
+
+	/* A core thread's end: its thread_local destructors, the core's code, then the count. Here rather than
+	 * from libkernel's key destructors, which run in no set order, and emulated TLS frees a thread's
+	 * storage from one of them. */
+	void end_core_thread()
+	{
+		ps5_core_thread_done(0, SIZE_MAX);
+		if (!keys_ready || !pthread_getspecific(core_thread_key))
+			return;
+		pthread_setspecific(core_thread_key, nullptr);
 		live_core_threads.fetch_sub(1, std::memory_order_acq_rel);
 	}
 
-	/* A core thread counts as finished after its C++ thread_local destructors, which are the core's
-	 * code: registered before any of them, the count's own runs last. */
 	void* core_thread_trampoline(void* opaque)
 	{
 		const Start run = *static_cast<Start*>(opaque);
 		std::free(opaque);
-		// (the last argument, any address in the app: a PC's C library looks up whose it is)
-		const bool registered = __cxa_thread_atexit_impl && __cxa_thread_atexit_impl(core_thread_finished, nullptr, &live_core_threads) == 0;
+		pthread_once(&keys_once, make_keys);
+		const bool marked = keys_ready && pthread_setspecific(core_thread_key, &live_core_threads) == 0;
 		void* const result = run.start(run.argument);
-		if (!registered)
-			core_thread_finished(nullptr);
+		end_core_thread();
+		if (!marked)
+			live_core_threads.fetch_sub(1, std::memory_order_acq_rel);
 		return result;
 	}
 
@@ -150,6 +204,9 @@ namespace
 	Request request;
 	bool factory_running = false;
 
+	std::mutex& keys_lock = *new std::mutex;
+	std::vector<pthread_key_t>& core_keys = *new std::vector<pthread_key_t>;
+
 	void* factory(void*)
 	{
 		std::unique_lock<std::mutex> guard(lock);
@@ -220,12 +277,63 @@ extern "C" int ps5_core_pthread_create(pthread_t* thread, const pthread_attr_t* 
 
 PS5_CORE_WRAPPER int ps5_core_pthread_key_create(pthread_key_t* key, void (*destructor)(void*))
 {
-	return pthread_key_create(key, destructor);
+	const int result = pthread_key_create(key, destructor);
+	if (result == 0)
+	{
+		std::lock_guard<std::mutex> guard(keys_lock);
+		core_keys.push_back(*key);
+	}
+	return result;
 }
 
 PS5_CORE_WRAPPER int ps5_core_pthread_key_delete(pthread_key_t key)
 {
+	{
+		std::lock_guard<std::mutex> guard(keys_lock);
+		std::erase(core_keys, key);
+	}
 	return pthread_key_delete(key);
+}
+
+// The keys cores made and left, once none is loaded: a key's destructor is the core's code, and a process
+// has a few hundred keys in all (a core's C++ library makes some each time it loads).
+extern "C" void ps5_core_keys_done()
+{
+	std::lock_guard<std::mutex> guard(keys_lock);
+	for (const pthread_key_t key : core_keys)
+		(void)pthread_key_delete(key);
+	core_keys.clear();
+}
+
+// What a core's __cxa_thread_atexit_impl is bound to.
+extern "C" int ps5_core_thread_atexit(void (*destructor)(void*), void* object, void*)
+{
+	pthread_once(&keys_once, make_keys);
+	auto* const entry = keys_ready ? static_cast<Destructor*>(std::malloc(sizeof(Destructor))) : nullptr;
+	if (!entry)
+		return -1;
+	*entry = {destructor, object, static_cast<Destructor*>(pthread_getspecific(destructors_key))};
+	if (pthread_setspecific(destructors_key, entry) != 0)
+	{
+		std::free(entry);
+		return -1;
+	}
+	return 0;
+}
+
+// This thread is done with the core at BASE: the core's thread_local objects in it go now.
+extern "C" void ps5_core_thread_done(uintptr_t base, size_t size)
+{
+	pthread_once(&keys_once, make_keys);
+	if (keys_ready)
+		run_destructors(base, size);
+}
+
+// The pthread_exit a core is bound to.
+extern "C" void ps5_core_pthread_exit(void* value)
+{
+	end_core_thread();
+	pthread_exit(value);
 }
 
 PS5_CORE_WRAPPER void* ps5_core_pthread_getspecific(pthread_key_t key)

@@ -58,6 +58,8 @@ def build(kind, prepare_only=False, reuse_prepared=False):
         app_folder = 'app-cpu' if kind == 'mupen64plus' and options == ['VULKAN=0'] else 'app'
         package = tree / 'ps5/build' / app_folder / 'PPSA99360'
     elif kind == 'porpoise':
+        # and as a core file, which the app plays in its own process (port/retro/porpoise_core.h)
+        os.environ['PORPOISE_CORE_FILE'] = '1'
         run('bash', 'tools/build-porpoise.sh', cwd=tree)
         title = json.loads((tree / 'sce_sys/param.json').read_text())['titleId']
         package = tree / 'dist' / title
@@ -67,6 +69,10 @@ def build(kind, prepare_only=False, reuse_prepared=False):
         package = tree / kind / 'build-shelf/package' / title
     if not (package / 'eboot.bin').is_file():
         raise RuntimeError(f'Runtime build did not produce {package}/eboot.bin')
+    core = package / 'porpoise_core.so'
+    if core.is_file():
+        # what it needs from the app, all in the app's table: a name that is not would only show on a console
+        run('python3', '-B', str(ROOT / 'tools/core-imports.py'), 'check', str(core))
     target = ROOT / 'build/retro' / kind
     if target.exists():
         raise RuntimeError(f'{target} exists; move the previous staged runtime aside first')

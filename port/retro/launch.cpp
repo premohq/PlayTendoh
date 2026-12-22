@@ -43,12 +43,17 @@ namespace ps5retro
 		return false;
 	}
 
+	bool CanLaunch(int side, const std::string& rom, std::string& error, int backend)
+	{
+		std::error_code ec;
+		if (!HasExtension(Of(side).key, rom) || !std::filesystem::is_regular_file(rom, ec)) { error = Tr("This game has moved, or this system can't start it."); return false; }
+		return ValidateRom(side, rom, error, backend);
+	}
+
 	bool Launch(int side, const std::string& rom, std::string& error, int backend)
 	{
 		if (!HasProgram(side, backend)) { error = Tr("This system's emulator is not in this copy of Playtendoh."); return false; }
-		std::error_code ec;
-		if (!HasExtension(Of(side).key, rom) || !std::filesystem::is_regular_file(rom, ec)) { error = Tr("This game has moved, or this system can't start it."); return false; }
-		if (!ValidateRom(side, rom, error, backend)) return false;
+		if (!CanLaunch(side, rom, error, backend)) return false;
 		FinishScans();
 		const auto arguments = LaunchArguments(side, rom, ps5paths::AppDir() + "/eboot.bin");
 		if (arguments.empty()) { error = Tr("This game's folder or name can't be used. Move or rename it."); return false; }

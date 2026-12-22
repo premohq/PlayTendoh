@@ -536,8 +536,8 @@ old app to delete: the in-app update replaces the files in place as it does now.
 Asked for on 21 December 2026: "All the emulators should be embedded not a separate app", Eden,
 Lichii, Porpoise and Cemu named. Every game plays in the app's own process, as the 3DS's, the DS's and
 the libretro cores' do, and goes back to the library there with no restart. **Effort:** L, most of it
-on consoles: memory, stopping a game cleanly, and speed against the separate programs. Steps 0, 1 and
-3 are written (22 December 2026) and pass their PC tests; none has run on a console yet.
+on consoles: memory, stopping a game cleanly, and speed against the separate programs. Steps 0 to 3
+are written (22 December 2026) and pass their PC tests; none has run on a console yet.
 
 ### Where it stands
 
@@ -572,7 +572,8 @@ on consoles: memory, stopping a game cleanly, and speed against the separate pro
    left once a JIT has its cache. The Switch 2 is the one at risk: Mario Kart World already needed
    memory work on a PS5 without Pro memory. **Written:** the boot log's `[memory]` line at each game's
    first frame (`port/ps5/memory_free.h`), in the app and, in the same words, in Eden's and
-   EglantinePS5's programs' logs. Porpoise's is still to come, with step 2. The figures need a console.
+   EglantinePS5's programs' logs; Porpoise's program writes its own (`event=first picture`, in its
+   trace), and in the app it is the app's line. The figures need a console.
 1. **The loader in the app** (M): Porpoise's loader in `port/ps5/`, credited, with the app's own import
    table: the C and C++ runtime, the RADV the app links (one driver and one VideoOut for every core),
    audio, pads, files and network shares, and Playtendoh's services (log, settings, reports). Host
@@ -580,13 +581,23 @@ on consoles: memory, stopping a game cleanly, and speed against the separate pro
    unloads and loads again with its memory zeroed, and one that throws finds its frames. **Written:**
    `port/ps5/core_loader.h`, the list of what a core may import (`port/ps5/core_imports.txt`, kept by
    `tools/core-imports.py add CORE.so`), how a core is linked (`tools/core`), those tests
-   (`tools/tests/test-core-loader.sh`), and the core and offset in a crash report. No emulator uses it yet.
-2. **GameCube and Wii first** (M): Dolphin is already a core file and stops cleanly. Porpoise X's PS5
-   frontend (its Picks and per-game profiles, Wii Remotes, the DolphinBar, GBA link, Move, the
-   microphone) becomes a library the app links, with a `main` only for its own standalone build; the
-   changes are Porpoise-X's (premohq/Porpoise-X, `ps5-ecam`). The app's in-game menu and loading screen
-   draw over Dolphin's frames as they do over Azahar's, which takes the place of step 4 of *GameCube and
-   Wii: Porpoise X as Eden is*.
+   (`tools/tests/test-core-loader.sh`), and the core and offset in a crash report. Step 2 uses it.
+2. **GameCube and Wii first** (M): Porpoise X whole, with its Picks and per-game profiles, Wii Remotes,
+   the DolphinBar, GBA link, Move, the microphone, its loading screen and its in-game menu, as one core
+   file beside its program, which the app loads, plays a game with and unloads. Not a library linked in
+   with the app's own menu over Dolphin's frames, as this step first said: everything the side does today
+   comes with it, one source builds both, and a copy without the file plays by the program. **Written:**
+   in Porpoise X, `tools/build-core.sh` and a small interface (`src/playtendoh_core.h`: run a game with
+   the program's arguments, then return with every thread, port and GPU object given up); in the app,
+   `port/retro/porpoise_core.h`, which hands it the controllers and the TV's output the driver has open,
+   and puts back what a program would have taken with it. Dolphin is still a core file of its own, loaded
+   by Porpoise's loader inside. Host test: `tools/tests/test-porpoise-core.sh`. Porpoise's part waits for
+   its pin (`tools/retro/sources.json`) to move to it. To see on a console: a game, back to the library
+   (the boot log says `back to the library in this process`), another of the same side, then one of each
+   other kind; 120 Hz output and V-Sync, which now go through the output the launcher opened; and a
+   PlayStation Move, whose device bus the core loads itself, the app not being linked with it. The app now
+   needs four more of the console's modules as it starts (HTTP, SSL, network state, sysmodule), as
+   Porpoise's program does.
 3. **The Wii U back to the library at once** (M, can go alongside 1 and 2): after `StopGame`, the
    launcher shows in the same process instead of starting over. Cemu's guest memory (`MemMapperPS5`),
    recompiler cache and threads have to be given back for that, and checked by starting another side's
@@ -609,7 +620,8 @@ on consoles: memory, stopping a game cleanly, and speed against the separate pro
    otherwise it stays a program of its own, and this page says why.
 6. **The programs leave the package** once each side's core has played on consoles: `eden/`, the
    Switch 2's program and `retro/porpoise`, with their own RADV and runtime copies. Until then the
-   program is used when its core file is missing, so a build without a core still plays.
+   program is used when its core file is missing or of another version, so a build without a core still
+   plays.
 
 ### What needs care
 

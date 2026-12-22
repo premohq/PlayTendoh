@@ -35,6 +35,12 @@ ALIASES = {
     "pthread_key_delete": "ps5_core_pthread_key_delete",
     "pthread_getspecific": "ps5_core_pthread_getspecific",
     "pthread_setspecific": "ps5_core_pthread_setspecific",
+    # and its thread_local destructors are run while its code is there, before anything else of the thread's
+    # goes (the ps5_ names: Porpoise's own, from a newer platform layer than the app's)
+    "__cxa_thread_atexit_impl": "ps5_core_thread_atexit",
+    "ps5___cxa_thread_atexit_impl": "ps5_core_thread_atexit",
+    "pthread_exit": "ps5_core_pthread_exit",
+    "ps5_pthread_exit": "ps5_core_pthread_exit",
     # port/ps5/core_loader.cpp: the console's, and dlopen(NULL), the process's own names
     "dlopen": "ps5_cores_dlopen",
     "dlsym": "ps5_cores_dlsym",

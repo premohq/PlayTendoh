@@ -117,7 +117,7 @@ jobs:
         run: bash tools/tests/test-porpoise-settings.sh && bash tools/tests/test-porpoise-saves.sh && bash tools/tests/test-porpoise-game.sh && bash tools/tests/test-porpoise-cover.sh && bash tools/tests/test-banner-compose.sh && bash tools/tests/test-tga.sh
 
       - name: Emulators as core files, loaded and unloaded
-        run: bash tools/tests/test-core-loader.sh
+        run: bash tools/tests/test-core-loader.sh && bash tools/tests/test-porpoise-core.sh
 
       - name: Cemu's memory, given back after a game
         run: CXX=clang++-18 bash tools/tests/test-mem-mapper.sh

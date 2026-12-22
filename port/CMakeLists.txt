@@ -199,6 +199,8 @@ add_library(CemuPS5 STATIC
 	eden/save_transfer.h
 	retro/launch.cpp
 	retro/library.cpp
+	retro/porpoise_core.cpp
+	retro/porpoise_core.h
 	retro/porpoise_game.cpp
 	retro/porpoise_saves.cpp
 	retro/porpoise_game.h
@@ -305,6 +307,8 @@ add_library(CemuPS5 STATIC
 	ps5/privilege.h
 	ps5/threads.cpp
 	ps5/threads.h
+	ps5/video_out.cpp
+	ps5/video_out.h
 	ps5/vulkan_display.cpp
 	ps5/vulkan_display.h
 	ps5/window.h
@@ -368,6 +372,7 @@ set_source_files_properties(
 	eden/controls.cpp
 	retro/launch.cpp
 	retro/library.cpp
+	retro/porpoise_core.cpp
 	retro/porpoise_game.cpp
 	retro/porpoise_saves.cpp
 	retro/porpoise_settings.cpp
@@ -428,6 +433,7 @@ set_source_files_properties(
 	ps5/porpoise_usbhid.cpp
 	ps5/privilege.cpp
 	ps5/threads.cpp
+	ps5/video_out.cpp
 	ps5/vulkan_display.cpp
 	stream/jpeg.cpp
 	stream/stream.cpp

@@ -138,6 +138,28 @@ int main(int argc, char** argv)
 	}
 	Check(again, "fifty loads and unloads in a row");
 
+	// what a core leaves in a thread that goes on without it
+	Forget();
+	first = ps5_core_dlopen(one.c_str(), 0);
+	second = ps5_core_dlopen(two.c_str(), 0);
+	if (!first || !second)
+		return 1;
+	Of<void()>(first, "toy_locals")();
+	Of<void()>(second, "toy_locals")();
+	ps5_core_dlclose(second);
+	Check(Said("2 local ended") == 2 && Said("1 local ended") == 0, "a core's thread_local objects in the app's thread end with the core, not another's");
+	Check(Of<void*(int*)>(first, "toy_exits")(&s_result) == &s_result && Said("1 local ended") == 1 && ps5_core_threads_live() == 0,
+		"a core's thread that leaves by pthread_exit ends its own, and is counted out");
+	ps5_core_dlclose(first);
+	Check(Said("1 local ended") == 3, "and the first's end with it");
+	again = true;
+	for (int i = 0; i < 10 && again; i++)
+	{
+		void* const core = ps5_core_dlopen(one.c_str(), 0);
+		again = core && Of<int(int)>(core, "toy_keys")(200) == 200 && ps5_core_dlclose(core) == 0;
+	}
+	Check(again && Said("1 key ended") == 0, "the keys a core leaves are free for the next, ten times over");
+
 	// what cannot run says why, and leaves nothing behind
 	Check(Refused(folder + "missing.so", "toy_also_missing, toy_not_in_the_app") || Refused(folder + "missing.so", "toy_not_in_the_app, toy_also_missing"),
 		"a core that needs what the app lacks is refused, each name told");

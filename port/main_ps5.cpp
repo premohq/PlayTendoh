@@ -34,6 +34,7 @@
 #include "frontend/launcher.h"
 #include "retro/library.h"
 #include "retro/launch.h"
+#include "retro/porpoise_core.h"
 #include "retro/porpoise_settings.h"
 #include "libretro/game.h"
 #include "melonds/library.h"
@@ -48,11 +49,13 @@
 #include "ps5/driver_clock.h"
 #include "ps5/kernel.h"
 #include "ps5/log.h"
+#include "ps5/memory_free.h"
 #include "ps5/notify.h"
 #include "ps5/pad.h"
 #include "ps5/privilege.h"
 #include "ps5/profiler.h"
 #include "ps5/threads.h"
+#include "ps5/video_out.h"
 #include "ps5/window.h"
 #include "stream/stream.h"
 
@@ -890,8 +893,11 @@ int main(int argc, char* argv[])
 		// what it leaves loaded is not the next emulator's
 		const bool inCore = ps5libretro::Plays((int)choice->system) && !game.path.empty() &&
 			settings.retro[ps5retro::Slot((int)choice->system)].retroBackend == 0;
+		// GameCube and Wii, where this copy has Porpoise as a core file (its own menus after a Wii U game,
+		// which are no game to start afresh with, in its program)
+		const bool byCore = ps5porpoise::HasCore((int)choice->system) && !(game.path.empty() && gameRan == ps5launcher::System::WiiU);
 		if (gameRan && !ps5azahar::IsArtic(game.path.string()) && choice->system != ps5launcher::System::Switch &&
-			(*gameRan == ps5launcher::System::WiiU ? !ps5retro::IsRetro((int)choice->system) || inCore :
+			(*gameRan == ps5launcher::System::WiiU ? !ps5retro::IsRetro((int)choice->system) || inCore || byCore :
 													 choice->system != *gameRan && !ps5retro::IsRetro((int)choice->system)))
 		{
 			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendoh over for it", game.name,
@@ -957,6 +963,41 @@ int main(int argc, char* argv[])
 			status.launchError = error;
 			settings.side = side;
 			continue;
+		}
+
+		if (byCore)
+		{
+			// Porpoise as a core file: it opens the display, the sound and the controllers itself, on the
+			// output at 59.94 Hz, and gives them back (its own menus the same way, with no game)
+			const auto side = ps5launcher::SideName(choice->system);
+			RememberSide(side);
+			SetHighFrameRate(false);
+			ps5display::SetFramePacing(1);
+			ps5threads::EndIsolation();
+			static const ps5porpoise::CoreHost host = {
+				[](const std::string& line) { ps5log::Line("[porpoise] {}", line); },
+				[] { ps5pad::Shutdown(); },
+				[] { ps5pad::Init(); },
+				[] { return ps5videoout::Handle(); },
+				[] { ps5memory::LogFirstFrame("porpoise"); },
+			};
+			error.clear();
+			const ps5porpoise::Played played = ps5porpoise::PlayInApp((int)choice->system, game.path.string(), host, error);
+			if (played == ps5porpoise::Played::Ended)
+			{
+				if (!game.path.empty())
+					countPlayTime((ps5catalog::System)(int)choice->system, game.titleId, game.name, std::time(nullptr));
+				backInProcess(choice->system);
+				continue;
+			}
+			if (played == ps5porpoise::Played::Failed)
+			{
+				ps5log::Line("[main] {} did not start: {}", game.name, error);
+				status.launchError = error;
+				settings.side = side;
+				continue;
+			}
+			// NoCore: its program, below
 		}
 
 		if (ps5retro::IsRetro((int)choice->system))

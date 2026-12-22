@@ -91,20 +91,25 @@ def prepare(source, kind, project):
     if kind == 'porpoise':
         folder = source / 'src'
         shutil.copyfile(project / 'port/retro/runtime/ecam_bridge.h', folder / 'ecam_bridge.h')
+        # Porpoise as a core file (port/retro/porpoise_core.h): the interface, the app's copy on both sides.
+        if (folder / 'playtendoh_core.h').is_file():
+            shutil.copyfile(project / 'port/retro/runtime/playtendoh_core.h', folder / 'playtendoh_core.h')
         main = folder / 'porpoise_main.cpp'
-        replace(main, '#include "porpoise_core.hpp"', '#include "porpoise_core.hpp"\n#include "ecam_bridge.h"')
-        replace(main, 'int main(int argc, char **argv)\n{', 'int main(int argc, char **argv)\n{\n    ecam_bridge::Init(argc, argv, "porpoise");')
-        replace(main, '[[noreturn]] void leave(int status)\n{', '[[noreturn]] void leave(int status)\n{\n    const char* ecam_destination = ecam_bridge::ReturnProgram();')
-        replace(main, '[[noreturn]] void restart_porpoise()\n{', '[[noreturn]] void restart_porpoise()\n{\n    if (ecam_bridge::request.valid) leave(0);')
-        # The bridge augments Porpoise's existing forwarding protocol, including the argc=1 case.
-        replace(main, 'const porpoise::forward::Args forwarded = porpoise::forward::parse(argc, argv);',
-                'porpoise::forward::Args forwarded = porpoise::forward::parse(argc, argv);\n    if (ecam_bridge::request.valid && !ecam_bridge::request.library) { forwarded.rom = ecam_bridge::request.rom; forwarded.exit_after_game = true; }')
-        replace(main, 'const int result = sceSystemServiceLoadExec("exit", nullptr);',
-                'const int result = sceSystemServiceLoadExec(ecam_destination, nullptr);')
-        # Return after a failed forwarded boot too, rather than trapping ECAM users in another library.
-        replace(main, 'if (exit == porpoise::core::Exit::Home)', 'if (ecam_bridge::request.valid && exit == porpoise::core::Exit::Failed) leave(2);\n        if (exit == porpoise::core::Exit::Home)')
-        replace(main, '    g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);',
-                '    if (ecam_bridge::request.valid && !ecam_bridge::request.library && !forwarded_game) leave(2);\n    g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);')
+        # Porpoise X carries the hand-off itself; a Porpoise without it gets it here.
+        if 'ecam_bridge::Init(' not in main.read_text():
+            replace(main, '#include "porpoise_core.hpp"', '#include "porpoise_core.hpp"\n#include "ecam_bridge.h"')
+            replace(main, 'int main(int argc, char **argv)\n{', 'int main(int argc, char **argv)\n{\n    ecam_bridge::Init(argc, argv, "porpoise");')
+            replace(main, '[[noreturn]] void leave(int status)\n{', '[[noreturn]] void leave(int status)\n{\n    const char* ecam_destination = ecam_bridge::ReturnProgram();')
+            replace(main, '[[noreturn]] void restart_porpoise()\n{', '[[noreturn]] void restart_porpoise()\n{\n    if (ecam_bridge::request.valid) leave(0);')
+            # The bridge augments Porpoise's existing forwarding protocol, including the argc=1 case.
+            replace(main, 'const porpoise::forward::Args forwarded = porpoise::forward::parse(argc, argv);',
+                    'porpoise::forward::Args forwarded = porpoise::forward::parse(argc, argv);\n    if (ecam_bridge::request.valid && !ecam_bridge::request.library) { forwarded.rom = ecam_bridge::request.rom; forwarded.exit_after_game = true; }')
+            replace(main, 'const int result = sceSystemServiceLoadExec("exit", nullptr);',
+                    'const int result = sceSystemServiceLoadExec(ecam_destination, nullptr);')
+            # Return after a failed forwarded boot too, rather than trapping ECAM users in another library.
+            replace(main, 'if (exit == porpoise::core::Exit::Home)', 'if (ecam_bridge::request.valid && exit == porpoise::core::Exit::Failed) leave(2);\n        if (exit == porpoise::core::Exit::Home)')
+            replace(main, '    g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);',
+                    '    if (ecam_bridge::request.valid && !ecam_bridge::request.library && !forwarded_game) leave(2);\n    g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);')
         replace(folder / 'porpoise_paths.hpp', '#define PORPOISE_APP "/app0"', '#define PORPOISE_APP "/app0/retro/porpoise"')
         # A debug build (PLAYTENDOH_DEBUG, given to Porpoise's build): PS5_DevLoop's grab of the frame shown,
         # at Porpoise's one present, where its in-game menu is drawn over the game in the same pass.

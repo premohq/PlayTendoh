@@ -28,6 +28,9 @@ extern "C"
 	// The file name of the core an address is in, and the offset into it, or null: for a crash
 	// report, from a signal handler.
 	const char* ps5_core_at(uintptr_t address, uintptr_t* offset);
+	// A core that a core loaded itself (Porpoise's Dolphin), for the same report; size 0: it is about to go,
+	// said in the thread that ran it.
+	void ps5_core_note(const char* path, uintptr_t base, size_t size);
 
 	// What a core's import of NAME is bound to, or null: the app's table (core_imports.txt).
 	void* ps5_core_import(const char* name);
@@ -39,4 +42,10 @@ extern "C"
 	unsigned ps5_core_threads_live();
 	int ps5_core_pthread_create(pthread_t* thread, const pthread_attr_t* attributes, void* (*start)(void*),
 		void* argument);
+	void ps5_core_pthread_exit(void* value);
+	// Its thread_local objects: a thread's own go as it ends, and in the thread that unloads the core (which
+	// ran it, and goes on) as it unloads. The keys cores left, once none is loaded.
+	int ps5_core_thread_atexit(void (*destructor)(void*), void* object, void* dso);
+	void ps5_core_thread_done(uintptr_t base, size_t size);
+	void ps5_core_keys_done();
 }

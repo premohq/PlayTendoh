@@ -56,6 +56,12 @@ void ps5_exec_free(void* region)
 	(void)region;
 }
 
+// its heap's figures, which a core's memory lines ask for (port/ps5/core_imports.txt)
+void ps5_heap_stats(void* stats)
+{
+	(void)stats;
+}
+
 // and its directory calls, which the DolphinBar's USB nodes are looked for with (port/ps5/porpoise_usbhid.cpp)
 void* ps5_opendir(const char* path)
 {

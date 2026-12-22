@@ -172,6 +172,9 @@ fi
 
 # fcntl (port/ps5/fcntl.cpp): the console refuses F_SETFD on a socket, which curl's connections need
 netfs_wraps+=(--wrap=fcntl)
+# the driver's one opening of the TV's output (port/ps5/video_out.h): its handle, for an emulator loaded
+# as a core file
+netfs_wraps+=(--wrap=sceVideoOutOpen)
 
 # The system modules a title imports from: all the SDK names, but the web process's (WebKit's POSIX
 # layer and its libkernel, which a title does not load; the SDK's libc.a below has what they would
