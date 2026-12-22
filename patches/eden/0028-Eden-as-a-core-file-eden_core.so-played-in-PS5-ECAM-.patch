@@ -15,27 +15,35 @@ whose every other name is the app's (tools/link-core-native.sh). The program is 
   gives up what a program leaves to its process: the threads of static objects, the shared zero block,
   the start-up trace's file.
 - Left to the app: filesystem access, the crash report (faults reach it past the fast memory handlers,
-  which chain to it), the heap, the Vulkan driver and the output's refresh rate. OpenGL and the
-  launcher are the program's alone (headless/core_no_opengl.c).
+  which chain to it), the Vulkan driver and the output's refresh rate. OpenGL and the launcher are the
+  program's alone (headless/core_no_opengl.c).
+- The heap is the program's own (an arena a thread, freed blocks kept by their thread), and so is its place
+  at the top of the pool (src/direct_memory.c), so a game's speed does not hang on the app's allocator.
+  eden_heap_release gives it back whole as the last thing the core does, which build-core.sh checks;
+  tools/check-heap-growth.py runs a core file's end too.
 - Its folder is the environment's EDEN_APP_FOLDER, as PS5-ECAM's process may have no /app0.
 - StopLimit::Stop: the watcher ends with the core. A stop that hangs still starts PS5-ECAM over.
 ---
  Makefile                      |   5 +-
  headless/CMakeLists.txt       |   1 +
  headless/boot_trace.h         |   8 ++
- headless/core.cmake           |  36 ++++++++
- headless/core_entry.cpp       | 167 ++++++++++++++++++++++++++++++++++
- headless/core_no_opengl.c     |  39 ++++++++
+ headless/core.cmake           |  39 +++++++++
+ headless/core_entry.cpp       | 156 ++++++++++++++++++++++++++++++++++
+ headless/core_no_opengl.c     |  39 +++++++++
  headless/graphics.cpp         |   6 ++
+ headless/heap_arenas.inc      |  44 ++++++++++
+ headless/heap_pages.cpp       |   4 +
  headless/main.cpp             |  27 +++++-
  headless/stop_limit.cpp       |  13 +++
  headless/stop_limit.h         |   2 +
  headless/storage_paths.h      |   3 +
- src/memory_pages.cpp          |  14 +++
- tools/build-core.sh           |  43 +++++++++
- tools/link-core-native.sh     |  34 +++++++
+ src/direct_memory.c           |   7 ++
+ src/memory_pages.cpp          |  49 +++++++++++
+ tools/build-core.sh           |  54 ++++++++++++
+ tools/check-heap-growth.py    |  89 ++++++++++++++++---
+ tools/link-core-native.sh     |  37 ++++++++
  tools/link-headless-native.sh |   2 +
- 15 files changed, 398 insertions(+), 2 deletions(-)
+ 19 files changed, 570 insertions(+), 15 deletions(-)
  create mode 100644 headless/core.cmake
  create mode 100644 headless/core_entry.cpp
  create mode 100644 headless/core_no_opengl.c
@@ -106,10 +114,10 @@ index 5726f7c..966f9c6 100644
      if (!filesystem_access) {
 diff --git a/headless/core.cmake b/headless/core.cmake
 new file mode 100644
-index 0000000..e402f07
+index 0000000..a007a6d
 --- /dev/null
 +++ b/headless/core.cmake
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,39 @@
 +# SPDX-License-Identifier: GPL-3.0-or-later
 +# Eden as a core file, for PS5-ECAM's own process (core_entry.cpp says what it is): the target
 +# eden-core, linked by tools/link-core-native.sh into eden_core.so. The emulator's libraries are the
@@ -126,6 +134,9 @@ index 0000000..e402f07
 +    "${EDEN_PORT_DIR}/main.cpp" "${EDEN_PORT_DIR}/graphics.cpp" "${EDEN_PORT_DIR}/performance.cpp"
 +    "${EDEN_PORT_DIR}/stop_limit.cpp" "${EDEN_PORT_DIR}/system_keyboard.cpp"
 +    "${EDEN_PORT_DIR}/multiplayer.cpp" "${PORT_ROOT}/src/lifecycle.c"
++    # its own heap and its place in the memory the GPU shares, as the program has them
++    "${PORT_BUILD_DIR}/app_heap.c" "${EDEN_PORT_DIR}/heap_pages.cpp" "${PORT_ROOT}/src/aligned_alloc.c"
++    "${PORT_ROOT}/src/direct_memory.c"
 +    "${core_tools}/core_runtime.cpp")
 +set_target_properties(eden-core PROPERTIES OUTPUT_NAME eden_core SUFFIX .so)
 +# As the program's own files are compiled: its settings, headers and warnings.
@@ -148,10 +159,10 @@ index 0000000..e402f07
 +    "${PORT_ROOT}/tools/link-core-native.sh" "${PORT_ROOT}/tools/link-headless-native.sh" "${core_tools}/ps5-core.ld")
 diff --git a/headless/core_entry.cpp b/headless/core_entry.cpp
 new file mode 100644
-index 0000000..715b90a
+index 0000000..afa6d9f
 --- /dev/null
 +++ b/headless/core_entry.cpp
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,156 @@
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +// Eden as a core file (headless/core.cmake, tools/build-core.sh): eden_core.so, which Playtendoh
 +// loads into its own process, plays a game with and unloads, in place of starting this program with
@@ -206,6 +217,7 @@ index 0000000..715b90a
 +extern "C" {
 +FILE* __stdoutp = nullptr;
 +FILE* __stderrp = nullptr;
++void eden_heap_release(void);  // headless/heap_arenas.inc
 +}
 +__attribute__((constructor(101))) static void OpenStreams() {
 +    __stdoutp = Nowhere();
@@ -215,6 +227,9 @@ index 0000000..715b90a
 +    if (__stdoutp) std::fclose(__stdoutp);
 +    if (__stderrp) std::fclose(__stderrp);
 +    __stdoutp = __stderrp = nullptr;
++    // This file is linked first, so this is the last of the core to run (the loader goes through
++    // .fini_array backwards), its threads gone: the heap goes back to the app whole.
++    eden_heap_release();
 +}
 +
 +extern "C" {
@@ -238,25 +253,10 @@ index 0000000..715b90a
 +    return vk_icdGetInstanceProcAddr(instance, name);
 +}
 +
-+// The program's heap (headless/heap_arenas.inc) is not here: the app's is. What asks it how it does
-+// is told nothing.
-+void ps5_opengl_heap_snapshot(const char*, unsigned) {}
-+std::size_t eden_heap_committed(void) { return 0; }
-+std::size_t eden_heap_large_held(unsigned* blocks) {
-+    if (blocks) *blocks = 0;
-+    return 0;
-+}
-+
-+// Where a block goes in the pool the GPU shares is the program's care (src/direct_memory.c): here the
-+// system places them, as it does the app's.
-+std::int64_t sceKernelGetDirectMemorySize(void);
-+int sceKernelAllocateDirectMemory(std::int64_t, std::int64_t, std::size_t, std::size_t, int, std::int64_t*);
-+int eden_direct_low(std::size_t size, std::size_t alignment, int type, std::int64_t* start) {
-+    return sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), size, alignment, type, start);
-+}
-+int eden_direct_high(std::size_t size, std::size_t alignment, int type, std::int64_t* start) {
-+    return eden_direct_low(size, alignment, type, start);
-+}
++// The heap is the program's own (headless/heap_arenas.inc: an arena a thread and its freed blocks kept, where
++// the app's eight arenas and their locks would slow the shaders and the recompiler), and so is where its
++// memory goes in the pool the GPU shares (src/direct_memory.c). A block of the app's, freed here, goes
++// back to the app's (declared above, for the end of the streams).
 +
 +void eden_set_host_eboot(const char* eboot);  // src/lifecycle.c
 +void __cxa_finalize(void* dso);  // the core's own list (the app's tools/core/core_runtime.cpp)
@@ -388,6 +388,77 @@ index 75f442f..3fa2c18 100644
          const auto mono_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
              std::chrono::steady_clock::now().time_since_epoch()).count();
          std::printf("EDEN_STAGE backend=%s phase=first_frame_callback mono_ns=%lld\n",
+diff --git a/headless/heap_arenas.inc b/headless/heap_arenas.inc
+index 22022c7..a57184b 100644
+--- a/headless/heap_arenas.inc
++++ b/headless/heap_arenas.inc
+@@ -711,3 +711,47 @@ size_t __wrap_malloc_usable_size(const void *address) {
+   return ps5_heap_owns(address) ? eden_heap_usable(address) : __real_malloc_usable_size(address);
+ }
+ 
++#ifdef EDEN_CORE
++void sceLibcMspaceDestroy(void *mspace);
++void eden_heap_unreserve(void *address, size_t size); /* a reserved range and what backs it */
++
++/* The whole heap given back, for a core file, which is unloaded after its game while the app goes on
++ * (headless/core_entry.cpp): every block of it with it, so this is the last of the core's code to run.
++ * Its other threads are gone; the app's thread that played the game keeps nothing of the heap, as the
++ * key goes. From here the core's calls would reach the app's allocator. */
++void eden_heap_release(void) {
++  if (atomic_load_explicit(&ps5_heap_state, memory_order_acquire) != 2)
++    return;
++  if (eden_heap_arena_key_valid) {
++    /* A detached thread may still be giving its kept blocks back (eden_heap_thread_exit): up to 200 ms
++     * for the last of them. */
++    const struct eden_heap_thread *const mine = pthread_getspecific(eden_heap_arena_key);
++    for (unsigned waited = 0; waited < 100; ++waited) {
++      unsigned others = 0;
++      for (unsigned i = 0; i < EDEN_HEAP_THREADS; ++i)
++        others += &eden_heap_threads[i] != mine &&
++                  atomic_load_explicit(&eden_heap_thread_used[i], memory_order_acquire) != 0;
++      if (others == 0)
++        break;
++      sceKernelUsleep(2000);
++    }
++    (void)pthread_key_delete(eden_heap_arena_key);
++  }
++  eden_heap_arena_key_valid = 0;
++  for (unsigned i = 0; i < EDEN_HEAP_LARGE_BLOCKS; ++i)
++    if (atomic_load_explicit(&eden_heap_large[i].address, memory_order_acquire) > 1)
++      eden_heap_large_free((int)i);
++  atomic_store_explicit(&ps5_heap_state, -1, memory_order_release);
++  /* The arenas are blocks of the spaces: they go first. */
++  for (unsigned i = 0; i < EDEN_HEAP_MAX_ARENAS; ++i)
++    if (eden_heap_arena_list[i] != NULL)
++      sceLibcMspaceDestroy(eden_heap_arena_list[i]);
++  const unsigned spaces = atomic_load_explicit(&eden_heap_space_count, memory_order_acquire);
++  for (unsigned i = 0; i < spaces; ++i)
++    sceLibcMspaceDestroy(eden_heap_spaces[i]);
++  if (eden_heap_grows)
++    eden_heap_unreserve(ps5_heap_base, PS5_OPENGL_HEAP_SIZE);
++  else
++    eden_heap_pages_free(ps5_heap_base, PS5_OPENGL_HEAP_SIZE);
++}
++#endif
+diff --git a/headless/heap_pages.cpp b/headless/heap_pages.cpp
+index 6f81c3f..33288e4 100644
+--- a/headless/heap_pages.cpp
++++ b/headless/heap_pages.cpp
+@@ -4,6 +4,7 @@
+ namespace Common {
+ void* ReserveMemoryRange(std::size_t size) noexcept;
+ bool CommitMemoryRange(void* address, std::size_t size) noexcept;
++void ReleaseMemoryRange(void* address, std::size_t size) noexcept;
+ } // namespace Common
+ 
+ // Reuse the qualified, owned direct-memory backend for the C mspace heap.
+@@ -20,3 +21,6 @@ extern "C" void* eden_heap_reserve(std::size_t size) {
+ extern "C" int eden_heap_commit(void* address, std::size_t size) {
+     return Common::CommitMemoryRange(address, size) ? 0 : -1;
+ }
++extern "C" void eden_heap_unreserve(void* address, std::size_t size) {
++    Common::ReleaseMemoryRange(address, size);
++}
 diff --git a/headless/main.cpp b/headless/main.cpp
 index 470f720..b458931 100644
 --- a/headless/main.cpp
@@ -543,8 +614,39 @@ index e86e948..17d2424 100644
          if (!FilesystemAccess()) return std::string{"/app0/eden"};
          for (const char* candidate : {"/app0/eden", kMountedAppDir, kInstallDir, "/mnt/sandbox/PPSA99360_000/app0/eden"})
              if (FileExists(std::string{candidate} + "/eboot.bin")) return std::string{candidate};
+diff --git a/src/direct_memory.c b/src/direct_memory.c
+index 6a00168..a7c906a 100644
+--- a/src/direct_memory.c
++++ b/src/direct_memory.c
+@@ -79,12 +79,18 @@ int eden_direct_low(size_t size, size_t alignment, int type, int64_t *start) {
+  * game found the pool's largest free stretch cut from 10.3 GiB to 5.7. They are known by who
+  * asks (the driver's allocator; no such symbol in a build without that driver), by their sizes
+  * and by being the first of those sizes in that order. */
++#ifndef EDEN_CORE  /* a core file has no driver of its own: the app's is outside its calls */
+ extern void eden_radv_private_radv_ps5_memory_alloc(void) __attribute__((weak));
+ #define EDEN_DIRECT_RING ((size_t)16 << 20)
+ #define EDEN_DIRECT_PAGE ((size_t)16 << 10)
+ static atomic_int eden_direct_driver_kept; /* 0: neither yet; 1: the ring; 2: the marker page too */
++#endif
+ 
+ static int eden_direct_driver_keeps(size_t size, const void *caller) {
++#ifdef EDEN_CORE
++  (void)size, (void)caller;
++  return 0;
++#else
+   const char *const allocator = (const char *)(uintptr_t)&eden_radv_private_radv_ps5_memory_alloc;
+   if (!allocator || (const char *)caller < allocator || (const char *)caller >= allocator + 2048) return 0;
+   int kept = atomic_load_explicit(&eden_direct_driver_kept, memory_order_relaxed);
+@@ -93,6 +99,7 @@ static int eden_direct_driver_keeps(size_t size, const void *caller) {
+   if (kept == 1 && size == EDEN_DIRECT_PAGE)
+     return atomic_compare_exchange_strong(&eden_direct_driver_kept, &kept, 2);
+   return 0;
++#endif
+ }
+ 
+ int __wrap_sceKernelAllocateDirectMemory(int64_t from, int64_t to, size_t size, size_t alignment, int type,
 diff --git a/src/memory_pages.cpp b/src/memory_pages.cpp
-index 07b7b43..f7e6723 100644
+index 07b7b43..bfa764f 100644
 --- a/src/memory_pages.cpp
 +++ b/src/memory_pages.cpp
 @@ -468,6 +468,20 @@ bool SparseTablesAvailable() noexcept {
@@ -568,12 +670,61 @@ index 07b7b43..f7e6723 100644
  namespace {
  // A sparse range of `size` bytes: every slot reads as zeroes until CommitSparsePage gives it a
  // block of its own. Null when the size is too small for one or the platform refuses.
+@@ -693,6 +707,39 @@ void* ReserveMemoryRange(std::size_t size) noexcept {
+ #endif
+ }
+ 
++#ifdef PS5_NATIVE
++namespace {
++// The memory behind each committed part, for ReleaseMemoryRange. The heap commits one part at a time.
++struct CommittedPart {
++    void* address;
++    std::size_t size;
++    std::int64_t physical;
++};
++std::array<CommittedPart, 64> committed_parts{};
++std::size_t committed_part_count = 0;
++} // namespace
++#endif
++
++// A reserved range and all that backs it, given back: for a core file, whose heap goes with it
++// (headless/core_entry.cpp). Nothing may use the range any more. The program keeps its own to the end.
++void ReleaseMemoryRange(void* address, std::size_t size) noexcept {
++    if (address == nullptr || size == 0) return;
++    (void)munmap(address, size);
++#ifdef PS5_NATIVE
++    const auto begin = reinterpret_cast<std::uintptr_t>(address);
++    std::size_t kept = 0;
++    for (std::size_t i = 0; i < committed_part_count; ++i) {
++        const CommittedPart part = committed_parts[i];
++        const auto at = reinterpret_cast<std::uintptr_t>(part.address);
++        if (at >= begin && at - begin < size)
++            (void)sceKernelReleaseDirectMemory(part.physical, part.size);
++        else
++            committed_parts[kept++] = part;
++    }
++    committed_part_count = kept;
++#endif
++}
++
+ bool CommitMemoryRange(void* address, std::size_t size) noexcept {
+     if (address == nullptr || size == 0 || size % LargePage != 0 ||
+         reinterpret_cast<std::uintptr_t>(address) % LargePage != 0)
+@@ -706,6 +753,8 @@ bool CommitMemoryRange(void* address, std::size_t size) noexcept {
+         (void)sceKernelReleaseDirectMemory(physical, size);
+         return false;
+     }
++    if (committed_part_count < committed_parts.size())
++        committed_parts[committed_part_count++] = {address, size, physical};
+     // The heap grows through here: no stdio (it may allocate).
+     char line[96];
+     const int length = std::snprintf(line, sizeof(line), "EDEN_HEAP_PIECE bytes=%zu va=%p pa=%llx\n", size, address,
 diff --git a/tools/build-core.sh b/tools/build-core.sh
 new file mode 100644
-index 0000000..36e9128
+index 0000000..428d4c2
 --- /dev/null
 +++ b/tools/build-core.sh
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,54 @@
 +#!/usr/bin/env bash
 +# SPDX-License-Identifier: GPL-3.0-or-later
 +# Eden as a core file: build/core/eden_core.so, which PS5-ECAM loads into its own process and plays
@@ -599,7 +750,7 @@ index 0000000..36e9128
 +cp "$scratch/native-local/bin/eden_core.so" "$out/eden_core.full.so"
 +objcopy=$(command -v llvm-objcopy-18 || command -v llvm-objcopy)
 +"$objcopy" --remove-section=.symtab --remove-section=.strtab "$out/eden_core.full.so" "$out/eden_core.so"
-+python3 -B - "$out/eden_core.so" <<'PY'
++python3 -B - "$out/eden_core.so" "$out/eden_core.full.so" <<'PY'
 +# What PS5-ECAM's loader takes, checked here rather than on a console: FreeBSD's ABI, no PT_TLS, the
 +# three exports. Its imports are the app's to check (its tools/core-imports.py check).
 +import struct, subprocess, sys
@@ -615,21 +766,175 @@ index 0000000..36e9128
 +exported = {row[7] for row in rows if row[6] != 'UND' and row[4] == 'GLOBAL'}
 +assert exported == {'playtendoh_core_version', 'playtendoh_core_run', 'playtendoh_core_error'}, exported
 +imports = sum(row[6] == 'UND' for row in rows)
++# The loader runs .fini_array backwards: its first entry must be the end of the streams and of the heap
++# (headless/core_entry.cpp), as everything else may still use both.
++sections = subprocess.run(['readelf', '-SW', path], check=True, capture_output=True, text=True).stdout
++fields = next(line.split('.fini_array', 1)[1].split() for line in sections.splitlines() if ' .fini_array ' in line)
++address = int(fields[1], 16)
++relocations = subprocess.run(['readelf', '-rW', path], check=True, capture_output=True, text=True).stdout
++last = next(int(line.split()[3], 16) for line in relocations.splitlines()
++            if 'R_X86_64_RELATIVE' in line and int(line.split()[0], 16) == address)
++names = subprocess.run(['readelf', '-sW', sys.argv[2]], check=True, capture_output=True, text=True).stdout
++ends = {line.split()[7] for line in names.splitlines() if len(line.split()) == 8 and line.split()[3] == 'FUNC' and int(line.split()[1], 16) == last}
++assert any('CloseStreams' in name for name in ends), f'the last finalizer to run is {ends}, not CloseStreams'
 +print(f'== Built {path}: {len(data)} bytes, {imports} imports')
 +PY
+diff --git a/tools/check-heap-growth.py b/tools/check-heap-growth.py
+index c29facd..f22d7cb 100644
+--- a/tools/check-heap-growth.py
++++ b/tools/check-heap-growth.py
+@@ -9,8 +9,10 @@ is checked when the block changes hands, so an owner looked up wrongly, a block
+ twice or a piece used before it has memory shows as a damaged pattern or header (or a fault:
+ the range is unreadable until committed). Then the limits: one request larger than a piece, a
+ large request when the console has no memory for a block of its own, the heap filled to its
+-3 GiB, and the same run with the range refused (the old whole-heap path).
++3 GiB, and the same run with the range refused (the old whole-heap path). Built as for a core file
++(EDEN_CORE), each run then gives the whole heap back: nothing of it may be left behind in the app.
+ """
++import concurrent.futures
+ import pathlib
+ import subprocess
+ import sys
+@@ -164,6 +166,14 @@ int sceLibcMspacePosixMemalign(void *space, void **address, size_t alignment, si
+     *address = aligned;
+     return 0;
+ }
++static int spaces_destroyed;
++void sceLibcMspaceDestroy(void *handle) {
++    struct space *space = handle;
++    // An arena is a block of a space: one destroyed after its space would show here.
++    if (space->magic != 0x5bace5bace5bace5ull) { fprintf(stderr, "a space destroyed twice, or after what held it\n"); abort(); }
++    space->magic = 0;
++    ++spaces_destroyed;
++}
+ int sceKernelUsleep(unsigned int microseconds) { return usleep(microseconds); }
+ int sceKernelDebugOutText(int channel, const char *text) { (void)channel; return (int)write(2, text, strlen(text)); }
+ 
+@@ -190,13 +200,21 @@ int eden_heap_commit(void *address, size_t size) {
+     atomic_fetch_add(&committed_bytes, size);
+     return 0;
+ }
++static size_t unreserved;
++void eden_heap_unreserve(void *address, size_t size) {
++    assert(munmap(address, size) == 0);
++    unreserved += size;
++}
++static atomic_long pages_alive;   // blocks with memory of their own, and the whole heap at once
+ static int refuse_pages;   // the console has no memory left for a block of its own
+ void *eden_heap_pages(size_t size) {
+     if (refuse_pages) return NULL;
+     void *address = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+-    return address == MAP_FAILED ? NULL : address;
++    if (address == MAP_FAILED) return NULL;
++    atomic_fetch_add(&pages_alive, 1);
++    return address;
+ }
+-void eden_heap_pages_free(void *address, size_t size) { munmap(address, size); }
++void eden_heap_pages_free(void *address, size_t size) { munmap(address, size); atomic_fetch_sub(&pages_alive, 1); }
+ '''
+ 
+ TEST = r'''
+@@ -274,6 +292,15 @@ static void *worker(void *argument) {
+     return NULL;
+ }
+ 
++static atomic_int starting;
++static void *last_words(void *argument) {
++    void *kept[64];
++    for (int i = 0; i < 64; ++i) assert((kept[i] = __wrap_malloc(16 + i * 8)) != NULL);
++    for (int i = 0; i < 64; ++i) __wrap_free(kept[i]);
++    atomic_fetch_sub(&starting, 1);
++    return argument;
++}
++
+ int main(int argc, char **argv) {
+     refuse_range = argc > 1 && strcmp(argv[1], "whole") == 0;
+     const size_t piece = (size_t)128 << 20, heap = (size_t)3072 << 20;
+@@ -366,6 +393,34 @@ int main(int argc, char **argv) {
+            "%zu MiB when full (%d blocks of 24 MiB)\n",
+            refuse_range ? "whole heap at once" : "heap by pieces", atomic_load(&operations), eden_heap_arenas_created(),
+            peak >> 20, after_threads >> 20, eden_heap_committed() >> 20, count);
++#ifdef EDEN_CORE
++    // A core's end: blocks still held, small and large, and the thread's own kept ones go with the heap.
++    unsigned char *held_small = __wrap_malloc(500), *held_large = __wrap_malloc((size_t)64 << 20);
++    assert(held_small != NULL && held_large != NULL);
++    __wrap_free(__wrap_malloc(48));
++    // Detached threads still ending as it is given back: it waits for the blocks they kept.
++    for (uintptr_t i = 0; i < 16; ++i) {
++        pthread_t ending;
++        atomic_fetch_add(&starting, 1);
++        assert(pthread_create(&ending, NULL, last_words, NULL) == 0 && pthread_detach(ending) == 0);
++    }
++    while (atomic_load(&starting) != 0) usleep(100);
++    const unsigned made = atomic_load(&eden_heap_space_count) + eden_heap_arenas_created();
++    eden_heap_release();
++    unsigned char seen;
++    assert(mincore((void *)((uintptr_t)held_small & ~(uintptr_t)4095), 4096, &seen) != 0 && errno == ENOMEM);
++    assert(atomic_load(&pages_alive) == 0 && unreserved == (refuse_range ? 0 : heap));
++    assert(spaces_destroyed == (int)made);
++    assert(!eden_heap_arena_key_valid);
++    // What asks from here on asks the app's allocator, and gives back to it.
++    unsigned char *of_the_app = __wrap_malloc(1000);
++    assert(of_the_app != NULL && malloc_usable_size(of_the_app) >= 1000);
++    of_the_app = __wrap_realloc(of_the_app, 5000);
++    __wrap_free(of_the_app);
++    eden_heap_release();   // and a second time is nothing
++    assert(spaces_destroyed == (int)made);
++    printf("given back whole: %u spaces and arenas\n", made);
++#endif
+     return 0;
+ }
+ '''
+@@ -374,18 +429,26 @@ with tempfile.TemporaryDirectory(prefix='eden-heap-') as work:
+     work = pathlib.Path(work)
+     source = work / 'heap.c'
+     source.write_text(MOCK + heap + TEST)
+-    for flags, label in ((['-O1', '-g', '-fsanitize=undefined', '-fno-sanitize-recover=all'], 'checked'),
+-                         (['-O2', '-fsanitize=thread'], 'thread sanitizer')):
+-        binary = work / ('heap-' + label.split()[0])
++    CHECKED = ['-O1', '-g', '-fsanitize=undefined', '-fno-sanitize-recover=all']
++    THREADS = ['-O2', '-fsanitize=thread']
++
++    def run(name, flags, mode):
++        binary = work / name
+         subprocess.run(['clang-18', '-std=gnu11', '-pthread', '-Wall', '-Wextra', '-Wno-unused-function',
+                         '-Wno-unused-parameter', *flags, str(source), '-o', str(binary)], check=True)
+-        for mode in ((), ('whole',)):
+-            if label != 'checked' and mode:
+-                continue
+-            result = subprocess.run([str(binary), *mode], capture_output=True, text=True, timeout=900)
+-            sys.stdout.write(f'[{label}] ' + result.stdout)
++        return subprocess.run([str(binary), *mode], capture_output=True, text=True, timeout=900)
++
++    runs = {'checked': (CHECKED, ()), 'checked, whole': (CHECKED, ('whole',)),
++            'core file': (CHECKED + ['-DEDEN_CORE'], ()), 'core file, whole': (CHECKED + ['-DEDEN_CORE'], ('whole',)),
++            'thread sanitizer': (THREADS, ())}
++    # Each is a program of its own: side by side, the thread sanitizer's with the others.
++    with concurrent.futures.ThreadPoolExecutor(3) as pool:
++        waiting = {label: pool.submit(run, f'heap-{i}', *how) for i, (label, how) in enumerate(runs.items())}
++        for label, answer in waiting.items():
++            result = answer.result()
++            sys.stdout.write(''.join(f'[{label}] {line}\n' for line in result.stdout.splitlines()))
+             if result.returncode != 0:
+                 sys.stderr.write(result.stderr[-3000:])
+-                sys.exit(f'heap check failed ({label} {" ".join(mode)}): exit {result.returncode}')
++                sys.exit(f'heap check failed ({label}): exit {result.returncode}')
+ print('Heap by pieces: growth on demand, owners by address, requests larger than a piece, the 3 GiB limit, '
+-      'the whole-heap fallback and eight threads under the thread sanitizer PASS')
++      'the whole-heap fallback, a core file giving it all back and eight threads under the thread sanitizer PASS')
 diff --git a/tools/link-core-native.sh b/tools/link-core-native.sh
 new file mode 100644
-index 0000000..5bf2656
+index 0000000..e03229a
 --- /dev/null
 +++ b/tools/link-core-native.sh
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,37 @@
 +#!/usr/bin/env bash
 +# SPDX-License-Identifier: GPL-3.0-or-later
 +# Links Eden as a core file (headless/core.cmake): eden_core.so, an ELF64 shared object laid out for
 +# PS5-ECAM's loader by its own link script (PS5ECAM_PORT/../tools/core/ps5-core.ld), with its own copy of
 +# the C++ library and every other name left to the app, which binds it (its tools/core-imports.py). Left out
-+# of the program's link: the CRT, the heap, direct memory's wraps, the unwinder, the Vulkan driver, OpenGL,
-+# and the system's libraries by name, all of which the app has.
++# of the program's link: the CRT, the unwinder, the Vulkan driver, OpenGL, and the system's libraries by
++# name, all of which the app has. The heap and direct memory's wraps are the program's own, for its speed.
 +#   called by CMake through tools/link-headless-native.sh: OUTPUT ARGUMENTS...
 +set -euo pipefail
 +root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -655,6 +960,9 @@ index 0000000..5bf2656
 +"$lld" -m elf_x86_64_fbsd -shared -T "$layout" --build-id=sha1 \
 +    -z max-page-size=0x4000 -z now -z undefs -mllvm -emulated-tls --no-dependent-libraries \
 +    --eh-frame-hdr --gc-sections --version-script "$exports" --exclude-libs=ALL \
++    --wrap=aligned_alloc --wrap=malloc --wrap=calloc --wrap=realloc --wrap=free \
++    --wrap=posix_memalign --wrap=malloc_usable_size \
++    --wrap=sceKernelAllocateDirectMemory --wrap=sceKernelReleaseDirectMemory \
 +    --error-limit=0 -Map="$output.link.map" -o "$output" --start-group "${libraries[@]}" \
 +    "$sdk/target/lib/libc++.a" "$sdk/target/lib/libc++abi.a" --end-group
 diff --git a/tools/link-headless-native.sh b/tools/link-headless-native.sh

@@ -338,6 +338,14 @@ NOTYPE sceKernelReleaseDirectMemory
 NOTYPE sceKernelReserveVirtualRange
 NOTYPE sceKernelSendNotificationRequest
 NOTYPE sceKernelUsleep
+NOTYPE sceLibcMspaceCalloc
+NOTYPE sceLibcMspaceCreate
+NOTYPE sceLibcMspaceDestroy
+NOTYPE sceLibcMspaceFree
+NOTYPE sceLibcMspaceMalloc
+NOTYPE sceLibcMspaceMallocUsableSize
+NOTYPE sceLibcMspacePosixMemalign
+NOTYPE sceLibcMspaceRealloc
 NOTYPE sceNetCtlGetState
 NOTYPE sceNetCtlInit
 NOTYPE sceNetCtlTerm
