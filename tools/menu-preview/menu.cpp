@@ -6,7 +6,8 @@
 //   menu-preview OUT_DIR FONTS_DIR [BACKDROP.png]
 //
 // A 3DS game's menu, as ingame3ds.cpp fills it: on its quick actions, on a row, with a category open,
-// and a row held. The backdrop stands in for the game behind the menu. Then the loading screen
+// and a row held, in every design (menu_design.h: PREVIEW_MENU, one's name below, for it alone). The backdrop
+// stands in for the game behind the menu; PREVIEW_CART, a cartridge's picture, goes in the machine. Then the loading screen
 // (port/app/loading_screen.h) as each side fills it, with a drawn stand-in for the game's cover: the
 // Switch's, the Wii U's on its shaders and its pipelines, the 3DS's while how far is not known, and
 // halfway through its fade into the game.
@@ -336,12 +337,52 @@ int main(int argc, char* argv[])
 		{"menu-controller", {ps5pad::kDown, 0, ps5pad::kDown, 0, ps5pad::kCross, 0, ps5pad::kDown, 0, ps5pad::kDown}, 0, true},
 	};
 	const std::vector<ps5menu::Row> retroRows = RetroRows();
-	for (const Shot& shot : shots)
+	const int coverW = 360, coverH = 495; // a 3DS or Switch case's shape, ps5tga::Load's fit in 512x704
+	static const std::vector<unsigned char> cover = Cover(coverW, coverH);
+	Texture cart;
+	if (const char* path = std::getenv("PREVIEW_CART"))
 	{
+		int channels = 0;
+		cart.rgba = stbi_load(path, &cart.w, &cart.h, &channels, 4);
+	}
+	// each design, and a system it is drawn for
+	struct Drawn
+	{
+		const char* name;
+		ps5menu::Design design;
+		ps5menu::Machine machine;
+		const char* system;
+		ps5menu::Palette colours;
+	};
+	using ps5menu::Design, ps5menu::Machine;
+	const std::vector<Drawn> designs{
+		{"classic", Design::Classic, Machine::N3ds, "3DS", n3ds},
+		{"orbit", Design::Orbit, Machine::N3ds, "3DS", n3ds},
+		{"wiiu", Design::Console, Machine::WiiU, "Wii U", wiiu},
+		{"switch", Design::Console, Machine::Switch, "Switch", nx},
+		{"switch2", Design::Console, Machine::Switch2, "Switch 2", nx},
+		{"3ds", Design::Console, Machine::N3ds, "3DS", n3ds},
+		{"ds", Design::Console, Machine::Nds, "DS", ps5menu::Themed(kNds, kNdsInk)},
+		{"slot", Design::Console, Machine::Slot, "SNES", n3ds},
+	};
+	const char* only = std::getenv("PREVIEW_MENU");
+	std::vector<std::pair<const Drawn*, const Shot*>> taken;
+	for (const Drawn& drawn : designs)
+		for (const Shot& shot : shots)
+			if (!only || std::string(only) == drawn.name)
+				taken.emplace_back(&drawn, &shot);
+	for (const auto& [drawnAs, shotOf] : taken)
+	{
+		const Drawn& drawn = *drawnAs;
+		const Shot& shot = *shotOf;
+		ps5menu::s_design = drawn.design;
 		ps5menu::SideMenu menu;
+		menu.Reset(drawn.machine);
 		uint64_t now = 1000000;
 		// the presses, a frame each, then frames for the springs to settle (and a hold to fill)
 		std::vector<uint32_t> frames = shot.presses;
+		if (drawn.design == Design::Orbit && !frames.empty()) // from the dial to the list
+			frames[0] == ps5pad::kDown ? void(frames[0] = ps5pad::kRight) : void(frames.insert(frames.begin(), {ps5pad::kRight, 0}));
 		for (int i = 0; i < 40; i++)
 			frames.push_back(shot.held);
 		for (size_t f = 0; f < frames.size(); f++)
@@ -351,8 +392,18 @@ int main(int argc, char* argv[])
 			const std::vector<ps5menu::Row>& shown = shot.retro ? retroRows : rows;
 			menu.Update(shown, tiles, frames[f], now, close);
 			ImGui::NewFrame();
-			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), 1.0f, {0, 0}, n3ds};
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), 1.0f, {0, 0}, drawn.colours};
 			ps5menu::Header top = header;
+			top.system = drawn.system;
+			top.cover = (ImTextureID)cover.data();
+			top.coverWidth = coverW;
+			top.coverHeight = coverH;
+			if (cart.rgba)
+			{
+				top.media = (ImTextureID)cart.rgba;
+				top.mediaWidth = cart.w;
+				top.mediaHeight = cart.h;
+			}
 			if (shot.retro)
 			{
 				top.system = "NES";
@@ -365,15 +416,18 @@ int main(int argc, char* argv[])
 			{
 				Image image;
 				Backdrop(image, backdrop);
-				Raster(image, ImGui::GetDrawData(), atlas, {pad});
-				Save(image, out + "/" + shot.name + ".png");
+				Raster(image, ImGui::GetDrawData(), atlas, {pad, {cover.data(), coverW, coverH}, cart});
+				Save(image, out + "/" + drawn.name + "-" + (shot.name + 5) + ".png");
 			}
 		}
 	}
 
+	if (only)
+	{
+		ImGui::DestroyContext();
+		return 0;
+	}
 	// the loading screen, as each side fills it
-	const int coverW = 360, coverH = 495; // a 3DS or Switch case's shape, ps5tga::Load's fit in 512x704
-	static const std::vector<unsigned char> cover = Cover(coverW, coverH);
 	static const std::vector<unsigned char> blur = Shrink(cover, coverW, coverH, ps5menu::kLoadingBlurSize);
 	const std::vector<Texture> pictures{{cover.data(), coverW, coverH}, {blur.data(), ps5menu::kLoadingBlurSize, ps5menu::kLoadingBlurSize}};
 	struct LoadingShot

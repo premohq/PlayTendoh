@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PS5-ECAM: the in-game menus' sheet, the Wii U's (ingame.cpp) and the 3DS's (ingame3ds.cpp), as the
-// launcher's Quick Menu. One full-height glass sheet against the left edge of the screen over the
-// game (6.0), dimmed more on the left than on the right: the game's cover, badges and name at its top,
-// a row of round quick actions, then the list. A row is a setting, an action, or a category that opens in
-// place to show its own rows (one open at a time), its current value beside it so most visits need
-// no opening; the list scrolls when an open category makes it longer than the sheet. Under the list,
-// the focused row's help; at the bottom, the controller hints.
+// PS5-ECAM: the in-game menus, the Wii U's (ingame.cpp), the 3DS's, the DS's and the libretro systems'
+// (ingame3ds.cpp) and the Switch's (port/eden/ingame.cpp). What is in them and what the controller does is the
+// same everywhere: the game, its quick actions, then the list. A row is a setting, an action, or a category that
+// opens in place to show its own rows (one open at a time), its current value beside it so most visits need no
+// opening; the list scrolls when an open category makes it longer than its place. With the list, the focused row's
+// help; at the bottom, the controller hints.
+//
+// How it is drawn is the launcher's layout's (menu_design.h: Settings > Launcher > In-game menu), a design each:
+//
+//   Classic  one full-height glass sheet against the left edge of the screen over the game (6.0), dimmed more on
+//            the left than on the right, as the launcher's Quick Menu: below, in this file
+//   Orbit    its dial, the quick actions around it and the game in its middle, the list beside it
+//   Console  as each console's own menu over a game: a page and a dock, a tile and round buttons, two screens, or
+//            the machine its cartridge is in; Orbit's and these are menu_designs.h's
 //
 // The menu reads the controller itself, as the launcher does: Up and Down move (held, they repeat),
 // from the list's ends onto the quick actions; Left and Right move along the quick actions or change
@@ -18,6 +25,7 @@
 #pragma once
 
 #include "menu_canvas.h"
+#include "menu_design.h"
 
 #include "../ps5/pad.h"
 
@@ -72,6 +80,11 @@ namespace ps5menu
 		std::string title, details;
 		// the Buttons page's DualSense: Zacksly's drawing (assets/ui/dualsense.tga, white lines), when the menu has it
 		ImTextureID pad = nullptr;
+		// what the game came on, its real cartridge's picture (ps5boxart::CartPath), for the design that puts it in its
+		// machine (the box art on a drawn one without it)
+		ImTextureID media = nullptr;
+		float mediaWidth = 0, mediaHeight = 0;
+		bool beside = false; // something of the menu's is drawn where Beside puts it, in place of what a design has there
 	};
 
 	class SideMenu
@@ -87,10 +100,12 @@ namespace ps5menu
 		static constexpr float kFooter = kY + kHeight - 100; // the hairline over the hints
 		static constexpr uint64_t kHoldUs = 600000;
 
-		// The menu opened again: its first quick action in focus, every category closed, and the
-		// buttons held now (the shortcut that opened it) not counted until they are let go.
-		void Reset()
+		// The menu opened again, in the design it is drawn in for this console: its first quick action in focus,
+		// every category closed, and the buttons held now (the shortcut that opened it) not counted until they are
+		// let go.
+		void Reset(Machine machine = Machine::Slot)
 		{
+			m_look = LookFor(machine);
 			m_focus.clear();
 			m_open.clear();
 			m_onTiles = true;
@@ -100,7 +115,10 @@ namespace ps5menu
 			m_holding.clear();
 			m_holdProgress = 0;
 			m_ringValid = false;
+			m_turn = 0;
+			m_ringSeen = false;
 		}
+		Look Drawn() const { return m_look; }
 
 		// The open category's id (empty: none), and the focused row's or quick action's
 		const std::string& Open() const { return m_open; }
@@ -141,7 +159,7 @@ namespace ps5menu
 				return false;
 			};
 			const bool up = repeat(ps5pad::kUp, 0), down = repeat(ps5pad::kDown, 1);
-			const bool left = repeat(ps5pad::kLeft, 2), right = repeat(ps5pad::kRight, 3);
+			const bool goLeft = repeat(ps5pad::kLeft, 2), goRight = repeat(ps5pad::kRight, 3);
 
 			std::vector<Shown> shown = Visible(rows);
 			m_tilesShown = !tiles.empty();
@@ -151,7 +169,29 @@ namespace ps5menu
 				m_onTiles = true;
 			m_tile = tiles.empty() ? 0 : std::clamp(m_tile, 0, (int)tiles.size() - 1);
 			int at = Focused(shown);
-			if (up || down)
+			// Orbit's dial: Up and Down (or L1 and R1, as in the launcher) turn it, Right goes on to the list, which goes
+			// round from end to end; Left on a row that is not changed by it, or L1 and R1, come back
+			const bool dial = m_look == Look::Orbit && !tiles.empty();
+			const uint32_t turn = pressed & (ps5pad::kL1 | ps5pad::kR1);
+			bool left = goLeft, right = goRight;
+			if (dial && (turn || (m_onTiles && (up || down))))
+			{
+				if (m_onTiles)
+					m_tile = std::clamp(m_tile + (turn ? (turn & ps5pad::kR1 ? 1 : -1) : down ? 1 : -1), 0, (int)tiles.size() - 1);
+				m_onTiles = true;
+			}
+			else if (dial && m_onTiles && right && !shown.empty())
+			{
+				m_onTiles = false;
+				m_focus = shown[at].row->id;
+				right = false;
+			}
+			else if (dial && !m_onTiles && left && !shown.empty() && shown[at].depth == 0 && !shown[at].row->setting && m_open != shown[at].row->id)
+			{
+				m_onTiles = true;
+				left = false;
+			}
+			else if (up || down)
 			{
 				const int last = (int)shown.size() - 1;
 				if (m_onTiles)
@@ -159,7 +199,7 @@ namespace ps5menu
 					m_onTiles = shown.empty();
 					at = down ? 0 : last;
 				}
-				else if (!tiles.empty() && ((up && at == 0) || (down && at == last)))
+				else if (!dial && !tiles.empty() && ((up && at == 0) || (down && at == last)))
 					m_onTiles = true;
 				else if (!shown.empty())
 					at = (at + (down ? 1 : last)) % (last + 1);
@@ -182,7 +222,7 @@ namespace ps5menu
 				close = true;
 			else if (m_onTiles)
 			{
-				if (left || right)
+				if (!dial && (left || right))
 					m_tile = std::clamp(m_tile + (right ? 1 : -1), 0, (int)tiles.size() - 1);
 				const Tile& tile = tiles[m_tile];
 				if (tile.hold)
@@ -238,12 +278,372 @@ namespace ps5menu
 		void Draw(const Canvas& canvas, const Fonts& fonts, const Header& header, const std::vector<Row>& rows, const std::vector<Tile>& tiles,
 			const std::vector<std::pair<const char*, std::string>>& hints) const
 		{
+			const Scene scene{canvas, fonts, header, rows, tiles, hints};
+			switch (m_look)
+			{
+			case Look::Orbit: DrawOrbit(scene); break;
+			case Look::Page: DrawPage(scene); break;
+			case Look::Row:
+			case Look::Row2: DrawRow(scene); break;
+			case Look::Screens:
+			case Look::Screens2: DrawScreens(scene); break;
+			case Look::Slot: DrawSlot(scene); break;
+			default: DrawSheet(scene); break;
+			}
+		}
+
+		// Where what goes beside the list is drawn (the Buttons' controller, the remote screen's code), which are laid
+		// out for the right of Classic's sheet: a canvas that puts them, as large as fits, where the design has room.
+		// from: what of that layout has to be seen
+		Canvas Beside(const Canvas& canvas, float x, float y, float width, float height) const
+		{
+			const Place to = BesideOf(m_look);
+			if (to.width <= 0)
+				return canvas;
+			const float k = std::min({1.0f, to.width / width, to.height / height});
+			const ImVec2 at = canvas.At(to.x + (to.width - width * k) / 2, to.y + (to.height - height * k) / 2);
+			const float s = canvas.scale * k;
+			return {canvas.draw, s, {at.x - x * s, at.y - y * s}, canvas.colours};
+		}
+
+	private:
+		struct Place
+		{
+			float x = 0, y = 0, width = 0, height = 0;
+		};
+		// a frame's: what Draw was given
+		struct Scene
+		{
+			const Canvas& canvas;
+			const Fonts& fonts;
+			const Header& header;
+			const std::vector<Row>& rows;
+			const std::vector<Tile>& tiles;
+			const std::vector<std::pair<const char*, std::string>>& hints;
+		};
+		// where a design has the list: its column, the part of it seen, a row's height and the step to the next
+		struct Frame
+		{
+			float x, width, top, bottom;
+			float height = kRowHeight, pitch = kPitch;
+		};
+		// and how it draws a row in focus
+		enum class FocusStyle
+		{
+			Bar,	// a tint of the side's colour with a bar at its left (Classic)
+			Pill,	// filled in the words' colour, its words dark (Orbit's Play)
+			Tile,	// each row a tile of glass, the one in focus framed in the side's colour (the page)
+			Ring,	// a ring in the side's colour, a little apart (the row)
+			Button, // filled in the side's colour (the two screens)
+			Lamp,	// a lamp lit at its left, on a lighter strip (the machine)
+		};
+
+		static Frame FrameOf(Look look, bool tiles)
+		{
+			switch (look)
+			{
+			case Look::Orbit: return {696, 520, 262, 862};
+			case Look::Page: return {300, 620, 330, 780, 58, 66};
+			case Look::Row:
+			case Look::Row2: return {824, 952, 190, 700, 60, 64};
+			case Look::Screens:
+			case Look::Screens2: return {604, 724, 508, 862, 50, 54};
+			case Look::Slot: return {140, 600, 568, 900, 52, 56};
+			default: return {kInsetX, kInnerWidth, tiles ? kTilesTop + kTileHeight + 24 : kTilesTop + 8, kListBottom};
+			}
+		}
+		static Place BesideOf(Look look)
+		{
+			switch (look)
+			{
+			case Look::Orbit: return {1236, 262, 660, 600};
+			case Look::Page: return {984, 324, 652, 460};
+			case Look::Row:
+			case Look::Row2: return {96, 176, 680, 540};
+			case Look::Screens: return {532, 48, 856, 404};
+			case Look::Screens2: return {584, 48, 752, 404};
+			case Look::Slot: return {840, 130, 1000, 820};
+			default: return {};
+			}
+		}
+
+		// The rows, scrolled so the focused one is in view, the focus gliding from one to the next
+		void DrawRows(const Scene& scene, const Frame& frame, FocusStyle kind) const
+		{
+			const Canvas& canvas = scene.canvas;
+			const Fonts& fonts = scene.fonts;
+			const Palette& c = canvas.colours;
+			ImDrawList* draw = canvas.draw;
+			const float s = canvas.scale, corner = Corners();
+			const float line = std::max(1.0f, s);
+			const float dt = std::clamp(ImGui::GetIO().DeltaTime, 0.0f, 0.1f);
+			const float kRow = frame.height;
+			auto box = [&](float x, float y, float w, float h, ImU32 colour, float radius) {
+				draw->AddRectFilled(canvas.At(x, y), canvas.At(x + w, y + h), colour, radius * s);
+			};
+			// the rows, scrolled so the focused one is in view
+			const std::vector<Shown> shown = Visible(scene.rows);
+			const int at = Focused(shown);
+			const float listTop = frame.top, room = frame.bottom - frame.top;
+			m_scrollShown += (m_scroll - m_scrollShown) * (m_ringValid ? 1.0f - std::exp(-16.0f * dt) : 1.0f);
+			draw->PushClipRect(canvas.At(frame.x - 64, listTop - 8), canvas.At(frame.x + frame.width + 60, frame.bottom + 8), true);
+
+			// the focus, gliding to the focused row
+			if (kind == FocusStyle::Tile)
+				for (const Shown& one : shown)
+				{
+					// every row a tile of glass
+					const float y = listTop + one.y - m_scrollShown, indent = one.depth > 0 ? 28.0f : 0.0f;
+					if (y + kRow < listTop - 8 || y > frame.bottom + 8)
+						continue;
+					box(frame.x - 16 + indent, y + 2, frame.width + 16 - indent, kRow, Colour(0x000000, 0x16), 16 * corner);
+					box(frame.x - 16 + indent, y, frame.width + 16 - indent, kRow, c.row, 16 * corner);
+				}
+			if (!m_onTiles && !shown.empty())
+			{
+				const float indent = shown[at].depth > 0 ? 28.0f : 0.0f;
+				const float targetX = frame.x - 16 + indent, targetY = listTop + shown[at].y - m_scrollShown;
+				const float targetWidth = frame.width + 16 - indent;
+				const float k = m_ringValid ? 1.0f - std::exp(-22.0f * dt) : 1.0f;
+				m_ring[0] += (targetX - m_ring[0]) * k;
+				m_ring[1] += (targetY - m_ring[1]) * k;
+				m_ring[2] += (targetWidth - m_ring[2]) * k;
+				m_ring[3] = kRow;
+				m_ringValid = true;
+				const ImU32 tint = shown[at].row->apart ? c.bad : c.accent;
+				DrawFocus(canvas, kind, tint);
+			}
+			else
+				m_ringValid = false;
+			const bool filled = kind == FocusStyle::Pill || kind == FocusStyle::Button; // the one in focus is on a solid colour
+
+			// an open category's rows: a thin guide down their left, in place of a box each
+			for (int i = 0; i < (int)shown.size(); i++)
+				if (shown[i].depth > 0 && (i == 0 || shown[i - 1].depth == 0))
+				{
+					int last = i;
+					while (last + 1 < (int)shown.size() && shown[last + 1].depth > 0)
+						last++;
+					const float top = listTop + shown[i].y - m_scrollShown + 8, bottom = listTop + shown[last].y - m_scrollShown + kRow - 8;
+					box(frame.x + 4, top, 2, bottom - top, Fade(c.accent, 0.45f), 1);
+				}
+
+			for (int i = 0; i < (int)shown.size(); i++)
+			{
+				const Row& row = *shown[i].row;
+				const float y = listTop + shown[i].y - m_scrollShown;
+				if (y + kRow < listTop - 8 || y > frame.bottom + 8)
+					continue;
+				if (row.apart)
+					draw->AddLine(canvas.At(frame.x, y - kApart / 2), canvas.At(frame.x + frame.width, y - kApart / 2), Alpha(c.wash, 0x14), line);
+				const bool focused = !m_onTiles && i == at;
+				const bool child = shown[i].depth > 0;
+				const float indent = child ? 28.0f : 0.0f;
+				const float x = frame.x + indent, width = frame.width - indent;
+				ImFont* labelFont = child ? fonts.label : fonts.body;
+				const float labelSize = child ? kLabel : kBody;
+				if (kind == FocusStyle::Ring && i > 0 && !row.apart) // hairlines between the rows, as a settings page's
+					draw->AddLine(canvas.At(x, y - (frame.pitch - kRow) / 2), canvas.At(x + width, y - (frame.pitch - kRow) / 2), Alpha(c.wash, 0x12), line);
+				if (kind == FocusStyle::Lamp) // its lamp, lit in the side's colour in focus
+				{
+					const ImU32 lamp = row.apart ? c.bad : c.accent;
+					if (focused)
+						draw->AddCircleFilled(canvas.At(x, y + kRow / 2), 9 * s, Fade(lamp, 0.3f), 20);
+					draw->AddCircleFilled(canvas.At(x, y + kRow / 2), 4.5f * s, focused ? lamp : Alpha(c.wash, 0x30), 16);
+				}
+				// on a solid focus, its words are in one colour that reads on it
+				const ImU32 on = kind == FocusStyle::Button || (row.apart && kind == FocusStyle::Pill) ? (row.apart ? Colour(0x1a0505) : c.accentInk) : c.ink;
+				const bool solid = filled && focused;
+				const ImU32 labelColour = solid ? on : row.apart ? c.bad : focused ? c.title : child ? c.copy : c.text;
+				const ImU32 quiet = solid ? Fade(on, 0.8f) : c.copy, faint = solid ? Fade(on, 0.75f) : focused ? c.text : c.faint;
+				const ImU32 mark = solid ? on : c.accent;
+				const bool category = !row.rows.empty();
+				float right = x + width - 14;
+				if (category)
+				{
+					canvas.Chevron(right - 4, y + kRow / 2, faint, m_open == row.id ? Canvas::Point::Down : Canvas::Point::Right);
+					right -= 28;
+				}
+				// what goes right of the label: a hold's ring, a slider, the value
+				float valueLeft = right;
+				if (row.hold && focused)
+				{
+					const float ringRadius = 11;
+					canvas.HoldRing(right - ringRadius, y + kRow / 2, ringRadius, m_holdProgress, solid ? on : row.apart ? c.bad : c.accent);
+					right -= ringRadius * 2 + 12;
+					canvas.Button(right - 9, y + kRow / 2, "cross", quiet);
+					right -= 28;
+					// tr: beside a row held to confirm: hold Cross
+					const char* hold = ps5lang::Tr("Hold");
+					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + (kRow - 28) / 2, quiet, hold, 140, Canvas::Align::Right);
+				}
+				else if (!row.value.empty())
+				{
+					const bool arrows = focused && row.setting;
+					if (arrows)
+					{
+						canvas.Chevron(right - 4, y + kRow / 2, mark);
+						right -= 22;
+					}
+					const float labelRoom = canvas.Width(labelFont, labelSize, row.label) + 36;
+					const float sliderWidth = row.slider >= 0 ? 150 : 0;
+					// the value has what the label leaves it, and at least a third of the row
+					const float valueRoom = std::max(width * 0.34f, right - x - 20 - labelRoom - sliderWidth);
+					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + (kRow - 28) / 2, faint, row.value, valueRoom,
+											Canvas::Align::Right);
+					if (row.slider >= 0)
+					{
+						// the slider: a thin track, filled in the side's colour to a small knob
+						const float trackRight = valueLeft - 18, trackLeft = trackRight - 128, middle = y + kRow / 2;
+						const float knob = trackLeft + (trackRight - trackLeft) * std::clamp(row.slider, 0.0f, 1.0f);
+						box(trackLeft, middle - 2, trackRight - trackLeft, 4, solid ? Fade(on, 0.25f) : Alpha(c.wash, 0x1c), 2);
+						box(trackLeft, middle - 2, knob - trackLeft, 4, focused ? mark : Fade(c.accent, 0.7f), 2);
+						draw->AddCircleFilled(canvas.At(knob, middle), (focused ? 8 : 6) * s, solid ? on : c.title, 24);
+						valueLeft = trackLeft - 12;
+					}
+					if (arrows)
+					{
+						canvas.Chevron(valueLeft - 14, y + kRow / 2, mark, Canvas::Point::Left);
+						valueLeft -= 26;
+					}
+				}
+				canvas.TextFit(labelFont, labelSize, x + 20, y + (child ? (kRow - 28) / 2 : (kRow - 32) / 2), labelColour, row.label, std::max(80.0f, valueLeft - x - 40));
+			}
+			draw->PopClipRect();
+			// a scroll bar, when the list is longer than its place
+			const float total = shown.empty() ? 0 : shown.back().y + kRow;
+			if (total > room)
+			{
+				const float barTop = listTop + room * m_scrollShown / total, barHeight = room * room / total;
+				box(frame.x + frame.width + (kind == FocusStyle::Bar ? 42 : 14), barTop, 3, barHeight, Alpha(c.wash, 0x40), 1.5f);
+			}
+		}
+
+		void DrawFocus(const Canvas& canvas, FocusStyle kind, ImU32 tint) const
+		{
+			const Palette& c = canvas.colours;
+			ImDrawList* draw = canvas.draw;
+			const float s = canvas.scale, corner = Corners(), line = std::max(1.0f, s);
+			const float x = m_ring[0], y = m_ring[1], w = m_ring[2], h = m_ring[3];
+			auto fill = [&](float out, ImU32 colour, float radius) {
+				draw->AddRectFilled(canvas.At(x - out, y - out), canvas.At(x + w + out, y + h + out), colour, radius * s);
+			};
+			auto ring = [&](float out, ImU32 colour, float radius, float width) {
+				draw->AddRect(canvas.At(x - out, y - out), canvas.At(x + w + out, y + h + out), colour, radius * s, 0, width * s);
+			};
+			switch (kind)
+			{
+			case FocusStyle::Pill:
+				fill(5, Fade(tint, 0.35f), h / 2 + 5);
+				fill(0, tint == c.bad ? c.bad : c.title, h / 2);
+				break;
+			case FocusStyle::Tile:
+				fill(9, Fade(tint, 0.18f), 25 * corner);
+				fill(0, c.focus, 16 * corner);
+				ring(1.5f, tint, 17.5f * corner, 4);
+				break;
+			case FocusStyle::Ring:
+			{
+				const float breath = 0.75f + 0.25f * std::sin((float)ImGui::GetTime() * 4.2f);
+				fill(0, Fade(tint, 0.1f), 6 * corner);
+				ring(5, Fade(tint, breath), 10 * corner, 4);
+				ring(9, Fade(tint, 0.22f * breath), 14 * corner, 4);
+				break;
+			}
+			case FocusStyle::Button:
+				fill(0, tint, 12 * corner);
+				draw->AddRectFilledMultiColor(canvas.At(x + 12 * corner, y + 1), canvas.At(x + w - 12 * corner, y + h / 2), Colour(0xffffff, 0x38), Colour(0xffffff, 0x38),
+					Colour(0xffffff, 0), Colour(0xffffff, 0));
+				break;
+			case FocusStyle::Lamp:
+				fill(0, Alpha(c.wash, 0x16), 10 * corner);
+				break;
+			default:
+				fill(0, Fade(tint, 0.17f), 14 * corner);
+				ring(0, Fade(tint, 0.38f), 14 * corner, line / s);
+				draw->AddRectFilled(canvas.At(x + 6, y + 14), canvas.At(x + 10, y + h - 14), tint, 2 * s);
+				break;
+			}
+		}
+
+		// The help of what has the focus: its first paragraph
+		std::string HelpOf(const Scene& scene) const
+		{
+			const std::vector<Row>& rows = scene.rows;
+			const std::vector<Tile>& tiles = scene.tiles;
+			const std::vector<Shown> shown = Visible(rows);
+			std::string help;
+			if (!m_onTiles && !shown.empty())
+				help = shown[Focused(shown)].row->help;
+			else if (m_onTiles && !tiles.empty())
+			{
+				const Tile& tile = tiles[std::clamp(m_tile, 0, (int)tiles.size() - 1)];
+				help = tile.help;
+				for (const Row& row : rows)
+				{
+					if (row.id == tile.id && help.empty())
+						help = row.help;
+					for (const Row& child : row.rows)
+						if (child.id == tile.id && help.empty())
+							help = child.help;
+				}
+				if (help.empty() && tile.hold)
+					help = ps5lang::Tr("Hold Cross until the ring fills.");
+			}
+			return help.substr(0, help.find('\n'));
+		}
+
+		// And its name and value
+		std::pair<std::string, std::string> FocusWords(const Scene& scene) const
+		{
+			if (m_onTiles && !scene.tiles.empty())
+			{
+				const Tile& tile = scene.tiles[std::clamp(m_tile, 0, (int)scene.tiles.size() - 1)];
+				return {tile.label, tile.caption};
+			}
+			const std::vector<Shown> shown = Visible(scene.rows);
+			if (shown.empty())
+				return {};
+			const Row& row = *shown[Focused(shown)].row;
+			return {row.label, row.value};
+		}
+
+		// The hints from x, in as much width as they have
+		void DrawHints(const Scene& scene, float x, float y, float width) const
+		{
+			const float size = scene.canvas.HintsSize(scene.fonts.label, scene.hints, width);
+			for (const auto& [button, label] : scene.hints)
+				x = scene.canvas.Hint(scene.fonts.label, x, y, button, label, size);
+		}
+
+		// The Buttons category open: the DualSense beside the list, each control with the console's button it presses,
+		// the focused one's lit (Porpoise X's Customize Buttons, in the menu's look). Whether it was drawn
+		bool DrawButtons(const Scene& scene) const
+		{
+			for (const Row& row : scene.rows)
+				if (row.id == "buttons" && m_open == "buttons" && !scene.header.beside)
+				{
+					const bool words = m_look != Look::Screens && m_look != Look::Screens2;
+					DrawPad(Beside(scene.canvas, 850, words ? 130.0f : 306.0f, 920, words ? 730.0f : 540.0f), scene.fonts, scene.header, row,
+						m_onTiles ? std::string() : m_focus, words);
+					return true;
+				}
+			return false;
+		}
+
+		// Classic's: the sheet
+		void DrawSheet(const Scene& scene) const
+		{
+			const Canvas& canvas = scene.canvas;
+			const Fonts& fonts = scene.fonts;
+			const Header& header = scene.header;
+			const std::vector<Tile>& tiles = scene.tiles;
+			const float corner = Corners();
 			const Palette& c = canvas.colours;
 			ImDrawList* draw = canvas.draw;
 			const float s = canvas.scale;
 			const float line = std::max(1.0f, s);
 			const ImGuiIO& io = ImGui::GetIO();
-			const float dt = std::clamp(io.DeltaTime, 0.0f, 0.1f);
 			auto box = [&](float x, float y, float w, float h, ImU32 colour, float radius) {
 				draw->AddRectFilled(canvas.At(x, y), canvas.At(x + w, y + h), colour, radius * s);
 			};
@@ -272,13 +672,13 @@ namespace ps5menu
 				const ImVec2 a = canvas.At(kCoverX, kCoverY), b = canvas.At(kCoverX + coverWidth, kCoverY + coverHeight);
 				for (int shadow = 3; shadow >= 1; shadow--) // a soft shadow under it
 					draw->AddRectFilled({a.x - shadow * 2 * s, a.y + (4 + shadow * 3) * s}, {b.x + shadow * 2 * s, b.y + (8 + shadow * 4) * s},
-						IM_COL32(0, 0, 0, 34), (12 + shadow * 4) * s);
-				draw->AddImageRounded(header.cover, a, b, {0, 0}, {1, 1}, IM_COL32_WHITE, 12 * s);
-				draw->AddRect(a, b, Alpha(c.wash, 0x26), 12 * s, 0, line);
+						IM_COL32(0, 0, 0, 34), (12 * corner + shadow * 4) * s);
+				draw->AddImageRounded(header.cover, a, b, {0, 0}, {1, 1}, IM_COL32_WHITE, 12 * corner * s);
+				draw->AddRect(a, b, Alpha(c.wash, 0x26), 12 * corner * s, 0, line);
 			}
 			else
 			{
-				box(kCoverX, kCoverY, coverWidth, coverHeight, Alpha(c.wash, 0x0c), 12);
+				box(kCoverX, kCoverY, coverWidth, coverHeight, Alpha(c.wash, 0x0c), 12 * corner);
 				canvas.Icon("resume", kCoverX + coverWidth / 2, kCoverY + coverHeight / 2, Alpha(c.wash, 0x30));
 			}
 			const float textX = kCoverX + coverWidth + 26, textWidth = kX + kWidth - 40 - textX;
@@ -292,7 +692,6 @@ namespace ps5menu
 
 			// the quick actions: a round button each, its name and state under it; the focused one filled
 			// in the side's colour
-			const float listTop = tiles.empty() ? kTilesTop + 8 : kTilesTop + kTileHeight + 24;
 			if (!tiles.empty())
 			{
 				const float width = kInnerWidth / tiles.size();
@@ -321,167 +720,38 @@ namespace ps5menu
 				}
 			}
 
-			// the rows, scrolled so the focused one is in view
-			const std::vector<Shown> shown = Visible(rows);
-			const int at = Focused(shown);
-			const float room = kListBottom - listTop;
-			m_scrollShown += (m_scroll - m_scrollShown) * (m_ringValid ? 1.0f - std::exp(-16.0f * dt) : 1.0f);
-			draw->PushClipRect(canvas.At(kX, listTop - 8), canvas.At(kX + kWidth, kListBottom + 8), true);
+			DrawRows(scene, FrameOf(m_look, !tiles.empty()), FocusStyle::Bar);
 
-			// the focus: a tint of the side's colour with a bar at its left, gliding to the focused row
-			if (!m_onTiles && !shown.empty())
-			{
-				const float indent = shown[at].depth > 0 ? 28.0f : 0.0f;
-				const float targetX = kInsetX - 16 + indent, targetY = listTop + shown[at].y - m_scrollShown;
-				const float targetWidth = kInnerWidth + 16 - indent;
-				const float k = m_ringValid ? 1.0f - std::exp(-22.0f * dt) : 1.0f;
-				m_ring[0] += (targetX - m_ring[0]) * k;
-				m_ring[1] += (targetY - m_ring[1]) * k;
-				m_ring[2] += (targetWidth - m_ring[2]) * k;
-				m_ring[3] = kRowHeight;
-				m_ringValid = true;
-				const ImU32 tint = shown[at].row->apart ? c.bad : c.accent;
-				box(m_ring[0], m_ring[1], m_ring[2], m_ring[3], Fade(tint, 0.17f), 14);
-				draw->AddRect(canvas.At(m_ring[0], m_ring[1]), canvas.At(m_ring[0] + m_ring[2], m_ring[1] + m_ring[3]), Fade(tint, 0.38f), 14 * s,
-					0, line);
-				box(m_ring[0] + 6, m_ring[1] + 14, 4, m_ring[3] - 28, tint, 2);
-			}
-			else
-				m_ringValid = false;
-
-			// an open category's rows: a thin guide down their left, in place of a box each
-			for (int i = 0; i < (int)shown.size(); i++)
-				if (shown[i].depth > 0 && (i == 0 || shown[i - 1].depth == 0))
-				{
-					int last = i;
-					while (last + 1 < (int)shown.size() && shown[last + 1].depth > 0)
-						last++;
-					const float top = listTop + shown[i].y - m_scrollShown + 8, bottom = listTop + shown[last].y - m_scrollShown + kRowHeight - 8;
-					box(kInsetX + 4, top, 2, bottom - top, Fade(c.accent, 0.45f), 1);
-				}
-
-			for (int i = 0; i < (int)shown.size(); i++)
-			{
-				const Row& row = *shown[i].row;
-				const float y = listTop + shown[i].y - m_scrollShown;
-				if (y + kRowHeight < listTop - 8 || y > kListBottom + 8)
-					continue;
-				if (row.apart)
-					draw->AddLine(canvas.At(kInsetX, y - kApart / 2), canvas.At(kInsetX + kInnerWidth, y - kApart / 2), Alpha(c.wash, 0x14), line);
-				const bool focused = !m_onTiles && i == at;
-				const bool child = shown[i].depth > 0;
-				const float indent = child ? 28.0f : 0.0f;
-				const float x = kInsetX + indent, width = kInnerWidth - indent;
-				ImFont* labelFont = child ? fonts.label : fonts.body;
-				const float labelSize = child ? kLabel : kBody;
-				const ImU32 labelColour = row.apart ? c.bad : focused ? c.title : child ? c.copy : c.text;
-				const bool category = !row.rows.empty();
-				float right = x + width - 14;
-				if (category)
-				{
-					canvas.Chevron(right - 4, y + kRowHeight / 2, focused ? c.text : c.faint, m_open == row.id ? Canvas::Point::Down : Canvas::Point::Right);
-					right -= 28;
-				}
-				// what goes right of the label: a hold's ring, a slider, the value
-				float valueLeft = right;
-				if (row.hold && focused)
-				{
-					const float ringRadius = 11;
-					canvas.HoldRing(right - ringRadius, y + kRowHeight / 2, ringRadius, m_holdProgress, row.apart ? c.bad : c.accent);
-					right -= ringRadius * 2 + 12;
-					canvas.Button(right - 9, y + kRowHeight / 2, "cross", c.copy);
-					right -= 28;
-					// tr: beside a row held to confirm: hold Cross
-					const char* hold = ps5lang::Tr("Hold");
-					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, c.copy, hold, 140, Canvas::Align::Right);
-				}
-				else if (!row.value.empty())
-				{
-					const bool arrows = focused && row.setting;
-					if (arrows)
-					{
-						canvas.Chevron(right - 4, y + kRowHeight / 2, c.accent);
-						right -= 22;
-					}
-					const float labelRoom = canvas.Width(labelFont, labelSize, row.label) + 36;
-					const float sliderWidth = row.slider >= 0 ? 150 : 0;
-					// the value has what the label leaves it, and at least a third of the row
-					const float valueRoom = std::max(width * 0.34f, right - x - 20 - labelRoom - sliderWidth);
-					valueLeft = right - canvas.TextFit(fonts.label, kLabel, right, y + 14, focused ? c.text : c.faint, row.value, valueRoom,
-											Canvas::Align::Right);
-					if (row.slider >= 0)
-					{
-						// the slider: a thin track, filled in the side's colour to a small knob
-						const float trackRight = valueLeft - 18, trackLeft = trackRight - 128, middle = y + kRowHeight / 2;
-						const float knob = trackLeft + (trackRight - trackLeft) * std::clamp(row.slider, 0.0f, 1.0f);
-						box(trackLeft, middle - 2, trackRight - trackLeft, 4, Alpha(c.wash, 0x1c), 2);
-						box(trackLeft, middle - 2, knob - trackLeft, 4, focused ? c.accent : Fade(c.accent, 0.7f), 2);
-						draw->AddCircleFilled(canvas.At(knob, middle), (focused ? 8 : 6) * s, c.title, 24);
-						valueLeft = trackLeft - 12;
-					}
-					if (arrows)
-					{
-						canvas.Chevron(valueLeft - 14, y + kRowHeight / 2, c.accent, Canvas::Point::Left);
-						valueLeft -= 26;
-					}
-				}
-				canvas.TextFit(labelFont, labelSize, x + 20, y + (child ? 14.0f : 12.0f), labelColour, row.label, std::max(80.0f, valueLeft - x - 40));
-			}
-			draw->PopClipRect();
-			// a scroll bar, when the list is longer than its place
-			const float total = shown.empty() ? 0 : shown.back().y + kRowHeight;
-			if (total > room)
-			{
-				const float barTop = listTop + room * m_scrollShown / total, barHeight = room * room / total;
-				box(kX + kWidth - 18, barTop, 3, barHeight, Alpha(c.wash, 0x40), 1.5f);
-			}
-
-			// the focused row's help: its first paragraph, on two lines at most
-			std::string help;
-			if (!m_onTiles && !shown.empty())
-				help = shown[at].row->help;
-			else if (m_onTiles && !tiles.empty())
-			{
-				const Tile& tile = tiles[std::clamp(m_tile, 0, (int)tiles.size() - 1)];
-				help = tile.help;
-				for (const Row& row : rows)
-				{
-					if (row.id == tile.id && help.empty())
-						help = row.help;
-					for (const Row& child : row.rows)
-						if (child.id == tile.id && help.empty())
-							help = child.help;
-				}
-				if (help.empty() && tile.hold)
-					help = ps5lang::Tr("Hold Cross until the ring fills.");
-			}
+			// the focused row's help, on two lines at most, under the list: a little smaller, then cut, never clipped
+			// mid-line
+			const std::string help = HelpOf(scene);
 			if (!help.empty())
-			{
-				const std::string first = help.substr(0, help.find('\n'));
-				// two lines under the list: a little smaller, then cut, never clipped mid-line
-				canvas.TextLines(fonts.caption, kCaption, kInsetX, kListBottom + 14, c.faint, first, kInnerWidth, 2);
-			}
+				canvas.TextLines(fonts.caption, kCaption, kInsetX, kListBottom + 14, c.faint, help, kInnerWidth, 2);
 			// the hints, under a hairline
 			draw->AddLine(canvas.At(kInsetX, kFooter), canvas.At(kInsetX + kInnerWidth, kFooter), Alpha(c.wash, 0x14), line);
-			float x = kInsetX;
-			const float hintSize = canvas.HintsSize(fonts.label, hints, kInnerWidth);
-			for (const auto& [button, label] : hints)
-				x = canvas.Hint(fonts.label, x, kFooter + 30, button, label, hintSize);
-			// the Buttons category open: the DualSense beside the sheet, each control with the console's button it
-			// presses, the focused one's lit (Porpoise X's Customize Buttons, in the sheet's look)
-			for (const Row& row : rows)
-				if (row.id == "buttons" && m_open == "buttons")
-					DrawPad(canvas, fonts, header, row, m_onTiles ? std::string() : m_focus);
+			DrawHints(scene, kInsetX, kFooter + 30, kInnerWidth);
+			DrawButtons(scene);
 		}
+
+		// Orbit's and Console's (menu_designs.h)
+		void DrawOrbit(const Scene& scene) const;
+		void DrawPage(const Scene& scene) const;
+		void DrawRow(const Scene& scene) const;
+		void DrawScreens(const Scene& scene) const;
+		void DrawSlot(const Scene& scene) const;
 
 		// The DualSense on the game's side of the screen (Zacksly's drawing, as Porpoise X's Customize Buttons
 		// has it), each set control with a chip of the console's button it presses, in a column beside it
-		void DrawPad(const Canvas& canvas, const Fonts& fonts, const Header& header, const Row& category, const std::string& focus) const
+		void DrawPad(const Canvas& canvas, const Fonts& fonts, const Header& header, const Row& category, const std::string& focus, bool words) const
 		{
 			const Palette& c = canvas.colours;
 			ImDrawList* draw = canvas.draw;
 			const float s = canvas.scale;
 			const float line = std::max(1.5f, 2.2f * s);
+			// over the dimmed game (Classic's, Orbit's, the machine's) it is light on every theme; on a design's own glass,
+			// the theme's words' colour
+			const bool over = m_look == Look::Classic || m_look == Look::Orbit || m_look == Look::Slot;
+			const ImU32 ink = over ? Colour(0xf5f7fb) : c.title;
 			// each input's place on the drawing, in its own 1400x900 units (Porpoise X's ui_app_controls.cpp), in
 			// buttons_menu.h's kInput order
 			static constexpr ImVec2 kSpots[] = {
@@ -499,16 +769,19 @@ namespace ps5menu
 			constexpr float kArtX = 990, kArtY = 372, kArtScale = 640.0f / 1400.0f;
 			auto spot = [&](int input) { return ImVec2(kArtX + kSpots[input].x * kArtScale, kArtY + kSpots[input].y * kArtScale); };
 			auto at = [&](float x, float y) { return canvas.At(x, y); };
-			canvas.Text(fonts.heading, kHeading, 960, 140, c.title, ps5lang::Tr("Your controller"));
-			canvas.TextFit(fonts.caption, kCaption, 960, 186, c.faint,
-				ps5lang::Tr("Each button shows the console's button it presses."), 900);
+			if (words)
+			{
+				canvas.Text(fonts.heading, kHeading, 960, 140, ink, ps5lang::Tr("Your controller"));
+				canvas.TextFit(fonts.caption, kCaption, 960, 186, Fade(ink, 0.7f),
+					ps5lang::Tr("Each button shows the console's button it presses."), 900);
+			}
 			if (header.pad)
-				draw->AddImage(header.pad, at(kArtX, kArtY), at(kArtX + 640, kArtY + 900 * kArtScale), {0, 0}, {1, 1}, Colour(0xffffff, 0xf0));
+				draw->AddImage(header.pad, at(kArtX, kArtY), at(kArtX + 640, kArtY + 900 * kArtScale), {0, 0}, {1, 1}, Fade(ink, 0.94f));
 			else
 			{
 				// no drawing in this copy: the controller's outline, so the chips still have a place
 				draw->AddRect(at(kArtX + 90, kArtY + 40), at(kArtX + 550, kArtY + 380), Fade(c.accent, 0.55f), 120 * s, 0, line);
-				draw->AddRect(at(kArtX + 215, kArtY + 45), at(kArtX + 425, kArtY + 160), Colour(0xffffff, 0x30), 16 * s, 0, line);
+				draw->AddRect(at(kArtX + 215, kArtY + 45), at(kArtX + 425, kArtY + 160), Fade(ink, 0.19f), 16 * s, 0, line);
 			}
 
 			// which input the focused row is, and whether the menu waits for a press (every control lit)
@@ -574,17 +847,16 @@ namespace ps5menu
 				const float cx = chip.side < 0 ? kArtX - 30 - w / 2 : chip.side > 0 ? kArtX + 640 + 30 + w / 2 : chip.from.x;
 				const float edgeX = chip.side < 0 ? cx + w / 2 : chip.side > 0 ? cx - w / 2 : cx;
 				const float edgeY = chip.side == 0 ? chip.y + h / 2 : chip.y;
-				draw->AddLine(at(chip.from.x, chip.from.y), at(edgeX, edgeY), Fade(on ? c.accent : 0xffffffff, on ? 0.9f : 0.3f), std::max(1.0f, 1.4f * s));
-				draw->AddCircleFilled(at(chip.from.x, chip.from.y), 4 * s, Fade(on ? c.accent : 0xffffffff, on ? 1.0f : 0.6f), 12);
-				draw->AddRectFilled(at(cx - w / 2, chip.y - h / 2), at(cx + w / 2, chip.y + h / 2), on ? c.accent : Colour(0x1a2236, 0xf0), h / 2 * s);
-				draw->AddRect(at(cx - w / 2, chip.y - h / 2), at(cx + w / 2, chip.y + h / 2), on ? Colour(0xffffff, 0xff) : Fade(c.accent, 0.6f),
+				draw->AddLine(at(chip.from.x, chip.from.y), at(edgeX, edgeY), Fade(on ? c.accent : ink, on ? 0.9f : 0.3f), std::max(1.0f, 1.4f * s));
+				draw->AddCircleFilled(at(chip.from.x, chip.from.y), 4 * s, Fade(on ? c.accent : ink, on ? 1.0f : 0.6f), 12);
+				draw->AddRectFilled(at(cx - w / 2, chip.y - h / 2), at(cx + w / 2, chip.y + h / 2), on ? c.accent : over ? Colour(0x1a2236, 0xf0) : Alpha(c.sheet, 0xff), h / 2 * s);
+				draw->AddRect(at(cx - w / 2, chip.y - h / 2), at(cx + w / 2, chip.y + h / 2), on ? ink : Fade(c.accent, 0.6f),
 					h / 2 * s, 0, std::max(1.0f, 1.4f * s));
-				canvas.Text(fonts.chip, size, cx - canvas.Measure(fonts.chip, size, label) / 2, chip.y - size * 0.62f, on ? Colour(0x06080f, 0xff) : c.title,
+				canvas.Text(fonts.chip, size, cx - canvas.Measure(fonts.chip, size, label) / 2, chip.y - size * 0.62f, on ? c.accentInk : ink,
 					label);
 			}
 		}
 
-	private:
 		struct Shown
 		{
 			const Row* row;
@@ -617,18 +889,19 @@ namespace ps5menu
 		std::vector<Shown> Visible(const std::vector<Row>& rows) const
 		{
 			std::vector<Shown> shown;
+			const float pitch = FrameOf(m_look, true).pitch;
 			float y = 0;
 			for (const Row& row : rows)
 			{
 				if (row.apart && !shown.empty())
 					y += kApart;
 				shown.push_back({&row, 0, y});
-				y += kPitch;
+				y += pitch;
 				if (!row.rows.empty() && m_open == row.id)
 					for (const Row& child : row.rows)
 					{
 						shown.push_back({&child, 1, y});
-						y += kPitch;
+						y += pitch;
 					}
 			}
 			return shown;
@@ -650,11 +923,11 @@ namespace ps5menu
 			m_focus = shown[at].row->id;
 			if (m_onTiles)
 				return;
-			const float listTop = m_tilesShown ? kTilesTop + kTileHeight + 24 : kTilesTop + 8;
-			const float room = kListBottom - listTop, total = shown.back().y + kRowHeight;
+			const Frame frame = FrameOf(m_look, m_tilesShown);
+			const float room = frame.bottom - frame.top, total = shown.back().y + frame.height;
 			// the focused row, and the one after it where there is one, in view
-			const float top = shown[at].y - (at > 0 ? kPitch * 0.5f : 0.0f);
-			const float bottom = shown[at].y + kRowHeight + (at + 1 < (int)shown.size() ? kPitch * 0.5f : 0.0f);
+			const float top = shown[at].y - (at > 0 ? frame.pitch * 0.5f : 0.0f);
+			const float bottom = shown[at].y + frame.height + (at + 1 < (int)shown.size() ? frame.pitch * 0.5f : 0.0f);
 			if (top < m_scroll)
 				m_scroll = top;
 			if (bottom > m_scroll + room)
@@ -662,6 +935,7 @@ namespace ps5menu
 			m_scroll = std::clamp(m_scroll, 0.0f, std::max(0.0f, total - room));
 		}
 
+		Look m_look = Look::Classic; // the design it is drawn in, from when it opened
 		std::string m_focus;  // the focused row's id
 		std::string m_open;	  // the open category's id
 		bool m_onTiles = true; // the focus is on the quick actions
@@ -678,5 +952,9 @@ namespace ps5menu
 		mutable float m_scrollShown = 0;
 		mutable float m_ring[4] = {};
 		mutable bool m_ringValid = false;
+		mutable float m_turn = 0; // Orbit's dial's turn, in quick actions
+		mutable bool m_ringSeen = false;
 	};
 }
+
+#include "menu_designs.h"

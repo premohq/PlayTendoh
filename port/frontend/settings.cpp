@@ -490,6 +490,7 @@ namespace ps5settings
 			ReadBool(ui, "classicSettings", out.classicSettings);
 			ReadInt(ui, "layout", out.layout, 0, 2);
 			ReadBool(ui, "layoutChosen", out.layoutChosen);
+			ReadInt(ui, "gameMenu", out.gameMenu, 0, 3);
 			ReadBool(ui, "reports", out.reports);
 			ReadBool(ui, "reportsAsked", out.reportsAsked);
 			ReadBool(ui, "setupDone", out.setupDone);
@@ -715,6 +716,8 @@ namespace ps5settings
 		writer.Int(settings.ui.layout);
 		writer.Key("layoutChosen");
 		writer.Bool(settings.ui.layoutChosen);
+		writer.Key("gameMenu");
+		writer.Int(settings.ui.gameMenu);
 		writer.Key("reports");
 		writer.Bool(settings.ui.reports);
 		writer.Key("reportsAsked");

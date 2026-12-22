@@ -787,7 +787,11 @@ namespace ps5ingamenx
 			}
 			if (s_menuFresh.exchange(false))
 			{
-				s_side.Reset();
+#ifdef PS5ECAM_SWITCH2
+				s_side.Reset(ps5menu::Machine::Switch2);
+#else
+				s_side.Reset(ps5menu::Machine::Switch);
+#endif
 				s_buttonsMenu.Reset();
 				FindAmiibo();
 			}
@@ -828,7 +832,11 @@ namespace ps5ingamenx
 			const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
 			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
 			ps5menu::Header header;
+#ifdef PS5ECAM_SWITCH2
+			header.system = "Switch 2";
+#else
 			header.system = "Switch";
+#endif
 			header.status = Tr("Running"); // the game runs on behind the menu, as Cemu's does (ingame.h)
 			header.title = title;
 			header.details = details;
@@ -890,6 +898,10 @@ namespace ps5ingamenx
 				game = value;
 			else if (key == "root" && !value.empty())
 				root = value;
+			else if (key == "menu")
+				ps5menu::s_design = ps5menu::DesignOf(0, std::atoi(value.c_str())); // as the launcher has it (menu_design.h)
+			else if (key == "corners")
+				ps5menu::s_corners = std::clamp((float)std::atof(value.c_str()), 0.0f, 1.5f);
 			else if (key.rfind("colour.", 0) == 0)
 			{
 				// the launcher's theme's colours (menu_theme.h): the menus are drawn in them, as the launcher was

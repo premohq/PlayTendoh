@@ -8,6 +8,7 @@
 #include "../../app/achievements.h"
 #include "../../app/shots.h"
 #include "../actions.h"
+#include "../look.h"
 #include "../sound.h"
 #include "../../app/boxart.h"
 #include "../../retro/porpoise_banner.h"
@@ -789,11 +790,7 @@ namespace ps5shell
 		std::error_code ec;
 		std::filesystem::create_directories(folder, ec); // where your own go, there to be found over FTP
 		m_themes = ui::AllThemes(folder);
-		ui::Theme theme = ui::FindTheme(m_settings.ui.theme, folder);
-		// Orbit's ground is the game's picture under a dark shade: a light theme's ink would not read on it
-		if (Orbit() && theme.light)
-			theme = ui::FindTheme("midnight", folder);
-		ui::ApplyTheme(theme);
+		const ui::Theme theme = ps5launcher::ApplyLook(m_settings.ui); // and the in-game menus' design (look.h)
 		ps5log::Line("[ui] theme: {}", theme.id.empty() ? std::string("Light (the default)") : theme.id);
 	}
 
@@ -1328,6 +1325,9 @@ namespace ps5shell
 		ps5catalog::Played(CatalogSide(), game.entry.game.titleId, std::time(nullptr));
 		game.entry.lastPlayed = std::time(nullptr);
 		ReportBegin(game.entry.game);
+		// its real cartridge, for the in-game menu that stands it in its machine: on its way by the time it opens
+		if (IsRetro() && ps5menu::s_design == ps5menu::Design::Console)
+			RealMedia(m_side, game);
 		ps5catalog::Save();
 		const Box from{760, 240, 400, 560};
 		LaunchGame(game.entry.game,

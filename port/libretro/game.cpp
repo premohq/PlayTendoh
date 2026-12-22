@@ -21,6 +21,7 @@
 #include "../app/boxart.h"
 #include "../app/cheats.h"
 #include "../app/game_archives.h"
+#include "../app/gameinfo.h"
 #include "../app/ingame3ds.h"
 #include "../app/lang.h"
 #include "../app/saves.h"
@@ -1171,7 +1172,12 @@ namespace ps5libretro
 			std::string cover = ps5retro::CoverPath(side, game);
 			if (cover.empty())
 				cover = ps5boxart::RetroPath(ps5retro::Thumbnails(side), game.path.stem().string());
-			ps5ingame3ds::SetGame(game.publisher.empty() ? CoreName() : game.publisher + "  /  " + CoreName(), cover);
+			// and its real cartridge's picture, by its file's name; the iQue Player had a menu of its own, a row of games
+			ps5gameinfo::Cart cart;
+			if (*ps5retro::Cartridges(side))
+				ps5gameinfo::FindCart(ps5retro::Cartridges(side), game.path.stem().string(), cart);
+			ps5ingame3ds::SetGame(game.publisher.empty() ? CoreName() : game.publisher + "  /  " + CoreName(), cover, cart.picture,
+				ps5retro::Is(side, "ique") ? ps5menu::Machine::Switch : ps5menu::Machine::Slot);
 		}
 		// RetroAchievements, signed in, for a console it has sets for: the game's file hashed as rcheevos
 		// hashes that console's, its memory as rcheevos addresses it

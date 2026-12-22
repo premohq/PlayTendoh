@@ -1581,6 +1581,12 @@ namespace ps5shell
 					std::string(" ") +
 					// tr: Settings > Launcher > Layout's help, after the other layouts': the Console layout
 					Tr("Console gives each console a look inspired by its own menu. Consoles that had no menu show their games on a shelf."));
+			// tr: Settings > Launcher: the design of the menu over a game (touchpad + Options); its choices after the first are
+			// the Layout row's
+			choice("gamemenu", Tr("In-game menu"), {Tr("Match the layout"), Tr("Classic"), Tr("Orbit"), TrC("layout", "Console")},
+				std::clamp(settings.ui.gameMenu, 0, 3), Tr("How the menu over a game looks."),
+				// tr: Settings > Launcher > In-game menu's help. Classic, Orbit and Console are the Layout row's choices
+				Tr("Classic is a sheet at the side of the screen. Orbit is its dial. Console looks like the menu of the console you're playing, or like the console itself if it had no menu. What's in the menu is the same in all three."));
 			{
 				// ES-DE in the app or not: its download, how it goes, and taking it out again
 				using State = ps5esdeget::Status::State;
@@ -2450,6 +2456,8 @@ namespace ps5shell
 				Toast(Tr("EmulationStation opens next time Playtendoh starts. Hold L1 while it starts to use this launcher instead."));
 			settings.ui.layoutChosen = true;
 		}
+		else if (id == "gamemenu")
+			settings.ui.gameMenu = std::clamp(index, 0, 3);
 		else if (id == "abeverywhere")
 		{
 			// A and B on every side: the 3DS's and the DS's now, the Wii U players' now when Cemu is up, else
@@ -2710,7 +2718,7 @@ namespace ps5shell
 		ps5sound::SetMusic(m_settings.music, m_settings.musicVolume);
 		ps5sound::SetMenuSounds(m_settings.menuSounds);
 		ps5pad::SetVibrationEnabled(m_settings.rumble);
-		if (id == "theme" || id == "launcher")
+		if (id == "theme" || id == "launcher" || id == "gamemenu")
 		{
 			ApplyTheme();
 			m_feedback.SetLight(Accent());

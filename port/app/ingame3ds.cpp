@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ingame3ds.h"
+#include "boxart.h"
 #include "buttons_menu.h"
 #include "emulator.h"
 #include "keyboard_menu.h"
@@ -58,6 +59,8 @@ namespace ps5ingame3ds
 		std::string s_name;
 		std::string s_details;	 // GameTDB's publisher and year (SetGame)
 		std::string s_coverPath; // the game's box art, or its icon
+		std::string s_cartridge; // a libretro game's: its real cartridge's picture, by its name (SetGame)
+		ps5menu::Machine s_machine = ps5menu::Machine::Slot; // and its console's own menu's kind
 		uint64_t s_titleId = 0;
 		Console s_console = Console::N3ds;
 		std::string s_system; // a libretro core's system ("NES"), for the badge
@@ -135,6 +138,9 @@ namespace ps5ingame3ds
 			ImTextureID cover = nullptr; // the game's box art, made the first time the menu opens
 			ImTextureID pad = nullptr;	 // the Buttons page's DualSense (assets/ui/dualsense.tga), made then too
 			bool coverTried = false;
+			ImTextureID cartridge = nullptr; // a libretro game's cartridge, looked for each time the menu opens until it is there
+			bool cartridgeTried = false;
+			int cartridgeWidth = 0, cartridgeHeight = 0;
 			int coverWidth = 0, coverHeight = 0;
 			ps5menu::LoadingPicture blur; // the cover's small copy, the loading screen's ground, made with it
 			uint64_t fadeFrom = 0;		  // the game's first frame after the loading screen (sceKernelGetProcessTime)
@@ -438,8 +444,9 @@ namespace ps5ingame3ds
 			ImGui_ImplVulkan_ForgetDeviceObjects();
 			g.border = nullptr;
 			g.cover = nullptr;
+			g.cartridge = nullptr;
 			g.pad = nullptr;
-			g.coverTried = false;
+			g.coverTried = g.cartridgeTried = false;
 			g.retired.clear();
 			g.fontsUploaded = false;
 			g.uploadAge = -1;
@@ -1092,7 +1099,7 @@ namespace ps5ingame3ds
 			if (s_menuFresh.exchange(false))
 			{
 				// opened: on its first row, every category closed, the shortcut's buttons not counted
-				s_side.Reset();
+				s_side.Reset(s_console == Console::Nds ? ps5menu::Machine::Nds : s_console == Console::Retro ? s_machine : ps5menu::Machine::N3ds);
 				s_buttonsMenu.Reset();
 				s_stateAction.clear();
 			}
@@ -1142,10 +1149,14 @@ namespace ps5ingame3ds
 			header.cover = g.cover;
 			header.coverWidth = (float)g.coverWidth;
 			header.coverHeight = (float)g.coverHeight;
+			header.media = g.cartridge;
+			header.mediaWidth = (float)g.cartridgeWidth;
+			header.mediaHeight = (float)g.cartridgeHeight;
 			header.pad = g.pad;
+			header.beside = ps5menu::RemoteCardShown(s_side);
 			s_side.Draw(canvas, {g.head, g.body, g.row, g.small, g.chip}, header, MenuRows(settings), Tiles(settings),
 				{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
-			ps5menu::DrawRemoteCard(canvas, {g.head, g.body, g.row, g.small, g.chip}, s_side.Focus());
+			ps5menu::DrawRemoteCard(canvas, {g.head, g.body, g.row, g.small, g.chip}, s_side);
 		}
 
 		// -- the keyboard ----------------------------------------------------------------------------
@@ -1246,11 +1257,13 @@ namespace ps5ingame3ds
 		s_resetRequested = false;
 	}
 
-	void SetGame(const std::string& details, const std::string& coverPath)
+	void SetGame(const std::string& details, const std::string& coverPath, const std::string& cartridge, ps5menu::Machine machine)
 	{
 		std::lock_guard lock(s_mutex);
 		s_details = details;
 		s_coverPath = coverPath;
+		s_cartridge = cartridge;
+		s_machine = machine;
 	}
 
 	void SetLoading(LoadingStep step, size_t done, size_t of)
@@ -1636,6 +1649,28 @@ namespace ps5ingame3ds
 					ps5log::Line("[ingame3ds] no box art for the menu ({})", path.empty() ? "none fetched" : path);
 				if (!g.pad && ps5tga::Load(ps5paths::Assets() + "/ui/dualsense.tga", 1000, 700, rgba, width, height))
 					g.pad = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+			}
+			// its cartridge, for the design that stands it in its machine: its picture may still be on its way (the launcher
+			// asks for it as the game starts)
+			if (!open)
+				g.cartridgeTried = false;
+			else if (!g.cartridge && !g.cartridgeTried && ps5menu::s_design == ps5menu::Design::Console)
+			{
+				g.cartridgeTried = true;
+				std::string name;
+				{
+					std::lock_guard lock(s_mutex);
+					name = s_cartridge;
+				}
+				const std::string path = name.empty() ? std::string() : ps5boxart::CartPath(name);
+				std::vector<uint8_t> rgba;
+				int width = 0, height = 0;
+				if (!path.empty() && ps5tga::Load(path, 512, 512, rgba, width, height, ui::DecodeFile))
+				{
+					g.cartridge = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+					g.cartridgeWidth = width;
+					g.cartridgeHeight = height;
+				}
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};

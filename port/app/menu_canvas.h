@@ -172,6 +172,20 @@ namespace ps5menu
 		return {kText, kText, kText2, accent, accent, kLine, Alpha(kInk1, 0xeb), kGlassEdge, kGlass, kGlassEdge, kGlass2, kFocus, kScrim,
 			kInk0, kText3, onAccent, kBad, kGood, Alpha(mix(kInk1, kInk2, 0.3f), 0xee), Alpha(kInk0, 0xf6), Alpha(kText, 0xff)};
 	}
+	// The same side at night, whatever the theme: for what is dark on every theme (Orbit's dial, the machine a cartridge
+	// is in) or over the dimmed game. A light theme's darker accent is lifted, to read on it
+	inline Palette Night(const Palette& c)
+	{
+		if (Lightness(c.title) > 0.5f)
+			return c;
+		uint32_t accent = 0; // 0xrrggbb, as Side has it
+		for (int shift = 0; shift < 24; shift += 8)
+		{
+			const float part = (float)(c.accent >> shift & 255);
+			accent |= (uint32_t)(part + (255 - part) * 0.28f) << (16 - shift);
+		}
+		return Side(accent, 0x0a0f1b);
+	}
 	constexpr Palette kBlue = Side(0x5aa9ff, 0x071a33);
 	constexpr Palette kGold = Side(0xf4b63f, 0x2a1a02);
 	constexpr Palette kGreen = Side(0x7ed957, 0x0c2606); // the DS side's melon green
@@ -543,6 +557,15 @@ namespace ps5menu
 					draw->AddLine(tip, {tip.x - side * 6 * scale, centre.y + 6 * scale}, colour, thick);
 				}
 			}
+			else if (std::strcmp(button, "updown") == 0)
+			{
+				for (const float side : {-1.0f, 1.0f})
+				{
+					const ImVec2 tip{centre.x, centre.y + side * (r + 1 * scale)};
+					draw->AddLine(tip, {tip.x - 6 * scale, tip.y - side * 6 * scale}, colour, thick);
+					draw->AddLine(tip, {tip.x + 6 * scale, tip.y - side * 6 * scale}, colour, thick);
+				}
+			}
 			else if (std::strcmp(button, "touchpad") == 0)
 				draw->AddRect({centre.x - r - 3 * scale, centre.y - r + 3 * scale}, {centre.x + r + 3 * scale, centre.y + r - 3 * scale}, colour,
 					3 * scale, 0, thick);
@@ -559,18 +582,34 @@ namespace ps5menu
 		// next one goes.
 		float Hint(ImFont* font, float x, float y, const char* button, const std::string& label, float size = kLabel - 2) const
 		{
-			Button(x + 11, y + 14, button, colours.copy);
-			Text(font, size, x + 30, y + 1 + (kLabel - 2 - size) * 0.5f, colours.copy, label);
-			return x + 30 + Width(font, size, label) + 32 * size / (kLabel - 2);
+			if (std::strcmp(button, "l1r1") == 0)
+				for (const float key : {0.0f, 36.0f}) // two keys, named
+				{
+					draw->AddRect(At(x + key, y + 3), At(x + key + 32, y + 25), colours.copy, 6 * scale, 0, 2 * scale);
+					TextCentred(font, 14, x + key + 16, y + 5.5f, colours.copy, key > 0 ? "R1" : "L1");
+				}
+			else
+				Button(x + 11, y + 14, button, colours.copy);
+			x += MarkWidth(button);
+			Text(font, size, x, y + 1 + (kLabel - 2 - size) * 0.5f, colours.copy, label);
+			return x + Width(font, size, label) + 32 * size / (kLabel - 2);
+		}
+		static float MarkWidth(const char* button) { return std::strcmp(button, "l1r1") == 0 ? 78.0f : 30.0f; }
+
+		// How wide hints are, at their full size
+		float HintsWidth(ImFont* font, const std::vector<std::pair<const char*, std::string>>& hints) const
+		{
+			float total = 0;
+			for (const auto& hint : hints)
+				total += MarkWidth(hint.first) + Width(font, kLabel - 2, hint.second) + 32;
+			return total;
 		}
 
 		// The size hints take to fit in a width together (a longer language's words), a quarter
 		// smaller at the most
 		float HintsSize(ImFont* font, const std::vector<std::pair<const char*, std::string>>& hints, float width) const
 		{
-			float total = 0;
-			for (const auto& hint : hints)
-				total += 30 + Width(font, kLabel - 2, hint.second) + 32;
+			const float total = HintsWidth(font, hints);
 			return total <= width ? kLabel - 2 : std::max((kLabel - 2) * 0.75f, (kLabel - 2) * width / total);
 		}
 

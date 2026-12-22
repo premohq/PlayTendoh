@@ -158,6 +158,8 @@ add_library(CemuPS5 STATIC
 	app/wiiu_archives.cpp
 	app/wiiu_archives.h
 	app/menu_canvas.h
+	app/menu_design.h
+	app/menu_designs.h
 	app/menu_theme.h
 	app/pack_updates.cpp
 	app/pack_updates.h
@@ -233,6 +235,7 @@ add_library(CemuPS5 STATIC
 	frontend/launcher.h
 	frontend/settings.cpp
 	frontend/settings.h
+	frontend/look.h
 	frontend/shell.h
 	frontend/shell/host_ps5.cpp
 	frontend/shell/hub.cpp

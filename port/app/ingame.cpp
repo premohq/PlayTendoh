@@ -654,7 +654,7 @@ namespace
 		if (s_menuFresh.exchange(false))
 		{
 			// opened: on its first row, every category closed, the shortcut's buttons not counted
-			s_side.Reset();
+			s_side.Reset(ps5menu::Machine::WiiU);
 			s_buttonsMenu.Reset();
 			FindAmiibo();
 			ps5emu::RequestGraphicPackList(); // the main thread lists them for the menu
@@ -714,9 +714,10 @@ namespace
 		header.coverWidth = (float)s_coverWidth;
 		header.coverHeight = (float)s_coverHeight;
 		header.pad = s_pad;
+		header.beside = ps5menu::RemoteCardShown(s_side);
 		s_side.Draw(canvas, fonts, header, MenuRows(), Tiles(),
 			{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
-		ps5menu::DrawRemoteCard(canvas, fonts, s_side.Focus());
+		ps5menu::DrawRemoteCard(canvas, fonts, s_side);
 	}
 }
 

@@ -39,6 +39,7 @@
 #include "melonds/library.h"
 #include "melonds/melonds.h"
 #include "frontend/settings.h"
+#include "frontend/look.h"
 #include "frontend/shell.h"
 #include "app/achievements.h"
 #include "app/reports.h"
@@ -699,6 +700,10 @@ int main(int argc, char* argv[])
 				ps5pad::SetVibrationEnabled(settings.rumble);
 			}
 		}
+
+	// the theme, and the in-game menus' design: a game from the home screen, or EmulationStation's, opens without the
+	// launcher, which sets them too
+	ps5launcher::ApplyLook(settings.ui);
 
 	// EmulationStation (port/esde/esde.h): the app started over after a game it started (the Wii U's, the
 	// Switch's and the other sides' programs come back so), which goes back to it with why it stopped,

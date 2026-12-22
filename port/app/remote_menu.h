@@ -39,16 +39,19 @@ namespace ps5menu
 		ps5settings::SaveRemoteScreen(on);
 	}
 
-	// The card, right of the sheet, while the row is focused and the screen is on
-	inline void DrawRemoteCard(const Canvas& canvas, const Fonts& fonts, const std::string& focus)
+	// The card is up while the row is focused and the screen is on: right of the sheet, or where the design has room
+	// (SideMenu::Beside)
+	inline bool RemoteCardShown(const SideMenu& menu) { return menu.Focus() == kRemoteRow && ps5stream::Enabled(); }
+	inline void DrawRemoteCard(const Canvas& whole, const Fonts& fonts, const SideMenu& menu)
 	{
-		if (focus != kRemoteRow || !ps5stream::Enabled())
+		if (!RemoteCardShown(menu))
 			return;
+		const ps5stream::State state = ps5stream::Current();
+		constexpr float kX = SideMenu::kX + SideMenu::kWidth + 32, kWidth = 760, kHeight = 330, kY = (1080 - kHeight) / 2, kPad = 34;
+		const Canvas canvas = menu.Beside(whole, kX, kY, kWidth, kHeight);
 		const Palette& c = canvas.colours;
 		ImDrawList* draw = canvas.draw;
 		const float s = canvas.scale;
-		const ps5stream::State state = ps5stream::Current();
-		constexpr float kX = SideMenu::kX + SideMenu::kWidth + 32, kWidth = 760, kHeight = 330, kY = (1080 - kHeight) / 2, kPad = 34;
 		constexpr float kCode = kHeight - 2 * kPad;
 		canvas.Panel(kX, kY, kWidth, kHeight);
 		float tx = kX + kPad;

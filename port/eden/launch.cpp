@@ -4,6 +4,7 @@
 #include "library.h"
 #include "load_status.h"
 #include "../app/lang.h"
+#include "../app/menu_design.h"
 #include "../app/menu_theme.h"
 #include "../app/netfs.h"
 #include "../app/paths.h"
@@ -188,6 +189,9 @@ namespace ps5eden
 			// the launcher's theme's colours, which its menus are drawn with (menu_canvas.h's Themed), as it has them
 			for (std::string_view name : ps5menu::ThemeColourNames())
 				line(out, ("colour." + std::string(name)).c_str(), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
+			// and the design they are in, with how round its corners are (menu_design.h)
+			line(out, "menu", std::to_string((int)ps5menu::s_design));
+			line(out, "corners", fmt::format("{:.2f}", ps5menu::Corners()));
 			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
 			if (!out)
 			{
