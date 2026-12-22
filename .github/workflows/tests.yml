@@ -18,7 +18,7 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-18 pkg-config libarchive-dev libzip-dev libzstd-dev libssl-dev libfmt-dev libvulkan-dev nlohmann-json3-dev p7zip-full ffmpeg
+          sudo apt-get install -y --no-install-recommends clang-18 lld-18 pkg-config libarchive-dev libzip-dev libzstd-dev libssl-dev libfmt-dev libvulkan-dev nlohmann-json3-dev p7zip-full ffmpeg
 
       - name: Downloads kept between runs
         uses: actions/cache@v4
@@ -115,6 +115,17 @@ jobs:
 
       - name: Porpoise's settings files, as the GameCube and Wii sides write them
         run: bash tools/tests/test-porpoise-settings.sh && bash tools/tests/test-porpoise-saves.sh && bash tools/tests/test-porpoise-game.sh && bash tools/tests/test-porpoise-cover.sh && bash tools/tests/test-banner-compose.sh && bash tools/tests/test-tga.sh
+
+      - name: Emulators as core files, loaded and unloaded
+        run: bash tools/tests/test-core-loader.sh
+
+      - name: Cemu's memory, given back after a game
+        run: CXX=clang++-18 bash tools/tests/test-mem-mapper.sh
+
+      - name: What memory is left for a game
+        run: |
+          clang++-18 -std=c++20 -Wall -Wextra -Werror -DFMT_HEADER_ONLY -Iport tools/tests/test-memory-free.cpp -o /tmp/test-memory-free
+          /tmp/test-memory-free
 
       - name: Christmas mode's days, lights and snow
         run: bash tools/tests/test-festive.sh

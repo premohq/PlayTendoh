@@ -22,6 +22,7 @@
 #include "../ps5/display.h"
 #include "../ps5/kernel.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ps5/notify.h"
 #include "../ps5/pad.h"
 #include "../ps5/privilege.h"
@@ -80,6 +81,7 @@ extern uint64 _rdtscFrequency; // Cafe/HW/Espresso/PPCTimer.cpp
 
 // MemMapperPS5.cpp
 void PS5Cemu_MemMapperUsage(size_t& committed, size_t& jit);
+size_t PS5Cemu_MemMapperTrim();
 // patches/cemu: the GPU's time on Cemu's command buffers, when measured (VulkanRenderer.cpp)
 extern bool g_ps5GpuTimestamps;
 extern std::atomic<uint64> g_ps5GpuBusyNs;
@@ -405,19 +407,25 @@ namespace ps5emu
 			s_gameSettings = std::make_unique<ps5settings::Launcher>(after);
 		}
 
-		// The game stopped before the app starts over, as desktop Cemu's End emulation stops it: its
-		// cores, then its GPU thread, which takes the renderer and VideoOut with it (LatteThread_Exit).
-		// The DS's and the 3DS's games are stopped before the app starts over, and only on the DS side
-		// did Quit to the library come back to the library: with the Wii U's still running, the app
-		// closed (#60). A stop that hangs is cut short after 5 s, as theirs is.
-		void StopGame()
+		// The game stopped as desktop Cemu's End emulation stops it: its cores, then its GPU thread,
+		// which takes the renderer and VideoOut with it (LatteThread_Exit). The launcher shows after
+		// this, in this process, so the game's memory is given back too. A stop that hangs is cut short
+		// after 5 s, as the DS's is, by starting the app over: false then.
+		bool StopGame()
 		{
+			enum : int
+			{
+				Stopping,
+				Stopped,
+				CutShort
+			};
 			const auto started = std::chrono::steady_clock::now();
-			static std::atomic_bool s_stopped = false;
-			std::thread([] {
-				for (int waited = 0; waited < 50 && !s_stopped; waited++)
+			auto state = std::make_shared<std::atomic_int>(Stopping);
+			std::thread([state] {
+				for (int waited = 0; waited < 50 && *state == Stopping; waited++)
 					sceKernelUsleep(100000);
-				if (s_stopped)
+				int stopping = Stopping;
+				if (!state->compare_exchange_strong(stopping, CutShort))
 					return;
 				ps5log::Line("[emu] stopping the game takes over 5 s: starting over without waiting");
 				ps5settings::Launcher all = ps5settings::Load();
@@ -426,9 +434,15 @@ namespace ps5emu
 				RestartToLibrary();
 			}).detach();
 			CafeSystem::ShutdownTitle();
-			s_stopped = true;
-			ps5log::Line("[emu] the game stopped in {} ms",
-				(long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
+			const size_t freed = PS5Cemu_MemMapperTrim();
+			int stopping = Stopping;
+			const bool inTime = state->compare_exchange_strong(stopping, Stopped);
+			ps5log::Line("[emu] the game stopped in {} ms, {} MiB of the Wii U's memory given back",
+				(long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count(), freed >> 20);
+			// a rumble the game left on is not the launcher's
+			for (int player = 0; player < ps5pad::kMaxPlayers; player++)
+				ps5pad::SetVibration(player, 0, 0);
+			return inTime;
 		}
 
 		// Before LoadExec, the signals the system ends a process with as they were: Cemu's handler
@@ -842,10 +856,7 @@ namespace ps5emu
 	// recompiled code, and Cemu's where the HEN gives no JIT memory (it then counts in both).
 	void LogMemory()
 	{
-		size_t flexible = 0, direct = 0;
-		off_t start = 0;
-		sceKernelAvailableFlexibleMemorySize(&flexible);
-		sceKernelAvailableDirectMemorySize(0, (off_t)sceKernelGetDirectMemorySize(), 0, &start, &direct);
+		const ps5memory::Free free = ps5memory::Read();
 		size_t committed = 0, jit = 0;
 		PS5Cemu_MemMapperUsage(committed, jit);
 		std::string heap = "no heap statistics";
@@ -860,11 +871,11 @@ namespace ps5emu
 		if (ps5_exec_live)
 			ps5_exec_live(&execRegions, &execBytes);
 		ps5log::Line("[memory] {}; Cemu: {} MiB committed, {} MiB recompiled code; executable direct memory {} MiB in {} regions; "
-			"flexible memory free {} MiB, largest free block of direct memory {} MiB",
-			heap, committed >> 20, jit >> 20, execBytes >> 20, execRegions, flexible >> 20, direct >> 20);
+			"flexible memory free {} MiB, direct memory free {} MiB, largest free block of direct memory {} MiB",
+			heap, committed >> 20, jit >> 20, execBytes >> 20, execRegions, free.flexible >> 20, free.direct >> 20, free.largest >> 20);
 	}
 
-	void RunGame()
+	bool RunGame()
 	{
 		// tr: the PS5's notification as a Wii U game starts
 		ps5notify::Send(ps5lang::Tr("Touchpad click + Options opens the in-game menu"));
@@ -988,8 +999,9 @@ namespace ps5emu
 			{
 				SaveInGameSettings();
 				ps5log::Line("[emu] back to the library: stopping the game");
-				StopGame();
-				return;
+				const bool stopped = StopGame();
+				LogMemory(); // against the library's before the game
+				return stopped;
 			}
 		}
 	}

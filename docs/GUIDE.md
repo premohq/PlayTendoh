@@ -23,9 +23,10 @@ wrong.
 | Circle | Back |
 
 The app opens on the Library of the side a game came back from, or else the side you used last,
-with the game you played last in focus. You can switch sides without the app restarting, and a 3DS
-or DS game comes back to the library without it either (its emulator shuts down first; a game on
-another emulator after it starts the app over, as every game used to). Each emulator's core only starts
+with the game you played last in focus. You can switch sides without the app restarting, and a
+Wii U, 3DS or DS game comes back to the library without it either (its emulator shuts down first; a
+game on another emulator after it, or any game after a Wii U one, starts the app over, as every game
+used to). Each emulator's core only starts
 with one of its games, so the emulators never run at the same time, and the launcher's background
 work stops before a game starts.
 
@@ -822,13 +823,14 @@ It asks for your firmware, HEN, app version and logs, which almost every problem
 When a session ends in a crash, the next start says so once, with the crash report's first line,
 so its log can be copied before it is pushed out by the next few starts.
 
-The boot log also gets a `[memory]` line once a minute, a `[perf]` (Wii U) or `[perf3ds]` (3DS) line
+The boot log also gets a `[memory]` line at a game's first frame (what is left for it) and, on the
+Wii U, once a minute, a `[perf]` (Wii U) or `[perf3ds]` (3DS) line
 every 10 seconds with the frame rate, and `[crash]` lines if an emulator crashes.
 
 ## Known issues
 
-- Going back to the library from a Wii U game restarts the app (Cemu keeps the screen), and a Wii U
-  game keeps running behind the in-game menu.
+- The next game after a Wii U game restarts the app first, as Cemu cannot yet start a second game in
+  one run, and a Wii U game keeps running behind the in-game menu.
 - Batman: Arkham Origins needs its 60 FPS graphic pack turned off; with it on, it glitches and
   crashes once gameplay loads ([#15](https://github.com/premohq/PlayTendoh/issues/15)).
 - The 3DS's microphone, local wireless and online play aren't supported, and its cameras see a

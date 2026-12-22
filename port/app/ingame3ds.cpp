@@ -15,6 +15,7 @@
 #include "../ps5/kernel.h"
 #include "../ui/text.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ps5/pad.h"
 
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
@@ -1564,7 +1565,10 @@ namespace ps5ingame3ds
 			{
 				const uint64_t now = sceKernelGetProcessTime();
 				if (!g.fadeFrom)
+				{
 					g.fadeFrom = now;
+					ps5memory::LogFirstFrame(s_console == Console::N3ds ? "azahar" : s_console == Console::Nds ? "melonds" : "libretro");
+				}
 				fade = ps5menu::LoadingFadeAlpha((now - g.fadeFrom) / 1e6f);
 				if (fade <= 0)
 					s_loadingFades = false;

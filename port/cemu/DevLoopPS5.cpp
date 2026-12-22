@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "DevLoopPS5.h"
+#include "FrameGenPS5.h"
+#include "ReShadePS5.h"
 
 #ifdef PLAYTENDOH_DEBUG
 #include "../app/paths.h"
@@ -51,6 +53,8 @@ VkResult PS5Cemu_Present(VkQueue queue, const VkPresentInfoKHR& info, bool tv, V
 
 void PS5Cemu_PresentRelease()
 {
+	ps5framegen::End();
+	ps5reshade::End();
 #ifdef PLAYTENDOH_DEBUG
 	s_grab.Destroy();
 	s_device = VK_NULL_HANDLE;

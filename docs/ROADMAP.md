@@ -536,17 +536,17 @@ old app to delete: the in-app update replaces the files in place as it does now.
 Asked for on 21 December 2026: "All the emulators should be embedded not a separate app", Eden,
 Lichii, Porpoise and Cemu named. Every game plays in the app's own process, as the 3DS's, the DS's and
 the libretro cores' do, and goes back to the library there with no restart. **Effort:** L, most of it
-on consoles: memory, stopping a game cleanly, and speed against the separate programs. None of it is
-written yet.
+on consoles: memory, stopping a game cleanly, and speed against the separate programs. Steps 0, 1 and
+3 are written (22 December 2026) and pass their PC tests; none has run on a console yet.
 
 ### Where it stands
 
 - **In the app:** Azahar (3DS) and melonDS (DS) linked in, started for a game and shut down after it
   (`ps5azahar`, `ps5melonds`); the libretro cores the same way (`ps5libretro`, `port/main_ps5.cpp`).
-- **In the app until the game ends:** Cemu (Wii U). Its stop is already a clean one, desktop Cemu's
-  End emulation (`StopGame`, `port/app/emulator.cpp`: the cores, then the GPU thread with the
-  renderer and VideoOut), and the app then starts over (`RestartToLibrary`), because Cemu cannot yet
-  start a second game in the same process.
+- **In the app, once a process:** Cemu (Wii U). Its stop is a clean one, desktop Cemu's End emulation
+  (`StopGame`, `port/app/emulator.cpp`: the cores, then the GPU thread with the renderer and
+  VideoOut), and the library shows after it. The next game starts the app over, because Cemu cannot
+  yet start a second game in the same process.
 - **Programs of their own,** started with LoadExec and starting the app again at the end: Eden
   (`eden/eboot.bin`, ProsperoEdenX), Lichii (`ps5eglantine`, EglantinePS5) and Porpoise X
   (`retro/porpoise`). Each draws Playtendoh's loading screen and in-game menu inside itself, from the
@@ -570,12 +570,17 @@ written yet.
    Eden's, EglantinePS5's and Porpoise's programs (the launcher's textures and GPU objects are given
    back before a game, `Gfx::Stop`; the linked-in emulators' code is not), and executable memory
    left once a JIT has its cache. The Switch 2 is the one at risk: Mario Kart World already needed
-   memory work on a PS5 without Pro memory.
+   memory work on a PS5 without Pro memory. **Written:** the boot log's `[memory]` line at each game's
+   first frame (`port/ps5/memory_free.h`), in the app and, in the same words, in Eden's and
+   EglantinePS5's programs' logs. Porpoise's is still to come, with step 2. The figures need a console.
 1. **The loader in the app** (M): Porpoise's loader in `port/ps5/`, credited, with the app's own import
    table: the C and C++ runtime, the RADV the app links (one driver and one VideoOut for every core),
    audio, pads, files and network shares, and Playtendoh's services (log, settings, reports). Host
    tests: two small cores that define the same names load side by side and each calls its own, one
-   unloads and loads again with its memory zeroed, and one that throws finds its frames.
+   unloads and loads again with its memory zeroed, and one that throws finds its frames. **Written:**
+   `port/ps5/core_loader.h`, the list of what a core may import (`port/ps5/core_imports.txt`, kept by
+   `tools/core-imports.py add CORE.so`), how a core is linked (`tools/core`), those tests
+   (`tools/tests/test-core-loader.sh`), and the core and offset in a crash report. No emulator uses it yet.
 2. **GameCube and Wii first** (M): Dolphin is already a core file and stops cleanly. Porpoise X's PS5
    frontend (its Picks and per-game profiles, Wii Remotes, the DolphinBar, GBA link, Move, the
    microphone) becomes a library the app links, with a `main` only for its own standalone build; the
@@ -586,7 +591,12 @@ written yet.
    launcher shows in the same process instead of starting over. Cemu's guest memory (`MemMapperPS5`),
    recompiler cache and threads have to be given back for that, and checked by starting another side's
    game straight after. A second Wii U game still starts the app over until Cemu's state resets
-   (worth offering upstream to cemu-project); a stop past 5 s still does, as now.
+   (worth offering upstream to cemu-project); a stop past 5 s still does, as now. **Written:** the
+   guest's memory and the recompiler's jump table are given back (`PS5Cemu_MemMapperTrim`), and frame
+   generation's and ReShade's GPU objects with Cemu's device. The recompiled code's memory stays until
+   the app starts over. After a Wii U game any game that plays in the app starts it over first. To see
+   on a console: the library after a game (the boot log says `back to the library in this process, on
+   the Wii U side`, and the two `[memory]` lines how much came back), then each kind of game after it.
 4. **The Switch** (L): ProsperoEdenX builds Eden as a core file as well as its program (a `make core`
    beside its package), with a small C interface (start a game with its settings, run, stop, and the
    in-game menu's actions) in place of `headless/main.cpp`'s loop; changes in premohq/ProsperoEdenX.

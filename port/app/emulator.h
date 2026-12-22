@@ -112,13 +112,14 @@ namespace ps5emu
 	bool RendererStarted();
 
 	// Runs while the game does, handling the port's shortcuts. Returns when the player asks for the
-	// library; the caller then restarts the app (RestartToLibrary).
-	void RunGame();
+	// library, with the game stopped and its memory given back: the launcher can show again in this
+	// process. False when stopping it took too long: the app is being started over (RestartToLibrary).
+	bool RunGame();
 
 	// Starts PS5Cemu over (sceSystemServiceLoadExec on its own eboot), which shows the library with
 	// the last game selected. Cemu cannot yet shut a game down and start another reliably in one
-	// process (MainWindow::EndEmulation says so), so leaving a game means a fresh process; PS5SX2
-	// goes back to its shelf the same way. Each place the app can be started from is tried in turn;
+	// process (MainWindow::EndEmulation says so), so a game after a Wii U game starts in a fresh
+	// process (main_ps5.cpp). Each place the app can be started from is tried in turn;
 	// returns only if none took, once a notification has said so.
 	void RestartToLibrary();
 	// At the app's start: whether the last restart (RestartToLibrary) is what started it. One that

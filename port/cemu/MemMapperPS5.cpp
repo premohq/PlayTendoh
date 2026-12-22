@@ -13,7 +13,8 @@
 // Mapping over a committed page would replace it with fresh memory, where Linux's mprotect keeps
 // its contents, so committed pages are tracked per reservation. As on Linux, freeing pages of a
 // reservation only takes their access away; their memory stays committed until the reservation
-// is released.
+// is released, or until the game ends (PS5Cemu_MemMapperTrim), as the launcher goes on in the
+// same process.
 
 #include "util/MemMapper/MemMapper.h"
 #include "../app/lang.h"
@@ -21,6 +22,7 @@
 #include "../ps5/log.h"
 #include "../ps5/notify.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <map>
@@ -39,12 +41,19 @@ namespace
 {
 	using MemMapper::PAGE_PERMISSION;
 
+	struct Backing
+	{
+		uintptr_t address;
+		off_t physical;
+		size_t size;
+	};
+
 	struct Reservation
 	{
 		uintptr_t base;
 		size_t size;
 		std::vector<uint8> pageAccess; // per kernel page: 0 reserved, else the committed protection | 0x80
-		std::vector<std::pair<off_t, size_t>> backing; // direct memory committed into it
+		std::vector<Backing> backing;  // direct memory committed into it
 	};
 
 	struct Allocation
@@ -198,10 +207,42 @@ void PS5Cemu_MemMapperUsage(size_t& committed, size_t& jit)
 	std::lock_guard lock(s_mutex);
 	committed = jit = 0;
 	for (const auto& [base, reservation] : s_reservations)
-		for (const auto& [physical, length] : reservation.backing)
-			committed += length;
+		for (const Backing& backing : reservation.backing)
+			committed += backing.size;
 	for (const auto& [address, allocation] : s_allocations)
 		(allocation.physical >= 0 ? committed : jit) += allocation.size;
+}
+
+// Once a game has ended (app/emulator.cpp): the direct memory of what Cemu has freed in its
+// reservations, the guest's memory and the recompiler's jump table, given back. The addresses stay
+// reserved, and are backed afresh when Cemu commits them again. Returns the bytes given back.
+size_t PS5Cemu_MemMapperTrim()
+{
+	std::lock_guard lock(s_mutex);
+	size_t freed = 0;
+	for (auto& [base, reservation] : s_reservations)
+	{
+		std::erase_if(reservation.backing, [&](const Backing& backing) {
+			const auto first = reservation.pageAccess.begin() + (backing.address - reservation.base) / ps5::kPageSize;
+			const auto last = first + backing.size / ps5::kPageSize;
+			if (std::any_of(first, last, [](uint8 access) { return access != kCommitted; }))
+				return false; // some of it is still in use
+			void* const at = reinterpret_cast<void*>(backing.address);
+			if (const int result = sceKernelMunmap(at, backing.size); result != 0)
+			{
+				ps5log::Line("[memmap] {:#x} bytes at {:#x} could not be given back ({:#x})", backing.size, backing.address, (uint32_t)result);
+				return false;
+			}
+			sceKernelReleaseDirectMemory(backing.physical, backing.size);
+			// reserved again, or something else could be mapped among the guest's addresses
+			if (!Reserve(at, backing.size, ps5::kPageSize))
+				ps5log::Line("[memmap] {:#x} bytes at {:#x} are not reserved again", backing.size, backing.address);
+			std::fill(first, last, (uint8)0);
+			freed += backing.size;
+			return true;
+		});
+	}
+	return freed;
 }
 
 namespace MemMapper
@@ -235,8 +276,8 @@ namespace MemMapper
 		if (it == s_reservations.end())
 			return;
 		sceKernelMunmap(baseAddr, it->second.size);
-		for (auto& [physical, length] : it->second.backing)
-			sceKernelReleaseDirectMemory(physical, length);
+		for (const Backing& backing : it->second.backing)
+			sceKernelReleaseDirectMemory(backing.physical, backing.size);
 		s_reservations.erase(it);
 	}
 
@@ -294,7 +335,7 @@ namespace MemMapper
 					off_t physical;
 					if (!MapDirect(runAddress + offset, chunk, protection, physical))
 						return nullptr;
-					r->backing.emplace_back(physical, chunk);
+					r->backing.push_back({runAddress + offset, physical, chunk});
 				}
 			}
 			else if (state != wanted && sceKernelMprotect(reinterpret_cast<void*>(runAddress), runSize, protection) != 0)

@@ -17,6 +17,7 @@
 #include "../ps5/display.h"
 #include "../ps5/kernel.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ps5/pad.h"
 
 #include "audio/IAudioAPI.h"
@@ -1023,7 +1024,10 @@ void PS5Cemu_RenderOverlay()
 	{
 		const uint64_t now = sceKernelGetProcessTime();
 		if (!s_fadeFrom)
+		{
 			s_fadeFrom = now;
+			ps5memory::LogFirstFrame("cemu");
+		}
 		if (const float since = (now - s_fadeFrom) / 1e6f; since < ps5menu::kLoadingFade)
 			DrawLoading(ps5menu::StartingStep(), -1, ps5menu::LoadingFadeAlpha(since));
 		else

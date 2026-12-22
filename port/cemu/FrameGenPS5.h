@@ -57,6 +57,8 @@ namespace ps5framegen
 	bool RecordGenerated(const Swap& swap);
 	// Records this frame as shown (kept by RecordGenerated) into image, left in PRESENT_SRC_KHR
 	void RecordReal(VkCommandBuffer commands, VkImage image);
+	// As Cemu's device goes (the game ended; the device is idle): its images and the generator with it
+	void End();
 }
 
 // The 3DS side's (patches/azahar, its RendererVulkan::RenderToWindow): at each picture Azahar draws for

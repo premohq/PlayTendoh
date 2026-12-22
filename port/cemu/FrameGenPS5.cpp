@@ -586,6 +586,14 @@ namespace ps5framegen
 		Move(commands, real, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_READ_BIT,
 			VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT);
 	}
+
+	void End()
+	{
+		if (s.active)
+			PS5Cemu_FrameGenActive(false, 1);
+		Release();
+		s = {}; // as before its first frame, for another game's
+	}
 }
 
 void AzaharPS5_FrameGen(VkInstance instance, VkDevice device, VkPhysicalDevice physical, VkCommandBuffer commands, VkImage image,

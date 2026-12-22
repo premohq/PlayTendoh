@@ -6,10 +6,10 @@
 //  3. the launcher until a game is chosen (frontend/shell.h), on the side last used;
 //  4. the game, on Cemu's or Azahar's Vulkan renderer, or melonDS's screens on VideoOut, with its side's
 //     settings and the game's own over them (frontend/settings.h, ForGame), until the in-game menu
-//     (touchpad + Options) asks for the library: a 3DS or DS game's emulator shuts down and the
-//     launcher shows again in this process; a Wii U game starts PS5-ECAM over (app/emulator.h,
-//     RestartToLibrary), as Cemu cannot let VideoOut go. A Switch game runs in Eden's own program
-//     instead (eden/eboot.bin, port/eden), which starts PS5-ECAM again on the Switch side when it ends.
+//     (touchpad + Options) asks for the library: the game's emulator shuts down and the launcher shows
+//     again in this process. After a Wii U game the next game starts PS5-ECAM over first (app/emulator.h,
+//     LoadExecApp), as Cemu cannot yet start a second one in a process. A Switch game runs in Eden's own
+//     program instead (eden/eboot.bin, port/eden), which starts PS5-ECAM again on the Switch side when it ends.
 
 #include "app/achievements.h"
 #include "app/catalog.h"
@@ -614,19 +614,10 @@ int main(int argc, char* argv[])
 	status.autoLaunchResume = tile.resume;
 	status.autoLaunchFrontend = tile.frontend && !tile.rom.empty();
 	status.reorganized = reorganized;
-	// after the game: the library, or for a tile's game (--exit-after-game) the PS5's home screen, as
-	// the in-game menus say (SetExitAfterGame, below)
-	auto afterGame = [&](const char* side) {
-		if (ps5esde::GameFromFrontend())
-			ps5esde::BackToFrontend(ps5settings::Load()); // EmulationStation's game: back to it
-		if (ps5emu::ExitAfterGame())
-			ps5emu::ExitApp();
-		RememberSide(side);
-		ps5emu::RestartToLibrary();
-	};
-	// A 3DS or DS game's emulator, shut down whole, gives way to the launcher in this process: no
-	// restart, which the PS5 has answered by closing the app instead (#60, #68). What the in-game menu
-	// saved is read again; the launcher opens on the game's side.
+	// A game's emulator, shut down whole, gives way to the launcher in this process: no restart, which
+	// the PS5 has answered by closing the app instead (#60, #68). What the in-game menu saved is read
+	// again; the launcher opens on the game's side. A tile's game (--exit-after-game) goes to the PS5's
+	// home screen, as the in-game menus say (SetExitAfterGame, below).
 	std::optional<ps5launcher::System> gameRan; // the emulator whose game ran in this process
 	// A game that ended: the minutes since the launcher started it (ps5catalog::Played) added to its play
 	// time, which the library and the game's page show
@@ -895,8 +886,13 @@ int main(int argc, char* argv[])
 		// renderer has always started (by --rom, as a home screen tile's); the same emulator's starts here
 		// again. Should the app not start again, the game starts here all the same
 		// (Artic Base's, from the 3DS on the network, is no game a library lists: it starts here)
-		if (gameRan && choice->system != *gameRan && choice->system != ps5launcher::System::Switch && !ps5retro::IsRetro((int)choice->system) &&
-			!ps5azahar::IsArtic(game.path.string()))
+		// After a Wii U game, every game that runs in this process: Cemu cannot start a second one, and
+		// what it leaves loaded is not the next emulator's
+		const bool inCore = ps5libretro::Plays((int)choice->system) && !game.path.empty() &&
+			settings.retro[ps5retro::Slot((int)choice->system)].retroBackend == 0;
+		if (gameRan && !ps5azahar::IsArtic(game.path.string()) && choice->system != ps5launcher::System::Switch &&
+			(*gameRan == ps5launcher::System::WiiU ? !ps5retro::IsRetro((int)choice->system) || inCore :
+													 choice->system != *gameRan && !ps5retro::IsRetro((int)choice->system)))
 		{
 			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendoh over for it", game.name,
 				ps5launcher::SideTitle(choice->system), ps5launcher::SideTitle(*gameRan));
@@ -905,6 +901,13 @@ int main(int argc, char* argv[])
 			if (choice->resume)
 				args.push_back("--resume");
 			ps5emu::LoadExecApp("eboot.bin", args, false);
+			if (*gameRan == ps5launcher::System::WiiU && choice->system == ps5launcher::System::WiiU)
+			{
+				ps5log::Line("[main] Playtendoh did not start again, and Cemu cannot start a second game: back to the launcher");
+				status.launchError = ps5lang::Tr("Playtendoh could not restart. Start it again from the home screen.");
+				settings.side = side;
+				continue;
+			}
 			ps5log::Line("[main] Playtendoh did not start again: {} starts in this process", game.name);
 		}
 		// a tile's game that closes the app after it: its in-game menu says so instead of the library (#48)
@@ -928,8 +931,7 @@ int main(int argc, char* argv[])
 		}
 
 		// (unless its Settings chose the second emulator, a program of its own: the NES's FCEUmm)
-		if (ps5libretro::Plays((int)choice->system) && !game.path.empty() &&
-			settings.retro[ps5retro::Slot((int)choice->system)].retroBackend == 0)
+		if (inCore)
 		{
 			// the side's libretro core, in this process as melonDS below: its picture on VideoOut at 59.94 Hz
 			const auto side = ps5launcher::SideName(choice->system);
@@ -1058,10 +1060,17 @@ int main(int argc, char* argv[])
 		ps5window::Initialize();
 		if (ps5emu::LaunchGame(launched, error))
 		{
-			ps5emu::RunGame();
+			const bool stopped = ps5emu::RunGame();
 			countPlayTime(ps5catalog::System::WiiU, game.titleId, game.name, std::time(nullptr));
-			afterGame("wiiu");
-			return 0;
+			if (!stopped)
+			{
+				// the app is being started over from the stop that took too long: this waits for it
+				RememberSide("wiiu");
+				ps5emu::RestartToLibrary();
+				return 0;
+			}
+			backInProcess(ps5launcher::System::WiiU);
+			continue;
 		}
 		ps5log::Line("[main] {} did not start: {}", game.name, error);
 		if (!ps5emu::RendererStarted())

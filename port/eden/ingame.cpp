@@ -8,6 +8,7 @@
 #include "../app/side_menu.h"
 #include "../app/tga.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ui/text.h"
 
 #include <imgui.h>
@@ -1017,7 +1018,10 @@ namespace ps5ingamenx
 	void EndLoading()
 	{
 		if (s_drawsLoading)
+		{
 			s_loadingEndedAt = Now();
+			ps5memory::LogFirstFrame("ingamenx");
+		}
 		s_loading = false;
 		s_drawsLoading = false;
 	}
