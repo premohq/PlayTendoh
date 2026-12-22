@@ -27,5 +27,5 @@ python3 -B "$root/tools/core-imports.py" --list "$work/imports.txt" generate "$w
     -I"${ECAM_LIBRETRO_INCLUDE:-$root/.deps/libretro/libretro-common/include}" \
     "$root/tools/tests/test-porpoise-core.cpp" "$root/port/retro/porpoise_core.cpp" "$root/port/retro/launch.cpp" \
     "$root/port/retro/library.cpp" "$root/port/frontend/settings.cpp" "$root/port/app/catalog.cpp" "$root/port/libretro/cores.cpp" \
-    "$root/port/ps5/core_loader.cpp" "$root/port/ps5/core_threads.cpp" "$work/imports.cpp" -ldl -o "$work/test"
+    "$root/port/ps5/core_play.cpp" "$root/port/ps5/core_loader.cpp" "$root/port/ps5/core_threads.cpp" "$work/imports.cpp" -ldl -o "$work/test"
 "$work/test" "$work"

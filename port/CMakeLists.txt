@@ -193,6 +193,8 @@ add_library(CemuPS5 STATIC
 	azahar/library.h
 	eden/controls.cpp
 	eden/eden.h
+	eden/eden_core.cpp
+	eden/eden_core.h
 	eden/extras.cpp
 	eden/extras.h
 	eden/save_transfer.cpp
@@ -277,6 +279,8 @@ add_library(CemuPS5 STATIC
 	frontend/sound.h
 	ps5/core_loader.cpp
 	ps5/core_loader.h
+	ps5/core_play.cpp
+	ps5/core_play.h
 	ps5/core_threads.cpp
 	"${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
 	ps5/crash.cpp
@@ -419,6 +423,7 @@ set_source_files_properties(
 	frontend/music.cpp
 	frontend/sound.cpp
 	ps5/core_loader.cpp
+	ps5/core_play.cpp
 	ps5/core_threads.cpp
 	"${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
 	ps5/display.cpp

@@ -135,20 +135,27 @@ namespace ps5eden
 		return args;
 	}
 
-	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame, std::string& error)
+	bool CanStart(const ps5emu::Game& game, std::string& error)
 	{
 		if (!Available())
 		{
 			error = ps5lang::Tr("This copy has no Switch emulator: eden/eboot.bin is missing.");
-			return;
+			return false;
 		}
 		// a network share (/net/...) is the launcher's own: Eden, a program of its own, cannot read it (#101)
 		if (ps5netfs::is_net(game.path.string()))
 		{
 			ps5log::Line("[switch] {} is on a network share, which Eden cannot read: {}", game.name, game.path.string());
 			error = ps5lang::Tr("Eden cannot read games on a network share. Copy this game to the PS5 or a USB drive to play it.");
-			return;
+			return false;
 		}
+		return true;
+	}
+
+	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame, std::string& error)
+	{
+		if (!CanStart(game, error))
+			return;
 		ps5log::Line("[switch] starting {} in Eden ({})", game.name, game.path.string());
 		if (forGame.nx.nxFrameGeneration)
 			ps5log::Line("[switch] frame generation: {} {}", LosslessFound() ? "Lossless Scaling, from" : "MihawkGen, no Lossless.dll at", LosslessFile());

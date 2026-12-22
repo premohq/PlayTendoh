@@ -25,6 +25,8 @@ namespace ps5eden
 	// The arguments a game starts with: its path, and the side's settings with the game's own over them
 	// (ps5settings::ForGame's), as Eden names them
 	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame);
+	// Whether Eden can be asked for this game at all: false with why
+	bool CanStart(const ps5emu::Game& game, std::string& error);
 	// Eden's program in place of this one, the game started at once. Returns only when it could not
 	// start, with why
 	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, bool exitAfterGame, std::string& error);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Porpoise's part for the host test of games in the app (tools/tests/test-porpoise-core.sh): a core file with its
-// interface (port/retro/runtime/playtendoh_core.h), which leaves behind what the real one does.
+// Porpoise's part for the host test of games in the app (tools/tests/test-porpoise-core.sh), and Eden's
+// (tools/tests/test-eden-core.sh): a core file with its interface (port/retro/runtime/playtendoh_core.h), which
+// leaves behind what the real one does.
 #include "retro/runtime/playtendoh_core.h"
 
 #include <cfenv>
@@ -13,6 +14,11 @@
 // the test's own, imported from it
 extern "C" void toy_event(int number, const char* what);
 
+// the variable its folder is in
+#ifndef TOY_FOLDER
+#define TOY_FOLDER "PORPOISE_APP_FOLDER"
+#endif
+
 namespace
 {
 	struct Object
@@ -22,7 +28,7 @@ namespace
 	// (read as the file loads, as Porpoise's paths are)
 	char s_folder[512];
 	const bool s_read = [] {
-		const char* const folder = getenv("PORPOISE_APP_FOLDER");
+		const char* const folder = getenv(TOY_FOLDER);
 		std::strncpy(s_folder, folder ? folder : "", sizeof(s_folder) - 1);
 		return true;
 	}();

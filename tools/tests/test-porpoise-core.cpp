@@ -74,7 +74,7 @@ int main(int argc, char** argv)
 {
 	if (argc != 2)
 		return 2;
-	using ps5porpoise::Played;
+	using ps5cores::Played;
 	const fs::path work = fs::canonical(argv[1]);
 	const fs::path app = work / "app", porpoise = app / "retro/porpoise", file = porpoise / "porpoise_core.so";
 	fs::create_directories(porpoise);
@@ -95,7 +95,7 @@ int main(int argc, char** argv)
 		return (work / name).string();
 	};
 	const std::string game = disc("Game.iso");
-	const ps5porpoise::CoreHost host = {
+	const ps5cores::Host host = {
 		[](const std::string& line) { Add(line); },
 		[] { Add("controllers taken"); },
 		[] { Add("controllers back"); },
