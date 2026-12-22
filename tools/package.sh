@@ -20,7 +20,8 @@
 #                                     without the comments that say where each string is from)
 #     assets/borders/                 the 3DS side's border pictures (PNG)
 #     eden/                           the Switch side's program, ProsperoEdenX (tools/build-eden.sh): its
-#                                     eboot.bin, which the launcher starts with LoadExec, its frame
+#                                     core file (eden_core.so), which the app plays itself, its
+#                                     eboot.bin, which the launcher starts with LoadExec without it, its frame
 #                                     generation's network, its Lapy helper (lapy.elf, its way to /data
 #                                     where no HEN answers), its licence and notices; not its own
 #                                     launcher's ui/, which the Switch side never opens
@@ -90,6 +91,7 @@ if ((!check)); then
     sdk=${RADV_SDK:-$vulkan/.deps/native/ps5-payload-sdk}
     stubs=(--stub "$PS5CEMU_BUILD/link/libSceAgc.so" --stub "$PS5CEMU_BUILD/link/libSceAgcDriver.so")
 fi
+stubs+=(--stub "$PS5CEMU_BUILD/link/libSceCommonDialog.so") # the PS5 keyboard's (tools/link.sh)
 "$tool" link --in "$elf" --out "$work/eboot.elf" --stub-dir "$sdk/target/lib" "${stubs[@]}" \
     --module-sdk 0x02000009 --companion-sdk 0x08050001 --file-name eboot.elf
 rm -rf "$app"

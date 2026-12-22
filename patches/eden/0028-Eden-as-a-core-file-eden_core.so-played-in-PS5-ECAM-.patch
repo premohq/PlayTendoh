@@ -1,0 +1,672 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:26:10 +0000
+Subject: [PATCH] Eden as a core file: eden_core.so, played in PS5-ECAM's own
+ process
+
+PS5-ECAM loads an emulator built as a core file into its own process, plays a game with it and unloads
+it (its port/ps5/core_play.h), so its library comes back without the app starting over. `make core`,
+after `make package`, builds Eden so (tools/build-core.sh): the program's own libraries, with the
+frontend's files compiled again under EDEN_CORE (headless/core.cmake) and linked as a shared object
+whose every other name is the app's (tools/link-core-native.sh). The program is as it was.
+
+- headless/core_entry.cpp: the interface (PS5-ECAM's port/retro/runtime/playtendoh_core.h); stdout and
+  stderr of the core's own, so the logs stay Eden's and the app's boot log the app's; and an end that
+  gives up what a program leaves to its process: the threads of static objects, the shared zero block,
+  the start-up trace's file.
+- Left to the app: filesystem access, the crash report (faults reach it past the fast memory handlers,
+  which chain to it), the heap, the Vulkan driver and the output's refresh rate. OpenGL and the
+  launcher are the program's alone (headless/core_no_opengl.c).
+- Its folder is the environment's EDEN_APP_FOLDER, as PS5-ECAM's process may have no /app0.
+- StopLimit::Stop: the watcher ends with the core. A stop that hangs still starts PS5-ECAM over.
+---
+ Makefile                      |   5 +-
+ headless/CMakeLists.txt       |   1 +
+ headless/boot_trace.h         |   8 ++
+ headless/core.cmake           |  36 ++++++++
+ headless/core_entry.cpp       | 167 ++++++++++++++++++++++++++++++++++
+ headless/core_no_opengl.c     |  39 ++++++++
+ headless/graphics.cpp         |   6 ++
+ headless/main.cpp             |  27 +++++-
+ headless/stop_limit.cpp       |  13 +++
+ headless/stop_limit.h         |   2 +
+ headless/storage_paths.h      |   3 +
+ src/memory_pages.cpp          |  14 +++
+ tools/build-core.sh           |  43 +++++++++
+ tools/link-core-native.sh     |  34 +++++++
+ tools/link-headless-native.sh |   2 +
+ 15 files changed, 398 insertions(+), 2 deletions(-)
+ create mode 100644 headless/core.cmake
+ create mode 100644 headless/core_entry.cpp
+ create mode 100644 headless/core_no_opengl.c
+ create mode 100644 tools/build-core.sh
+ create mode 100644 tools/link-core-native.sh
+
+diff --git a/Makefile b/Makefile
+index 00a8cad..3a2bdf7 100644
+--- a/Makefile
++++ b/Makefile
+@@ -20,7 +20,7 @@ PS5_PORT ?= 2121
+ PYTHON := python3 -B
+ RELEASE_APP := build/release/PPSA99008
+ 
+-.PHONY: help release package dev prepare deps deps-status toolchain test install clean distclean
++.PHONY: help release package core dev prepare deps deps-status toolchain test install clean distclean
+ 
+ help: ## List the targets and variables
+ 	@echo 'ProsperoEden build - make [target] [VARIABLE=value]'
+@@ -38,6 +38,9 @@ release: package ## Release files in dist/: ZIP, SHA256SUMS, release notes (defa
+ package: prepare ## Build the app as released: build/release/PPSA99008
+ 	bash tools/build-package.sh release
+ 
++core: ## Eden as a core file for PS5-ECAM's own process, after package: build/core/eden_core.so
++	bash tools/build-core.sh
++
+ dev: prepare ## Development build that boots DEV_TITLE: build/dev/PPSA99008
+ 	@[[ -n "$(DEV_TITLE)" ]] || { echo 'Set DEV_TITLE=<16-digit title ID> (or write it to .local/dev-profile-title)'; exit 2; }
+ 	bash tools/build-package.sh dev $(DEV_TITLE)
+diff --git a/headless/CMakeLists.txt b/headless/CMakeLists.txt
+index 982cb9f..c47d6b1 100644
+--- a/headless/CMakeLists.txt
++++ b/headless/CMakeLists.txt
+@@ -3579,3 +3579,4 @@ if(EDEN_DEV_VULKAN)
+     endif()
+     target_compile_definitions(eden-headless PRIVATE EDEN_DEV_VULKAN=1)
+ endif()
++include("${EDEN_PORT_DIR}/core.cmake")
+diff --git a/headless/boot_trace.h b/headless/boot_trace.h
+index 5726f7c..966f9c6 100644
+--- a/headless/boot_trace.h
++++ b/headless/boot_trace.h
+@@ -100,10 +100,12 @@ inline void Begin(const char* version, const char* build) {
+     unsigned int sdk = 0;
+     size_t size = sizeof(sdk);
+     const bool known = sysctlbyname("kern.sdk_version", &sdk, &size, nullptr, 0) == 0;
++#ifndef EDEN_CORE  // a core's faults are the app's crash report's from the start
+     struct sigaction action{};
+     action.sa_sigaction = detail::OnFatal;
+     action.sa_flags = SA_SIGINFO;
+     for (int signal : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) (void)sigaction(signal, &action, nullptr);
++#endif
+     // The sandbox's own folder: written synchronously, no thread. The previous run's trace is kept.
+     (void)std::rename("/download0/boot-trace.txt", "/download0/boot-trace.prev.txt");
+     detail::File() = open("/download0/boot-trace.txt", O_WRONLY | O_CREAT | O_TRUNC, 0666);
+@@ -111,6 +113,12 @@ inline void Begin(const char* version, const char* build) {
+          known ? "" : "unknown ", sdk, static_cast<int>(getpid()), static_cast<int>(getuid()), static_cast<int>(geteuid()));
+ }
+ 
++// The trace is done, its file closed: a core file's, before it is unloaded (core_entry.cpp).
++inline void End() {
++    if (detail::File() >= 0) close(detail::File());
++    detail::File() = -1;
++}
++
+ // The logs folder exists: the trace moves there and stays open, synced after every line.
+ inline void Ready(const std::string& logs_folder, bool filesystem_access) {
+     if (!filesystem_access) {
+diff --git a/headless/core.cmake b/headless/core.cmake
+new file mode 100644
+index 0000000..e402f07
+--- /dev/null
++++ b/headless/core.cmake
+@@ -0,0 +1,36 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Eden as a core file, for PS5-ECAM's own process (core_entry.cpp says what it is): the target
++# eden-core, linked by tools/link-core-native.sh into eden_core.so. The emulator's libraries are the
++# program's, already built position independent and with emulated TLS; only the frontend's own files are
++# compiled again, with EDEN_CORE. Nothing of the program changes, and `make core` builds it after the
++# program (tools/build-core.sh). It needs PS5-ECAM's port/ folder (ecam.cmake).
++if(NOT PS5_NATIVE OR NOT EDEN_PS5_OPENGL OR NOT EDEN_PS5_VULKAN OR NOT TARGET ecam_ingame OR
++   NOT EXISTS "${PS5ECAM_PORT}/retro/runtime/playtendoh_core.h")
++    return()
++endif()
++set(core_tools "${PS5ECAM_PORT}/../tools/core")  # its link script and its cores' own C++ runtime
++add_executable(eden-core EXCLUDE_FROM_ALL
++    "${EDEN_PORT_DIR}/core_entry.cpp" "${EDEN_PORT_DIR}/core_no_opengl.c"
++    "${EDEN_PORT_DIR}/main.cpp" "${EDEN_PORT_DIR}/graphics.cpp" "${EDEN_PORT_DIR}/performance.cpp"
++    "${EDEN_PORT_DIR}/stop_limit.cpp" "${EDEN_PORT_DIR}/system_keyboard.cpp"
++    "${EDEN_PORT_DIR}/multiplayer.cpp" "${PORT_ROOT}/src/lifecycle.c"
++    "${core_tools}/core_runtime.cpp")
++set_target_properties(eden-core PROPERTIES OUTPUT_NAME eden_core SUFFIX .so)
++# As the program's own files are compiled: its settings, headers and warnings.
++foreach(core_property COMPILE_DEFINITIONS COMPILE_OPTIONS INCLUDE_DIRECTORIES CXX_STANDARD CXX_STANDARD_REQUIRED)
++    get_target_property(core_value eden-headless ${core_property})
++    if(core_value)
++        set_property(TARGET eden-core PROPERTY ${core_property} "${core_value}")
++    endif()
++endforeach()
++target_compile_definitions(eden-core PRIVATE EDEN_CORE=1)
++target_include_directories(eden-core PRIVATE "${PS5ECAM_PORT}")
++# EGL and GL by their headers alone (core_no_opengl.c).
++target_include_directories(eden-core PRIVATE
++    $<TARGET_PROPERTY:PS5OpenGL::OpenGL,INTERFACE_INCLUDE_DIRECTORIES>)
++target_compile_definitions(eden-core PRIVATE
++    $<TARGET_PROPERTY:PS5OpenGL::OpenGL,INTERFACE_COMPILE_DEFINITIONS>)
++set_source_files_properties("${EDEN_PORT_DIR}/core_entry.cpp" PROPERTIES COMPILE_OPTIONS "-fno-builtin")
++target_link_libraries(eden-core PRIVATE core eden-pad ecam_ingame eden-metadata glad)
++set_property(TARGET eden-core APPEND PROPERTY LINK_DEPENDS
++    "${PORT_ROOT}/tools/link-core-native.sh" "${PORT_ROOT}/tools/link-headless-native.sh" "${core_tools}/ps5-core.ld")
+diff --git a/headless/core_entry.cpp b/headless/core_entry.cpp
+new file mode 100644
+index 0000000..715b90a
+--- /dev/null
++++ b/headless/core_entry.cpp
+@@ -0,0 +1,167 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Eden as a core file (headless/core.cmake, tools/build-core.sh): eden_core.so, which Playtendoh
++// loads into its own process, plays a game with and unloads, in place of starting this program with
++// LoadExec (docs/ROADMAP.md there, Next: every emulator in the app). The interface is every core
++// file's of the app's (its port/retro/runtime/playtendoh_core.h), the arguments are the ones the
++// program is started with, and what became of the game is in the same result file (ingame.h).
++//
++// What a program of its own has and this has not: the app's Vulkan driver, heap and crash report
++// serve it, its filesystem access is the app's, and it has no OpenGL and no launcher. Its own folder
++// (the app's eden/) is the environment's EDEN_APP_FOLDER, set before the file is loaded.
++#include <cstdarg>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <exception>
++#include <string>
++#include <string_view>
++
++#include "boot_trace.h"
++#include "crash_report.h"
++#include "diagnostics.h"
++#include "stop_limit.h"
++#include "common/logging.h"
++#include "retro/runtime/playtendoh_core.h"
++#include "vulkan/vulkan_core.h"
++
++int EdenMain(int argc, char** argv);  // main.cpp
++namespace Common {
++void ReleaseSharedZeroes() noexcept;  // src/memory_pages.cpp
++}
++namespace Eden::Multiplayer {
++class RoomClient;
++}
++
++namespace {
++const PlaytendohHost* host = nullptr;
++char failure[512];  // no std::string: read once the core's static objects are gone
++bool pictured = false;
++
++FILE* Nowhere() {
++    FILE* const stream = std::fopen("/dev/null", "w");
++    if (stream) std::setvbuf(stream, nullptr, _IONBF, 0);
++    return stream;
++}
++} // namespace
++
++// The core's own stdout and stderr. The program sends both to its log files (main.cpp, freopen), and
++// in the app they are the app's: its boot log hears the driver there. So the names the C library's
++// macros stand for are defined here, and everything this file links writes to these. They go nowhere
++// until main opens the logs, before the first static object is made (libc++'s std::cout keeps the
++// stream it finds), and are closed as the core is unloaded, after the last object that could write.
++extern "C" {
++FILE* __stdoutp = nullptr;
++FILE* __stderrp = nullptr;
++}
++__attribute__((constructor(101))) static void OpenStreams() {
++    __stdoutp = Nowhere();
++    __stderrp = Nowhere();
++}
++__attribute__((destructor)) static void CloseStreams() {
++    if (__stdoutp) std::fclose(__stdoutp);
++    if (__stderrp) std::fclose(__stderrp);
++    __stdoutp = __stderrp = nullptr;
++}
++
++extern "C" {
++// The calls that write to stdout without naming it (this file is built with -fno-builtin).
++int vprintf(const char* format, va_list arguments) { return std::vfprintf(__stdoutp, format, arguments); }
++int printf(const char* format, ...) {
++    va_list arguments;
++    va_start(arguments, format);
++    const int written = std::vfprintf(__stdoutp, format, arguments);
++    va_end(arguments);
++    return written;
++}
++int puts(const char* line) { return std::fputs(line, __stdoutp) < 0 ? EOF : std::fputc('\n', __stdoutp); }
++int putchar(int character) { return std::fputc(character, __stdoutp); }
++// No terminal here, as the program says itself (update_check/console_curl.c): FFmpeg's log asks.
++int isatty(int) { return 0; }
++
++// The app's Vulkan driver, by the name its table has it under (Eden's loader asks for the usual one).
++VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vk_icdGetInstanceProcAddr(VkInstance, const char*);
++VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char* name) {
++    return vk_icdGetInstanceProcAddr(instance, name);
++}
++
++// The program's heap (headless/heap_arenas.inc) is not here: the app's is. What asks it how it does
++// is told nothing.
++void ps5_opengl_heap_snapshot(const char*, unsigned) {}
++std::size_t eden_heap_committed(void) { return 0; }
++std::size_t eden_heap_large_held(unsigned* blocks) {
++    if (blocks) *blocks = 0;
++    return 0;
++}
++
++// Where a block goes in the pool the GPU shares is the program's care (src/direct_memory.c): here the
++// system places them, as it does the app's.
++std::int64_t sceKernelGetDirectMemorySize(void);
++int sceKernelAllocateDirectMemory(std::int64_t, std::int64_t, std::size_t, std::size_t, int, std::int64_t*);
++int eden_direct_low(std::size_t size, std::size_t alignment, int type, std::int64_t* start) {
++    return sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), size, alignment, type, start);
++}
++int eden_direct_high(std::size_t size, std::size_t alignment, int type, std::int64_t* start) {
++    return eden_direct_low(size, alignment, type, start);
++}
++
++void eden_set_host_eboot(const char* eboot);  // src/lifecycle.c
++void __cxa_finalize(void* dso);  // the core's own list (the app's tools/core/core_runtime.cpp)
++}
++
++// ProsperoEden's launcher, which a core never opens: the app always says which game.
++std::string SelectProsperoEdenGame(Eden::Multiplayer::RoomClient&, const std::string&) { return {}; }
++
++namespace Eden {
++// graphics.cpp: the game's first picture is on its way to the screen
++void CoreFirstPicture() noexcept {
++    if (host && !pictured) host->first_picture();
++    pictured = true;
++}
++} // namespace Eden
++
++// crash_report.cpp's, whose place the app's own crash report has: it names this core and where in it.
++namespace Eden::Crash {
++Last TakeLast(const std::string&, const std::string&) { return {}; }
++void Install(const std::string&, const char*, bool) {}
++void SetSession(const std::string& text, bool) noexcept {
++    if (host) host->log(("Eden: " + text).c_str());
++}
++void Fail(const char* reason) noexcept {
++    if (host) host->log((std::string("Eden cannot go on: ") + (reason ? reason : "no reason given")).c_str());
++    std::abort();
++}
++} // namespace Eden::Crash
++
++extern "C" __attribute__((visibility("default"))) int playtendoh_core_version(void) { return PLAYTENDOH_CORE_VERSION; }
++extern "C" __attribute__((visibility("default"))) const char* playtendoh_core_error(void) { return failure; }
++
++extern "C" __attribute__((visibility("default"))) int playtendoh_core_run(const PlaytendohHost* services, int argc, char** argv) {
++    if (!services || services->version != PLAYTENDOH_CORE_VERSION || !__stdoutp || !__stderrp) {
++        std::snprintf(failure, sizeof(failure), "Eden's log could not be opened.");
++        return 2;
++    }
++    host = services;
++    int status = 1;
++    try {
++        status = EdenMain(argc, argv);
++    } catch (const std::exception& error) {
++        std::snprintf(failure, sizeof(failure), "%s", error.what());
++        status = 2;
++    }
++    Eden::BootTrace::End();
++    // (main's own copy of the app's eboot, for the stop's limit, is one of the objects that go)
++    for (int i = 1; i + 1 < argc; ++i)
++        if (argv[i] && std::string_view{argv[i]} == "--return") eden_set_host_eboot(argv[i + 1]);
++    // Everything this file keeps for as long as it is loaded goes now, not as it is unloaded: the
++    // threads its static objects hold (the texture decoders', the log's) end with them, and the app
++    // unloads a core only once its threads have. A teardown that hangs is under the stop's limit, as
++    // the game's own was.
++    Eden::StopLimit::End();
++    Eden::StopLimit::Begin();
++    Common::Log::Stop();
++    __cxa_finalize(nullptr);
++    Common::ReleaseSharedZeroes();
++    Eden::StopLimit::Stop();
++    host = nullptr;
++    return status;
++}
+diff --git a/headless/core_no_opengl.c b/headless/core_no_opengl.c
+new file mode 100644
+index 0000000..4942fa9
+--- /dev/null
++++ b/headless/core_no_opengl.c
+@@ -0,0 +1,39 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// The core file has no OpenGL (core_entry.cpp): Eden's window and its OpenGL renderer still name these,
++// and no core session calls them (main.cpp plays every game on Vulkan). Each says there is nothing here,
++// so a call that came all the same ends as it does where a display refuses OpenGL.
++#include <EGL/egl.h>
++#include <EGL/eglext.h>
++#include <ps5_opengl_display_modes.h>
++
++EGLint eglGetError(void) { return EGL_NOT_INITIALIZED; }
++EGLDisplay eglGetDisplay(EGLNativeDisplayType id) { return (void)id, EGL_NO_DISPLAY; }
++EGLBoolean eglInitialize(EGLDisplay display, EGLint *major, EGLint *minor) { return (void)display, (void)major, (void)minor, EGL_FALSE; }
++EGLBoolean eglTerminate(EGLDisplay display) { return (void)display, EGL_FALSE; }
++EGLBoolean eglBindAPI(EGLenum api) { return (void)api, EGL_FALSE; }
++EGLBoolean eglChooseConfig(EGLDisplay display, const EGLint *attributes, EGLConfig *configs, EGLint size, EGLint *count) {
++    return (void)display, (void)attributes, (void)configs, (void)size, (void)count, EGL_FALSE;
++}
++EGLContext eglCreateContext(EGLDisplay display, EGLConfig config, EGLContext share, const EGLint *attributes) {
++    return (void)display, (void)config, (void)share, (void)attributes, EGL_NO_CONTEXT;
++}
++EGLBoolean eglDestroyContext(EGLDisplay display, EGLContext context) { return (void)display, (void)context, EGL_FALSE; }
++EGLContext eglGetCurrentContext(void) { return EGL_NO_CONTEXT; }
++EGLBoolean eglMakeCurrent(EGLDisplay display, EGLSurface draw, EGLSurface read, EGLContext context) {
++    return (void)display, (void)draw, (void)read, (void)context, EGL_FALSE;
++}
++EGLSurface eglCreateWindowSurface(EGLDisplay display, EGLConfig config, EGLNativeWindowType window, const EGLint *attributes) {
++    return (void)display, (void)config, (void)window, (void)attributes, EGL_NO_SURFACE;
++}
++EGLBoolean eglDestroySurface(EGLDisplay display, EGLSurface surface) { return (void)display, (void)surface, EGL_FALSE; }
++EGLBoolean eglQuerySurface(EGLDisplay display, EGLSurface surface, EGLint attribute, EGLint *value) {
++    return (void)display, (void)surface, (void)attribute, (void)value, EGL_FALSE;
++}
++EGLBoolean eglSwapInterval(EGLDisplay display, EGLint interval) { return (void)display, (void)interval, EGL_FALSE; }
++EGLBoolean eglSwapBuffers(EGLDisplay display, EGLSurface surface) { return (void)display, (void)surface, EGL_FALSE; }
++__eglMustCastToProperFunctionPointerType eglGetProcAddress(const char *name) { return (void)name, (void (*)(void))0; }
++EGLBoolean eglSetDisplayModePS5(EGLDisplay display, EGLint width, EGLint height) { return (void)display, (void)width, (void)height, EGL_FALSE; }
++EGLBoolean eglSetDisplayRefreshPS5(EGLDisplay display, EGLint hertz) { return (void)display, (void)hertz, EGL_FALSE; }
++EGLBoolean eglGetDisplayModePS5(EGLDisplay display, EGLint *width, EGLint *height, EGLint *hertz) {
++    return (void)display, (void)width, (void)height, (void)hertz, EGL_FALSE;
++}
+diff --git a/headless/graphics.cpp b/headless/graphics.cpp
+index 75f442f..3fa2c18 100644
+--- a/headless/graphics.cpp
++++ b/headless/graphics.cpp
+@@ -42,6 +42,9 @@ extern "C" void eden_glapi_tls_context_init() __asm__("_ZTH23_mesa_glapi_tls_Con
+ extern "C" void eden_glapi_tls_context_init() {}
+ #ifdef PS5_NATIVE
+ extern "C" int sceSystemServiceHideSplashScreen(void);
++#ifdef EDEN_CORE
++namespace Eden { void CoreFirstPicture() noexcept; }
++#endif
+ #endif
+ 
+ #ifdef EDEN_ECAM
+@@ -865,6 +868,9 @@ void GraphicsWindow::OnFrameDisplayed() {
+     }
+     if (!first_frame_reported) {
+         first_frame_reported = true;
++#ifdef EDEN_CORE
++        Eden::CoreFirstPicture();  // core_entry.cpp: the app is told
++#endif
+         const auto mono_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+             std::chrono::steady_clock::now().time_since_epoch()).count();
+         std::printf("EDEN_STAGE backend=%s phase=first_frame_callback mono_ns=%lld\n",
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 470f720..b458931 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -479,7 +479,12 @@ static void UpdateGrips(Core::System& system, Eden::Pad& pad) {
+     }
+ }
+ 
++#ifdef EDEN_CORE
++// The same program as a core file, in Playtendoh's own process (core_entry.cpp).
++int EdenMain(int argc, char** argv) {
++#else
+ int main(int argc, char** argv) {
++#endif
+     try {
+         std::FILE* report = stdout;
+         SCOPE_EXIT { if (report != stdout) std::fclose(report); };
+@@ -494,6 +499,10 @@ int main(int argc, char** argv) {
+         // The PS5 keyboard's module, for a game's text entry: asked for before anything else
+         // changes what the app may load (system_keyboard.h).
+         Eden::BootTrace::Line("PS5 keyboard module: %#x", static_cast<unsigned>(Eden::PrepareSystemKeyboard()));
++#ifdef EDEN_CORE
++        // Playtendoh's own process, which has its access already: it lists no game without it.
++        Eden::FilesystemAccessStatus() = 0;
++#else
+         // The packaged Lapy helper is in this program's folder, PS5-ECAM's eden/ (its
+         // tools/build-eden.sh), and /app0 is the app's: else where a ProsperoEden of its own has it.
+         const char* const lapy_helper = access("/app0/eden/lapy.elf", R_OK) == 0 ? "/app0/eden/lapy.elf" : "/app0/lapy.elf";
+@@ -524,6 +533,7 @@ int main(int argc, char** argv) {
+         // root, which may set its group.
+         if (getegid() != getgid() && setegid(getgid()) != 0)
+             Eden::Report("filesystem access", "Could not match the effective group; RADV's disk cache stays off");
++#endif
+         if (Eden::FilesystemAccess()) {
+             MigrateSandboxData();
+             MoveGameFilesOutOfTheApp();
+@@ -552,7 +562,11 @@ int main(int argc, char** argv) {
+             !std::freopen(Eden::LogFile("heap.log").c_str(), "w", stdout)) return 2;
+         // Console storage writes take ~25 ms each; a background thread writes both streams out,
+         // unless Settings > Diagnostics asks for every line at once (to find a crash).
++#ifdef EDEN_CORE
++        Eden::LogFlusher log_flusher;  // its thread ends with the game: the core is unloaded after it
++#else
+         static Eden::LogFlusher log_flusher;
++#endif
+         if (!log_flusher.Start(Eden::LoadPreferences().immediate_logs)) return 2;
+         Eden::Crash::Install(Eden::LogsDir(), Eden::kAppVersion, last_crash.restarted);
+         Eden::BootTrace::Ready(Eden::LogsDir(), Eden::FilesystemAccess());
+@@ -587,7 +601,11 @@ int main(int argc, char** argv) {
+             // The ids too: Mesa's disk cache turned itself off when the effective and real ids differed
+             // (no longer: tools/patch-radv-disk-cache.py).
+             const std::string access = "status=" + std::to_string(Eden::FilesystemAccessStatus()) +
++#ifdef EDEN_CORE
++                " elevation=the app's"
++#else
+                 " elevation=" + elevation::path() +
++#endif
+                 " app=" + Eden::AppDir() + " data=" + Eden::UserDir() + " game_files=" + Eden::AssetsDir() +
+                 " uid=" + std::to_string(getuid()) + "/" + std::to_string(geteuid()) +
+                 " gid=" + std::to_string(getgid()) + "/" + std::to_string(getegid());
+@@ -787,7 +805,7 @@ int main(int argc, char** argv) {
+ #endif
+         std::string selected_game;
+         Eden::Crash::SetSession("launcher", false);
+-#ifdef PS5_NATIVE
++#if defined(PS5_NATIVE) && !defined(EDEN_CORE)  // the app's driver keeps the output open, and the app sets its rate
+         // A Vulkan session at 120 Hz handed the output back at 60 Hz as it closed; the launcher
+         // opens it once the display has had time to follow (display_refresh.h).
+         if (Eden::Display::settle.exchange(false)) {
+@@ -928,6 +946,13 @@ int main(int argc, char** argv) {
+             game_video.renderer >= 0 ?
+             (game_video.renderer == 0 ? Eden::GraphicsBackend::OpenGL : Eden::GraphicsBackend::Vulkan) :
+             Eden::LoadPreferences().backend;
++#elif defined(EDEN_CORE)
++        // The app's Vulkan driver is the one a core has: OpenGL is the program's alone.
++        const auto game_video = Eden::LoadGameSettings(eden_game_title_id(selected_game.c_str()));
++        constexpr auto backend = Eden::GraphicsBackend::Vulkan;
++        if (game_video.renderer == 0 || (game_video.renderer < 0 && Eden::LoadPreferences().backend == Eden::GraphicsBackend::OpenGL))
++            Eden::Report("launch", "OpenGL was chosen in ProsperoEden: in the app games play on Vulkan");
++        setenv("PS5VK_QUIET_LOG", "1", 1);
+ #else
+         // Library > Game settings take precedence over Settings > Video.
+         const auto game_video = Eden::LoadGameSettings(eden_game_title_id(selected_game.c_str()));
+diff --git a/headless/stop_limit.cpp b/headless/stop_limit.cpp
+index 112dfdd..4b1f74c 100644
+--- a/headless/stop_limit.cpp
++++ b/headless/stop_limit.cpp
+@@ -19,6 +19,7 @@ struct State {
+     std::condition_variable wake;
+     bool watching = false;
+     bool armed = false;
++    bool ending = false;
+     std::chrono::steady_clock::time_point deadline;
+     std::chrono::milliseconds limit = kLimit;
+     void (*at_limit)() noexcept = nullptr;
+@@ -34,6 +35,10 @@ void Watch() {
+     State& s = state();
+     std::unique_lock lock(s.mutex);
+     for (;;) {
++        if (s.ending) {
++            s.watching = false;
++            return;
++        }
+         if (!s.armed) {
+             s.wake.wait(lock);
+             continue;
+@@ -90,6 +95,14 @@ void End() noexcept {
+     s.wake.notify_all();
+ }
+ 
++void Stop() noexcept {
++    State& s = state();
++    std::lock_guard lock(s.mutex);
++    s.armed = false;
++    s.ending = true;
++    s.wake.notify_all();
++}
++
+ void RestartNow() noexcept {
+ #ifdef PS5_NATIVE
+     // No stdio here: a thread that is stuck in the stop may hold one of its locks.
+diff --git a/headless/stop_limit.h b/headless/stop_limit.h
+index 4cd0ad1..a83929d 100644
+--- a/headless/stop_limit.h
++++ b/headless/stop_limit.h
+@@ -31,6 +31,8 @@ void Extend(std::chrono::milliseconds more) noexcept;
+ inline constexpr std::chrono::seconds kTeardown{30};
+ // The game is gone and the app carries on: called before every launcher and every next game.
+ void End() noexcept;
++// The watcher ends: a core file is unloaded once its threads have (core_entry.cpp).
++void Stop() noexcept;
+ // What happens at the limit, at once (development check of the restart itself).
+ void RestartNow() noexcept;
+ // Checks only: another action at the limit, and another limit.
+diff --git a/headless/storage_paths.h b/headless/storage_paths.h
+index e86e948..17d2424 100644
+--- a/headless/storage_paths.h
++++ b/headless/storage_paths.h
+@@ -15,6 +15,7 @@
+ #pragma once
+ #include "ecam_layout.h"
+ #include <cstdio>
++#include <cstdlib>
+ #include <string>
+ #include <string_view>
+ #include <sys/stat.h>
+@@ -72,6 +73,8 @@ inline constexpr const char* kMountedAppDir = "/system_ex/app/PPSA99360/eden";
+ // /data/homebrew may hold nothing or an older copy.
+ inline const std::string& AppDir() {
+     static const std::string directory = [] {
++        // As a core file: the app says where its eden/ is (core_entry.cpp).
++        if (const char* folder = std::getenv("EDEN_APP_FOLDER"); folder && *folder) return std::string{folder};
+         if (!FilesystemAccess()) return std::string{"/app0/eden"};
+         for (const char* candidate : {"/app0/eden", kMountedAppDir, kInstallDir, "/mnt/sandbox/PPSA99360_000/app0/eden"})
+             if (FileExists(std::string{candidate} + "/eboot.bin")) return std::string{candidate};
+diff --git a/src/memory_pages.cpp b/src/memory_pages.cpp
+index 07b7b43..f7e6723 100644
+--- a/src/memory_pages.cpp
++++ b/src/memory_pages.cpp
+@@ -468,6 +468,20 @@ bool SparseTablesAvailable() noexcept {
+     return SparseAvailable();
+ }
+ 
++// The one block this file keeps for good, the shared zeroes, given back: for a core file, which is
++// unloaded after its game and would leave 2 MiB taken each time (headless/core_entry.cpp). Left alone
++// while a range still shows it.
++void ReleaseSharedZeroes() noexcept {
++    const std::lock_guard lock{sparse_mutex};
++    for (const auto& range : sparse_ranges)
++        if (range.begin.load(std::memory_order_relaxed) != 0) return;
++#ifdef PS5_NATIVE
++    if (zero_block >= 0) (void)sceKernelReleaseDirectMemory(zero_block, SparseSlot);
++    zero_block = -1;
++#endif
++    sparse_state.store(0, std::memory_order_release);
++}
++
+ namespace {
+ // A sparse range of `size` bytes: every slot reads as zeroes until CommitSparsePage gives it a
+ // block of its own. Null when the size is too small for one or the platform refuses.
+diff --git a/tools/build-core.sh b/tools/build-core.sh
+new file mode 100644
+index 0000000..36e9128
+--- /dev/null
++++ b/tools/build-core.sh
+@@ -0,0 +1,43 @@
++#!/usr/bin/env bash
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Eden as a core file: build/core/eden_core.so, which PS5-ECAM loads into its own process and plays
++# instead of starting this program (headless/core_entry.cpp). After tools/build-package.sh release, whose
++# compiled libraries it links; it needs PS5ECAM_PORT, PS5-ECAM's port/ folder, as that build did. The
++# unstripped file, for the app's crash reports, stays beside it as eden_core.full.so.
++set -euo pipefail
++export PATH=${EDEN_HOST_PATH:+$EDEN_HOST_PATH:}/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
++cd "$root"
++: "${PS5ECAM_PORT:?set it to the port/ folder of PS5-ECAM}"
++jobs=${EDEN_BUILD_JOBS:-$(nproc)}
++[[ "$jobs" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid EDEN_BUILD_JOBS: $jobs" >&2; exit 1; }
++scratch=$(cat .local/headless-cache)
++[[ -f $scratch/native-local/build.ninja ]] || { echo "error: no build in $scratch; run make package first" >&2; exit 2; }
++# the same build folder, with the environment its toolchain file reads
++export PS5_PAYLOAD_SDK="$scratch/sdk" EDEN_NATIVE_C_DEPS="$scratch/cdeps"
++export PKG_CONFIG_LIBDIR="$scratch/empty-pkgconfig" PKG_CONFIG_PATH=
++cmake --build "$scratch/native-local" --target eden-core -j "$jobs"
++
++out=$root/build/core
++mkdir -p "$out"
++cp "$scratch/native-local/bin/eden_core.so" "$out/eden_core.full.so"
++objcopy=$(command -v llvm-objcopy-18 || command -v llvm-objcopy)
++"$objcopy" --remove-section=.symtab --remove-section=.strtab "$out/eden_core.full.so" "$out/eden_core.so"
++python3 -B - "$out/eden_core.so" <<'PY'
++# What PS5-ECAM's loader takes, checked here rather than on a console: FreeBSD's ABI, no PT_TLS, the
++# three exports. Its imports are the app's to check (its tools/core-imports.py check).
++import struct, subprocess, sys
++path = sys.argv[1]
++data = open(path, 'rb').read()
++assert data[:8] == b'\x7fELF\x02\x01\x01\x09', 'not ELF64 for the FreeBSD ABI'
++headers, size, count = struct.unpack_from('<Q', data, 32)[0], *struct.unpack_from('<HH', data, 54)
++kinds = [struct.unpack_from('<I', data, headers + i * size)[0] for i in range(count)]
++assert 7 not in kinds, 'it has a PT_TLS segment: something was built without emulated TLS'
++symbols = subprocess.run(['readelf', '--dyn-syms', '-W', path], check=True, capture_output=True, text=True).stdout
++rows = [line.split() for line in symbols.splitlines()]
++rows = [row for row in rows if len(row) >= 8 and row[0].endswith(':')]
++exported = {row[7] for row in rows if row[6] != 'UND' and row[4] == 'GLOBAL'}
++assert exported == {'playtendoh_core_version', 'playtendoh_core_run', 'playtendoh_core_error'}, exported
++imports = sum(row[6] == 'UND' for row in rows)
++print(f'== Built {path}: {len(data)} bytes, {imports} imports')
++PY
+diff --git a/tools/link-core-native.sh b/tools/link-core-native.sh
+new file mode 100644
+index 0000000..5bf2656
+--- /dev/null
++++ b/tools/link-core-native.sh
+@@ -0,0 +1,34 @@
++#!/usr/bin/env bash
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Links Eden as a core file (headless/core.cmake): eden_core.so, an ELF64 shared object laid out for
++# PS5-ECAM's loader by its own link script (PS5ECAM_PORT/../tools/core/ps5-core.ld), with its own copy of
++# the C++ library and every other name left to the app, which binds it (its tools/core-imports.py). Left out
++# of the program's link: the CRT, the heap, direct memory's wraps, the unwinder, the Vulkan driver, OpenGL,
++# and the system's libraries by name, all of which the app has.
++#   called by CMake through tools/link-headless-native.sh: OUTPUT ARGUMENTS...
++set -euo pipefail
++root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
++output=$1
++shift
++sdk=${PS5_PAYLOAD_SDK:?}
++layout=${PS5ECAM_PORT:?the port/ folder of PS5-ECAM}/../tools/core/ps5-core.ld
++libraries=()
++for argument in "$@"; do
++    case "$argument" in
++        -Xlinker|-pthread|-l*) ;;
++        */libvulkan_radeon.ps5.a|*/libps5_opengl*.a) ;;
++        *.so) ;;  # the system's modules: the app's to load
++        -Wl,-rpath*) ;;  # the build's own folders, which are nothing on a console
++        -Wl,*) IFS=, read -r -a flags <<< "${argument#-Wl,}"; libraries+=("${flags[@]}") ;;
++        *) libraries+=("$argument") ;;
++    esac
++done
++exports=$(dirname -- "$output")/eden_core.map
++echo '{ global: playtendoh_core_version; playtendoh_core_run; playtendoh_core_error; local: *; };' > "$exports"
++# (not the SDK's prospero-lld, which only links programs: it asks for -pie)
++lld=$(command -v ld.lld-18 || command -v ld.lld)
++"$lld" -m elf_x86_64_fbsd -shared -T "$layout" --build-id=sha1 \
++    -z max-page-size=0x4000 -z now -z undefs -mllvm -emulated-tls --no-dependent-libraries \
++    --eh-frame-hdr --gc-sections --version-script "$exports" --exclude-libs=ALL \
++    --error-limit=0 -Map="$output.link.map" -o "$output" --start-group "${libraries[@]}" \
++    "$sdk/target/lib/libc++.a" "$sdk/target/lib/libc++abi.a" --end-group
+diff --git a/tools/link-headless-native.sh b/tools/link-headless-native.sh
+index 73e1fad..743c5e7 100644
+--- a/tools/link-headless-native.sh
++++ b/tools/link-headless-native.sh
+@@ -6,6 +6,8 @@ template="$root/../ps5-native-app-boilerplate"
+ sdk="$PS5_PAYLOAD_SDK"
+ output=$1
+ shift
++# The same rule links every executable target: Eden as a core file has a link of its own.
++[[ ${output##*/} != eden_core.so ]] || exec bash "$root/tools/link-core-native.sh" "$output" "$@"
+ libraries=()
+ radv_archive=""
+ for argument in "$@"; do

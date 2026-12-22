@@ -95,7 +95,7 @@ python3 tools/symbolize-crash.py dist/ps5cemu-v3.0.0.elf boot.log
 - Boost, pugixml, libzip, glslang and RapidJSON
 - Mihawk's PS5_Mesa, PS5_Vulkan and payload SDK fork
 - compiler-rt's emulated TLS and CPU-model builtins
-- ProsperoEdenX, the Switch side's program (`make eden` builds it)
+- ProsperoEdenX, the Switch side's program and its core file, `eden_core.so` (`make eden` builds both)
 - EglantinePS5 at its `tools/deps.json` pin, built as the Switch 2 side's child runtime (`make eglantine`, in
   `.deps/eglantine` with its own inputs beside it)
 
@@ -115,7 +115,11 @@ as the recipe configures its release, and that build is the one the app links:
   (`gpuWaitSleepUs`), and fence status without a clock read. Neither changes anything unless the
   app asks. 0010: the display gets up to 2.5 seconds to settle at 119.88 Hz before the driver goes
   back to 59.94 Hz; right after the change its vblanks come irregularly, and a TV that does refresh
-  at 120 Hz was measured too slow (#103).
+  at 120 Hz was measured too slow (#103). 0011-0014 are ProsperoEden's own fixes to the same driver,
+  which the Switch's games need now that they can play in the app: a dropped geometry shader draw no
+  longer reads address 0 (a hang), long runs of transfers are split as draws are, a refused shader
+  builds no pipeline instead of crashing, and the shader cache is on whatever ids the HEN left the app.
+  They change the driver's build id, so every game compiles its shaders once more after the update.
 - `RADV_PATCHES=0004,0006`: those patches, by number; `RADV_PATCHES=all`: the earlier experiments,
   0001-0007, for [DRIVER-PERFORMANCE.md](DRIVER-PERFORMANCE.md)'s first A/B runs (0008 and 0009
   replace parts of 0001-0003 and do not apply over them); `RADV_PATCHES=` (empty): the recipe's

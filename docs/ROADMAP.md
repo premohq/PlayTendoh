@@ -609,12 +609,23 @@ are written (22 December 2026) and pass their PC tests; none has run on a consol
    on a console: the library after a game (the boot log says `back to the library in this process, on
    the Wii U side`, and the two `[memory]` lines how much came back), then each kind of game after it.
 4. **The Switch** (L): ProsperoEdenX builds Eden as a core file as well as its program (a `make core`
-   beside its package), with a small C interface (start a game with its settings, run, stop, and the
-   in-game menu's actions) in place of `headless/main.cpp`'s loop; changes in premohq/ProsperoEdenX.
-   Its fault handler for fast memory is chained with the app's crash handler, not put in its place.
-   The app's side keeps `port/eden/ingame.cpp` and its settings, now called directly: no session file,
-   argument file or `colour.` lines (`port/app/menu_theme.h` goes). The 10 s stop limit stays: past it
-   the app starts over on the Switch side, as Eden's program does now.
+   beside its package), with the interface every core file has (step 2's). Its fault handler for fast
+   memory is chained with the app's crash handler, not put in its place. The 10 s stop limit stays: past
+   it the app starts over on the Switch side, as Eden's program does now. **Written:** in `patches/eden`
+   0028, `headless/core_entry.cpp`, `core.cmake` and `tools/build-core.sh`: the program's own frontend
+   compiled again without what the app has (the driver, the heap, filesystem access, the crash report,
+   OpenGL and the launcher), which ends with every thread, table and stream given up; in the app,
+   `port/eden/eden_core.h`, over `port/ps5/core_play.h`, which Porpoise's side now uses too. The session
+   file, the arguments and the result file stay for now, as the program takes them: one way in for both
+   until the program goes (step 6), and then `port/app/menu_theme.h` can. ProsperoEden's driver fixes are
+   the app's too (`patches/mesa` 0011-0014). The app now needs two more of the console's modules as it
+   starts, the PS5 keyboard's (for a game's text), as Eden's program does. The file is 42 MB, about 16 in
+   the zip. Host test: `tools/tests/test-eden-core.sh`. To see on a console: the app still starting; a
+   game, back to the library, another Switch game, then one of each other kind (which starts the app over
+   first, as the 3DS's and the DS's do); the first-frame `[memory]` line against the program's; speed
+   against the program, which has a heap of its own; 120 Hz output; a game that asks for text; a game left
+   while it loads; and one whose stop hangs. Without `eden/eden_core.so` in the app's folder the program
+   plays, to compare the two.
 5. **The Switch 2** (L, after 6.0's step 1 has moved it onto Lichii's newest): EglantinePS5 as a core
    file the same way. Only if step 0 shows its games fit in the app on a PS5 without Pro memory;
    otherwise it stays a program of its own, and this page says why.
