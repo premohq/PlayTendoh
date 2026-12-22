@@ -1,0 +1,18 @@
+# What a core file may import from the app, bound by name (tools/core-imports.py, which adds a core's:
+# python3 -B tools/core-imports.py add CORE.so). Kept sorted; a "weak" name may be missing from the app.
+NOTYPE _ZSt9terminatev
+NOTYPE _ZTIi
+NOTYPE __cxa_allocate_exception
+NOTYPE __cxa_begin_catch
+NOTYPE __cxa_end_catch
+NOTYPE __cxa_throw
+NOTYPE __gxx_personality_v0
+NOTYPE free
+NOTYPE malloc
+NOTYPE memset
+NOTYPE pthread_create
+NOTYPE pthread_detach
+NOTYPE pthread_mutex_destroy
+NOTYPE pthread_mutex_lock
+NOTYPE pthread_mutex_unlock
+NOTYPE usleep

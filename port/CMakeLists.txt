@@ -106,6 +106,14 @@ find_library(TURBOJPEG_LIBRARY turbojpeg REQUIRED)
 find_library(ARCHIVE_LIBRARY archive REQUIRED)
 find_library(LZMA_LIBRARY lzma REQUIRED)
 
+# what the emulators loaded as core files import from the app (ps5/core_loader.h): the table of it, from its list
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
+	COMMAND "${Python3_EXECUTABLE}" -B "${PS5CEMU_ROOT}/tools/core-imports.py" generate "${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
+	COMMAND "${CMAKE_COMMAND}" -E touch "${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
+	DEPENDS "${PS5CEMU_ROOT}/tools/core-imports.py" "${CMAKE_CURRENT_LIST_DIR}/ps5/core_imports.txt"
+	VERBATIM)
+
 add_library(CemuPS5 STATIC
 	app/emulator.cpp
 	app/emulator.h
@@ -265,6 +273,10 @@ add_library(CemuPS5 STATIC
 	frontend/music.h
 	frontend/sound.cpp
 	frontend/sound.h
+	ps5/core_loader.cpp
+	ps5/core_loader.h
+	ps5/core_threads.cpp
+	"${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
 	ps5/crash.cpp
 	ps5/crash.h
 	ps5/display.cpp
@@ -401,6 +413,9 @@ set_source_files_properties(
 	frontend/shell/widgets.cpp
 	frontend/music.cpp
 	frontend/sound.cpp
+	ps5/core_loader.cpp
+	ps5/core_threads.cpp
+	"${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
 	ps5/display.cpp
 	ps5/driver_clock.cpp
 	ps5/fcntl.cpp
