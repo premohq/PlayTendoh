@@ -930,6 +930,7 @@ namespace ps5shell
 		int m_shelfAt = 0, m_shelfGame = 0;
 		ui::Spring m_shelfScroll;
 		ui::Spring m_rulerAt;		   // the ruler's pointer, gliding to the year of the game in focus
+		ui::Spring m_lampAt;		   // the lamp over the shelf, gliding to the piece in focus
 		uint32_t m_mediaArrivals = 0; // ps5boxart::MediaArrivals, last looked at
 		// a game's real thing (RealMedia), by its file: its name where its picture is, the picture once here, the arrivals
 		// it was looked for at (0: not yet), and whether it has been asked for
