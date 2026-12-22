@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "festive.h"
 #include "keyboard.h"
 #include "lang.h"
 #include "paths.h"
@@ -714,5 +715,42 @@ namespace ps5menu
 			draw->AddCircleFilled(at, radius, IM_COL32(255, 255, 255, 170));
 		draw->AddCircle(at, radius + 2.0f * scale, IM_COL32(0, 0, 0, 200), 0, 3.0f * scale);
 		draw->AddCircle(at, radius, IM_COL32(255, 255, 255, 255), 0, 2.5f * scale);
+	}
+
+	// Christmas mode's (festive.h), as the launcher draws them: the string of lights along the top
+	inline void DrawLights(const Canvas& canvas, float time, float alpha = 1.0f)
+	{
+		using namespace ui::tokens;
+		const float s = canvas.scale;
+		const ImU32 wire = Fade(kFestiveWire, alpha), colours[ps5festive::kBulbColours] = {kFestiveRed, kFestiveGold, kFestiveGreen, kFestiveBlue};
+		constexpr float kStep = 20;
+		for (float x = 0; x < 1920; x += kStep)
+			canvas.draw->AddLine(canvas.At(x, ps5festive::WireY(x)), canvas.At(x + kStep, ps5festive::WireY(x + kStep)), wire, 2 * s);
+		for (int i = 0; i < ps5festive::kBulbs; i++)
+		{
+			const ps5festive::Bulb bulb = ps5festive::BulbAt(i, time);
+			const ImU32 colour = colours[bulb.colour];
+			// its light round it, a few discs one in another, fainter as they grow
+			for (float r : {24.0f, 18.0f, 12.0f})
+				canvas.draw->AddCircleFilled(canvas.At(bulb.x, bulb.y + 11), r * s, Fade(colour, 0.1f * bulb.light * alpha), 24);
+			canvas.draw->AddRectFilled(canvas.At(bulb.x - 3, bulb.y - 1), canvas.At(bulb.x + 3, bulb.y + 5), wire, 1.5f * s);
+			canvas.draw->AddRectFilled(canvas.At(bulb.x - 5, bulb.y + 4), canvas.At(bulb.x + 5, bulb.y + 19), Fade(colour, (0.65f + 0.35f * bulb.light) * alpha), 5 * s);
+			canvas.draw->AddRectFilled(canvas.At(bulb.x - 2.5f, bulb.y + 7), canvas.At(bulb.x + 0.5f, bulb.y + 12), Fade(0xffffffffu, (0.35f + 0.4f * bulb.light) * alpha), 1.5f * s);
+		}
+	}
+	// and the snow, on a light ground with a cool shade round it
+	inline void DrawSnow(const Canvas& canvas, float time, float alpha = 1.0f)
+	{
+		using namespace ui::tokens;
+		const bool light = Lightness(kText) < 0.5f;
+		for (int i = 0; i < ps5festive::kFlakes; i++)
+		{
+			const ps5festive::Flake flake = ps5festive::FlakeAt(i, time);
+			const float r = (flake.crystal ? flake.size * 0.25f : flake.size / 2) * canvas.scale;
+			const ImVec2 at = canvas.At(flake.x, flake.y);
+			if (light)
+				canvas.draw->AddCircleFilled(at, r + 1.5f * canvas.scale, Fade(kSnowShade, flake.alpha * 0.7f * alpha), 12);
+			canvas.draw->AddCircleFilled(at, r, Fade(kSnow, (light ? 1.0f : flake.alpha) * alpha), 12);
+		}
 	}
 }

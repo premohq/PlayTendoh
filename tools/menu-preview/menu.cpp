@@ -6,7 +6,7 @@
 //   menu-preview OUT_DIR FONTS_DIR [BACKDROP.png]
 //
 // A 3DS game's menu, as ingame3ds.cpp fills it: on its quick actions, on a row, with a category open,
-// and a row held, in every design (menu_design.h: PREVIEW_MENU, one's name below, for it alone). The backdrop
+// and a row held, in every design (menu_design.h: PREVIEW_MENU, one's name below, for it alone; PREVIEW_FESTIVE with Christmas mode's lights). The backdrop
 // stands in for the game behind the menu; PREVIEW_CART, a cartridge's picture, goes in the machine. Then the loading screen
 // (port/app/loading_screen.h) as each side fills it, with a drawn stand-in for the game's cover: the
 // Switch's, the Wii U's on its shaders and its pipelines, the 3DS's while how far is not known, and
@@ -284,6 +284,7 @@ int main(int argc, char* argv[])
 	// the launcher's theme the menus are drawn in (PREVIEW_THEME: a theme's id, as Settings > Launcher > Theme has
 	// them: link-jack, classic, midnight, eden; the default Light's when unset)
 	ui::ApplyTheme(ui::FindTheme(std::getenv("PREVIEW_THEME") ? std::getenv("PREVIEW_THEME") : "", ""));
+	ps5festive::s_on = std::getenv("PREVIEW_FESTIVE") != nullptr; // Christmas mode (festive.h)
 	using namespace ui::tokens;
 	const ps5menu::Palette wiiu = ps5menu::Themed(kWiiu, kWiiuInk), n3ds = ps5menu::Themed(kN3ds, kN3dsInk), nx = ps5menu::Themed(kNx, kNxInk);
 	ImGui::CreateContext();

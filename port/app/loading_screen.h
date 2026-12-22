@@ -109,6 +109,11 @@ namespace ps5menu
 			Alpha(colours.ink, 240));
 		const ImVec2 origin{(size.x - 1920.0f * scale) * 0.5f, (size.y - 1080.0f * scale) * 0.5f};
 		const Canvas canvas{draw, scale, origin, colours};
+		if (ps5festive::s_on) // Christmas mode: snow behind the cover and the words, lights along the top
+		{
+			DrawSnow(canvas, time);
+			DrawLights(canvas, time);
+		}
 		// the cover, as the launcher's tile showed it, with a soft shadow
 		const LoadingPicture& cover = loading.cover;
 		const bool hasCover = cover.id && cover.width > 0 && cover.height > 0;

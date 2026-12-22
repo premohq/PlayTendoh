@@ -583,7 +583,10 @@ namespace ps5shell
 		const float top = orbit ? 150.0f : 236.0f;
 		canvas.PushAlpha(Enter(1));
 		if (orbit)
+		{
 			DrawWordmark(canvas, x, 72, 38, kText);
+			DrawHat(canvas, x + 5, 55, 28, -0.35f);
+		}
 		// tr: the overline of the Timeline's card in the console lists: it is the library's museum
 		canvas.Text(Style(kOverlineStyle), x, top, Tr("Museum"), Secondary(), width, 1);
 		const ui::TextBlock title = canvas.Text(Style({92, ui::Weight::Bold, 1.0f, -1.0f}), x, top + 32, Tr("Timeline"), kText, width, 1);
@@ -1111,6 +1114,7 @@ namespace ps5shell
 			std::strftime(clock, sizeof(clock), "%H:%M", &local);
 		canvas.PushAlpha(Enter(0));
 		const float logo = DrawWordmark(canvas, kLeft, 71, 34, kInk);
+		DrawHat(canvas, kLeft + 5, 56, 25, -0.35f);
 		canvas.Rect({kLeft + logo + 18, 56, 2, 30}, 0, ui::SetAlpha(kInk, 0.25f));
 		// tr: the view of every console's games on one shelf, a stop of its own in the console lists
 		const ui::TextBlock heading = canvas.Text(Style({32, ui::Weight::Bold, 1.0f, 0.3f, true}), kLeft + logo + 38, 54, Tr("Timeline"), kInk, 300, 1);

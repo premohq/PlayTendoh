@@ -4,6 +4,7 @@
 #include "library.h"
 #include "load_status.h"
 #include "../app/lang.h"
+#include "../app/festive.h"
 #include "../app/menu_design.h"
 #include "../app/menu_theme.h"
 #include "../app/netfs.h"
@@ -192,6 +193,7 @@ namespace ps5eden
 			// and the design they are in, with how round its corners are (menu_design.h)
 			line(out, "menu", std::to_string((int)ps5menu::s_design));
 			line(out, "corners", fmt::format("{:.2f}", ps5menu::Corners()));
+			line(out, "festive", std::to_string(ps5festive::Session())); // Christmas mode (festive.h)
 			line(out, "root", ps5paths::Root());						 // the data folder, for its amiibo/
 			if (!out)
 			{

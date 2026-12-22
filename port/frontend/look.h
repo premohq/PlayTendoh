@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendoh: how the app looks, from its settings: the launcher's theme, and what the in-game menus take from it
-// (its colours, how round its corners are, and the design they are drawn in: app/menu_design.h). The launcher sets it
+// (its colours, how round its corners are, and the design they are drawn in: app/menu_design.h), and Christmas mode (app/festive.h). The launcher sets it
 // as it opens and as its rows change; the app as it starts, for the games that open without the launcher (one from the
 // home screen, or EmulationStation's).
 
@@ -8,6 +8,7 @@
 
 #include "settings.h"
 
+#include "../app/festive.h"
 #include "../app/menu_design.h"
 #include "../app/paths.h"
 #include "../ui/theme.h"
@@ -24,6 +25,7 @@ namespace ps5launcher
 		ui::ApplyTheme(theme);
 		ps5menu::s_design = ps5menu::DesignOf(chosen.gameMenu, chosen.layout);
 		ps5menu::s_corners = ui::CornerScale();
+		ps5festive::Set(chosen.festive, chosen.reduceMotion);
 		return theme;
 	}
 }

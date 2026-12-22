@@ -290,6 +290,8 @@ namespace ps5menu
 			case Look::Slot: DrawSlot(scene); break;
 			default: DrawSheet(scene); break;
 			}
+			if (ps5festive::s_on)
+				DrawLights(canvas, (float)ImGui::GetTime());
 		}
 
 		// Where what goes beside the list is drawn (the Buttons' controller, the remote screen's code), which are laid

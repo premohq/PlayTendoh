@@ -157,6 +157,7 @@ add_library(CemuPS5 STATIC
 	app/usb_devices.h
 	app/wiiu_archives.cpp
 	app/wiiu_archives.h
+	app/festive.h
 	app/menu_canvas.h
 	app/menu_design.h
 	app/menu_designs.h
@@ -255,6 +256,7 @@ add_library(CemuPS5 STATIC
 	frontend/shell/firststart.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/console_menus.cpp
+	frontend/shell/festive.cpp
 	frontend/shell/settings_across.cpp
 	frontend/shell/timeline.cpp
 	frontend/shell/whatsnew.cpp
@@ -392,6 +394,7 @@ set_source_files_properties(
 	frontend/shell/firststart.cpp
 	frontend/shell/orbit.cpp
 	frontend/shell/console_menus.cpp
+	frontend/shell/festive.cpp
 	frontend/shell/settings_across.cpp
 	frontend/shell/timeline.cpp
 	frontend/shell/whatsnew.cpp

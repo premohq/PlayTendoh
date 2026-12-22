@@ -143,6 +143,7 @@ int main(int argc, char* argv[])
 		settings.ui.libraryFilters = true;
 	if (std::getenv("PREVIEW_NO_BADGES"))
 		settings.ui.compatBadges = false; // Settings > Launcher > How games run, off
+	settings.ui.festive = std::getenv("PREVIEW_FESTIVE") ? 1 : 2; // Christmas mode: the pictures the same whatever the day
 	if (const char* theme = std::getenv("PREVIEW_THEME"))
 		settings.ui.theme = theme;
 	if (std::getenv("PREVIEW_LARGER_TEXT"))

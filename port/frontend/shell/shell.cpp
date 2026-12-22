@@ -14,6 +14,7 @@
 #include "../../retro/porpoise_banner.h"
 #include "../../app/forwarders.h"
 #include "../../app/keyboard.h"
+#include "../../app/festive.h"
 #include "../../app/menu_theme.h"
 #include "../../app/mods.h"
 #include "../../app/pack_updates.h"
@@ -355,7 +356,7 @@ namespace ps5shell
 				}
 				// its in-game menu's design, and the theme it is drawn in
 				std::vector<std::pair<std::string, std::string>> look = {{"menu", std::to_string((int)ps5menu::s_design)},
-					{"corners", fmt::format("{:.2f}", ps5menu::Corners())}, {"media", disc}};
+					{"corners", fmt::format("{:.2f}", ps5menu::Corners())}, {"media", disc}, {"festive", std::to_string(ps5festive::Session())}};
 				for (std::string_view name : ps5menu::ThemeColourNames())
 					look.emplace_back("colour." + std::string(name), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
 				ps5porpoise::WriteSession(SystemName(m_side), m_choice->game.name, details, cover,
@@ -620,6 +621,7 @@ namespace ps5shell
 	{
 		m_drawing = &canvas;
 		DrawBackdrop(canvas);
+		DrawFestive(canvas);
 		// the glass on every screen shows the side's backdrop under it, blurred
 		GlassBackdrop(canvas, 0);
 		const float appear = m_launch.active ? 1.0f - ui::ease::CubicOut((float)((m_now - m_launch.at) / kLaunchSeconds)) * 0.85f : 1.0f;
@@ -642,6 +644,7 @@ namespace ps5shell
 		case ScreenId::Timeline: TimelineDraw(canvas); break;
 		case ScreenId::Start: StartDraw(canvas); break;
 		}
+		DrawSnowBank(canvas);
 		const bool overlay = m_picker.open || m_help.open || m_menu.open || m_keyboard.open || m_update.open || m_unpack.open || m_reorganize.open;
 		if (overlay)
 			m_ringAsked = false; // the overlay's own focus is drawn with it
@@ -1708,6 +1711,7 @@ namespace ps5shell
 		if (!orbit)
 		{
 			DrawMark(canvas, 115, y + h / 2, 30);
+			DrawHat(canvas, 101, y + h / 2 - 25, 38, -0.5f);
 			nameRight += DrawWordmark(canvas, 160, y + h / 2, 30, kText);
 		}
 		// the controllers and the clock, at the right (first: the side switch has the room they leave)

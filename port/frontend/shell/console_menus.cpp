@@ -35,6 +35,7 @@
 // its name over it.
 
 #include "shell_internal.h"
+#include "../../app/festive.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1141,6 +1142,8 @@ namespace ps5shell
 				const bool today = day == local.tm_mday;
 				if (today)
 					canvas.Rect(box.Inset(1), kRadiusChip * 0.6f, accent);
+				if (ps5festive::s_on && local.tm_mon == 11 && day == 25)
+					canvas.Ring(box.Inset(1), kRadiusChip * 0.6f, 2.5f, kFestiveRed);
 				const ui::TextBlock number = m_fonts.Layout(Style({18, today ? ui::Weight::Bold : ui::Weight::Medium, 1.0f, 0, false, true}), std::to_string(day));
 				canvas.Text(number, box.CentreX() - number.width / 2, box.CentreY() - number.height / 2, today ? On(accent) : at % 7 == 0 ? kBad : kText2);
 			}

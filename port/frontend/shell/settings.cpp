@@ -10,6 +10,7 @@
 #include "../../libretro/topics.h"
 #include "../actions.h"
 #include "../sound.h"
+#include "../../app/festive.h"
 #include "../../app/reports.h"
 #include "../../app/achievements.h"
 #include "../../app/boxart.h"
@@ -1637,6 +1638,10 @@ namespace ps5shell
 				Tr("Each cover drawn as its box, turned a little, with its spine. Off: flat covers."));
 			toggle("pictures", Tr("Game pictures behind menus"), settings.ui.gamePictures, Tr("The selected game's cover, blurred, behind the menus."),
 				Tr("The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."));
+			// tr: Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
+			choice("festive", Tr("Christmas mode"), {Tr("Automatic"), Tr("On"), Tr("Off")}, std::clamp(settings.ui.festive, 0, 2),
+				Tr("Snow and lights in the menus."),
+				Tr("Snow and a string of lights in the launcher, on loading screens and over the in-game menu. Automatic: December 1 to January 6."));
 			toggle("filters", Tr("Library filters"), settings.ui.libraryFilters, Tr("A row of filters above the list."),
 				Tr("Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."));
 			// tr: Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
@@ -2458,6 +2463,8 @@ namespace ps5shell
 		}
 		else if (id == "gamemenu")
 			settings.ui.gameMenu = std::clamp(index, 0, 3);
+		else if (id == "festive")
+			settings.ui.festive = std::clamp(index, 0, 2);
 		else if (id == "abeverywhere")
 		{
 			// A and B on every side: the 3DS's and the DS's now, the Wii U players' now when Cemu is up, else
@@ -2724,6 +2731,8 @@ namespace ps5shell
 			m_feedback.SetLight(Accent());
 			m_orbitHome = false;
 		}
+		if (id == "festive" || id == "reducemotion")
+			ps5festive::Set(m_settings.ui.festive, m_settings.ui.reduceMotion);
 		if (id.rfind("side-", 0) == 0)
 			SidesChanged();
 		if (id == "filters")

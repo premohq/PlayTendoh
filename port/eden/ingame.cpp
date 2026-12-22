@@ -902,6 +902,8 @@ namespace ps5ingamenx
 				ps5menu::s_design = ps5menu::DesignOf(0, std::atoi(value.c_str())); // as the launcher has it (menu_design.h)
 			else if (key == "corners")
 				ps5menu::s_corners = std::clamp((float)std::atof(value.c_str()), 0.0f, 1.5f);
+			else if (key == "festive")
+				ps5festive::FromSession(std::atoi(value.c_str()));
 			else if (key.rfind("colour.", 0) == 0)
 			{
 				// the launcher's theme's colours (menu_theme.h): the menus are drawn in them, as the launcher was

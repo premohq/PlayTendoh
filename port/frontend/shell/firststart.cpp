@@ -336,6 +336,7 @@ namespace ps5shell
 		const std::vector<StartStep> steps = StartSteps();
 		canvas.PushAlpha(Enter(0));
 		DrawMark(canvas, kSafeX + 30, 76, 30);
+		DrawHat(canvas, kSafeX + 16, 51, 38, -0.5f);
 		DrawWordmark(canvas, kSafeX + 74, 76, 28, kText);
 		// how far along: each step a bar with its name under it, the steps done filled, this one bright
 		const ui::TextStyle nameStyle = Style({18, ui::Weight::Medium, 1.0f});

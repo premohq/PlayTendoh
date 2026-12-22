@@ -180,6 +180,7 @@ namespace ps5settings
 		int layout = 0;				 // the Library's layout: 0 Classic, 1 Orbit, 2 Console (Make it yours, Settings > Launcher)
 		bool layoutChosen = false;	 // asked once, on a first start or the first start of 6.0
 		int gameMenu = 0;			 // the in-game menus' design: 0 the layout's, 1 Classic, 2 Orbit, 3 Console (app/menu_design.h)
+		int festive = 0;			 // Christmas mode: 0 Automatic (December 1 to January 6), 1 on, 2 off (app/festive.h)
 		bool setupDone = false;		 // the Setup check was shown once
 		// reports to the project (app/reports.h): off until the player says yes, asked once (6.0)
 		bool reports = false;

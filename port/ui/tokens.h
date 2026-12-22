@@ -38,6 +38,13 @@ namespace ui::tokens
 	inline constexpr uint32_t kWarnDefault = 0xff47b5ff; // #ffb547
 	inline constexpr uint32_t kBadDefault = 0xff7272ff; // #ff7272
 	inline constexpr uint32_t kFocusDefault = 0xffffffff; // #ffffff
+	inline constexpr uint32_t kFestiveRedDefault = 0xff4c40e5; // #e5404c
+	inline constexpr uint32_t kFestiveGoldDefault = 0xff4dc9ff; // #ffc94d
+	inline constexpr uint32_t kFestiveGreenDefault = 0xff66a82f; // #2fa866
+	inline constexpr uint32_t kFestiveBlueDefault = 0xffff9f4d; // #4d9fff
+	inline constexpr uint32_t kFestiveWireDefault = 0xff384a2b; // #2b4a38
+	inline constexpr uint32_t kSnowDefault = 0xffffffff; // #ffffff
+	inline constexpr uint32_t kSnowShadeDefault = 0xffd0af8f; // #8fafd0
 
 	inline uint32_t kInk0 = kInk0Default;
 	inline uint32_t kInk1 = kInk1Default;
@@ -66,6 +73,13 @@ namespace ui::tokens
 	inline uint32_t kWarn = kWarnDefault;
 	inline uint32_t kBad = kBadDefault;
 	inline uint32_t kFocus = kFocusDefault;
+	inline uint32_t kFestiveRed = kFestiveRedDefault;
+	inline uint32_t kFestiveGold = kFestiveGoldDefault;
+	inline uint32_t kFestiveGreen = kFestiveGreenDefault;
+	inline uint32_t kFestiveBlue = kFestiveBlueDefault;
+	inline uint32_t kFestiveWire = kFestiveWireDefault;
+	inline uint32_t kSnow = kSnowDefault;
+	inline uint32_t kSnowShade = kSnowShadeDefault;
 
 	inline constexpr float kGrid = 8.0f;
 	inline constexpr float kSafeX = 96.0f;

@@ -274,6 +274,7 @@ namespace ps5shell
 		const float x = kColumn, width = 1920 - kSafeX - x;
 		canvas.PushAlpha(Enter(0));
 		DrawWordmark(canvas, x, 72, 38, kText);
+		DrawHat(canvas, x + 5, 55, 28, -0.35f);
 		canvas.PopAlpha();
 		std::string kicker, stateTitle, stateText;
 		std::vector<std::string> buttons;
