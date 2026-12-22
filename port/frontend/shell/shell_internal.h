@@ -150,6 +150,13 @@ namespace ps5shell
 	// its icon (RetroArch's, port/ui/consoles) in body, its colour, once it is on the GPU; else drawn in a
 	// few rounded shapes, cut its screens and buttons, second the Switch's other Joy-Con and the Game Boy's
 	// screen (consoles.cpp)
+	// what a side's games came on: how tall its slot is, and the thing drawn in it, for a width of 1 (timeline.cpp)
+	struct MediaShape
+	{
+		float slot, body;
+	};
+	MediaShape MediaShapeOf(System side);
+
 	// the Timeline's mark in the console lists (consoles.cpp): its ruler's line, and a console's dot on each of three stems
 	void DrawTimelineMark(Canvas& canvas, float cx, float cy, float s, uint32_t body, const uint32_t dots[3]);
 	void DrawConsole(Canvas& canvas, System side, float cx, float cy, float s, uint32_t body, uint32_t cut, uint32_t second,
@@ -408,7 +415,7 @@ namespace ps5shell
 		void ConsoleScreensDraw(Canvas& canvas, float scroll);	 // the 3DS's and the DS's two screens
 		void ConsoleDiscsDraw(Canvas& canvas, float scroll);	 // the GameCube's discs
 		void ConsoleShelfDraw(Canvas& canvas, float scroll);	 // the others': what their games came on, on a shelf
-		void ConsoleBody(Canvas& canvas, int shape, int tile, const Box& box); // one of those
+		void ConsoleBody(Canvas& canvas, bool cabinet, int tile, const Box& box); // the VS. System's cabinet, or the Satellaview's building
 		void ConsoleArt(Canvas& canvas, int tile, const Box& art, float radius, bool round = false); // a game's picture, in any of them
 		uint64_t ConsoleTileKey(int tile) const;	// and its focus's key
 		std::string ConsoleFocusName() const;	// what has the focus, named: a game, a tool
@@ -454,6 +461,12 @@ namespace ps5shell
 		void TimelineStopDraw(Canvas& canvas);
 		void TimelineStopColours(uint32_t dots[3]) const; // its mark's three dots: the consoles' colours it shows
 		void TimelineMedia(); // the real discs' and cards' pictures, looked for again as they arrive
+		// What a game came on, on the Timeline's shelves and the Console layout's: the real thing's picture (GameTDB's
+		// disc or card, LaunchBox's cartridge; empty until it has come), the box it takes of a slot as wide and tall as
+		// MediaShapeOf says, and it drawn there (its body under its box art, without a picture); radius: its corner's
+		const std::string& RealMedia(System side, const Game& game);
+		Box MediaBox(System side, const Box& slot, const std::string& real, const ui::Picture** picture = nullptr);
+		Box DrawMedia(Canvas& canvas, System side, Game& game, const Box& slot, const std::string& real, bool words, uint32_t ground, float& radius);
 		// A game's manual as Nintendo keeps it online (ps5gameinfo::FindManual), the Timeline's label's and the
 		// Game hub's QR code; empty when it has none. And that code drawn on its white card
 		std::string ManualOf(System side, const Game& game);
@@ -918,6 +931,15 @@ namespace ps5shell
 		ui::Spring m_shelfScroll;
 		ui::Spring m_rulerAt;		   // the ruler's pointer, gliding to the year of the game in focus
 		uint32_t m_mediaArrivals = 0; // ps5boxart::MediaArrivals, last looked at
+		// a game's real thing (RealMedia), by its file: its name where its picture is, the picture once here, the arrivals
+		// it was looked for at (0: not yet), and whether it has been asked for
+		struct GameMedia
+		{
+			std::string name, path;
+			uint32_t looked = 0;
+			bool asked = false;
+		};
+		std::unordered_map<std::string, GameMedia> m_gameMedia;
 		uint64_t m_timelineKey = 0;   // what the shelves were made from (TimelineBuild): made again when it changes
 		double m_insertAt = 0;		   // when Cross put the game in the slot (0: not yet)
 		int m_timelineZone = 1;		   // where its focus is: the ruler (0), the shelf (1), what is under it (2)

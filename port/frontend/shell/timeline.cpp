@@ -177,25 +177,6 @@ namespace ps5shell
 			}
 		}
 
-		// the LaunchBox Games Database's name for a libretro side's cartridges (ps5gameinfo::FindCart); empty: none
-		const char* CartSystem(System side)
-		{
-			switch (side)
-			{
-			case System::Nes: return "nes";
-			case System::Snes: return "snes";
-			case System::Gb:
-			case System::Sgb: return "gb";
-			case System::Gbc: return "gbc";
-			case System::Gba: return "gba";
-			case System::N64: return "n64";
-			case System::VirtualBoy: return "vb";
-			case System::PokemonMini: return "mini";
-			case System::GameWatch: return "gw"; // each game's own unit
-			default: return "";
-			}
-		}
-
 		// The drawn thing, under its label: its body in its own colours, in millimetres scaled to the box. What
 		// the label is on, for the box art (round on a disc)
 		struct Label
@@ -367,9 +348,9 @@ namespace ps5shell
 			}
 		}
 
-		// what goes over the label: a disc's clear middle and its hole, the NES label's black strip, the
-		// Switches' band
-		void DrawOver(Canvas& canvas, int kind, const Box& b)
+		// what goes over the label: a disc's clear middle and its hole (the ground behind it), the NES label's black
+		// strip, the Switches' band
+		void DrawOver(Canvas& canvas, int kind, const Box& b, uint32_t ground)
 		{
 			const float u = b.w / kMedia[kind].wide;
 			auto at = [&](float x, float y, float w, float h) { return Box{b.x + x * u, b.y + y * u, w * u, h * u}; };
@@ -380,7 +361,7 @@ namespace ps5shell
 				canvas.Rect(clear, hub * u, 0x66ffffff);
 				canvas.Ring(clear, hub * u, 0.6f * u, 0x33000000);
 				const Box middle = at(d / 2 - hole, d / 2 - hole, hole * 2, hole * 2);
-				canvas.Rect(middle, hole * u, kPaper);
+				canvas.Rect(middle, hole * u, ground);
 				canvas.Ring(middle, hole * u, 0.8f * u, Rgb(0x9da1aa));
 				canvas.Ring(b, b.w / 2, (kind == kWiiUDisc ? 1.6f : 0.8f) * u, Rgb(0x9da1aa)); // the Wii U's rounded rim
 			}
@@ -398,6 +379,117 @@ namespace ps5shell
 					out += (out.empty() ? "" : " · ") + part;
 			return out;
 		}
+	}
+
+	// -- what a game came on, on the Timeline's shelves and the Console layout's -------------------------
+
+	MediaShape MediaShapeOf(System side)
+	{
+		const Era* era = EraOf(side);
+		const int kind = era ? era->media : kNesCart;
+		const Box slot{0, 0, 1, kMedia[kind].tall / kMedia[kind].wide};
+		return {slot.h, BodyBox(kind, slot).h};
+	}
+
+	const std::string& Shell::RealMedia(System side, const Game& game)
+	{
+		// its disc or card by its cover's ID, or its cartridge by its file's name: asked for the first time it is
+		// shown, looked for again as pictures arrive
+		GameMedia& media = m_gameMedia[game.entry.game.path.string()];
+		const uint32_t arrivals = ps5boxart::MediaArrivals() + 1;
+		if (!media.path.empty() || (media.looked == arrivals && (media.asked || !m_settings.boxArt)))
+			return media.path;
+		ps5boxart::System system;
+		const bool scans = MediaSystem(side, system);
+		if (!media.looked)
+		{
+			ps5gameinfo::Cart cart;
+			if (scans)
+				media.name = game.entry.game.gameId;
+			else if (*ps5retro::Cartridges((int)side) && ps5gameinfo::FindCart(ps5retro::Cartridges((int)side), game.entry.game.path.stem().string(), cart))
+				media.name = cart.picture;
+		}
+		media.looked = arrivals;
+		if (media.name.empty())
+		{
+			media.asked = true; // none to be had
+			return media.path;
+		}
+		media.path = scans ? ps5boxart::MediaPath(system, media.name) : ps5boxart::CartPath(media.name);
+		if (media.path.empty() && !media.asked && m_settings.boxArt)
+		{
+			media.asked = true;
+			if (scans)
+				ps5boxart::FetchMedia(system, {media.name});
+			else
+				ps5boxart::FetchCarts({media.name});
+		}
+		return media.path;
+	}
+
+	Box Shell::MediaBox(System side, const Box& slot, const std::string& real, const ui::Picture** picture)
+	{
+		// its picture as it is, its own shape clear around it, as large as the slot lets it, standing on its foot;
+		// else the drawn thing
+		const ui::Picture* scan = real.empty() ? nullptr : &m_images->Get(real);
+		if (scan && !(scan->texture && scan->width > 0 && scan->height > 0))
+			scan = nullptr;
+		if (picture)
+			*picture = scan;
+		if (!scan)
+		{
+			const Era* era = EraOf(side);
+			return BodyBox(era ? era->media : kNesCart, slot);
+		}
+		const float aspect = (float)scan->width / scan->height;
+		if (slot.w > slot.h * aspect)
+			return {slot.CentreX() - slot.h * aspect * 0.5f, slot.y, slot.h * aspect, slot.h};
+		return {slot.x, slot.Bottom() - slot.w / aspect, slot.w, slot.w / aspect};
+	}
+
+	Box Shell::DrawMedia(Canvas& canvas, System side, Game& game, const Box& slot, const std::string& real, bool words, uint32_t ground, float& radius)
+	{
+		// GameTDB's or LaunchBox's picture of it, else its body with the box art on its label (whole on a disc's round
+		// label, filling a cartridge's)
+		const Era* era = EraOf(side);
+		const int kind = era ? era->media : kNesCart;
+		const bool round = Round(kind);
+		const ui::Picture* scan = nullptr;
+		const Box box = MediaBox(side, slot, real, &scan);
+		if (scan)
+		{
+			radius = round ? box.w / 2 : box.w * 0.06f;
+			canvas.Shadow(box.Inset(box.w * 0.03f), radius, 6, 14, 0x29000000);
+			canvas.Image(scan->texture, box, 0);
+			return box;
+		}
+		radius = round ? box.w / 2 : box.w * 0.05f;
+		canvas.Shadow(box, radius, 6, 14, 0x29000000);
+		const Label label = DrawBody(canvas, kind, slot);
+		bool art = false;
+		AsSide(side, [&] {
+			const ui::Picture& picture = Cover(game);
+			if (picture.texture)
+			{
+				canvas.ImageCover(picture.texture, picture.width, picture.height, label.box, label.radius, 0xffffffff, 0.3f);
+				art = true;
+			}
+		});
+		if (!art)
+		{
+			const uint32_t accent = AccentOf(side) | 0xff000000;
+			canvas.LinearGradient(label.box, label.radius, ui::Mix(accent, 0xff000000, 0.55f), accent, label.box.x, label.box.y, label.box.Right(),
+				label.box.Bottom());
+			if (words && label.box.w >= 70)
+			{
+				const Box& l = label.box;
+				const float size = std::clamp(l.w / 9, 10.0f, 26.0f), inset = std::max(6.0f, l.w * 0.06f);
+				canvas.Text(Style({size, ui::Weight::Bold, 1.1f}), l.x + inset, round ? l.CentreY() - l.h * 0.36f : l.y + inset, game.entry.game.name, 0xffffffff,
+					round ? l.w * 0.5f : l.w - 2 * inset, round || l.w >= 160 ? 3 : 2);
+			}
+		}
+		DrawOver(canvas, kind, slot, ground);
+		return box;
 	}
 
 	// -- the Timeline's stop in the console lists ------------------------------------------------------
@@ -658,7 +750,7 @@ namespace ps5shell
 				}
 			});
 			// a libretro side's games: their years, publishers and cartridges from the LaunchBox Games Database
-			const char* cartSystem = CartSystem(era.side);
+			const char* cartSystem = ps5retro::Cartridges((int)era.side);
 			std::map<std::string, std::string> carts; // a game's file -> its cartridge's picture
 			if (*cartSystem)
 				for (Game& game : shelf.games)
@@ -1013,8 +1105,6 @@ namespace ps5shell
 			return 1 - ui::ease::CubicOut(std::clamp(t, 0.0f, 1.0f));
 		};
 
-		// one piece: GameTDB's picture of it, else its body with the box art on its label (the box art whole on
-		// a disc's round label, filling a cartridge's); the box it took and its corner, for its ring
 		// a favourite's star, on the piece's corner (a disc's, by its rim)
 		auto favourite = [&](const Game& game, const Box& piece, bool round) {
 			if (!game.entry.favourite)
@@ -1027,64 +1117,13 @@ namespace ps5shell
 			canvas.Draw(Icon::Star, badge.Inset(size * 0.22f), kPaper);
 		};
 
-		// what a piece takes of its box: its picture (as it is, its own shape clear around it, as large as the box
-		// lets it, standing on its foot), else the drawn thing; and its picture, when it has one
-		auto pieceBox = [&](TimelineShelf& one, int index, const Box& box, const ui::Picture** picture) -> Box {
-			const std::string& scanPath = one.mediaArt[index];
-			const ui::Picture* scan = scanPath.empty() ? nullptr : &m_images->Get(scanPath);
-			*picture = scan && scan->texture && scan->width > 0 && scan->height > 0 ? scan : nullptr;
-			if (!*picture)
-				return BodyBox(one.media, box);
-			const float aspect = (float)scan->width / scan->height;
-			if (box.w > box.h * aspect)
-				return {box.CentreX() - box.h * aspect * 0.5f, box.y, box.h * aspect, box.h};
-			return {box.x, box.Bottom() - box.w / aspect, box.w, box.w / aspect};
-		};
-
-		auto drawPiece = [&](TimelineShelf& one, int index, const Box& box, bool words, float& radius) -> Box {
+		auto pieceBox = [&](TimelineShelf& one, int index, const Box& box) { return MediaBox(one.side, box, one.mediaArt[index]); };
+		auto drawPiece = [&](TimelineShelf& one, int index, const Box& box, bool words, float& radius) {
 			Game& game = one.games[index];
-			const bool round = Round(one.media);
-			const ui::Picture* scan = nullptr;
-			const Box fitted = pieceBox(one, index, box, &scan);
-			if (scan)
-			{
-				radius = round ? fitted.w / 2 : fitted.w * 0.06f;
-				canvas.Shadow(fitted.Inset(fitted.w * 0.03f), radius, 6, 14, 0x29000000);
-				canvas.Image(scan->texture, fitted, 0);
-				if (words)
-					favourite(game, fitted, round);
-				return fitted;
-			}
-			const Box body = BodyBox(one.media, box);
-			radius = round ? body.w / 2 : body.w * 0.05f;
-			canvas.Shadow(body, radius, 6, 14, 0x29000000);
-			const Label label = DrawBody(canvas, one.media, box);
-			bool art = false;
-			AsSide(one.side, [&] {
-				const ui::Picture& picture = Cover(game);
-				if (picture.texture)
-				{
-					canvas.ImageCover(picture.texture, picture.width, picture.height, label.box, label.radius, 0xffffffff, 0.3f);
-					art = true;
-				}
-			});
-			if (!art)
-			{
-				const uint32_t accent = AccentOf(one.side) | 0xff000000;
-				canvas.LinearGradient(label.box, label.radius, ui::Mix(accent, 0xff000000, 0.55f), accent, label.box.x, label.box.y, label.box.Right(),
-					label.box.Bottom());
-				if (words && label.box.w >= 70)
-				{
-					const Box& l = label.box;
-					const float size = std::clamp(l.w / 9, 10.0f, 16.0f);
-					canvas.Text(Style({size, ui::Weight::Bold, 1.1f}), l.x + 6, round ? l.CentreY() - l.h * 0.36f : l.y + 6, game.entry.game.name, 0xffffffff,
-						round ? l.w * 0.5f : l.w - 12, round ? 3 : 2);
-				}
-			}
-			DrawOver(canvas, one.media, box);
+			const Box drawn = DrawMedia(canvas, one.side, game, box, one.mediaArt[index], words, kPaper, radius);
 			if (words)
-				favourite(game, body, round);
-			return body;
+				favourite(game, drawn, Round(one.media));
+			return drawn;
 		};
 
 		const Box view{kLeft, kShelfTop, kView, 360};
@@ -1132,7 +1171,7 @@ namespace ps5shell
 				const float radius = Round(one.media) ? w / 2 : w * 0.05f;
 				canvas.PushAlpha(0.14f);
 				DrawBody(canvas, one.media, ghost);
-				DrawOver(canvas, one.media, ghost);
+				DrawOver(canvas, one.media, ghost, kPaper);
 				canvas.PopAlpha();
 				const bool on = i == m_shelfAt;
 				canvas.Ring(ghost, radius, on && m_timelineZone == 1 ? 3.0f : 1.5f, ui::SetAlpha(kInk, on ? 1.0f : 0.25f));
@@ -1171,8 +1210,7 @@ namespace ps5shell
 			const float scale = 1 + ((m_settings.ui.reduceMotion ? 1.0f : 1.12f) - 1) * lift.mix;
 			const Box& b = lift.box;
 			const Box lifted{b.x - b.w * (scale - 1) * 0.5f, b.Bottom() - b.h * scale - 36 * lift.mix, b.w * scale, b.h * scale};
-			const ui::Picture* picture = nullptr;
-			const Box shape = pieceBox(*lift.shelf, lift.index, lifted, &picture);
+			const Box shape = pieceBox(*lift.shelf, lift.index, lifted);
 			canvas.Shadow(shape, Round(lift.shelf->media) ? shape.w / 2 : 6, 30 * lift.mix, 40, ui::WithAlpha(0x52000000, lift.mix));
 			float radius = 0;
 			const Box drawn = drawPiece(*lift.shelf, lift.index, lifted, true, radius);

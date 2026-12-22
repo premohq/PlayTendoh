@@ -23,12 +23,13 @@
 // The Wii: pages of channels four by three, a page's empty slots kept as the Wii kept them; under them a bar
 // with the clock, what is in focus named under it and the tools at its ends.
 //
-// The GameCube: its games as discs, the one in focus large in the middle, the others along a curve.
+// The GameCube: its games as their discs (GameTDB's pictures of them, else a disc with the box art on it), the one
+// in focus large in the middle, the others along a curve.
 //
-// The rest had no menu: their games stand on a shelf as what they came on (the NES's, the Super NES's, the
-// N64's, the Game Boys' and the Virtual Boy's cartridges, the Pokémon mini's cards, the Famicom Disk System's
-// disks, the Game & Watch units, the VS. System's cabinets, and for the Satellaview, a street of the town its
-// menu was), the one in focus lifted with its name over it.
+// The rest had no menu: their games stand on a shelf as what they came on, as the Timeline has them (DrawMedia):
+// the picture of the real cartridge or Game & Watch unit, else its body with the box art on its label. The VS.
+// System's are cabinets, and the Satellaview's a street of the town its menu was. The one in focus is lifted with
+// its name over it.
 
 #include "shell_internal.h"
 
@@ -106,19 +107,11 @@ namespace ps5shell
 			return {704, 548, 512, 384};
 		}
 
-		// what stands on a shelf, by the console: its shape (Body), and its size
+		// what stands on a shelf, by the console: what its games came on (the Timeline's, DrawMedia), a cabinet or a
+		// building, and its size
 		enum class Body
 		{
-			Nes,
-			Snes,
-			N64,
-			GameBoy,
-			Color, // the Game Boy Color's: the Game Boy's, in the side's colour
-			Advance,
-			VirtualBoy,
-			Mini,
-			Disk,
-			Unit,
+			Media,
 			Cabinet,
 			Building,
 		};
@@ -132,18 +125,14 @@ namespace ps5shell
 		Look LookOf(System side)
 		{
 			const std::string_view key = ps5retro::IsRetro((int)side) ? ps5retro::Of((int)side).key : "";
-			return key == "snes"									  ? Look{Body::Snes, 330, 240} :
-				key == "n64"									  ? Look{Body::N64, 340, 228} :
-				key == "gb" || key == "sgb"						  ? Look{Body::GameBoy, 250, 284} :
-				key == "gbc"									  ? Look{Body::Color, 250, 284} :
-				key == "gba"									  ? Look{Body::Advance, 320, 200} :
-				key == "vb"										  ? Look{Body::VirtualBoy, 250, 320} :
-				key == "pokemini"								  ? Look{Body::Mini, 210, 230} :
-				key == "fds"									  ? Look{Body::Disk, 290, 320} :
-				key == "gw"										  ? Look{Body::Unit, 340, 210} :
-				key == "vs"										  ? Look{Body::Cabinet, 250, 440} :
-				key == "satellaview"							  ? Look{Body::Building, 290, 380} :
-																	Look{Body::Nes, 300, 336};
+			if (key == "vs")
+				return {Body::Cabinet, 250, 440};
+			if (key == "satellaview")
+				return {Body::Building, 290, 380};
+			const float w = key == "snes" ? 330 : key == "n64" || key == "gw" ? 340 : key == "gba" ? 320 : key == "fds" ? 290 : key == "nes" ? 300 :
+				key == "pokemini"																	   ? 210 :
+																										 250;
+			return {Body::Media, w, w * MediaShapeOf(side).body};
 		}
 
 		// the plank's top, what is on the shelf standing on it: as low as the tallest (the cabinets) needs, higher
@@ -1135,14 +1124,26 @@ namespace ps5shell
 			const float mix = FocusMix(ConsoleTileKey(i), on);
 			canvas.PushAlpha(std::clamp(4.2f - a, 0.0f, 1.0f));
 			canvas.Shadow(box, size / 2, 10, 30, 0x40000000);
-			canvas.Rect(box, size / 2, Surface2()); // its rim
-			ConsoleArt(canvas, i, box.Inset(size * 0.03f), size * 0.47f, true);
-			// its shine, and its hub with the hole in it
+			const std::string& real = i < offset ? std::string() : RealMedia(m_side, m_games[m_shelf[i - offset]]);
+			const ui::Picture* scan = real.empty() ? nullptr : &m_images->Get(real);
+			if (scan && scan->texture)
+			{
+				// the real disc, GameTDB's picture of it, its rim drawn over the picture's
+				canvas.Image(scan->texture, box, size / 2);
+				canvas.Ring(box, size / 2, 2, Wash(0.2f));
+			}
+			else
+			{
+				canvas.Rect(box, size / 2, Surface2()); // its rim
+				ConsoleArt(canvas, i, box.Inset(size * 0.03f), size * 0.47f, true);
+				// its hub with the hole in it
+				const Box hub = Box{x, y, 0, 0}.Inset(-size * 0.17f);
+				canvas.Rect(hub, size * 0.17f, Solid(0.3f));
+				canvas.Ring(hub, size * 0.17f, 1.5f, Wash(0.16f));
+				canvas.Rect(Box{x, y, 0, 0}.Inset(-size * 0.05f), size * 0.05f, kInk0);
+			}
+			// its shine
 			canvas.RadialGradient(box, size / 2, 0x30ffffff, 0x00ffffff, x - size * 0.18f, y - size * 0.22f, size * 0.5f, size * 0.5f);
-			const Box hub = Box{x, y, 0, 0}.Inset(-size * 0.17f);
-			canvas.Rect(hub, size * 0.17f, Solid(0.3f));
-			canvas.Ring(hub, size * 0.17f, 1.5f, Wash(0.16f));
-			canvas.Rect(Box{x, y, 0, 0}.Inset(-size * 0.05f), size * 0.05f, kInk0);
 			canvas.PopAlpha();
 			if (on)
 			{
@@ -1191,9 +1192,24 @@ namespace ps5shell
 			const float scale = 1 + (m_settings.ui.reduceMotion ? 0.0f : 0.04f * mix);
 			const float lift = m_settings.ui.reduceMotion ? 0.0f : kShelfLift * mix;
 			const float x = LaneX(lane, i, scroll) + look.w / 2;
-			const Box box{x - look.w * scale / 2, shelfY - look.h * scale - lift, look.w * scale, look.h * scale};
-			ConsoleBody(canvas, (int)look.body, i, box);
-			return box;
+			const float w = look.w * scale;
+			if (look.body == Body::Media && i >= offset)
+			{
+				// the real thing's picture, else its body under its box art
+				Game& game = m_games[m_shelf[i - offset]];
+				const float h = w * MediaShapeOf(m_side).slot;
+				const std::string& real = RealMedia(m_side, game);
+				float radius = 0;
+				const Box box = DrawMedia(canvas, m_side, game, {x - w / 2, shelfY - h - lift, w, h}, real, true, Surface(), radius);
+				if (real.empty())
+					canvas.Ring(box, radius, 1, Wash(0.12f)); // its edge, where the theme's ground is as dark as it
+				StatusBadge(canvas, game, box, 0);
+				return box;
+			}
+			const Box box{x - w / 2, shelfY - look.h * scale - lift, w, look.h * scale};
+			ConsoleBody(canvas, look.body == Body::Cabinet, i, box);
+			// (the focus goes round a building's eaves, which are out past its walls)
+			return look.body == Body::Building ? Box{box.x - box.w * 0.06f, box.y, box.w * 1.12f, box.h} : box;
 		};
 		int focused = -1;
 		float focusedMix = 0;
@@ -1232,118 +1248,25 @@ namespace ps5shell
 		canvas.PopAlpha();
 	}
 
-	void Shell::ConsoleBody(Canvas& canvas, int shape, int i, const Box& box)
+	void Shell::ConsoleBody(Canvas& canvas, bool cabinet, int i, const Box& box)
 	{
-		// what a game came on, drawn plainly in the theme's greys and the side's colour, its picture as the label
+		// the VS. System's cabinet or the Satellaview's building, drawn plainly in the theme's greys and the side's
+		// colour, its game's picture on its screen or in its window
 		const float x = box.x, y = box.y, w = box.w, h = box.h, cx = box.CentreX();
 		const uint32_t solid = Solid(0.12f);
 		const uint32_t grey = ui::Mix(solid, kText, 0.1f);
 		const uint32_t charcoal = ui::Mix(solid, 0xff000000, 0.5f);
 		const uint32_t accent = ui::SetAlpha(Accent(), 1.0f);
-		const uint32_t line = Wash(0.14f);
 		auto label = [&](const Box& art, float radius) {
 			canvas.Rect(art.Inset(-3), radius + 3, Wash(0.12f));
 			canvas.Rect(art, radius, Surface());
 			ConsoleArt(canvas, i, art, radius);
 		};
-		auto body = [&](float radius, uint32_t colour) {
-			canvas.Shadow(box, radius, 8, 24, 0x38000000);
-			canvas.Rect(box, radius, colour);
-		};
-		// a band of another colour across its top, its corners its own
-		auto band = [&](float radius, float height, uint32_t colour) {
-			canvas.PushClip({x, y, w, height});
-			canvas.Rect(box, radius, colour);
-			canvas.PopClip();
-		};
-		float radius = 10;
-		switch ((Body)shape)
-		{
-		case Body::Nes:
-			// grey, the label high on it, grips along its foot
-			body(radius = 10, grey);
-			label({x + w * 0.08f, y + h * 0.07f, w * 0.84f, h * 0.6f}, 6);
-			for (int k = 0; k < 5; k++)
-				canvas.Rect({x + w * 0.12f, y + h * (0.75f + k * 0.045f), w * 0.76f, h * 0.018f}, 2, line);
-			break;
-		case Body::Snes:
-			// rounded shoulders, a darker foot
-			body(radius = 26, grey);
-			canvas.PushClip({x, y + h * 0.8f, w, h * 0.2f});
-			canvas.Rect(box, radius, ui::Mix(grey, 0xff000000, 0.12f));
-			canvas.PopClip();
-			label({x + w * 0.1f, y + h * 0.14f, w * 0.8f, h * 0.58f}, 8);
-			break;
-		case Body::N64:
-			// charcoal, a lighter lip along its top
-			body(radius = 24, charcoal);
-			band(radius, h * 0.12f, ui::Mix(charcoal, 0xffffffff, 0.1f));
-			label({x + w * 0.09f, y + h * 0.18f, w * 0.82f, h * 0.66f}, 8);
-			break;
-		case Body::GameBoy:
-		case Body::Color:
-		{
-			// ridges along its top, an arrow up on its foot (the Color's in the side's colour)
-			const uint32_t colour = (Body)shape == Body::Color ? ui::Mix(solid, accent, 0.6f) : grey;
-			body(radius = 10, colour);
-			for (int k = 0; k < 3; k++)
-				canvas.Rect({x + w * 0.1f, y + h * (0.035f + k * 0.03f), w * 0.8f, h * 0.012f}, 1, line);
-			label({x + w * 0.1f, y + h * 0.17f, w * 0.8f, h * 0.6f}, 6);
-			canvas.Triangle(cx - w * 0.07f, y + h * 0.93f, cx + w * 0.07f, y + h * 0.93f, cx, y + h * 0.85f, Wash(0.2f));
-			break;
-		}
-		case Body::Advance:
-		{
-			// short and wide, a bump on its top
-			const uint32_t colour = ui::Mix(solid, 0xff000000, 0.3f);
-			canvas.Rect({cx - w * 0.2f, y - h * 0.06f, w * 0.4f, h * 0.12f}, 6, colour);
-			body(radius = 14, colour);
-			label({x + w * 0.08f, y + h * 0.13f, w * 0.84f, h * 0.66f}, 6);
-			break;
-		}
-		case Body::VirtualBoy:
-			// near black, the side's red across its top
-			body(radius = 12, ui::Mix(solid, 0xff000000, 0.75f));
-			band(radius, h * 0.14f, accent);
-			label({x + w * 0.1f, y + h * 0.21f, w * 0.8f, h * 0.6f}, 6);
-			break;
-		case Body::Mini:
-			// a small card in the side's colour, a grip under the label
-			body(radius = 22, accent);
-			label({x + w * 0.12f, y + h * 0.1f, w * 0.76f, h * 0.62f}, 8);
-			canvas.Rect({x + w * 0.3f, y + h * 0.82f, w * 0.4f, h * 0.06f}, 4, Wash(0.2f));
-			break;
-		case Body::Disk:
-		{
-			// the label on its top half, its shutter and the slot in it below
-			body(radius = 8, ui::Mix(accent, 0xff000000, 0.15f));
-			label({x + w * 0.1f, y + h * 0.07f, w * 0.8f, h * 0.48f}, 4);
-			const Box shutter{x + w * 0.28f, y + h * 0.62f, w * 0.44f, h * 0.32f};
-			canvas.Rect(shutter, 4, ui::Mix(solid, 0xff000000, 0.25f));
-			canvas.Rect({shutter.CentreX() - w * 0.05f, shutter.y + h * 0.05f, w * 0.1f, shutter.h - h * 0.1f}, 3, ui::Mix(solid, 0xff000000, 0.6f));
-			canvas.Rect({x + w * 0.06f, y + h * 0.88f, w * 0.06f, h * 0.06f}, 2, Wash(0.2f));
-			break;
-		}
-		case Body::Unit:
-		{
-			// a handheld: its screen in the middle, a pad at its left, a button at its right, its face in the
-			// side's colour
-			body(radius = 18, solid);
-			canvas.Rect(box.Inset(w * 0.025f), radius - 4, ui::Mix(solid, accent, 0.3f));
-			const Box screen{cx - w * 0.29f, y + h * 0.13f, w * 0.58f, h * 0.66f};
-			canvas.Rect(screen, 8, charcoal);
-			label(screen.Inset(8), 4);
-			const float padX = x + w * 0.105f, padY = y + h * 0.6f, s = w * 0.05f;
-			canvas.Rect({padX - s, padY - s / 3, 2 * s, 2 * s / 3}, 2, charcoal);
-			canvas.Rect({padX - s / 3, padY - s, 2 * s / 3, 2 * s}, 2, charcoal);
-			const float r = w * 0.045f;
-			canvas.Rect({x + w * 0.895f - r, padY - r, 2 * r, 2 * r}, r, ui::Mix(accent, 0xff000000, 0.25f));
-			break;
-		}
-		case Body::Cabinet:
+		if (cabinet)
 		{
 			// an arcade cabinet: its marquee, its screen, its controls and its coin door
-			body(radius = 14, ui::Mix(accent, 0xff000000, 0.45f));
+			canvas.Shadow(box, 14, 8, 24, 0x38000000);
+			canvas.Rect(box, 14, ui::Mix(accent, 0xff000000, 0.45f));
 			canvas.Rect({x + w * 0.06f, y + h * 0.04f, w * 0.88f, h * 0.12f}, 8, accent);
 			const Box screen{x + w * 0.1f, y + h * 0.2f, w * 0.8f, h * 0.42f};
 			canvas.Rect(screen, 8, ui::Mix(solid, 0xff000000, 0.8f));
@@ -1361,22 +1284,18 @@ namespace ps5shell
 			const Box door{cx - w * 0.13f, y + h * 0.83f, w * 0.26f, h * 0.11f};
 			canvas.Rect(door, 4, Wash(0.14f));
 			canvas.Rect({door.CentreX() - w * 0.015f, door.y + h * 0.02f, w * 0.03f, h * 0.05f}, 2, Wash(0.3f));
-			break;
-		}
-		case Body::Building:
-		{
-			// a house of the town: its roof in the side's colour, its window the game, its door
-			canvas.Shadow({x, y + h * 0.22f, w, h * 0.78f}, 10, 8, 24, 0x38000000);
-			canvas.Triangle(x - w * 0.05f, y + h * 0.25f, x + w * 1.05f, y + h * 0.25f, cx, y, accent, 0, 8);
-			canvas.Rect({x, y + h * 0.22f, w, h * 0.78f}, 10, grey);
-			const Box window{x + w * 0.12f, y + h * 0.31f, w * 0.76f, h * 0.42f};
-			canvas.Rect(window.Inset(-6), 8, ui::Mix(accent, 0xff000000, 0.3f));
-			label(window, 4);
-			canvas.Rect({cx - w * 0.12f, y + h * 0.8f, w * 0.24f, h * 0.2f}, 10, ui::Mix(solid, 0xff000000, 0.45f));
-			canvas.Ring({x, y + h * 0.22f, w, h * 0.78f}, 10, 1, Wash(0.12f));
+			canvas.Ring(box, 14, 1, Wash(0.12f));
 			return;
 		}
-		}
-		canvas.Ring(box, radius, 1, Wash(0.12f));
+		// a house of the town: its roof in the side's colour, its window the game, its door
+		const Box walls{x, y + h * 0.22f, w, h * 0.78f};
+		canvas.Shadow(walls, 10, 8, 24, 0x38000000);
+		canvas.Triangle(x - w * 0.05f, y + h * 0.25f, x + w * 1.05f, y + h * 0.25f, cx, y, accent, 0, 8);
+		canvas.Rect(walls, 10, grey);
+		const Box window{x + w * 0.12f, y + h * 0.31f, w * 0.76f, h * 0.42f};
+		canvas.Rect(window.Inset(-6), 8, ui::Mix(accent, 0xff000000, 0.3f));
+		label(window, 4);
+		canvas.Rect({cx - w * 0.12f, y + h * 0.8f, w * 0.24f, h * 0.2f}, 10, ui::Mix(solid, 0xff000000, 0.45f));
+		canvas.Ring(walls, 10, 1, Wash(0.12f));
 	}
 }
