@@ -14,6 +14,7 @@
 #include "../../retro/porpoise_banner.h"
 #include "../../app/forwarders.h"
 #include "../../app/keyboard.h"
+#include "../../app/menu_theme.h"
 #include "../../app/mods.h"
 #include "../../app/pack_updates.h"
 #include "../../app/reports.h"
@@ -330,11 +331,12 @@ namespace ps5shell
 			// a GameCube or Wii game's: Porpoise's program draws its loading screen from the same words
 			if (IsPorpoise())
 			{
-				std::string details, cover;
+				std::string details, cover, disc;
 				for (const Game& game : m_games)
 					if (game.entry.game.path == m_choice->game.path)
 					{
 						cover = game.boxArt;
+						disc = RealMedia(m_side, game);
 						for (const std::string& part : {game.info.publisher, ps5gameinfo::Year(game.info.released)})
 							if (!part.empty())
 								details += (details.empty() ? "" : "  /  ") + part;
@@ -351,8 +353,13 @@ namespace ps5shell
 					const ps5quotes::Quote& quote = ps5quotes::kQuotes[(first + i) % ps5quotes::kCount];
 					quotes.emplace_back(ps5quotes::Words(quote), ps5quotes::Credit(quote));
 				}
+				// its in-game menu's design, and the theme it is drawn in
+				std::vector<std::pair<std::string, std::string>> look = {{"menu", std::to_string((int)ps5menu::s_design)},
+					{"corners", fmt::format("{:.2f}", ps5menu::Corners())}, {"media", disc}};
+				for (std::string_view name : ps5menu::ThemeColourNames())
+					look.emplace_back("colour." + std::string(name), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
 				ps5porpoise::WriteSession(SystemName(m_side), m_choice->game.name, details, cover,
-					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes);
+					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes, look);
 				{
 					// every game's Auto Boost: this one's, the first time
 					ps5porpoise::Pick pick;
@@ -1325,8 +1332,9 @@ namespace ps5shell
 		ps5catalog::Played(CatalogSide(), game.entry.game.titleId, std::time(nullptr));
 		game.entry.lastPlayed = std::time(nullptr);
 		ReportBegin(game.entry.game);
-		// its real cartridge, for the in-game menu that stands it in its machine: on its way by the time it opens
-		if (IsRetro() && ps5menu::s_design == ps5menu::Design::Console)
+		// its real cartridge or disc, for the in-game menu that shows it in its machine (a disc on Orbit's dial too): on
+		// its way by the time it opens
+		if (IsRetro() && (ps5menu::s_design == ps5menu::Design::Console || (IsPorpoise() && ps5menu::s_design == ps5menu::Design::Orbit)))
 			RealMedia(m_side, game);
 		ps5catalog::Save();
 		const Box from{760, 240, 400, 560};
