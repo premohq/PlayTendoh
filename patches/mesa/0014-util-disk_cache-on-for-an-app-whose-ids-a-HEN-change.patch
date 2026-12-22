@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:12:06 +0000
+Subject: [PATCH] util/disk_cache: on for an app whose ids a HEN changed only
+ in part
+
+Mesa turns its disk cache off when the effective user or group is not the
+real one, which on a desktop is a setuid program. On the console it is what
+an app looks like when a HEN changed only some of its ids, and its cache is
+its own folder (MESA_SHADER_CACHE_DIR): without it every game's pipelines
+are compiled again at every start.
+
+ProsperoEden's (its tools/patch-radv-disk-cache.py).
+---
+ src/util/disk_cache_os.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/src/util/disk_cache_os.c b/src/util/disk_cache_os.c
+index eefa2d5..600ab4b 100644
+--- a/src/util/disk_cache_os.c
++++ b/src/util/disk_cache_os.c
+@@ -1030,9 +1030,8 @@ disk_cache_generate_cache_dir(void *mem_ctx, const char *gpu_name,
+ bool
+ disk_cache_enabled()
+ {
+-   /* If running as a users other than the real user disable cache */
+-   if (!__normal_user())
+-      return false;
++   /* ProsperoEden: the console app's ids may differ after elevation; its cache folder is its
++    * own, so the cache stays on. */
+ 
+    /* At user request, disable shader cache entirely.
+     * Disk cache is not enabled by default for android, for most

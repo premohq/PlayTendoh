@@ -104,7 +104,7 @@ the payload SDK fork, whose platform layer the PS5 winsys is built on. It then b
 revision again with the port's driver patches (`patches/mesa`) that `RADV_PATCHES` names, configured
 as the recipe configures its release, and that build is the one the app links:
 
-- `RADV_PATCHES=0006,0007,0008,0009,0010`, the default. 0006: VideoOut's refresh rate asked for again once
+- `RADV_PATCHES=0006,0007,0008,0009,0010,0011,0012,0013,0014`, the default. 0006: VideoOut's refresh rate asked for again once
   the new launcher is gone. Without it, a game with **120 Hz output** stays at the launcher's
   59.94 Hz, because the driver opens VideoOut once per process and the new launcher opens it first.
   0007: a destroyed buffer's memory is kept until the GPU has run the work already submitted with
