@@ -7,21 +7,24 @@
 //
 // The Wii U: its games as tiles of glass, five by three a page, the pages side by side (Left and Right at a
 // page's edge go on to the next), a dot for each page over them and an arrow at each side with a page beyond
-// it. The tile in focus lifts, its frame turns the side's colour with Play under its picture, and its game's
+// it, its last page's empty places outlined. The tile in focus lifts, its frame turns the side's colour with Play under its picture, and its game's
 // name is in a bubble over it. The tools: a dock under the tiles.
 //
 // The Switch: one row of big tiles from the left, scrolled as little as keeps the one in focus in view, the
 // focus's ring a little apart from it and its game's name over it in the side's colour; the tools as round
-// buttons under the row. The Switch 2's tiles are smaller, the one in focus larger. The iQue Player's row
-// keeps the one in focus in the middle, as its menu did.
+// buttons under the row, each in a colour of its own, and the hints under a line across the screen. The
+// Switch 2's tiles are smaller, the one in focus larger, its tools in one bar. The iQue Player's row keeps the
+// one in focus in the middle, as its menu did.
 //
-// The 3DS and the DS: two screens, one over the other. The top one shows what is in focus (a game's
-// picture, its name and who made it, as each showed a game's banner); the bottom one has the games: the
-// 3DS's a grid three icons high, the DS's a row, the one in focus in the middle and larger; a scrollbar
-// under them and the tools along the screen's foot.
+// The 3DS and the DS: two screens, one over the other. The 3DS's top one shows what is in focus as a banner,
+// standing on a floor over its name; its bottom one has the tools along its top, the games as a grid three
+// icons high with its empty places outlined, and Play across its foot. The DS's top one has a clock and the
+// month; its bottom one the game in focus as a card, the games as a row under it, the one in focus in the
+// middle, and the tools along its foot.
 //
-// The Wii: pages of channels four by three, a page's empty slots kept as the Wii kept them; under them a bar
-// with the clock, what is in focus named under it and the tools at its ends.
+// The Wii: pages of channels four by three, a page's empty slots kept, as sets with nothing on; under them a
+// bar across the screen, its edge a curve in the side's colour that dips for the clock, what is in focus named
+// under it and the tools at its ends.
 //
 // The GameCube: its games as their discs (GameTDB's pictures of them, else a disc with the box art on it), the one
 // in focus large in the middle, the others along a curve.
@@ -89,12 +92,8 @@ namespace ps5shell
 		constexpr float kChannelsW = kChannelColumns * kChannelW + (kChannelColumns - 1) * kChannelGapX;
 		constexpr float kChannelsH = kChannelRows * kChannelH + (kChannelRows - 1) * kChannelGapY;
 		constexpr float kChannelsLeft = (1920 - kChannelsW) / 2, kChannelsTop = 150;
-		constexpr float kClockTop = 818, kClockHeight = 124, kClockButton = 72;
-
-		Box ClockBar()
-		{
-			return {kChannelsLeft - 40, kClockTop, kChannelsW + 80, kClockHeight};
-		}
+		// its bar: from kCurve - kDip at the screen's sides down to kCurve + kDip in the middle, under the clock
+		constexpr float kCurve = 864, kDip = 46, kClockButton = 84, kClockButtonsY = 920;
 
 		// the 3DS's and the DS's two screens, one over the other (the 3DS's top one wider, as its was)
 		Box TopScreen(Menu menu)
@@ -180,8 +179,8 @@ namespace ps5shell
 			case Menu::Switch: return {1, kRowLeft, wide, 360, 384, false};
 			case Menu::Switch2: return {1, kRowLeft, wide, 256, 284, false};
 			case Menu::Ique: return {1, 0, 1920, 240, 288, true};
-			case Menu::N3ds: return {3, bottom.x + 24, bottom.w - 48, 80, 92, false};
-			case Menu::Nds: return {1, bottom.x, bottom.w, 104, 132, true};
+			case Menu::N3ds: return {3, bottom.x + 27, bottom.w - 54, 78, 95, false};
+			case Menu::Nds: return {1, bottom.x, bottom.w, 88, 112, true};
 			case Menu::GameCube: return {1, 0, 1920, 400, 330, true};
 			default:
 			{
@@ -273,19 +272,22 @@ namespace ps5shell
 			}
 			case Menu::Wii:
 			{
-				const Box bar = ClockBar();
 				const int left = (count + 1) / 2;
-				const float x = i < left ? bar.x + 76 + i * 92 : bar.Right() - 76 - (count - 1 - i) * 92;
-				return {x - kClockButton / 2, bar.CentreY() - kClockButton / 2, kClockButton, kClockButton};
+				const float x = i < left ? kSafeX + 46 + i * 104 : 1920 - kSafeX - 46 - (count - 1 - i) * 104;
+				return {x - kClockButton / 2, kClockButtonsY - kClockButton / 2, kClockButton, kClockButton};
 			}
-			case Menu::N3ds:
+			case Menu::N3ds: // along the top of the bottom screen, as its were
+			{
+				const Box screen = BottomScreen();
+				return {screen.CentreX() + (i - middle) * 64 - 22, screen.y + 12, 44, 44};
+			}
 			case Menu::Nds:
 			{
 				const Box screen = BottomScreen();
-				return {screen.CentreX() + (i - middle) * 64 - 24, screen.Bottom() - 20 - 48, 48, 48};
+				return {screen.CentreX() + (i - middle) * 64 - 24, screen.Bottom() - 18 - 48, 48, 48};
 			}
+			case Menu::Switch2: return {960 + (i - middle) * 112 - 44, 796 - 44, 88, 88};
 			case Menu::Switch:
-			case Menu::Switch2:
 			case Menu::Ique: return {960 + (i - middle) * 136 - 48, 796 - 48, 96, 96};
 			default: return {960 + (i - middle) * 112 - 40, 884 - 40, 80, 80};
 			}
@@ -306,6 +308,23 @@ namespace ps5shell
 			const float dx = (i / kChannelPage - page) * 1920;
 			return {kChannelsLeft + (on % kChannelColumns) * (kChannelW + kChannelGapX) + dx, kChannelsTop + (on / kChannelColumns) * (kChannelH + kChannelGapY),
 				kChannelW, kChannelH};
+		}
+
+		// a place on a page with no game in it, outlined in the theme's words' colour
+		void EmptyPlace(Canvas& canvas, const Box& box, float radius)
+		{
+			canvas.Rect(box, radius, ui::SetAlpha(kText, 0.04f));
+			canvas.Ring(box, radius, 1.5f, ui::SetAlpha(kText, 0.12f));
+		}
+
+		// the hour and the minute, as the bar has them
+		std::string ClockWords(std::tm& local)
+		{
+			char clock[16] = "";
+			const std::time_t now = std::time(nullptr);
+			if (localtime_r(&now, &local))
+				std::strftime(clock, sizeof(clock), "%H:%M", &local);
+			return clock;
 		}
 
 		// the side's colour as a fill under words: deeper on a dark theme (where it is lighter), so they read
@@ -357,6 +376,7 @@ namespace ps5shell
 			m_feedback.Play(ui::Cue::Focus);
 		};
 
+		const bool over = menu == Menu::N3ds; // its tools are over its games, not under them
 		if (m_consoleDock >= 0)
 		{
 			m_consoleDock = std::min(m_consoleDock, (int)dock.size() - 1);
@@ -377,7 +397,7 @@ namespace ps5shell
 			}
 			case Button::Up:
 			case Button::Circle:
-				if (total == 0)
+				if (total == 0 || (over && b == Button::Up))
 				{
 					m_consoleDock = -1;
 					FocusBar();
@@ -387,7 +407,15 @@ namespace ps5shell
 				m_consoleDock = -1;
 				m_feedback.Play(b == Button::Circle ? ui::Cue::Back : ui::Cue::Focus);
 				return true;
-			case Button::Down: m_feedback.Play(ui::Cue::Edge, press.repeat); return true;
+			case Button::Down:
+				if (over && total > 0)
+				{
+					m_consoleDock = -1;
+					m_feedback.Play(ui::Cue::Focus);
+				}
+				else
+					m_feedback.Play(ui::Cue::Edge, press.repeat);
+				return true;
 			case Button::Options: return true; // no game in focus
 			case Button::Cross:
 				switch (dock[m_consoleDock].tool)
@@ -507,12 +535,16 @@ namespace ps5shell
 		case Button::Down:
 			if (row < lane.rows - 1 && at + 1 < total)
 				move(at + 1);
+			else if (over)
+				m_feedback.Play(ui::Cue::Edge, press.repeat);
 			else
 				toDock(LaneX(lane, column, m_consoleScroll.target) + lane.item / 2);
 			break;
 		default:
 			if (row > 0)
 				move(at - 1);
+			else if (over)
+				toDock(LaneX(lane, column, m_consoleScroll.target) + lane.item / 2);
 			else
 				FocusBar();
 			break;
@@ -668,8 +700,19 @@ namespace ps5shell
 		const Menu menu = MenuOf(m_side);
 		const std::vector<DockButton> dock = Dock(!LibraryCollections().empty());
 		const bool square = menu == Menu::N3ds || menu == Menu::Nds;
+		const bool bar = menu == Menu::Switch2; // all of them in one
 		const uint32_t fill = Fill(Accent(), LightGround());
 		const uint32_t onFill = On(fill);
+		// the Switch's, each in a colour of its own
+		const uint32_t colours[] = {kNx, kWiiu, kN3ds, kNds};
+		if (bar && !dock.empty())
+		{
+			const Box first = ToolBox(menu, 0, (int)dock.size()), last = ToolBox(menu, (int)dock.size() - 1, (int)dock.size());
+			const Box pill = Box{first.x, first.y, last.Right() - first.x, first.h}.Inset(-12);
+			canvas.Shadow(pill, pill.h / 2, 6, 20, 0x30000000);
+			Glass(canvas, pill, pill.h / 2, Surface2());
+			canvas.Ring(pill, pill.h / 2, 1, Wash(0.08f));
+		}
 		for (int i = 0; i < (int)dock.size(); i++)
 		{
 			const bool on = i == m_consoleDock && !m_onBar;
@@ -677,12 +720,20 @@ namespace ps5shell
 			const Box rest = ToolBox(menu, i, (int)dock.size());
 			const float radius = square ? kRadiusChip : rest.w / 2;
 			const Box button = rest.Scaled(1 + 0.08f * mix);
-			if (!square)
+			if (!square && !bar)
 				canvas.Shadow(button, radius, 6, 18, 0x30000000);
-			Glass(canvas, button, radius, Surface2());
+			if (menu == Menu::Wii)
+			{
+				// on its own solid bar: glass would show the backdrop through it
+				canvas.Rect(button, radius, LightGround() ? Surface2() : Solid(0.12f));
+				canvas.Ring(button, radius, 1.5f, Wash(0.1f));
+			}
+			else if (!bar)
+				Glass(canvas, button, radius, Surface2());
 			if (mix > 0.01f)
 				canvas.Rect(button, radius, ui::SetAlpha(fill, 0.92f * mix));
-			canvas.Draw(dock[i].icon, button.Inset(button.w * 0.29f), ui::Mix(kText, onFill, mix));
+			const uint32_t ink = menu == Menu::Switch && dock[i].tool != Tool::Settings ? colours[i % 4] : kText;
+			canvas.Draw(dock[i].icon, button.Inset(button.w * 0.29f), ui::Mix(ink, onFill, mix));
 			if (on)
 				Focus(button, radius);
 			if (named)
@@ -777,6 +828,9 @@ namespace ps5shell
 			return frame;
 		};
 		canvas.PushClip({0, kGridTop - 60, 1920, kGridHeight + 120});
+		for (int i = total; i < pages * kPage; i++) // the last page's places with nothing in them
+			if (const Box slot = TileSlot(i, scroll); slot.Right() > -40 && slot.x < 1960)
+				EmptyPlace(canvas, slot.Inset(4), kRadiusSheet - 4);
 		int focused = -1;
 		float focusedMix = 0;
 		Box focusedFrame{};
@@ -889,6 +943,8 @@ namespace ps5shell
 
 		canvas.PushAlpha(Enter(2));
 		ConsoleToolsDraw(canvas, true);
+		if (menu != Menu::Ique)
+			canvas.Rect({48, 980, 1920 - 96, 2}, 0, Wash(0.2f)); // over the hints
 		canvas.PopAlpha();
 	}
 
@@ -912,12 +968,13 @@ namespace ps5shell
 		}
 		canvas.Rect({bottom.x + 20, top.Bottom() + 6, bottom.w - 40, 12}, 6, Wash(0.14f));
 
-		// the bottom screen's games: the 3DS's a grid three high, scrolled at its edge; the DS's a row, the one
-		// in focus in the middle and larger, the others dimmer away from it
-		const float rowsTop = grid ? bottom.y + 20 : bottom.y + 96;
-		const float lift = grid ? 0.12f : 0.3f;
+		// the bottom screen's games: the 3DS's a grid three high under the tools, scrolled at its edge; the DS's a row
+		// under the card of the one in focus, that one in the middle and larger, the others dimmer away from it
+		const float rowsTop = grid ? bottom.y + 70 : bottom.y + 164;
+		const float lift = grid ? 0.12f : 0.2f;
+		const float pitchY = grid ? 88 : lane.pitch;
 		auto slotOf = [&](int i) {
-			return Box{LaneX(lane, i / lane.rows, scroll), rowsTop + (i % lane.rows) * lane.pitch, lane.item, lane.item};
+			return Box{LaneX(lane, i / lane.rows, scroll), rowsTop + (i % lane.rows) * pitchY, lane.item, lane.item};
 		};
 		auto drawIcon = [&](int i, float mix) {
 			const Box box = slotOf(i).Scaled(1 + (m_settings.ui.reduceMotion ? 0.0f : lift * mix));
@@ -930,6 +987,9 @@ namespace ps5shell
 			return box;
 		};
 		canvas.PushClip(bottom, kRadiusCard);
+		if (grid)
+			for (int i = total; i < std::max(((total + 2) / 3) * 3, ((int)std::ceil(scroll) + InView(lane)) * 3); i++) // its places with nothing in them
+				EmptyPlace(canvas, slotOf(i).Inset(3), kRadiusChip);
 		int focused = -1;
 		float focusedMix = 0;
 		std::vector<std::tuple<float, float, int>> lifted;
@@ -961,7 +1021,7 @@ namespace ps5shell
 		// a scrollbar under them, as both had: how much of the games is in view, and where
 		{
 			const int columns = std::max(1, (total + lane.rows - 1) / lane.rows);
-			const Box track{bottom.x + 48, rowsTop + (grid ? 3 * lane.pitch : lane.item * (1 + lift) + 24), bottom.w - 96, 6};
+			const Box track{bottom.x + 48, rowsTop + (grid ? 3 * pitchY - 3 : lane.item * (1 + lift) + 14), bottom.w - 96, grid ? 4.0f : 6.0f};
 			const float share = lane.centred ? 1.0f / columns : std::min(1.0f, (float)InView(lane) / columns);
 			const float w = std::max(32.0f, track.w * share);
 			const float along = lane.centred ? scroll / std::max(1, columns - 1) : columns > InView(lane) ? scroll / (columns - InView(lane)) : 0.0f;
@@ -969,45 +1029,135 @@ namespace ps5shell
 			canvas.Rect({track.x + (track.w - w) * std::clamp(along, 0.0f, 1.0f), track.y, w, track.h}, 3, Accent());
 		}
 
-		// the top screen: what is in focus, as both showed a game's banner (its picture, its name and who made
-		// it), or a tool's, or the console's name when the bar has the focus
-		{
-			const Box pad = top.Inset(32);
-			const std::string name = ConsoleFocusName();
-			if (focused >= 0)
+		// what is in focus: a game, its name and who made it; a tool; the console, when the bar has the focus
+		const std::string name = ConsoleFocusName(), title = name.empty() ? std::string(SystemName(m_side)) : name;
+		const std::string by = focused >= offset ? Byline(m_games[m_shelf[focused - offset]]) : std::string();
+		const std::vector<DockButton> dock = Dock(!LibraryCollections().empty());
+		const bool tool = !m_onBar && m_consoleDock >= 0 && m_consoleDock < (int)dock.size();
+		const uint32_t accent = Fill(Accent(), LightGround());
+		auto picture = [&](const Box& art, float radius) {
+			if (focused >= offset)
 			{
-				const float side = std::min(pad.h, pad.w * 0.42f);
-				const Box art{pad.x, pad.CentreY() - side / 2, side, side};
-				canvas.PushAlpha(0.4f + 0.6f * focusedMix);
-				canvas.Shadow(art, kRadiusCard, 8, 24, 0x38000000);
-				canvas.Rect(art, kRadiusCard, Surface2());
-				ConsoleArt(canvas, focused, art, kRadiusCard);
-				const float textX = art.Right() + 28, textW = pad.Right() - textX;
-				const ui::TextBlock title = m_fonts.Layout(Style({grid ? 32.0f : 26.0f, ui::Weight::Bold, 1.15f}), name, textW, 3);
-				const std::string by = focused < offset ? std::string() : Byline(m_games[m_shelf[focused - offset]]);
-				const ui::TextBlock byline = m_fonts.Layout(Style({24, ui::Weight::Regular, 1.3f}), by, textW, 2);
-				const float blockH = title.height + (by.empty() ? 0 : 10 + byline.height);
-				const float y = art.CentreY() - blockH / 2;
-				canvas.Text(title, textX, y, kText);
-				if (!by.empty())
-					canvas.Text(byline, textX, y + title.height + 10, Secondary());
-				canvas.PopAlpha();
-			}
-			else if (m_consoleDock >= 0)
-			{
-				const std::vector<DockButton> dock = Dock(!LibraryCollections().empty());
-				if (m_consoleDock < (int)dock.size())
-				{
-					canvas.Draw(dock[m_consoleDock].icon, {top.CentreX() - 48, top.CentreY() - 76, 96, 96}, Accent());
-					const ui::TextBlock label = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.0f}), name, pad.w, 1);
-					canvas.Text(label, top.CentreX() - label.width / 2, top.CentreY() + 40, kText);
-				}
+				canvas.Rect(art, radius, Surface2());
+				ConsoleArt(canvas, focused, art, radius);
 			}
 			else
 			{
-				const ui::TextBlock label = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.0f}), SystemName(m_side), pad.w, 1);
-				canvas.Text(label, top.CentreX() - label.width / 2, top.CentreY() - label.height / 2, Secondary());
+				canvas.Rect(art, radius, ui::Mix(Solid(LightGround() ? 0.0f : 0.12f), accent, 0.16f));
+				if (tool || focused >= 0) // (the 3DS's Artic Base has no picture, and its words are its name)
+					canvas.Draw(tool ? dock[m_consoleDock].icon : Icon::Artic, art.Inset(art.w * 0.28f), Accent());
+				else
+					DrawConsole(canvas, m_side, art.CentreX(), art.CentreY(), art.w * 0.6f, Accent(), Solid(0.1f), Accent(), ConsoleIcon(m_side, art.w * 0.6f));
 			}
+		};
+		std::tm local{};
+		const std::string clock = ClockWords(local);
+		// both top screens: a strip across the top, the console's name and the time
+		{
+			canvas.PushClip(top, kRadiusCard);
+			canvas.Rect({top.x, top.y, top.w, 40}, 0, Wash(0.07f));
+			canvas.PopClip();
+			const ui::TextStyle strip = Style({18, ui::Weight::SemiBold, 1.0f, 0, false, true});
+			const ui::TextBlock left = m_fonts.Layout(strip, SystemName(m_side), top.w * 0.6f, 1), right = m_fonts.Layout(strip, clock);
+			canvas.Text(left, top.x + 20, top.y + 20 - left.height / 2, Secondary());
+			canvas.Text(right, top.Right() - 20 - right.width, top.y + 20 - right.height / 2, Secondary());
+		}
+		if (grid)
+		{
+			// the 3DS's: a banner, standing on a floor lit in the side's colour, its name under it
+			const float floorY = top.y + 270;
+			canvas.PushClip(top, kRadiusCard);
+			canvas.RadialGradient({top.x, floorY - 90, top.w, 180}, 0, ui::SetAlpha(accent, 0.3f), ui::SetAlpha(accent, 0), top.CentreX(), floorY, 300, 84);
+			canvas.PushAlpha(focused >= 0 ? 0.4f + 0.6f * focusedMix : 1.0f);
+			const Box art{top.CentreX() - 98, floorY - 206, 196, 196};
+			// what the floor gives back of it: a little of its foot, fading
+			for (int i = 0; i < 4; i++)
+			{
+				canvas.PushAlpha(0.2f - 0.05f * i);
+				canvas.PushClip({art.x, floorY - 8 + 6.0f * i, art.w, 6});
+				picture({art.x, floorY + 32 - art.h, art.w, art.h}, kRadiusCard);
+				canvas.PopClip();
+				canvas.PopAlpha();
+			}
+			canvas.Shadow(art, kRadiusCard, 10, 26, 0x40000000);
+			picture(art, kRadiusCard);
+			const ui::TextBlock words = m_fonts.Layout(Style({28, ui::Weight::Bold, 1.1f}), title, top.w - 64, 1);
+			canvas.Text(words, top.CentreX() - words.width / 2, floorY + 28, kText);
+			if (!by.empty())
+			{
+				const ui::TextBlock maker = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.0f}), by, top.w - 64, 1);
+				canvas.Text(maker, top.CentreX() - maker.width / 2, floorY + 28 + words.height + 6, Secondary());
+			}
+			canvas.PopAlpha();
+			canvas.PopClip();
+			// Play, across the bottom screen's foot
+			const Box foot{bottom.x, bottom.Bottom() - 40, bottom.w, 40};
+			const float mix = FocusMix(FocusKey("console-play", 1), focused >= 0);
+			canvas.PushClip(bottom, kRadiusCard);
+			canvas.Rect(foot, 0, ui::Mix(Wash(0.07f), ui::SetAlpha(accent, 0.95f), mix));
+			const uint32_t ink = ui::Mix(kText3, On(accent), mix);
+			const ui::TextBlock play = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.0f}), Tr("Play"), foot.w - 80, 1);
+			const float x = foot.CentreX() - (22 + 8 + play.width) / 2;
+			canvas.Draw(Icon::Cross, {x, foot.CentreY() - 11, 22, 22}, ink);
+			canvas.Text(play, x + 30, foot.CentreY() - play.height / 2, ink);
+			canvas.PopClip();
+		}
+		else
+		{
+			// the DS's: a clock with hands, square marks round it, and the month beside it
+			const float cx = top.x + 138, cy = top.y + 214, r = 100;
+			canvas.Rect(Box{cx, cy, 0, 0}.Inset(-r - 14), 20, Wash(0.05f));
+			canvas.Ring(Box{cx, cy, 0, 0}.Inset(-r - 14), 20, 1, Wash(0.1f));
+			constexpr float kTau = 6.2831853f;
+			for (int hour = 0; hour < 12; hour++)
+			{
+				const float a = hour * kTau / 12, size = hour % 3 ? 7.0f : 12.0f;
+				const float x = std::round(cx + std::sin(a) * (r - 4)), y = std::round(cy - std::cos(a) * (r - 4));
+				canvas.Rect({x - size / 2, y - size / 2, size, size}, 0, hour % 3 ? Wash(0.3f) : Secondary());
+			}
+			const float minute = (float)local.tm_min / 60, hour = ((float)(local.tm_hour % 12) + minute) / 12;
+			auto hand = [&](float turn, float length, float width, uint32_t colour) {
+				canvas.Line(cx, cy, cx + std::sin(turn * kTau) * length, cy - std::cos(turn * kTau) * length, width, colour);
+			};
+			hand(hour, r * 0.5f, 9, kText);
+			hand(minute, r * 0.78f, 6, kText);
+			hand((float)local.tm_sec / 60, r * 0.8f, 2.5f, Accent());
+			canvas.Rect(Box{cx, cy, 0, 0}.Inset(-7), 7, Accent());
+
+			// the month: its days, a week a row from Sunday, today's filled
+			const Box month{top.x + 276, top.y + 62, top.w - 276 - 24, 304};
+			const ui::TextBlock head = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.0f, 0, false, true}), fmt::format("{} / {}", local.tm_mon + 1, local.tm_year + 1900));
+			canvas.Text(head, month.CentreX() - head.width / 2, month.y, kText);
+			static constexpr int kDays[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+			const int year = local.tm_year + 1900;
+			const bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+			const int days = kDays[std::clamp(local.tm_mon, 0, 11)] + (local.tm_mon == 1 && leap ? 1 : 0);
+			const int before = ((local.tm_wday - (local.tm_mday - 1)) % 7 + 7) % 7; // the blank days ahead of the 1st
+			const float cell = month.w / 7, line = 42;
+			for (int day = 1; day <= days; day++)
+			{
+				const int at = before + day - 1;
+				const Box box{month.x + (at % 7) * cell, month.y + 40 + (at / 7) * line, cell, line};
+				const bool today = day == local.tm_mday;
+				if (today)
+					canvas.Rect(box.Inset(1), kRadiusChip * 0.6f, accent);
+				const ui::TextBlock number = m_fonts.Layout(Style({18, today ? ui::Weight::Bold : ui::Weight::Medium, 1.0f, 0, false, true}), std::to_string(day));
+				canvas.Text(number, box.CentreX() - number.width / 2, box.CentreY() - number.height / 2, today ? On(accent) : at % 7 == 0 ? kBad : kText2);
+			}
+
+			// the game in focus as a card in the bottom screen's top: its icon, its name, who made it
+			const Box card{bottom.x + 24, bottom.y + 20, bottom.w - 48, 112};
+			canvas.Shadow(card, kRadiusChip, 4, 14, 0x28000000);
+			canvas.Rect(card, kRadiusChip, Surface2());
+			canvas.Ring(card, kRadiusChip, 2, ui::SetAlpha(Accent(), focused >= 0 ? 0.35f + 0.65f * focusedMix : 0.35f));
+			picture({card.x + 16, card.y + 16, 80, 80}, kRadiusChip);
+			const float textX = card.x + 116, textW = card.Right() - 20 - textX;
+			const ui::TextBlock words = m_fonts.Layout(Style({26, ui::Weight::Bold, 1.1f}), title, textW, by.empty() ? 2 : 1);
+			const ui::TextBlock maker = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.1f}), by, textW, 1);
+			const float y = card.CentreY() - (words.height + (by.empty() ? 0 : 6 + maker.height)) / 2;
+			canvas.Text(words, textX, y, kText);
+			if (!by.empty())
+				canvas.Text(maker, textX, y + words.height + 6, Secondary());
 		}
 		canvas.PopAlpha();
 
@@ -1058,8 +1208,10 @@ namespace ps5shell
 				continue;
 			if (i >= total)
 			{
-				canvas.Rect(slot, kRadiusCard, Wash(0.05f));
-				canvas.Ring(slot, kRadiusCard, 1.5f, Wash(0.1f));
+				// a set with nothing on: its lines
+				EmptyPlace(canvas, slot, kRadiusCard);
+				for (float y = 14; y < slot.h - 10; y += 9)
+					canvas.Rect({slot.x + 10, slot.y + y, slot.w - 20, 2}, 0, Wash(0.045f));
 				continue;
 			}
 			const bool on = i == m_libraryIndex && tilesFocused;
@@ -1079,20 +1231,26 @@ namespace ps5shell
 		canvas.PopClip();
 		canvas.PopAlpha();
 
-		// the bar under them: the clock, what is in focus named under it, the tools at its ends
+		// the bar under them, across the screen: its edge dips in the middle, the clock in the dip, what is in focus
+		// named under it, the tools at its ends
 		canvas.PushAlpha(Enter(2));
-		const Box bar = ClockBar();
-		canvas.Shadow(bar, kClockHeight / 2, 8, 28, 0x30000000);
-		Glass(canvas, bar, kClockHeight / 2, Surface());
-		char clock[16] = "";
-		const std::time_t now = std::time(nullptr);
+		{
+			constexpr float kPi = 3.14159265f, kLength = 960 / kPi; // one dip across the screen
+			auto curve = [&](float up, uint32_t colour) {
+				const float top = kCurve - kDip - up;
+				canvas.Wave({0, top - 2, 1920, 1080 - top + 2}, kCurve - up, kDip, kLength, -kPi / 2, colour);
+			};
+			for (int i = 4; i >= 1; i--)
+				curve(5 + i * 5.0f, 0x08000000); // its shadow
+			curve(5, Accent());
+			curve(0, ui::SetAlpha(LightGround() ? kInk1 : ui::Mix(kInk2, kText, 0.05f), 1.0f));
+			curve(-26, Wash(0.03f));
+		}
 		std::tm local{};
-		if (localtime_r(&now, &local))
-			std::strftime(clock, sizeof(clock), "%H:%M", &local);
-		const ui::TextBlock time = m_fonts.Layout(Style({44, ui::Weight::SemiBold, 1.0f, 0, false, true}), clock);
-		canvas.Text(time, bar.CentreX() - time.width / 2, bar.y + 14, kText);
-		const ui::TextBlock name = m_fonts.Layout(Style({24, ui::Weight::Medium, 1.0f}), ConsoleFocusName(), 540, 1);
-		canvas.Text(name, bar.CentreX() - name.width / 2, bar.y + 82, Secondary());
+		const ui::TextBlock time = m_fonts.Layout(Style({56, ui::Weight::SemiBold, 1.0f, 0, false, true}), ClockWords(local));
+		canvas.Text(time, 960 - time.width / 2, kCurve + kDip - 14 - time.height, Secondary());
+		const ui::TextBlock name = m_fonts.Layout(Style({26, ui::Weight::SemiBold, 1.0f}), ConsoleFocusName(), 760, 1);
+		canvas.Text(name, 960 - name.width / 2, kCurve + kDip + 20, kText);
 		ConsoleToolsDraw(canvas, false);
 		canvas.PopAlpha();
 	}
