@@ -30,6 +30,15 @@ with open(os.path.join(work, "expected.txt"), "w") as file:
     file.write("\n".join(names) + "\n")
 with zipfile.ZipFile(os.path.join(work, "noeboot.zip"), "w") as z:
     z.writestr("PPSA99360/readme.txt", b"no program")
+# a release whose program is damaged on its way: whole as a ZIP, its entry's bytes not the CRC's
+with zipfile.ZipFile(os.path.join(work, "damaged.zip"), "w", zipfile.ZIP_STORED) as z:
+    z.writestr("PPSA99360/sce_sys/param.json", b"{}")
+    z.writestr("PPSA99360/eboot.bin", b"the program " * 1000)
+with open(os.path.join(work, "damaged.zip"), "r+b") as file:
+    data = bytearray(file.read())
+    data[data.index(b"the program ") + 5000] ^= 0xFF
+    file.seek(0)
+    file.write(data)
 EOF
 
 compiler=${CXX:-$(command -v clang++-18 || command -v clang++ || command -v g++)}

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PS5-ECAM: an update's files (port/app/update_files.cpp) on a PC, run by test-update.sh over the ZIPs it
 // makes: a release unpacked whole, each file as it was and in the archive's order, nothing outside its
-// folder; a ZIP without eboot.bin, a file that is not a ZIP, a file that cannot be written and a stop for
-// a game each end with their message; RemoveAll leaves nothing; InParallel takes each item once.
+// folder; a ZIP without eboot.bin, a file that is not a ZIP, a file that cannot be written, a damaged one
+// and a stop for a game each end with their message; RemoveAll leaves nothing; InParallel takes each item once.
 #include "app/update_files.h"
 
 #include <cstdio>
@@ -78,6 +78,12 @@ int main(int argc, char** argv)
 		std::string error;
 		const bool ok = Unpack(work / "release.zip", work / "out4", files, error, stop);
 		Check(!ok && error.find("could not be unpacked") != std::string::npos, "a file that cannot be written: one message");
+	}
+	{
+		std::vector<fs::path> files;
+		std::string error;
+		Check(!Unpack(work / "damaged.zip", work / "out6", files, error, stop) && error == "eboot.bin could not be unpacked",
+			"a damaged file: refused, not kept cut short");
 	}
 	{
 		stop = true;

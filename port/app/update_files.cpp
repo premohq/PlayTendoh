@@ -105,17 +105,18 @@ namespace ps5update
 			zip_file_t* in = zip_fopen_index(handles[worker].zip, indices[i], 0);
 			std::ofstream out(path, std::ios::binary | std::ios::trunc);
 			const bool opened = in && out;
-			for (zip_int64_t read; opened && (read = zip_fread(in, buffer.data(), buffer.size())) > 0;)
+			zip_int64_t read = 0; // below 0: the entry is damaged (its CRC), not at its end
+			while (opened && (read = zip_fread(in, buffer.data(), buffer.size())) > 0)
 				out.write(buffer.data(), (std::streamsize)read);
 			if (in)
 				zip_fclose(in);
 			out.close();
-			if (!opened || !out)
+			if (!opened || read < 0 || !out)
 			{
 				std::lock_guard lock(failure);
 				if (error.empty())
-					error = !opened ? ps5lang::TrF("{0} could not be unpacked", files[i].string()) :
-									  ps5lang::TrF("{0} could not be written (is /data full?)", files[i].string());
+					error = !opened || read < 0 ? ps5lang::TrF("{0} could not be unpacked", files[i].string()) :
+												  ps5lang::TrF("{0} could not be written (is /data full?)", files[i].string());
 				return false;
 			}
 			// readable, writable and runnable by all, as the app's files are when copied over

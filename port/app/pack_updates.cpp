@@ -160,10 +160,17 @@ namespace ps5packs
 					error = ps5lang::TrF("{0} could not be unpacked", entry);
 					ok = false;
 				}
-				for (zip_int64_t read; ok && (read = zip_fread(in, buffer.data(), buffer.size())) > 0;)
+				zip_int64_t read = 0; // below 0: the entry is damaged (its CRC), not at its end
+				while (ok && (read = zip_fread(in, buffer.data(), buffer.size())) > 0)
 					out.write(buffer.data(), (std::streamsize)read);
 				if (in)
 					zip_fclose(in);
+				out.close();
+				if (ok && read < 0)
+				{
+					error = ps5lang::TrF("{0} could not be unpacked", entry);
+					ok = false;
+				}
 				if (ok && !out)
 				{
 					error = ps5lang::TrF("{0} could not be written", entry);
