@@ -4,6 +4,10 @@
 #include "emulator_options.h"
 #include "../../app/lang.h"
 
+#include <algorithm>
+#include <deque>
+#include <string>
+
 namespace ps5shell
 {
 	using ps5lang::Tr;
@@ -22,6 +26,7 @@ namespace ps5shell
 			std::vector<std::pair<const char*, const char*>> values; // what the emulator takes, and its name
 			const char* fallback; // the emulator's own value
 			const char* context = nullptr; // the values' names' (TrC), where they need one
+			int typed = 0; // typed in, no values: its most letters, or ps5libretro::kTypedDate
 		};
 
 		const char* const kOff = TrMark("Off");
@@ -29,10 +34,31 @@ namespace ps5shell
 		// a switch: the emulator's 0 and 1
 		std::vector<std::pair<const char*, const char*>> OnOff() { return {{"0", kOff}, {"1", kOn}}; }
 
+		// whole numbers from first to last a step apart, the emulator's own among them, each named as it is (and
+		// with the unit given after it): the texts kept as long as the tables that hold them
+		std::vector<std::pair<const char*, const char*>> Numbers(int first, int last, int step, int own, const char* unit = "")
+		{
+			static std::deque<std::string> kept;
+			std::vector<int> numbers;
+			for (int number = first; number <= last; number += step)
+				numbers.push_back(number);
+			if (std::find(numbers.begin(), numbers.end(), own) == numbers.end())
+				numbers.insert(std::upper_bound(numbers.begin(), numbers.end(), own), own);
+			std::vector<std::pair<const char*, const char*>> values;
+			for (const int number : numbers)
+			{
+				const char* value = kept.emplace_back(std::to_string(number)).c_str();
+				values.emplace_back(value, *unit ? kept.emplace_back(std::to_string(number) + unit).c_str() : value);
+			}
+			return values;
+		}
+
 		const char* const kGraphics = TrMark("Graphics");
 		const char* const kScreens = TrMark("Screens");
 		const char* const kSound = TrMark("Sound");
 		const char* const kSystem = TrMark("System");
+		// tr: Settings > Emulator on the 3DS: the › row of Azahar's Custom layout, the screens' places of your own
+		const char* const kCustomLayout = TrMark("Custom layout");
 
 		// Azahar's (its src/common/settings.h): those its Settings has and the 3DS's other pages leave out
 		const std::vector<Option>& Azahar()
@@ -68,13 +94,49 @@ namespace ps5shell
 				{"small_screen_position", TrMark("Small screen position"), TrMark("Where the small screen sits, with Large top screen."),
 					kScreens, {{"0", TrMark("Top right")}, {"1", TrMark("Middle right")}, {"2", TrMark("Bottom right")}, {"3", TrMark("Top left")},
 						{"4", TrMark("Middle left")}, {"5", TrMark("Bottom left")}, {"6", TrMark("Above")}, {"7", TrMark("Below")}}, "2"},
+				// the paddings: Azahar keeps them, in the PS5's 3840 x 2160 pixels, for a stretched screen alone
+				{"screen_top_leftright_padding", TrMark("Top screen side margins"), TrMark("With the top screen stretched: the space at its sides, in pixels."),
+					kScreens, Numbers(0, 1880, 40, 0, " px"), "0"},
+				{"screen_top_topbottom_padding", TrMark("Top screen top and bottom margins"),
+					TrMark("With the top screen stretched: the space above and below it, in pixels."), kScreens, Numbers(0, 1040, 40, 0, " px"), "0"},
+				{"screen_bottom_leftright_padding", TrMark("Bottom screen side margins"),
+					TrMark("With the bottom screen stretched: the space at its sides, in pixels."), kScreens, Numbers(0, 1880, 40, 0, " px"), "0"},
+				{"screen_bottom_topbottom_padding", TrMark("Bottom screen top and bottom margins"),
+					TrMark("With the bottom screen stretched: the space above and below it, in pixels."), kScreens, Numbers(0, 1040, 40, 0, " px"), "0"},
 				{"bg_color", TrMark("Background colour"), TrMark("Behind the screens."),
 					kScreens, {{"0,0,0", TrMark("Black")}, {"0.2,0.2,0.2", TrMark("Dark grey")}, {"0.5,0.5,0.5", TrMark("Grey")}, {"1,1,1", TrMark("White")}}, "0,0,0"},
+				// Azahar's Custom layout (options.cpp: over Screen layout while on), its screens' places in the PS5's
+				// 3840 x 2160 pixels; its own numbers are a 800 x 480 window's
+				{"custom_layout", TrMark("Custom layout"), TrMark("Each screen where the rows below put it, over Screen layout. The in-game menu's layout ends it."),
+					kCustomLayout, OnOff(), "0"},
+				{"custom_top_x", TrMark("Top screen from the left"), TrMark("How far from the TV's left edge the top screen starts, in pixels of 3840."),
+					kCustomLayout, Numbers(0, 3760, 80, 0, " px"), "0"},
+				{"custom_top_y", TrMark("Top screen from the top"), TrMark("How far from the TV's top edge the top screen starts, in pixels of 2160."),
+					kCustomLayout, Numbers(0, 2120, 40, 0, " px"), "0"},
+				{"custom_top_width", TrMark("Top screen width"), TrMark("The top screen's width, in pixels. A 3DS's is 400 wide by 240 high."),
+					kCustomLayout, Numbers(400, 3840, 80, 800, " px"), "800"},
+				{"custom_top_height", TrMark("Top screen height"), TrMark("The top screen's height, in pixels. A 3DS's is 400 wide by 240 high."),
+					kCustomLayout, Numbers(240, 2160, 40, 480, " px"), "480"},
+				{"custom_bottom_x", TrMark("Bottom screen from the left"), TrMark("How far from the TV's left edge the bottom screen starts, in pixels of 3840."),
+					kCustomLayout, Numbers(0, 3760, 80, 80, " px"), "80"},
+				{"custom_bottom_y", TrMark("Bottom screen from the top"), TrMark("How far from the TV's top edge the bottom screen starts, in pixels of 2160."),
+					kCustomLayout, Numbers(0, 2120, 40, 500, " px"), "500"},
+				{"custom_bottom_width", TrMark("Bottom screen width"), TrMark("The bottom screen's width, in pixels. A 3DS's is 320 wide by 240 high."),
+					kCustomLayout, Numbers(320, 3840, 80, 640, " px"), "640"},
+				{"custom_bottom_height", TrMark("Bottom screen height"), TrMark("The bottom screen's height, in pixels. A 3DS's is 320 wide by 240 high."),
+					kCustomLayout, Numbers(240, 2160, 40, 480, " px"), "480"},
+				{"custom_second_layer_opacity", TrMark("Bottom screen opacity"), TrMark("How solid the bottom screen is where it covers the top one."),
+					kCustomLayout, Numbers(0, 100, 10, 100, "%"), "100"},
 				{"enable_realtime_audio", TrMark("Real-time sound"), TrMark("Keeps the sound at full speed when a game slows down. It may crackle."),
 					kSound, OnOff(), "0"},
 				{"simulate_headphones_plugged", TrMark("Headphones plugged in"), TrMark("The 3DS takes headphones to be plugged in."), kSound, OnOff(), "0"},
 				{"init_clock", TrMark("Clock"), TrMark("The 3DS's clock: the PS5's time, or always 1 January 2000 as a game starts."),
 					kSystem, {{"0", TrMark("The PS5's time")}, {"1", TrMark("Fixed")}}, "0"},
+				{"init_time", TrMark("Fixed date"), TrMark("With Clock on Fixed: the date and time the 3DS starts at, typed as 2000-01-01 00:00."),
+					kSystem, {}, "946681277", nullptr, ps5libretro::kTypedDate},
+				{"init_time_offset", TrMark("Clock offset, in days"), TrMark("With Clock on the PS5's time: days added to it, or taken away. For games that change with the date."),
+					kSystem, {{"-31536000", "-365"}, {"-15552000", "-180"}, {"-7776000", "-90"}, {"-2592000", "-30"}, {"-604800", "-7"}, {"-86400", "-1"},
+						{"0", "0"}, {"86400", "+1"}, {"604800", "+7"}, {"2592000", "+30"}, {"7776000", "+90"}, {"15552000", "+180"}, {"31536000", "+365"}}, "0"},
 				{"steps_per_hour", TrMark("Pedometer steps an hour"), TrMark("The steps the 3DS's pedometer counts each hour."),
 					kSystem, {{"0", "0"}, {"500", "500"}, {"1000", "1000"}, {"2000", "2000"}, {"4000", "4000"}, {"8000", "8000"}}, "0"},
 				{"lle_applets", TrMark("The 3DS's own applets"), TrMark("Its own keyboard, Mii Maker and other applets, where they are installed."),
@@ -140,6 +202,7 @@ namespace ps5shell
 				{"notification.friends", TrMark("Friend notices"), TrMark("A notice as friends come online, with Wii U online play."), kNotices, OnOff(), "1"},
 				{"notification.text_color", TrMark("Notice text colour"), TrMark("The colour of Cemu's notices."), kNotices, TextColours(), "ffffffff"},
 				{"notification.text_scale", TrMark("Notice text size"), TrMark("The size of Cemu's notices."), kNotices, TextSizes(), "100"},
+				{"proxy_server", TrMark("Proxy server"), TrMark("A proxy for Wii U online play, as host:port. Not set: none."), "", {}, "", nullptr, 256},
 			};
 			return options;
 		}
@@ -167,6 +230,7 @@ namespace ps5shell
 						{"14", TrMark("Light purple")}, {"15", TrMark("Dark pink")}}, "0"},
 				{"DS.Battery.LevelOkay", TrMark("Battery"), TrMark("How full the DS's battery is, as games see it. A few warn when it is low."),
 					kSystem, {{"1", TrMark("Full")}, {"0", TrMark("Low")}}, "1"},
+				{"Firmware.Message", TrMark("Message"), TrMark("The DS owner's message, up to 26 letters, as games see it."), kSystem, {}, "", nullptr, 26},
 			};
 			return options;
 		}
@@ -286,6 +350,7 @@ namespace ps5shell
 					for (const auto& [value, name] : option.values)
 						shown.values.emplace_back(value, option.context ? TrC(option.context, name) : Tr(name));
 					shown.defaultValue = option.fallback;
+					shown.typed = option.typed;
 					options.push_back(std::move(shown));
 				}
 			return options;

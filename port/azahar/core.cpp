@@ -562,6 +562,7 @@ namespace ps5azahar
 			s_settings.buttons = menu.buttons;
 			const bool controls = buttons || menu.motion != s_settings.motion || menu.deadzone != s_settings.deadzone ||
 				menu.aOnCircle != (MappedInput(s_settings, Button::A) == ps5emu::PadInput::Circle);
+			const bool relaid = menu.layout != s_settings.layout;
 			s_settings.layout = menu.layout;
 			s_settings.resolution = menu.resolution;
 			s_settings.textureFilter = menu.textureFilter;
@@ -590,7 +591,9 @@ namespace ps5azahar
 				SetMapping(s_settings, (size_t)Button::Y, menu.aOnCircle ? PadInput::Square : PadInput::Triangle);
 			}
 			// the renderer and the sound read these as they go
-			values.layout_option = LayoutOf(menu.layout);
+			// (Settings > Emulator's Custom layout stays until the menu's own layout is changed: options.cpp)
+			if (relaid || values.layout_option.GetValue() != Settings::LayoutOption::CustomLayout)
+				values.layout_option = LayoutOf(menu.layout);
 			values.swap_screen = menu.swapScreens;
 			s_settings.dsRotation = ((menu.rotation % 4) + 4) % 4;
 			SetRotation(s_settings.dsRotation);

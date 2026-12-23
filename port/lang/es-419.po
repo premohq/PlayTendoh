@@ -137,7 +137,7 @@ msgstr "Tus claves no pudieron descifrar este juego: a prod.keys en {0}/keys le 
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:433 port/frontend/shell/shell.cpp:2785 port/frontend/shell/shell.cpp:2805 port/frontend/shell/shell.cpp:2831 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:433 port/frontend/shell/shell.cpp:2790 port/frontend/shell/shell.cpp:2810 port/frontend/shell/shell.cpp:2836 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Colecciones"
 
@@ -213,7 +213,7 @@ msgstr "Controles"
 msgid "{0}: none found yet. Plug a DolphinBar set to mode 4 into the PS5 and sync a Wii Remote to it."
 msgstr "{0}: aún no se ha encontrado ninguno. Conecta una DolphinBar en el modo 4 a la PS5 y sincroniza un control remoto Wii con ella."
 
-#: port/frontend/shell/pages.cpp:621 port/frontend/shell/settings.cpp:1066
+#: port/frontend/shell/pages.cpp:621 port/frontend/shell/settings.cpp:1068
 msgid "Use DualSense motion."
 msgstr "El movimiento del DualSense como el del control."
 
@@ -225,33 +225,33 @@ msgstr "El {0} no tiene sensores de movimiento. Para el movimiento, elige el Gam
 msgid "The Wii Remote's buttons are under Buttons."
 msgstr "Los botones del Control remoto Wii están en Botones."
 
-#: port/frontend/shell/settings.cpp:595 port/frontend/shell/settings.cpp:1370
+#: port/frontend/shell/settings.cpp:597 port/frontend/shell/settings.cpp:1372
 msgid "Games on a computer or a NAS, over SMB or NFS."
 msgstr "Juegos en una computadora o un NAS, por SMB o NFS."
 
-#: port/frontend/shell/settings.cpp:596 port/frontend/shell/settings.cpp:1371
+#: port/frontend/shell/settings.cpp:598 port/frontend/shell/settings.cpp:1373
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
 msgstr "Una carpeta compartida por una computadora con Windows, macOS o Linux o por un NAS, leída donde está: agrégala aquí y elige después una carpeta de juegos en ella con el explorador de carpetas, donde cada recurso compartido es una pestaña. Nunca se escribe nada en ella; las partidas guardadas y las instalaciones se quedan en la PS5. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/frontend/shell/settings.cpp:830
+#: port/frontend/shell/settings.cpp:832
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "Paquetes de texturas en {0}/azahar/load/textures/<ID del título>, como los carga Azahar para computadora."
 
-#: port/frontend/shell/settings.cpp:1022
+#: port/frontend/shell/settings.cpp:1024
 msgid "Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."
 msgstr "Elige un botón del DualSense: mientras lo mantengas pulsado en un juego, se pulsa y se suelta solo unas quince veces por segundo, para los juegos en los que hay que presionar un botón muy rápido. El botón conserva su asignación. Ninguno lo desactiva. Lo tienen todos los jugadores de este lado."
 
-#: port/frontend/shell/settings.cpp:1048
+#: port/frontend/shell/settings.cpp:1050
 msgid "Cross sets this player's controller, motion and buttons."
 msgstr "Cruz: el control, el movimiento y los botones de este jugador."
 
 #. Settings > Game files > Network shares, on the Switch side: its emulator cannot read a share itself
-#: port/frontend/shell/settings.cpp:1369
+#: port/frontend/shell/settings.cpp:1371
 msgid "Games on a computer or a NAS. Each is copied to the PS5 the first time it starts."
 msgstr "Juegos en una computadora o un NAS. Cada uno se copia a la PS5 la primera vez que se inicia."
 
-#: port/frontend/shell/settings.cpp:2028
+#: port/frontend/shell/settings.cpp:2030
 msgid ""
 "Shows {0} in a browser on a phone, tablet or computer on your network, with touch. Scan the code or open the address. Buttons and sound stay on the PS5.\n"
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
@@ -262,11 +262,11 @@ msgstr ""
 "Un solo interruptor para todos los lados (la pantalla del GamePad es la del jugador 1), también en el menú de cada juego (clic en el panel táctil + OPTIONS). A partir de la idea y el prototipo de dolphin78 (#38)."
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/frontend/shell/settings.cpp:2031 port/frontend/shell/settings.cpp:2033
+#: port/frontend/shell/settings.cpp:2033 port/frontend/shell/settings.cpp:2035
 msgid "Show {0} on a phone or tablet, with touch."
 msgstr "{0} en el navegador de un celular o una tableta, con control táctil."
 
-#: port/frontend/shell/settings.cpp:2605
+#: port/frontend/shell/settings.cpp:2650
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Activado, un código QR aquí abre la segunda pantalla del juego en el navegador de un celular. No hay que instalar nada; el celular debe estar en la red de la PS5."
 
@@ -349,12 +349,12 @@ msgid "Turn on file sharing for a folder on your computer or NAS, then add it he
 msgstr "Activa el uso compartido de archivos para una carpeta de tu computadora o NAS y agrégala aquí. La PS5 lee los juegos de ella; nunca escribe en ella. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2815 port/frontend/shell/shell.cpp:2834
+#: port/frontend/shell/shell.cpp:2820 port/frontend/shell/shell.cpp:2839
 msgid "New collection"
 msgstr "Nueva colección"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2822
+#: port/frontend/shell/shell.cpp:2827
 msgid "Could not save the collection"
 msgstr "No se pudo guardar la colección"
 

@@ -57,6 +57,10 @@ namespace ps5azahar
 		Set(values.screen_bottom_stretch, value("screen_bottom_stretch"));
 		Set(values.large_screen_proportion, value("large_screen_proportion"));
 		Set(values.small_screen_position, value("small_screen_position"));
+		Set(values.screen_top_leftright_padding, value("screen_top_leftright_padding"));
+		Set(values.screen_top_topbottom_padding, value("screen_top_topbottom_padding"));
+		Set(values.screen_bottom_leftright_padding, value("screen_bottom_leftright_padding"));
+		Set(values.screen_bottom_topbottom_padding, value("screen_bottom_topbottom_padding"));
 		// the background: three of Azahar's settings, one option
 		float rgb[3] = {values.bg_red.GetDefault(), values.bg_green.GetDefault(), values.bg_blue.GetDefault()};
 		if (const std::string* color = value("bg_color"))
@@ -72,9 +76,23 @@ namespace ps5azahar
 		values.bg_red = rgb[0];
 		values.bg_green = rgb[1];
 		values.bg_blue = rgb[2];
+		// Custom layout: Azahar's own, over Screen layout's (core.cpp's ApplySettings, before these) while it is on
+		Set(values.custom_top_x, value("custom_top_x"));
+		Set(values.custom_top_y, value("custom_top_y"));
+		Set(values.custom_top_width, value("custom_top_width"));
+		Set(values.custom_top_height, value("custom_top_height"));
+		Set(values.custom_bottom_x, value("custom_bottom_x"));
+		Set(values.custom_bottom_y, value("custom_bottom_y"));
+		Set(values.custom_bottom_width, value("custom_bottom_width"));
+		Set(values.custom_bottom_height, value("custom_bottom_height"));
+		Set(values.custom_second_layer_opacity, value("custom_second_layer_opacity"));
+		if (const std::string* custom = value("custom_layout"); custom && *custom == "1")
+			values.layout_option = Settings::LayoutOption::CustomLayout;
 		Set(values.enable_realtime_audio, value("enable_realtime_audio"));
 		Set(values.simulate_headphones_plugged, value("simulate_headphones_plugged"));
 		Set(values.init_clock, value("init_clock"));
+		Set(values.init_time, value("init_time"));
+		Set(values.init_time_offset, value("init_time_offset"));
 		Set(values.steps_per_hour, value("steps_per_hour"));
 		Set(values.lle_applets, value("lle_applets"));
 		Set(values.apply_region_free_patch, value("apply_region_free_patch"));

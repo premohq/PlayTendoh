@@ -322,6 +322,12 @@ namespace ps5melonds
 				user.BirthdayDay = (melonDS::u8)day;
 			if (const int colour = Chosen(settings, "Firmware.FavouriteColour", 0, 15); colour >= 0)
 				user.FavoriteColor = (melonDS::u8)colour;
+			if (const auto message = settings.coreOptions.find("Firmware.Message"); message != settings.coreOptions.end())
+			{
+				// typed in: the owner's message, up to its 26 letters
+				std::fill(std::begin(user.Message), std::end(user.Message), u'\0');
+				user.MessageLength = (melonDS::u16)Utf16(message->second, user.Message, 26);
+			}
 			firmware.UpdateChecksums();
 			about = loaded ? "the DS's own firmware" : "melonDS's firmware";
 			return firmware;

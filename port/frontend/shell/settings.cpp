@@ -43,6 +43,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 
 namespace ps5shell
@@ -2174,6 +2176,42 @@ namespace ps5shell
 		return IsRetro() ? ps5libretro::CoreTitle(SideIndex()) : EmulatorTitle(m_side);
 	}
 
+	namespace
+	{
+		// A typed date's (ps5libretro::kTypedDate) seconds since 1970 as it is typed, "2000-01-01 00:00" (UTC: the
+		// emulators keep a clock's start so), and back; false where the text is no such date. Days from the
+		// civil date and back as in Howard Hinnant's chrono-compatible algorithms
+		std::string DateText(const std::string& seconds)
+		{
+			char* end = nullptr;
+			const long long since = std::strtoll(seconds.c_str(), &end, 10);
+			if (seconds.empty() || *end)
+				return seconds;
+			const long long days = (since >= 0 ? since : since - 86399) / 86400, time = since - days * 86400;
+			const long long z = days + 719468, era = (z >= 0 ? z : z - 146096) / 146097, doe = z - era * 146097;
+			const long long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365, doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+			const long long mp = (5 * doy + 2) / 153, day = doy - (153 * mp + 2) / 5 + 1, month = mp < 10 ? mp + 3 : mp - 9;
+			return fmt::format("{:04}-{:02}-{:02} {:02}:{:02}", yoe + era * 400 + (month <= 2), month, day, time / 3600, time / 60 % 60);
+		}
+
+		bool DateValue(const std::string& text, std::string& seconds)
+		{
+			int year = 0, month = 0, day = 0, hour = 0, minute = 0;
+			char after = 0;
+			const int read = std::sscanf(text.c_str(), "%d-%d-%d %d:%d %c", &year, &month, &day, &hour, &minute, &after);
+			if ((read != 3 && read != 5) || year < 1970 || year > 2099 || month < 1 || month > 12 || day < 1 || hour < 0 || hour > 23 || minute < 0 ||
+				minute > 59)
+				return false;
+			const int lengths[] = {31, (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+			if (day > lengths[month - 1])
+				return false;
+			const long long y = year - (month <= 2), era = y / 400, yoe = y - era * 400;
+			const long long doy = (153 * (month > 2 ? month - 3 : month + 9) + 2) / 5 + day - 1, doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+			seconds = std::to_string((era * 146097 + doe - 719468) * 86400 + hour * 3600 + minute * 60);
+			return true;
+		}
+	}
+
 	std::vector<Row> Shell::CoreOptionRows(const ps5settings::Launcher& settings, bool pictureAndSound)
 	{
 		std::vector<Row> rows;
@@ -2219,13 +2257,20 @@ namespace ps5shell
 				row.setting = row.id; // a game can have its own (ps5settings::Launcher::gameCoreOptions)
 			const auto found = chosen.find(option.key);
 			const std::string& value = found != chosen.end() ? found->second : option.defaultValue;
+			if (option.typed != 0)
+			{
+				// typed in on the keyboard (Shell::TypeOption): what it holds
+				row.kind = Row::Kind::Action;
+				row.value = value.empty() ? std::string(Tr("Not set")) : option.typed == ps5libretro::kTypedDate ? DateText(value) : value;
+			}
 			for (size_t i = 0; i < option.values.size(); i++)
 			{
 				row.options.push_back(option.values[i].second);
 				if (option.values[i].first == value)
 					row.index = (int)i;
 			}
-			row.value = row.options[std::clamp(row.index, 0, (int)row.options.size() - 1)];
+			if (!row.options.empty())
+				row.value = row.options[std::clamp(row.index, 0, (int)row.options.size() - 1)];
 			// the core's words for it, its first sentence under the row and all of it on Triangle
 			const size_t stop = option.info.find(". ");
 			row.description = stop == std::string::npos ? option.info : option.info.substr(0, stop + 1);
@@ -3331,6 +3376,37 @@ namespace ps5shell
 		}
 	}
 
+	// A Settings > Emulator option typed in (CoreOptionRows): the keyboard, with what it holds. Done with nothing
+	// typed, the emulator's own again
+	void Shell::TypeOption(const std::string& key)
+	{
+		for (const auto& option : OptionsHere())
+			if (option.key == key && option.typed != 0)
+			{
+				const auto& chosen = OptionValues(m_settings);
+				const auto found = chosen.find(key);
+				const std::string value = found != chosen.end() ? found->second : option.defaultValue;
+				const bool date = option.typed == ps5libretro::kTypedDate;
+				OpenTextKeyboard(option.label, date ? DateText(value) : value, date ? 16 : (size_t)option.typed, false,
+					[this, key, date, fallback = option.defaultValue](const std::string& typed) {
+						std::string value = typed;
+						if (date && !typed.empty() && !DateValue(typed, value))
+						{
+							// tr: a date typed in Settings > Emulator was not one; the example is the form it takes
+							Toast(Tr("Type a date as 2025-01-31 18:00."));
+							return;
+						}
+						auto& chosen = OptionValues(m_settings);
+						if (value.empty() || value == fallback || (date && typed == DateText(fallback)))
+							chosen.erase(key);
+						else
+							chosen[key] = value;
+						SaveSettings();
+					});
+				return;
+			}
+	}
+
 	void Shell::ChangeSetting(const Row& row, int step, bool cross)
 	{
 		const std::string& id = row.id;
@@ -3342,6 +3418,12 @@ namespace ps5shell
 		if (id.starts_with("nxextra:"))
 		{
 			ChangeSwitchExtra(row, step, cross);
+			return;
+		}
+		if (id.starts_with("core:") && row.kind == Row::Kind::Action)
+		{
+			if (cross)
+				TypeOption(id.substr(5));
 			return;
 		}
 		if (id.starts_with("porpoise:"))

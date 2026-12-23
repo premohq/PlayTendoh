@@ -715,6 +715,7 @@ namespace ps5shell
 		std::map<std::string, std::string>& OptionValues(ps5settings::Launcher& settings) const;
 		// the options on Settings > Emulator here: a core's, its emulator's, or those a game can have of its own
 		std::vector<ps5libretro::CoreOption> OptionsHere() const;
+		void TypeOption(const std::string& key); // one typed in (ps5libretro::CoreOption::typed)
 		std::string OptionsTitle() const; // the core's name, or the emulator's
 		void OpenSubPage(const Row& row);
 		void CloseSubPage();

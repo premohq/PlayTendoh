@@ -688,6 +688,7 @@ namespace ps5emu
 			config.notification.friends = number("notification.friends", "1") != 0;
 			config.notification.text_color = colour("notification.text_color");
 			config.notification.text_scale = std::clamp(number("notification.text_scale", "100"), 50, 300);
+			config.proxy_server = text("proxy_server", ""); // typed in: Cemu's online requests go through it (napi_helper)
 		}
 
 		// and a game's own of Cemu's game profile (Settings > Emulator on the game's own settings): lines of a

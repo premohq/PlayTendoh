@@ -40,7 +40,12 @@ namespace ps5libretro
 		std::string key, label, info, category;
 		std::vector<std::pair<std::string, std::string>> values; // the value, and its label
 		std::string defaultValue;
+		// typed in rather than chosen (no values): text of at most this many letters, or kTypedDate; 0, one of
+		// the values (an emulator's own, emulator_options.h: a core's are all chosen)
+		int typed = 0;
 	};
+	// a date and time typed in, kept as seconds since 1970 (UTC), as the emulators keep a clock's start
+	inline constexpr int kTypedDate = -1;
 	// The options of the side's core in the app, asked of it once a language; empty when the side has none
 	// (an emulator of its own, or no core in this copy) or a game is running
 	const std::vector<CoreOption>& CoreOptions(int side);
