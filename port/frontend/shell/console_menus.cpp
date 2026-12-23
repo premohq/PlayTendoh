@@ -77,10 +77,10 @@ namespace ps5shell
 
 		// the Wii U's: a page of tiles centred under the bar, the page's dots over it, the dock over the hints
 		constexpr int kColumns = 5, kRows = 3, kPage = kColumns * kRows;
-		constexpr float kTile = 192, kGapX = 40, kGapY = 32;
+		constexpr float kTile = 192, kGapX = 60, kGapY = 32; // spread across the screen, as its were
 		constexpr float kGridWidth = kColumns * kTile + (kColumns - 1) * kGapX, kGridHeight = kRows * kTile + (kRows - 1) * kGapY;
 		constexpr float kGridLeft = (1920 - kGridWidth) / 2, kGridTop = 200;
-		constexpr float kFrame = 10;	   // the glass around a tile's picture
+		constexpr float kFrame = 14;	   // the glass around a tile's picture, thick as the Wii U's plastic
 		constexpr float kPlayStrip = 40;   // the tile in focus: its frame's foot, under the picture, with Play
 		constexpr float kLift = 0.06f;	   // and how much larger it is
 		constexpr float kDotsY = 150, kDot = 12, kDotGap = 14, kDotOn = 40;
@@ -720,13 +720,18 @@ namespace ps5shell
 				canvas.Text(Style({20, ui::Weight::SemiBold, 1.2f}), art.x + 14, iconY + icon + 16, Tr("Play from your 3DS"), kText, art.w - 28, 2);
 			return;
 		}
-		// the game's own icon, as the console's menu showed it; else its box art's top, where its name is;
-		// else a card in its colours with its name
+		// the game's own icon, as the console's menu showed it; else its box art's top, where its name is, from
+		// under the case's band (the Wii U's blue, the Switch's red: about a tenth of the box), whatever the
+		// place's shape; else a card in its colours with its name
 		Game& g = m_games[m_shelf[i - offset]];
 		const ui::Picture& icon = m_images->Get(IconOf(g));
 		const ui::Picture& cover = icon.texture ? icon : Cover(g);
 		if (cover.texture)
-			canvas.ImageCover(cover.texture, cover.width, cover.height, art, radius, 0xffffffff, icon.texture ? 0.5f : 0.12f);
+		{
+			const float shown = (float)cover.width / std::max(1, cover.height) * art.h / art.w; // of its height
+			const float from = icon.texture || shown >= 1 ? 0.5f : std::min(1.0f, 0.1f / (1 - shown));
+			canvas.ImageCover(cover.texture, cover.width, cover.height, art, radius, 0xffffffff, from);
+		}
 		else
 		{
 			const uint32_t ink = ui::LightTheme() ? kInk1Default : kInk1;
@@ -882,8 +887,12 @@ namespace ps5shell
 			Glass(canvas, frame, kRadiusSheet, Surface2());
 			if (mix > 0.01f)
 				canvas.Rect(frame, kRadiusSheet, ui::SetAlpha(accent, 0.92f * mix));
+			// its rim lit along the top and shaded along the foot, as the Wii U's plastic was, the picture set into it
+			canvas.RingGradient(frame, kRadiusSheet, 1.5f, ui::SetAlpha(0xffffffff, 0.9f), ui::SetAlpha(0xff000000, 0.16f), frame.x, frame.y, frame.x,
+				frame.Bottom());
 			const Box art = box.Inset(kFrame);
 			ConsoleArt(canvas, i, art, kRadiusSheet - kFrame);
+			canvas.Ring(art.Inset(-1), kRadiusSheet - kFrame + 1, 1.5f, ui::SetAlpha(0xff000000, LightGround() ? 0.14f : 0.3f));
 			if (mix > 0.01f)
 			{
 				// Play, in the frame's foot under the picture
