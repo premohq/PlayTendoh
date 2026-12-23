@@ -545,12 +545,20 @@ namespace ps5update
 		Status s_update;
 		bool s_updateDismissed = false;
 		uint64_t s_installAt = 0;
+
+		// the release after the app's own (the Makefile's VERSION): its next patch
+		std::string Newer()
+		{
+			int major = 0, minor = 0, patch = 0;
+			std::sscanf(PS5CEMU_VERSION, "%d.%d.%d", &major, &minor, &patch);
+			return fmt::format("v{}.{}.{}", major, minor, patch + 1);
+		}
 	}
 
 	void Start()
 	{
 		s_update.state = Status::State::Available;
-		s_update.latest = "v3.0.1";
+		s_update.latest = Newer();
 	}
 	void Check()
 	{
@@ -596,7 +604,7 @@ namespace ps5update
 			return false;
 		s_update = {};
 		s_update.state = Status::State::Available;
-		s_update.latest = "v3.0.1";
+		s_update.latest = Newer();
 		s_updateDismissed = true;
 		return true;
 	}
