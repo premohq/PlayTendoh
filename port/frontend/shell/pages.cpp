@@ -1356,7 +1356,15 @@ namespace ps5shell
 			canvas.Draw(Icon::R1, {x + 4, y + 7, 34, 30}, tabs.size() > 1 ? Secondary() : Tertiary());
 		}
 		constexpr float kTabbedTop = kListTop + 56; // the list under the tabs and the folder's path
-		canvas.Text(Style(kOverlineStyle), kListX, kTabbedTop - 36, ShortPath(m_browseFolder, 56), Secondary(), kListWidth - 140, 1);
+		{
+			// the folder's path: the folders above it faint, the one open in full
+			const std::string path = ShortPath(m_browseFolder, 56);
+			const size_t cut = path.size() > 1 ? path.find_last_of('/', path.size() - 2) : std::string::npos;
+			const std::string above = cut == std::string::npos ? std::string() : path.substr(0, cut + 1), open = path.substr(above.size());
+			const ui::TextBlock head = m_fonts.Layout(Style(kCaptionStyle), above, kListWidth - 140, 1);
+			canvas.Text(head, kListX, kTabbedTop - 38, Tertiary());
+			canvas.Text(Style({20, ui::Weight::SemiBold, 1.35f}), kListX + head.width, kTabbedTop - 38, open, kText, std::max(0.0f, kListWidth - 140 - head.width), 1);
+		}
 		canvas.Text(Style({20, ui::Weight::Medium, 1.0f, 0, false, true}), kListX + kListWidth, kTabbedTop - 36,
 			TrF("{0} of {1}", count ? m_browseSelected + 1 : 0, count), Tertiary(), 0, 0, ui::Align::Right);
 		if (count == 0)
@@ -1365,9 +1373,14 @@ namespace ps5shell
 			[&](int i, const Box& box, bool focused) {
 				const std::string& entry = m_browseEntries[i];
 				const bool up = entry == "..", drive = entry.starts_with('/'), file = IsFileEntry(i);
-				Glass(canvas, box, 16, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
-				canvas.Draw(up ? Icon::Back : drive ? Icon::Drive : file ? Icon::Square : Icon::Folder, {box.x + 20, box.CentreY() - 16, 32, 32},
-					drive ? Accent() : Secondary());
+				// the row in focus on glass; the others on the ground, a faint line under each (one pane, not a pane a row)
+				if (focused)
+					Glass(canvas, box, 16, Surface2());
+				else if (i + 1 < count && i + 1 != m_browseSelected)
+					canvas.Rect({box.x + 70, box.Bottom() + 4, box.w - 70, 1}, 0, Wash(0.08f));
+				const Box tile{box.x + 14, box.CentreY() - 22, 44, 44};
+				canvas.Rect(tile, kRadiusChip, up ? Wash(0.07f) : ui::SetAlpha(Accent(), focused ? 0.24f : 0.13f));
+				canvas.Draw(up ? Icon::Back : drive ? Icon::Drive : file ? Icon::Square : Icon::Folder, tile.Inset(8), up ? Secondary() : Accent());
 				canvas.Text(Style(kBodyStyle), box.x + 70, box.CentreY() - 19, up ? std::string(Tr("Parent folder")) : drive ? DriveName(entry) : entry, kText,
 					box.w - 260, 1);
 				std::string meta = file ? "CIA" : drive ? Tr("Drive") : "";
@@ -1497,17 +1510,21 @@ namespace ps5shell
 		const Box panel{kDetailX, kListTop - 10, kDetailWidth, kListBottom - kListTop + 10};
 		Panel(canvas, panel, kRadiusSheet);
 		float y = panel.y + 36;
-		canvas.Text(Style(kOverlineStyle), panel.x + 40, y, install || cia ? Tr("To install") : Tr("This folder"), Tertiary(), panel.w - 80, 1);
+		canvas.Text(Style(kOverlineStyle), panel.x + 40, y, install || cia ? Tr("To install") : Tr("This folder"), Kicker(), panel.w - 80, 1);
 		y += 34;
 		const ui::TextBlock name = canvas.Text(Style(kHeadingStyle), panel.x + 40, y, current, kText, panel.w - 80, 2);
-		y += name.height + 26;
+		y += name.height + 20;
+		canvas.Rect({panel.x + 40, y, panel.w - 80, 1}, 0, Wash(0.1f));
+		y += 22;
 		for (int i = 0; i < 3; i++)
 		{
 			if (lines[i].first.empty())
 				continue;
-			canvas.Draw(ready[i] ? Icon::Check : Icon::Dash, {panel.x + 40, y + 2, 26, 26}, ready[i] ? kGood : Tertiary());
-			canvas.Text(Style(kCaptionStyle), panel.x + 80, y, lines[i].first, Tertiary(), panel.w - 120, 1);
-			canvas.Text(Style(kBodyStyle), panel.x + 80, y + 26, lines[i].second, kText, panel.w - 120, 1);
+			const Box mark{panel.x + 36, y + 4, 34, 34};
+			canvas.Rect(mark, mark.h / 2, ready[i] ? ui::SetAlpha(kGood, 0.16f) : Wash(0.06f));
+			canvas.Draw(ready[i] ? Icon::Check : Icon::Dash, mark.Inset(7), ready[i] ? kGood : Tertiary());
+			canvas.Text(Style(kCaptionStyle), panel.x + 86, y, lines[i].first, Tertiary(), panel.w - 126, 1);
+			canvas.Text(Style(kBodyStyle), panel.x + 86, y + 26, lines[i].second, kText, panel.w - 126, 1);
 			y += 82;
 		}
 		y += 10;
