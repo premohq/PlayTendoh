@@ -365,7 +365,7 @@ msgstr "Terugspoelen"
 #. the first start's steps, as the bar at the top right names them
 #. {0} is the player's number, {1} an emulated controller (Wii U GamePad)
 #. Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
-#: port/app/buttons_menu.h:152 port/frontend/shell/firststart.cpp:34 port/frontend/shell/pages.cpp:457 port/frontend/shell/pages.cpp:656 port/frontend/shell/pages.cpp:949 port/frontend/shell/pages.cpp:955 port/frontend/shell/porpoise_rows.cpp:1391 port/frontend/shell/settings.cpp:1033 port/frontend/shell/settings.cpp:1087
+#: port/app/buttons_menu.h:152 port/frontend/shell/firststart.cpp:34 port/frontend/shell/pages.cpp:457 port/frontend/shell/pages.cpp:656 port/frontend/shell/pages.cpp:949 port/frontend/shell/pages.cpp:955 port/frontend/shell/porpoise_rows.cpp:1409 port/frontend/shell/settings.cpp:1033 port/frontend/shell/settings.cpp:1087
 #, menu
 msgid "Buttons"
 msgstr "Knoppen"
@@ -384,7 +384,7 @@ msgid "Choose the DualSense button for each button."
 msgstr "Welke DualSense-knop elke knop indrukt."
 
 #. the row that shows what the controller sends: the button held now, or a dash
-#: port/app/buttons_menu.h:155 port/frontend/shell/porpoise_rows.cpp:928 port/frontend/shell/porpoise_rows.cpp:1007
+#: port/app/buttons_menu.h:155 port/frontend/shell/porpoise_rows.cpp:939 port/frontend/shell/porpoise_rows.cpp:1018
 #, menu
 msgid "Controller test"
 msgstr "Controllertest"
@@ -442,7 +442,7 @@ msgstr[1] "Nog {0} seconden; daarna blijft het zoals het was. De touchpadklik te
 msgid "Reset to defaults"
 msgstr "Standaard herstellen"
 
-#: port/app/buttons_menu.h:205 port/app/buttons_menu.h:280 port/frontend/shell/pages.cpp:865 port/frontend/shell/pages.cpp:930 port/frontend/shell/porpoise_rows.cpp:1528 port/frontend/shell/porpoise_rows.cpp:1598 port/frontend/shell/porpoise_rows.cpp:1633 port/frontend/shell/porpoise_rows.cpp:1939 port/frontend/shell/porpoise_rows.cpp:1953 port/frontend/shell/porpoise_rows.cpp:1965
+#: port/app/buttons_menu.h:205 port/app/buttons_menu.h:280 port/frontend/shell/pages.cpp:865 port/frontend/shell/pages.cpp:930 port/frontend/shell/porpoise_rows.cpp:1578 port/frontend/shell/porpoise_rows.cpp:1648 port/frontend/shell/porpoise_rows.cpp:1683 port/frontend/shell/porpoise_rows.cpp:1989 port/frontend/shell/porpoise_rows.cpp:2003 port/frontend/shell/porpoise_rows.cpp:2015
 #, menu
 msgid "Done."
 msgstr "Klaar."
@@ -1126,12 +1126,12 @@ msgstr "Wii U GamePad"
 msgid "Wii U Pro Controller"
 msgstr "Wii U Pro Controller"
 
-#: port/app/ingame.cpp:178 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
+#: port/app/ingame.cpp:178 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 #, menu
 msgid "Classic Controller"
 msgstr "Classic Controller"
 
-#: port/app/ingame.cpp:179 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:91
+#: port/app/ingame.cpp:179 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:92
 #, menu
 msgid "Wii Remote"
 msgstr "Wii-afstandsbediening"
@@ -1159,7 +1159,7 @@ msgstr "Geen controller"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:215 port/eden/ingame.cpp:92 port/frontend/shell/emulator_options.cpp:181 port/frontend/shell/porpoise_rows.cpp:186 port/frontend/shell/settings.cpp:86
+#: port/app/ingame.cpp:215 port/eden/ingame.cpp:92 port/frontend/shell/emulator_options.cpp:181 port/frontend/shell/porpoise_rows.cpp:187 port/frontend/shell/settings.cpp:86
 #, menu
 msgid "Bilinear"
 msgstr "Bilineair"
@@ -1196,7 +1196,7 @@ msgstr "AMD FSR 1"
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/app/side_menu.h:529 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:33 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:771 port/frontend/shell/porpoise_rows.cpp:1267 port/frontend/shell/porpoise_rows.cpp:1680 port/frontend/shell/porpoise_rows.cpp:1789 port/frontend/shell/porpoise_rows.cpp:1821 port/frontend/shell/porpoise_rows.cpp:1831 port/frontend/shell/porpoise_rows.cpp:1845 port/frontend/shell/porpoise_rows.cpp:1863 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:1417 port/frontend/shell/settings.cpp:1807 port/frontend/shell/settings.cpp:2033 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:66
+#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/app/side_menu.h:529 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:33 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:782 port/frontend/shell/porpoise_rows.cpp:1278 port/frontend/shell/porpoise_rows.cpp:1730 port/frontend/shell/porpoise_rows.cpp:1839 port/frontend/shell/porpoise_rows.cpp:1871 port/frontend/shell/porpoise_rows.cpp:1881 port/frontend/shell/porpoise_rows.cpp:1895 port/frontend/shell/porpoise_rows.cpp:1913 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:1417 port/frontend/shell/settings.cpp:1807 port/frontend/shell/settings.cpp:2033 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:66
 #, menu
 msgid "On"
 msgstr "Aan"
@@ -1208,7 +1208,7 @@ msgstr "Aan"
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame.cpp:338 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/eden/ingame.cpp:96 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:32 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/pages.cpp:628 port/frontend/shell/porpoise_rows.cpp:103 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:132 port/frontend/shell/porpoise_rows.cpp:176 port/frontend/shell/porpoise_rows.cpp:193 port/frontend/shell/porpoise_rows.cpp:195 port/frontend/shell/porpoise_rows.cpp:270 port/frontend/shell/porpoise_rows.cpp:272 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:280 port/frontend/shell/porpoise_rows.cpp:282 port/frontend/shell/porpoise_rows.cpp:286 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:315 port/frontend/shell/porpoise_rows.cpp:351 port/frontend/shell/porpoise_rows.cpp:434 port/frontend/shell/porpoise_rows.cpp:446 port/frontend/shell/porpoise_rows.cpp:458 port/frontend/shell/porpoise_rows.cpp:470 port/frontend/shell/porpoise_rows.cpp:771 port/frontend/shell/porpoise_rows.cpp:1267 port/frontend/shell/porpoise_rows.cpp:1680 port/frontend/shell/porpoise_rows.cpp:1789 port/frontend/shell/porpoise_rows.cpp:1821 port/frontend/shell/porpoise_rows.cpp:1831 port/frontend/shell/porpoise_rows.cpp:1845 port/frontend/shell/porpoise_rows.cpp:1863 port/frontend/shell/settings.cpp:87 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:768 port/frontend/shell/settings.cpp:879 port/frontend/shell/settings.cpp:1591 port/frontend/shell/settings.cpp:1807 port/frontend/shell/settings.cpp:2011 port/frontend/shell/settings.cpp:2033 port/frontend/shell/settings.cpp:2072 port/frontend/shell/settings.cpp:2080 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
+#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame.cpp:338 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/eden/ingame.cpp:96 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:32 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/pages.cpp:628 port/frontend/shell/porpoise_rows.cpp:104 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:133 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:194 port/frontend/shell/porpoise_rows.cpp:196 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:273 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:287 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:316 port/frontend/shell/porpoise_rows.cpp:352 port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469 port/frontend/shell/porpoise_rows.cpp:481 port/frontend/shell/porpoise_rows.cpp:782 port/frontend/shell/porpoise_rows.cpp:1278 port/frontend/shell/porpoise_rows.cpp:1730 port/frontend/shell/porpoise_rows.cpp:1839 port/frontend/shell/porpoise_rows.cpp:1871 port/frontend/shell/porpoise_rows.cpp:1881 port/frontend/shell/porpoise_rows.cpp:1895 port/frontend/shell/porpoise_rows.cpp:1913 port/frontend/shell/settings.cpp:87 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:768 port/frontend/shell/settings.cpp:879 port/frontend/shell/settings.cpp:1591 port/frontend/shell/settings.cpp:1807 port/frontend/shell/settings.cpp:2011 port/frontend/shell/settings.cpp:2033 port/frontend/shell/settings.cpp:2072 port/frontend/shell/settings.cpp:2080 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
 #, menu
 msgid "Off"
 msgstr "Uit"
@@ -1347,7 +1347,7 @@ msgstr "Framepacing"
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr "Houdt de game op een gelijkmatig tempo: 60 fps voor 4K op 120 Hz, 30 voor 8K op 60 Hz. Uit toont elk frame zodra het klaar is."
 
-#: port/app/ingame.cpp:262 port/app/ingame3ds.cpp:721 port/eden/ingame.cpp:601 port/frontend/shell/emulator_options.cpp:306 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:743 port/frontend/shell/settings.cpp:757 port/frontend/shell/settings.cpp:853 port/frontend/shell/settings.cpp:912 port/frontend/shell/settings.cpp:927
+#: port/app/ingame.cpp:262 port/app/ingame3ds.cpp:721 port/eden/ingame.cpp:601 port/frontend/shell/emulator_options.cpp:306 port/frontend/shell/porpoise_rows.cpp:118 port/frontend/shell/settings.cpp:743 port/frontend/shell/settings.cpp:757 port/frontend/shell/settings.cpp:853 port/frontend/shell/settings.cpp:912 port/frontend/shell/settings.cpp:927
 #, menu
 msgid "Frame generation"
 msgstr "Framegeneratie"
@@ -1434,7 +1434,7 @@ msgid "Graphic packs"
 msgstr "Grafische pakketten"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
-#: port/app/ingame.cpp:301 port/app/ingame.cpp:345 port/app/ingame.cpp:426 port/app/ingame3ds.cpp:610 port/app/ingame3ds.cpp:617 port/eden/ingame.cpp:560 port/eden/ingame.cpp:682 port/frontend/shell/porpoise_rows.cpp:203 port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:215 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:227 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:242 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/porpoise_rows.cpp:510 port/frontend/shell/porpoise_rows.cpp:1211 port/frontend/shell/porpoise_rows.cpp:1217 port/frontend/shell/porpoise_rows.cpp:1220 port/frontend/shell/settings.cpp:1695 port/frontend/shell/settings.cpp:1971
+#: port/app/ingame.cpp:301 port/app/ingame.cpp:345 port/app/ingame.cpp:426 port/app/ingame3ds.cpp:610 port/app/ingame3ds.cpp:617 port/eden/ingame.cpp:560 port/eden/ingame.cpp:682 port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:240 port/frontend/shell/porpoise_rows.cpp:243 port/frontend/shell/porpoise_rows.cpp:245 port/frontend/shell/porpoise_rows.cpp:521 port/frontend/shell/porpoise_rows.cpp:1222 port/frontend/shell/porpoise_rows.cpp:1228 port/frontend/shell/porpoise_rows.cpp:1231 port/frontend/shell/settings.cpp:1695 port/frontend/shell/settings.cpp:1971
 #, menu
 msgid "None"
 msgstr "Geen"
@@ -1462,7 +1462,7 @@ msgstr "De game ziet de wijziging bij de volgende start: het portaal wordt aange
 msgid "Connects the portal when a game starts. Its figures are listed below."
 msgstr "Aangesloten als een game start, zoals in Cemu. Zijn figuren staan hieronder zolang het aan is."
 
-#: port/app/ingame.cpp:319 port/app/ingame3ds.cpp:898 port/frontend/shell/porpoise_rows.cpp:1999
+#: port/app/ingame.cpp:319 port/app/ingame3ds.cpp:898 port/frontend/shell/porpoise_rows.cpp:2049
 #, menu
 msgid "Empty"
 msgstr "Leeg"
@@ -1499,7 +1499,7 @@ msgstr "USB-apparaten"
 msgid "Skylanders, Disney Infinity and LEGO Dimensions figures."
 msgstr "Skylanders-, Disney Infinity- en LEGO Dimensions-figuren op de geëmuleerde portalen van Cemu, zoals amiibo worden gescand."
 
-#: port/app/ingame.cpp:341 port/app/ingame3ds.cpp:742 port/eden/ingame.cpp:610 port/frontend/shell/porpoise_rows.cpp:346 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/porpoise_rows.cpp:476 port/frontend/shell/porpoise_rows.cpp:480 port/frontend/shell/porpoise_rows.cpp:484 port/frontend/shell/settings.cpp:711
+#: port/app/ingame.cpp:341 port/app/ingame3ds.cpp:742 port/eden/ingame.cpp:610 port/frontend/shell/porpoise_rows.cpp:347 port/frontend/shell/porpoise_rows.cpp:483 port/frontend/shell/porpoise_rows.cpp:487 port/frontend/shell/porpoise_rows.cpp:491 port/frontend/shell/porpoise_rows.cpp:495 port/frontend/shell/settings.cpp:711
 #, menu
 msgid "Volume"
 msgstr "Volume"
@@ -1538,7 +1538,7 @@ msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr "Links en Rechts kiezen een serie: een map met dumps in {0}/amiibo."
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:362 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:835 port/app/ingame3ds.cpp:846 port/eden/ingame.cpp:615 port/frontend/shell/emulator_options.cpp:307 port/frontend/shell/pages.cpp:949 port/frontend/shell/porpoise_rows.cpp:1062 port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:287 port/frontend/shell/settings.cpp:340 port/frontend/shell/settings.cpp:358
+#: port/app/ingame.cpp:362 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:835 port/app/ingame3ds.cpp:846 port/eden/ingame.cpp:615 port/frontend/shell/emulator_options.cpp:307 port/frontend/shell/pages.cpp:949 port/frontend/shell/porpoise_rows.cpp:1073 port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:287 port/frontend/shell/settings.cpp:340 port/frontend/shell/settings.cpp:358
 #, menu
 msgid "Controls"
 msgstr "Besturing"
@@ -1593,7 +1593,7 @@ msgstr "Deze heeft er geen"
 msgid "Use DualSense motion to aim or steer by tilting."
 msgstr "De gyroscoop en versnellingsmeter van de DualSense als die van de 3DS, voor games waarin je richt of stuurt door te kantelen."
 
-#: port/app/ingame.cpp:371 port/eden/ingame.cpp:621 port/frontend/shell/pages.cpp:456 port/frontend/shell/pages.cpp:628 port/frontend/shell/porpoise_rows.cpp:255 port/frontend/shell/settings.cpp:1010
+#: port/app/ingame.cpp:371 port/eden/ingame.cpp:621 port/frontend/shell/pages.cpp:456 port/frontend/shell/pages.cpp:628 port/frontend/shell/porpoise_rows.cpp:256 port/frontend/shell/settings.cpp:1010
 #, menu
 msgid "Vibration"
 msgstr "Trillingen"
@@ -1670,7 +1670,7 @@ msgstr "{0}: {1}"
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:318 port/frontend/shell/emulator_options.cpp:382 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:146 port/frontend/shell/porpoise_rows.cpp:250 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:305 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/porpoise_rows.cpp:431 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/settings.cpp:60 port/frontend/shell/settings.cpp:63 port/frontend/shell/settings.cpp:138 port/frontend/shell/settings.cpp:1164 port/frontend/shell/settings.cpp:1232 port/frontend/shell/settings.cpp:1257 port/frontend/shell/settings.cpp:1807 port/frontend/shell/welcome.cpp:24
+#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:318 port/frontend/shell/emulator_options.cpp:382 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:147 port/frontend/shell/porpoise_rows.cpp:251 port/frontend/shell/porpoise_rows.cpp:304 port/frontend/shell/porpoise_rows.cpp:306 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:440 port/frontend/shell/porpoise_rows.cpp:442 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:454 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:464 port/frontend/shell/porpoise_rows.cpp:466 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/porpoise_rows.cpp:476 port/frontend/shell/porpoise_rows.cpp:478 port/frontend/shell/porpoise_rows.cpp:1285 port/frontend/shell/settings.cpp:60 port/frontend/shell/settings.cpp:63 port/frontend/shell/settings.cpp:138 port/frontend/shell/settings.cpp:1164 port/frontend/shell/settings.cpp:1232 port/frontend/shell/settings.cpp:1257 port/frontend/shell/settings.cpp:1807 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Automatic"
 msgstr "Automatisch"
@@ -1817,7 +1817,7 @@ msgid "Auto"
 msgstr "Auto"
 
 #. the Buttons page's Controller row: the game's own choice, the console's pad, a special controller
-#: port/app/ingame3ds.cpp:224 port/frontend/shell/porpoise_rows.cpp:303
+#: port/app/ingame3ds.cpp:224 port/frontend/shell/porpoise_rows.cpp:304
 #, menu
 msgid "Standard"
 msgstr "Standaard"
@@ -1970,7 +1970,7 @@ msgstr "Scherm en rand"
 msgid "The border around the screen."
 msgstr "De rand rond het scherm."
 
-#: port/app/ingame3ds.cpp:639 port/app/ingame3ds.cpp:650 port/frontend/shell/porpoise_rows.cpp:147 port/frontend/shell/settings.cpp:708 port/frontend/shell/settings.cpp:971
+#: port/app/ingame3ds.cpp:639 port/app/ingame3ds.cpp:650 port/frontend/shell/porpoise_rows.cpp:148 port/frontend/shell/settings.cpp:708 port/frontend/shell/settings.cpp:971
 #, menu
 msgid "Border"
 msgstr "Rand"
@@ -1991,7 +1991,7 @@ msgid "Screen layout, main screen and border."
 msgstr "De indeling van de schermen, welk het hoofdscherm is, en de rand."
 
 #. the first start's steps, as the bar at the top right names them
-#: port/app/ingame3ds.cpp:645 port/frontend/shell/firststart.cpp:34 port/frontend/shell/pages.cpp:802 port/frontend/shell/porpoise_rows.cpp:762 port/frontend/shell/settings.cpp:1744
+#: port/app/ingame3ds.cpp:645 port/frontend/shell/firststart.cpp:34 port/frontend/shell/pages.cpp:802 port/frontend/shell/porpoise_rows.cpp:773 port/frontend/shell/settings.cpp:1744
 #, menu
 msgid "Layout"
 msgstr "Indeling"
@@ -2108,7 +2108,7 @@ msgstr "Elke optie van de emulator van deze console. Verandert meteen en geldt v
 msgid "The screen filter and the performance overlay."
 msgstr "Het schermfilter en de prestatieweergave."
 
-#: port/app/ingame3ds.cpp:695 port/app/ingame3ds.cpp:708 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:434 port/frontend/shell/porpoise_rows.cpp:446 port/frontend/shell/porpoise_rows.cpp:458 port/frontend/shell/porpoise_rows.cpp:470 port/frontend/shell/settings.cpp:698 port/frontend/shell/settings.cpp:939
+#: port/app/ingame3ds.cpp:695 port/app/ingame3ds.cpp:708 port/frontend/shell/porpoise_rows.cpp:109 port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469 port/frontend/shell/porpoise_rows.cpp:481 port/frontend/shell/settings.cpp:698 port/frontend/shell/settings.cpp:939
 #, menu
 msgid "Screen filter"
 msgstr "Schermfilter"
@@ -2133,7 +2133,7 @@ msgstr "Hoe de schermen van 256 x 192 van de DS naar de tv worden geschaald. Sch
 msgid "Internal resolution, texture filter and the performance overlay."
 msgstr "Interne resolutie, texturefilter en de prestatieweergave."
 
-#: port/app/ingame3ds.cpp:717 port/frontend/shell/porpoise_rows.cpp:98 port/frontend/shell/settings.cpp:814 port/frontend/shell/settings.cpp:864
+#: port/app/ingame3ds.cpp:717 port/frontend/shell/porpoise_rows.cpp:99 port/frontend/shell/settings.cpp:814 port/frontend/shell/settings.cpp:864
 #, menu
 msgid "Internal resolution"
 msgstr "Interne resolutie"
@@ -2186,7 +2186,7 @@ msgstr "Hoe snel de game mag lopen."
 msgid "CPU clock and speed limit."
 msgstr "De kloksnelheid van de geëmuleerde CPU, en hoe snel de game mag lopen."
 
-#: port/app/ingame3ds.cpp:737 port/frontend/shell/emulator_options.cpp:277 port/frontend/shell/porpoise_rows.cpp:386 port/frontend/shell/settings.cpp:1128
+#: port/app/ingame3ds.cpp:737 port/frontend/shell/emulator_options.cpp:277 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/settings.cpp:1128
 #, menu
 msgid "CPU clock"
 msgstr "CPU-klok"
@@ -2238,7 +2238,7 @@ msgstr "Opslaan in deze plek"
 msgid "Saves now, replacing what is in the slot. Keep saving in the game too: updates may not load old states."
 msgstr "Slaat de game op zoals hij nu is en vervangt wat de plek had. Nieuwere versies van de app laden hem misschien niet: blijf ook in de game opslaan."
 
-#: port/app/ingame3ds.cpp:752 port/frontend/shell/porpoise_rows.cpp:410 port/frontend/shell/settings.cpp:362 port/frontend/shell/settings.cpp:376 port/frontend/shell/settings.cpp:380
+#: port/app/ingame3ds.cpp:752 port/frontend/shell/porpoise_rows.cpp:421 port/frontend/shell/settings.cpp:362 port/frontend/shell/settings.cpp:376 port/frontend/shell/settings.cpp:380
 #, menu
 msgid "Cheats"
 msgstr "Cheats"
@@ -2471,7 +2471,7 @@ msgid "Auto: {0}"
 msgstr "Automatisch: {0}"
 
 #. the Buttons page's row that plugs a special controller in, for this game: Auto, Standard, the Zapper...
-#: port/app/ingame3ds.cpp:876 port/frontend/shell/porpoise_rows.cpp:351
+#: port/app/ingame3ds.cpp:876 port/frontend/shell/porpoise_rows.cpp:352
 #, menu
 msgid "Controller"
 msgstr "Controller"
@@ -2551,7 +2551,7 @@ msgstr "Reset"
 #. Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
 #. {0} is the version the last update replaced, as in 5.0.0
 #. no save of this Switch game in standalone ProsperoEden or on a USB drive
-#: port/app/ingame3ds.cpp:944 port/frontend/shell/pages.cpp:657 port/frontend/shell/pages.cpp:1696 port/frontend/shell/pages.cpp:1698 port/frontend/shell/porpoise_rows.cpp:1697 port/frontend/shell/settings.cpp:547 port/frontend/shell/settings.cpp:1039 port/frontend/shell/settings.cpp:1095 port/frontend/shell/settings.cpp:1430 port/frontend/shell/settings.cpp:1441 port/frontend/shell/settings.cpp:1455 port/frontend/shell/settings.cpp:1506 port/frontend/shell/settings.cpp:1561 port/frontend/shell/settings.cpp:1603 port/frontend/shell/settings.cpp:1705 port/frontend/shell/settings.cpp:1943 port/frontend/shell/settings.cpp:1998 port/frontend/shell/settings.cpp:2001 port/frontend/shell/settings.cpp:2133 port/frontend/shell/settings.cpp:2144 port/frontend/shell/settings.cpp:2342 port/frontend/shell/settings.cpp:2485 port/frontend/shell/settings.cpp:2525 port/frontend/shell/settings.cpp:2551 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
+#: port/app/ingame3ds.cpp:944 port/frontend/shell/pages.cpp:657 port/frontend/shell/pages.cpp:1696 port/frontend/shell/pages.cpp:1698 port/frontend/shell/porpoise_rows.cpp:1747 port/frontend/shell/settings.cpp:547 port/frontend/shell/settings.cpp:1039 port/frontend/shell/settings.cpp:1095 port/frontend/shell/settings.cpp:1430 port/frontend/shell/settings.cpp:1441 port/frontend/shell/settings.cpp:1455 port/frontend/shell/settings.cpp:1506 port/frontend/shell/settings.cpp:1561 port/frontend/shell/settings.cpp:1603 port/frontend/shell/settings.cpp:1705 port/frontend/shell/settings.cpp:1943 port/frontend/shell/settings.cpp:1998 port/frontend/shell/settings.cpp:2001 port/frontend/shell/settings.cpp:2133 port/frontend/shell/settings.cpp:2144 port/frontend/shell/settings.cpp:2342 port/frontend/shell/settings.cpp:2485 port/frontend/shell/settings.cpp:2525 port/frontend/shell/settings.cpp:2551 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
 #, menu
 msgid "Hold Cross"
 msgstr "Houd Kruis ingedrukt"
@@ -2588,13 +2588,13 @@ msgid "Paused"
 msgstr "Gepauzeerd"
 
 #. how the DS's screens are scaled to the TV: the filters' names
-#: port/app/ingame3ds.h:74 port/frontend/shell/emulator_options.cpp:68 port/frontend/shell/porpoise_rows.cpp:111 port/frontend/shell/settings.cpp:126
+#: port/app/ingame3ds.h:74 port/frontend/shell/emulator_options.cpp:68 port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/settings.cpp:126
 #, menu
 msgid "Sharp"
 msgstr "Scherp"
 
 #. how the DS's screens are scaled to the TV: the filters' names
-#: port/app/ingame3ds.h:74 port/frontend/shell/emulator_options.cpp:68 port/frontend/shell/porpoise_rows.cpp:111 port/frontend/shell/porpoise_rows.cpp:354 port/frontend/shell/porpoise_rows.cpp:475 port/frontend/shell/porpoise_rows.cpp:479 port/frontend/shell/porpoise_rows.cpp:483 port/frontend/shell/porpoise_rows.cpp:487 port/frontend/shell/settings.cpp:126
+#: port/app/ingame3ds.h:74 port/frontend/shell/emulator_options.cpp:68 port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/porpoise_rows.cpp:355 port/frontend/shell/porpoise_rows.cpp:486 port/frontend/shell/porpoise_rows.cpp:490 port/frontend/shell/porpoise_rows.cpp:494 port/frontend/shell/porpoise_rows.cpp:498 port/frontend/shell/settings.cpp:126
 #, menu
 msgid "Smooth"
 msgstr "Zacht"
@@ -2754,7 +2754,7 @@ msgid "Space"
 msgstr "Spatie"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1626 port/frontend/shell/porpoise_rows.cpp:2115 port/frontend/shell/shell.cpp:2249 port/frontend/shell/shell.cpp:2252 port/frontend/shell/shell.cpp:3499
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1676 port/frontend/shell/porpoise_rows.cpp:2165 port/frontend/shell/shell.cpp:2249 port/frontend/shell/shell.cpp:2252 port/frontend/shell/shell.cpp:3499
 #, menu
 msgid "Delete"
 msgstr "Wissen"
@@ -3229,7 +3229,7 @@ msgstr "Kies eerst een speler, voor een game met een titel-ID."
 
 #. beside a row held to confirm: hold Cross
 #. a Settings hint: Cross held until the ring fills
-#: port/app/side_menu.h:522 port/frontend/shell/porpoise_rows.cpp:210 port/frontend/shell/porpoise_rows.cpp:222 port/frontend/shell/porpoise_rows.cpp:234 port/frontend/shell/porpoise_rows.cpp:246 port/frontend/shell/shell.cpp:2388
+#: port/app/side_menu.h:522 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247 port/frontend/shell/shell.cpp:2388
 #, menu
 msgid "Hold"
 msgstr "Vasthouden"
@@ -3300,19 +3300,19 @@ msgid "The PS5 did not start Playtendeux again. Close it and start it from the h
 msgstr "De PS5 heeft Playtendeux niet opnieuw gestart. Sluit het en start het vanaf het startscherm om de update af te ronden."
 
 #. the places on the toys' portals that a figure goes on
-#: port/app/usb_devices.cpp:61 port/frontend/shell/porpoise_rows.cpp:280
+#: port/app/usb_devices.cpp:61 port/frontend/shell/porpoise_rows.cpp:281
 #, menu
 msgid "Slot 1"
 msgstr "Plek 1"
 
 #. the places on the toys' portals that a figure goes on
-#: port/app/usb_devices.cpp:61 port/frontend/shell/porpoise_rows.cpp:280
+#: port/app/usb_devices.cpp:61 port/frontend/shell/porpoise_rows.cpp:281
 #, menu
 msgid "Slot 2"
 msgstr "Plek 2"
 
 #. the places on the toys' portals that a figure goes on
-#: port/app/usb_devices.cpp:61 port/frontend/shell/porpoise_rows.cpp:280
+#: port/app/usb_devices.cpp:61 port/frontend/shell/porpoise_rows.cpp:281
 #, menu
 msgid "Slot 3"
 msgstr "Plek 3"
@@ -3338,7 +3338,7 @@ msgstr "Power disc 2"
 msgid "Power disc 3"
 msgstr "Power disc 3"
 
-#: port/app/usb_devices.cpp:63 port/frontend/shell/porpoise_rows.cpp:73 port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:242 port/frontend/shell/porpoise_rows.cpp:244
+#: port/app/usb_devices.cpp:63 port/frontend/shell/porpoise_rows.cpp:74 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:243 port/frontend/shell/porpoise_rows.cpp:245
 #, menu
 msgid "Player 1"
 msgstr "Speler 1"
@@ -3353,7 +3353,7 @@ msgstr "Speler 1, vaardigheid 1"
 msgid "Player 1 ability 2"
 msgstr "Speler 1, vaardigheid 2"
 
-#: port/app/usb_devices.cpp:63 port/frontend/shell/porpoise_rows.cpp:74 port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:242 port/frontend/shell/porpoise_rows.cpp:244
+#: port/app/usb_devices.cpp:63 port/frontend/shell/porpoise_rows.cpp:75 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:243 port/frontend/shell/porpoise_rows.cpp:245
 #, menu
 msgid "Player 2"
 msgstr "Speler 2"
@@ -3768,7 +3768,7 @@ msgstr "FSR-scherpte"
 msgid "How much AMD FSR 1 sharpens the picture. 100% is the most."
 msgstr "Hoeveel AMD FSR 1 het beeld verscherpt bij het schalen: 100% is het meest. Het verandert meteen."
 
-#: port/eden/ingame.cpp:598 port/frontend/shell/porpoise_rows.cpp:101 port/frontend/shell/settings.cpp:895
+#: port/eden/ingame.cpp:598 port/frontend/shell/porpoise_rows.cpp:102 port/frontend/shell/settings.cpp:895
 #, menu
 msgid "Anti-aliasing"
 msgstr "Anti-aliasing"
@@ -4313,11 +4313,11 @@ msgstr ""
 msgid "Which eye's picture shows while 3D is off."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:74 port/frontend/shell/porpoise_rows.cpp:337 port/frontend/shell/porpoise_rows.cpp:419
+#: port/frontend/shell/emulator_options.cpp:74 port/frontend/shell/porpoise_rows.cpp:338 port/frontend/shell/porpoise_rows.cpp:430
 msgid "Left"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:74 port/frontend/shell/porpoise_rows.cpp:337 port/frontend/shell/porpoise_rows.cpp:419
+#: port/frontend/shell/emulator_options.cpp:74 port/frontend/shell/porpoise_rows.cpp:338 port/frontend/shell/porpoise_rows.cpp:430
 msgid "Right"
 msgstr ""
 
@@ -4377,7 +4377,7 @@ msgstr ""
 msgid "Waits each time the game sends its drawing to the GPU. Fixes a very few games."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:88 port/frontend/shell/emulator_options.cpp:248 port/frontend/shell/porpoise_rows.cpp:145
+#: port/frontend/shell/emulator_options.cpp:88 port/frontend/shell/emulator_options.cpp:248 port/frontend/shell/porpoise_rows.cpp:146
 msgid "Aspect ratio"
 msgstr "Beeldverhouding"
 
@@ -4388,7 +4388,7 @@ msgstr ""
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:255 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:379 port/frontend/shell/porpoise_rows.cpp:186 port/frontend/shell/settings.cpp:998 port/frontend/shell/settings.cpp:1221 port/frontend/shell/settings.cpp:1277 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:255 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:379 port/frontend/shell/porpoise_rows.cpp:187 port/frontend/shell/settings.cpp:998 port/frontend/shell/settings.cpp:1221 port/frontend/shell/settings.cpp:1277 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "Standaard"
 
@@ -4421,7 +4421,7 @@ msgid "Where the small screen sits, with Large top screen."
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Top right"
 msgstr "Rechtsboven"
 
@@ -4430,12 +4430,12 @@ msgid "Middle right"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Bottom right"
 msgstr "Rechtsonder"
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Top left"
 msgstr "Linksboven"
 
@@ -4444,7 +4444,7 @@ msgid "Middle left"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Bottom left"
 msgstr "Linksonder"
 
@@ -4508,7 +4508,7 @@ msgstr ""
 msgid "Grey"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:107 port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294
+#: port/frontend/shell/emulator_options.cpp:107 port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295
 msgid "White"
 msgstr "Wit"
 
@@ -4713,15 +4713,15 @@ msgstr ""
 msgid "Notices"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:345
 msgid "Yellow"
 msgstr "Geel"
 
-#: port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:345
 msgid "Green"
 msgstr "Groen"
 
-#: port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/emulator_options.cpp:163 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:345
 msgid "Cyan"
 msgstr "Cyaan"
 
@@ -4897,7 +4897,7 @@ msgstr ""
 msgid "Brown"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:227 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/emulator_options.cpp:227 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:345
 msgid "Red"
 msgstr "Rood"
 
@@ -4905,7 +4905,7 @@ msgstr "Rood"
 msgid "Light pink"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:227 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/emulator_options.cpp:227 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:345
 msgid "Orange"
 msgstr "Oranje"
 
@@ -4929,7 +4929,7 @@ msgstr ""
 msgid "Light blue"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:229 port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/emulator_options.cpp:229 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:345
 msgid "Blue"
 msgstr "Blauw"
 
@@ -4962,7 +4962,7 @@ msgstr ""
 msgid "Full"
 msgstr "Volledig"
 
-#: port/frontend/shell/emulator_options.cpp:232 port/frontend/shell/porpoise_rows.cpp:176 port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
+#: port/frontend/shell/emulator_options.cpp:232 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:357
 msgid "Low"
 msgstr "Laag"
 
@@ -4982,7 +4982,7 @@ msgstr ""
 msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:250 port/frontend/shell/porpoise_rows.cpp:173
+#: port/frontend/shell/emulator_options.cpp:250 port/frontend/shell/porpoise_rows.cpp:174
 msgid "Anisotropic filtering"
 msgstr "Anisotrope filtering"
 
@@ -5114,7 +5114,7 @@ msgstr ""
 msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:278 port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
+#: port/frontend/shell/emulator_options.cpp:278 port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:357
 msgid "Normal"
 msgstr "Normaal"
 
@@ -5242,11 +5242,11 @@ msgstr ""
 msgid "How large the overlay is drawn."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:176 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:315
+#: port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:316
 msgid "Medium"
 msgstr "Gemiddeld"
 
-#: port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:276
+#: port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:277
 msgid "Large"
 msgstr "Groot"
 
@@ -5321,11 +5321,11 @@ msgstr ""
 msgid "How strongly controllers vibrate, of what a game asks for."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:341 port/frontend/shell/porpoise_rows.cpp:400
+#: port/frontend/shell/emulator_options.cpp:341 port/frontend/shell/porpoise_rows.cpp:411
 msgid "Debug logs"
 msgstr "Foutopsporingslogboeken"
 
-#: port/frontend/shell/emulator_options.cpp:341 port/frontend/shell/porpoise_rows.cpp:400
+#: port/frontend/shell/emulator_options.cpp:341 port/frontend/shell/porpoise_rows.cpp:411
 msgid "Keeps detailed logs for reporting a problem. Can slow games a little."
 msgstr "Bewaart de uitgebreide logboeken van Porpoise in zijn foutopsporingsmap, om een probleem te melden. Kan een game iets vertragen."
 
@@ -5493,7 +5493,7 @@ msgstr "Hoe wil je door je games bladeren?"
 msgid "Your games, saves and settings are the same in each."
 msgstr "Je games, opslagbestanden en instellingen zijn in elk hetzelfde."
 
-#: port/frontend/shell/firststart.cpp:599 port/frontend/shell/porpoise_rows.cpp:354 port/frontend/shell/settings.cpp:1739 port/frontend/shell/settings.cpp:1752
+#: port/frontend/shell/firststart.cpp:599 port/frontend/shell/porpoise_rows.cpp:355 port/frontend/shell/settings.cpp:1739 port/frontend/shell/settings.cpp:1752
 msgid "Classic"
 msgstr "Klassiek"
 
@@ -5813,7 +5813,7 @@ msgid_plural "{0} DLC"
 msgstr[0] "{0} DLC"
 msgstr[1] "{0} DLC"
 
-#: port/frontend/shell/hub.cpp:227 port/frontend/shell/porpoise_rows.cpp:92
+#: port/frontend/shell/hub.cpp:227 port/frontend/shell/porpoise_rows.cpp:93
 msgid "Experimental"
 msgstr "Experimenteel"
 
@@ -5871,7 +5871,7 @@ msgstr "Leeftijdsclassificatie"
 msgid "Publisher"
 msgstr "Uitgever"
 
-#: port/frontend/shell/hub.cpp:287 port/frontend/shell/pages.cpp:685 port/frontend/shell/porpoise_rows.cpp:1076
+#: port/frontend/shell/hub.cpp:287 port/frontend/shell/pages.cpp:685 port/frontend/shell/porpoise_rows.cpp:1087
 msgid "Players"
 msgstr "Spelers"
 
@@ -5884,7 +5884,7 @@ msgid "Format"
 msgstr "Formaat"
 
 #. under a QR code on the Timeline's museum label: it opens the game's manual on a phone
-#: port/frontend/shell/hub.cpp:311 port/frontend/shell/hub.cpp:317 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/timeline.cpp:1383 port/frontend/shell/timeline.cpp:1576
+#: port/frontend/shell/hub.cpp:311 port/frontend/shell/hub.cpp:317 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/timeline.cpp:1383 port/frontend/shell/timeline.cpp:1576
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -6203,7 +6203,7 @@ msgctxt "tab"
 msgid "Library"
 msgstr "Bibliotheek"
 
-#: port/frontend/shell/library.cpp:706 port/frontend/shell/orbit.cpp:392 port/frontend/shell/orbit.cpp:527 port/frontend/shell/porpoise_rows.cpp:418 port/frontend/shell/shell.cpp:2317 port/frontend/shell/shell.cpp:2322
+#: port/frontend/shell/library.cpp:706 port/frontend/shell/orbit.cpp:392 port/frontend/shell/orbit.cpp:527 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/shell.cpp:2317 port/frontend/shell/shell.cpp:2322
 msgid "Options"
 msgstr "Opties"
 
@@ -6438,7 +6438,7 @@ msgstr ""
 msgid "Real Wii Remote: a Wii Remote or Wii Remote Plus through a Mayflash DolphinBar in mode 4, plugged into the PS5. Its pointer, motion, rumble and Nunchuk all work. Remotes go to players in the order they are found."
 msgstr "Echte Wii-afstandsbediening: een originele Wii-afstandsbediening of Wii Remote Plus via een Mayflash DolphinBar in modus 4 in een van de USB-poorten van de PS5, met een eigen aanwijzer, bewegingssensoren, trilling en Nunchuk. De spelers met een ervan krijgen de afstandsbedieningen op hun volgorde: de eerste van hen de eerst gevonden."
 
-#: port/frontend/shell/pages.cpp:504 port/frontend/shell/pages.cpp:613 port/frontend/shell/porpoise_rows.cpp:1007 port/frontend/shell/porpoise_rows.cpp:1062 port/frontend/shell/porpoise_rows.cpp:1211 port/frontend/shell/porpoise_rows.cpp:1217 port/frontend/shell/settings.cpp:1049
+#: port/frontend/shell/pages.cpp:504 port/frontend/shell/pages.cpp:613 port/frontend/shell/porpoise_rows.cpp:1018 port/frontend/shell/porpoise_rows.cpp:1073 port/frontend/shell/porpoise_rows.cpp:1222 port/frontend/shell/porpoise_rows.cpp:1228 port/frontend/shell/settings.cpp:1049
 msgid "Player {0}"
 msgstr "Speler {0}"
 
@@ -6523,11 +6523,11 @@ msgstr "Kies de controllerknop voor elke knop."
 msgid "Puts buttons, vibration, motion and deadzones back to default."
 msgstr "De standaardknoppen, trillingen, beweging en dode zones."
 
-#: port/frontend/shell/pages.cpp:698 port/frontend/shell/porpoise_rows.cpp:1087 port/frontend/shell/shares.cpp:248
+#: port/frontend/shell/pages.cpp:698 port/frontend/shell/porpoise_rows.cpp:1098 port/frontend/shell/shares.cpp:248
 msgid "Connected"
 msgstr "Verbonden"
 
-#: port/frontend/shell/pages.cpp:698 port/frontend/shell/porpoise_rows.cpp:1087 port/frontend/shell/porpoise_rows.cpp:1233
+#: port/frontend/shell/pages.cpp:698 port/frontend/shell/porpoise_rows.cpp:1098 port/frontend/shell/porpoise_rows.cpp:1244
 msgid "No DualSense"
 msgstr "Geen DualSense"
 
@@ -6535,11 +6535,11 @@ msgstr "Geen DualSense"
 msgid "Built-in layouts can't be changed. Choose one of your own at the top."
 msgstr "Deze is ingebouwd: kies bovenaan een eigen indeling om hem te wijzigen."
 
-#: port/frontend/shell/pages.cpp:815 port/frontend/shell/pages.cpp:815 port/frontend/shell/porpoise_rows.cpp:792
+#: port/frontend/shell/pages.cpp:815 port/frontend/shell/pages.cpp:815 port/frontend/shell/porpoise_rows.cpp:803
 msgid "Clear all"
 msgstr "Alles wissen"
 
-#: port/frontend/shell/pages.cpp:815 port/frontend/shell/porpoise_rows.cpp:1626
+#: port/frontend/shell/pages.cpp:815 port/frontend/shell/porpoise_rows.cpp:1676
 msgid "Keep them"
 msgstr "Behouden"
 
@@ -6942,2064 +6942,2101 @@ msgstr "Instellen vanaf een New 3DS"
 msgid "As above, from a New 3DS or New 2DS running the Artic Setup Tool app."
 msgstr "Zoals hierboven, vanaf een New 3DS of New 2DS met de app Artic Setup Tool."
 
-#: port/frontend/shell/porpoise_rows.cpp:71
+#: port/frontend/shell/porpoise_rows.cpp:72
 msgid "Enhancements"
 msgstr "Verbeteringen"
 
-#: port/frontend/shell/porpoise_rows.cpp:71
+#: port/frontend/shell/porpoise_rows.cpp:72
 msgid "Bloom, colour, texture filtering, resampling, lighting and fog."
 msgstr "Bloom, kleur, textuurfiltering, resampling, belichting en mist."
 
-#: port/frontend/shell/porpoise_rows.cpp:72
+#: port/frontend/shell/porpoise_rows.cpp:73
 msgid "Rendering"
 msgstr "Rendering"
 
-#: port/frontend/shell/porpoise_rows.cpp:72
+#: port/frontend/shell/porpoise_rows.cpp:73
 msgid "Shaders, the texture cache and texture packs."
 msgstr "Shaders, de texturecache en texturepakketten."
 
-#: port/frontend/shell/porpoise_rows.cpp:73
+#: port/frontend/shell/porpoise_rows.cpp:74
 msgid "Button layout, vibration, sticks, turbo and the triggers."
 msgstr "Knopindeling, trillen, sticks, turbo en de trekkers."
 
-#: port/frontend/shell/porpoise_rows.cpp:74 port/frontend/shell/porpoise_rows.cpp:75 port/frontend/shell/porpoise_rows.cpp:76
+#: port/frontend/shell/porpoise_rows.cpp:75 port/frontend/shell/porpoise_rows.cpp:76 port/frontend/shell/porpoise_rows.cpp:77
 msgid "This player's light bar. Buttons are the same as player 1's."
 msgstr "De lichtbalk van deze speler. Zijn knoppen zijn die van speler 1."
 
-#: port/frontend/shell/porpoise_rows.cpp:75 port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:242 port/frontend/shell/porpoise_rows.cpp:244
+#: port/frontend/shell/porpoise_rows.cpp:76 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:243 port/frontend/shell/porpoise_rows.cpp:245
 msgid "Player 3"
 msgstr "Speler 3"
 
-#: port/frontend/shell/porpoise_rows.cpp:76 port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:242 port/frontend/shell/porpoise_rows.cpp:244
+#: port/frontend/shell/porpoise_rows.cpp:77 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:243 port/frontend/shell/porpoise_rows.cpp:245
 msgid "Player 4"
 msgstr "Speler 4"
 
-#: port/frontend/shell/porpoise_rows.cpp:77 port/frontend/shell/porpoise_rows.cpp:83 port/frontend/shell/porpoise_rows.cpp:87 port/frontend/shell/porpoise_rows.cpp:268
+#: port/frontend/shell/porpoise_rows.cpp:78 port/frontend/shell/porpoise_rows.cpp:84 port/frontend/shell/porpoise_rows.cpp:88 port/frontend/shell/porpoise_rows.cpp:269
 msgid "Port 1"
 msgstr "Poort 1"
 
-#: port/frontend/shell/porpoise_rows.cpp:77 port/frontend/shell/porpoise_rows.cpp:78 port/frontend/shell/porpoise_rows.cpp:79 port/frontend/shell/porpoise_rows.cpp:80
+#: port/frontend/shell/porpoise_rows.cpp:78 port/frontend/shell/porpoise_rows.cpp:79 port/frontend/shell/porpoise_rows.cpp:80 port/frontend/shell/porpoise_rows.cpp:81
 msgid "What's plugged into this port, and who plays it."
 msgstr "Wat er in deze poort zit, en wie ermee speelt."
 
-#: port/frontend/shell/porpoise_rows.cpp:78 port/frontend/shell/porpoise_rows.cpp:84 port/frontend/shell/porpoise_rows.cpp:88 port/frontend/shell/porpoise_rows.cpp:268
+#: port/frontend/shell/porpoise_rows.cpp:79 port/frontend/shell/porpoise_rows.cpp:85 port/frontend/shell/porpoise_rows.cpp:89 port/frontend/shell/porpoise_rows.cpp:269
 msgid "Port 2"
 msgstr "Poort 2"
 
-#: port/frontend/shell/porpoise_rows.cpp:79 port/frontend/shell/porpoise_rows.cpp:85 port/frontend/shell/porpoise_rows.cpp:89 port/frontend/shell/porpoise_rows.cpp:268
+#: port/frontend/shell/porpoise_rows.cpp:80 port/frontend/shell/porpoise_rows.cpp:86 port/frontend/shell/porpoise_rows.cpp:90 port/frontend/shell/porpoise_rows.cpp:269
 msgid "Port 3"
 msgstr "Poort 3"
 
-#: port/frontend/shell/porpoise_rows.cpp:80 port/frontend/shell/porpoise_rows.cpp:86 port/frontend/shell/porpoise_rows.cpp:90 port/frontend/shell/porpoise_rows.cpp:268
+#: port/frontend/shell/porpoise_rows.cpp:81 port/frontend/shell/porpoise_rows.cpp:87 port/frontend/shell/porpoise_rows.cpp:91 port/frontend/shell/porpoise_rows.cpp:269
 msgid "Port 4"
 msgstr "Poort 4"
 
-#: port/frontend/shell/porpoise_rows.cpp:81 port/frontend/shell/porpoise_rows.cpp:1172
+#: port/frontend/shell/porpoise_rows.cpp:82 port/frontend/shell/porpoise_rows.cpp:1183
 msgid "GBA video"
 msgstr "GBA-beeld"
 
-#: port/frontend/shell/porpoise_rows.cpp:81 port/frontend/shell/porpoise_rows.cpp:1173
+#: port/frontend/shell/porpoise_rows.cpp:82 port/frontend/shell/porpoise_rows.cpp:1184
 msgid "Each GBA's screen on the TV."
 msgstr "Het scherm van elke GBA op de tv."
 
-#: port/frontend/shell/porpoise_rows.cpp:82 port/frontend/shell/porpoise_rows.cpp:1172
+#: port/frontend/shell/porpoise_rows.cpp:83 port/frontend/shell/porpoise_rows.cpp:1183
 msgid "GBA sound"
 msgstr "GBA-geluid"
 
-#: port/frontend/shell/porpoise_rows.cpp:82 port/frontend/shell/porpoise_rows.cpp:1173
+#: port/frontend/shell/porpoise_rows.cpp:83 port/frontend/shell/porpoise_rows.cpp:1184
 msgid "Each GBA's sound."
 msgstr "Het geluid van elke GBA."
 
-#: port/frontend/shell/porpoise_rows.cpp:83 port/frontend/shell/porpoise_rows.cpp:84 port/frontend/shell/porpoise_rows.cpp:85 port/frontend/shell/porpoise_rows.cpp:86
+#: port/frontend/shell/porpoise_rows.cpp:84 port/frontend/shell/porpoise_rows.cpp:85 port/frontend/shell/porpoise_rows.cpp:86 port/frontend/shell/porpoise_rows.cpp:87
 msgid "This port's GBA screen."
 msgstr "Het GBA-scherm van deze poort."
 
-#: port/frontend/shell/porpoise_rows.cpp:87 port/frontend/shell/porpoise_rows.cpp:88 port/frontend/shell/porpoise_rows.cpp:89 port/frontend/shell/porpoise_rows.cpp:90
+#: port/frontend/shell/porpoise_rows.cpp:88 port/frontend/shell/porpoise_rows.cpp:89 port/frontend/shell/porpoise_rows.cpp:90 port/frontend/shell/porpoise_rows.cpp:91
 msgid "This port's GBA sound."
 msgstr "Het GBA-geluid van deze poort."
 
-#: port/frontend/shell/porpoise_rows.cpp:91
+#: port/frontend/shell/porpoise_rows.cpp:92
 msgid "The pointer's reach, your grip, motion and real Wii Remotes."
 msgstr "Het bereik van de aanwijzer, je grip, beweging en echte Wii Remotes."
 
-#: port/frontend/shell/porpoise_rows.cpp:92
+#: port/frontend/shell/porpoise_rows.cpp:93
 msgid "Settings that may not work on PS5 or need extra setup."
 msgstr "Instellingen die op de PS5 misschien niet werken of extra instellingen nodig hebben."
 
-#: port/frontend/shell/porpoise_rows.cpp:99
+#: port/frontend/shell/porpoise_rows.cpp:100
 msgid "Higher is sharper but can slow games down."
 msgstr "Hoe scherp games worden gerenderd: hoger is scherper, en kan een game vertragen."
 
-#: port/frontend/shell/porpoise_rows.cpp:102
+#: port/frontend/shell/porpoise_rows.cpp:103
 msgid "Smooths jagged edges. SSAA is sharpest but heaviest."
 msgstr "Strijkt gekartelde randen glad. SSAA is het scherpst en vraagt het meest van de GPU."
 
-#: port/frontend/shell/porpoise_rows.cpp:104 port/frontend/shell/porpoise_rows.cpp:1763
+#: port/frontend/shell/porpoise_rows.cpp:105 port/frontend/shell/porpoise_rows.cpp:1813
 msgid "Widescreen"
 msgstr "Breedbeeld"
 
-#: port/frontend/shell/porpoise_rows.cpp:105
+#: port/frontend/shell/porpoise_rows.cpp:106
 msgid "16:9 for games with a widescreen code or option, 4:3 for the rest."
 msgstr "16:9 voor een game met een eigen breedbeeldcode of -optie, 4:3 voor de rest."
 
-#: port/frontend/shell/porpoise_rows.cpp:106
+#: port/frontend/shell/porpoise_rows.cpp:107
 msgid "Automatic: 16:9 for games with a widescreen code or option, 4:3 for the rest. On: also uses a widescreen hack for other games, which can glitch at the edges. Off: always 4:3. Universal (beta): widens the game's 3D view where it can, and uses the hack elsewhere."
 msgstr "Automatisch: 16:9 voor een game met een eigen breedbeeldcode of een eigen 16:9-optie, 4:3 voor de rest. Aan: hetzelfde, en Dolphins breedbeeldhack voor een game met geen van beide, die aan de randen van het scherm fouten kan geven. Uit: altijd 4:3. Universeel (bèta): Porpoise verbreedt het eigen 3D-beeld van de game tot 16:9 waar het kan, en gebruikt de hack waar het niet kan."
 
-#: port/frontend/shell/porpoise_rows.cpp:107
+#: port/frontend/shell/porpoise_rows.cpp:108
 msgid "Universal (beta)"
 msgstr "Universeel (bèta)"
 
-#: port/frontend/shell/porpoise_rows.cpp:109
+#: port/frontend/shell/porpoise_rows.cpp:110
 msgid "A filter over the picture: scaling, CRT, VHS, pixels or LCD."
 msgstr "Porpoises eigen filter op het beeld: schalen, beeldbuizen, banden, pixels of een lcd."
 
-#: port/frontend/shell/porpoise_rows.cpp:110
+#: port/frontend/shell/porpoise_rows.cpp:111
 msgid "Smooth or sharp scaling, sharpening, CRT and arcade monitors, VHS, 8-bit and 16-bit pixels, a green handheld screen, scanlines, composite, shadow mask, aperture grille, sharp LCD, AMD FSR 1, or FXAA. Filter strength sets how strong it is."
 msgstr "Zacht of scherp schalen, verscherpen, beeldbuizen en een arcademonitor, VHS-banden, 8- en 16-bitpixels, het scherm van een groene handheld, scanlijnen, een composietkabel, het schaduwmasker van een tv, een apertuurrooster, een scherp lcd, AMD's upscaler FSR 1, of randen gladgestreken met FXAA. Filtersterkte bepaalt hoe sterk hij is."
 
-#: port/frontend/shell/porpoise_rows.cpp:111
+#: port/frontend/shell/porpoise_rows.cpp:112
 msgid "Sharpen (CAS)"
 msgstr "Verscherpen (CAS)"
 
-#: port/frontend/shell/porpoise_rows.cpp:111
+#: port/frontend/shell/porpoise_rows.cpp:112
 msgid "Arcade CRT"
 msgstr "Arcade-CRT"
 
-#: port/frontend/shell/porpoise_rows.cpp:111
+#: port/frontend/shell/porpoise_rows.cpp:112
 msgid "Soft VHS"
 msgstr "Zachte VHS"
 
-#: port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/timeline.cpp:145
+#: port/frontend/shell/porpoise_rows.cpp:113 port/frontend/shell/timeline.cpp:145
 msgid "8-bit"
 msgstr "8-bit"
 
-#: port/frontend/shell/porpoise_rows.cpp:112
+#: port/frontend/shell/porpoise_rows.cpp:113
 msgid "Pocket"
 msgstr "Pocket"
 
-#: port/frontend/shell/porpoise_rows.cpp:112
+#: port/frontend/shell/porpoise_rows.cpp:113
 msgid "Scanlines"
 msgstr "Scanlijnen"
 
-#: port/frontend/shell/porpoise_rows.cpp:112
+#: port/frontend/shell/porpoise_rows.cpp:113
 msgid "Shadow mask"
 msgstr "Schaduwmasker"
 
-#: port/frontend/shell/porpoise_rows.cpp:112 port/frontend/shell/timeline.cpp:146
+#: port/frontend/shell/porpoise_rows.cpp:113 port/frontend/shell/timeline.cpp:146
 msgid "16-bit"
 msgstr "16-bit"
 
-#: port/frontend/shell/porpoise_rows.cpp:113
+#: port/frontend/shell/porpoise_rows.cpp:114
 msgid "NTSC composite"
 msgstr "NTSC-composiet"
 
-#: port/frontend/shell/porpoise_rows.cpp:113
+#: port/frontend/shell/porpoise_rows.cpp:114
 msgid "Aperture grille"
 msgstr "Apertuurrooster"
 
-#: port/frontend/shell/porpoise_rows.cpp:113
+#: port/frontend/shell/porpoise_rows.cpp:114
 msgid "Smooth edges (FXAA)"
 msgstr "Gladde randen (FXAA)"
 
-#: port/frontend/shell/porpoise_rows.cpp:115
+#: port/frontend/shell/porpoise_rows.cpp:116
 msgid "Filter strength"
 msgstr "Filtersterkte"
 
-#: port/frontend/shell/porpoise_rows.cpp:115
+#: port/frontend/shell/porpoise_rows.cpp:116
 msgid "How strong the screen filter is."
 msgstr "Hoe sterk het schermfilter is."
 
-#: port/frontend/shell/porpoise_rows.cpp:118
+#: port/frontend/shell/porpoise_rows.cpp:119
 msgid "Adds a frame between each pair, so 30 fps plays at 60. Adds a little delay."
 msgstr "Een beeld gemaakt tussen elke twee van de game: 30 fps getoond op 60. Geeft wat vertraging."
 
-#: port/frontend/shell/porpoise_rows.cpp:119
+#: port/frontend/shell/porpoise_rows.cpp:120
 msgid "Adds a frame between each pair: 30 fps plays at 60, and at 120 Hz, 60 fps plays at 120. Adds a little delay and can smear fast motion."
 msgstr "Maakt een beeld tussen elke twee van de game: een game op 30 fps wordt op 60 getoond, en met de PS5 op 120 Hz een game op 60 fps op 120. Geeft wat vertraging en kan snelle bewegingen uitsmeren."
 
-#: port/frontend/shell/porpoise_rows.cpp:121
+#: port/frontend/shell/porpoise_rows.cpp:122
 msgid "Steady 30 fps"
 msgstr "Gelijkmatige 30 fps"
 
-#: port/frontend/shell/porpoise_rows.cpp:122
+#: port/frontend/shell/porpoise_rows.cpp:123
 msgid "With frame generation, holds the game at an even 30 for a steady 60."
 msgstr "Met framegeneratie de beelden van de game op gelijkmatig 30, voor stabiele 60."
 
-#: port/frontend/shell/porpoise_rows.cpp:123
+#: port/frontend/shell/porpoise_rows.cpp:124
 msgid "With frame generation on, the game is held at an even 30 fps and frame generation fills in the rest, for a steady 60. For games that swing between 30 and 60. Leave it off for games that hold 60."
 msgstr "Met framegeneratie aan worden de eigen beelden van de game op gelijkmatig 30 per seconde getoond en vult framegeneratie de rest aan, voor stabiele 60: voor games die tussen 30 en 60 schommelen. Een trage game wordt er niet sneller van. Laat het uit voor een game die 60 haalt."
 
-#: port/frontend/shell/porpoise_rows.cpp:125
+#: port/frontend/shell/porpoise_rows.cpp:126
 msgid "Frame generation multiplier"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:125
+#: port/frontend/shell/porpoise_rows.cpp:126
 msgid "How many frames it shows for each the game draws."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:127
+#: port/frontend/shell/porpoise_rows.cpp:128
 msgid "Frame generation pacing"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:127
+#: port/frontend/shell/porpoise_rows.cpp:128
 msgid "Only while the game holds a steady frame rate, or whenever there is room."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:128
+#: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Steady frame rates only"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:128
+#: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Whenever there is room"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:129
+#: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Frame generation safety"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:129
+#: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Stops it for a while when it costs the game its speed."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:131
+#: port/frontend/shell/porpoise_rows.cpp:132
 msgid "Color filter"
 msgstr "Kleurfilter"
 
-#: port/frontend/shell/porpoise_rows.cpp:131
+#: port/frontend/shell/porpoise_rows.cpp:132
 msgid "For color blindness: moves the colors you may not tell apart to ones you can."
 msgstr "Voor kleurenblindheid: verschuift kleuren die je misschien niet uit elkaar houdt naar kleuren die je wel ziet."
 
-#: port/frontend/shell/porpoise_rows.cpp:132
+#: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Red-weak"
 msgstr "Roodzwak"
 
-#: port/frontend/shell/porpoise_rows.cpp:132
+#: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Green-weak"
 msgstr "Groenzwak"
 
-#: port/frontend/shell/porpoise_rows.cpp:132
+#: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Blue-weak"
 msgstr "Blauwzwak"
 
-#: port/frontend/shell/porpoise_rows.cpp:132
+#: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Grayscale"
 msgstr "Grijstinten"
 
-#: port/frontend/shell/porpoise_rows.cpp:133
+#: port/frontend/shell/porpoise_rows.cpp:134
 msgid "Color filter in games"
 msgstr "Kleurfilter in games"
 
-#: port/frontend/shell/porpoise_rows.cpp:133
+#: port/frontend/shell/porpoise_rows.cpp:134
 msgid "Applies the color filter to games too."
 msgstr "Hetzelfde kleurfilter ook op het beeld van de game."
 
-#: port/frontend/shell/porpoise_rows.cpp:134
+#: port/frontend/shell/porpoise_rows.cpp:135
 msgid "Frame rate counter"
 msgstr "Frameratemeter"
 
-#: port/frontend/shell/porpoise_rows.cpp:134
+#: port/frontend/shell/porpoise_rows.cpp:135
 msgid "Shows the frame rate in a corner."
 msgstr "De framerate in een hoek terwijl je speelt."
 
-#: port/frontend/shell/porpoise_rows.cpp:136
+#: port/frontend/shell/porpoise_rows.cpp:137
 msgid "Frame times in the counter"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:136
+#: port/frontend/shell/porpoise_rows.cpp:137
 msgid "Adds each frame's time and frame generation's state to the frame rate counter."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:138 port/frontend/shell/settings.cpp:917
+#: port/frontend/shell/porpoise_rows.cpp:139 port/frontend/shell/settings.cpp:917
 msgid "Output resolution"
 msgstr "Uitvoerresolutie"
 
-#: port/frontend/shell/porpoise_rows.cpp:139
+#: port/frontend/shell/porpoise_rows.cpp:140
 msgid "The resolution sent to the TV. Match the PS5 uses the console's setting."
 msgstr "Het beeld dat naar de tv gaat. Zoals de PS5 houdt dat van de console."
 
-#: port/frontend/shell/porpoise_rows.cpp:140
+#: port/frontend/shell/porpoise_rows.cpp:141
 msgid "The resolution sent to the TV. Match the PS5 uses the console's setting, so the TV doesn't switch modes. 1080p is fastest; 1440p and 4K are sharper on a 4K TV."
 msgstr "Het beeld dat Porpoise naar de tv stuurt. Zoals de PS5 houdt de eigen uitvoer van de console, zodat de tv niet van modus wisselt. 1080p is het snelst; 1440p en 4K zijn scherper op een 4K-tv met een hoge interne resolutie."
 
-#: port/frontend/shell/porpoise_rows.cpp:141
+#: port/frontend/shell/porpoise_rows.cpp:142
 msgid "Match the PS5"
 msgstr "Zoals de PS5"
 
-#: port/frontend/shell/porpoise_rows.cpp:142
+#: port/frontend/shell/porpoise_rows.cpp:143
 msgid "Refresh rate"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:142
+#: port/frontend/shell/porpoise_rows.cpp:143
 msgid "A fixed 120 Hz, or VRR on a TV that has it. Applies the next time a game starts."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:143
+#: port/frontend/shell/porpoise_rows.cpp:144
 msgid "Fixed 120 Hz: at 1440p or 4K on a 120 Hz TV, games run at 120 Hz and frame generation shows a 60 fps game at 120. VRR (beta): each frame shows the moment it is ready, with no judder when a game slows down; turn on VRR and Apply to Unsupported Games in the PS5's Screen and Video settings."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:144
+#: port/frontend/shell/porpoise_rows.cpp:145
 msgid "Fixed 120 Hz"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:144
+#: port/frontend/shell/porpoise_rows.cpp:145
 msgid "VRR (beta)"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:145
+#: port/frontend/shell/porpoise_rows.cpp:146
 msgid "The picture's shape. Automatic follows the game."
 msgstr "De vorm van het beeld. Automatisch volgt de game."
 
-#: port/frontend/shell/porpoise_rows.cpp:146
+#: port/frontend/shell/porpoise_rows.cpp:147
 msgid "Force 16:9"
 msgstr "16:9 forceren"
 
-#: port/frontend/shell/porpoise_rows.cpp:146
+#: port/frontend/shell/porpoise_rows.cpp:147
 msgid "Force 4:3"
 msgstr "4:3 forceren"
 
-#: port/frontend/shell/porpoise_rows.cpp:146
+#: port/frontend/shell/porpoise_rows.cpp:147
 msgid "Stretch to fill"
 msgstr "Uitrekken tot vullend"
 
-#: port/frontend/shell/porpoise_rows.cpp:147
+#: port/frontend/shell/porpoise_rows.cpp:148
 msgid "Fills the bars beside a 4:3 picture. Your own 1920x1080 PNGs go in /data/porpoise/borders."
 msgstr "Vult de balken naast een 4:3-beeld. Eigen PNG's van 1920x1080 horen in /data/porpoise/borders."
 
-#: port/frontend/shell/porpoise_rows.cpp:148
+#: port/frontend/shell/porpoise_rows.cpp:149
 msgid "V-Sync"
 msgstr "V-Sync"
 
-#: port/frontend/shell/porpoise_rows.cpp:148
+#: port/frontend/shell/porpoise_rows.cpp:149
 msgid "Syncs frames to the TV's refresh for the smoothest motion."
 msgstr "Elk beeld op de eigen verversing van de tv, voor de vloeiendste beweging."
 
-#: port/frontend/shell/porpoise_rows.cpp:149
+#: port/frontend/shell/porpoise_rows.cpp:150
 msgid "Syncs frames to the TV's refresh for the smoothest motion. Off uses the emulator's own timing."
 msgstr "Toont elk frame op de eigen verversing van de tv, voor de soepelste beweging. Uit: Porpoise timet de frames dan met zijn eigen klok."
 
-#: port/frontend/shell/porpoise_rows.cpp:151
+#: port/frontend/shell/porpoise_rows.cpp:152
 msgid "Shader compilation"
 msgstr "Shadercompilatie"
 
-#: port/frontend/shell/porpoise_rows.cpp:151
+#: port/frontend/shell/porpoise_rows.cpp:152
 msgid "Ubershaders prevent stutter when something new is drawn, but use more GPU."
 msgstr "Ubershaders voorkomen haperingen als een game iets nieuws tekent, ten koste van de GPU."
 
-#: port/frontend/shell/porpoise_rows.cpp:152
+#: port/frontend/shell/porpoise_rows.cpp:153
 msgid "Synchronous"
 msgstr "Synchroon"
 
-#: port/frontend/shell/porpoise_rows.cpp:152
+#: port/frontend/shell/porpoise_rows.cpp:153
 msgid "Ubershaders"
 msgstr "Ubershaders"
 
-#: port/frontend/shell/porpoise_rows.cpp:152
+#: port/frontend/shell/porpoise_rows.cpp:153
 msgid "Async ubershaders"
 msgstr "Asynchrone ubershaders"
 
-#: port/frontend/shell/porpoise_rows.cpp:152
+#: port/frontend/shell/porpoise_rows.cpp:153
 msgid "Async, skip drawing"
 msgstr "Asynchroon, tekenen overslaan"
 
-#: port/frontend/shell/porpoise_rows.cpp:153
+#: port/frontend/shell/porpoise_rows.cpp:154
 msgid "Build shaders before starting"
 msgstr "Shaders bouwen vóór het starten"
 
-#: port/frontend/shell/porpoise_rows.cpp:153
+#: port/frontend/shell/porpoise_rows.cpp:154
 msgid "Shaders the game used last time are built while it loads. It starts a moment later."
 msgstr "Shaders die de game de vorige keer gebruikte, worden tijdens het laden gebouwd. Hij start iets later."
 
-#: port/frontend/shell/porpoise_rows.cpp:154
+#: port/frontend/shell/porpoise_rows.cpp:155
 msgid "Builds the shaders the game used last time while it loads, so effects don't stutter. The game takes a moment longer to start."
 msgstr "De shaders die de game de vorige keer gebruikte, worden tijdens het laden gebouwd, zodat effecten die je al zag de eerste keer niet haperen. De game start iets later."
 
-#: port/frontend/shell/porpoise_rows.cpp:156
+#: port/frontend/shell/porpoise_rows.cpp:157
 msgid "Threaded GPU recording"
 msgstr "GPU-opname in eigen thread"
 
-#: port/frontend/shell/porpoise_rows.cpp:156
+#: port/frontend/shell/porpoise_rows.cpp:157
 msgid "The driver records drawing on its own thread. Turn it off if a game crashes."
 msgstr "Het stuurprogramma neemt het tekenen op in een eigen thread. Zet het uit als een game crasht."
 
-#: port/frontend/shell/porpoise_rows.cpp:157
+#: port/frontend/shell/porpoise_rows.cpp:158
 msgid "Records drawing on a separate thread. Can speed up demanding games. Turn it off if a game crashes or looks wrong. Applies next time a game starts."
 msgstr "De grafische driver neemt het tekenwerk van Dolphin op in een eigen thread, zodat de videothread van Dolphin minder tijd in de driver doorbrengt. Kan zware games versnellen. Zet het uit als een game crasht of er verkeerd uitziet. Geldt vanaf de volgende keer dat een game start."
 
-#: port/frontend/shell/porpoise_rows.cpp:159
+#: port/frontend/shell/porpoise_rows.cpp:160
 msgid "Texture cache accuracy"
 msgstr "Nauwkeurigheid van de texturecache"
 
-#: port/frontend/shell/porpoise_rows.cpp:159
+#: port/frontend/shell/porpoise_rows.cpp:160
 msgid "Safe fixes some games' text and effects; Fast is quickest."
 msgstr "Veilig herstelt tekst en effecten in sommige games; Snel is het snelst."
 
-#: port/frontend/shell/porpoise_rows.cpp:160
+#: port/frontend/shell/porpoise_rows.cpp:161
 msgid "Fast"
 msgstr "Snel"
 
-#: port/frontend/shell/porpoise_rows.cpp:160
+#: port/frontend/shell/porpoise_rows.cpp:161
 msgid "Middle"
 msgstr "Midden"
 
-#: port/frontend/shell/porpoise_rows.cpp:160 port/frontend/shell/porpoise_rows.cpp:356
+#: port/frontend/shell/porpoise_rows.cpp:161 port/frontend/shell/porpoise_rows.cpp:357
 msgid "Safe"
 msgstr "Veilig"
 
-#: port/frontend/shell/porpoise_rows.cpp:161
+#: port/frontend/shell/porpoise_rows.cpp:162
 msgid "Crop overscan"
 msgstr "Overscan bijsnijden"
 
-#: port/frontend/shell/porpoise_rows.cpp:161
+#: port/frontend/shell/porpoise_rows.cpp:162
 msgid "Hides the black borders some games draw at the edges."
 msgstr "Verbergt de zwarte randen die sommige games aan de zijkanten tekenen."
 
-#: port/frontend/shell/porpoise_rows.cpp:163
+#: port/frontend/shell/porpoise_rows.cpp:164
 msgid "Crop left"
 msgstr "Links bijsnijden"
 
-#: port/frontend/shell/porpoise_rows.cpp:163
+#: port/frontend/shell/porpoise_rows.cpp:164
 msgid "Trims the left edge of the picture."
 msgstr "Snijdt de linkerrand van het beeld bij."
 
-#: port/frontend/shell/porpoise_rows.cpp:165
+#: port/frontend/shell/porpoise_rows.cpp:166
 msgid "Crop right"
 msgstr "Rechts bijsnijden"
 
-#: port/frontend/shell/porpoise_rows.cpp:165
+#: port/frontend/shell/porpoise_rows.cpp:166
 msgid "Trims the right edge of the picture."
 msgstr "Snijdt de rechterrand van het beeld bij."
 
-#: port/frontend/shell/porpoise_rows.cpp:167
+#: port/frontend/shell/porpoise_rows.cpp:168
 msgid "Crop top"
 msgstr "Boven bijsnijden"
 
-#: port/frontend/shell/porpoise_rows.cpp:167
+#: port/frontend/shell/porpoise_rows.cpp:168
 msgid "Trims the top edge of the picture."
 msgstr "Snijdt de bovenrand van het beeld bij."
 
-#: port/frontend/shell/porpoise_rows.cpp:169
+#: port/frontend/shell/porpoise_rows.cpp:170
 msgid "Crop bottom"
 msgstr "Onder bijsnijden"
 
-#: port/frontend/shell/porpoise_rows.cpp:169
+#: port/frontend/shell/porpoise_rows.cpp:170
 msgid "Trims the bottom edge of the picture."
 msgstr "Snijdt de onderrand van het beeld bij."
 
-#: port/frontend/shell/porpoise_rows.cpp:171
+#: port/frontend/shell/porpoise_rows.cpp:172
 msgid "Skip duplicate frames"
 msgstr "Dubbele beelden overslaan"
 
-#: port/frontend/shell/porpoise_rows.cpp:171
+#: port/frontend/shell/porpoise_rows.cpp:172
 msgid "Saves work when a game shows the same frame twice."
 msgstr "Bespaart werk als een game hetzelfde frame twee keer toont."
 
-#: port/frontend/shell/porpoise_rows.cpp:173
+#: port/frontend/shell/porpoise_rows.cpp:174
 msgid "Sharper textures on floors and walls seen at an angle."
 msgstr "Scherpere texturen op vloeren en muren die je schuin ziet."
 
-#: port/frontend/shell/porpoise_rows.cpp:175
+#: port/frontend/shell/porpoise_rows.cpp:176
 msgid "Extra bloom"
 msgstr "Extra bloom"
 
-#: port/frontend/shell/porpoise_rows.cpp:175
+#: port/frontend/shell/porpoise_rows.cpp:176
 msgid "Adds a soft glow around bright areas."
 msgstr "Een zachte gloed rond de helderste delen van het beeld, bovenop die van de game zelf."
 
-#: port/frontend/shell/porpoise_rows.cpp:176
+#: port/frontend/shell/porpoise_rows.cpp:177
 msgid "High"
 msgstr "Hoog"
 
-#: port/frontend/shell/porpoise_rows.cpp:177
+#: port/frontend/shell/porpoise_rows.cpp:178
 msgid "Saturation"
 msgstr "Verzadiging"
 
-#: port/frontend/shell/porpoise_rows.cpp:177
+#: port/frontend/shell/porpoise_rows.cpp:178
 msgid "How rich the colours are. 0 is as the game has them."
 msgstr "Hoe rijk de kleuren zijn. 0 is zoals de game ze heeft."
 
-#: port/frontend/shell/porpoise_rows.cpp:179
+#: port/frontend/shell/porpoise_rows.cpp:180
 msgid "Contrast"
 msgstr "Contrast"
 
-#: port/frontend/shell/porpoise_rows.cpp:179
+#: port/frontend/shell/porpoise_rows.cpp:180
 msgid "How far apart the darks and the lights are. 0 is as the game has them."
 msgstr "Hoe ver de donkere en lichte delen uit elkaar liggen. 0 is zoals de game ze heeft."
 
-#: port/frontend/shell/porpoise_rows.cpp:181
+#: port/frontend/shell/porpoise_rows.cpp:182
 msgid "Warmth"
 msgstr "Warmte"
 
-#: port/frontend/shell/porpoise_rows.cpp:181
+#: port/frontend/shell/porpoise_rows.cpp:182
 msgid "Warmer (more red) or cooler (more blue). 0 is as the game has it."
 msgstr "Warmer (roder) of koeler (blauwer). 0 is zoals de game het heeft."
 
-#: port/frontend/shell/porpoise_rows.cpp:183
+#: port/frontend/shell/porpoise_rows.cpp:184
 msgid "Texture filtering"
 msgstr "Textuurfiltering"
 
-#: port/frontend/shell/porpoise_rows.cpp:183
+#: port/frontend/shell/porpoise_rows.cpp:184
 msgid "Force sharp or smooth textures, or leave it to the game."
 msgstr "Forceer scherpe of zachte texturen, of laat het aan de game over."
 
-#: port/frontend/shell/porpoise_rows.cpp:184 port/frontend/shell/porpoise_rows.cpp:193 port/frontend/shell/porpoise_rows.cpp:195
+#: port/frontend/shell/porpoise_rows.cpp:185 port/frontend/shell/porpoise_rows.cpp:194 port/frontend/shell/porpoise_rows.cpp:196
 msgid "The game's own"
 msgstr "Die van de game"
 
-#: port/frontend/shell/porpoise_rows.cpp:184
+#: port/frontend/shell/porpoise_rows.cpp:185
 msgid "Nearest (sharp)"
 msgstr "Dichtstbijzijnde (scherp)"
 
-#: port/frontend/shell/porpoise_rows.cpp:184
+#: port/frontend/shell/porpoise_rows.cpp:185
 msgid "Linear (smooth)"
 msgstr "Lineair (zacht)"
 
-#: port/frontend/shell/porpoise_rows.cpp:185
+#: port/frontend/shell/porpoise_rows.cpp:186
 msgid "Output resampling"
 msgstr "Resampling van de uitvoer"
 
-#: port/frontend/shell/porpoise_rows.cpp:185
+#: port/frontend/shell/porpoise_rows.cpp:186
 msgid "How the picture is scaled. Sharp bilinear keeps pixels crisp."
 msgstr "Hoe Dolphin zijn beeld schaalt. Scherp bilineair houdt pixels helder."
 
-#: port/frontend/shell/porpoise_rows.cpp:186
+#: port/frontend/shell/porpoise_rows.cpp:187
 msgid "Sharp bilinear"
 msgstr "Scherp bilineair"
 
-#: port/frontend/shell/porpoise_rows.cpp:186
+#: port/frontend/shell/porpoise_rows.cpp:187
 msgid "Area sampling"
 msgstr "Gebiedsbemonstering"
 
-#: port/frontend/shell/porpoise_rows.cpp:188
+#: port/frontend/shell/porpoise_rows.cpp:189
 msgid "Per-pixel lighting"
 msgstr "Belichting per pixel"
 
-#: port/frontend/shell/porpoise_rows.cpp:188
+#: port/frontend/shell/porpoise_rows.cpp:189
 msgid "Smoother lighting on surfaces. A little heavier."
 msgstr "Zachtere belichting op oppervlakken. Iets zwaarder."
 
-#: port/frontend/shell/porpoise_rows.cpp:190
+#: port/frontend/shell/porpoise_rows.cpp:191
 msgid "Disable fog"
 msgstr "Mist uitschakelen"
 
-#: port/frontend/shell/porpoise_rows.cpp:190
+#: port/frontend/shell/porpoise_rows.cpp:191
 msgid "Removes distance fog. Some games use fog for their look."
 msgstr "Haalt mist in de verte weg. Sommige games gebruiken mist voor hun sfeer."
 
-#: port/frontend/shell/porpoise_rows.cpp:192
+#: port/frontend/shell/porpoise_rows.cpp:193
 msgid "Bloom"
 msgstr "Bloom"
 
-#: port/frontend/shell/porpoise_rows.cpp:192
+#: port/frontend/shell/porpoise_rows.cpp:193
 msgid "A graphics mod for this game's glow. Applies next time it starts."
 msgstr "Dolphins grafische mod voor de gloed van deze game. Geldt vanaf de volgende start."
 
-#: port/frontend/shell/porpoise_rows.cpp:193 port/frontend/shell/porpoise_rows.cpp:195
+#: port/frontend/shell/porpoise_rows.cpp:194 port/frontend/shell/porpoise_rows.cpp:196
 msgid "Blurred"
 msgstr "Vervaagd"
 
-#: port/frontend/shell/porpoise_rows.cpp:193 port/frontend/shell/porpoise_rows.cpp:195
+#: port/frontend/shell/porpoise_rows.cpp:194 port/frontend/shell/porpoise_rows.cpp:196
 msgid "Native resolution"
 msgstr "Oorspronkelijke resolutie"
 
-#: port/frontend/shell/porpoise_rows.cpp:194
+#: port/frontend/shell/porpoise_rows.cpp:195
 msgid "Depth of field"
 msgstr "Scherptediepte"
 
-#: port/frontend/shell/porpoise_rows.cpp:194
+#: port/frontend/shell/porpoise_rows.cpp:195
 msgid "A graphics mod for the blur on faraway things. Applies next time it starts."
 msgstr "Dolphins grafische mod voor de vervaging van verre dingen. Geldt vanaf de volgende start."
 
-#: port/frontend/shell/porpoise_rows.cpp:196
+#: port/frontend/shell/porpoise_rows.cpp:197
 msgid "Hide the HUD"
 msgstr "HUD verbergen"
 
-#: port/frontend/shell/porpoise_rows.cpp:196
+#: port/frontend/shell/porpoise_rows.cpp:197
 msgid "Hides the game's HUD, for clean screenshots. Applies the next time it starts."
 msgstr "Verbergt de HUD van de game, voor schone screenshots. Geldt vanaf de volgende start."
 
-#: port/frontend/shell/porpoise_rows.cpp:197
+#: port/frontend/shell/porpoise_rows.cpp:198
 msgid "Native resolution goop"
 msgstr "Smurrie op oorspronkelijke resolutie"
 
-#: port/frontend/shell/porpoise_rows.cpp:197
+#: port/frontend/shell/porpoise_rows.cpp:198
 msgid "Super Mario Sunshine's goop at the game's own resolution. Applies the next time it starts."
 msgstr "De smurrie van Super Mario Sunshine op de eigen resolutie van de game. Geldt vanaf de volgende start."
 
-#: port/frontend/shell/porpoise_rows.cpp:198 port/frontend/shell/settings.cpp:820 port/frontend/shell/settings.cpp:827
+#: port/frontend/shell/porpoise_rows.cpp:199 port/frontend/shell/settings.cpp:820 port/frontend/shell/settings.cpp:827
 msgid "Custom textures"
 msgstr "Eigen texturen"
 
-#: port/frontend/shell/porpoise_rows.cpp:198
+#: port/frontend/shell/porpoise_rows.cpp:199
 msgid "Loads HD texture packs."
 msgstr "Laadt HD-texturepakketten."
 
-#: port/frontend/shell/porpoise_rows.cpp:199
+#: port/frontend/shell/porpoise_rows.cpp:200
 msgid "Loads HD texture packs. Put each pack's folder, named with the game's ID (like GALE01), in /data/porpoise/saves/User/Load/Textures."
 msgstr "Laadt HD-texturepakketten. Zet de map van elk pakket, genoemd naar de ID van de game (zoals GALE01), in /data/porpoise/saves/User/Load/Textures."
 
-#: port/frontend/shell/porpoise_rows.cpp:201 port/frontend/shell/porpoise_rows.cpp:213 port/frontend/shell/porpoise_rows.cpp:225 port/frontend/shell/porpoise_rows.cpp:237
+#: port/frontend/shell/porpoise_rows.cpp:202 port/frontend/shell/porpoise_rows.cpp:214 port/frontend/shell/porpoise_rows.cpp:226 port/frontend/shell/porpoise_rows.cpp:238
 msgid "Device"
 msgstr "Apparaat"
 
-#: port/frontend/shell/porpoise_rows.cpp:201 port/frontend/shell/porpoise_rows.cpp:213 port/frontend/shell/porpoise_rows.cpp:225 port/frontend/shell/porpoise_rows.cpp:237
+#: port/frontend/shell/porpoise_rows.cpp:202 port/frontend/shell/porpoise_rows.cpp:214 port/frontend/shell/porpoise_rows.cpp:226 port/frontend/shell/porpoise_rows.cpp:238
 msgid "What's plugged into this controller port."
 msgstr "Wat er in deze GameCube-controllerpoort zit."
 
-#: port/frontend/shell/porpoise_rows.cpp:202 port/frontend/shell/porpoise_rows.cpp:214 port/frontend/shell/porpoise_rows.cpp:226 port/frontend/shell/porpoise_rows.cpp:238
+#: port/frontend/shell/porpoise_rows.cpp:203 port/frontend/shell/porpoise_rows.cpp:215 port/frontend/shell/porpoise_rows.cpp:227 port/frontend/shell/porpoise_rows.cpp:239
 msgid "What's plugged into this controller port. GBA (Integrated) is a Game Boy Advance on the link cable, for games like Four Swords Adventures. It needs the GBA BIOS at /data/porpoise/saves/User/GBA/gba_bios.bin. Best set per game."
 msgstr "Wat er in deze GameCube-controllerpoort zit. GBA (geïntegreerd) is een Game Boy Advance aan de linkkabel, voor de Tingle Tuner van Wind Waker en Four Swords Adventures. Hij heeft de GBA-BIOS nodig als /data/porpoise/saves/User/GBA/gba_bios.bin. Het best voor één game instellen."
 
-#: port/frontend/shell/porpoise_rows.cpp:203 port/frontend/shell/porpoise_rows.cpp:215 port/frontend/shell/porpoise_rows.cpp:227 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:1220
+#: port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:240 port/frontend/shell/porpoise_rows.cpp:1231
 msgid "GameCube Controller"
 msgstr "GameCube-controller"
 
-#: port/frontend/shell/porpoise_rows.cpp:203 port/frontend/shell/porpoise_rows.cpp:215 port/frontend/shell/porpoise_rows.cpp:227 port/frontend/shell/porpoise_rows.cpp:239 port/frontend/shell/porpoise_rows.cpp:1220
+#: port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:240 port/frontend/shell/porpoise_rows.cpp:1231
 msgid "GBA (Integrated)"
 msgstr "GBA (geïntegreerd)"
 
-#: port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:240 port/frontend/shell/porpoise_rows.cpp:243
+#: port/frontend/shell/porpoise_rows.cpp:205 port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:217 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:229 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:241 port/frontend/shell/porpoise_rows.cpp:244
 msgid "Controlled by"
 msgstr "Bestuurd door"
 
-#: port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:240
+#: port/frontend/shell/porpoise_rows.cpp:205 port/frontend/shell/porpoise_rows.cpp:217 port/frontend/shell/porpoise_rows.cpp:229 port/frontend/shell/porpoise_rows.cpp:241
 msgid "Who plays this GBA by holding their GBA button."
 msgstr "Wie deze GBA speelt, terwijl hij zijn GBA-knop vasthoudt."
 
-#: port/frontend/shell/porpoise_rows.cpp:205 port/frontend/shell/porpoise_rows.cpp:217 port/frontend/shell/porpoise_rows.cpp:229 port/frontend/shell/porpoise_rows.cpp:241
+#: port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:242
 msgid "A player: they play it while holding their GBA button, with its sound on their controller. Its own controller: the controller in this port is the GBA, no button needed. Nobody: only from the web page."
 msgstr "Een speler speelt hem terwijl hij zijn GBA-knop vasthoudt, met het geluid op zijn controller en het scherm om te tonen. Eigen controller: de controller in deze poort is de GBA, zonder knop ingedrukt (Four Swords Adventures). Niemand: alleen de pagina in een browser."
 
-#: port/frontend/shell/porpoise_rows.cpp:206 port/frontend/shell/porpoise_rows.cpp:218 port/frontend/shell/porpoise_rows.cpp:230 port/frontend/shell/porpoise_rows.cpp:242 port/frontend/shell/porpoise_rows.cpp:1211
+#: port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:243 port/frontend/shell/porpoise_rows.cpp:1222
 msgid "Its own controller"
 msgstr "Eigen controller"
 
-#: port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:243
+#: port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:244
 msgid "Whose controller is in this port."
 msgstr "Van wie de controller in deze poort is."
 
-#: port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:245 port/frontend/shell/porpoise_rows.cpp:679
+#: port/frontend/shell/porpoise_rows.cpp:210 port/frontend/shell/porpoise_rows.cpp:222 port/frontend/shell/porpoise_rows.cpp:234 port/frontend/shell/porpoise_rows.cpp:246 port/frontend/shell/porpoise_rows.cpp:690
 msgid "GBA button"
 msgstr "GBA-knop"
 
-#: port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:245
+#: port/frontend/shell/porpoise_rows.cpp:210 port/frontend/shell/porpoise_rows.cpp:222 port/frontend/shell/porpoise_rows.cpp:234 port/frontend/shell/porpoise_rows.cpp:246
 msgid "Hold the GBA button, press it to toggle, or keep it always on or off."
 msgstr "Of zijn speler de GBA-knop vasthoudt, hem indrukt om aan en uit te zetten, of hem niet nodig heeft."
 
-#: port/frontend/shell/porpoise_rows.cpp:210 port/frontend/shell/porpoise_rows.cpp:222 port/frontend/shell/porpoise_rows.cpp:234 port/frontend/shell/porpoise_rows.cpp:246 port/frontend/shell/porpoise_rows.cpp:427 port/frontend/shell/porpoise_rows.cpp:439 port/frontend/shell/porpoise_rows.cpp:451 port/frontend/shell/porpoise_rows.cpp:463
+#: port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247 port/frontend/shell/porpoise_rows.cpp:438 port/frontend/shell/porpoise_rows.cpp:450 port/frontend/shell/porpoise_rows.cpp:462 port/frontend/shell/porpoise_rows.cpp:474
 msgid "Toggle"
 msgstr "Wisselen"
 
-#: port/frontend/shell/porpoise_rows.cpp:210 port/frontend/shell/porpoise_rows.cpp:222 port/frontend/shell/porpoise_rows.cpp:234 port/frontend/shell/porpoise_rows.cpp:246 port/frontend/shell/porpoise_rows.cpp:427 port/frontend/shell/porpoise_rows.cpp:439 port/frontend/shell/porpoise_rows.cpp:451 port/frontend/shell/porpoise_rows.cpp:463
+#: port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247 port/frontend/shell/porpoise_rows.cpp:438 port/frontend/shell/porpoise_rows.cpp:450 port/frontend/shell/porpoise_rows.cpp:462 port/frontend/shell/porpoise_rows.cpp:474
 msgid "Always on"
 msgstr "Altijd aan"
 
-#: port/frontend/shell/porpoise_rows.cpp:210 port/frontend/shell/porpoise_rows.cpp:222 port/frontend/shell/porpoise_rows.cpp:234 port/frontend/shell/porpoise_rows.cpp:246 port/frontend/shell/porpoise_rows.cpp:427 port/frontend/shell/porpoise_rows.cpp:439 port/frontend/shell/porpoise_rows.cpp:451 port/frontend/shell/porpoise_rows.cpp:463
+#: port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247 port/frontend/shell/porpoise_rows.cpp:438 port/frontend/shell/porpoise_rows.cpp:450 port/frontend/shell/porpoise_rows.cpp:462 port/frontend/shell/porpoise_rows.cpp:474
 msgid "Always off"
 msgstr "Altijd uit"
 
-#: port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247
+#: port/frontend/shell/porpoise_rows.cpp:212 port/frontend/shell/porpoise_rows.cpp:224 port/frontend/shell/porpoise_rows.cpp:236 port/frontend/shell/porpoise_rows.cpp:248
 msgid "GBA game"
 msgstr "GBA-game"
 
-#: port/frontend/shell/porpoise_rows.cpp:211
+#: port/frontend/shell/porpoise_rows.cpp:212
 msgid "The GBA game loaded at start, from games/gba/port1. None: BIOS only."
 msgstr "De game in deze GBA als de game start: een bestand in games/gba/port1. Geen: alleen de BIOS."
 
-#: port/frontend/shell/porpoise_rows.cpp:212 port/frontend/shell/porpoise_rows.cpp:224 port/frontend/shell/porpoise_rows.cpp:236 port/frontend/shell/porpoise_rows.cpp:248
+#: port/frontend/shell/porpoise_rows.cpp:213 port/frontend/shell/porpoise_rows.cpp:225 port/frontend/shell/porpoise_rows.cpp:237 port/frontend/shell/porpoise_rows.cpp:249
 msgid "Save beside the game"
 msgstr "Opslaan naast de game"
 
-#: port/frontend/shell/porpoise_rows.cpp:212 port/frontend/shell/porpoise_rows.cpp:224 port/frontend/shell/porpoise_rows.cpp:236 port/frontend/shell/porpoise_rows.cpp:248
+#: port/frontend/shell/porpoise_rows.cpp:213 port/frontend/shell/porpoise_rows.cpp:225 port/frontend/shell/porpoise_rows.cpp:237 port/frontend/shell/porpoise_rows.cpp:249
 msgid "Keeps this GBA's save next to its game instead of with the other saves."
 msgstr "De opslag van deze GBA naast zijn game, in plaats van bij de opslagbestanden van Porpoise."
 
-#: port/frontend/shell/porpoise_rows.cpp:223
+#: port/frontend/shell/porpoise_rows.cpp:224
 msgid "The GBA game loaded at start, from games/gba/port2. None: BIOS only."
 msgstr "De game in deze GBA als de game start: een bestand in games/gba/port2. Geen: alleen de BIOS."
 
-#: port/frontend/shell/porpoise_rows.cpp:235
+#: port/frontend/shell/porpoise_rows.cpp:236
 msgid "The GBA game loaded at start, from games/gba/port3. None: BIOS only."
 msgstr "De game in deze GBA als de game start: een bestand in games/gba/port3. Geen: alleen de BIOS."
 
-#: port/frontend/shell/porpoise_rows.cpp:247
+#: port/frontend/shell/porpoise_rows.cpp:248
 msgid "The GBA game loaded at start, from games/gba/port4. None: BIOS only."
 msgstr "De game in deze GBA als de game start: een bestand in games/gba/port4. Geen: alleen de BIOS."
 
-#: port/frontend/shell/porpoise_rows.cpp:249
+#: port/frontend/shell/porpoise_rows.cpp:250
 msgid "Console"
 msgstr "Console"
 
-#: port/frontend/shell/porpoise_rows.cpp:249
+#: port/frontend/shell/porpoise_rows.cpp:250
 msgid "Which console's controls to use, if a game is detected wrongly."
 msgstr "De besturing van welke console de game krijgt, voor een game die verkeerd herkend is."
 
-#: port/frontend/shell/porpoise_rows.cpp:251
+#: port/frontend/shell/porpoise_rows.cpp:252
 msgid "Button layout"
 msgstr "Knopindeling"
 
-#: port/frontend/shell/porpoise_rows.cpp:252
+#: port/frontend/shell/porpoise_rows.cpp:253
 msgid "PlayStation: Cross is A and Circle B. GameCube: Circle is A and Cross B."
 msgstr "PlayStation: Kruis is A en Cirkel B. GameCube: Cirkel is A en Kruis B."
 
-#: port/frontend/shell/porpoise_rows.cpp:253
+#: port/frontend/shell/porpoise_rows.cpp:254
 msgid "PlayStation: Cross is A and Circle is B. GameCube: Circle is A and Cross is B. My layouts are the ones you make on the Buttons page. For GameCube games and Wii games played with a GameCube controller."
 msgstr "PlayStation: Kruis is A en Cirkel is B. GameCube: Cirkel is A en Kruis is B. Mijn indelingen zijn je eigen, gemaakt op de pagina Knoppen. Voor GameCube-games, en Wii-games die met de GameCube-controller gespeeld worden."
 
-#: port/frontend/shell/porpoise_rows.cpp:255
+#: port/frontend/shell/porpoise_rows.cpp:256
 msgid "Controller rumble."
 msgstr "De trillingen van de controller, zoals de game erom vraagt."
 
-#: port/frontend/shell/porpoise_rows.cpp:257 port/frontend/shell/porpoise_rows.cpp:316 port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326
+#: port/frontend/shell/porpoise_rows.cpp:258 port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
 msgid "Wii controller"
 msgstr "Wii-controller"
 
-#: port/frontend/shell/porpoise_rows.cpp:257
+#: port/frontend/shell/porpoise_rows.cpp:258
 msgid "How a Wii game sees your DualSense."
 msgstr "Hoe een Wii-game je DualSense ziet."
 
-#: port/frontend/shell/porpoise_rows.cpp:258
+#: port/frontend/shell/porpoise_rows.cpp:259
 msgid "Remote and Nunchuk: Nunchuk on the left stick, L1 and L2. Remote: point at the TV, with motion. Held sideways: like an NES pad, tilt to steer. Two DualSenses (alpha): the second is the Nunchuk. GameCube controller: for Wii games that support one. Each other DualSense is another player's Wii Remote."
 msgstr "Afstandsbediening en Nunchuk: de Nunchuk op de linkerstick, L1 en L2. Afstandsbediening: op de tv gericht gehouden, met haar bewegingen. Zijwaarts: als een NES-controller, gekanteld om te sturen. Twee DualSenses (alfa): de tweede is de Nunchuk. GameCube-controller: voor de Wii-games die er een nemen. Elke andere DualSense is de eigen Wii-afstandsbediening van een andere speler."
 
-#: port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
+#: port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "Remote and Nunchuk"
 msgstr "Afstandsbediening en Nunchuk"
 
-#: port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
+#: port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "Remote"
 msgstr "Afstandsbediening"
 
-#: port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
+#: port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "Remote held sideways"
 msgstr "Afstandsbediening zijwaarts"
 
-#: port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
+#: port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
 msgid "Two DualSenses (alpha)"
 msgstr "Twee DualSenses (alfa)"
 
-#: port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
+#: port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
 msgid "GameCube controller"
 msgstr "GameCube-controller"
 
-#: port/frontend/shell/porpoise_rows.cpp:262
+#: port/frontend/shell/porpoise_rows.cpp:263
 msgid "Pointer"
 msgstr "Aanwijzer"
 
-#: port/frontend/shell/porpoise_rows.cpp:262
+#: port/frontend/shell/porpoise_rows.cpp:263
 msgid "What moves the Wii Remote's pointer."
 msgstr "Wat de aanwijzer van de Wii-afstandsbediening beweegt."
 
-#: port/frontend/shell/porpoise_rows.cpp:263
+#: port/frontend/shell/porpoise_rows.cpp:264
 msgid "Gyro: point the controller at the screen, and hold R1 a moment to centre it. Touchpad: slide a finger on it. Right stick: push it."
 msgstr "Gyro: richt de controller op het scherm, en houd R1 even ingedrukt om hem te centreren. Touchpad: schuif er met een vinger over. Rechterstick: duw hem."
 
-#: port/frontend/shell/porpoise_rows.cpp:265
+#: port/frontend/shell/porpoise_rows.cpp:266
 msgid "Gyro"
 msgstr "Gyro"
 
-#: port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:418
+#: port/frontend/shell/porpoise_rows.cpp:266 port/frontend/shell/porpoise_rows.cpp:429
 msgid "Touchpad"
 msgstr "Touchpad"
 
-#: port/frontend/shell/porpoise_rows.cpp:265 port/frontend/shell/porpoise_rows.cpp:1037
+#: port/frontend/shell/porpoise_rows.cpp:266 port/frontend/shell/porpoise_rows.cpp:1048
 msgid "Right stick"
 msgstr "Rechterstick"
 
-#: port/frontend/shell/porpoise_rows.cpp:266
+#: port/frontend/shell/porpoise_rows.cpp:267
 msgid "Player 1's port"
 msgstr "Poort van speler 1"
 
-#: port/frontend/shell/porpoise_rows.cpp:266
+#: port/frontend/shell/porpoise_rows.cpp:267
 msgid "The GameCube port your controller is in, for the few games that want another."
 msgstr "De GameCube-poort waar je controller in zit, voor de paar games die een andere willen."
 
-#: port/frontend/shell/porpoise_rows.cpp:267
+#: port/frontend/shell/porpoise_rows.cpp:268
 msgid "The GameCube port your controller is in. A few games briefly need it in another port."
 msgstr "De GameCube-controllerpoort waar je controller in zit. Voor de paar games die hem even in een andere poort willen (Metal Gear Solid: The Twin Snakes)."
 
-#: port/frontend/shell/porpoise_rows.cpp:269
+#: port/frontend/shell/porpoise_rows.cpp:270
 msgid "Invert the control stick"
 msgstr "Besturingsstick omkeren"
 
-#: port/frontend/shell/porpoise_rows.cpp:269
+#: port/frontend/shell/porpoise_rows.cpp:270
 msgid "For a game whose controls feel reversed. Best set per game."
 msgstr "Voor een game die de andere kant op beweegt. Het best voor één game instellen."
 
-#: port/frontend/shell/porpoise_rows.cpp:270 port/frontend/shell/porpoise_rows.cpp:272
+#: port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:273
 msgid "Up and down"
 msgstr "Omhoog en omlaag"
 
-#: port/frontend/shell/porpoise_rows.cpp:270 port/frontend/shell/porpoise_rows.cpp:272
+#: port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:273
 msgid "Left and right"
 msgstr "Links en rechts"
 
-#: port/frontend/shell/porpoise_rows.cpp:270 port/frontend/shell/porpoise_rows.cpp:272
+#: port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:273
 msgid "Both"
 msgstr "Beide"
 
-#: port/frontend/shell/porpoise_rows.cpp:271
+#: port/frontend/shell/porpoise_rows.cpp:272
 msgid "Invert the C-stick"
 msgstr "C-stick omkeren"
 
-#: port/frontend/shell/porpoise_rows.cpp:271
+#: port/frontend/shell/porpoise_rows.cpp:272
 msgid "For a game whose camera feels reversed. Best set per game."
 msgstr "Voor een game waarvan de camera de andere kant op gaat. Het best voor één game instellen."
 
-#: port/frontend/shell/porpoise_rows.cpp:273
+#: port/frontend/shell/porpoise_rows.cpp:274
 msgid "Stick sensitivity"
 msgstr "Gevoeligheid van de stick"
 
-#: port/frontend/shell/porpoise_rows.cpp:273
+#: port/frontend/shell/porpoise_rows.cpp:274
 msgid "Lower makes small pushes gentler. A full push still turns fully."
 msgstr "Hoeveel een klein duwtje beweegt. Volledig duwen blijft een volledige draai."
 
-#: port/frontend/shell/porpoise_rows.cpp:274
+#: port/frontend/shell/porpoise_rows.cpp:275
 msgid "Lower"
 msgstr "Iets lager"
 
-#: port/frontend/shell/porpoise_rows.cpp:274
+#: port/frontend/shell/porpoise_rows.cpp:275
 msgid "Lowest"
 msgstr "Laagst"
 
-#: port/frontend/shell/porpoise_rows.cpp:275
+#: port/frontend/shell/porpoise_rows.cpp:276
 msgid "Stick dead zone"
 msgstr "Dode zone van de stick"
 
-#: port/frontend/shell/porpoise_rows.cpp:275
+#: port/frontend/shell/porpoise_rows.cpp:276
 msgid "How far the stick moves before the game sees it, for a stick that drifts."
 msgstr "Hoe ver de stick beweegt voordat de game het merkt, voor een stick die afdrijft."
 
-#: port/frontend/shell/porpoise_rows.cpp:276
+#: port/frontend/shell/porpoise_rows.cpp:277
 msgid "Small"
 msgstr "Klein"
 
-#: port/frontend/shell/porpoise_rows.cpp:277
+#: port/frontend/shell/porpoise_rows.cpp:278
 msgid "Fast forward buttons"
 msgstr "Knoppen voor snel vooruit"
 
-#: port/frontend/shell/porpoise_rows.cpp:277
+#: port/frontend/shell/porpoise_rows.cpp:278
 msgid "Touchpad + R1 steps fast forward; touchpad + R2 fast-forwards while held."
 msgstr "Touchpad + R1 schakelt snel vooruit; touchpad + R2 spoelt snel vooruit zolang je hem vasthoudt."
 
-#: port/frontend/shell/porpoise_rows.cpp:279
+#: port/frontend/shell/porpoise_rows.cpp:280
 msgid "Quick save buttons"
 msgstr "Knoppen voor snel opslaan"
 
-#: port/frontend/shell/porpoise_rows.cpp:279
+#: port/frontend/shell/porpoise_rows.cpp:280
 msgid "Touchpad + L1 saves to this slot and touchpad + L2 loads it."
 msgstr "Touchpad + L1 slaat op in dit vak en touchpad + L2 laadt het."
 
-#: port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/settings.cpp:1023
+#: port/frontend/shell/porpoise_rows.cpp:282 port/frontend/shell/settings.cpp:1023
 msgid "Turbo button"
 msgstr "Turboknop"
 
-#: port/frontend/shell/porpoise_rows.cpp:281
+#: port/frontend/shell/porpoise_rows.cpp:282
 msgid "Holding this button presses it repeatedly."
 msgstr "Zolang hij ingedrukt is, drukt deze knop zichzelf steeds opnieuw in."
 
-#: port/frontend/shell/porpoise_rows.cpp:282 port/frontend/shell/porpoise_rows.cpp:418
+#: port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:429
 msgid "Cross"
 msgstr "Kruisje"
 
-#: port/frontend/shell/porpoise_rows.cpp:282 port/frontend/shell/porpoise_rows.cpp:418
+#: port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:429
 msgid "Circle"
 msgstr "Rondje"
 
-#: port/frontend/shell/porpoise_rows.cpp:282 port/frontend/shell/porpoise_rows.cpp:418
+#: port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:429
 msgid "Square"
 msgstr "Vierkantje"
 
-#: port/frontend/shell/porpoise_rows.cpp:282 port/frontend/shell/porpoise_rows.cpp:418
+#: port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:429
 msgid "Triangle"
 msgstr "Driehoekje"
 
-#: port/frontend/shell/porpoise_rows.cpp:283
+#: port/frontend/shell/porpoise_rows.cpp:284
 msgid "Screenshot buttons"
 msgstr "Screenshotknoppen"
 
-#: port/frontend/shell/porpoise_rows.cpp:283
+#: port/frontend/shell/porpoise_rows.cpp:284
 msgid "In a game, touchpad + Square takes a screenshot."
 msgstr "In een game maakt touchpad + Vierkant een screenshot. Het menu in de game heeft ook Screenshot."
 
-#: port/frontend/shell/porpoise_rows.cpp:285
+#: port/frontend/shell/porpoise_rows.cpp:286
 msgid "Trigger click"
 msgstr "Klik van de trekkers"
 
-#: port/frontend/shell/porpoise_rows.cpp:285
+#: port/frontend/shell/porpoise_rows.cpp:286
 msgid "L2 and R2 click near the bottom, like the GameCube's triggers."
 msgstr "De adaptieve trekkers klikken vlak voor het einde van L2 en R2, zoals die van de GameCube."
 
-#: port/frontend/shell/porpoise_rows.cpp:286 port/frontend/shell/porpoise_rows.cpp:315 port/frontend/shell/settings.cpp:173
+#: port/frontend/shell/porpoise_rows.cpp:287 port/frontend/shell/porpoise_rows.cpp:316 port/frontend/shell/settings.cpp:173
 msgid "Light"
 msgstr "Licht"
 
-#: port/frontend/shell/porpoise_rows.cpp:286
+#: port/frontend/shell/porpoise_rows.cpp:287
 msgid "Firm"
 msgstr "Stevig"
 
-#: port/frontend/shell/porpoise_rows.cpp:286
+#: port/frontend/shell/porpoise_rows.cpp:287
 msgid "Extra firm"
 msgstr "Extra stevig"
 
-#: port/frontend/shell/porpoise_rows.cpp:287 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293
+#: port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294
 msgid "Light bar"
 msgstr "Lichtbalk"
 
-#: port/frontend/shell/porpoise_rows.cpp:287 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293
+#: port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294
 msgid "The colour of this player's light bar."
 msgstr "De kleur van de lichtbalk van deze speler, zodat iedereen weet welke controller van wie is."
 
-#: port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294
+#: port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295
 msgid "Pink"
 msgstr "Roze"
 
-#: port/frontend/shell/porpoise_rows.cpp:288 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294
+#: port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295
 msgid "Purple"
 msgstr "Paars"
 
-#: port/frontend/shell/porpoise_rows.cpp:295
+#: port/frontend/shell/porpoise_rows.cpp:296
 msgid "Wii Remotes"
 msgstr "Wii Remotes"
 
-#: port/frontend/shell/porpoise_rows.cpp:295
+#: port/frontend/shell/porpoise_rows.cpp:296
 msgid "Use your DualSense, or real Remotes through a Mayflash DolphinBar."
 msgstr "Je DualSense als de Remote, of echte via een Mayflash DolphinBar."
 
-#: port/frontend/shell/porpoise_rows.cpp:296
+#: port/frontend/shell/porpoise_rows.cpp:297
 msgid "DualSense: your controller is the Wii Remote. Real Wii Remotes: up to four through a Mayflash DolphinBar (mode 4) in a USB port, with their own attachments, pointer and motion. Applies when the game starts."
 msgstr "DualSense: je controller speelt de Wii Remote. Echte Wii Remotes: tot vier via een Mayflash DolphinBar (modus 4) in een USB-poort, met hun eigen accessoires, aanwijzer en beweging. Geldt als de game start of als dit verandert."
 
-#: port/frontend/shell/porpoise_rows.cpp:297
+#: port/frontend/shell/porpoise_rows.cpp:298
 msgid "Real Wii Remotes (DolphinBar)"
 msgstr "Echte Wii Remotes (DolphinBar)"
 
-#: port/frontend/shell/porpoise_rows.cpp:298
+#: port/frontend/shell/porpoise_rows.cpp:299
 msgid "Wii buttons"
 msgstr "Wii-knoppen"
 
-#: port/frontend/shell/porpoise_rows.cpp:298
+#: port/frontend/shell/porpoise_rows.cpp:299
 msgid "Which buttons the Wii controllers use."
 msgstr "Welke knoppen de Wii-controllers gebruiken."
 
-#: port/frontend/shell/porpoise_rows.cpp:299 port/frontend/shell/porpoise_rows.cpp:413 port/frontend/shell/porpoise_rows.cpp:732
+#: port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:424 port/frontend/shell/porpoise_rows.cpp:743
 msgid "Default set"
 msgstr "Die van Porpoise"
 
-#: port/frontend/shell/porpoise_rows.cpp:299 port/frontend/shell/porpoise_rows.cpp:413 port/frontend/shell/porpoise_rows.cpp:732
+#: port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:424 port/frontend/shell/porpoise_rows.cpp:743
 msgid "Mine 1"
 msgstr "Eigen 1"
 
-#: port/frontend/shell/porpoise_rows.cpp:299 port/frontend/shell/porpoise_rows.cpp:413 port/frontend/shell/porpoise_rows.cpp:732
+#: port/frontend/shell/porpoise_rows.cpp:300 port/frontend/shell/porpoise_rows.cpp:424 port/frontend/shell/porpoise_rows.cpp:743
 msgid "Mine 2"
 msgstr "Eigen 2"
 
-#: port/frontend/shell/porpoise_rows.cpp:300
+#: port/frontend/shell/porpoise_rows.cpp:301
 msgid "Pointer speed"
 msgstr "Aanwijzersnelheid"
 
-#: port/frontend/shell/porpoise_rows.cpp:300
+#: port/frontend/shell/porpoise_rows.cpp:301
 msgid "How far you turn the controller to reach the screen's edge."
 msgstr "Hoe ver je de controller draait om de rand van het scherm te halen."
 
-#: port/frontend/shell/porpoise_rows.cpp:301
+#: port/frontend/shell/porpoise_rows.cpp:302
 msgid "Your screen"
 msgstr "Jouw scherm"
 
-#: port/frontend/shell/porpoise_rows.cpp:302
+#: port/frontend/shell/porpoise_rows.cpp:303
 msgid "Pointer range"
 msgstr "Bereik van de aanwijzer"
 
-#: port/frontend/shell/porpoise_rows.cpp:302
+#: port/frontend/shell/porpoise_rows.cpp:303
 msgid "Widen it if the pointer can't reach the screen's edge."
 msgstr "Hoe ver de aanwijzer van de game kan gaan, voor een game waarvan de aanwijzer een rand niet haalt."
 
-#: port/frontend/shell/porpoise_rows.cpp:303
+#: port/frontend/shell/porpoise_rows.cpp:304
 msgid "Wide"
 msgstr "Breed"
 
-#: port/frontend/shell/porpoise_rows.cpp:303
+#: port/frontend/shell/porpoise_rows.cpp:304
 msgid "Extra wide"
 msgstr "Extra breed"
 
-#: port/frontend/shell/porpoise_rows.cpp:304
+#: port/frontend/shell/porpoise_rows.cpp:305
 msgid "Grip"
 msgstr "Greep"
 
-#: port/frontend/shell/porpoise_rows.cpp:304
+#: port/frontend/shell/porpoise_rows.cpp:305
 msgid "How you hold the DualSense. Automatic detects it."
 msgstr "Hoe je de DualSense vasthoudt. Automatisch leest het af."
 
-#: port/frontend/shell/porpoise_rows.cpp:305
+#: port/frontend/shell/porpoise_rows.cpp:306
 msgid "Both hands"
 msgstr "Beide handen"
 
-#: port/frontend/shell/porpoise_rows.cpp:305
+#: port/frontend/shell/porpoise_rows.cpp:306
 msgid "Upright, trigger to the TV"
 msgstr "Rechtop, trigger naar de tv"
 
-#: port/frontend/shell/porpoise_rows.cpp:305
+#: port/frontend/shell/porpoise_rows.cpp:306
 msgid "Upright, facing you"
 msgstr "Rechtop, naar je toe"
 
-#: port/frontend/shell/porpoise_rows.cpp:306 port/frontend/shell/timeline.cpp:149
+#: port/frontend/shell/porpoise_rows.cpp:307 port/frontend/shell/timeline.cpp:149
 msgid "Motion"
 msgstr "Beweging"
 
-#: port/frontend/shell/porpoise_rows.cpp:306
+#: port/frontend/shell/porpoise_rows.cpp:307
 msgid "Tilt, swing and point with the DualSense."
 msgstr "De beweging van de DualSense is die van de Remote: kantelen, zwaaien en richten."
 
-#: port/frontend/shell/porpoise_rows.cpp:308
+#: port/frontend/shell/porpoise_rows.cpp:309
 msgid "Flick to shake"
 msgstr "Zwiepen om te schudden"
 
-#: port/frontend/shell/porpoise_rows.cpp:308
+#: port/frontend/shell/porpoise_rows.cpp:309
 msgid "A quick flick of the controller shakes the Remote."
 msgstr "Een snelle zwiep met de controller schudt de Remote."
 
-#: port/frontend/shell/porpoise_rows.cpp:310
+#: port/frontend/shell/porpoise_rows.cpp:311
 msgid "Wii MotionPlus"
 msgstr "Wii MotionPlus"
 
-#: port/frontend/shell/porpoise_rows.cpp:310
+#: port/frontend/shell/porpoise_rows.cpp:311
 msgid "Adds MotionPlus using the gyroscope. Automatic: for games that need it."
 msgstr "Een MotionPlus op de Remote, gespeeld met de gyroscoop. Automatisch: voor games die er een nodig hebben."
 
-#: port/frontend/shell/porpoise_rows.cpp:312
+#: port/frontend/shell/porpoise_rows.cpp:313
 msgid "Setup before each game"
 msgstr "Instellen voor elke game"
 
-#: port/frontend/shell/porpoise_rows.cpp:312
+#: port/frontend/shell/porpoise_rows.cpp:313
 msgid "Shows the Wii Remote's setup when a game starts."
 msgstr "Toont de instelling van de Wii Remote als een game start."
 
-#: port/frontend/shell/porpoise_rows.cpp:314
+#: port/frontend/shell/porpoise_rows.cpp:315
 msgid "Pointer smoothing"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:314
+#: port/frontend/shell/porpoise_rows.cpp:315
 msgid "Steadies a shaky pointer. Stronger is steadier but a little slower to follow."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:315
+#: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Strong"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:316 port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326
+#: port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
 msgid "How a Wii game sees this player's DualSense."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:317 port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327
+#: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "Same as player 1"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
+#: port/frontend/shell/porpoise_rows.cpp:320 port/frontend/shell/porpoise_rows.cpp:325 port/frontend/shell/porpoise_rows.cpp:330
 msgid "Holds"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
+#: port/frontend/shell/porpoise_rows.cpp:320 port/frontend/shell/porpoise_rows.cpp:325 port/frontend/shell/porpoise_rows.cpp:330
 msgid "What this player plays with: a DualSense, or a PlayStation Move."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:320 port/frontend/shell/porpoise_rows.cpp:325 port/frontend/shell/porpoise_rows.cpp:330
+#: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "Move and Navigation controller"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:320 port/frontend/shell/porpoise_rows.cpp:325 port/frontend/shell/porpoise_rows.cpp:330
+#: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "Move and DualSense"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:331
+#: port/frontend/shell/porpoise_rows.cpp:332
 msgid "Real Wii Remote speakers"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:331
+#: port/frontend/shell/porpoise_rows.cpp:332
 msgid "Sound from the speakers of real Wii Remotes. Off: none is sent to them."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:333
+#: port/frontend/shell/porpoise_rows.cpp:334
 msgid "Your PlayStation Move is player 1's Wii Remote, and the DualSense its Nunchuk."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:334
+#: port/frontend/shell/porpoise_rows.cpp:335
 msgid "Point with the Move: Move is A, T is B, Cross 1, Circle 2, Start +, Select -, PS Home. Hold Square a moment, still, to centre the pointer. The DualSense is the Nunchuk."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:336
+#: port/frontend/shell/porpoise_rows.cpp:337
 msgid "Nunchuk hand"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:336
+#: port/frontend/shell/porpoise_rows.cpp:337
 msgid "With the Move: the hand that holds the DualSense, the Nunchuk."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:338
+#: port/frontend/shell/porpoise_rows.cpp:339
 msgid "Navigation controller as the Nunchuk"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:338
+#: port/frontend/shell/porpoise_rows.cpp:339
 msgid "With the Move: a Navigation controller is the Nunchuk (alpha)."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:340
+#: port/frontend/shell/porpoise_rows.cpp:341
 msgid "PS3 Eye camera"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:340
+#: port/frontend/shell/porpoise_rows.cpp:341
 msgid "Looks for a PS3 Eye on the PS5's USB ports, for the Move's pointer."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:341
+#: port/frontend/shell/porpoise_rows.cpp:342
 msgid "Looks for a PS3 Eye on the PS5's own USB ports every few seconds, so you can plug it in or out at any time. It needs your jailbreak's ELF loader."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:343
+#: port/frontend/shell/porpoise_rows.cpp:344
 msgid "Move ball colour"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:343
+#: port/frontend/shell/porpoise_rows.cpp:344
 msgid "The colour the Move's ball lights up in. Pick one your room doesn't have."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/porpoise_rows.cpp:345
 msgid "Magenta"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:344
+#: port/frontend/shell/porpoise_rows.cpp:345
 msgid "Violet"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:346 port/frontend/shell/settings.cpp:711
+#: port/frontend/shell/porpoise_rows.cpp:347 port/frontend/shell/settings.cpp:711
 msgid "The game's sound."
 msgstr "Het geluid van de game."
 
-#: port/frontend/shell/porpoise_rows.cpp:347
+#: port/frontend/shell/porpoise_rows.cpp:348
 msgid "Mute the game"
 msgstr "Game dempen"
 
-#: port/frontend/shell/porpoise_rows.cpp:347
+#: port/frontend/shell/porpoise_rows.cpp:348
 msgid "Silences the game."
 msgstr "Zet het geluid van de game uit."
 
-#: port/frontend/shell/porpoise_rows.cpp:348 port/frontend/shell/settings.cpp:1965
+#: port/frontend/shell/porpoise_rows.cpp:349 port/frontend/shell/settings.cpp:1965
 msgid "Accurate sound"
 msgstr "Nauwkeurig geluid"
 
-#: port/frontend/shell/porpoise_rows.cpp:348
+#: port/frontend/shell/porpoise_rows.cpp:349
 msgid "Exact sound emulation. Fixes a few games but is much slower."
 msgstr "Dolphins exacte geluidschip: herstelt een paar games en vraagt veel meer van de processor."
 
-#: port/frontend/shell/porpoise_rows.cpp:350
+#: port/frontend/shell/porpoise_rows.cpp:351
 msgid "Wii Remote speaker"
 msgstr "Luidspreker van de Wii Remote"
 
-#: port/frontend/shell/porpoise_rows.cpp:350
+#: port/frontend/shell/porpoise_rows.cpp:351
 msgid "The Remote's sounds: from the TV, or from each player's controller."
 msgstr "De eigen geluiden van de Remote: in het geluid van de tv, of uit de controller van elke speler."
 
-#: port/frontend/shell/porpoise_rows.cpp:352
+#: port/frontend/shell/porpoise_rows.cpp:353
 msgid "Sound preset"
 msgstr "Geluidsvoorinstelling"
 
-#: port/frontend/shell/porpoise_rows.cpp:352
+#: port/frontend/shell/porpoise_rows.cpp:353
 msgid "How sound handles a game running slow."
 msgstr "Hoe het geluid zich houdt als een game traag loopt."
 
-#: port/frontend/shell/porpoise_rows.cpp:353
+#: port/frontend/shell/porpoise_rows.cpp:354
 msgid "Smooth fills gaps when a game runs slow instead of crackling. Responsive has a little less delay. Extra smooth suits games that slow down often. Classic is the older sound; changing to or from it applies next time a game starts."
 msgstr "Vloeiend: Dolphins eigen mixer vult de gaten als een game traag loopt, in plaats van te kraken. Direct houdt minder geluid klaar, voor iets minder vertraging. Extra vloeiend houdt meer klaar, voor games die vaak vertragen. Klassiek is het geluid van Porpoise 2.1. Een wissel naar of van Klassiek geldt vanaf de volgende keer dat een game start."
 
-#: port/frontend/shell/porpoise_rows.cpp:354
+#: port/frontend/shell/porpoise_rows.cpp:355
 msgid "Responsive"
 msgstr "Snel reagerend"
 
-#: port/frontend/shell/porpoise_rows.cpp:354
+#: port/frontend/shell/porpoise_rows.cpp:355
 msgid "Extra smooth"
 msgstr "Extra vloeiend"
 
-#: port/frontend/shell/porpoise_rows.cpp:355
+#: port/frontend/shell/porpoise_rows.cpp:356
 msgid "Audio buffer"
 msgstr "Audiobuffer"
 
-#: port/frontend/shell/porpoise_rows.cpp:355
+#: port/frontend/shell/porpoise_rows.cpp:356
 msgid "More prevents crackling but adds a little delay."
 msgstr "Hoeveel geluid er klaargehouden wordt. Meer voorkomt kraken, met wat vertraging."
 
-#: port/frontend/shell/porpoise_rows.cpp:357
+#: port/frontend/shell/porpoise_rows.cpp:358
 msgid "Fill audio gaps"
 msgstr "Audiogaten vullen"
 
-#: port/frontend/shell/porpoise_rows.cpp:357
+#: port/frontend/shell/porpoise_rows.cpp:358
 msgid "Fills gaps with a faded repeat when a game runs slow."
 msgstr "Als een game traag loopt, vult het geluid dat net speelde het gat, uitgefaded."
 
-#: port/frontend/shell/porpoise_rows.cpp:358
+#: port/frontend/shell/porpoise_rows.cpp:359
 msgid "Audio stretching"
 msgstr "Audio uitrekken"
 
-#: port/frontend/shell/porpoise_rows.cpp:358
+#: port/frontend/shell/porpoise_rows.cpp:359
 msgid "When a game slows down, its sound slows with it, instead of crackling."
 msgstr "Als een game vertraagt, vertraagt het geluid mee, in plaats van te kraken."
 
-#: port/frontend/shell/porpoise_rows.cpp:359
+#: port/frontend/shell/porpoise_rows.cpp:360
 msgid "Pulled sound"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:359
+#: port/frontend/shell/porpoise_rows.cpp:360
 msgid "The sound is taken as the TV needs it, which fills the gaps when a game runs slow. Off is Classic."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:361 port/frontend/shell/settings.cpp:1301
+#: port/frontend/shell/porpoise_rows.cpp:362 port/frontend/shell/settings.cpp:1301
 msgid "Microphone"
 msgstr "Microfoon"
 
-#: port/frontend/shell/porpoise_rows.cpp:361
+#: port/frontend/shell/porpoise_rows.cpp:362
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr "De microfoon van de DualSense als de GameCube-microfoon en Wii Speak."
 
-#: port/frontend/shell/porpoise_rows.cpp:363 port/frontend/shell/shell.cpp:2763
+#: port/frontend/shell/porpoise_rows.cpp:364 port/frontend/shell/shell.cpp:2763
 msgid "Resume where you left off"
 msgstr "Verdergaan waar je was gebleven"
 
-#: port/frontend/shell/porpoise_rows.cpp:364
+#: port/frontend/shell/porpoise_rows.cpp:365
 msgid "Pick up where you left off when you quit from the in-game menu."
 msgstr "Een game die je via zijn menu verlaat, gaat de volgende keer daar verder."
 
-#: port/frontend/shell/porpoise_rows.cpp:365
+#: port/frontend/shell/porpoise_rows.cpp:366
 msgid "Quit from the in-game menu and the game continues from there next time. Start Over in the in-game menu starts fresh."
 msgstr "Een game verlaten via het gamemenu onthoudt waar je was, en de game gaat de volgende keer dat hij start precies daar verder. Opnieuw beginnen in het gamemenu start hem vanaf het begin."
 
-#: port/frontend/shell/porpoise_rows.cpp:367
+#: port/frontend/shell/porpoise_rows.cpp:368
 msgid "System language"
 msgstr "Systeemtaal"
 
-#: port/frontend/shell/porpoise_rows.cpp:368
+#: port/frontend/shell/porpoise_rows.cpp:369
 msgid "The console's language. European games use it."
 msgstr "De taal van de console: Europese games tonen hun tekst erin."
 
 #. the languages the emulated 3DS can be set to
-#: port/frontend/shell/porpoise_rows.cpp:369 port/frontend/shell/settings.cpp:63
+#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:63
 msgid "English"
 msgstr "Engels"
 
 #. the languages the emulated 3DS can be set to
-#: port/frontend/shell/porpoise_rows.cpp:369 port/frontend/shell/settings.cpp:63
+#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:63
 msgid "Japanese"
 msgstr "Japans"
 
 #. the languages the emulated 3DS can be set to
-#: port/frontend/shell/porpoise_rows.cpp:369 port/frontend/shell/settings.cpp:63
+#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:63
 msgid "German"
 msgstr "Duits"
 
 #. the languages the emulated 3DS can be set to
-#: port/frontend/shell/porpoise_rows.cpp:369 port/frontend/shell/settings.cpp:63
+#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:63
 msgid "French"
 msgstr "Frans"
 
-#: port/frontend/shell/porpoise_rows.cpp:369 port/frontend/shell/settings.cpp:64
+#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:64
 msgid "Spanish"
 msgstr "Spaans"
 
-#: port/frontend/shell/porpoise_rows.cpp:369 port/frontend/shell/settings.cpp:64
+#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:64
 msgid "Italian"
 msgstr "Italiaans"
 
-#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:64
+#: port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/settings.cpp:64
 msgid "Dutch"
 msgstr "Nederlands"
 
-#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:64
+#: port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/settings.cpp:64
 msgid "Chinese (simplified)"
 msgstr "Chinees (vereenvoudigd)"
 
-#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:65
+#: port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/settings.cpp:65
 msgid "Chinese (traditional)"
 msgstr "Chinees (traditioneel)"
 
-#: port/frontend/shell/porpoise_rows.cpp:370 port/frontend/shell/settings.cpp:64
+#: port/frontend/shell/porpoise_rows.cpp:371 port/frontend/shell/settings.cpp:64
 msgid "Korean"
 msgstr "Koreaans"
 
-#: port/frontend/shell/porpoise_rows.cpp:372
+#: port/frontend/shell/porpoise_rows.cpp:373
 msgid "Fast save states"
 msgstr "Snelle savestates"
 
-#: port/frontend/shell/porpoise_rows.cpp:372
+#: port/frontend/shell/porpoise_rows.cpp:373
 msgid "Quicker and smaller states. Turn it off if a game looks wrong after loading one."
 msgstr "Snellere en kleinere states. Zet het uit als een game er na het laden verkeerd uitziet."
 
-#: port/frontend/shell/porpoise_rows.cpp:374
+#: port/frontend/shell/porpoise_rows.cpp:375
 msgid "Progressive scan"
 msgstr "Progressive scan"
 
-#: port/frontend/shell/porpoise_rows.cpp:374
+#: port/frontend/shell/porpoise_rows.cpp:375
 msgid "480p output, as on a component cable."
 msgstr "480p-uitvoer, zoals via een componentkabel."
 
-#: port/frontend/shell/porpoise_rows.cpp:376
+#: port/frontend/shell/porpoise_rows.cpp:377
 msgid "Wii widescreen"
 msgstr "Wii-breedbeeld"
 
-#: port/frontend/shell/porpoise_rows.cpp:376
+#: port/frontend/shell/porpoise_rows.cpp:377
 msgid "The Wii's 16:9 setting, used by Wii games."
 msgstr "De eigen 16:9-instelling van de Wii, die Wii-games volgen."
 
-#: port/frontend/shell/porpoise_rows.cpp:378
+#: port/frontend/shell/porpoise_rows.cpp:379
 msgid "PAL games at 60 Hz"
 msgstr "PAL-games op 60 Hz"
 
-#: port/frontend/shell/porpoise_rows.cpp:378
+#: port/frontend/shell/porpoise_rows.cpp:379
 msgid "European Wii games at 60 Hz, as a Wii set to EURGB60. Off: 50 Hz."
 msgstr "Europese Wii-games op 60 Hz, zoals een Wii op EURGB60. Uit: 50 Hz."
 
-#: port/frontend/shell/porpoise_rows.cpp:380
+#: port/frontend/shell/porpoise_rows.cpp:381
 msgid "Sensor bar"
 msgstr "Sensorbalk"
 
-#: port/frontend/shell/porpoise_rows.cpp:380
+#: port/frontend/shell/porpoise_rows.cpp:381
 msgid "Where the sensor bar is."
 msgstr "Waar de Wii denkt dat de sensorbalk staat."
 
-#: port/frontend/shell/porpoise_rows.cpp:381
+#: port/frontend/shell/porpoise_rows.cpp:382
 msgid "Below the TV"
 msgstr "Onder de tv"
 
-#: port/frontend/shell/porpoise_rows.cpp:381
+#: port/frontend/shell/porpoise_rows.cpp:382
 msgid "Above the TV"
 msgstr "Boven de tv"
 
-#: port/frontend/shell/porpoise_rows.cpp:382
+#: port/frontend/shell/porpoise_rows.cpp:383
 msgid "GameCube boot animation"
 msgstr "Opstartanimatie van de GameCube"
 
-#: port/frontend/shell/porpoise_rows.cpp:382
+#: port/frontend/shell/porpoise_rows.cpp:383
 msgid "Shows the GameCube start-up before games. Needs your own IPL.bin."
 msgstr "Games starten met de opstart van de console zelf, uit de IPL.bin van je eigen BIOS."
 
-#: port/frontend/shell/porpoise_rows.cpp:384
+#: port/frontend/shell/porpoise_rows.cpp:385
 msgid "WiiConnect24 channels"
 msgstr "WiiConnect24-kanalen"
 
-#: port/frontend/shell/porpoise_rows.cpp:384
+#: port/frontend/shell/porpoise_rows.cpp:385
 msgid "Forecast, News, Check Mii Out and more through WiiLink. Needs the PS5 online."
 msgstr "Weerbericht, Nieuws, Check Mii Out en meer via WiiLink. De console moet online zijn."
 
-#: port/frontend/shell/porpoise_rows.cpp:386
-msgid "Overclocking can smooth a game that slows down. 100% is the real console."
-msgstr "Overklokken kan een game die vertraagt soepeler maken. 100% is de echte console."
+#: port/frontend/shell/porpoise_rows.cpp:389
+msgid "DNS server"
+msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:388 port/frontend/shell/porpoise_rows.cpp:1819 port/frontend/shell/settings.cpp:347
-msgid "Auto Boost"
-msgstr "Auto Boost"
-
-#: port/frontend/shell/porpoise_rows.cpp:388
-msgid "New games start with the settings that run them best on PS5. Turn it off for a game in its own settings."
-msgstr "Nieuwe games starten met de instellingen waarmee ze op de PS5 het best lopen, zoals getest. De eigen Auto Boost van een game kan ze uitzetten."
-
-#: port/frontend/shell/porpoise_rows.cpp:391
-msgid "Porpoise's Picks"
+#: port/frontend/shell/porpoise_rows.cpp:389
+msgid "For a custom server: the DNS address its instructions give, as on a Wii. Automatic: the PS5's own."
 msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:391
-msgid "A game with settings tested on PS5 gets them the first time you play it, unless you changed them."
+msgid "Custom server"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:393
-msgid "Start Wii discs in the Wii Menu"
+#: port/frontend/shell/porpoise_rows.cpp:391
+msgid "Wii games go online through the server the DNS server sends them to. Needs a DNS server."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:393
-msgid "As on a Wii. Needs your own Wii Menu."
+#: port/frontend/shell/porpoise_rows.cpp:392
+msgid "Wii games go online through a community's server: the DNS server above sends them there, and Porpoise adds the fix such servers need to every Wii game. Off: each game goes online its own way (a game patched for Wiimmfi, or a WiiLink WFC code)."
 msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:394
+msgid "Secure connection fix"
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:394
+msgid "With a custom server: Wii games' secure connections made plain ones, which community servers take."
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:395
+msgid "Wii games ask for a secure connection that only Nintendo's servers could make. The fix turns it into a plain one, which community servers take. Leave it on unless your server's instructions say otherwise."
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:397
+msgid "Overclocking can smooth a game that slows down. 100% is the real console."
+msgstr "Overklokken kan een game die vertraagt soepeler maken. 100% is de echte console."
+
+#: port/frontend/shell/porpoise_rows.cpp:399 port/frontend/shell/porpoise_rows.cpp:1869 port/frontend/shell/settings.cpp:347
+msgid "Auto Boost"
+msgstr "Auto Boost"
+
+#: port/frontend/shell/porpoise_rows.cpp:399
+msgid "New games start with the settings that run them best on PS5. Turn it off for a game in its own settings."
+msgstr "Nieuwe games starten met de instellingen waarmee ze op de PS5 het best lopen, zoals getest. De eigen Auto Boost van een game kan ze uitzetten."
+
+#: port/frontend/shell/porpoise_rows.cpp:402
+msgid "Porpoise's Picks"
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:402
+msgid "A game with settings tested on PS5 gets them the first time you play it, unless you changed them."
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:404
+msgid "Start Wii discs in the Wii Menu"
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:404
+msgid "As on a Wii. Needs your own Wii Menu."
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:405
 msgid "Wii discs start from the Wii Menu, as on a Wii. Needs your own Wii Menu (Wii System Data, or its WAD in your games). A disc of another region than your Wii's starts directly."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:396 port/frontend/shell/porpoise_rows.cpp:1829
+#: port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:1879
 msgid "Riptide Boost"
 msgstr "Riptide Boost"
 
-#: port/frontend/shell/porpoise_rows.cpp:396 port/frontend/shell/porpoise_rows.cpp:1829
+#: port/frontend/shell/porpoise_rows.cpp:407 port/frontend/shell/porpoise_rows.cpp:1879
 msgid "Speeds up the emulated processor's 3D math. Turn it off if a game misbehaves."
 msgstr "Versnelt het 3D-rekenwerk van de geëmuleerde processor. Zet het uit als een game zich vreemd gedraagt."
 
-#: port/frontend/shell/porpoise_rows.cpp:398
+#: port/frontend/shell/porpoise_rows.cpp:409
 msgid "Performance profiler"
 msgstr "Prestatieprofiler"
 
-#: port/frontend/shell/porpoise_rows.cpp:398
+#: port/frontend/shell/porpoise_rows.cpp:409
 msgid "For reporting a slow game: logs where the CPU spends its time. Costs a little speed; turn it off after."
 msgstr "Voor een melding over een trage game: noteert in de foutopsporingslogboeken waar de CPU van de PS5 zijn tijd aan besteedt. Kost wat snelheid. Zet het daarna uit."
 
-#: port/frontend/shell/porpoise_rows.cpp:402
+#: port/frontend/shell/porpoise_rows.cpp:413
 msgid "Dual core"
 msgstr "Dual core"
 
-#: port/frontend/shell/porpoise_rows.cpp:402
+#: port/frontend/shell/porpoise_rows.cpp:413
 msgid "Faster. Turn it off for a game that freezes or glitches."
 msgstr "Sneller. Zet het uit als een game vastloopt of foutjes geeft."
 
-#: port/frontend/shell/porpoise_rows.cpp:404
+#: port/frontend/shell/porpoise_rows.cpp:415
 msgid "Emulator on its own cores"
 msgstr "Emulator op eigen cores"
 
-#: port/frontend/shell/porpoise_rows.cpp:404
+#: port/frontend/shell/porpoise_rows.cpp:415
 msgid "A PS5 core each for the emulated processor and graphics. Usually faster."
 msgstr "Een PS5-core elk voor de geëmuleerde processor en de graphics. Meestal sneller."
 
-#: port/frontend/shell/porpoise_rows.cpp:406
+#: port/frontend/shell/porpoise_rows.cpp:417
 msgid "Exact multiply-add"
 msgstr "Exacte vermenigvuldig-optelling"
 
-#: port/frontend/shell/porpoise_rows.cpp:406
+#: port/frontend/shell/porpoise_rows.cpp:417
 msgid "Exact floating-point rounding. Much slower, and very few games need it."
 msgstr "Exacte afronding van drijvende komma. Veel trager, en heel weinig games hebben het nodig."
 
-#: port/frontend/shell/porpoise_rows.cpp:408
+#: port/frontend/shell/porpoise_rows.cpp:419
 msgid "Fast disc loading"
 msgstr "Snel laden van schijf"
 
-#: port/frontend/shell/porpoise_rows.cpp:408
+#: port/frontend/shell/porpoise_rows.cpp:419
 msgid "Shorter loading screens. A few games need real disc speed."
 msgstr "Kortere laadschermen. Een paar games hebben de echte discsnelheid nodig."
 
-#: port/frontend/shell/porpoise_rows.cpp:410
+#: port/frontend/shell/porpoise_rows.cpp:421
 msgid "Cheat codes, for games that have them."
 msgstr "De cheatcodes van Dolphin voor games die ze hebben."
 
-#: port/frontend/shell/porpoise_rows.cpp:412
+#: port/frontend/shell/porpoise_rows.cpp:423
 msgid "GBA buttons in use"
 msgstr "GBA-knoppen in gebruik"
 
-#: port/frontend/shell/porpoise_rows.cpp:412
+#: port/frontend/shell/porpoise_rows.cpp:423
 msgid "The default set, or one of your own."
 msgstr "De set van Porpoise, of een van je eigen twee."
 
-#: port/frontend/shell/porpoise_rows.cpp:414
+#: port/frontend/shell/porpoise_rows.cpp:425
 msgid "GBA buttons on the controller"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:414
+#: port/frontend/shell/porpoise_rows.cpp:425
 msgid "Hold the GBA button and player 1's controller plays the GBA."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:415
+#: port/frontend/shell/porpoise_rows.cpp:426
 msgid "With a GBA on a port, hold the GBA button and player 1's controller plays the GBA; let go and it is the GameCube's again. Nothing reaches the GameCube game while it is held."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:417
+#: port/frontend/shell/porpoise_rows.cpp:428
 msgid "The GBA button"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:417
+#: port/frontend/shell/porpoise_rows.cpp:428
 msgid "The button you hold to play the GBA."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:419
+#: port/frontend/shell/porpoise_rows.cpp:430
 msgid "Up"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:419
+#: port/frontend/shell/porpoise_rows.cpp:430
 msgid "Down"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:420
+#: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Left stick as the GBA's D-pad"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:420
+#: port/frontend/shell/porpoise_rows.cpp:431
 msgid "While you play the GBA, the left stick is its D-pad too."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:422
+#: port/frontend/shell/porpoise_rows.cpp:433
 msgid "GBA web page"
 msgstr "GBA-webpagina"
 
-#: port/frontend/shell/porpoise_rows.cpp:422
+#: port/frontend/shell/porpoise_rows.cpp:433
 msgid "Play the GBA in a browser on the same network, on port 6771."
 msgstr "Het scherm en de knoppen van de GBA in een browser op hetzelfde netwerk, op poort 6771."
 
-#: port/frontend/shell/porpoise_rows.cpp:424 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460
+#: port/frontend/shell/porpoise_rows.cpp:435 port/frontend/shell/porpoise_rows.cpp:447 port/frontend/shell/porpoise_rows.cpp:459 port/frontend/shell/porpoise_rows.cpp:471
 msgid "Position"
 msgstr "Positie"
 
-#: port/frontend/shell/porpoise_rows.cpp:424 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460
+#: port/frontend/shell/porpoise_rows.cpp:435 port/frontend/shell/porpoise_rows.cpp:447 port/frontend/shell/porpoise_rows.cpp:459 port/frontend/shell/porpoise_rows.cpp:471
 msgid "Where its screen sits on the TV. Moving it in a game makes it Manual."
 msgstr "Waar zijn scherm op de tv staat. Verplaatsen in een game zet het op Handmatig."
 
-#: port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/porpoise_rows.cpp:438 port/frontend/shell/porpoise_rows.cpp:450 port/frontend/shell/porpoise_rows.cpp:462 port/frontend/shell/porpoise_rows.cpp:675
+#: port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/porpoise_rows.cpp:686
 msgid "Show the GBA's screen"
 msgstr "Het GBA-scherm tonen"
 
-#: port/frontend/shell/porpoise_rows.cpp:426 port/frontend/shell/porpoise_rows.cpp:438 port/frontend/shell/porpoise_rows.cpp:450 port/frontend/shell/porpoise_rows.cpp:462
+#: port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473
 msgid "Shows it over the game while held, toggled with each press, or always on or off."
 msgstr "Op de tv, over de game: zolang ingedrukt, aan en uit bij elke druk, of altijd aan of uit."
 
-#: port/frontend/shell/porpoise_rows.cpp:427 port/frontend/shell/porpoise_rows.cpp:439 port/frontend/shell/porpoise_rows.cpp:451 port/frontend/shell/porpoise_rows.cpp:463
+#: port/frontend/shell/porpoise_rows.cpp:438 port/frontend/shell/porpoise_rows.cpp:450 port/frontend/shell/porpoise_rows.cpp:462 port/frontend/shell/porpoise_rows.cpp:474
 msgid "While held"
 msgstr "Zolang ingedrukt"
 
-#: port/frontend/shell/porpoise_rows.cpp:428 port/frontend/shell/porpoise_rows.cpp:440 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:464
+#: port/frontend/shell/porpoise_rows.cpp:439 port/frontend/shell/porpoise_rows.cpp:451 port/frontend/shell/porpoise_rows.cpp:463 port/frontend/shell/porpoise_rows.cpp:475
 msgid "Position across"
 msgstr "Positie horizontaal"
 
-#: port/frontend/shell/porpoise_rows.cpp:428 port/frontend/shell/porpoise_rows.cpp:430 port/frontend/shell/porpoise_rows.cpp:440 port/frontend/shell/porpoise_rows.cpp:442 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:454 port/frontend/shell/porpoise_rows.cpp:464 port/frontend/shell/porpoise_rows.cpp:466
+#: port/frontend/shell/porpoise_rows.cpp:439 port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:451 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:463 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:475 port/frontend/shell/porpoise_rows.cpp:477
 msgid "Where its screen sits on the TV. Automatic picks a corner."
 msgstr "Waar zijn scherm op de tv staat. Automatisch: een eigen hoek."
 
-#: port/frontend/shell/porpoise_rows.cpp:430 port/frontend/shell/porpoise_rows.cpp:442 port/frontend/shell/porpoise_rows.cpp:454 port/frontend/shell/porpoise_rows.cpp:466
+#: port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:477
 msgid "Position down"
 msgstr "Positie verticaal"
 
-#: port/frontend/shell/porpoise_rows.cpp:432 port/frontend/shell/porpoise_rows.cpp:444 port/frontend/shell/porpoise_rows.cpp:456 port/frontend/shell/porpoise_rows.cpp:468
+#: port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/porpoise_rows.cpp:479
 msgid "Screen size"
 msgstr "Schermgrootte"
 
-#: port/frontend/shell/porpoise_rows.cpp:432 port/frontend/shell/porpoise_rows.cpp:444 port/frontend/shell/porpoise_rows.cpp:456 port/frontend/shell/porpoise_rows.cpp:468
+#: port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/porpoise_rows.cpp:479
 msgid "How big its screen is: 1 to 4 times the GBA's size."
 msgstr "Hoe groot zijn scherm op de tv is: een tot vier keer zijn eigen 240 x 160."
 
-#: port/frontend/shell/porpoise_rows.cpp:433 port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469
+#: port/frontend/shell/porpoise_rows.cpp:444 port/frontend/shell/porpoise_rows.cpp:456 port/frontend/shell/porpoise_rows.cpp:468 port/frontend/shell/porpoise_rows.cpp:480
 msgid "Opacity"
 msgstr "Dekking"
 
-#: port/frontend/shell/porpoise_rows.cpp:433 port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469
+#: port/frontend/shell/porpoise_rows.cpp:444 port/frontend/shell/porpoise_rows.cpp:456 port/frontend/shell/porpoise_rows.cpp:468 port/frontend/shell/porpoise_rows.cpp:480
 msgid "How much of the game shows through its screen on the TV."
 msgstr "Hoeveel van de game door zijn scherm op de tv heen schijnt."
 
-#: port/frontend/shell/porpoise_rows.cpp:434 port/frontend/shell/porpoise_rows.cpp:446 port/frontend/shell/porpoise_rows.cpp:458 port/frontend/shell/porpoise_rows.cpp:470
+#: port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469 port/frontend/shell/porpoise_rows.cpp:481
 msgid "Sharp or soft pixels. The web page has its own setting."
 msgstr "Zijn pixels scherp of verzacht. De pagina in de browser heeft zijn eigen."
 
-#: port/frontend/shell/porpoise_rows.cpp:434 port/frontend/shell/porpoise_rows.cpp:446 port/frontend/shell/porpoise_rows.cpp:458 port/frontend/shell/porpoise_rows.cpp:470
+#: port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469 port/frontend/shell/porpoise_rows.cpp:481
 msgid "Soft pixels"
 msgstr "Zachte pixels"
 
-#: port/frontend/shell/porpoise_rows.cpp:435 port/frontend/shell/porpoise_rows.cpp:447 port/frontend/shell/porpoise_rows.cpp:459 port/frontend/shell/porpoise_rows.cpp:471
+#: port/frontend/shell/porpoise_rows.cpp:446 port/frontend/shell/porpoise_rows.cpp:458 port/frontend/shell/porpoise_rows.cpp:470 port/frontend/shell/porpoise_rows.cpp:482
 msgid "Interframe blending"
 msgstr "Beelden mengen"
 
-#: port/frontend/shell/porpoise_rows.cpp:435 port/frontend/shell/porpoise_rows.cpp:447 port/frontend/shell/porpoise_rows.cpp:459 port/frontend/shell/porpoise_rows.cpp:471
+#: port/frontend/shell/porpoise_rows.cpp:446 port/frontend/shell/porpoise_rows.cpp:458 port/frontend/shell/porpoise_rows.cpp:470 port/frontend/shell/porpoise_rows.cpp:482
 msgid "Blends each frame with the last, for games that flicker sprites. TV only."
 msgstr "Elk beeld half over het vorige, voor games met flikkerende sprites. Alleen op de tv."
 
-#: port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/porpoise_rows.cpp:476 port/frontend/shell/porpoise_rows.cpp:480 port/frontend/shell/porpoise_rows.cpp:484
+#: port/frontend/shell/porpoise_rows.cpp:483 port/frontend/shell/porpoise_rows.cpp:487 port/frontend/shell/porpoise_rows.cpp:491 port/frontend/shell/porpoise_rows.cpp:495
 msgid "Its sound, on the TV or its player's controller."
 msgstr "Zijn geluid, op de tv of de controller van zijn speler."
 
-#: port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/porpoise_rows.cpp:477 port/frontend/shell/porpoise_rows.cpp:481 port/frontend/shell/porpoise_rows.cpp:485
+#: port/frontend/shell/porpoise_rows.cpp:484 port/frontend/shell/porpoise_rows.cpp:488 port/frontend/shell/porpoise_rows.cpp:492 port/frontend/shell/porpoise_rows.cpp:496
 msgid "Mute"
 msgstr "Dempen"
 
-#: port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/porpoise_rows.cpp:477 port/frontend/shell/porpoise_rows.cpp:481 port/frontend/shell/porpoise_rows.cpp:485
+#: port/frontend/shell/porpoise_rows.cpp:484 port/frontend/shell/porpoise_rows.cpp:488 port/frontend/shell/porpoise_rows.cpp:492 port/frontend/shell/porpoise_rows.cpp:496
 msgid "Turns its sound off."
 msgstr "Zijn geluid uit."
 
-#: port/frontend/shell/porpoise_rows.cpp:474 port/frontend/shell/porpoise_rows.cpp:478 port/frontend/shell/porpoise_rows.cpp:482 port/frontend/shell/porpoise_rows.cpp:486
+#: port/frontend/shell/porpoise_rows.cpp:485 port/frontend/shell/porpoise_rows.cpp:489 port/frontend/shell/porpoise_rows.cpp:493 port/frontend/shell/porpoise_rows.cpp:497
 msgid "Sound on the controller"
 msgstr "Geluid op de controller"
 
-#: port/frontend/shell/porpoise_rows.cpp:474 port/frontend/shell/porpoise_rows.cpp:478 port/frontend/shell/porpoise_rows.cpp:482 port/frontend/shell/porpoise_rows.cpp:486
+#: port/frontend/shell/porpoise_rows.cpp:485 port/frontend/shell/porpoise_rows.cpp:489 port/frontend/shell/porpoise_rows.cpp:493 port/frontend/shell/porpoise_rows.cpp:497
 msgid "From its player's controller speaker instead of the TV."
 msgstr "Uit de luidspreker van de controller van zijn speler in plaats van de tv."
 
-#: port/frontend/shell/porpoise_rows.cpp:475 port/frontend/shell/porpoise_rows.cpp:479 port/frontend/shell/porpoise_rows.cpp:483 port/frontend/shell/porpoise_rows.cpp:487
+#: port/frontend/shell/porpoise_rows.cpp:486 port/frontend/shell/porpoise_rows.cpp:490 port/frontend/shell/porpoise_rows.cpp:494 port/frontend/shell/porpoise_rows.cpp:498
 msgid "Speaker resampling"
 msgstr "Resampling van de luidspreker"
 
-#: port/frontend/shell/porpoise_rows.cpp:475 port/frontend/shell/porpoise_rows.cpp:479 port/frontend/shell/porpoise_rows.cpp:483 port/frontend/shell/porpoise_rows.cpp:487
+#: port/frontend/shell/porpoise_rows.cpp:486 port/frontend/shell/porpoise_rows.cpp:490 port/frontend/shell/porpoise_rows.cpp:494 port/frontend/shell/porpoise_rows.cpp:498
 msgid "Simple is sharper; Smooth is a little softer."
 msgstr "Eenvoudig: het dichtstbijzijnde sample. Vloeiend: tussen twee in, iets zachter."
 
-#: port/frontend/shell/porpoise_rows.cpp:475 port/frontend/shell/porpoise_rows.cpp:479 port/frontend/shell/porpoise_rows.cpp:483 port/frontend/shell/porpoise_rows.cpp:487
+#: port/frontend/shell/porpoise_rows.cpp:486 port/frontend/shell/porpoise_rows.cpp:490 port/frontend/shell/porpoise_rows.cpp:494 port/frontend/shell/porpoise_rows.cpp:498
 msgid "Simple"
 msgstr "Eenvoudig"
 
-#: port/frontend/shell/porpoise_rows.cpp:511
+#: port/frontend/shell/porpoise_rows.cpp:522
 msgid "Arcade Cabinet"
 msgstr "Arcadekast"
 
-#: port/frontend/shell/porpoise_rows.cpp:511
+#: port/frontend/shell/porpoise_rows.cpp:522
 msgid "Retro Cabinet"
 msgstr "Retrokast"
 
-#: port/frontend/shell/porpoise_rows.cpp:511
+#: port/frontend/shell/porpoise_rows.cpp:522
 msgid "Synthwave Cabinet"
 msgstr "Synthwavekast"
 
-#: port/frontend/shell/porpoise_rows.cpp:511
+#: port/frontend/shell/porpoise_rows.cpp:522
 msgid "80s TV"
 msgstr "Jaren 80-tv"
 
-#: port/frontend/shell/porpoise_rows.cpp:512
+#: port/frontend/shell/porpoise_rows.cpp:523
 msgid "Wood-Grain TV"
 msgstr "Tv met houtlook"
 
-#: port/frontend/shell/porpoise_rows.cpp:512
+#: port/frontend/shell/porpoise_rows.cpp:523
 msgid "90s TV"
 msgstr "Jaren 90-tv"
 
-#: port/frontend/shell/porpoise_rows.cpp:512
+#: port/frontend/shell/porpoise_rows.cpp:523
 msgid "Black TV"
 msgstr "Zwarte tv"
 
-#: port/frontend/shell/porpoise_rows.cpp:512
+#: port/frontend/shell/porpoise_rows.cpp:523
 msgid "Beige Monitor"
 msgstr "Beige monitor"
 
-#: port/frontend/shell/porpoise_rows.cpp:671 port/frontend/shell/porpoise_rows.cpp:674
+#: port/frontend/shell/porpoise_rows.cpp:682 port/frontend/shell/porpoise_rows.cpp:685
 msgid "D-pad up"
 msgstr "D-pad omhoog"
 
-#: port/frontend/shell/porpoise_rows.cpp:671 port/frontend/shell/porpoise_rows.cpp:674
+#: port/frontend/shell/porpoise_rows.cpp:682 port/frontend/shell/porpoise_rows.cpp:685
 msgid "D-pad down"
 msgstr "D-pad omlaag"
 
-#: port/frontend/shell/porpoise_rows.cpp:671 port/frontend/shell/porpoise_rows.cpp:674
+#: port/frontend/shell/porpoise_rows.cpp:682 port/frontend/shell/porpoise_rows.cpp:685
 msgid "D-pad left"
 msgstr "D-pad links"
 
-#: port/frontend/shell/porpoise_rows.cpp:671 port/frontend/shell/porpoise_rows.cpp:674
+#: port/frontend/shell/porpoise_rows.cpp:682 port/frontend/shell/porpoise_rows.cpp:685
 msgid "D-pad right"
 msgstr "D-pad rechts"
 
-#: port/frontend/shell/porpoise_rows.cpp:674 port/frontend/shell/shell.cpp:3586 port/frontend/shell/shell.cpp:3627
+#: port/frontend/shell/porpoise_rows.cpp:685 port/frontend/shell/shell.cpp:3586 port/frontend/shell/shell.cpp:3627
 msgid "Select"
 msgstr "Selecteren"
 
-#: port/frontend/shell/porpoise_rows.cpp:675
+#: port/frontend/shell/porpoise_rows.cpp:686
 msgid "Move the GBA's screen"
 msgstr "Het GBA-scherm verplaatsen"
 
-#: port/frontend/shell/porpoise_rows.cpp:675
+#: port/frontend/shell/porpoise_rows.cpp:686
 msgid "Adjust the GBA's opacity"
 msgstr "De dekking van de GBA aanpassen"
 
-#: port/frontend/shell/porpoise_rows.cpp:675
+#: port/frontend/shell/porpoise_rows.cpp:686
 msgid "Reset the GBA"
 msgstr "De GBA resetten"
 
-#: port/frontend/shell/porpoise_rows.cpp:675
+#: port/frontend/shell/porpoise_rows.cpp:686
 msgid "Mute the GBA"
 msgstr "De GBA dempen"
 
-#: port/frontend/shell/porpoise_rows.cpp:676
+#: port/frontend/shell/porpoise_rows.cpp:687
 msgid "GBA volume"
 msgstr "GBA-volume"
 
-#: port/frontend/shell/porpoise_rows.cpp:676
+#: port/frontend/shell/porpoise_rows.cpp:687
 msgid "GBA link cable"
 msgstr "GBA-linkkabel"
 
-#: port/frontend/shell/porpoise_rows.cpp:676
+#: port/frontend/shell/porpoise_rows.cpp:687
 msgid "Quick save the GBA"
 msgstr "De GBA snel opslaan"
 
-#: port/frontend/shell/porpoise_rows.cpp:676
+#: port/frontend/shell/porpoise_rows.cpp:687
 msgid "Quick load the GBA"
 msgstr "De GBA snel laden"
 
 #. a button layout of the player's own, made in Porpoise's Customize Buttons: {0} is its number
-#: port/frontend/shell/porpoise_rows.cpp:735 port/frontend/shell/porpoise_rows.cpp:1325
+#: port/frontend/shell/porpoise_rows.cpp:746 port/frontend/shell/porpoise_rows.cpp:1343
 msgid "My layout {0}"
 msgstr "Mijn indeling {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:771
+#: port/frontend/shell/porpoise_rows.cpp:782
 msgid "Left stick as the D-pad"
 msgstr "Linkerstick als D-pad"
 
-#: port/frontend/shell/porpoise_rows.cpp:791
+#: port/frontend/shell/porpoise_rows.cpp:802
 msgid "GBA Buttons"
 msgstr "GBA-knoppen"
 
 #. {0} is why, in the system's words
-#: port/frontend/shell/porpoise_rows.cpp:836 port/frontend/shell/porpoise_rows.cpp:899 port/frontend/shell/porpoise_rows.cpp:1462 port/frontend/shell/porpoise_rows.cpp:1533 port/frontend/shell/porpoise_rows.cpp:1556 port/frontend/shell/porpoise_rows.cpp:1882
+#: port/frontend/shell/porpoise_rows.cpp:847 port/frontend/shell/porpoise_rows.cpp:910 port/frontend/shell/porpoise_rows.cpp:1480 port/frontend/shell/porpoise_rows.cpp:1526 port/frontend/shell/porpoise_rows.cpp:1583 port/frontend/shell/porpoise_rows.cpp:1606 port/frontend/shell/porpoise_rows.cpp:1932
 msgid "Porpoise's settings could not be saved: {0}"
 msgstr "De instellingen van Porpoise konden niet worden opgeslagen: {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:868
+#: port/frontend/shell/porpoise_rows.cpp:879
 msgid "Nothing"
 msgstr "Niets"
 
-#: port/frontend/shell/porpoise_rows.cpp:929
+#: port/frontend/shell/porpoise_rows.cpp:940
 msgid "This player's DualSense input, live."
 msgstr "Alles wat de DualSense van deze speler verstuurt, live."
 
-#: port/frontend/shell/porpoise_rows.cpp:1008
+#: port/frontend/shell/porpoise_rows.cpp:1019
 msgid "This DualSense's input, live. Hold Circle to leave."
 msgstr "Alles wat deze DualSense verstuurt, live. Houd Cirkel ingedrukt om te stoppen."
 
-#: port/frontend/shell/porpoise_rows.cpp:1008
+#: port/frontend/shell/porpoise_rows.cpp:1019
 msgid "No DualSense for this player: turn it on and sign in. Hold Circle on yours to leave."
 msgstr "Geen DualSense voor deze speler: zet hem aan en meld je aan. Houd Cirkel op de jouwe ingedrukt om te stoppen."
 
-#: port/frontend/shell/porpoise_rows.cpp:1036
+#: port/frontend/shell/porpoise_rows.cpp:1047
 msgid "Left stick"
 msgstr "Linkerjoystick"
 
-#: port/frontend/shell/porpoise_rows.cpp:1048
+#: port/frontend/shell/porpoise_rows.cpp:1059
 msgid "Motion (g):"
 msgstr "Beweging (g):"
 
-#: port/frontend/shell/porpoise_rows.cpp:1049
+#: port/frontend/shell/porpoise_rows.cpp:1060
 msgid "Fingers on the touchpad: {0}"
 msgstr "Vingers op het touchpad: {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1063
+#: port/frontend/shell/porpoise_rows.cpp:1074
 msgid "This player's DualSense."
 msgstr "De DualSense van deze speler."
 
-#: port/frontend/shell/porpoise_rows.cpp:1063 port/frontend/shell/settings.cpp:1051
+#: port/frontend/shell/porpoise_rows.cpp:1074 port/frontend/shell/settings.cpp:1051
 msgid "No DualSense for this player yet."
 msgstr "Nog geen DualSense voor deze speler."
 
-#: port/frontend/shell/porpoise_rows.cpp:1086
+#: port/frontend/shell/porpoise_rows.cpp:1097
 msgid "P{0}"
 msgstr "S{0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1190
+#: port/frontend/shell/porpoise_rows.cpp:1201
 msgid "Ports"
 msgstr "Poorten"
 
-#: port/frontend/shell/porpoise_rows.cpp:1191
+#: port/frontend/shell/porpoise_rows.cpp:1202
 msgid "What's plugged into each controller port, and who plays it."
 msgstr "Wat er in elke GameCube-controllerpoort zit, en wie ermee speelt."
 
-#: port/frontend/shell/porpoise_rows.cpp:1287
+#: port/frontend/shell/porpoise_rows.cpp:1305
 msgid "None (BIOS)"
 msgstr "Geen (BIOS)"
 
 #. {0} is a file kept in the settings, not in its folder now
-#: port/frontend/shell/porpoise_rows.cpp:1298
+#: port/frontend/shell/porpoise_rows.cpp:1316
 msgid "{0} (missing)"
 msgstr "{0} (ontbreekt)"
 
-#: port/frontend/shell/porpoise_rows.cpp:1322
+#: port/frontend/shell/porpoise_rows.cpp:1340
 msgid "Custom"
 msgstr "Aangepast"
 
-#: port/frontend/shell/porpoise_rows.cpp:1344
+#: port/frontend/shell/porpoise_rows.cpp:1362
 msgid "Pack folder"
 msgstr "Pakketmap"
 
-#: port/frontend/shell/porpoise_rows.cpp:1346
+#: port/frontend/shell/porpoise_rows.cpp:1364
 msgid "Each pack goes in /data/porpoise/saves/User/Load/Textures, in a folder named with the game's ID, like GALE01."
 msgstr "Elk pakket hoort in /data/porpoise/saves/User/Load/Textures, in een map met de ID van de game als naam, zoals GALE01."
 
-#: port/frontend/shell/porpoise_rows.cpp:1367
+#: port/frontend/shell/porpoise_rows.cpp:1385
 msgid "A texture pack. Custom textures turns packs on or off."
 msgstr "Een texturepakket. Eigen texturen zet pakketten aan of uit."
 
-#: port/frontend/shell/porpoise_rows.cpp:1378
+#: port/frontend/shell/porpoise_rows.cpp:1396
 msgid "No packs found"
 msgstr "Geen pakketten gevonden"
 
-#: port/frontend/shell/porpoise_rows.cpp:1392
+#: port/frontend/shell/porpoise_rows.cpp:1410
 msgid "Which layout, and what each DualSense button does."
 msgstr "Welke indeling, en wat elke DualSense-knop doet."
 
-#: port/frontend/shell/porpoise_rows.cpp:1589
+#. the DNS server typed for Wii games online was not an address
+#: port/frontend/shell/porpoise_rows.cpp:1518
+msgid "That isn't an address. Type one like 192.168.1.2, or delete it all for Automatic."
+msgstr ""
+
+#: port/frontend/shell/porpoise_rows.cpp:1639
 msgid "No saves on a USB drive."
 msgstr "Geen opslagbestanden op een USB-stick."
 
-#: port/frontend/shell/porpoise_rows.cpp:1595 port/frontend/shell/porpoise_rows.cpp:2072 port/frontend/shell/porpoise_rows.cpp:2091
+#: port/frontend/shell/porpoise_rows.cpp:1645 port/frontend/shell/porpoise_rows.cpp:2122 port/frontend/shell/porpoise_rows.cpp:2141
 msgid "Copy a save from USB"
 msgstr "Een opslagbestand van USB kopiëren"
 
 #. {0} is why, in the system's words
-#: port/frontend/shell/porpoise_rows.cpp:1600 port/frontend/shell/porpoise_rows.cpp:1647 port/frontend/shell/porpoise_rows.cpp:2124
+#: port/frontend/shell/porpoise_rows.cpp:1650 port/frontend/shell/porpoise_rows.cpp:1697 port/frontend/shell/porpoise_rows.cpp:2174
 msgid "The save could not be copied: {0}"
 msgstr "Het opslagbestand kon niet gekopieerd worden: {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1609
+#: port/frontend/shell/porpoise_rows.cpp:1659
 msgid "No cards on a USB drive."
 msgstr "Geen kaarten op een USB-stick."
 
-#: port/frontend/shell/porpoise_rows.cpp:1615 port/frontend/shell/porpoise_rows.cpp:2073
+#: port/frontend/shell/porpoise_rows.cpp:1665 port/frontend/shell/porpoise_rows.cpp:2123
 msgid "Copy a card from USB"
 msgstr "Een kaart van USB kopiëren"
 
 #. {0} is how many saves came in, {1} how many were already here
-#: port/frontend/shell/porpoise_rows.cpp:1619 port/frontend/shell/porpoise_rows.cpp:2152
+#: port/frontend/shell/porpoise_rows.cpp:1669 port/frontend/shell/porpoise_rows.cpp:2202
 msgid "{0} saves copied, {1} already here"
 msgstr "{0} opslagbestanden gekopieerd, {1} waren er al"
 
-#: port/frontend/shell/porpoise_rows.cpp:1621 port/frontend/shell/porpoise_rows.cpp:2148
+#: port/frontend/shell/porpoise_rows.cpp:1671 port/frontend/shell/porpoise_rows.cpp:2198
 msgid "The saves could not be copied: {0}"
 msgstr "De opslagbestanden konden niet gekopieerd worden: {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1626 port/frontend/shell/porpoise_rows.cpp:2074
+#: port/frontend/shell/porpoise_rows.cpp:1676 port/frontend/shell/porpoise_rows.cpp:2124
 msgid "Delete every save on this card"
 msgstr "Alle opslagbestanden op deze kaart verwijderen"
 
-#: port/frontend/shell/porpoise_rows.cpp:1645 port/frontend/shell/porpoise_rows.cpp:2121
+#: port/frontend/shell/porpoise_rows.cpp:1695 port/frontend/shell/porpoise_rows.cpp:2171
 msgid "Copied to {0}"
 msgstr "Gekopieerd naar {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1670 port/frontend/shell/settings.cpp:1584
+#: port/frontend/shell/porpoise_rows.cpp:1720 port/frontend/shell/settings.cpp:1584
 msgid "Downloading: {0} left"
 msgid_plural "Downloading: {0} left"
 msgstr[0] "Downloaden: nog {0}"
 msgstr[1] "Downloaden: nog {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1671 port/frontend/shell/settings.cpp:1585
+#: port/frontend/shell/porpoise_rows.cpp:1721 port/frontend/shell/settings.cpp:1585
 msgid "GameTDB did not answer: is the PS5 online?"
 msgstr "GameTDB antwoordde niet: is de PS5 online?"
 
-#: port/frontend/shell/porpoise_rows.cpp:1672 port/frontend/shell/settings.cpp:1586
+#: port/frontend/shell/porpoise_rows.cpp:1722 port/frontend/shell/settings.cpp:1586
 msgid "{0} game without box art"
 msgid_plural "{0} games without box art"
 msgstr[0] "{0} game zonder hoesje"
 msgstr[1] "{0} games zonder hoesje"
 
-#: port/frontend/shell/porpoise_rows.cpp:1672 port/frontend/shell/settings.cpp:1587
+#: port/frontend/shell/porpoise_rows.cpp:1722 port/frontend/shell/settings.cpp:1587
 msgid "Every game has box art"
 msgstr "Elke game heeft een hoesje"
 
-#: port/frontend/shell/porpoise_rows.cpp:1678 port/frontend/shell/settings.cpp:1595
+#: port/frontend/shell/porpoise_rows.cpp:1728 port/frontend/shell/settings.cpp:1595
 msgid "Box art from GameTDB"
 msgstr "Hoesjes van GameTDB"
 
-#: port/frontend/shell/porpoise_rows.cpp:1681 port/frontend/shell/settings.cpp:1595
+#: port/frontend/shell/porpoise_rows.cpp:1731 port/frontend/shell/settings.cpp:1595
 msgid "Covers for the library, downloaded once."
 msgstr "Hoesjes voor de bibliotheek, één keer gedownload."
 
-#: port/frontend/shell/porpoise_rows.cpp:1688 port/frontend/shell/settings.cpp:1601
+#: port/frontend/shell/porpoise_rows.cpp:1738 port/frontend/shell/settings.cpp:1601
 msgid "Download missing box art"
 msgstr "Ontbrekende hoesjes downloaden"
 
-#: port/frontend/shell/porpoise_rows.cpp:1690 port/frontend/shell/settings.cpp:1601
+#: port/frontend/shell/porpoise_rows.cpp:1740 port/frontend/shell/settings.cpp:1601
 msgid "Tries again for every game without a cover."
 msgstr "Probeert het opnieuw voor elke game zonder hoesje."
 
-#: port/frontend/shell/porpoise_rows.cpp:1696 port/frontend/shell/settings.cpp:1603
+#: port/frontend/shell/porpoise_rows.cpp:1746 port/frontend/shell/settings.cpp:1603
 msgid "Download all box art again"
 msgstr "Alle hoesjes opnieuw downloaden"
 
-#: port/frontend/shell/porpoise_rows.cpp:1698 port/frontend/shell/settings.cpp:1604
+#: port/frontend/shell/porpoise_rows.cpp:1748 port/frontend/shell/settings.cpp:1604
 msgid "Downloads every cover for this system again."
 msgstr "Vervangt elk hoesje aan deze kant door een verse download."
 
 #. a saved set of Graphics settings: {0} is its number
-#: port/frontend/shell/porpoise_rows.cpp:1746
+#: port/frontend/shell/porpoise_rows.cpp:1796
 msgid "Use setup {0}"
 msgstr "Instelling {0} gebruiken"
 
 #. a saved set of Graphics settings: {0} is its number
-#: port/frontend/shell/porpoise_rows.cpp:1746
+#: port/frontend/shell/porpoise_rows.cpp:1796
 msgid "Applies this setup's Graphics settings to this game."
 msgstr "Zet de Graphics-instellingen van deze instelling op deze game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1750 port/frontend/shell/porpoise_rows.cpp:1960
+#: port/frontend/shell/porpoise_rows.cpp:1800 port/frontend/shell/porpoise_rows.cpp:2010
 msgid "Save as a setup"
 msgstr "Opslaan als instelling"
 
-#: port/frontend/shell/porpoise_rows.cpp:1750
+#: port/frontend/shell/porpoise_rows.cpp:1800
 msgid "Saves this game's Graphics settings to use on other games."
 msgstr "Bewaart de Graphics-instellingen van deze game als instelling, voor andere games."
 
-#: port/frontend/shell/porpoise_rows.cpp:1764
+#: port/frontend/shell/porpoise_rows.cpp:1814
 msgid "Wii games are 16:9 when Wii widescreen is on in Settings."
 msgstr "Wii-games zijn 16:9 als Wii-breedbeeld aan staat in Instellingen, zoals op een Wii."
 
-#: port/frontend/shell/porpoise_rows.cpp:1765
+#: port/frontend/shell/porpoise_rows.cpp:1815
 msgid "This game has a widescreen code: Automatic and On show it in 16:9."
 msgstr "Deze game heeft een breedbeeldcode: Automatisch en Aan tekenen hem in 16:9 zoals de game het zelf zou doen."
 
-#: port/frontend/shell/porpoise_rows.cpp:1766
+#: port/frontend/shell/porpoise_rows.cpp:1816
 msgid "This game has its own 16:9 option. Turn it on in the game's options."
 msgstr "Deze game heeft een eigen 16:9-optie: zet die aan in de opties van de game, en het beeld volgt."
 
-#: port/frontend/shell/porpoise_rows.cpp:1767
+#: port/frontend/shell/porpoise_rows.cpp:1817
 msgid "This game has no widescreen code. On uses a widescreen hack, which can glitch at the edges."
 msgstr "Deze game heeft geen breedbeeldcode. Aan gebruikt de breedbeeldhack van Dolphin, die aan de schermranden fouten kan geven."
 
-#: port/frontend/shell/porpoise_rows.cpp:1768
+#: port/frontend/shell/porpoise_rows.cpp:1818
 msgid "The Wii's setting"
 msgstr "De instelling van de Wii"
 
-#: port/frontend/shell/porpoise_rows.cpp:1768
+#: port/frontend/shell/porpoise_rows.cpp:1818
 msgid "16:9 code"
 msgstr "16:9-code"
 
-#: port/frontend/shell/porpoise_rows.cpp:1768
+#: port/frontend/shell/porpoise_rows.cpp:1818
 msgid "In the game's options"
 msgstr "In de opties van de game"
 
-#: port/frontend/shell/porpoise_rows.cpp:1768
+#: port/frontend/shell/porpoise_rows.cpp:1818
 msgid "4:3 only"
 msgstr "Alleen 4:3"
 
-#: port/frontend/shell/porpoise_rows.cpp:1774
+#: port/frontend/shell/porpoise_rows.cpp:1824
 msgid "Your own code"
 msgstr "Je eigen code"
 
-#: port/frontend/shell/porpoise_rows.cpp:1774
+#: port/frontend/shell/porpoise_rows.cpp:1824
 msgid "Type a Gecko code and a name. It's saved in /data/porpoise/cheats and turned on."
 msgstr "Typ een Gecko-code, met een naam. Hij wordt bewaard in /data/porpoise/cheats en staat aan tenzij je hem uitzet."
 
-#: port/frontend/shell/porpoise_rows.cpp:1775
+#: port/frontend/shell/porpoise_rows.cpp:1825
 msgid "Add a code"
 msgstr "Een code toevoegen"
 
-#: port/frontend/shell/porpoise_rows.cpp:1785
+#: port/frontend/shell/porpoise_rows.cpp:1835
 msgid "Your code, from /data/porpoise/cheats."
 msgstr "Je eigen code, uit /data/porpoise/cheats. Aan tenzij je hem hier uitzet."
 
-#: port/frontend/shell/porpoise_rows.cpp:1786
+#: port/frontend/shell/porpoise_rows.cpp:1836
 msgid "From the widescreen collection for this game."
 msgstr "Uit de breedbeeldcollectie voor deze game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1787
+#: port/frontend/shell/porpoise_rows.cpp:1837
 msgid "A patch for this game."
 msgstr "Een patch uit de lijst van Dolphin voor deze game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1787
+#: port/frontend/shell/porpoise_rows.cpp:1837
 msgid "A cheat for this game."
 msgstr "Een cheat uit de lijst van Dolphin voor deze game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1794
+#: port/frontend/shell/porpoise_rows.cpp:1844
 msgid "No codes for this game"
 msgstr "Geen codes voor deze game"
 
-#: port/frontend/shell/porpoise_rows.cpp:1794
+#: port/frontend/shell/porpoise_rows.cpp:1844
 msgid "Put your own in /data/porpoise/cheats, named with the game's ID."
 msgstr "Je eigen horen in /data/porpoise/cheats, genoemd naar de ID van de game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1811
+#: port/frontend/shell/porpoise_rows.cpp:1861
 msgid "Your own settings file"
 msgstr "Je eigen Dolphin-bestand"
 
-#: port/frontend/shell/porpoise_rows.cpp:1811
+#: port/frontend/shell/porpoise_rows.cpp:1861
 msgid "This game uses your own settings file, so the options below have no effect. Remove it to use them."
 msgstr "Deze game heeft een Dolphin-instellingenbestand van jou, dus de schakelaars hieronder veranderen niets. Verwijder het om ze te gebruiken."
 
-#: port/frontend/shell/porpoise_rows.cpp:1819
+#: port/frontend/shell/porpoise_rows.cpp:1869
 msgid "Settings that run this game best on PS5."
 msgstr "Instellingen waarmee deze game volgens tests het best op PS5 draait."
 
-#: port/frontend/shell/porpoise_rows.cpp:1843
+#: port/frontend/shell/porpoise_rows.cpp:1893
 msgid "Recommended for this game."
 msgstr "Een van de keuzes van Porpoise voor deze game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1852
+#: port/frontend/shell/porpoise_rows.cpp:1902
 msgid "A known fix for this game."
 msgstr "Een van Dolphins eigen oplossingen voor deze game."
 
-#: port/frontend/shell/porpoise_rows.cpp:1856
+#: port/frontend/shell/porpoise_rows.cpp:1906
 msgid "Applied"
 msgstr "Toegepast"
 
-#: port/frontend/shell/porpoise_rows.cpp:1868
+#: port/frontend/shell/porpoise_rows.cpp:1918
 msgid "No changes needed"
 msgstr "Draait zoals hij is"
 
-#: port/frontend/shell/porpoise_rows.cpp:1868
+#: port/frontend/shell/porpoise_rows.cpp:1918
 msgid "This game runs well with the default settings."
 msgstr "Deze game heeft geen Auto Boost nodig: Dolphin noemt geen oplossingen ervoor, en de eigen instellingen van Porpoise laten hem al lopen zoals getest."
 
-#: port/frontend/shell/porpoise_rows.cpp:1928
+#: port/frontend/shell/porpoise_rows.cpp:1978
 msgid "A name for your code"
 msgstr "Een naam voor je code"
 
-#: port/frontend/shell/porpoise_rows.cpp:1931
+#: port/frontend/shell/porpoise_rows.cpp:1981
 msgid "{0}: the code's digits"
 msgstr "{0}: de cijfers van de code"
 
-#: port/frontend/shell/porpoise_rows.cpp:1944
+#: port/frontend/shell/porpoise_rows.cpp:1994
 msgid "The code could not be saved."
 msgstr "De code kon niet opgeslagen worden."
 
-#: port/frontend/shell/porpoise_rows.cpp:1944
+#: port/frontend/shell/porpoise_rows.cpp:1994
 msgid "A Gecko code is digits 0-9 and A-F, sixteen to a line."
 msgstr "Een Gecko-code bestaat uit de cijfers 0-9 en A-F, zestien per regel."
 
-#: port/frontend/shell/porpoise_rows.cpp:1959
+#: port/frontend/shell/porpoise_rows.cpp:2009
 msgid "Setup {0}"
 msgstr "Instelling {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:1965
+#: port/frontend/shell/porpoise_rows.cpp:2015
 msgid "The setup could not be saved."
 msgstr "De instelling kon niet opgeslagen worden."
 
 #. a GameCube memory card: {0} its slot, A or B, {1} its region, USA, EUR or JAP
-#: port/frontend/shell/porpoise_rows.cpp:1990
+#: port/frontend/shell/porpoise_rows.cpp:2040
 msgid "Memory card {0} ({1})"
 msgstr "Geheugenkaart {0} ({1})"
 
 #. {0} and {1} are counts of a memory card's blocks
-#: port/frontend/shell/porpoise_rows.cpp:2000 port/frontend/shell/porpoise_rows.cpp:2014
+#: port/frontend/shell/porpoise_rows.cpp:2050 port/frontend/shell/porpoise_rows.cpp:2064
 msgid "{0} of {1} blocks free"
 msgstr "{0} van {1} blokken vrij"
 
-#: port/frontend/shell/porpoise_rows.cpp:2012
+#: port/frontend/shell/porpoise_rows.cpp:2062
 msgid "{0} save"
 msgid_plural "{0} saves"
 msgstr[0] "{0} opslagbestand"
 msgstr[1] "{0} opslagbestanden"
 
-#: port/frontend/shell/porpoise_rows.cpp:2042
+#: port/frontend/shell/porpoise_rows.cpp:2092
 msgid "{0} block"
 msgid_plural "{0} blocks"
 msgstr[0] "{0} blok"
 msgstr[1] "{0} blokken"
 
-#: port/frontend/shell/porpoise_rows.cpp:2042
+#: port/frontend/shell/porpoise_rows.cpp:2092
 msgid "{0} KB"
 msgstr "{0} KB"
 
-#: port/frontend/shell/porpoise_rows.cpp:2047
+#: port/frontend/shell/porpoise_rows.cpp:2097
 msgid "This card is a single image file, so saves can't be copied one by one. Use Copy the whole card to USB instead."
 msgstr "Deze kaart is één imagebestand, dus de opslagbestanden kunnen niet één voor één gekopieerd worden. Kopiëren naar USB bewaart de hele kaart."
 
-#: port/frontend/shell/porpoise_rows.cpp:2058
+#: port/frontend/shell/porpoise_rows.cpp:2108
 msgid "Copy the whole card to USB"
 msgstr "De hele kaart naar USB kopiëren"
 
-#: port/frontend/shell/porpoise_rows.cpp:2059
+#: port/frontend/shell/porpoise_rows.cpp:2109
 msgid "Backs up every save on this card at once."
 msgstr "Alle opslagbestanden op deze kaart, als één back-up. Herstellen van USB toont hem."
 
-#: port/frontend/shell/porpoise_rows.cpp:2072
+#: port/frontend/shell/porpoise_rows.cpp:2122
 msgid "Copy one save from the drive to this card."
 msgstr "Eén opslagbestand van de stick, op deze kaart."
 
-#: port/frontend/shell/porpoise_rows.cpp:2073
+#: port/frontend/shell/porpoise_rows.cpp:2123
 msgid "Copy every save from a card on the drive to this card. Saves already here are kept."
 msgstr "Alle opslagbestanden van een kaart op de stick, op deze kaart. Een die er al is, blijft zoals hij is."
 
-#: port/frontend/shell/porpoise_rows.cpp:2074
+#: port/frontend/shell/porpoise_rows.cpp:2124
 msgid "A copy is kept in saves/before."
 msgstr "Ze worden voor de zekerheid bewaard in saves/before."
 
-#: port/frontend/shell/porpoise_rows.cpp:2083 port/frontend/shell/settings.cpp:2497
+#: port/frontend/shell/porpoise_rows.cpp:2133 port/frontend/shell/settings.cpp:2497
 msgid "No saves yet"
 msgstr "Nog geen opgeslagen gegevens"
 
-#: port/frontend/shell/porpoise_rows.cpp:2092
+#: port/frontend/shell/porpoise_rows.cpp:2142
 msgid "Copy one save from the drive."
 msgstr "Eén opslagbestand van de stick, op zijn plek."
 
-#: port/frontend/shell/porpoise_rows.cpp:2099
+#: port/frontend/shell/porpoise_rows.cpp:2149
 msgid "Copy every save from USB"
 msgstr "Alle opslagbestanden van USB kopiëren"
 
-#: port/frontend/shell/porpoise_rows.cpp:2100
+#: port/frontend/shell/porpoise_rows.cpp:2150
 msgid "From a USB drive's backups and Porpoise Saves folder. Saves already here are kept."
 msgstr "Uit de back-ups van een USB-stick en de map Porpoise Saves. Een opslagbestand dat er al is, blijft zoals het is."
 
-#: port/frontend/shell/porpoise_rows.cpp:2115
+#: port/frontend/shell/porpoise_rows.cpp:2165
 msgid "Copy to USB"
 msgstr "Naar USB kopiëren"
 
-#: port/frontend/shell/porpoise_rows.cpp:2129
+#: port/frontend/shell/porpoise_rows.cpp:2179
 msgid "The save could not be moved: {0}"
 msgstr "Het opslagbestand kon niet verplaatst worden: {0}"
 
-#: port/frontend/shell/porpoise_rows.cpp:2131
+#: port/frontend/shell/porpoise_rows.cpp:2181
 msgid "Moved to {0}"
 msgstr "Verplaatst naar {0}"
 

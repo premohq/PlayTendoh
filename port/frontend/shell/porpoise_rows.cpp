@@ -36,6 +36,7 @@ namespace ps5shell
 			Position, // a GBA screen's place, in steps of 120 pixels (GbaWindow's numbers); its first, Automatic
 			GbaGame, // a GBA's game: one of the files in its folder, or none
 			SoundPreset, // one of Porpoise's presets, each a set of the sound's keys (Settings::use_audio_preset)
+			Address, // an IP address typed in, or none (Automatic): online_dns, every game's only
 		};
 		enum class Only
 		{
@@ -383,6 +384,16 @@ namespace ps5shell
 				0, 1, 0, Only::GameCube, false, "porpoise-experimental"},
 			{"system", "wii_online", Kind::Toggle, TrMark("WiiConnect24 channels"), TrMark("Forecast, News, Check Mii Out and more through WiiLink. Needs the PS5 online."), nullptr, {},
 				0, 1, 0, Only::Wii, false, "porpoise-experimental"},
+			// Wii games online on a community's server, as Porpoise's Online hub has it: the DNS server that sends
+			// them there, the switch, and the fix such servers need
+			{"system", "online_dns", Kind::Address, TrMark("DNS server"), TrMark("For a custom server: the DNS address its instructions give, as on a Wii. Automatic: the PS5's own."),
+				nullptr, {}, 0, 0, 0, Only::Wii, true, "porpoise-experimental"},
+			{"system", "online_custom", Kind::Toggle, TrMark("Custom server"), TrMark("Wii games go online through the server the DNS server sends them to. Needs a DNS server."),
+				TrMark("Wii games go online through a community's server: the DNS server above sends them there, and Porpoise adds the fix such servers need to every Wii game. Off: each game goes online its own way (a game patched for Wiimmfi, or a WiiLink WFC code)."),
+				{}, 0, 1, 0, Only::Wii, true, "porpoise-experimental"},
+			{"system", "online_https", Kind::Toggle, TrMark("Secure connection fix"), TrMark("With a custom server: Wii games' secure connections made plain ones, which community servers take."),
+				TrMark("Wii games ask for a secure connection that only Nintendo's servers could make. The fix turns it into a plain one, which community servers take. Leave it on unless your server's instructions say otherwise."),
+				{}, 0, 1, 1, Only::Wii, true, "porpoise-experimental"},
 			{"system", "cpu_clock", Kind::Choice, TrMark("CPU clock"), TrMark("Overclocking can smooth a game that slows down. 100% is the real console."), nullptr,
 				{"50%", "60%", "70%", "80%", "90%", "100%", "150%", "200%", "250%", "300%"}, 0, 9, 5, Only::Both, false, nullptr},
 			{"system", "auto_boost", Kind::Toggle, TrMark("Auto Boost"), TrMark("New games start with the settings that run them best on PS5. Turn it off for a game in its own settings."), nullptr, {},
@@ -1266,6 +1277,13 @@ namespace ps5shell
 				row.on = value != 0;
 				row.value = row.on ? Tr("On") : Tr("Off");
 			}
+			else if (setting.kind == Kind::Address)
+			{
+				// typed in (ChangePorpoise): the address, or Automatic
+				row.kind = Row::Kind::Action;
+				const auto it = m_porpoise.side.find(setting.key);
+				row.value = it == m_porpoise.side.end() || it->second.empty() ? std::string(Tr("Automatic")) : it->second;
+			}
 			else if (setting.kind == Kind::Border)
 			{
 				row.kind = Row::Kind::Choice;
@@ -1478,6 +1496,38 @@ namespace ps5shell
 			Row opens = row;
 			opens.opens = "porpoise-textures";
 			OpenSubPage(opens);
+			return false;
+		}
+		if (setting->kind == Kind::Address)
+		{
+			if (!cross)
+				return false;
+			const std::string key = setting->key;
+			const auto it = m_porpoise.side.find(key);
+			OpenTextKeyboard(row.label, it != m_porpoise.side.end() ? it->second : std::string(), 15, false, [this, key](const std::string& typed) {
+				// four numbers to 255 with dots between, as Porpoise takes one; nothing is Automatic
+				int parts[4] = {}, read = 0;
+				char after = 0;
+				const bool address = std::sscanf(typed.c_str(), "%d.%d.%d.%d%n%c", &parts[0], &parts[1], &parts[2], &parts[3], &read, &after) == 4 &&
+					read == (int)typed.size() && std::all_of(std::begin(parts), std::end(parts), [](int part) { return part >= 0 && part <= 255; }) &&
+					typed.find_first_not_of("0123456789.") == std::string::npos;
+				if (!typed.empty() && !address)
+				{
+					m_feedback.Play(ui::Cue::Denied);
+					// tr: the DNS server typed for Wii games online was not an address
+					Toast(Tr("That isn't an address. Type one like 192.168.1.2, or delete it all for Automatic."));
+					return;
+				}
+				// as Porpoise's own: an address is a custom server, on; none, off
+				std::string error;
+				if (!ps5porpoise::Write(ps5porpoise::SettingsFile(), {{key, typed}, {"online_custom", typed.empty() ? "0" : "1"}}, error))
+				{
+					m_feedback.Play(ui::Cue::Denied);
+					Toast(TrF("Porpoise's settings could not be saved: {0}", error));
+					return;
+				}
+				m_porpoise.read = false;
+			});
 			return false;
 		}
 		if (setting->kind == Kind::Toggle)
