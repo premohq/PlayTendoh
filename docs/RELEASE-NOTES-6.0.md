@@ -1,10 +1,10 @@
-# Playtendoh 6.0: what's new
+# Playtendeux 6.0: what's new
 
 Everything since 5.1.0 (28 October 2026).
 
 ## A new name and a new look
 
-- **Playtendoh:** the app's new name, now that it plays far more than the Wii U, 3DS, DS and Switch. Its
+- **Playtendeux:** the app's new name, now that it plays far more than the Wii U, 3DS, DS and Switch. Its
   mark is every console's controller in a ring, on the PS5's home screen and at the launcher's top left.
 - **Every console its own look:** its colour, its controller, its motif and its backdrop. The consoles'
   marks are RetroArch's XMB Monochrome icons.
@@ -30,7 +30,7 @@ Everything since 5.1.0 (28 October 2026).
 - **The Timeline** (touchpad click): every console's games on one shelf, oldest to newest, each as its
   cartridge, card, disc or case.
 - **EmulationStation (ES-DE)** as a third launcher. It downloads when you pick it, and its games play in
-  Playtendoh. Hold L1 as the app starts to get Playtendoh's own launcher back.
+  Playtendeux. Hold L1 as the app starts to get Playtendeux's own launcher back.
 - The first start asks which one you want; **Settings > Launcher > Layout** changes it.
 
 ## 21 systems
@@ -40,7 +40,7 @@ New sides, each with its own settings, saves and in-game menu:
 - **Switch 2** (experimental), on EglantinePS5 with Lichii's core, using your own keys and firmware, from
   JMU Technologies (#109). NUP
   games are found too, and the side has its own folders for games, updates, DLC, keys and firmware.
-- **GameCube and Wii** on Porpoise X (Dolphin), with Playtendoh's in-game menu.
+- **GameCube and Wii** on Porpoise X (Dolphin), with Playtendeux's in-game menu.
 - **Nintendo 64, NES, Famicom Disk System, VS. System, Super Nintendo, Satellaview, Game Boy, Game Boy
   Color, Game Boy Advance, Super Game Boy, Virtual Boy, Pokémon mini and Game & Watch** on libretro cores
   inside the app.
@@ -71,7 +71,7 @@ New sides, each with its own settings, saves and in-game menu:
 
 ## GameCube and Wii (Phononenom's beta, #114)
 
-- Porpoise's in-game menu as Playtendoh's sheet.
+- Porpoise's in-game menu as Playtendeux's sheet.
 - Controls by player, with button layouts; any player in any port; each GBA's own page.
 - Memory cards and saves per game; a game's setups, cheats and patches; Auto Boost.
 - A Wii game's banner and title screen in the launcher.
@@ -88,7 +88,7 @@ New sides, each with its own settings, saves and in-game menu:
 
 ## Reports, if you say yes
 
-- Asked once: when a game ends, Playtendoh sends a short report (the game, how it ran, its settings, the
+- Asked once: when a game ends, Playtendeux sends a short report (the game, how it ran, its settings, the
   emulator's own log lines, the PS5's firmware and model, nothing about you). Never while you play.
 - They fill the **compatibility list** on the website, rebuilt every day. **Settings > Online** turns
   reports off.
@@ -116,7 +116,7 @@ New sides, each with its own settings, saves and in-game menu:
 
 ## Switch 2
 
-- Playtendoh's loading screen, performance overlay and in-game menu, as on the Switch side.
+- Playtendeux's loading screen, performance overlay and in-game menu, as on the Switch side.
 - A game's own performance switches, overlay and stick deadzone reach Lichii (#112).
 - The Switch 2 side starts from the GPU settings EglantinePS5 tests its games with (fast GPU on,
   reactive flushing off).
