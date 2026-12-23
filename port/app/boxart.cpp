@@ -2,6 +2,7 @@
 #include "boxart.h"
 #include "banner_compose.h"
 #include "paths.h"
+#include "thumbnails.h"
 #include "../ps5/log.h"
 #include "../ps5/curl_socket.h"
 #include "../ps5/net.h"
@@ -448,7 +449,7 @@ namespace ps5boxart
 
 	namespace
 	{
-		constexpr const char* kTitlesHost = "thumbnails.libretro.com";
+		constexpr const char* kTitlesHost = ps5thumbnails::kServer;
 		std::mutex s_titleMutex;
 		std::deque<std::pair<bool, std::string>> s_titleQueue; // under s_titleMutex
 		std::set<std::string> s_titleSeen;					   // under s_titleMutex: asked for in this run
@@ -460,6 +461,18 @@ namespace ps5boxart
 			std::error_code ec;
 			const auto when = fs::last_write_time(path, ec);
 			return !ec && fs::file_time_type::clock::now() - when < kNoneAgain;
+		}
+
+		// A libretro picture's "none here" marker, written since GitHub's copy is asked too (thumbnails.h): one from
+		// before, when libretro's server had emptied (December 2026), is asked for again
+		constexpr const char* kLibretroMissed = "matched, GitHub's too";
+		bool LibretroMissedRecently(const std::string& path)
+		{
+			if (!RecentMarker(path))
+				return false;
+			std::string line;
+			std::getline(std::ifstream(path), line);
+			return line == kLibretroMissed;
 		}
 
 		// As libretro's thumbnails name theirs
@@ -548,8 +561,8 @@ namespace ps5boxart
 		void TitleWorker()
 		{
 			curl_global_init(CURL_GLOBAL_DEFAULT);
-			curl_slist* const resolved = ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(nullptr, kTitlesHost, 80), kTitlesHost, 443),
-				"www.steamgriddb.com", 443), "cdn2.steamgriddb.com", 443);
+			curl_slist* const resolved = ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(nullptr, kTitlesHost, 80),
+				kTitlesHost, 443), ps5thumbnails::kRaw, 443), "www.steamgriddb.com", 443), "cdn2.steamgriddb.com", 443);
 			static curl_slist* const headers = ps5curl::Headers();
 			CURL* const curl = curl_easy_init();
 			if (curl)
@@ -591,15 +604,17 @@ namespace ps5boxart
 				char* const escaped = curl_easy_escape(curl, TitleFileName(item.second).c_str(), 0);
 				if (!escaped)
 					continue;
-				const std::string url = fmt::format("http://{}/Nintendo%20-%20{}/Named_Titles/{}.png", kTitlesHost, item.first ? "Wii" : "GameCube", escaped);
+				const std::string file = escaped, folder = fmt::format("Nintendo - {}", item.first ? "Wii" : "GameCube");
 				curl_free(escaped);
 				std::error_code ec;
 				fs::create_directories(fs::path(base).parent_path(), ec);
 				std::vector<uint8_t> data, rgba;
 				int width = 0, height = 0;
-				const long status = Get(curl, url, data);
+				long status = Get(curl, fmt::format("http://{}/Nintendo%20-%20{}/Named_Titles/{}.png", kTitlesHost, item.first ? "Wii" : "GameCube", file), data);
+				if (status != 200) // none on libretro's server: GitHub's copy, which it is behind
+					status = Get(curl, ps5thumbnails::RawUrl(folder, "Named_Titles", file), data);
 				if (status == 404 || status == 410)
-					std::ofstream(base + ".none").put('\n'); // asked for again after a while, as a cover is
+					std::ofstream(base + ".none") << kLibretroMissed << '\n'; // asked for again after a while, as a cover is
 				else if (status == 200 && DecodePng(data, rgba, width, height) && width > 0 && height > 0)
 				{
 					if (WriteTga(base + ".tga", ComposeBanner(rgba, width, height), kBannerWidth, kBannerHeight))
@@ -655,7 +670,7 @@ namespace ps5boxart
 			const std::string base = TitleBase(item.second);
 			if (!s_titleSeen.insert(item.second).second || fs::exists(base + ".hero.tga", ec))
 				continue;
-			const bool noTitle = fs::exists(base + ".tga", ec) || RecentMarker(base + ".none");
+			const bool noTitle = fs::exists(base + ".tga", ec) || LibretroMissedRecently(base + ".none");
 			if (noTitle && SteamGridKey().empty())
 				continue;
 			s_titleQueue.push_back(item);
@@ -682,17 +697,10 @@ namespace ps5boxart
 			return fmt::format("{}/boxart/retro/{}/{}", ps5paths::Covers(), TitleFileName(system), TitleFileName(name));
 		}
 
-		// A cover libretro had none of, by the file's name or the best of its names ("matched", written since 6.0
-		// matches names): a marker from before, written on the file's name alone, is asked for again
-		constexpr const char* kRetroMissed = "matched";
-		bool RetroMissedRecently(const std::string& base)
-		{
-			if (!RecentMarker(base + ".none"))
-				return false;
-			std::string line;
-			std::getline(std::ifstream(base + ".none"), line);
-			return line == kRetroMissed;
-		}
+		// A cover libretro had none of, by the file's name or the best of its names, on its server or GitHub's copy:
+		// a marker from before (written on the file's name alone, before 6.0 matched names; or while the server
+		// was empty) is asked for again
+		bool RetroMissedRecently(const std::string& base) { return LibretroMissedRecently(base + ".none"); }
 
 		// A title as names are matched: lower case, what is in brackets left out (regions, revisions), letters
 		// and digits only, in words, without the words names add or leave out ("the", "version")
@@ -772,8 +780,8 @@ namespace ps5boxart
 			return score;
 		}
 
-		// libretro's names in a console's folder (its Named_Boxarts listing), kept beside its covers for two
-		// weeks. Read on the worker's thread only
+		// libretro's names in a console's folder (its Named_Boxarts listing; GitHub's, when the server lists none),
+		// kept beside its covers for two weeks. Read on the worker's thread only
 		std::map<std::string, std::vector<std::string>> s_retroIndex;
 		const std::vector<std::string>& RetroIndex(CURL* curl, const std::string& system)
 		{
@@ -795,10 +803,8 @@ namespace ps5boxart
 			std::vector<uint8_t> page;
 			const long status = folder ? Get(curl, fmt::format("http://{}/{}/Named_Boxarts/", kTitlesHost, folder), page) : -1;
 			curl_free(folder);
-			if (status != 200)
-				return names;
 			// an index page: each picture a link to "<its name>.png", escaped
-			const std::string text(page.begin(), page.end());
+			const std::string text = status == 200 ? std::string(page.begin(), page.end()) : std::string();
 			for (size_t at = 0; (at = text.find("href=\"", at)) != std::string::npos;)
 			{
 				at += 6;
@@ -816,6 +822,17 @@ namespace ps5boxart
 					}
 				}
 				at = end;
+			}
+			// none listed (the server emptied in December 2026): GitHub's copy's, the folder's names from its top one
+			if (names.empty())
+			{
+				std::vector<uint8_t> top, list;
+				if (Get(curl, ps5thumbnails::TopUrl(system), top) == 200)
+					if (const std::string kind = ps5thumbnails::KindUrl(system, std::string(top.begin(), top.end()), "Named_Boxarts");
+						!kind.empty() && Get(curl, kind, list) == 200)
+						names = ps5thumbnails::Names(std::string(list.begin(), list.end()));
+				if (names.empty())
+					return names;
 			}
 			std::error_code ec;
 			fs::create_directories(fs::path(file).parent_path(), ec);
@@ -859,7 +876,8 @@ namespace ps5boxart
 		void RetroWorker()
 		{
 			curl_global_init(CURL_GLOBAL_DEFAULT);
-			curl_slist* const resolved = ps5net::AddResolve(ps5net::AddResolve(nullptr, kTitlesHost, 80), kTitlesHost, 443);
+			curl_slist* const resolved = ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(ps5net::AddResolve(nullptr, kTitlesHost, 80), kTitlesHost, 443),
+				ps5thumbnails::kRaw, 443), ps5thumbnails::kApi, 443);
 			static curl_slist* const headers = ps5curl::Headers();
 			CURL* const curl = curl_easy_init();
 			if (curl)
@@ -869,6 +887,27 @@ namespace ps5boxart
 				if (resolved)
 					curl_easy_setopt(curl, CURLOPT_RESOLVE, resolved);
 			}
+			// a cover from libretro's server, else GitHub's copy; once GitHub had one the server had not, GitHub
+			// alone for the rest of the run
+			bool serverBehind = false;
+			const auto cover = [&](const std::string& system, const std::string& name, std::vector<uint8_t>& data) {
+				char* const folder = curl_easy_escape(curl, system.c_str(), 0);
+				char* const file = curl_easy_escape(curl, TitleFileName(name).c_str(), 0);
+				long status = -1;
+				if (folder && file)
+				{
+					if (!serverBehind)
+						status = Get(curl, fmt::format("http://{}/{}/Named_Boxarts/{}.png", kTitlesHost, folder, file), data);
+					if (status != 200)
+					{
+						status = Get(curl, ps5thumbnails::RawUrl(system, "Named_Boxarts", file), data);
+						serverBehind = serverBehind || status == 200;
+					}
+				}
+				curl_free(folder);
+				curl_free(file);
+				return status;
+			};
 			int fetched = 0, missing = 0;
 			for (;;)
 			{
@@ -886,38 +925,24 @@ namespace ps5boxart
 				const std::string base = RetroBase(item.first, item.second);
 				std::error_code ec;
 				fs::create_directories(fs::path(base).parent_path(), ec);
-				char* const folder = curl_easy_escape(curl, item.first.c_str(), 0);
-				char* const file = curl_easy_escape(curl, TitleFileName(item.second).c_str(), 0);
-				if (!folder || !file)
-				{
-					curl_free(folder);
-					curl_free(file);
-					continue;
-				}
-				const std::string url = fmt::format("http://{}/{}/Named_Boxarts/{}.png", kTitlesHost, folder, file);
-				curl_free(folder);
-				curl_free(file);
 				std::vector<uint8_t> data, rgba;
 				int width = 0, height = 0;
-				long status = Get(curl, url, data);
+				long status = cover(item.first, item.second, data);
 				// no picture by the file's own name (a name of the player's: "Pokemon Fire Red"): the one whose
 				// name in libretro's list fits it ("Pokemon - FireRed Version (USA, Europe)")
 				if (status == 404 || status == 410)
 					if (const auto [matchFolder, match] = RetroMatch(curl, item.first, item.second); !match.empty())
 					{
-						char* const otherFolder = curl_easy_escape(curl, matchFolder.c_str(), 0);
-						char* const otherFile = curl_easy_escape(curl, TitleFileName(match).c_str(), 0);
-						if (otherFolder && otherFile)
-						{
-							status = Get(curl, fmt::format("http://{}/{}/Named_Boxarts/{}.png", kTitlesHost, otherFolder, otherFile), data);
-							ps5log::Line("[boxart] {}: {} for {}", matchFolder, match, item.second);
-						}
-						curl_free(otherFolder);
-						curl_free(otherFile);
+						status = cover(matchFolder, match, data);
+						ps5log::Line("[boxart] {}: {} for {}", matchFolder, match, item.second);
 					}
-				if (status == 404 || status == 410)
+				// "none" only when the folder's names were there to match it against: without them (GitHub's 60 asks an
+				// hour spent, no answer) it is asked for at the next start, not two weeks on
+				if ((status == 404 || status == 410) && RetroIndex(curl, item.first).empty())
+					ps5log::Line("[boxart] {} / {}: no names to match it against; next start", item.first, item.second);
+				else if (status == 404 || status == 410)
 				{
-					std::ofstream(base + ".none") << kRetroMissed << '\n'; // asked for again after a while
+					std::ofstream(base + ".none") << kLibretroMissed << '\n'; // asked for again after a while
 					missing++;
 				}
 				else if (status == 200 && DecodePng(data, rgba, width, height) && width > 0 && height > 0)

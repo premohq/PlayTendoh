@@ -129,6 +129,7 @@ add_library(CemuPS5 STATIC
 	app/cheats.h
 	app/shots.cpp
 	app/boxart.h
+	app/thumbnails.h
 	app/catalog.cpp
 	app/catalog.h
 	app/reports.cpp

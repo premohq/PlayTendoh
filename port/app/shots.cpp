@@ -3,6 +3,7 @@
 #include "shots.h"
 
 #include "paths.h"
+#include "thumbnails.h"
 #include "../ps5/curl_socket.h"
 #include "../ps5/log.h"
 #include "../ps5/net.h"
@@ -40,7 +41,7 @@ namespace ps5shots
 {
 	namespace
 	{
-		constexpr const char* kLibretro = "thumbnails.libretro.com";
+		constexpr const char* kLibretro = ps5thumbnails::kServer;
 		constexpr const char* kEshop = "img-eshop.cdn.nintendo.net";
 		constexpr size_t kMost = 12 * 1024 * 1024; // a picture, or the longest folder's list (the NES's)
 
@@ -162,38 +163,68 @@ namespace ps5shots
 			return fmt::format("https://{}/{}/Named_Snaps/{}", kLibretro, Escape(curl, folder), name.empty() ? "" : Escape(curl, name) + ".png");
 		}
 
-		// a folder's names, from its list, fetched once and kept beside its pictures
+		// a folder's names, from its list (the server's page, else GitHub's names, one a line), fetched once and kept
+		// beside its pictures; a kept page that names none (the server's, emptied in December 2026) is asked again
 		const std::vector<std::string>& Names(CURL* curl, const std::string& folder)
 		{
 			static std::map<std::string, std::vector<std::string>> lists;
 			if (const auto known = lists.find(folder); known != lists.end())
 				return known->second;
+			std::vector<std::string>& names = lists[folder];
 			const std::string file = fmt::format("{}/snaps/{}/list.html", ps5paths::Covers(), folder);
-			std::string page;
+			const std::string github = fmt::format("{}/snaps/{}/list.txt", ps5paths::Covers(), folder);
+			{
+				std::ifstream in(github);
+				for (std::string line; std::getline(in, line);)
+					if (!line.empty())
+						names.push_back(line);
+				if (!names.empty())
+					return names;
+			}
+			const auto read = [&](const std::string& page) {
+				static constexpr std::string_view kHref = "href=\"";
+				for (size_t at = page.find(kHref); at != std::string::npos; at = page.find(kHref, at + 1))
+				{
+					const size_t start = at + kHref.size(), end = page.find('"', start);
+					if (end == std::string::npos || end - start < 5 || page.compare(end - 4, 4, ".png") != 0)
+						continue;
+					int size = 0;
+					char* plain = curl_easy_unescape(curl, page.c_str() + start, (int)(end - start - 4), &size);
+					if (plain)
+						names.emplace_back(plain, (size_t)size);
+					curl_free(plain);
+				}
+			};
 			{
 				std::ifstream in(file, std::ios::binary);
 				std::stringstream text;
 				text << in.rdbuf();
-				page = text.str();
+				read(text.str());
 			}
-			if (page.empty() && Get(curl, Url(curl, folder, ""), page) == 200)
+			std::error_code ec;
+			std::string page;
+			if (names.empty() && Get(curl, Url(curl, folder, ""), page) == 200)
 			{
-				std::error_code ec;
-				fs::create_directories(fs::path(file).parent_path(), ec);
-				std::ofstream(file, std::ios::binary).write(page.data(), (std::streamsize)page.size());
+				read(page);
+				if (!names.empty())
+				{
+					fs::create_directories(fs::path(file).parent_path(), ec);
+					std::ofstream(file, std::ios::binary).write(page.data(), (std::streamsize)page.size());
+				}
 			}
-			std::vector<std::string>& names = lists[folder];
-			static constexpr std::string_view kHref = "href=\"";
-			for (size_t at = page.find(kHref); at != std::string::npos; at = page.find(kHref, at + 1))
+			if (names.empty())
 			{
-				const size_t start = at + kHref.size(), end = page.find('"', start);
-				if (end == std::string::npos || end - start < 5 || page.compare(end - 4, 4, ".png") != 0)
-					continue;
-				int size = 0;
-				char* plain = curl_easy_unescape(curl, page.c_str() + start, (int)(end - start - 4), &size);
-				if (plain)
-					names.emplace_back(plain, (size_t)size);
-				curl_free(plain);
+				std::string top, list;
+				if (Get(curl, ps5thumbnails::TopUrl(folder), top) == 200)
+					if (const std::string kind = ps5thumbnails::KindUrl(folder, top, "Named_Snaps"); !kind.empty() && Get(curl, kind, list) == 200)
+						names = ps5thumbnails::Names(list);
+				if (!names.empty())
+				{
+					fs::create_directories(fs::path(github).parent_path(), ec);
+					std::ofstream out(github, std::ios::trunc);
+					for (const std::string& name : names)
+						out << name << '\n';
+				}
 			}
 			return names;
 		}
@@ -275,7 +306,10 @@ namespace ps5shots
 			if (names.empty())
 				return -1; // its list did not come: tried again at the next start
 			const std::string name = Best(names, job);
-			return name.empty() ? 404 : Get(curl, Url(curl, job.folder, name), picture);
+			if (name.empty())
+				return 404;
+			const long status = Get(curl, Url(curl, job.folder, name), picture);
+			return status == 200 ? status : Get(curl, ps5thumbnails::RawUrl(job.folder, "Named_Snaps", Escape(curl, name)), picture); // GitHub's copy
 		}
 
 		void Work()
@@ -285,6 +319,7 @@ namespace ps5shots
 			// address on PS5-680 ("img-eshop.cdn.nintendo.net could not be found: 0x0"): their own names then
 			curl_slist* resolved = ps5net::AddResolve(ps5net::AddResolve(nullptr, kLibretro, 443), kEshop, 443,
 				{"star.cdn.nintendo.net.edgekey.net", "e10534.g.akamaiedge.net"});
+			resolved = ps5net::AddResolve(ps5net::AddResolve(resolved, ps5thumbnails::kRaw, 443), ps5thumbnails::kApi, 443); // GitHub's copy of libretro's
 			static curl_slist* const headers = ps5curl::Headers();
 			CURL* curl = curl_easy_init();
 			if (curl)
