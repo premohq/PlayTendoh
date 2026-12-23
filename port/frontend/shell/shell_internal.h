@@ -504,6 +504,7 @@ namespace ps5shell
 		void ConsoleBody(Canvas& canvas, bool cabinet, int tile, const Box& box); // the VS. System's cabinet, or the Satellaview's building
 		void ConsoleArt(Canvas& canvas, int tile, const Box& art, float radius, bool round = false); // a game's picture, in any of them
 		uint64_t ConsoleTileKey(int tile) const;	// and its focus's key
+		bool ConsoleTilesRead(); // the pictures the tiles a side opens on show are there, or have none (CoversRead)
 		std::string ConsoleFocusName() const;	// what has the focus, named: a game, a tool
 		void ConsoleNameOver(Canvas& canvas, const std::string& words, const Box& over, float alpha, float size = 32); // in the side's colour
 		void ConsoleToolsDraw(Canvas& canvas, bool named); // the dock's buttons, where the menu has them

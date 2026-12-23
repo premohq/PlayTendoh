@@ -946,7 +946,10 @@ namespace ps5shell
 	bool Shell::CoversRead()
 	{
 		// what a console opens on: Recently played's first covers and its list's (Orbit's row is the list), each
-		// read or with none to read (as its card would draw it: its 3D box, when on, else its box art)
+		// read or with none to read (as its card would draw it: its 3D box, when on, else its box art); the Console
+		// layout's tiles, its own pictures
+		if (ConsoleMenu())
+			return ConsoleTilesRead();
 		constexpr size_t kOpensOn = 8;
 		auto read = [&](const std::vector<int>& games) {
 			for (size_t i = 0; i < std::min(games.size(), kOpensOn); i++)

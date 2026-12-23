@@ -556,6 +556,7 @@ namespace ps5shell
 	void Shell::ConsoleMenuDraw(Canvas& canvas)
 	{
 		DrawBar(canvas, true);
+		const Turning turning(*this, canvas); // the rest is the console's: it goes and comes with it, as Classic's and Orbit's
 		{
 			std::string kicker, title, text;
 			std::vector<std::string> buttons;
@@ -619,6 +620,57 @@ namespace ps5shell
 	uint64_t Shell::ConsoleTileKey(int i) const
 	{
 		return i < ArticTiles() ? FocusKey("console-artic") : FocusKey(m_games[m_shelf[i - ArticTiles()]].entry.game.path.string(), (uint64_t)m_side + 1);
+	}
+
+	bool Shell::ConsoleTilesRead()
+	{
+		// The tiles a side opens on (its page of the game in focus, or as much of its lane as is seen), each with
+		// the picture it shows read, or none to read: its real disc or cartridge where it has come, else its own
+		// icon (not a shelf's boxes), else its box art, as ConsoleArt and DrawMedia draw them. An icon is looked
+		// for one game a frame (IconOf), so this is asked again each frame until they are all there
+		const Menu menu = MenuOf(m_side);
+		const int offset = ArticTiles(), total = (int)m_shelf.size() + offset, at = std::clamp(m_libraryIndex, 0, std::max(0, total - 1));
+		int first = 0, last = total;
+		if (Paged(menu))
+		{
+			const int page = GridOf(menu).Page();
+			first = at / page * page, last = first + page;
+		}
+		else
+		{
+			const Lane lane = LaneOf(menu, m_side);
+			const int inView = InView(lane), column = at / lane.rows, columns = (total + lane.rows - 1) / lane.rows;
+			const int from = lane.centred ? column - inView / 2 - 1 : std::clamp(column, 0, std::max(0, columns - inView));
+			first = from * lane.rows, last = (from + inView + (lane.centred ? 2 : 1)) * lane.rows;
+		}
+		const bool boxes = menu == Menu::Shelf && LookOf(m_side).body == Body::Media;
+		for (int i = std::max(first, offset); i < std::min(last, total); i++)
+		{
+			Game& game = m_games[m_shelf[i - offset]];
+			if (const std::string& real = RealMedia(m_side, game); !real.empty())
+			{
+				const ui::Picture& scan = m_images->Get(real);
+				if (scan.texture)
+					continue;
+				if (!scan.failed)
+					return false;
+			}
+			if (!boxes)
+			{
+				const std::string icon = IconOf(game);
+				if (!game.iconLooked)
+					return false;
+				const ui::Picture& own = icon.empty() ? Cover(game) : m_images->Get(icon);
+				if (own.texture)
+					continue;
+				if (!own.failed && !icon.empty())
+					return false;
+			}
+			const ui::Picture& cover = Cover(game);
+			if (!cover.texture && !cover.failed)
+				return false;
+		}
+		return true;
 	}
 
 	std::string Shell::ConsoleFocusName() const
