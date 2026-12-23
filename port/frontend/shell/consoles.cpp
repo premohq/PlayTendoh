@@ -267,8 +267,14 @@ namespace ps5shell
 		static constexpr std::string_view kDrawn[] = {"sgb", "satellaview", "vs", "ique", "n64dd"};
 		if (name.empty() || std::find(std::begin(kDrawn), std::end(kDrawn), name) != std::end(kDrawn) || m_consoleIcons.empty())
 			return nullptr;
-		const ui::Picture& picture = m_images->Get(m_consoleIcons + "/" + std::string(name) + (size < 48 ? "-small.png" : ".png"));
-		return picture.texture ? &picture : nullptr;
+		const std::string path = m_consoleIcons + "/" + std::string(name);
+		const ui::Picture& picture = m_images->Get(path + (size < 48 ? "-small.png" : ".png"));
+		if (picture.texture)
+			return &picture;
+		// the other size's while this one is read (a controller growing in the bar passes 48 as it opens): never the
+		// drawing, in its other colours, for a frame
+		const ui::Picture& other = m_images->Get(path + (size < 48 ? ".png" : "-small.png"));
+		return other.texture ? &other : nullptr;
 	}
 
 	void Shell::DrawMark(Canvas& canvas, float cx, float cy, float radius)

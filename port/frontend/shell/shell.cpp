@@ -2136,14 +2136,16 @@ namespace ps5shell
 				canvas.PopAlpha();
 				if (near > 0.01f)
 				{
+					// its name's room opens first and its name comes once it is all there, whole, never cut by the
+					// room's edge or over the next one's controller; going, the name goes before the room closes
 					// tr: the Timeline's name in the console lists
 					const ui::TextBlock name = m_fonts.Layout(nameStyle, timeline ? std::string(Tr("Timeline")) : SystemName(BarSide(which)), end - left - kOpen - kWords, 1);
-					next += (kOpen - kQuiet + kWords + name.width + kAfter) * near;
-					canvas.PushClip({box.Right(), y - 20, std::max(0.0f, next - 8 - box.Right()), h + 40});
-					canvas.PushAlpha(near * near);
+					constexpr float kRoomFirst = 0.6f; // of the step: its room, then its name
+					const float room = ui::ease::CubicOut(std::min(1.0f, near / kRoomFirst)), words = std::clamp((near - kRoomFirst) / (1 - kRoomFirst), 0.0f, 1.0f);
+					next += (kOpen - kQuiet + kWords + name.width + kAfter) * room;
+					canvas.PushAlpha(words * words);
 					canvas.Text(name, box.Right() + kWords, y + (h - name.height) * 0.5f, kText);
 					canvas.PopAlpha();
-					canvas.PopClip();
 					if (m_onBar && m_barFocus == which)
 						Focus({left - 16, y, kOpen + kWords + name.width + 16 + 24, h}, h / 2);
 				}
