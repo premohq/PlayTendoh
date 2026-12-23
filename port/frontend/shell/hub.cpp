@@ -257,7 +257,7 @@ namespace ps5shell
 		canvas.PushOffset(0, (1 - Enter(3)) * 24);
 		const float aboutTop = std::max(kAboutTop, ay + 72 + 52);
 		// tr: the heading over a game's description
-		canvas.Text(Style(kOverlineStyle), x, aboutTop - 34, TrC("game", "About"), Secondary(), kAboutWidth, 1);
+		canvas.Text(Style(kOverlineStyle), x, aboutTop - 34, TrC("game", "About"), Kicker(), kAboutWidth, 1);
 		std::string synopsis = game.known ? game.info.synopsis : std::string();
 		// (a Switch game has no ID on its box in its files: GameTDB finds it by its name, or does not)
 		if (synopsis.empty())

@@ -174,7 +174,7 @@ namespace ps5shell
 
 		// what this is
 		canvas.PushAlpha(Enter(0));
-		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendeux {0}", ps5update::Readable(PS5CEMU_VERSION)), Secondary(), 1100, 1);
+		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendeux {0}", ps5update::Readable(PS5CEMU_VERSION)), Kicker(), 1100, 1);
 		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("New in this version"), kText, 1100, 1);
 		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 194, Tr("A few new options to set up. They're also in Settings."), Secondary(), 1100, 1);
 		canvas.PopAlpha();
@@ -216,7 +216,7 @@ namespace ps5shell
 		canvas.PushClip(aside, kRadiusSheet);
 		float y = aside.y + kAsidePad;
 		const float ax = aside.x + kAsidePad;
-		canvas.Text(Style(kOverlineStyle), ax, y, Tr("This row"), Secondary(), inner, 1);
+		canvas.Text(Style(kOverlineStyle), ax, y, Tr("This row"), Kicker(), inner, 1);
 		y += 18 + 10;
 		canvas.Text(heading, ax, y, kText);
 		y += heading.height + 14;

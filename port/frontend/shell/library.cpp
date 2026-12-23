@@ -292,7 +292,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(1));
 		// beside Orbit's dial, under the console's name
 		const Box card{Orbit() ? 680.0f : kSafeX, Orbit() ? 340.0f : 300.0f, 1100, 520};
-		canvas.Text(Style(kOverlineStyle), card.x, card.y, kicker, Secondary());
+		canvas.Text(Style(kOverlineStyle), card.x, card.y, kicker, Kicker());
 		const ui::TextBlock titleBlock = canvas.Text(Style(kDisplayStyle), card.x, card.y + 36, title, kText, card.w, 2);
 		const ui::TextBlock textBlock = canvas.Text(Style(kBodyStyle), card.x, card.y + 56 + titleBlock.height, text, Secondary(), 960, 5);
 		float x = card.x;

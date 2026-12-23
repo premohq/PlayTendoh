@@ -708,7 +708,7 @@ namespace ps5shell
 
 		// what this is, and in one line whether anything needs you (6.0: no bar, no count of every check)
 		canvas.PushAlpha(Enter(0));
-		canvas.Text(Style(kOverlineStyle), kSafeX, 92, m_setupFirst ? Tr("Welcome to Playtendeux") : Tr("Help"), Secondary(), 1100, 1);
+		canvas.Text(Style(kOverlineStyle), kSafeX, 92, m_setupFirst ? Tr("Welcome to Playtendeux") : Tr("Help"), Kicker(), 1100, 1);
 		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("Let’s check your setup"), kText, 1100, 1);
 		const int needs = (int)std::count_if(m_checks.begin(), m_checks.end(), [](const Check& check) { return check.state == 1; });
 		{
@@ -875,7 +875,7 @@ namespace ps5shell
 		Glass(canvas, aside, kRadiusSheet, m_settings.ui.highContrast ? kInk2 : ui::SetAlpha(kInk1, 0.80f));
 		float y = aside.y + kAsidePad;
 		const float ax = aside.x + kAsidePad;
-		canvas.Text(Style(kOverlineStyle), ax, y, check.title, Secondary(), inner, 1);
+		canvas.Text(Style(kOverlineStyle), ax, y, check.title, Kicker(), inner, 1);
 		y += 18 + 10;
 		canvas.Text(heading, ax, y, kText);
 		y += heading.height + 14;

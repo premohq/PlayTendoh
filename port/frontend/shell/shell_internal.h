@@ -405,6 +405,7 @@ namespace ps5shell
 		ui::TextStyle Style(ui::TextStyle style) const; // larger text, when asked for
 		uint32_t Secondary() const;	 // text at 70 %, or full in high contrast
 		uint32_t Tertiary() const;
+		uint32_t Kicker() const;	 // a small heading over a page or a card: the side's colour, or as text in high contrast
 		uint32_t Surface() const;	 // glass, or opaque in high contrast
 		uint32_t Surface2() const;
 		// the theme's text colour, faint: white over a dark theme, ink over a light one (for a track, a

@@ -104,7 +104,7 @@ namespace ps5shell
 	void Shell::DrawPageHeader(Canvas& canvas, const std::string& kicker, const std::string& title, const std::string& copy)
 	{
 		canvas.PushAlpha(Enter(0));
-		canvas.Text(Style(kOverlineStyle), kSafeX, 64, kicker, Secondary(), 1500, 1);
+		canvas.Text(Style(kOverlineStyle), kSafeX, 64, kicker, Kicker(), 1500, 1);
 		canvas.Text(Style(kTitleStyle), kSafeX, 94, title, kText, 1500, 1);
 		// on one line, a little smaller if need be; a longer language's on two smaller ones, in the same room
 		const ui::TextStyle one = Style({24, ui::Weight::Regular, 1.3f});
@@ -136,8 +136,8 @@ namespace ps5shell
 			// where in the list the rows shown are
 			const float track = box.h, thumb = std::max(40.0f, track * box.h / (count * rowHeight));
 			const float at = (track - thumb) * scroll / std::max(1.0f, count * rowHeight - box.h);
-			canvas.Rect({box.Right() + 18, box.y, 4, track}, 2, Wash(0.08f));
-			canvas.Rect({box.Right() + 18, box.y + at, 4, thumb}, 2, Wash(0.4f));
+			canvas.Rect({box.Right() + 19, box.y, 2, track}, 1, Wash(0.08f));
+			canvas.Rect({box.Right() + 18, box.y + at, 4, thumb}, 2, m_settings.ui.highContrast ? Wash(0.6f) : ui::SetAlpha(Accent(), 0.75f));
 		}
 	}
 
@@ -338,7 +338,7 @@ namespace ps5shell
 				const PackItem& item = m_packItems[i];
 				if (item.pack < 0)
 				{
-					canvas.Text(Style(kOverlineStyle), box.x + 8, box.y + 34, item.heading, Tertiary());
+					canvas.Text(Style(kOverlineStyle), box.x + 8, box.y + 34, item.heading, Kicker());
 					return;
 				}
 				const auto& pack = m_packs[item.pack];
@@ -360,7 +360,7 @@ namespace ps5shell
 		const float x = kDetailX + 40;
 		float y = kListTop + 26;
 		canvas.Text(Style(kOverlineStyle), x, y, pack->folder.empty() ? std::string(Tr("Graphic pack")) : Tr("Graphic pack") + std::string(" · ") + pack->folder,
-			Secondary(), kDetailWidth - 80, 1);
+			Kicker(), kDetailWidth - 80, 1);
 		y += 34;
 		const ui::TextBlock name = canvas.Text(Style(kHeadingStyle), x, y, pack->name, kText, kDetailWidth - 80, 2);
 		y += name.height + 10;
@@ -369,7 +369,7 @@ namespace ps5shell
 		y += description.height + 30;
 		const int choices = (int)pack->choices.size();
 		canvas.Text(Style(kOverlineStyle), x, y, choices == 0 ? Tr("No presets") : pack->enabled ? Tr("Presets") : Tr("Presets · choosing one turns it on"),
-			Tertiary(), kDetailWidth - 80, 1);
+			Kicker(), kDetailWidth - 80, 1);
 		y += 34;
 		m_presetSelected = std::clamp(m_presetSelected, 0, std::max(0, choices - 1));
 		DrawList(canvas, {x, y, kDetailWidth - 80, kListBottom - 20 - y}, choices, m_presetSelected, m_listScroll2.value, 84,
@@ -682,7 +682,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(2));
 		const Box panel{kDetailX, kListTop, kDetailWidth, 420};
 		Panel(canvas, panel, kRadiusSheet);
-		canvas.Text(Style(kOverlineStyle), panel.x + 36, panel.y + 32, Tr("Players"), Tertiary(), panel.w - 72, 1);
+		canvas.Text(Style(kOverlineStyle), panel.x + 36, panel.y + 32, Tr("Players"), Kicker(), panel.w - 72, 1);
 		for (int player = 0; player < ps5pad::kMaxPlayers; player++)
 		{
 			const auto other = ps5emu::GetPlayerControls(player);
@@ -975,7 +975,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(2));
 		const Box panel{kDetailX, kListTop - 10, kDetailWidth, 520};
 		Panel(canvas, panel, kRadiusSheet);
-		canvas.Text(Style(kOverlineStyle), panel.x + 40, panel.y + 36, Tr("This button"), Tertiary(), panel.w - 80, 1);
+		canvas.Text(Style(kOverlineStyle), panel.x + 40, panel.y + 36, Tr("This button"), Kicker(), panel.w - 80, 1);
 		canvas.Text(Style(kTitleStyle), panel.x + 40, panel.y + 66, ButtonName(mapping.button), kText, panel.w - 80, 1);
 		const Box input{panel.x + 40, panel.y + 140, panel.w - 80, 110};
 		canvas.Rect(input, kRadiusCard, m_capture.active ? ui::SetAlpha(Accent(), 0.18f) : Wash(0.07f));
@@ -1697,7 +1697,7 @@ namespace ps5shell
 		const ui::TextBlock help = m_fonts.Layout(Style({24, ui::Weight::Regular, 1.45f}), items[m_articRow].help, kDetailWidth - 80, 14);
 		const Box panel{kDetailX, kListTop - 10, kDetailWidth, help.height + 130};
 		Panel(canvas, panel, kRadiusSheet);
-		canvas.Text(Style(kOverlineStyle), panel.x + 40, panel.y + 36, items[m_articRow].name, Tertiary(), panel.w - 80, 1);
+		canvas.Text(Style(kOverlineStyle), panel.x + 40, panel.y + 36, items[m_articRow].name, Kicker(), panel.w - 80, 1);
 		canvas.Text(help, panel.x + 40, panel.y + 76, Secondary());
 		canvas.PopAlpha();
 	}

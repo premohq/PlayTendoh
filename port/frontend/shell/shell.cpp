@@ -2408,10 +2408,15 @@ namespace ps5shell
 		const ui::TextStyle style = Style({24, ui::Weight::Medium, 1.0f});
 		float x = 1920 - kSafeX;
 		const float y = 1080 - kHintsBottom - 30;
+		bool first = true;
 		for (auto it = hints.rbegin(); it != hints.rend(); ++it)
 		{
 			if (it->text.empty())
 				continue; // a hint with nothing to say (the touchpad's, with one side shown)
+			// between two hints, a small dot in the gap
+			if (!first)
+				canvas.Rect({x + 15, y + 13, 4, 4}, 2, ui::SetAlpha(ink, 0.35f));
+			first = false;
 			const ui::TextBlock text = m_fonts.Layout(style, it->text);
 			x -= text.width;
 			canvas.Text(text, x, y + 15 - text.height * 0.5f, ink);
@@ -2427,7 +2432,7 @@ namespace ps5shell
 				x -= width;
 				canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(ink, 0.22f));
 				canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, ink);
-				x -= 4;
+				x -= 34; // the same gap to the next hint as an icon's
 				continue;
 			}
 			if (it->key)
@@ -3353,7 +3358,7 @@ namespace ps5shell
 			canvas.PushAlpha(a);
 			canvas.PushOffset((1 - a) * 40, 0);
 			DrawSheet(canvas, sheet, a);
-			canvas.Text(Style(kOverlineStyle), sheet.x + 36, sheet.y + 34, m_picker.kicker, Secondary());
+			canvas.Text(Style(kOverlineStyle), sheet.x + 36, sheet.y + 34, m_picker.kicker, Kicker());
 			canvas.Text(Style(kHeadingStyle), sheet.x + 36, sheet.y + 60, m_picker.title, kText, sheet.w - 72, 1);
 			const int first = std::clamp(m_picker.selected - visible / 2, 0, std::max(0, count - visible));
 			m_picker.scroll.target = (float)first;
@@ -3558,7 +3563,7 @@ namespace ps5shell
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
-			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Playtendeux update"), Secondary(), sheet.w - 96, 1);
+			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Playtendeux update"), Kicker(), sheet.w - 96, 1);
 			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, title, kText, sheet.w - 96, 1);
 			ui::TextStyle body = Style(kBodyStyle);
 			body.tabular = true;
@@ -3607,7 +3612,7 @@ namespace ps5shell
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
-			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Game files"), Secondary(), sheet.w - 96, 1);
+			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Tr("Game files"), Kicker(), sheet.w - 96, 1);
 			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, Tr("Everything in one folder"), kText, sheet.w - 96, 1);
 			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140, text, Secondary(), sheet.w - 96, 8);
 			m_reorganize.choice = std::min<int>(m_reorganize.choice, std::max<int>(0, (int)choices.size() - 1));
@@ -3640,7 +3645,7 @@ namespace ps5shell
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 40);
 			DrawSheet(canvas, sheet, a);
-			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Is3ds() ? Tr("Starting the 3DS") : Tr("Getting ready"), Secondary(), sheet.w - 96, 1);
+			canvas.Text(Style(kOverlineStyle), sheet.x + 48, sheet.y + 44, Is3ds() ? Tr("Starting the 3DS") : Tr("Getting ready"), Kicker(), sheet.w - 96, 1);
 			canvas.Text(Style(kTitleStyle), sheet.x + 48, sheet.y + 72, m_unpack.name, kText, sheet.w - 96, 1);
 			canvas.Text(Style(kBodyStyle), sheet.x + 48, sheet.y + 140,
 				// tr: under a Switch game's name while it is copied from a network share, the first time it starts

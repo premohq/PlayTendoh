@@ -43,6 +43,11 @@ namespace ps5shell
 		return m_settings.ui.highContrast ? kText2 : kText3;
 	}
 
+	uint32_t Shell::Kicker() const
+	{
+		return m_settings.ui.highContrast ? Secondary() : Accent();
+	}
+
 	uint32_t Shell::Surface() const
 	{
 		return m_settings.ui.highContrast ? kInk2 : kGlass;
@@ -144,11 +149,13 @@ namespace ps5shell
 		}
 		else
 		{
-			// 6.0: a lens in the side's colour around what has the focus: a soft halo, its rim, and a thin bright
-			// edge inside it, as the light on liquid glass
+			// 6.0: a lens in the side's colour around what has the focus: a soft halo, its rim (lit from the top
+			// left, where the light falls), and a thin bright edge inside it, as the light on liquid glass
 			const uint32_t accent = m_ringAccent;
 			canvas.Glow(box.Inset(-2), radius + 2, 30, ui::SetAlpha(accent, LightGround() ? 0.30f : 0.38f));
-			canvas.Ring(box.Inset(-4), radius + 4, 3.5f, ui::SetAlpha(accent, 0.95f));
+			const Box rim = box.Inset(-4);
+			canvas.RingGradient(rim, radius + 4, 3.5f, ui::SetAlpha(ui::Mix(accent, 0xffffffff, LightGround() ? 0.18f : 0.32f), 0.95f),
+				ui::SetAlpha(accent, 0.95f), rim.x, rim.y, rim.Right(), rim.Bottom());
 			canvas.Ring(box.Inset(-0.5f), radius + 0.5f, 1.5f, ui::SetAlpha(0xffffffff, LightGround() ? 0.9f : 0.55f));
 		}
 	}
@@ -811,6 +818,14 @@ namespace ps5shell
 		canvas.Shadow(box, kRadiusSheet, 24, 60, ui::WithAlpha(0x99000000, appear));
 		// over the screen, blurred: thick enough for a sheet's words, thin enough to show what it is over
 		Glass(canvas, box, kRadiusSheet, m_settings.ui.highContrast ? kInk2 : ui::SetAlpha(kInk1, 0.62f));
+		// along its top, a line of the side's colour, brightest in the middle, as light caught on its edge
+		if (!m_settings.ui.highContrast)
+		{
+			const float half = box.w * 0.5f - kRadiusSheet;
+			const uint32_t lit = ui::WithAlpha(ui::SetAlpha(Accent(), 0.7f), appear), clear = ui::SetAlpha(lit, 0);
+			canvas.LinearGradient({box.x + kRadiusSheet, box.y, half, 2}, 1, clear, lit, box.x + kRadiusSheet, box.y, box.CentreX(), box.y);
+			canvas.LinearGradient({box.CentreX(), box.y, half, 2}, 1, lit, clear, box.CentreX(), box.y, box.Right() - kRadiusSheet, box.y);
+		}
 	}
 
 	void Shell::Scrim(Canvas& canvas, float alpha)

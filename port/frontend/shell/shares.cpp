@@ -539,7 +539,7 @@ namespace ps5shell
 		SharesPoll();
 		// the page's head, in the list's column: the sheet takes the right
 		canvas.PushAlpha(Enter(0));
-		canvas.Text(Style(kOverlineStyle), kSafeX, 64, Tr("Game files"), Secondary(), kListW, 1);
+		canvas.Text(Style(kOverlineStyle), kSafeX, 64, Tr("Game files"), Kicker(), kListW, 1);
 		canvas.Text(Style(kTitleStyle), kSafeX, 94, Tr("Network shares"), kText, kListW, 1);
 		canvas.Text(Style({24, ui::Weight::Regular, 1.4f}), kSafeX, 184,
 			Tr("Play games from a computer or NAS. Each share is a tab in the folder browser. Read only."), Secondary(), kListW, 3);

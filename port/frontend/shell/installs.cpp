@@ -496,7 +496,7 @@ namespace ps5shell
 		const Box aside{kAsideX, kTop, kAsideW, 560};
 		Panel(canvas, aside, kRadiusSheet);
 		float ay = aside.y + 36;
-		canvas.Text(Style(kOverlineStyle), aside.x + 36, ay, item.packed ? Tr("Runs from where it is") : Tr("To install"), Tertiary(), aside.w - 72, 1);
+		canvas.Text(Style(kOverlineStyle), aside.x + 36, ay, item.packed ? Tr("Runs from where it is") : Tr("To install"), Kicker(), aside.w - 72, 1);
 		ay += 34;
 		const int game = FindGame(item.baseTitleId);
 		const std::string title = (game >= 0 ? m_games[game].entry.game.name : !item.name.empty() ? item.name : Hex(item.baseTitleId)) + "\n" + WhatItIs(item);

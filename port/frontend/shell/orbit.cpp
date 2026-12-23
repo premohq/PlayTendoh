@@ -311,7 +311,7 @@ namespace ps5shell
 		// tr: Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
 		const std::string overline = m_orbitHome ? std::string(Tr("Home")) : TrF("Console {0} of {1}", place, sides);
 		const std::string name = m_orbitHome ? std::string(Tr("Continue")) : SystemName(m_side);
-		canvas.Text(Style(kOverlineStyle), x, 150, overline, Secondary(), width, 1);
+		canvas.Text(Style(kOverlineStyle), x, 150, overline, Kicker(), width, 1);
 		// the console as a heading: the dial says which it is, and the screen's largest words are the game's
 		const ui::TextBlock head = canvas.Text(Style(kTitleStyle), x, 178, name, kText, width, 1);
 		const float lineY = 178 + head.height + 10;

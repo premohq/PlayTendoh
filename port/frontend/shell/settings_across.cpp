@@ -482,7 +482,7 @@ namespace ps5shell
 			std::string head = InGameSettings() ? m_gameName : current.app ? TrF("{0} settings", "Playtendeux") : TrF("{0} settings", SystemName(m_side));
 			if (sub)
 				head += "  ›  " + current.title;
-			canvas.Text(Style(kOverlineStyle), hx, 150, head, Tertiary(), hw, 1);
+			canvas.Text(Style(kOverlineStyle), hx, 150, head, Kicker(), hw, 1);
 			canvas.Text(Style({24, ui::Weight::Regular, 1.4f}), hx, 184, sub ? m_subLine : current.subtitle, Secondary(), hw, 2);
 		}
 

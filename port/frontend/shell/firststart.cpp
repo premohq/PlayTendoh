@@ -854,7 +854,7 @@ namespace ps5shell
 		const Box aside{panel.Right() + 40, kTop, 1920 - kSafeX - panel.Right() - 40, 360};
 		Glass(canvas, aside, kRadiusSheet, Surface(), 0.7f);
 		const float ax = aside.x + 36, aw = aside.w - 72;
-		canvas.Text(Style(kOverlineStyle), ax, aside.y + 34, Tr("So far"), Secondary(), aw, 1);
+		canvas.Text(Style(kOverlineStyle), ax, aside.y + 34, Tr("So far"), Kicker(), aw, 1);
 		canvas.Text(Style({44, ui::Weight::Bold, 1.0f}), ax, aside.y + 72, ps5lang::Decimal(ps5discover::Looked(), 0), kText, aw, 1);
 		// tr: under a number: how many files and folders the look has seen so far
 		canvas.Text(Style({20, ui::Weight::Regular, 1.3f}), ax, aside.y + 132, Tr("files and folders looked at"), Secondary(), aw, 1);
@@ -947,7 +947,7 @@ namespace ps5shell
 		canvas.PushOffset((1 - Enter(2)) * slide, 0);
 		const Box games{kSafeX, kTop, 1000, 520};
 		Glass(canvas, games, kRadiusSheet, Surface(), 0.7f);
-		canvas.Text(Style(kOverlineStyle), games.x + 36, games.y + 34, Tr("Your games"), Secondary(), games.w - 72, 1);
+		canvas.Text(Style(kOverlineStyle), games.x + 36, games.y + 34, Tr("Your games"), Kicker(), games.w - 72, 1);
 		const bool looking = ps5discover::Busy();
 		if (found.empty())
 		{

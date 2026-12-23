@@ -1073,7 +1073,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(2));
 		const Box panel{kDetailX, kListTop, kDetailWidth, 420};
 		Panel(canvas, panel, kRadiusSheet);
-		canvas.Text(Style(kOverlineStyle), panel.x + 36, panel.y + 32, Tr("Players"), Tertiary(), panel.w - 72, 1);
+		canvas.Text(Style(kOverlineStyle), panel.x + 36, panel.y + 32, Tr("Players"), Kicker(), panel.w - 72, 1);
 		for (int player = 0; player < ps5pad::kMaxPlayers; player++)
 		{
 			const bool connected = player == 0 || ps5pad::IsConnected(player);

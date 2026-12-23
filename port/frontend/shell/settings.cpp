@@ -4396,7 +4396,7 @@ namespace ps5shell
 			// the pages the same on every system (Language, Launcher, Backups...): the app's own
 			const float cy = railTop + firstApp * step - m_railScroll.value;
 			canvas.Rect({rail.x + 30, cy + 8, railW - 60, 1}, 0, ui::SetAlpha(kText, light ? 0.14f : 0.12f));
-			canvas.Text(Style(kOverlineStyle), rail.x + 30, cy + 22, TrF("{0} settings", "Playtendeux"), Tertiary(), railW - 60, 1);
+			canvas.Text(Style(kOverlineStyle), rail.x + 30, cy + 22, TrF("{0} settings", "Playtendeux"), Kicker(), railW - 60, 1);
 		}
 		for (int i = 0; i < (int)pages.size(); i++)
 		{
