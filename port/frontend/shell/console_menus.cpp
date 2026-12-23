@@ -84,7 +84,7 @@ namespace ps5shell
 		constexpr float kPlayStrip = 40;   // the tile in focus: its frame's foot, under the picture, with Play
 		constexpr float kLift = 0.06f;	   // and how much larger it is
 		constexpr float kDotsY = 150, kDot = 12, kDotGap = 14, kDotOn = 40;
-		constexpr float kDockTop = 904, kDockHeight = 84, kDockButton = 64;
+		constexpr float kDockTop = 904, kDockHeight = 84, kDockButton = 84, kDockGlyph = 52; // a tool's place, and its glyph in it
 		constexpr float kArrow = 84;
 
 		// the Wii's: pages of channels four by three, and under them the bar with the clock and the tools
@@ -251,12 +251,29 @@ namespace ps5shell
 			return dock;
 		}
 
+		// a Wii U tool's colour, its own as the Wii U's were (the browser's blue, Miiverse's green, the eShop's
+		// yellow, the friend list's orange, TVii's red, the notifications' teal), the theme's (a light one has
+		// them deeper); Settings in the theme's words' colour, as its grey was
+		uint32_t WiiUToolInk(Tool tool)
+		{
+			switch (tool)
+			{
+			case Tool::Search: return kWiiu;
+			case Tool::Sort: return kNds;
+			case Tool::Surprise: return kN3ds;
+			case Tool::Collections: return kWarn;
+			case Tool::Updates: return kNx;
+			case Tool::Timeline: return kGood;
+			default: return kText;
+			}
+		}
+
 		Box DockShelf()
 		{
 			return {kGridLeft - 120, kDockTop, kGridWidth + 240, kDockHeight};
 		}
 
-		// the dock's button i of count: spread along the Wii U's shelf, as its were; at the ends of the Wii's
+		// the dock's button i of count: spread along the Wii U's foot, as its were; at the ends of the Wii's
 		// clock bar; along the foot of the 3DS's and the DS's bottom screen; else round, side by side under the
 		// games
 		Box ToolBox(Menu menu, int i, int count)
@@ -919,20 +936,31 @@ namespace ps5shell
 			bubble(focused < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[focused - offset]].entry.game.name, focusedFrame.CentreX(),
 				focusedFrame.y, focusedMix);
 
-		// the dock: a shelf of glass, its buttons spread along it, the one in focus named over it
+		// the dock: its tools standing on their own along the foot, each in a colour of its own, as the Wii U's
+		// were; the one in focus on a pane of glass and larger, named over it. With high contrast each has its
+		// pane and the theme's words' colour, so none is lost on the backdrop
 		canvas.PushAlpha(Enter(2));
-		Glass(canvas, DockShelf(), kDockHeight / 2, Surface());
+		const bool panes = m_settings.ui.highContrast;
 		for (int i = 0; i < (int)dock.size(); i++)
 		{
 			const bool on = i == m_consoleDock && !m_onBar;
 			const float mix = FocusMix(FocusKey("console-dock", (uint64_t)dock[i].tool + 1), on);
-			const float cx = ToolBox(Menu::WiiU, i, (int)dock.size()).CentreX();
-			const Box button = Box{cx - kDockButton / 2, kDockTop + (kDockHeight - kDockButton) / 2, kDockButton, kDockButton}.Scaled(1 + 0.08f * mix);
-			canvas.Rect(button, kRadiusCard, ui::Mix(Surface2(), ui::SetAlpha(accent, 0.9f), mix));
-			canvas.Draw(dock[i].icon, button.Inset(18), ui::Mix(kText, onAccent, mix));
+			const Box button = ToolBox(Menu::WiiU, i, (int)dock.size());
+			if (panes || mix > 0.01f)
+			{
+				canvas.PushAlpha(panes ? 1.0f : mix);
+				canvas.Shadow(button, kRadiusCard, 6, 18, 0x30000000);
+				Glass(canvas, button, kRadiusCard, Surface2());
+				canvas.PopAlpha();
+			}
+			const float grow = m_settings.ui.reduceMotion ? 0.0f : 0.12f * mix;
+			const Box glyph = button.Inset((kDockButton - kDockGlyph) / 2).Scaled(1 + grow);
+			if (!panes) // lifted off the ground a little, as the Wii U's were
+				canvas.Draw(dock[i].icon, {glyph.x, glyph.y + 3, glyph.w, glyph.h}, ui::SetAlpha(0xff000000, LightGround() ? 0.14f : 0.3f));
+			canvas.Draw(dock[i].icon, glyph, panes ? kText : WiiUToolInk(dock[i].tool));
 			if (on)
 				Focus(button, kRadiusCard);
-			bubble(dock[i].label, cx, button.y - 4, mix);
+			bubble(dock[i].label, button.CentreX(), button.y - 4, mix);
 		}
 		canvas.PopAlpha();
 	}
