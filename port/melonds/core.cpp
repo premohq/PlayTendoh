@@ -53,6 +53,7 @@
 #include <atomic>
 #include <cctype>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <deque>
@@ -274,6 +275,13 @@ namespace ps5melonds
 			return count;
 		}
 
+		// One of Settings > Emulator's options on the DS side, from low to high; -1 where none is chosen
+		int Chosen(const ps5settings::N3ds& settings, const char* key, int low, int high)
+		{
+			const auto found = settings.coreOptions.find(key);
+			return found == settings.coreOptions.end() ? -1 : std::clamp(std::atoi(found->second.c_str()), low, high);
+		}
+
 		// The firmware a DS game sees: a DS's own (firmware.bin) as it is, with the launcher's language;
 		// else one melonDS makes, with the PS5 user's name as the DS's
 		melonDS::Firmware MakeFirmware(const ps5settings::N3ds& settings, bool own, std::string& about)
@@ -307,6 +315,13 @@ namespace ps5melonds
 				user.Settings &= ~melonDS::Firmware::Language::Reserved;
 				user.Settings |= (melonDS::u16)language;
 			}
+			// and Settings > Emulator's, where chosen (port/frontend/shell/emulator_options.cpp): else the firmware's own
+			if (const int month = Chosen(settings, "Firmware.BirthdayMonth", 1, 12); month > 0)
+				user.BirthdayMonth = (melonDS::u8)month;
+			if (const int day = Chosen(settings, "Firmware.BirthdayDay", 1, 31); day > 0)
+				user.BirthdayDay = (melonDS::u8)day;
+			if (const int colour = Chosen(settings, "Firmware.FavouriteColour", 0, 15); colour >= 0)
+				user.FavoriteColor = (melonDS::u8)colour;
 			firmware.UpdateChecksums();
 			about = loaded ? "the DS's own firmware" : "melonDS's firmware";
 			return firmware;
@@ -1048,7 +1063,7 @@ namespace ps5melonds
 		}
 		s_nds = new melonDS::NDS(std::move(args), nullptr);
 		s_nds->Reset();
-		s_nds->SPI.GetPowerMan()->SetBatteryLevelOkay(true);
+		s_nds->SPI.GetPowerMan()->SetBatteryLevelOkay(Chosen(settings, "DS.Battery.LevelOkay", 0, 1) != 0); // full, unless Low is chosen
 		{
 			// the DS's clock is the PS5's
 			const std::time_t now = std::time(nullptr);

@@ -136,7 +136,8 @@ namespace ps5settings
 		std::string articAddress;	  // the last Artic Base server's IPv4 address, a 3DS on the network
 		int gameCount = -1;			  // the library's games when last looked for (the start screen's); -1: never
 		std::map<std::string, std::string> buttons; // 3DS button: DualSense input, where not the default
-		// a libretro side's core options (Settings > Emulator), key: value, where not the core's default
+		// a libretro side's core options (Settings > Emulator), key: value, where not the core's default; on
+		// the 3DS, DS, Switch and Switch 2, their emulator's (port/frontend/shell/emulator_options.cpp)
 		std::map<std::string, std::string> coreOptions;
 		std::string turbo;			  // the DualSense input that presses again and again while held (Controls > Turbo button); empty: none
 		uint64_t lastGame = 0;		  // title ID, or one made from the path
@@ -382,6 +383,9 @@ namespace ps5settings
 		// before it, so the GPU thread and the GPU overlap more at 4K, a frame later on screen. An
 		// experiment, 1 until the [perf] lines' waits show the previous frame is what the GPU thread waits on
 		int framesInFlight = 1;
+		// Settings > Emulator on the Wii U: Cemu's settings no other page has, key: value, where not Cemu's own
+		// (port/frontend/shell/emulator_options.cpp), as N3ds::coreOptions has the other sides'
+		std::map<std::string, std::string> cemuOptions;
 		int volume = 100;			  // the TV sound, in percent
 		int gameCount = -1;			  // the Wii U library's games when last looked for (the start screen's); -1: never
 		uint64_t lastGame = 0;		  // title ID

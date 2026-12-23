@@ -7,6 +7,7 @@
 // can have its own of, each value its side's (Default) until changed, Square back to Default.
 
 #include "shell_internal.h"
+#include "emulator_options.h"
 #include "../../libretro/topics.h"
 #include "../actions.h"
 #include "../sound.h"
@@ -296,6 +297,11 @@ namespace ps5shell
 		// ProsperoEden's Settings > Performance, as its launcher has it
 		if (IsSwitch())
 			pages.push_back({"performance", Tr("Performance"), Tr("Speed, accuracy and memory."), Icon::Pulse});
+		// the rest of its emulator's settings, as a libretro side's Emulator page has its core's (emulator_options.h): a
+		// gear, not the chip of System beside it
+		if (!EmulatorOptions(m_side).empty())
+			// tr: Settings' Emulator page on a side with an emulator of its own: {0} is the emulator (Azahar, Cemu)
+			pages.push_back({"core", Tr("Emulator"), TrF("{0}'s other options, for every game on this system.", EmulatorTitle(m_side)), Icon::Gear});
 		pages.push_back({"files", Tr("Game files"), IsWiiU() ? Tr("Where your Wii U games are, and installs into the Wii U's storage.") :
 										Is3ds()		 ? Tr("Where your 3DS games are, and installs into the 3DS's storage.") :
 										IsSwitch2()	 ? Tr("Where your Switch 2 games are, with their keys and firmware.") :
@@ -550,7 +556,7 @@ namespace ps5shell
 			return PorpoiseBoostRows();
 		if (IsPorpoise() && page == "online")
 			return PorpoiseOnlineRows(settings);
-		if (IsRetro() && page == "core")
+		if (page == "core" && (IsRetro() || !EmulatorOptions(m_side).empty()))
 			return CoreOptionRows(settings);
 		if (IsRetro() && (page == "files" || page == "runtime" || page == "graphics" || page == "system" || page == "screens" || page == "gamesaves"))
 		{
@@ -2144,24 +2150,45 @@ namespace ps5shell
 	// (ps5settings::N3ds::coreOptions) and given to the core at every game's start (libretro/game.cpp).
 	// The core's picture and sound options (libretro/topics.h) are not here but on the side's Picture and
 	// sound page, behind a › row each (pictureAndSound), with the app's own picture and volume.
+	const std::map<std::string, std::string>& Shell::OptionValues(const ps5settings::Launcher& settings) const
+	{
+		return IsRetro() ? settings.retro[ps5retro::Slot(SideIndex())].coreOptions : IsWiiU() ? settings.cemuOptions :
+																				   ps5settings::Handheld(settings, ps5launcher::SideName(m_side)).coreOptions;
+	}
+
+	std::map<std::string, std::string>& Shell::OptionValues(ps5settings::Launcher& settings) const
+	{
+		return const_cast<std::map<std::string, std::string>&>(OptionValues(static_cast<const ps5settings::Launcher&>(settings)));
+	}
+
+	std::string Shell::OptionsTitle() const
+	{
+		return IsRetro() ? ps5libretro::CoreTitle(SideIndex()) : EmulatorTitle(m_side);
+	}
+
 	std::vector<Row> Shell::CoreOptionRows(const ps5settings::Launcher& settings, bool pictureAndSound)
 	{
 		std::vector<Row> rows;
 		const int side = SideIndex();
-		const ps5settings::N3ds& own = settings.retro[ps5retro::Slot(side)];
-		const auto topic = [](const ps5libretro::CoreOption& option) { return ps5libretro::TopicOf(option.key, option.label, option.category); };
-		if (const ps5retro::Alternative* other = ps5retro::AlternativeOf(side); other && !InGameSettings() && !pictureAndSound)
+		// a side with an emulator of its own: its options, every one about the emulator (emulator_options.h)
+		const bool emulator = !IsRetro();
+		const std::map<std::string, std::string>& chosen = OptionValues(settings);
+		const auto topic = [emulator](const ps5libretro::CoreOption& option) {
+			return emulator ? ps5libretro::Topic::Emulator : ps5libretro::TopicOf(option.key, option.label, option.category);
+		};
+		if (const ps5retro::Alternative* other = emulator ? nullptr : ps5retro::AlternativeOf(side); other && !InGameSettings() && !pictureAndSound)
 		{
 			Row runtime; runtime.id = "retro-backend"; runtime.kind = Row::Kind::Segmented; runtime.label = Tr("Emulator");
 			runtime.options = {ps5libretro::Plays(side) ? std::string(ps5libretro::CoreTitle(side)) : std::string(other->first), other->backend.name};
-			runtime.index = std::clamp(own.retroBackend, 0, 1); runtime.value = runtime.options[runtime.index];
+			runtime.index = std::clamp(settings.retro[ps5retro::Slot(side)].retroBackend, 0, 1); runtime.value = runtime.options[runtime.index];
 			runtime.description = Tr("Which emulator plays this system's games, from the next game. Each keeps its own settings and saves.");
 			rows.push_back(runtime);
 		}
-		const std::vector<ps5libretro::CoreOption>& options = ps5libretro::CoreOptions(side);
-		if (options.empty() || own.retroBackend != 0)
+		const std::vector<ps5libretro::CoreOption> options = emulator ? EmulatorOptions(m_side) : ps5libretro::CoreOptions(side);
+		const int backend = emulator ? 0 : settings.retro[ps5retro::Slot(side)].retroBackend;
+		if (options.empty() || backend != 0)
 		{
-			if ((!ps5libretro::Plays(side) || own.retroBackend != 0) && !pictureAndSound)
+			if ((!ps5libretro::Plays(side) || backend != 0) && !pictureAndSound)
 			{
 				Row info; info.id = "retro-library"; info.kind = Row::Kind::Action; info.label = Tr("Open emulator settings and saves");
 				info.description = Tr("Opens this emulator's own menus for its settings, controls and saves. Quit them to come back here.");
@@ -2180,10 +2207,10 @@ namespace ps5shell
 			row.id = "core:" + option.key;
 			row.label = option.label;
 			row.group = group;
-			if (InGameSettings())
+			if (InGameSettings() && !emulator)
 				row.setting = row.id; // a game can have its own (ps5settings::Launcher::gameCoreOptions)
-			const auto chosen = own.coreOptions.find(option.key);
-			const std::string& value = chosen != own.coreOptions.end() ? chosen->second : option.defaultValue;
+			const auto found = chosen.find(option.key);
+			const std::string& value = found != chosen.end() ? found->second : option.defaultValue;
 			for (size_t i = 0; i < option.values.size(); i++)
 			{
 				row.options.push_back(option.values[i].second);
@@ -2207,7 +2234,7 @@ namespace ps5shell
 					if (topic(option) == about)
 					{
 						count++;
-						changed += own.coreOptions.count(option.key) ? 1 : 0;
+						changed += chosen.count(option.key) ? 1 : 0;
 					}
 				if (count == 0)
 					continue;
@@ -2235,7 +2262,7 @@ namespace ps5shell
 				if (option.category == groups[g] && topic(option) == ps5libretro::Topic::Emulator)
 				{
 					count++;
-					changed += own.coreOptions.count(option.key) ? 1 : 0;
+					changed += chosen.count(option.key) ? 1 : 0;
 				}
 			Row link;
 			link.kind = Row::Kind::Link;
@@ -2253,9 +2280,9 @@ namespace ps5shell
 		reset.kind = Row::Kind::Hold;
 		reset.id = "core-reset";
 		reset.label = Tr("Back to the emulator's own values");
-		reset.value = own.coreOptions.empty() ? Tr("Nothing changed") : Tr("Hold Cross");
-		reset.dimmed = own.coreOptions.empty();
-		reset.description = TrF("Resets every option above to {0}'s default, for every game on this system.", ps5libretro::CoreTitle(side));
+		reset.value = chosen.empty() ? Tr("Nothing changed") : Tr("Hold Cross");
+		reset.dimmed = chosen.empty();
+		reset.description = TrF("Resets every option above to {0}'s default, for every game on this system.", OptionsTitle());
 		rows.push_back(reset);
 		return rows;
 	}
@@ -2643,12 +2670,13 @@ namespace ps5shell
 	{
 		ps5settings::N3ds& hand = ps5settings::Handheld(settings, ps5launcher::SideName(m_side));
 		if (id == "retro-backend" && IsRetro()) settings.retro[ps5retro::Slot(SideIndex())].retroBackend = std::clamp(index, 0, 1);
-		else if (id.rfind("core:", 0) == 0 && IsRetro())
+		else if (id.rfind("core:", 0) == 0)
 		{
-			// a core option: kept only where it is not the core's own value, so a core's new default reaches it
+			// a core option, or its emulator's: kept only where it is not the core's own value, so a core's new
+			// default reaches it
 			const std::string key = id.substr(5);
-			auto& chosen = settings.retro[ps5retro::Slot(SideIndex())].coreOptions;
-			for (const auto& option : ps5libretro::CoreOptions(SideIndex()))
+			auto& chosen = OptionValues(settings);
+			for (const auto& option : IsRetro() ? ps5libretro::CoreOptions(SideIndex()) : EmulatorOptions(m_side))
 				if (option.key == key && index >= 0 && index < (int)option.values.size())
 				{
 					if (option.values[index].first == option.defaultValue)
@@ -3792,11 +3820,11 @@ namespace ps5shell
 				Toast(error);
 			return;
 		}
-		if (id == "core-reset" && IsRetro())
+		if (id == "core-reset")
 		{
-			m_settings.retro[ps5retro::Slot(SideIndex())].coreOptions.clear();
+			OptionValues(m_settings).clear();
 			SaveSettings();
-			Toast(TrF("{0} reset to defaults", ps5libretro::CoreTitle(SideIndex())));
+			Toast(TrF("{0} reset to defaults", OptionsTitle()));
 			return;
 		}
 		if (id == "nxextra:removeprofile" && IsSwitch())

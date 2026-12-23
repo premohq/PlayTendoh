@@ -657,9 +657,44 @@ namespace ps5emu
 		archives::Stop(); // done already, unless a 3DS or DS game is chosen before it is
 	}
 
+	namespace
+	{
+		// Settings > Emulator's (port/frontend/shell/emulator_options.cpp): each to its value, or to Cemu's own
+		// where it has none, so one set back in Settings is Cemu's again. Each is read where Cemu uses it: the
+		// overlay and its notices as they are drawn, the picture's as it is presented, the sound's as a game starts
+		void ApplyEmulatorOptions(CemuConfig& config, const std::map<std::string, std::string>& options)
+		{
+			const auto text = [&](const char* key, const char* fallback) {
+				const auto found = options.find(key);
+				return found == options.end() ? std::string(fallback) : found->second;
+			};
+			const auto number = [&](const char* key, const char* fallback) { return (int)std::strtol(text(key, fallback).c_str(), nullptr, 10); };
+			const auto real = [&](const char* key, const char* fallback) { return std::strtof(text(key, fallback).c_str(), nullptr); };
+			const auto colour = [&](const char* key) { return (uint32)std::strtoul(text(key, "ffffffff").c_str(), nullptr, 16); };
+			config.downscale_filter = std::clamp(number("downscale_filter", "0"), (int)kLinearFilter, (int)kNearestNeighborFilter);
+			config.overrideAppGammaPreference = number("overrideAppGammaPreference", "0") != 0;
+			config.overrideGammaValue = std::clamp(real("overrideGammaValue", "2.2"), 0.1f, 4.f);
+			config.userDisplayGamma = std::clamp(real("userDisplayGamma", "2.2"), 0.f, 4.f); // 0: sRGB
+			config.play_boot_sound = number("play_boot_sound", "0") != 0;
+			config.audio_delay = std::clamp(number("audio_delay", "2"), 0, (int)IAudioAPI::kBlockCount - 1);
+			config.portal_volume = std::clamp(number("portal_volume", "20"), 0, 100);
+			config.overlay.cpu_per_core_usage = number("overlay.cpu_per_core_usage", "0") != 0;
+			config.overlay.vram_usage = number("overlay.vram_usage", "0") != 0;
+			config.overlay.debug = number("overlay.debug", "0") != 0;
+			config.overlay.text_color = colour("overlay.text_color");
+			config.overlay.text_scale = std::clamp(number("overlay.text_scale", "100"), 50, 300);
+			config.notification.controller_profiles = number("notification.controller_profiles", "1") != 0;
+			config.notification.controller_battery = number("notification.controller_battery", "0") != 0;
+			config.notification.friends = number("notification.friends", "1") != 0;
+			config.notification.text_color = colour("notification.text_color");
+			config.notification.text_scale = std::clamp(number("notification.text_scale", "100"), 50, 300);
+		}
+	}
+
 	void ApplyOptions(const Options& options)
 	{
 		auto& config = GetConfig();
+		ApplyEmulatorOptions(config, options.emulatorOptions);
 		config.tv_volume = std::clamp(options.volume, 0, 100);
 		config.upscale_filter = std::clamp(options.upscaleFilter, (int)kLinearFilter, (int)kFsrFilter);
 		config.async_compile = options.asyncShaders;

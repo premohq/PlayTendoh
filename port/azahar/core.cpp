@@ -32,6 +32,7 @@
 #include "../ps5/privilege.h"
 #include "../ps5/vulkan_display.h"
 #include "camera.h"
+#include "options.h"
 #include "../app/saves.h"
 
 #include "audio_core/sink_details.h"
@@ -496,6 +497,8 @@ namespace ps5azahar
 			values.render_3d = settings.anaglyph ? Settings::StereoRenderOption::Anaglyph : Settings::StereoRenderOption::Off;
 			values.factor_3d = settings.anaglyph ? 100u : 0u;
 			values.camera_config.fill(ps5paths::Azahar() + "/camera");
+			// and Settings > Emulator's, each Azahar's own where it is not set (options.h)
+			ApplyOptions(settings.coreOptions);
 			input::Configure(settings);
 		}
 

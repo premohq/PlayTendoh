@@ -267,6 +267,7 @@ add_library(CemuPS5 STATIC
 	frontend/shell/settings.cpp
 	frontend/shell/consoles.cpp
 	frontend/shell/porpoise_rows.cpp
+	frontend/shell/emulator_options.cpp
 	frontend/shell/cheat_rows.cpp
 	frontend/shell/switch_extras.cpp
 	frontend/shell/setup.cpp
@@ -420,6 +421,7 @@ set_source_files_properties(
 	frontend/shell/settings.cpp
 	frontend/shell/consoles.cpp
 	frontend/shell/porpoise_rows.cpp
+	frontend/shell/emulator_options.cpp
 	frontend/shell/cheat_rows.cpp
 	frontend/shell/switch_extras.cpp
 	frontend/shell/setup.cpp

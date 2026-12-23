@@ -97,6 +97,7 @@ namespace ps5shell
 			m_settings.gamePadSpeaker, m_settings.shaderNotices,
 			{m_settings.touchpadClick[0], m_settings.touchpadClick[1], m_settings.touchpadClick[2], m_settings.touchpadClick[3]}};
 		options.overlayCorner = m_settings.overlayCorner;
+		options.emulatorOptions = m_settings.cemuOptions;
 		ps5emu::ApplyOptions(options);
 	}
 

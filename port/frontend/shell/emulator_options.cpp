@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Settings > Emulator's options on the sides with an emulator of their own (emulator_options.h): each
+// emulator's settings that the side's other pages leave out, in the app's words, with its own values
+#include "emulator_options.h"
+#include "../../app/lang.h"
+
+namespace ps5shell
+{
+	using ps5lang::Tr;
+	using ps5lang::TrC;
+	using ps5lang::TrMark;
+	using ps5lang::TrMarkC;
+
+	namespace
+	{
+		struct Option
+		{
+			const char* key;   // the emulator's name for it
+			const char* label; // (Tr looks up the words marked)
+			const char* info;
+			const char* group; // its › row on the page
+			std::vector<std::pair<const char*, const char*>> values; // what the emulator takes, and its name
+			const char* fallback; // the emulator's own value
+			const char* context = nullptr; // the values' names' (TrC), where they need one
+		};
+
+		const char* const kOff = TrMark("Off");
+		const char* const kOn = TrMark("On");
+		// a switch: the emulator's 0 and 1
+		std::vector<std::pair<const char*, const char*>> OnOff() { return {{"0", kOff}, {"1", kOn}}; }
+
+		const char* const kGraphics = TrMark("Graphics");
+		const char* const kScreens = TrMark("Screens");
+		const char* const kSound = TrMark("Sound");
+		const char* const kSystem = TrMark("System");
+
+		// Azahar's (its src/common/settings.h): those its Settings has and the 3DS's other pages leave out
+		const std::vector<Option>& Azahar()
+		{
+			static const std::vector<Option> options = {
+				{"texture_sampling", TrMark("Texture sampling"), TrMark("How textures are sampled: as the game asks, or always sharp or smooth."),
+					kGraphics, {{"0", TrMark("As the game asks")}, {"1", TrMark("Sharp")}, {"2", TrMark("Smooth")}}, "0"},
+				{"filter_mode", TrMark("Smooth screens"), TrMark("Smooths the screens as they are scaled to the TV. Off keeps sharp pixels."),
+					kGraphics, OnOff(), "1"},
+				{"use_integer_scaling", TrMark("Integer scaling"), TrMark("Scales the screens by whole numbers only, for even pixels."),
+					kGraphics, OnOff(), "0"},
+				{"mono_render_option", TrMark("Eye shown in 2D"), TrMark("Which eye's picture shows while 3D is off."),
+					kGraphics, {{"0", TrMark("Left")}, {"1", TrMark("Right")}}, "0"},
+				{"swap_eyes_3d", TrMark("Swap the eyes"), TrMark("With 3D on, swaps the left and the right eye's pictures."), kGraphics, OnOff(), "0"},
+				{"disable_right_eye_render", TrMark("Skip the right eye"), TrMark("Draws the left eye's picture only. Faster in some games; others may flicker."),
+					kGraphics, OnOff(), "0"},
+				{"dump_textures", TrMark("Dump textures"), TrMark("Saves each texture to dump/textures, to make texture packs from."),
+					kGraphics, OnOff(), "0"},
+				{"spirv_shader_gen", TrMark("SPIR-V shaders"), TrMark("Builds the 3DS's shaders as SPIR-V, which is quicker than GLSL."),
+					kGraphics, OnOff(), "1"},
+				{"disable_spirv_optimizer", TrMark("Skip the SPIR-V optimiser"), TrMark("Much less stutter as shaders build, and barely slower games."),
+					kGraphics, OnOff(), "1"},
+				{"simulate_3ds_gpu_timings", TrMark("3DS GPU timings"), TrMark("Its GPU takes as long as a 3DS's. Steadies games whose speed follows their frame rate."),
+					kGraphics, OnOff(), "0"},
+				{"delay_game_render_thread_us", TrMark("Drawing delay"), TrMark("Waits each time the game sends its drawing to the GPU. Fixes a very few games."),
+					kGraphics, {{"0", kOff}, {"1000", "1 ms"}, {"2000", "2 ms"}, {"4000", "4 ms"}, {"8000", "8 ms"}, {"16000", "16 ms"}}, "0"},
+				{"aspect_ratio", TrMark("Aspect ratio"), TrMark("The screen's shape on the TV with Top screen only."),
+					kScreens, {{"0", TrMark("Default")}, {"1", "16:9"}, {"2", "4:3"}, {"3", "21:9"}, {"4", "16:10"}, {"5", TrMark("Stretched")}}, "0"},
+				{"screen_top_stretch", TrMark("Stretch the top screen"), TrMark("Fills its place on the TV, whatever its shape."), kScreens, OnOff(), "0"},
+				{"screen_bottom_stretch", TrMark("Stretch the bottom screen"), TrMark("Fills its place on the TV, whatever its shape."), kScreens, OnOff(), "0"},
+				{"large_screen_proportion", TrMark("Large screen size"), TrMark("How many times larger than the small one, with Large top screen."),
+					kScreens, {{"2", "2x"}, {"2.5", "2.5x"}, {"3", "3x"}, {"3.5", "3.5x"}, {"4", "4x"}, {"5", "5x"}, {"6", "6x"}}, "4"},
+				{"small_screen_position", TrMark("Small screen position"), TrMark("Where the small screen sits, with Large top screen."),
+					kScreens, {{"0", TrMark("Top right")}, {"1", TrMark("Middle right")}, {"2", TrMark("Bottom right")}, {"3", TrMark("Top left")},
+						{"4", TrMark("Middle left")}, {"5", TrMark("Bottom left")}, {"6", TrMark("Above")}, {"7", TrMark("Below")}}, "2"},
+				{"bg_color", TrMark("Background colour"), TrMark("Behind the screens."),
+					kScreens, {{"0,0,0", TrMark("Black")}, {"0.2,0.2,0.2", TrMark("Dark grey")}, {"0.5,0.5,0.5", TrMark("Grey")}, {"1,1,1", TrMark("White")}}, "0,0,0"},
+				{"enable_realtime_audio", TrMark("Real-time sound"), TrMark("Keeps the sound at full speed when a game slows down. It may crackle."),
+					kSound, OnOff(), "0"},
+				{"simulate_headphones_plugged", TrMark("Headphones plugged in"), TrMark("The 3DS takes headphones to be plugged in."), kSound, OnOff(), "0"},
+				{"init_clock", TrMark("Clock"), TrMark("The 3DS's clock: the PS5's time, or always 1 January 2000 as a game starts."),
+					kSystem, {{"0", TrMark("The PS5's time")}, {"1", TrMark("Fixed")}}, "0"},
+				{"steps_per_hour", TrMark("Pedometer steps an hour"), TrMark("The steps the 3DS's pedometer counts each hour."),
+					kSystem, {{"0", "0"}, {"500", "500"}, {"1000", "1000"}, {"2000", "2000"}, {"4000", "4000"}, {"8000", "8000"}}, "0"},
+				{"lle_applets", TrMark("The 3DS's own applets"), TrMark("Its own keyboard, Mii Maker and other applets, where they are installed."),
+					kSystem, OnOff(), "1"},
+				{"apply_region_free_patch", TrMark("Region free"), TrMark("Games from any region start, whatever the 3DS's region."), kSystem, OnOff(), "1"},
+				{"plugin_loader_enabled", TrMark("3GX plugins"), TrMark("Loads 3GX plugins from the 3DS's SD card."), kSystem, OnOff(), "0"},
+				{"allow_plugin_loader", TrMark("Games may load plugins"), TrMark("A game can turn the plugin loader on itself."), kSystem, OnOff(), "1"},
+				{"compress_cia_installs", TrMark("Compress installs"), TrMark("What a CIA installs to the 3DS's SD card takes less room."), kSystem, OnOff(), "0"},
+				{"async_fs_operations", TrMark("Files read in the background"), TrMark("Much less stutter as a game reads files; loading can take a little longer."),
+					kSystem, OnOff(), "1"},
+				{"enable_required_online_lle_modules", TrMark("Online modules"), TrMark("Starts the 3DS's own modules that online play needs. Needs its system files."),
+					kSystem, OnOff(), "0"},
+				{"use_artic_base_controller", TrMark("3DS as the controller"), TrMark("With Artic Base, the 3DS's own buttons play the game."), kSystem, OnOff(), "0"},
+			};
+			return options;
+		}
+
+		const char* const kOverlay = TrMark("Performance overlay");
+		// tr: Settings > Emulator on the Wii U: the › row of Cemu's notices over a game
+		const char* const kNotices = TrMark("Notices");
+		// a text colour, as Cemu keeps it: red in its lowest byte, then green, blue and alpha (ImGui's)
+		std::vector<std::pair<const char*, const char*>> TextColours()
+		{
+			return {{"ffffffff", TrMark("White")}, {"ff00ffff", TrMark("Yellow")}, {"ff00ff00", TrMark("Green")}, {"ffffff00", TrMark("Cyan")}};
+		}
+		std::vector<std::pair<const char*, const char*>> TextSizes()
+		{
+			return {{"50", "50%"}, {"75", "75%"}, {"100", "100%"}, {"125", "125%"}, {"150", "150%"}, {"175", "175%"}, {"200", "200%"}, {"225", "225%"},
+				{"250", "250%"}, {"275", "275%"}, {"300", "300%"}};
+		}
+		std::vector<std::pair<const char*, const char*>> Gammas()
+		{
+			return {{"1.8", "1.8"}, {"2", "2.0"}, {"2.2", "2.2"}, {"2.4", "2.4"}, {"2.6", "2.6"}};
+		}
+
+		// Cemu's (its src/config/CemuConfig.cpp, as its General settings has them) that the Wii U's other pages
+		// leave out
+		const std::vector<Option>& Cemu()
+		{
+			static const std::vector<Option> options = {
+				{"downscale_filter", TrMark("Downscaling"), TrMark("How the picture is scaled down when the game draws it larger than the TV."),
+					kGraphics, {{"0", TrMark("Bilinear")}, {"1", TrMark("Bicubic")}, {"2", TrMark("Bicubic Hermite")}, {"3", TrMark("Nearest neighbour")}}, "0"},
+				{"overrideGammaValue", TrMark("Target gamma"), TrMark("The gamma Cemu reproduces. Leave it at 2.2 unless you know your TV's."),
+					kGraphics, Gammas(), "2.2"},
+				{"userDisplayGamma", TrMark("TV gamma"), TrMark("The TV's own gamma, which Cemu makes up for. sRGB for a TV that shows sRGB, as some do in HDR."),
+					kGraphics, {{"0", "sRGB"}, {"1.8", "1.8"}, {"2", "2.0"}, {"2.2", "2.2"}, {"2.4", "2.4"}, {"2.6", "2.6"}}, "2.2"},
+				{"overrideAppGammaPreference", TrMark("Ignore the game's gamma"), TrMark("Target gamma, whatever gamma the game asks for."), kGraphics, OnOff(), "0"},
+				{"audio_delay", TrMark("Sound delay"), TrMark("More sound is kept ready: later, but steadier when a game slows down. From the next game."),
+					kSound, {{"0", "0 ms"}, {"1", "12 ms"}, {"2", "24 ms"}, {"3", "36 ms"}, {"4", "48 ms"}, {"5", "60 ms"}, {"6", "72 ms"}, {"8", "96 ms"},
+						{"10", "120 ms"}, {"12", "144 ms"}, {"16", "192 ms"}, {"20", "240 ms"}, {"23", "276 ms"}}, "2"},
+				{"portal_volume", TrMark("Portal volume"), TrMark("The sound of a Skylanders portal's speaker, on the TV."),
+					kSound, {{"0", "0%"}, {"10", "10%"}, {"20", "20%"}, {"30", "30%"}, {"40", "40%"}, {"50", "50%"}, {"60", "60%"}, {"70", "70%"}, {"80", "80%"},
+						{"90", "90%"}, {"100", "100%"}}, "20"},
+				{"play_boot_sound", TrMark("Intro sound"), TrMark("Plays the game's intro sound while its shaders build."), kSound, OnOff(), "0"},
+				{"overlay.cpu_per_core_usage", TrMark("CPU use per core"), TrMark("Each of the Wii U's CPU cores, under the CPU's use."), kOverlay, OnOff(), "0"},
+				{"overlay.vram_usage", TrMark("Graphics memory"), TrMark("How much graphics memory the game uses."), kOverlay, OnOff(), "0"},
+				{"overlay.debug", TrMark("Debug details"), TrMark("Cemu's own figures, for finding faults."), kOverlay, OnOff(), "0"},
+				{"overlay.text_color", TrMark("Overlay text colour"), TrMark("The colour of the overlay's figures."), kOverlay, TextColours(), "ffffffff"},
+				{"overlay.text_scale", TrMark("Overlay text size"), TrMark("The size of the overlay's figures."), kOverlay, TextSizes(), "100"},
+				{"notification.controller_profiles", TrMark("Controller profile notices"), TrMark("A notice as each controller profile loads."),
+					kNotices, OnOff(), "1"},
+				{"notification.controller_battery", TrMark("Low battery notices"), TrMark("A notice when a controller's battery runs low."), kNotices, OnOff(), "0"},
+				{"notification.friends", TrMark("Friend notices"), TrMark("A notice as friends come online, with Wii U online play."), kNotices, OnOff(), "1"},
+				{"notification.text_color", TrMark("Notice text colour"), TrMark("The colour of Cemu's notices."), kNotices, TextColours(), "ffffffff"},
+				{"notification.text_scale", TrMark("Notice text size"), TrMark("The size of Cemu's notices."), kNotices, TextSizes(), "100"},
+			};
+			return options;
+		}
+
+		// melonDS's (its frontend's Config.cpp, as its Firmware settings have them) that the DS's other pages
+		// leave out. A DS's own firmware keeps its owner's own, where none is chosen here
+		const std::vector<Option>& MelonDs()
+		{
+			static const std::vector<Option> options = {
+				{"Firmware.BirthdayMonth", TrMark("Birthday month"), TrMark("The DS owner's birthday, as games see it."),
+					kSystem, {{"1", TrMarkC("month alone", "January")}, {"2", TrMarkC("month alone", "February")}, {"3", TrMarkC("month alone", "March")},
+						{"4", TrMarkC("month alone", "April")}, {"5", TrMarkC("month alone", "May")}, {"6", TrMarkC("month alone", "June")},
+						{"7", TrMarkC("month alone", "July")}, {"8", TrMarkC("month alone", "August")}, {"9", TrMarkC("month alone", "September")},
+						{"10", TrMarkC("month alone", "October")}, {"11", TrMarkC("month alone", "November")}, {"12", TrMarkC("month alone", "December")}},
+					"1", "month alone"},
+				{"Firmware.BirthdayDay", TrMark("Birthday day"), TrMark("The DS owner's birthday, as games see it."),
+					kSystem, {{"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"}, {"5", "5"}, {"6", "6"}, {"7", "7"}, {"8", "8"}, {"9", "9"}, {"10", "10"},
+						{"11", "11"}, {"12", "12"}, {"13", "13"}, {"14", "14"}, {"15", "15"}, {"16", "16"}, {"17", "17"}, {"18", "18"}, {"19", "19"},
+						{"20", "20"}, {"21", "21"}, {"22", "22"}, {"23", "23"}, {"24", "24"}, {"25", "25"}, {"26", "26"}, {"27", "27"}, {"28", "28"},
+						{"29", "29"}, {"30", "30"}, {"31", "31"}}, "1"},
+				{"Firmware.FavouriteColour", TrMark("Favourite colour"), TrMark("The DS's colour, which its menus and some games are drawn in."),
+					kSystem, {{"0", TrMark("Greyish blue")}, {"1", TrMark("Brown")}, {"2", TrMark("Red")}, {"3", TrMark("Light pink")}, {"4", TrMark("Orange")},
+						{"5", TrMark("Yellow")}, {"6", TrMark("Lime")}, {"7", TrMark("Light green")}, {"8", TrMark("Dark green")}, {"9", TrMark("Turquoise")},
+						{"10", TrMark("Light blue")}, {"11", TrMark("Blue")}, {"12", TrMark("Dark blue")}, {"13", TrMark("Dark purple")},
+						{"14", TrMark("Light purple")}, {"15", TrMark("Dark pink")}}, "0"},
+				{"DS.Battery.LevelOkay", TrMark("Battery"), TrMark("How full the DS's battery is, as games see it. A few warn when it is low."),
+					kSystem, {{"1", TrMark("Full")}, {"0", TrMark("Low")}}, "1"},
+			};
+			return options;
+		}
+
+		const std::vector<Option>* Of(ps5launcher::System side)
+		{
+			switch (side)
+			{
+			case ps5launcher::System::WiiU: return &Cemu();
+			case ps5launcher::System::Nds: return &MelonDs();
+			case ps5launcher::System::N3ds: return &Azahar();
+			default: return nullptr;
+			}
+		}
+	}
+
+	std::vector<ps5libretro::CoreOption> EmulatorOptions(ps5launcher::System side)
+	{
+		std::vector<ps5libretro::CoreOption> options;
+		if (const std::vector<Option>* table = Of(side))
+			for (const Option& option : *table)
+			{
+				ps5libretro::CoreOption shown;
+				shown.key = option.key;
+				shown.label = Tr(option.label);
+				shown.info = Tr(option.info);
+				shown.category = Tr(option.group);
+				for (const auto& [value, name] : option.values)
+					shown.values.emplace_back(value, option.context ? TrC(option.context, name) : Tr(name));
+				shown.defaultValue = option.fallback;
+				options.push_back(std::move(shown));
+			}
+		return options;
+	}
+
+	const char* EmulatorTitle(ps5launcher::System side)
+	{
+		switch (side)
+		{
+		case ps5launcher::System::WiiU: return "Cemu";
+		case ps5launcher::System::N3ds: return "Azahar";
+		case ps5launcher::System::Nds: return "melonDS";
+		case ps5launcher::System::Switch: return "Eden";
+		case ps5launcher::System::Switch2: return "Lichii";
+		default: return "";
+		}
+	}
+}

@@ -81,6 +81,9 @@ def row_ids():
         # tables of rows: Porpoise's (its page, its key in Porpoise's files), the Switch's Performance switches
         ids.update(re.findall(r'^\s*\{"[a-z0-9]+", "([a-z_0-9]+)", Kind::', text, re.M))
         ids.update(re.findall(r'^\s*\{"([a-z0-9\-]+)", TrMark\(', text, re.M))
+        # an emulator of its own's options on Settings > Emulator (emulator_options.cpp), each a row core:<key>
+        if name == "emulator_options.cpp":
+            ids.update("core:" + key for key in re.findall(r'^\s*\{"([A-Za-z0-9_.]+)", TrMark\(', text, re.M))
     return ids
 
 

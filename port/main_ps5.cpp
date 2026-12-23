@@ -198,6 +198,7 @@ namespace
 			settings.gamePadSpeaker, settings.shaderNotices,
 			{settings.touchpadClick[0], settings.touchpadClick[1], settings.touchpadClick[2], settings.touchpadClick[3]}};
 		options.overlayCorner = settings.overlayCorner;
+		options.emulatorOptions = settings.cemuOptions;
 		return options;
 	}
 

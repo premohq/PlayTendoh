@@ -708,6 +708,10 @@ namespace ps5shell
 		// Settings > Emulator, a core's options about the console itself; pictureAndSound: its picture and sound
 		// options instead, a › row each, for the side's Picture and sound page (settings.cpp)
 		std::vector<Row> CoreOptionRows(const ps5settings::Launcher& settings, bool pictureAndSound = false);
+		// what Settings > Emulator's options are set to: a core's, or the side's emulator's (emulator_options.h)
+		const std::map<std::string, std::string>& OptionValues(const ps5settings::Launcher& settings) const;
+		std::map<std::string, std::string>& OptionValues(ps5settings::Launcher& settings) const;
+		std::string OptionsTitle() const; // the core's name, or the emulator's
 		void OpenSubPage(const Row& row);
 		void CloseSubPage();
 		std::string PanelText(const std::string& page) const;

@@ -7,7 +7,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: port/app/buttons_menu.h:271 port/app/buttons_menu.h:275 port/frontend/shell/pages.cpp:913 port/frontend/shell/pages.cpp:920
+#: port/app/buttons_menu.h:271 port/app/buttons_menu.h:275 port/frontend/shell/pages.cpp:914 port/frontend/shell/pages.cpp:921
 #, menu
 msgid "Cancelled. Nothing changed."
 msgstr "Canceled. Nothing changed."
@@ -29,12 +29,12 @@ msgstr "Tower defense"
 
 #. how a game's picture is scaled: the methods' names
 #. the Switch side's upscaling filters, as the launcher names them (Eden's order: bilinear, FSR 1, bicubic, nearest)
-#: port/app/ingame.cpp:215 port/eden/ingame.cpp:92 port/frontend/shell/settings.cpp:83
+#: port/app/ingame.cpp:215 port/eden/ingame.cpp:92 port/frontend/shell/emulator_options.cpp:119 port/frontend/shell/settings.cpp:84
 #, menu
 msgid "Nearest neighbour"
 msgstr "Nearest neighbor"
 
-#: port/app/ingame3ds.cpp:696 port/frontend/shell/settings.cpp:689
+#: port/app/ingame3ds.cpp:696 port/frontend/shell/settings.cpp:695
 #, menu
 msgid "Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too."
 msgstr "Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colors of a tube TV, Curved CRT its rounded glass too."
@@ -62,47 +62,47 @@ msgstr "Favorites"
 msgid "Press Options on a game and choose Favourite to add it here."
 msgstr "Press Options on a game and choose Favorite to add it here."
 
-#: port/frontend/shell/pages.cpp:1112
+#: port/frontend/shell/pages.cpp:1113
 msgid "Cancelling and removing copied files…"
 msgstr "Canceling and removing copied files…"
 
-#: port/frontend/shell/pages.cpp:1117
+#: port/frontend/shell/pages.cpp:1118
 msgid "Cancelling and restoring the previous install…"
 msgstr "Canceling and restoring the previous install…"
 
-#: port/frontend/shell/pages.cpp:1301
+#: port/frontend/shell/pages.cpp:1302
 msgid "Cancelled. The copied files and any earlier copy were removed. Install it again to play. Saves are kept."
 msgstr "Canceled. The copied files and any earlier copy were removed. Install it again to play. Saves are kept."
 
-#: port/frontend/shell/pages.cpp:1303
+#: port/frontend/shell/pages.cpp:1304
 msgid "Cancelled. The previous install is unchanged."
 msgstr "Canceled. The previous install is unchanged."
 
-#: port/frontend/shell/settings.cpp:171
+#: port/frontend/shell/settings.cpp:172
 msgid "Frosted glass over each system's colours."
 msgstr "Frosted glass over each system's colors."
 
-#: port/frontend/shell/settings.cpp:720
+#: port/frontend/shell/settings.cpp:726
 msgid "Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 msgstr "Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbor keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 
-#: port/frontend/shell/settings.cpp:846
+#: port/frontend/shell/settings.cpp:852
 msgid "Shows the 3DS's 3D for red and cyan glasses, with the 3D slider all the way up. Colours change with it. Applies to the next game."
 msgstr "Shows the 3DS's 3D for red and cyan glasses, with the 3D slider all the way up. Colors change with it. Applies to the next game."
 
-#: port/frontend/shell/settings.cpp:1722
+#: port/frontend/shell/settings.cpp:1728
 msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change."
 msgstr "The launcher's colors, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colors too; games don't change."
 
-#: port/frontend/shell/settings.cpp:1794
+#: port/frontend/shell/settings.cpp:1800
 msgid "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."
 msgstr "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colors."
 
-#: port/frontend/shell/settings.cpp:1799
+#: port/frontend/shell/settings.cpp:1805
 msgid "A row of filters above the list."
 msgstr "A row of filters above the list."
 
-#: port/frontend/shell/settings.cpp:1800
+#: port/frontend/shell/settings.cpp:1806
 msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
 msgstr "Filters above the list: All, Recently added (last 30 days), Favorites, and for Wii U, Graphic packs on. Off: just Sort and Search."
 

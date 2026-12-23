@@ -413,6 +413,10 @@ namespace ps5settings
 					settings.radvEnvironment[member.name.GetString()] = member.value.GetString();
 		ReadInt(json, "cemuSubmitDraws", settings.cemuSubmitDraws, 0, 5000);
 		ReadInt(json, "framesInFlight", settings.framesInFlight, 1, 2);
+		if (json.HasMember("cemuOptions") && json["cemuOptions"].IsObject())
+			for (const auto& member : json["cemuOptions"].GetObject())
+				if (member.value.IsString())
+					settings.cemuOptions[member.name.GetString()] = member.value.GetString();
 		ReadInt(json, "volume", settings.volume, 0, 100);
 		ReadInt(json, "gameCount", settings.gameCount, -1, 1000000);
 		ReadString(json, "launchError", settings.launchError);
@@ -722,6 +726,17 @@ namespace ps5settings
 		writer.Int(settings.cemuSubmitDraws);
 		writer.Key("framesInFlight");
 		writer.Int(settings.framesInFlight);
+		if (!settings.cemuOptions.empty())
+		{
+			writer.Key("cemuOptions");
+			writer.StartObject();
+			for (const auto& [key, value] : settings.cemuOptions)
+			{
+				writer.Key(key.c_str());
+				writer.String(value.c_str());
+			}
+			writer.EndObject();
+		}
 		writer.Key("volume");
 		writer.Int(settings.volume);
 		writer.Key("gameCount");
