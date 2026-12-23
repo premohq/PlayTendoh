@@ -136,6 +136,13 @@ namespace ps5eglantine
 			args.push_back("--ecam-setting");
 			args.push_back("button" + std::to_string(i) + "=" + std::to_string(pads[i]));
 		}
+		// Settings > Emulator's: Eden's own settings by name, which the child applies over its own as the game
+		// loads (patches/eglantine 0095; port/frontend/shell/emulator_options.cpp)
+		for (const auto& [key, value] : settings.nx.coreOptions)
+		{
+			args.push_back("--ecam-setting");
+			args.push_back("eden." + key + "=" + value);
+		}
 		ps5log::Line("[switch2] starting {} in Lichii ({})", game.name, path);
 		// The child reads the staged request if PS5 LoadExec drops argv. On exit it starts this app's
 		// /app0/eboot.bin again; the selected side was saved before this call.

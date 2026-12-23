@@ -1248,7 +1248,7 @@ msgid "Screens"
 msgstr "الشاشات"
 
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:232 port/app/ingame.cpp:249 port/frontend/shell/emulator_options.cpp:63 port/frontend/shell/settings.cpp:730
+#: port/app/ingame.cpp:232 port/app/ingame.cpp:249 port/frontend/shell/emulator_options.cpp:63 port/frontend/shell/emulator_options.cpp:185 port/frontend/shell/settings.cpp:730
 #, menu
 msgid "Stretched"
 msgstr "ممتدة"
@@ -1353,7 +1353,7 @@ msgstr "تجميع التظليل غير المتزامن"
 msgid "Builds shaders in the background. Less stutter, but some things may appear late."
 msgstr "عند التشغيل، تبنى أدوات التظليل الجديدة بينما تستمر اللعبة: بلا تقطع، لكن قد تختفي أشياء للحظة."
 
-#: port/app/ingame.cpp:260 port/frontend/shell/settings.cpp:748
+#: port/app/ingame.cpp:260 port/frontend/shell/emulator_options.cpp:188 port/frontend/shell/settings.cpp:748
 #, menu
 msgid "Frame pacing"
 msgstr "ضبط إيقاع الإطارات"
@@ -1690,7 +1690,7 @@ msgstr "{0}: {1}"
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:146 port/frontend/shell/porpoise_rows.cpp:250 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:305 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/porpoise_rows.cpp:431 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/settings.cpp:58 port/frontend/shell/settings.cpp:61 port/frontend/shell/settings.cpp:136 port/frontend/shell/settings.cpp:1159 port/frontend/shell/settings.cpp:1227 port/frontend/shell/settings.cpp:1252 port/frontend/shell/settings.cpp:1802 port/frontend/shell/welcome.cpp:24
+#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:187 port/frontend/shell/emulator_options.cpp:189 port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:146 port/frontend/shell/porpoise_rows.cpp:250 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:305 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/porpoise_rows.cpp:431 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/settings.cpp:58 port/frontend/shell/settings.cpp:61 port/frontend/shell/settings.cpp:136 port/frontend/shell/settings.cpp:1159 port/frontend/shell/settings.cpp:1227 port/frontend/shell/settings.cpp:1252 port/frontend/shell/settings.cpp:1802 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Automatic"
 msgstr "تلقائي"
@@ -2210,7 +2210,7 @@ msgstr "السرعة القصوى المسموح بها للعبة."
 msgid "CPU clock and speed limit."
 msgstr "تردد المعالج المحاكى، والسرعة القصوى للعبة."
 
-#: port/app/ingame3ds.cpp:737 port/frontend/shell/porpoise_rows.cpp:386 port/frontend/shell/settings.cpp:1123
+#: port/app/ingame3ds.cpp:737 port/frontend/shell/emulator_options.cpp:213 port/frontend/shell/porpoise_rows.cpp:386 port/frontend/shell/settings.cpp:1123
 #, menu
 msgid "CPU clock"
 msgstr "تردد المعالج"
@@ -3908,74 +3908,74 @@ msgstr[3] "{0} لاعبين"
 msgstr[4] "{0} لاعبا"
 msgstr[5] "{0} لاعب"
 
-#: port/eden/launch.cpp:149
+#: port/eden/launch.cpp:153
 msgid "This copy has no Switch emulator: eden/eboot.bin is missing."
 msgstr "لا يحتوي هذا الإصدار على محاكي Switch: الملف eden/eboot.bin غير موجود في مجلد التطبيق."
 
-#: port/eden/launch.cpp:157
+#: port/eden/launch.cpp:161
 msgid "Eden cannot read games on a network share. Copy this game to the PS5 or a USB drive to play it."
 msgstr "لا يستطيع Eden قراءة الألعاب على مجلد مشترك في الشبكة. انسخ هذه اللعبة إلى PS5 أو إلى وحدة USB لتلعبها."
 
-#: port/eden/launch.cpp:172 port/eden/launch.cpp:432
+#: port/eden/launch.cpp:176 port/eden/launch.cpp:436
 msgid "The PS5 did not start Eden. See the boot log for details."
 msgstr "لم يبدأ الجهاز Eden. يذكر سجل الإقلاع ما أجاب به."
 
 #. a Switch 2 game crashed or was closed by the console; {0} is Lichii's logs folder
-#: port/eden/launch.cpp:336
+#: port/eden/launch.cpp:340
 msgid "The Switch 2 game stopped unexpectedly. Logs are in {0}."
 msgstr "توقفت لعبة Switch 2: أُغلق Lichii أثناء تشغيلها. سجلاته في {0}."
 
-#: port/eden/launch.cpp:337
+#: port/eden/launch.cpp:341
 msgid "The Switch game stopped unexpectedly. Logs are in {0}."
 msgstr "توقفت لعبة Switch: أُغلق Eden أثناء تشغيلها. سجلاته في {0}."
 
 #. a Switch game's room (Settings > Online > Multiplayer) could not be joined: its name ({0}) and why ({1}, in English)
-#: port/eden/launch.cpp:347
+#: port/eden/launch.cpp:351
 msgid "The room {0} could not be joined: {1} Choose another in Settings > Online > Multiplayer, or play offline."
 msgstr "تعذر دخول الغرفة {0}: {1} اختر غيرها في الإعدادات > الإنترنت > متعدد اللاعبين، أو العب دون اتصال."
 
-#: port/eden/launch.cpp:350
+#: port/eden/launch.cpp:354
 msgid "Lichii could not find the game's file. Is the drive with it plugged in?"
 msgstr "لم يجد Lichii ملف اللعبة. هل القرص الذي عليه موصول؟"
 
-#: port/eden/launch.cpp:351
+#: port/eden/launch.cpp:355
 msgid "Eden could not find the game's file. Is the drive with it plugged in?"
 msgstr "لم يجد Eden ملف اللعبة. هل القرص الذي عليه موصول؟"
 
-#: port/eden/launch.cpp:354 port/retro/library.cpp:320 port/retro/library.cpp:363
+#: port/eden/launch.cpp:358 port/retro/library.cpp:320 port/retro/library.cpp:363
 msgid "The game file is empty or cannot be read."
 msgstr "ملف اللعبة فارغ أو لا يمكن قراءته."
 
-#: port/eden/launch.cpp:360 port/frontend/shell/settings.cpp:1333 port/frontend/shell/setup.cpp:475
+#: port/eden/launch.cpp:364 port/frontend/shell/settings.cpp:1333 port/frontend/shell/setup.cpp:475
 msgid "prod.keys is missing: Lichii needs your own Switch keys"
 msgstr "الملف prod.keys مفقود: يحتاج Lichii إلى مفاتيح Switch الخاصة بك"
 
-#: port/eden/launch.cpp:360 port/frontend/shell/settings.cpp:1350 port/frontend/shell/setup.cpp:451
+#: port/eden/launch.cpp:364 port/frontend/shell/settings.cpp:1350 port/frontend/shell/setup.cpp:451
 msgid "prod.keys is missing: Switch games need it"
 msgstr "الملف prod.keys غير موجود: من دونه لا يستطيع Eden قراءة ألعاب Switch"
 
 #. a Switch game did not start because the player's keys are older than it; {0} is Eden's game files folder, which has keys/ and firmware/ in it
-#: port/eden/launch.cpp:363
+#: port/eden/launch.cpp:367
 msgid "This game needs newer keys. Dump prod.keys again from your Switch on its latest system version into {0}/keys, and its firmware into {0}/firmware."
 msgstr "تحتاج هذه اللعبة إلى مفاتيح أحدث من مفاتيحك: صُنعت اللعبة، أو تحديثها، لإصدار نظام Switch أحدث من الإصدار الذي أُخذت منه prod.keys الخاصة بك. حدّث جهاز Switch الخاص بك إلى أحدث إصدار للنظام، ثم استخرج prod.keys مجددًا إلى {0}/keys، وبرنامجه الثابت إلى {0}/firmware."
 
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:367
+#: port/eden/launch.cpp:371
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
 msgstr "تعذّر على مفاتيحك فك تشفير هذه اللعبة: تنقص prod.keys في {0}/keys مفاتيح لها أو فيها مفاتيح خاطئة، أو أن ملف اللعبة تالف. استخرج prod.keys مجددًا من جهاز Switch الخاص بك، وافحص ملف اللعبة على حاسوب."
 
 #. a Switch game did not start because its title key is missing (its dump has no ticket); {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:371
+#: port/eden/launch.cpp:375
 msgid "This game's title key is missing. Dump the game again with its ticket, or put your Switch's title.keys in {0}/keys."
 msgstr "مفتاح عنوان هذه اللعبة مفقود: ملفها بلا تذكرة (ticket). استخرج اللعبة مجددًا مع تذكرتها، أو ضع title.keys من جهاز Switch الخاص بك في {0}/keys."
 
 #. why a Switch 2 game stopped or did not start, in Lichii's own words (English)
-#: port/eden/launch.cpp:378 port/switch2/main.cpp:131
+#: port/eden/launch.cpp:382 port/switch2/main.cpp:131
 msgid "The Switch 2 game did not start or stopped: {0}"
 msgstr "لم تبدأ لعبة Switch 2 أو توقفت: {0}"
 
 #. why a Switch game stopped or did not start, in Eden's own words (English)
-#: port/eden/launch.cpp:380 port/switch2/main.cpp:131
+#: port/eden/launch.cpp:384 port/switch2/main.cpp:131
 msgid "The Switch game did not start or stopped: {0}"
 msgstr "لم تبدأ لعبة Switch أو توقفت: {0}"
 
@@ -4031,7 +4031,7 @@ msgstr "تعذّر تمرير مسار هذه اللعبة إلى محاكي Swi
 msgid "Lichii's data folder could not be opened: {0}"
 msgstr "تعذّر فتح مجلد بيانات Lichii: {0}"
 
-#: port/eglantine/launch.cpp:143
+#: port/eglantine/launch.cpp:150
 msgid "The PS5 did not start Lichii. See the boot log for details."
 msgstr "لم تشغّل وحدة التحكم Lichii. يوضح سجل الإقلاع ردها."
 
@@ -4440,7 +4440,7 @@ msgstr ""
 msgid "Waits each time the game sends its drawing to the GPU. Fixes a very few games."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:62 port/frontend/shell/porpoise_rows.cpp:145
+#: port/frontend/shell/emulator_options.cpp:62 port/frontend/shell/emulator_options.cpp:184 port/frontend/shell/porpoise_rows.cpp:145
 msgid "Aspect ratio"
 msgstr ""
 
@@ -4451,7 +4451,7 @@ msgstr ""
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/emulator_options.cpp:63 port/frontend/shell/porpoise_rows.cpp:186 port/frontend/shell/settings.cpp:993 port/frontend/shell/settings.cpp:1216 port/frontend/shell/settings.cpp:1272 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:675
+#: port/frontend/shell/emulator_options.cpp:63 port/frontend/shell/emulator_options.cpp:187 port/frontend/shell/emulator_options.cpp:191 port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:186 port/frontend/shell/settings.cpp:993 port/frontend/shell/settings.cpp:1216 port/frontend/shell/settings.cpp:1272 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:675
 msgid "Default"
 msgstr "افتراضي"
 
@@ -4895,6 +4895,230 @@ msgstr ""
 
 #: port/frontend/shell/emulator_options.cpp:169 port/frontend/shell/porpoise_rows.cpp:176 port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
 msgid "Low"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:174
+msgid "CPU"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:184
+msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:186 port/frontend/shell/porpoise_rows.cpp:173
+msgid "Anisotropic filtering"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:186
+msgid "Sharper textures seen at an angle."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:188
+msgid "The frame rate frames are paced for, to stutter less."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:190
+msgid "GPU fences"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:190
+msgid "Immediate is fastest. Balanced and Accurate fix some games, a little slower."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:191
+msgid "Immediate"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:191
+msgid "Balanced"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:191
+msgid "Accurate"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:192
+msgid "Sync memory operations"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:192
+msgid "Fixes some games, Unreal Engine 4 ones often, a little slower."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:194
+msgid "Barrier feedback loops"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:194
+msgid "Better transparency effects in some games."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:195
+msgid "Buffer history"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:195
+msgid "Earlier frames kept for the game: better pictures and steadier speed in some games."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:197
+msgid "Fix bloom"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:197
+msgid "Removes the bloom in Burnout."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:198
+msgid "Videos at their own frame rate"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:198
+msgid "A game's videos play at their own frame rate, not the game's."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:200
+msgid "Force maximum clocks"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:200
+msgid "Keeps the GPU busy so its clock stays high. Steadier, and warmer."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:202
+msgid "Sample shading"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:202
+msgid "Shades each sample of an anti-aliased edge: smoother, and slower."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:204
+msgid "GPU unswizzle"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:204
+msgid "3D textures decoded on the GPU, faster. Off if a game crashes or glitches."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:206
+msgid "GPU unswizzle texture size"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:206
+msgid "The largest texture decoded on the GPU; smaller ones the CPU decodes."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:208
+msgid "GPU unswizzle per frame"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:208
+msgid "Texture data decoded each frame: more stutters less as textures load."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:210
+msgid "GPU unswizzle slices"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:210
+msgid "A 3D texture's slices decoded at once."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:212
+msgid "Mute sound"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:212
+msgid "No game sound."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:213
+msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:214 port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
+msgid "Normal"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:214
+msgid "Boost"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:214
+msgid "Overclock"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:215
+msgid "Custom CPU ticks"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:215
+msgid "CPU ticks of your own, below."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:216
+msgid "CPU ticks"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:216
+msgid "With Custom CPU ticks on. Higher can be faster, and can hang a game."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:218
+msgid "Sync core speed"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:218
+msgid "The CPU keeps pace with the frame rate: a higher one, at the game's own speed."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:220
+msgid "Unfuse FMA"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:220
+msgid "With Unsafe CPU on: faster multiply-adds, a little less exact."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:221
+msgid "Faster reciprocals"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:221
+msgid "With Unsafe CPU on: faster estimates, a little less exact."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:222
+msgid "Faster 32-bit vectors"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:222
+msgid "With Unsafe CPU on: 32-bit games' vector maths, in the wrong rounding."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:224
+msgid "Inaccurate NaN"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:224
+msgid "With Unsafe CPU on: no NaN checks, faster and less exact."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:225
+msgid "Ignore the global monitor"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:225
+msgid "With Unsafe CPU on: faster exclusive memory access. Some games hang."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:227
+msgid "Time zone"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:227
+msgid "The Switch's time zone."
 msgstr ""
 
 #. the first start's steps, as the bar at the top right names them
@@ -6931,10 +7155,6 @@ msgid "Saves work when a game shows the same frame twice."
 msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:173
-msgid "Anisotropic filtering"
-msgstr ""
-
-#: port/frontend/shell/porpoise_rows.cpp:173
 msgid "Sharper textures on floors and walls seen at an angle."
 msgstr ""
 
@@ -7296,10 +7516,6 @@ msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:273
 msgid "Lower makes small pushes gentler. A full push still turns fully."
-msgstr ""
-
-#: port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
-msgid "Normal"
 msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:274

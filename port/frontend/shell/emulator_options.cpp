@@ -171,12 +171,79 @@ namespace ps5shell
 			return options;
 		}
 
+		const char* const kCpu = TrMark("CPU");
+		// a switch as Eden's config file has it
+		std::vector<std::pair<const char*, const char*>> EdenOnOff() { return {{"false", kOff}, {"true", kOn}}; }
+
+		// Eden's (its src/common/settings.h, by the names its config file has them, as its Settings has them)
+		// that the Switch's other pages and ProsperoEden leave out; ProsperoEden applies them over its own as
+		// the game loads (patches/eden 0033). Its Switch 2 runtime's are the same Eden's (Eglantine)
+		const std::vector<Option>& Eden()
+		{
+			static const std::vector<Option> options = {
+				{"aspect_ratio", TrMark("Aspect ratio"), TrMark("The picture's shape. Most games draw 16:9 only, and need a mod for another."),
+					kGraphics, {{"0", "16:9"}, {"1", "4:3"}, {"2", "21:9"}, {"3", "16:10"}, {"4", TrMark("Stretched")}}, "0"},
+				{"max_anisotropy", TrMark("Anisotropic filtering"), TrMark("Sharper textures seen at an angle."),
+					kGraphics, {{"0", TrMark("Automatic")}, {"1", TrMark("Default")}, {"2", "2x"}, {"3", "4x"}, {"4", "8x"}, {"5", "16x"}}, "0"},
+				{"frame_pacing_mode", TrMark("Frame pacing"), TrMark("The frame rate frames are paced for, to stutter less."),
+					kGraphics, {{"0", TrMark("Automatic")}, {"1", "30 fps"}, {"2", "60 fps"}, {"3", "90 fps"}, {"4", "120 fps"}}, "0"},
+				{"gpu_fence_behavior", TrMark("GPU fences"), TrMark("Immediate is fastest. Balanced and Accurate fix some games, a little slower."),
+					kGraphics, {{"0", TrMark("Default")}, {"1", TrMark("Immediate")}, {"2", TrMark("Balanced")}, {"3", TrMark("Accurate")}}, "0"},
+				{"sync_memory_operations", TrMark("Sync memory operations"), TrMark("Fixes some games, Unreal Engine 4 ones often, a little slower."),
+					kGraphics, EdenOnOff(), "false"},
+				{"barrier_feedback_loops", TrMark("Barrier feedback loops"), TrMark("Better transparency effects in some games."), kGraphics, EdenOnOff(), "true"},
+				{"enable_buffer_history", TrMark("Buffer history"), TrMark("Earlier frames kept for the game: better pictures and steadier speed in some games."),
+					kGraphics, EdenOnOff(), "false"},
+				{"fix_bloom_effects", TrMark("Fix bloom"), TrMark("Removes the bloom in Burnout."), kGraphics, EdenOnOff(), "false"},
+				{"use_video_framerate", TrMark("Videos at their own frame rate"), TrMark("A game's videos play at their own frame rate, not the game's."),
+					kGraphics, EdenOnOff(), "false"},
+				{"force_max_clock", TrMark("Force maximum clocks"), TrMark("Keeps the GPU busy so its clock stays high. Steadier, and warmer."),
+					kGraphics, EdenOnOff(), "false"},
+				{"sample_shading_fraction", TrMark("Sample shading"), TrMark("Shades each sample of an anti-aliased edge: smoother, and slower."),
+					kGraphics, {{"0", kOff}, {"25", "25%"}, {"50", "50%"}, {"75", "75%"}, {"100", "100%"}}, "0"},
+				{"gpu_unswizzle_enabled", TrMark("GPU unswizzle"), TrMark("3D textures decoded on the GPU, faster. Off if a game crashes or glitches."),
+					kGraphics, EdenOnOff(), "false"},
+				{"gpu_unswizzle_texture_size", TrMark("GPU unswizzle texture size"), TrMark("The largest texture decoded on the GPU; smaller ones the CPU decodes."),
+					kGraphics, {{"0", "16 MB"}, {"1", "32 MB"}, {"2", "128 MB"}, {"3", "256 MB"}, {"4", "512 MB"}}, "3"},
+				{"gpu_unswizzle_stream_size", TrMark("GPU unswizzle per frame"), TrMark("Texture data decoded each frame: more stutters less as textures load."),
+					kGraphics, {{"0", "4 MB"}, {"1", "8 MB"}, {"2", "16 MB"}, {"3", "32 MB"}, {"4", "64 MB"}}, "3"},
+				{"gpu_unswizzle_chunk_size", TrMark("GPU unswizzle slices"), TrMark("A 3D texture's slices decoded at once."),
+					kGraphics, {{"0", "32"}, {"1", "64"}, {"2", "128"}, {"3", "256"}, {"4", "512"}}, "3"},
+				{"audio_muted", TrMark("Mute sound"), TrMark("No game sound."), kSound, EdenOnOff(), "false"},
+				{"fast_cpu_time", TrMark("CPU clock"), TrMark("The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."),
+					kCpu, {{"0", TrMark("Normal")}, {"1", TrMark("Boost")}, {"2", TrMark("Overclock")}}, "0"},
+				{"use_custom_cpu_ticks", TrMark("Custom CPU ticks"), TrMark("CPU ticks of your own, below."), kCpu, EdenOnOff(), "false"},
+				{"cpu_ticks", TrMark("CPU ticks"), TrMark("With Custom CPU ticks on. Higher can be faster, and can hang a game."),
+					kCpu, {{"77", "77"}, {"1000", "1000"}, {"4000", "4000"}, {"8000", "8000"}, {"16000", "16000"}, {"21000", "21000"}}, "16000"},
+				{"sync_core_speed", TrMark("Sync core speed"), TrMark("The CPU keeps pace with the frame rate: a higher one, at the game's own speed."),
+					kCpu, EdenOnOff(), "false"},
+				{"cpuopt_unsafe_unfuse_fma", TrMark("Unfuse FMA"), TrMark("With Unsafe CPU on: faster multiply-adds, a little less exact."), kCpu, EdenOnOff(), "true"},
+				{"cpuopt_unsafe_reduce_fp_error", TrMark("Faster reciprocals"), TrMark("With Unsafe CPU on: faster estimates, a little less exact."), kCpu, EdenOnOff(), "true"},
+				{"cpuopt_unsafe_ignore_standard_fpcr", TrMark("Faster 32-bit vectors"), TrMark("With Unsafe CPU on: 32-bit games' vector maths, in the wrong rounding."),
+					kCpu, EdenOnOff(), "true"},
+				{"cpuopt_unsafe_inaccurate_nan", TrMark("Inaccurate NaN"), TrMark("With Unsafe CPU on: no NaN checks, faster and less exact."), kCpu, EdenOnOff(), "true"},
+				{"cpuopt_unsafe_ignore_global_monitor", TrMark("Ignore the global monitor"), TrMark("With Unsafe CPU on: faster exclusive memory access. Some games hang."),
+					kCpu, EdenOnOff(), "true"},
+				{"time_zone_index", TrMark("Time zone"), TrMark("The Switch's time zone."),
+					kSystem, {{"0", TrMark("Automatic")}, {"1", TrMark("Default")}, {"2", "CET"}, {"3", "CST6CDT"}, {"4", "Cuba"}, {"5", "EET"}, {"6", "Egypt"},
+						{"7", "Eire"}, {"8", "EST"}, {"9", "EST5EDT"}, {"10", "GB"}, {"11", "GB-Eire"}, {"12", "GMT"}, {"13", "GMT+0"}, {"14", "GMT-0"},
+						{"15", "GMT0"}, {"16", "Greenwich"}, {"17", "Hongkong"}, {"18", "HST"}, {"19", "Iceland"}, {"20", "Iran"}, {"21", "Israel"},
+						{"22", "Jamaica"}, {"23", "Japan"}, {"24", "Kwajalein"}, {"25", "Libya"}, {"26", "MET"}, {"27", "MST"}, {"28", "MST7MDT"},
+						{"29", "Navajo"}, {"30", "NZ"}, {"31", "NZ-CHAT"}, {"32", "Poland"}, {"33", "Portugal"}, {"34", "PRC"}, {"35", "PST8PDT"},
+						{"36", "ROC"}, {"37", "ROK"}, {"38", "Singapore"}, {"39", "Turkey"}, {"40", "UCT"}, {"41", "Universal"}, {"42", "UTC"},
+						{"43", "W-SU"}, {"44", "WET"}, {"45", "Zulu"}}, "0"},
+			};
+			return options;
+		}
+
 		const std::vector<Option>* Of(ps5launcher::System side)
 		{
 			switch (side)
 			{
 			case ps5launcher::System::WiiU: return &Cemu();
 			case ps5launcher::System::Nds: return &MelonDs();
+			case ps5launcher::System::Switch:
+			case ps5launcher::System::Switch2: return &Eden();
 			case ps5launcher::System::N3ds: return &Azahar();
 			default: return nullptr;
 			}

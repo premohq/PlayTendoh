@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 10:02:40 -0500
+Subject: [PATCH] PS5-ECAM's Switch side: Eden's own settings by name, from its
+ Settings > Emulator
+
+A --set eden.<name>=<value> is kept in the session (settings_store.h) and applied as the game loads,
+after ProsperoEden's own settings and PS5-ECAM's: the setting of that name in Eden's linkage (the
+name its config file has it by), its value read as Eden reads that file. A name Eden has none of is
+left out with a trace line, as an unknown --set is.
+---
+ headless/main.cpp         | 11 +++++++++++
+ headless/settings_store.h |  8 ++++++++
+ 2 files changed, 19 insertions(+)
+
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 8f74464..de220e3 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -2052,6 +2052,17 @@ int main(int argc, char** argv) {
+                     Settings::values.anti_aliasing.SetValue(aa[std::clamp(session.anti_aliasing, 0, 2)]);
+                     if (session.fsr_sharpening >= 0) Settings::values.fsr_sharpening_slider.SetValue(session.fsr_sharpening);
+                     if (pad && session.deadzone >= 0) pad->SetDeadzone(session.deadzone / 100.0f);
++                    // and Settings > Emulator's: Eden's own settings, by name, over ProsperoEden's (a name
++                    // Eden has none of is left out, as an unknown --set is)
++                    for (const auto& [name, value] : session.eden) {
++                        const auto setting = Settings::values.linkage.by_key.find(name);
++                        if (setting == Settings::values.linkage.by_key.end()) {
++                            Eden::BootTrace::Line("PS5-ECAM's Eden setting %s left out: Eden has none of that name", name.c_str());
++                            continue;
++                        }
++                        setting->second->LoadString(value);
++                        Eden::BootTrace::Line("PS5-ECAM's Eden setting %s=%s", name.c_str(), setting->second->ToString().c_str());
++                    }
+                 }
+                 ps5ingamenx::Start(EcamSettings(pad.get()));
+                 ps5ingamenx::SetLoading(ps5ingamenx::Step::Game);
+diff --git a/headless/settings_store.h b/headless/settings_store.h
+index 180266d..f1f8495 100644
+--- a/headless/settings_store.h
++++ b/headless/settings_store.h
+@@ -596,6 +596,10 @@ struct SessionSettings {
+     // The update and DLC files PS5-ECAM's Switch side gave the game, wherever they are (game_addons.h's
+     // ListedFiles)
+     std::vector<std::string> addon_files;
++    // PS5-ECAM's Settings > Emulator: Eden's own settings by the names its config file has them, each its
++    // value as Eden reads it there ("eden.use_vsync=1"), in the order given; main applies them over
++    // ProsperoEden's as the game loads
++    std::vector<std::pair<std::string, std::string>> eden;
+ };
+ inline SessionSettings& Session() {
+     static SessionSettings settings;
+@@ -630,6 +634,10 @@ inline bool SetSessionSetting(std::string_view key, std::string_view value) {
+         return value <= maximum ? value : -1;
+     };
+     SessionSettings& session = Session();
++    if (key.starts_with("eden.") && key.size() > 5) {
++        session.eden.emplace_back(std::string{key.substr(5)}, text);
++        return true;
++    }
+     if (key == "resolution") session.resolution = index(kResolutionKeys, int(std::size(kResolutionKeys)));
+     else if (key == "upscaling_filter") session.upscaling_filter = index(kUpscalingFilterKeys, int(std::size(kUpscalingFilterKeys)));
+     else if (key == "astc_textures") session.astc_textures = index(kAstcTextureKeys, int(std::size(kAstcTextureKeys)));

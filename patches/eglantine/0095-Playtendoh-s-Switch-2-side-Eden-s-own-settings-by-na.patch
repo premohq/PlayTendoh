@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 10:08:56 -0500
+Subject: [PATCH] Playtendoh's Switch 2 side: Eden's own settings by name, from
+ its Settings > Emulator
+
+An --ecam-setting eden.<name>=<value> is applied as the game loads, after this program's own
+settings and Playtendoh's: the setting of that name in Eden's linkage (the name its config file has
+it by), its value read as Eden reads that file. A name Eden has none of is left out with a trace
+line. The session's other overrides take none of them (their values are numbers of three digits).
+---
+ headless/main.cpp | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/headless/main.cpp b/headless/main.cpp
+index e932f08..4da1ab1 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -1958,6 +1958,21 @@ int main(int argc, char** argv) {
+                 });
+ #endif
+ #ifdef EDEN_ECAM
++                // Playtendoh's Settings > Emulator: Eden's own settings by the names its config file has
++                // them ("--ecam-setting eden.use_vsync=1"), each its value as Eden reads that file, over
++                // this program's (a name Eden has none of is left out)
++                for (const auto& entry : forwarded.ecam_settings) {
++                    const auto equals = entry.find('=');
++                    if (!entry.starts_with("eden.") || equals == std::string::npos || equals <= 5) continue;
++                    const std::string name = entry.substr(5, equals - 5);
++                    const auto setting = Settings::values.linkage.by_key.find(name);
++                    if (setting == Settings::values.linkage.by_key.end()) {
++                        Eden::BootTrace::Line("Playtendoh's Eden setting %s left out: Eden has none of that name", name.c_str());
++                        continue;
++                    }
++                    setting->second->LoadString(entry.substr(equals + 1));
++                    Eden::BootTrace::Line("Playtendoh's Eden setting %s=%s", name.c_str(), setting->second->ToString().c_str());
++                }
+                 ps5ingamenx::Start(EcamSettings(forwarded, pad.get()));
+                 ecam_started = true;
+                 ps5ingamenx::SetLoading(ps5ingamenx::Step::Game);

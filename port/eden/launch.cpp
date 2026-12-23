@@ -129,6 +129,10 @@ namespace ps5eden
 			performance += fmt::format(",{}:{}", name, on ? 1 : 0);
 		Set(args, "performance=" + performance);
 		Set(args, "mapping=" + MappingValue(nx));
+		// Settings > Emulator's: Eden's own settings by name, which ProsperoEden applies over its own as the
+		// game loads (patches/eden 0033; port/frontend/shell/emulator_options.cpp)
+		for (const auto& [key, value] : nx.coreOptions)
+			Set(args, "eden." + key + "=" + value);
 		// the room Settings > Online > Multiplayer chose, joined before the game starts (ProsperoEden's rooms)
 		if (!nx.nxRoomHost.empty())
 		{
