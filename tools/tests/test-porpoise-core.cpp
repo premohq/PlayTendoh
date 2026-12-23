@@ -69,7 +69,8 @@ namespace ps5emu { void LoadExecApp(const std::string& program, const std::vecto
 namespace ps5lang { const char* Tr(const char* english) { return english; } std::string Tr(const std::string& english) { return english; } }
 namespace ps5porpoise { bool ExtractWiiBanner(const std::string&, const std::string&, std::string& error) { error = "not in this test"; return false; } }
 
-// WORK: one.so, ahead.so (a version this app does not know) and words.so (no core file) in it
+// WORK: one.so, ahead.so (a version this app does not know), before.so (its functions by the names from before
+// Playtendeux's: playtendeux_core.h) and words.so (no core file) in it
 int main(int argc, char** argv)
 {
 	if (argc != 2)
@@ -157,6 +158,10 @@ int main(int argc, char** argv)
 		usleep(20 * 1000);
 	Check(Said("lingered"), "the thread ends in its own time");
 
+	fs::copy_file(work / "before.so", file, fs::copy_options::overwrite_existing);
+	Forget();
+	Check(ps5porpoise::PlayInApp(gamecube, game, host, error) == Played::Ended && Said("first picture") && error.empty(),
+		"a core built with the interface's names from before Playtendeux's plays as well");
 	fs::copy_file(work / "ahead.so", file, fs::copy_options::overwrite_existing);
 	Forget();
 	Check(ps5porpoise::PlayInApp(gamecube, game, host, error) == Played::NoCore && !Said("controllers taken"), "a core file of another version: the program");

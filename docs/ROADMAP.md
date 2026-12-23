@@ -748,7 +748,10 @@ games and settings, as no slower and not short of memory. Until then the core fi
    `port/retro/porpoise_core.h`, which hands it the controllers and the TV's output the driver has open,
    and puts back what a program would have taken with it. Dolphin is still a core file of its own, loaded
    by Porpoise's loader inside. Host test: `tools/tests/test-porpoise-core.sh`. Porpoise's part waits for
-   its pin (`tools/retro/sources.json`) to move to it, and for an `IN_APP=1` build. To see on a console: a
+   its pin (`tools/retro/sources.json`) to move to it, and for an `IN_APP=1` build. Porpoise X's copy of
+   the interface has the names from before Playtendeux's (`playtendoh_core_run` and the rest); the app's,
+   `port/retro/runtime/playtendeux_core.h`, has Playtendeux's, and its loader takes either until Porpoise X
+   takes the new ones. To see on a console: a
    game, back to the library (the boot log says `back to the library in this process`), another of the same
    side, then one of each other kind; 120 Hz output and V-Sync, which now go through the output the
    launcher opened; and a PlayStation Move, whose device bus the core loads itself, the app not being

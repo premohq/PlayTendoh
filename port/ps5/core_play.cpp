@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core_play.h"
 #include "core_loader.h"
-#include "../retro/runtime/playtendoh_core.h"
+#include "../retro/runtime/playtendeux_core.h"
 
 #include <cfenv>
 #include <csignal>
@@ -72,10 +72,16 @@ namespace ps5cores
 			host.log(core.name + "'s core file did not load, its program starts instead: " + std::string(why ? why : "no reason given"));
 			return Played::NoCore;
 		}
-		const auto version = reinterpret_cast<int (*)()>(ps5_core_dlsym(file, "playtendoh_core_version"));
-		const auto run = reinterpret_cast<int (*)(const PlaytendohHost*, int, char**)>(ps5_core_dlsym(file, "playtendoh_core_run"));
-		const auto failure = reinterpret_cast<const char* (*)()>(ps5_core_dlsym(file, "playtendoh_core_error"));
-		if (!version || !run || !failure || version() != PLAYTENDOH_CORE_VERSION)
+		// its three functions by Playtendeux's name, or by the name a core built before it has them by
+		// (playtendeux_core.h)
+		auto find = [file](const char* name) {
+			void* const named = ps5_core_dlsym(file, (std::string("playtendeux_core_") + name).c_str());
+			return named ? named : ps5_core_dlsym(file, (std::string("playtendoh_core_") + name).c_str());
+		};
+		const auto version = reinterpret_cast<int (*)()>(find("version"));
+		const auto run = reinterpret_cast<int (*)(const PlaytendeuxHost*, int, char**)>(find("run"));
+		const auto failure = reinterpret_cast<const char* (*)()>(find("error"));
+		if (!version || !run || !failure || version() != PLAYTENDEUX_CORE_VERSION)
 		{
 			host.log(core.name + "'s core file is of another version, its program starts instead");
 			ps5_core_dlclose(file);
@@ -89,7 +95,7 @@ namespace ps5cores
 			argv.push_back(word.data());
 		argv.push_back(nullptr);
 		s_host = &host;
-		const PlaytendohHost services = {PLAYTENDOH_CORE_VERSION, Log, VideoOut, FirstPicture, Module};
+		const PlaytendeuxHost services = {PLAYTENDEUX_CORE_VERSION, Log, VideoOut, FirstPicture, Module};
 		host.take();
 		const int status = run(&services, (int)words.size(), argv.data());
 		host.giveBack();

@@ -91,9 +91,11 @@ def prepare(source, kind, project):
     if kind == 'porpoise':
         folder = source / 'src'
         shutil.copyfile(project / 'port/retro/runtime/ecam_bridge.h', folder / 'ecam_bridge.h')
-        # Porpoise as a core file (port/retro/porpoise_core.h): the interface, the app's copy on both sides.
-        if (folder / 'playtendoh_core.h').is_file():
-            shutil.copyfile(project / 'port/retro/runtime/playtendoh_core.h', folder / 'playtendoh_core.h')
+        # Porpoise as a core file (port/retro/porpoise_core.h): the interface, the app's copy on both sides (a
+        # Porpoise X with it by the name from before Playtendeux's, src/playtendoh_core.h, keeps its own: the
+        # same interface, which the app also takes by those names)
+        if (folder / 'playtendeux_core.h').is_file():
+            shutil.copyfile(project / 'port/retro/runtime/playtendeux_core.h', folder / 'playtendeux_core.h')
         main = folder / 'porpoise_main.cpp'
         # Porpoise X carries the hand-off itself; a Porpoise without it gets it here.
         if 'ecam_bridge::Init(' not in main.read_text():

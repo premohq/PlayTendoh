@@ -19,6 +19,7 @@ core() {
 "$cxx" -std=c++20 -O1 -fPIC -fno-stack-protector -U_FORTIFY_SOURCE -Wall -Wextra -c "$root/tools/core/core_runtime.cpp" -o "$work/runtime.o"
 core one -DTOY_AHEAD=0
 core ahead -DTOY_AHEAD=1
+core before -DTOY_AHEAD=0 -DTOY_BEFORE=1
 echo "not a core, only words that go on for longer than an ELF file's header does, which is sixty-four bytes" > "$work/words.so"
 python3 -B "$root/tools/core-imports.py" --list "$work/imports.txt" add "$work/one.so" > /dev/null
 python3 -B "$root/tools/core-imports.py" --list "$work/imports.txt" generate "$work/imports.cpp"

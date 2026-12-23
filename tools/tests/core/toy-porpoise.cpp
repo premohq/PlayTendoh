@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Porpoise's part for the host test of games in the app (tools/tests/test-porpoise-core.sh), and Eden's
-// (tools/tests/test-eden-core.sh): a core file with its interface (port/retro/runtime/playtendoh_core.h), which
+// (tools/tests/test-eden-core.sh): a core file with its interface (port/retro/runtime/playtendeux_core.h), which
 // leaves behind what the real one does.
-#include "retro/runtime/playtendoh_core.h"
+#include "retro/runtime/playtendeux_core.h"
 
 #include <cfenv>
 #include <csignal>
@@ -15,6 +15,12 @@
 extern "C" void toy_event(int number, const char* what);
 
 // the variable its folder is in
+// TOY_BEFORE: its functions by the names a core built before Playtendeux's has (playtendeux_core.h)
+#ifdef TOY_BEFORE
+#define TOY_ENTRY(name) playtendoh_core_##name
+#else
+#define TOY_ENTRY(name) playtendeux_core_##name
+#endif
 #ifndef TOY_FOLDER
 #define TOY_FOLDER "PORPOISE_APP_FOLDER"
 #endif
@@ -42,14 +48,14 @@ namespace
 	}
 }
 
-extern "C" __attribute__((visibility("default"))) int playtendoh_core_version()
+extern "C" __attribute__((visibility("default"))) int TOY_ENTRY(version)()
 {
-	return PLAYTENDOH_CORE_VERSION + TOY_AHEAD;
+	return PLAYTENDEUX_CORE_VERSION + TOY_AHEAD;
 }
 
-extern "C" __attribute__((visibility("default"))) const char* playtendoh_core_error() { return s_error; }
+extern "C" __attribute__((visibility("default"))) const char* TOY_ENTRY(error)() { return s_error; }
 
-extern "C" __attribute__((visibility("default"))) int playtendoh_core_run(const PlaytendohHost* host, int argc, char** argv)
+extern "C" __attribute__((visibility("default"))) int TOY_ENTRY(run)(const PlaytendeuxHost* host, int argc, char** argv)
 {
 	host->log(s_folder);
 	for (int i = 0; i < argc; i++)

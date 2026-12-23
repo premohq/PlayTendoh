@@ -10,7 +10,7 @@ after `make package`, builds Eden so (tools/build-core.sh): the program's own li
 frontend's files compiled again under EDEN_CORE (headless/core.cmake) and linked as a shared object
 whose every other name is the app's (tools/link-core-native.sh). The program is as it was.
 
-- headless/core_entry.cpp: the interface (PS5-ECAM's port/retro/runtime/playtendoh_core.h); stdout and
+- headless/core_entry.cpp: the interface (PS5-ECAM's port/retro/runtime/playtendeux_core.h); stdout and
   stderr of the core's own, so the logs stay Eden's and the app's boot log the app's; and an end that
   gives up what a program leaves to its process: the threads of static objects, the shared zero block,
   the start-up trace's file.
@@ -125,7 +125,7 @@ index 0000000..3d116af
 +# compiled again, with EDEN_CORE. Nothing of the program changes, and `make core` builds it after the
 +# program (tools/build-core.sh). It needs PS5-ECAM's port/ folder (ecam.cmake).
 +if(NOT PS5_NATIVE OR NOT EDEN_PS5_OPENGL OR NOT EDEN_PS5_VULKAN OR NOT TARGET ecam_ingame OR
-+   NOT EXISTS "${PS5ECAM_PORT}/retro/runtime/playtendoh_core.h")
++   NOT EXISTS "${PS5ECAM_PORT}/retro/runtime/playtendeux_core.h")
 +    return()
 +endif()
 +set(core_tools "${PS5ECAM_PORT}/../tools/core")  # its link script and its cores' own C++ runtime
@@ -167,7 +167,7 @@ index 0000000..8e71007
 +// Eden as a core file (headless/core.cmake, tools/build-core.sh): eden_core.so, which Playtendeux
 +// loads into its own process, plays a game with and unloads, in place of starting this program with
 +// LoadExec (docs/ROADMAP.md there, Next: every emulator in the app). The interface is every core
-+// file's of the app's (its port/retro/runtime/playtendoh_core.h), the arguments are the ones the
++// file's of the app's (its port/retro/runtime/playtendeux_core.h), the arguments are the ones the
 +// program is started with, and what became of the game is in the same result file (ingame.h).
 +//
 +// What a program of its own has and this has not: the app's Vulkan driver, heap and crash report
@@ -186,7 +186,7 @@ index 0000000..8e71007
 +#include "diagnostics.h"
 +#include "stop_limit.h"
 +#include "common/logging.h"
-+#include "retro/runtime/playtendoh_core.h"
++#include "retro/runtime/playtendeux_core.h"
 +#include "vulkan/vulkan_core.h"
 +
 +int EdenMain(int argc, char** argv);  // main.cpp
@@ -198,7 +198,7 @@ index 0000000..8e71007
 +}
 +
 +namespace {
-+const PlaytendohHost* host = nullptr;
++const PlaytendeuxHost* host = nullptr;
 +char failure[512];  // no std::string: read once the core's static objects are gone
 +bool pictured = false;
 +
@@ -286,11 +286,11 @@ index 0000000..8e71007
 +}
 +} // namespace Eden::Crash
 +
-+extern "C" __attribute__((visibility("default"))) int playtendoh_core_version(void) { return PLAYTENDOH_CORE_VERSION; }
-+extern "C" __attribute__((visibility("default"))) const char* playtendoh_core_error(void) { return failure; }
++extern "C" __attribute__((visibility("default"))) int playtendeux_core_version(void) { return PLAYTENDEUX_CORE_VERSION; }
++extern "C" __attribute__((visibility("default"))) const char* playtendeux_core_error(void) { return failure; }
 +
-+extern "C" __attribute__((visibility("default"))) int playtendoh_core_run(const PlaytendohHost* services, int argc, char** argv) {
-+    if (!services || services->version != PLAYTENDOH_CORE_VERSION || !__stdoutp || !__stderrp) {
++extern "C" __attribute__((visibility("default"))) int playtendeux_core_run(const PlaytendeuxHost* services, int argc, char** argv) {
++    if (!services || services->version != PLAYTENDEUX_CORE_VERSION || !__stdoutp || !__stderrp) {
 +        std::snprintf(failure, sizeof(failure), "Eden's log could not be opened.");
 +        return 2;
 +    }
@@ -773,7 +773,7 @@ index 0000000..353df2e
 +rows = [line.split() for line in symbols.splitlines()]
 +rows = [row for row in rows if len(row) >= 8 and row[0].endswith(':')]
 +exported = {row[7] for row in rows if row[6] != 'UND' and row[4] == 'GLOBAL'}
-+assert exported == {'playtendoh_core_version', 'playtendoh_core_run', 'playtendoh_core_error'}, exported
++assert exported == {'playtendeux_core_version', 'playtendeux_core_run', 'playtendeux_core_error'}, exported
 +imports = sum(row[6] == 'UND' for row in rows)
 +# The loader runs .fini_array backwards: its first entry must be the end of the streams and of the heap
 +# (headless/core_entry.cpp), as everything else may still use both.
@@ -963,7 +963,7 @@ index 0000000..ff780fe
 +    esac
 +done
 +exports=$(dirname -- "$output")/eden_core.map
-+echo '{ global: playtendoh_core_version; playtendoh_core_run; playtendoh_core_error; local: *; };' > "$exports"
++echo '{ global: playtendeux_core_version; playtendeux_core_run; playtendeux_core_error; local: *; };' > "$exports"
 +# (not the SDK's prospero-lld, which only links programs: it asks for -pie)
 +lld=$(command -v ld.lld-18 || command -v ld.lld)
 +"$lld" -m elf_x86_64_fbsd -shared -T "$layout" --build-id=sha1 \
