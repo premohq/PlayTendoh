@@ -73,7 +73,8 @@ namespace ps5azahar
 		std::vector<uint8_t> ReadBytes(const Reader& read, uint64_t offset, size_t bytes)
 		{
 			std::vector<uint8_t> data(bytes);
-			if (!read(offset, data.data(), bytes))
+			// none asked for (a Z3DS without metadata): no read, whose memcpy would be given an empty vector's null
+			if (bytes && !read(offset, data.data(), bytes))
 				data.clear();
 			return data;
 		}
