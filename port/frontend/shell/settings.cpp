@@ -874,8 +874,8 @@ namespace ps5shell
 					Tr("Bilinear is soft, Bicubic sharper, Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost.")),
 				"nxFilter");
 			// FSR's sharpening, anti-aliasing and Eden's ReShade looks (switch_extras.cpp's, which SettingRows adds
-			// behind this row), what is done over the picture; the Switch 2's have no ReShade, so they are on
-			// Graphics itself
+			// behind this row), what is done over the picture; the Switch 2's are on Graphics itself, and its
+			// ReShade look on Settings > Emulator (emulator_options.cpp)
 			const std::vector<std::string> antiAliasing{Tr("Off"), "FXAA", "SMAA"};
 			if (!IsSwitch2())
 				// tr: Settings > Graphics on the Switch side: a row that opens FSR sharpening, anti-aliasing and Eden's ReShade looks
