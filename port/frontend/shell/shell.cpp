@@ -938,9 +938,28 @@ namespace ps5shell
 		if (m_turnTo && m_shown.Done(m_now))
 			ChangeTo(*m_turnTo);
 		// a console not seen before: its games as its look finds them, not a word about looking for them for a
-		// moment first; a longer look says so
-		if (m_arriveBy >= 0 && (!m_games.empty() || !m_scanning || m_now >= m_arriveBy))
+		// moment first; a longer look says so. And its covers there as it comes, not plain cards for a frame
+		if (m_arriveBy >= 0 && (m_now >= m_arriveBy || ((!m_games.empty() || !m_scanning) && CoversRead())))
 			Arrive(m_turnStep);
+	}
+
+	bool Shell::CoversRead()
+	{
+		// what a console opens on: Recently played's first covers and its list's (Orbit's row is the list), each
+		// read or with none to read (as its card would draw it: its 3D box, when on, else its box art)
+		constexpr size_t kOpensOn = 8;
+		auto read = [&](const std::vector<int>& games) {
+			for (size_t i = 0; i < std::min(games.size(), kOpensOn); i++)
+				if (games[i] >= 0 && games[i] < (int)m_games.size())
+				{
+					Game& game = m_games[games[i]];
+					const ui::Picture& picture = m_settings.ui.boxArt3d && !game.boxPath.empty() ? m_images->Get(game.boxPath) : Cover(game);
+					if (!picture.texture && !picture.failed)
+						return false;
+				}
+			return true;
+		};
+		return read(m_recent) && read(m_shelf);
 	}
 
 	void Shell::ChangeTo(int stop)
@@ -983,7 +1002,7 @@ namespace ps5shell
 			// the focus on the side's games (or pages)
 			m_onBar = false;
 			m_barFocus = BarIndex(m_side);
-			if (tab == ScreenId::Library && m_games.empty() && m_scanning)
+			if (tab == ScreenId::Library && ((m_games.empty() && m_scanning) || !CoversRead()))
 			{
 				m_shown.Snap(0);
 				m_arriveBy = m_now + kScreenSeconds; // PollTurn's

@@ -319,6 +319,7 @@ namespace ps5shell
 		void ChangeSide(System side); // a side opened now, its content arriving
 		void PollTurn();
 		void Arrive(int step); // the content comes in, from where that step leads
+		bool CoversRead();	   // the covers a console opens on are there (or have none): it comes with them
 		// the stop the bar and the dial show: the one being turned to, already
 		int StopShown() const { return m_turnTo ? *m_turnTo : m_timelineStop ? kTimelineBar : BarIndex(m_side); }
 		// How much of the console's own content shows as the console changes (1: all of it), and how far it has

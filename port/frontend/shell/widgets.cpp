@@ -179,9 +179,10 @@ namespace ps5shell
 		if (fresh)
 			at = m_focusLooks.try_emplace(key).first;
 		FocusLook& look = at->second;
-		// what is first seen unfocused is so at once; first seen focused, it grows in (a screen opening on it)
-		if (fresh && !focused)
-			look.mix.Snap(0);
+		// what is first seen unfocused is so at once; first seen focused, it grows in (a screen opening on it),
+		// but not as a console's content comes in (Turning): that comes whole, Recently played's card open on it
+		if (fresh && (!focused || Shown() < 1))
+			look.mix.Snap(focused ? 1.0f : 0.0f);
 		look.mix.target = focused ? 1.0f : 0.0f;
 		look.mix.omega = kFocusOmega * 1.1f;
 		look.mix.Update(m_dt);
