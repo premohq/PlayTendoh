@@ -148,6 +148,11 @@ jobs:
       - name: Additional emulator integration
         run: bash tools/tests/test-retro.sh
 
+      # each emulator's settings, as its own source names them: a row of Settings, set by the port, or none
+      # on a PS5 (tools/settings-coverage.json); a row taken out, or a setting no longer passed on, fails
+      - name: Every emulator setting in Settings
+        run: python3 -B tools/settings-coverage.py
+
       - name: Porpoise's settings files, as the GameCube and Wii sides write them
         run: bash tools/tests/test-porpoise-settings.sh && bash tools/tests/test-porpoise-saves.sh && bash tools/tests/test-porpoise-game.sh && bash tools/tests/test-porpoise-cover.sh && bash tools/tests/test-banner-compose.sh && bash tools/tests/test-tga.sh
 
