@@ -409,8 +409,12 @@ namespace ps5shots
 			s_known[file] = size > 0;
 			return size > 0 ? file : std::string();
 		}
-		// the last one asked for, the game in focus now: not those the row passed on its way
+		// the last one asked for, the game in focus now: not those the row passed on its way (asked for again when
+		// in focus again). One asked for is not asked again on its way: Orbit asks every frame, and each came twice
+		if (s_pending && s_job.file != file)
+			s_known.erase(s_job.file);
 		s_job = Job{file, eshop ? std::string() : std::string(folder), stem, game.name.empty() ? stem : game.name, game.titleId};
+		s_known[file] = false;
 		s_pending = true;
 		s_stop = false;
 		if (!s_thread.joinable())
