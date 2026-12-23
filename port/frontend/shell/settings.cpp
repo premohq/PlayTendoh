@@ -4307,8 +4307,16 @@ namespace ps5shell
 		pane(rail, 34, light ? 0.46f : 0.34f, 0.9f);
 		// tr: above Settings' pages: whose settings they are ({0}: Wii U, Nintendo 3DS or Nintendo DS)
 		const std::string head = InGameSettings() ? m_gameName : TrF("{0} settings", SystemName(m_side));
-		// (the glass stays as the console changes: what is written on it goes and comes)
-		canvas.Text(Style(kOverlineStyle), rail.x + 30, rail.y + 28, head, ui::WithAlpha(Tertiary(), Shown()), railW - 60, 1);
+		// (the glass stays as the console changes: what is written on it goes and comes). Letter-spaced as the
+		// headings are where it fits; a long one ("Nintendo Switch 2 settings", or in a longer language) closer
+		// and a little smaller, whole, before it is ever cut
+		ui::TextStyle headStyle = Style(kOverlineStyle);
+		if (m_fonts.Width(headStyle, head) > railW - 60)
+		{
+			headStyle.tracking = 0;
+			headStyle.size = m_fonts.Fit(headStyle, head, railW - 60, 1, headStyle.size * 0.8f, 0.5f);
+		}
+		canvas.Text(headStyle, rail.x + 30, rail.y + 28 + (Style(kOverlineStyle).size - headStyle.size) * 0.5f, head, ui::WithAlpha(Tertiary(), Shown()), railW - 60, 1);
 		const float railTop = rail.y + 66, railBottom = rail.Bottom() - 18, step = 58;
 		// Playtendeux's pages, the same on every side, under the side's past a line and their heading
 		int firstApp = -1;

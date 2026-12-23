@@ -2021,6 +2021,12 @@ namespace ps5shell
 			DrawHat(canvas, 101, y + h / 2 - 25, 38, -0.5f);
 			nameRight += DrawWordmark(canvas, 160, y + h / 2, 30, kText);
 		}
+		else if (m_screen == ScreenId::Settings)
+		{
+			// Orbit's Library and Timeline have it beside the dial; Settings, which has no dial, at the left, as large
+			DrawWordmark(canvas, kSafeX, 72, 38, kText);
+			DrawHat(canvas, kSafeX + 5, 55, 28, -0.35f);
+		}
 		// the controllers and the clock, at the right (first: the side switch has the room they leave)
 		char clock[16] = "";
 		const std::time_t now = std::time(nullptr);
