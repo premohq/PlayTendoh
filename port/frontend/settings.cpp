@@ -1116,8 +1116,8 @@ namespace ps5settings
 			"performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxAsyncShaders", "nxBlockList", "nxFastGpu", "nxUnsafeCpu", "nxUnsafeDma",
 			"nxReactiveFlushing", "nxSkipInvalidation", "nxPacking", "nxAntiAliasing", "nxSharpening", "nxSpeedLimit",
 			"nxTextureMemory", "nxGiveBack", "nxKeepShaders", "nxMemoryWait", "nxShaderChecks", "nxMemoryReserve", "nxReadThrough"};
-		// the other sides' (their in-game menu's, port/libretro)
-		static const std::vector<std::string> retro = {"dsFilter", "border", "volume", "pictureSize", "pictureShape", "retroController"};
+		// the other sides' (their in-game menu's, port/libretro; the turbo button their Controls page's, as the DS's)
+		static const std::vector<std::string> retro = {"dsFilter", "border", "volume", "pictureSize", "pictureShape", "retroController", "turbo"};
 		static const std::vector<std::string> none;
 		return side == "wiiu" ? wiiu : side == "3ds" ? n3ds : side == "ds" ? nds : side == "switch2" ? nx2 : side == "switch" ? nx : ps5retro::Find(side) ? retro : none;
 	}

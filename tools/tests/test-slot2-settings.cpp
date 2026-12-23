@@ -191,6 +191,7 @@ int main()
 	turbo.games[GameKey("3ds", title)]["turbo"] = 3;
 	turbo.games[GameKey("ds", title)]["turbo"] = 99; // no such button: none
 	turbo.games[GameKey("wiiu", title)]["turbo"] = 0;
+	turbo.games[GameKey("snes", title + 2)]["turbo"] = 3;
 	Check(Save(turbo), "turbo buttons serialize");
 	turbo = Load();
 	Check(ForGame(turbo, "3ds", title).n3ds.turbo == "Square" && ForGame(turbo, "3ds", title + 1).n3ds.turbo == "R2" && turbo.n3ds.turbo == "R2",
@@ -198,6 +199,8 @@ int main()
 	Check(ForGame(turbo, "ds", title).nds.turbo.empty(), "a turbo button there is none of is none");
 	Check(ForGame(turbo, "wiiu", title).turbo.empty() && ForGame(turbo, "wiiu", title + 1).turbo == "Cross", "a Wii U game's own can be none");
 	Check(Handheld(ForGame(turbo, "snes", title), "snes").turbo.empty(), "the Wii U's is not a classic's");
+	Check(Handheld(ForGame(turbo, "snes", title + 2), "snes").turbo == "Square" && Handheld(turbo, "snes").turbo.empty(),
+		"a classic's game keeps its own turbo button, its system's none");
 	Check(Value(turbo, "3ds", "turbo", value) && value == 8 && std::string(kTurboInputs[value - 1]) == "R2", "read as a number, its place in the list");
 	// a Wii U game's own controllers are in Cemu's profiles: the settings say that it has some, and keep what
 	// each player's touchpad click is for it

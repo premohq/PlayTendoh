@@ -62,6 +62,11 @@ namespace ps5shell
 			kRowArticSetupNew,
 			kArticRows,
 		};
+
+		// whose buttons a handheld side's list is: the Switch 2's are Eden's, as the Switch's are (Lichii takes
+		// them so, eglantine/launch.cpp); a classic's are the DS's, as its in-game menu lists them
+		bool HasEdenButtons(System side) { return side == System::Switch || side == System::Switch2; }
+		bool HasDsButtons(System side) { return side == System::Nds || ps5retro::IsRetro((int)side); }
 	}
 
 	void Shell::ClosePage(ScreenId to)
@@ -715,27 +720,28 @@ namespace ps5shell
 			return ps5emu::ListMappings(m_player);
 		// a game's own from its settings (its side's until one is changed), else the side's
 		const ps5settings::Launcher& settings = InGameSettings() ? m_gameView : m_settings;
+		const ps5settings::N3ds& hand = ps5settings::Handheld(settings, ps5launcher::SideName(m_mappingSide));
 		if (m_mappingSide == System::N3ds)
-			return ps5azahar::ListMappings(settings.n3ds);
-		if (m_mappingSide == System::Switch)
-			return ps5eden::ListMappings(settings.nx);
+			return ps5azahar::ListMappings(hand);
+		if (HasEdenButtons(m_mappingSide))
+			return ps5eden::ListMappings(hand);
 		std::vector<ps5emu::ButtonMapping> mappings;
 		for (ps5azahar::Button button : ps5azahar::DsButtons())
-			mappings.push_back(ps5azahar::Mapping(settings.nds, button, true));
+			mappings.push_back(ps5azahar::Mapping(hand, button, true));
 		return mappings;
 	}
 
 	// a handheld's mapping changed, the side's or, from a game's settings, the game's own: the row in the
-	// list is a 3DS button, or one of the DS's
+	// list is a 3DS button, a Switch's, or one of the DS's
 	void Shell::SetHandheldMapping(int index, ps5emu::PadInput input)
 	{
-		const bool ds = m_mappingSide == System::Nds;
+		const bool ds = HasDsButtons(m_mappingSide);
 		if (ds && (index < 0 || index >= (int)ps5azahar::DsButtons().size()))
 			return;
 		ps5settings::Launcher view = InGameSettings() ? m_gameView : m_settings;
 		ps5settings::N3ds& hand = ps5settings::Handheld(view, ps5launcher::SideName(m_mappingSide));
 		// a Switch button: Eden's mapping, where None is its default again (port/eden/eden.h)
-		if (m_mappingSide == System::Switch)
+		if (HasEdenButtons(m_mappingSide))
 			ps5eden::SetMapping(hand, (size_t)std::max(index, 0), input);
 		else
 			ps5azahar::SetMapping(hand, ds ? (size_t)ps5azahar::DsButtons()[index] : (size_t)index, input, ds);
@@ -855,7 +861,7 @@ namespace ps5shell
 				else
 					ps5emu::SetMapping(m_player, m_mapSelected, ps5emu::PadInput::None);
 				// every Switch button is on a DualSense button: Square puts its default back
-				m_mapMessage = m_mappingSide == System::Switch || !m_porpoiseButtons.empty() ? Tr("Done.") : (kOnPs5 ? Tr("Cleared. No DualSense button is set for it.") : Tr("Cleared. No controller button is set for it."));
+				m_mapMessage = HasEdenButtons(m_mappingSide) || !m_porpoiseButtons.empty() ? Tr("Done.") : (kOnPs5 ? Tr("Cleared. No DualSense button is set for it.") : Tr("Cleared. No controller button is set for it."));
 				m_feedback.Play(ui::Cue::Back);
 			}
 			break;
@@ -890,7 +896,7 @@ namespace ps5shell
 		const int player = m_mappingSide != System::WiiU ? 0 : m_player;
 		const bool touchpadButton = m_mappingSide == System::WiiU && ps5pad::TouchpadButton(player);
 		// a libretro console has no touch screen: its click is a press too
-		const bool clickChosen = m_mappingSide == System::WiiU || m_mappingSide == System::Switch || (ps5retro::IsRetro((int)m_mappingSide) && m_porpoiseButtons.empty());
+		const bool clickChosen = m_mappingSide == System::WiiU || HasEdenButtons(m_mappingSide) || (ps5retro::IsRetro((int)m_mappingSide) && m_porpoiseButtons.empty());
 		if (!ps5pad::Read(player, data) && !ps5pad::Read(0, data))
 			return;
 		const bool idle = Pressed(data) == ps5emu::PadInput::None && !(data.buttons & ps5pad::kTouchPad) && data.l2 < 60 && data.r2 < 60;
@@ -907,7 +913,7 @@ namespace ps5shell
 			m_mapMessage = Tr("Cancelled. Nothing changed.");
 		}
 		else if (const auto input = data.buttons & ps5pad::kTouchPad ? ps5emu::PadInput::TouchPad : Pressed(data);
-				 m_mappingSide == System::Switch && input != ps5emu::PadInput::None && !ps5eden::Mappable(input))
+				 HasEdenButtons(m_mappingSide) && input != ps5emu::PadInput::None && !ps5eden::Mappable(input))
 		{
 			// the Switch's buttons go on the DualSense's buttons: its D-pad and sticks stay the Switch's own
 			m_capture.active = false;
@@ -984,7 +990,7 @@ namespace ps5shell
 			// tr: {0} is a button of the Wii U's or the 3DS's controller
 			message = (m_porpoiseButtons.empty() ? (kOnPs5 ? TrF("Press the DualSense button, trigger or stick direction for {0} now.", ButtonName(mapping.button)) : TrF("Press the controller button, trigger or stick direction for {0} now.", ButtonName(mapping.button))) :
 							(kOnPs5 ? TrF("Press the DualSense button or trigger for {0} now.", ButtonName(mapping.button)) : TrF("Press the controller button or trigger for {0} now.", ButtonName(mapping.button)))) + "\n" +
-				(m_mappingSide == System::WiiU || m_mappingSide == System::Switch || (ps5retro::IsRetro((int)m_mappingSide) && m_porpoiseButtons.empty()) ?
+				(m_mappingSide == System::WiiU || HasEdenButtons(m_mappingSide) || (ps5retro::IsRetro((int)m_mappingSide) && m_porpoiseButtons.empty()) ?
 						TrP(seconds, "{0} second left, or nothing changes. Touchpad click can be chosen too.",
 							"{0} seconds left, or nothing changes. Touchpad click can be chosen too.") :
 						TrP(seconds, "{0} second left. A touchpad click cancels.", "{0} seconds left. A touchpad click cancels."));
@@ -996,7 +1002,7 @@ namespace ps5shell
 						(m_mapSelected == 0 ? Tr("Left and Right, or Cross, choose the layout. Built-in layouts can't be changed; choose one of your own to set buttons.") :
 							m_porpoiseButtons == "gba" ? (kOnPs5 ? Tr("Cross chooses what this DualSense button does. If another button already did that, the two swap.\nSquare makes it do nothing.") : Tr("Cross chooses what this controller button does. If another button already did that, the two swap.\nSquare makes it do nothing.")) :
 							(kOnPs5 ? Tr("Cross chooses what this DualSense button does. If another button already did that, the two swap.\nSquare makes it do nothing.") : Tr("Cross chooses what this controller button does. If another button already did that, the two swap.\nSquare makes it do nothing."))) :
-				m_mappingSide == System::Switch ?
+				HasEdenButtons(m_mappingSide) ?
 						// tr: a Switch button's mapping: each is on a DualSense button (the touchpad's click too), never on none
 						(kOnPs5 ? Tr("Press Cross, then a DualSense button or touchpad click to use for this. If another button had it, the two swap.\nSquare restores the default.") : Tr("Press Cross, then a controller button or touchpad click to use for this. If another button had it, the two swap.\nSquare restores the default.")) :
 						(kOnPs5 ? Tr("Press Cross, then a DualSense button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it.") : Tr("Press Cross, then a controller button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it.")));

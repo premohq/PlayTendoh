@@ -265,9 +265,13 @@ namespace ps5shell
 					ps5libretro::Plays(SideIndex()) ? TrF("All of {0}'s options, for every game on this system.", ps5libretro::CoreTitle(SideIndex())) :
 													  std::string(Tr("Which emulator plays this system's games.")),
 					Icon::Chip});
-			// its picture and sound, as its in-game menu has them, which a game can have its own of
+			// its picture and sound, and its controls, as its in-game menu has them, which a game can have its own of
+			// (the DS's buttons, its A and B, its stick and turbo button: until 6.0 only in the game's menu)
 			if (OnCore())
+			{
 				pages.push_back({"picture", Tr("Picture and sound"), every, Icon::Monitor});
+				pages.push_back({"controls", Tr("Controls"), every, Icon::Pad});
+			}
 			pages.push_back({"files", Tr("Game files"), Tr("Where this system's games are."), Icon::Folder});
 			pages.push_back({"online", Tr("Online"), Tr("Box art for the library."), Icon::Globe});
 			return pages;
@@ -341,7 +345,10 @@ namespace ps5shell
 			if (OnCore() && !ps5libretro::CoreOptions(SideIndex()).empty())
 				pages.push_back({"core", Tr("Emulator"), game, Icon::Chip});
 			if (OnCore())
+			{
 				pages.push_back({"picture", Tr("Picture and sound"), game, Icon::Monitor});
+				pages.push_back({"controls", Tr("Controls"), game, Icon::Pad}); // its own buttons and turbo (G7)
+			}
 			// a game's cheats, where its core takes them (cheat_rows.cpp)
 			if (ps5cheats::Supported(SideIndex()))
 				pages.push_back({"cheats", Tr("Cheats"), Tr("Get this game's cheats, and turn each on or off."), Icon::Chip});
@@ -1049,9 +1056,11 @@ namespace ps5shell
 				if (Is3ds())
 					toggle("motion", Tr("Motion controls"), hand.motion, kOnPs5 ? Tr("Use DualSense motion.") : Tr("Use the controller's motion."),
 						kOnPs5 ? Tr("Use DualSense motion for games that aim or steer by tilting the 3DS.") : Tr("Use the controller's motion for games that aim or steer by tilting the 3DS."));
+				// (a classic's: the DS's buttons, as its in-game menu has them, the left stick its D-pad or its stick)
 				slider("deadzone", Tr("Stick deadzone"), hand.deadzone, 50, Tr("How far a stick moves before it counts."),
-					Is3ds() ? Tr("How far a stick moves before the game sees it, for the circle pad and C-stick. Raise it if there is drift; lower it for finer control.") :
-							  Tr("How far the left stick moves before it presses the D-pad. Raise it if there is drift."))
+					Is3ds()		? Tr("How far a stick moves before the game sees it, for the circle pad and C-stick. Raise it if there is drift; lower it for finer control.") :
+						IsRetro() ? Tr("How far a stick moves before the game sees it. Raise it if there is drift.") :
+									Tr("How far the left stick moves before it presses the D-pad. Raise it if there is drift."))
 					->value = Percent(hand.deadzone);
 				int mapped = 0;
 				if (Is3ds())
@@ -1067,12 +1076,14 @@ namespace ps5shell
 					sub("buttons", Tr("Buttons"), set, Tr("Each button, the turbo button, and the defaults."),
 						kOnPs5 ? Tr("Choose the DualSense button for each button, set a turbo button, or reset to default.") : Tr("Choose the controller button for each button, set a turbo button, or reset to default."));
 				own(action(Kind::Link, "buttons", Tr("Each button"), set, kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button."),
+					IsRetro() ? (kOnPs5 ? Tr("Choose the DualSense button for each button.") : Tr("Choose the controller button for each button.")) :
 					Is3ds() ? (kOnPs5 ? Tr("Choose the DualSense button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.") : Tr("Choose the controller button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen.")) :
 							  (kOnPs5 ? Tr("Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic.") : Tr("Choose the controller button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."))),
 					"buttons");
 				turbo();
 				action(Kind::Hold, "resetcontrols", Tr("Reset to defaults"), m_message.empty() ? Tr("Hold Cross") : m_message,
-					Is3ds() ? Tr("Default buttons, motion and deadzone.") : Tr("Default buttons and deadzone."), Tr("The default buttons, motion and deadzone."));
+					Is3ds() ? Tr("Default buttons, motion and deadzone.") : Tr("Default buttons and deadzone."),
+					Is3ds() ? Tr("The default buttons, motion and deadzone.") : Tr("Default buttons and deadzone."));
 				endSub();
 			}
 		}
@@ -2773,7 +2784,7 @@ namespace ps5shell
 		{
 			using ps5azahar::Button;
 			using ps5emu::PadInput;
-			const bool aOnCircle = index == 0, ds = m_side == System::Nds;
+			const bool aOnCircle = index == 0, ds = m_side == System::Nds || IsRetro(); // (a classic's are the DS's buttons)
 			ps5azahar::SetMapping(hand, (size_t)Button::A, aOnCircle ? PadInput::Circle : PadInput::Cross, ds);
 			ps5azahar::SetMapping(hand, (size_t)Button::B, aOnCircle ? PadInput::Cross : PadInput::Circle, ds);
 			ps5azahar::SetMapping(hand, (size_t)Button::X, aOnCircle ? PadInput::Triangle : PadInput::Square, ds);
@@ -3857,7 +3868,7 @@ namespace ps5shell
 		else if (id == "resetcontrols")
 		{
 			ps5azahar::ResetControls(Handheld(m_side));
-			if (m_side == System::Switch)
+			if (IsSwitch()) // (the Switch 2's too: its row says the deadzone)
 				Handheld(m_side).nxDeadzone = ps5settings::N3ds{}.nxDeadzone;
 			SaveSettings();
 			// tr: what a held row says once it has done its work
