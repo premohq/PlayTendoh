@@ -2230,11 +2230,13 @@ namespace ps5shell
 			for (const ps5libretro::Topic about : {ps5libretro::Topic::Picture, ps5libretro::Topic::Sound})
 			{
 				int count = 0, changed = 0;
+				std::vector<std::string> labels;
 				for (const auto& option : options)
 					if (topic(option) == about)
 					{
 						count++;
 						changed += chosen.count(option.key) ? 1 : 0;
+						labels.push_back(option.label);
 					}
 				if (count == 0)
 					continue;
@@ -2245,6 +2247,7 @@ namespace ps5shell
 				link.label = about == ps5libretro::Topic::Picture ? Tr("More picture options") : Tr("More sound options");
 				link.opens = about == ps5libretro::Topic::Picture ? "core-picture" : "core-sound";
 				link.value = changed ? TrP(changed, "{0} changed", "{0} changed") : TrP(count, "{0} option", "{0} options");
+				link.help = ps5lang::List(labels); // what it holds, in its bubble (its options' names)
 				rows.push_back(link);
 				for (const auto& option : options)
 					if (topic(option) == about)
@@ -2258,11 +2261,13 @@ namespace ps5shell
 		for (size_t g = 0; g < groups.size(); g++)
 		{
 			int count = 0, changed = 0;
+			std::vector<std::string> labels;
 			for (const auto& option : options)
 				if (option.category == groups[g] && topic(option) == ps5libretro::Topic::Emulator)
 				{
 					count++;
 					changed += chosen.count(option.key) ? 1 : 0;
+					labels.push_back(option.label);
 				}
 			Row link;
 			link.kind = Row::Kind::Link;
@@ -2271,6 +2276,7 @@ namespace ps5shell
 			link.opens = "core-group-" + std::to_string(g);
 			// tr: a group of an emulator's options in Settings: how many it holds, and how many are not the emulator's own values
 			link.value = changed ? TrP(changed, "{0} changed", "{0} changed") : TrP(count, "{0} option", "{0} options");
+			link.help = ps5lang::List(labels); // what it holds, in its bubble (its options' names)
 			rows.push_back(link);
 			for (const auto& option : options)
 				if (option.category == groups[g] && topic(option) == ps5libretro::Topic::Emulator)
