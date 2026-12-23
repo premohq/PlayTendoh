@@ -58,7 +58,8 @@ namespace ps5emu
 		// last look (title_list_cache.xml) as they are, until Rescan
 		bool keepGameList = false;
 		int overlayCorner = 0; // the performance overlay's corner: 0 top left, 1 top right, 2 bottom left, 3 bottom right
-		// Settings > Emulator's (port/frontend/shell/emulator_options.cpp), Cemu's key: value, where not Cemu's own
+		// Settings > Emulator's (port/frontend/shell/emulator_options.cpp), Cemu's key: value, where not Cemu's own,
+		// and a game's own of its game profile
 		std::map<std::string, std::string> emulatorOptions;
 	};
 

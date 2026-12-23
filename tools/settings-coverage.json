@@ -203,17 +203,17 @@
    "source": {"file": ".deps/Cemu/src/Cafe/GameProfile/GameProfile.cpp", "patterns": [{"regex": "gameProfile_load\\w+\\(&?iniParser,\\s*\"(\\w+)\""}, {"regex": "FindOption\\(\"(\\w+)\"\\)"}]},
    "applied_in": ["port/app/emulator.cpp"],
    "settings": {
-    "accurateShaderMul": ["todo", "a row of a Wii U game's own settings"],
-    "cpuMode": ["todo", "a row of a Wii U game's own settings"],
-    "disableAudio": ["todo", "a row of a Wii U game's own settings"],
+    "accurateShaderMul": ["row", "core:accurateShaderMul", "{\"Graphics\", \"accurateShaderMul\"}"],
+    "cpuMode": ["row", "core:cpuMode", "{\"CPU\", \"cpuMode\"}"],
+    "disableAudio": ["none", "Cemu reads it and uses it nowhere, and its own Edit game profile has no row for it"],
     "graphics_api": ["port", "Vulkan, as every game's"],
-    "loadSharedLibraries": ["todo", "a row of a Wii U game's own settings"],
-    "metalBufferCacheMode2": ["todo", "a row of a Wii U game's own settings"],
-    "positionInvariance2": ["todo", "a row of a Wii U game's own settings"],
+    "loadSharedLibraries": ["row", "core:loadSharedLibraries", "{{\"General\", \"loadSharedLibraries\"}"],
+    "metalBufferCacheMode2": ["none", "Metal's, on a Mac: the PS5 draws with Vulkan"],
+    "positionInvariance2": ["none", "Metal's, on a Mac: the PS5 draws with Vulkan"],
     "precompiledShaders": ["port", "Cemu's own: its shader cache, which every game keeps"],
-    "shaderFastMath": ["todo", "a row of a Wii U game's own settings"],
-    "startWithPadView": ["todo", "a row of a Wii U game's own settings"],
-    "threadQuantum": ["todo", "a row of a Wii U game's own settings"]
+    "shaderFastMath": ["none", "Metal's, on a Mac: the PS5 draws with Vulkan"],
+    "startWithPadView": ["row", "core:startWithPadView", "{\"General\", \"startWithPadView\"}"],
+    "threadQuantum": ["row", "core:threadQuantum", "{\"CPU\", \"threadQuantum\"}"]
    }
   },
   "prosperoeden": {

@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 10:20:28 -0500
+Subject: [PATCH] PS5: a game's own settings from the port, read after its
+ profile
+
+Settings > Emulator on a Wii U game's own settings has those Cemu keeps in a game's profile: the CPU
+mode, the thread quantum, accurate shader multiplication, shared libraries and the GamePad's screen
+first. The port gives them as lines of a profile (GameProfile::SetPortOptions) before the game
+starts, and Load reads them after the game's own profile, user's or Cemu's, or with none: each one
+given is the port's, and the others are as the profile had them (precompiledShaders too, which a
+profile's Graphics section without it sets to Auto).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/Cafe/GameProfile/GameProfile.cpp | 22 ++++++++++++++++++++--
+ src/Cafe/GameProfile/GameProfile.h   | 10 ++++++++++
+ 2 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/src/Cafe/GameProfile/GameProfile.cpp b/src/Cafe/GameProfile/GameProfile.cpp
+index 5c15d7c..e043b77 100644
+--- a/src/Cafe/GameProfile/GameProfile.cpp
++++ b/src/Cafe/GameProfile/GameProfile.cpp
+@@ -188,7 +188,10 @@ bool GameProfile::Load(uint64_t title_id)
+ 		gameProfilePath = ActiveSettings::GetDataPath("gameProfiles/default/{:016x}.ini", title_id);
+ 		profileContents = FileStream::LoadIntoMemory(gameProfilePath);
+ 		if (!profileContents)
++		{
++			ParsePortOptions();
+ 			return false;
++		}
+ 		m_is_default = true;
+ 	}
+ 	else
+@@ -210,6 +213,22 @@ bool GameProfile::Load(uint64_t title_id)
+ 		trim(m_gameName.value());
+ 	}
+ 	IniParser iniParser(*profileContents, _pathToUtf8(gameProfilePath));
++	Parse(iniParser, false);
++	ParsePortOptions();
++	return true;
++}
++
++void GameProfile::ParsePortOptions()
++{
++	if (s_portOptions.empty())
++		return;
++	IniParser iniParser(std::span<char>(s_portOptions.data(), s_portOptions.size()), "the PS5 port's settings");
++	Parse(iniParser, true);
++}
++
++// a profile's lines, or the port's (port): those the port leaves out are as the profile had them
++void GameProfile::Parse(IniParser& iniParser, bool port)
++{
+ 	// parse ini
+ 	while (iniParser.NextSection())
+ 	{
+@@ -243,7 +262,7 @@ bool GameProfile::Load(uint64_t title_id)
+ 				else
+ 					m_precompiledShaders = PrecompiledShaderOption::Auto;
+ 			}
+-			else
++			else if (!port)
+ 				m_precompiledShaders = PrecompiledShaderOption::Auto;
+ 		}
+ 		else if (boost::iequals(iniParser.GetCurrentSectionName(), "Audio"))
+@@ -276,7 +295,6 @@ bool GameProfile::Load(uint64_t title_id)
+ 
+ 		}
+ 	}
+-	return true;
+ }
+ 
+ void GameProfile::Save(uint64_t title_id)
+diff --git a/src/Cafe/GameProfile/GameProfile.h b/src/Cafe/GameProfile/GameProfile.h
+index 06c2a13..088a6a3 100644
+--- a/src/Cafe/GameProfile/GameProfile.h
++++ b/src/Cafe/GameProfile/GameProfile.h
+@@ -1,6 +1,8 @@
+ #pragma once
+ #include "config/CemuConfig.h"
+ 
++class IniParser;
++
+ struct gameProfileIntegerOption_t
+ {
+ 	bool isPresent = false;
+@@ -43,7 +45,15 @@ public:
+ 
+ 	[[nodiscard]] const std::array< std::optional<std::string>, 8>& GetControllerProfile() const { return m_controllerProfile; }
+ 
++	// PS5: the port's settings for the next game (its Settings > Emulator), as lines of a profile, read by
++	// Load after the game's own profile, as if they were its last lines
++	static void SetPortOptions(std::string profile) { s_portOptions = std::move(profile); }
++
+ private:
++	void Parse(IniParser& iniParser, bool port);
++	void ParsePortOptions();
++	inline static std::string s_portOptions;
++
+ 	uint64_t m_title_id = 0;
+ 	bool m_is_loaded = false;
+ 	bool m_is_default = true;

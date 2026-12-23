@@ -689,12 +689,40 @@ namespace ps5emu
 			config.notification.text_color = colour("notification.text_color");
 			config.notification.text_scale = std::clamp(number("notification.text_scale", "100"), 50, 300);
 		}
+
+		// and a game's own of Cemu's game profile (Settings > Emulator on the game's own settings): lines of a
+		// profile, which Cemu reads after the game's own profile as it starts (patches/cemu 0058). None: the
+		// profile's, or Cemu's where the game has none
+		void ApplyGameProfileOptions(const std::map<std::string, std::string>& options)
+		{
+			const std::pair<const char*, const char*> kLines[] = {{"General", "loadSharedLibraries"}, {"General", "startWithPadView"},
+				{"CPU", "cpuMode"}, {"CPU", "threadQuantum"}, {"Graphics", "accurateShaderMul"}};
+			std::string profile, section;
+			for (const auto& [in, key] : kLines)
+				if (const auto found = options.find(key); found != options.end() && !found->second.empty())
+				{
+					if (section != in)
+					{
+						section = in;
+						profile += fmt::format("[{}]\n", section);
+					}
+					profile += fmt::format("{} = {}\n", key, found->second);
+				}
+			if (!profile.empty())
+			{
+				std::string line = profile;
+				std::replace(line.begin(), line.end(), '\n', ' ');
+				ps5log::Line("[emu] the game's own Cemu profile settings, over its profile: {}", line);
+			}
+			GameProfile::SetPortOptions(std::move(profile));
+		}
 	}
 
 	void ApplyOptions(const Options& options)
 	{
 		auto& config = GetConfig();
 		ApplyEmulatorOptions(config, options.emulatorOptions);
+		ApplyGameProfileOptions(options.emulatorOptions);
 		config.tv_volume = std::clamp(options.volume, 0, 100);
 		config.upscale_filter = std::clamp(options.upscaleFilter, (int)kLinearFilter, (int)kFsrFilter);
 		config.async_compile = options.asyncShaders;

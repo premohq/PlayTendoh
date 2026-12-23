@@ -25,6 +25,7 @@
 #include "../../retro/porpoise_game.h"
 #include "../../retro/porpoise_saves.h"
 #include "../../retro/porpoise_settings.h"
+#include "../../libretro/game.h"
 #include "../../libretro/plays.h"
 #include "../../eden/extras.h"
 #include "../../ui/canvas.h"
@@ -711,6 +712,8 @@ namespace ps5shell
 		// what Settings > Emulator's options are set to: a core's, or the side's emulator's (emulator_options.h)
 		const std::map<std::string, std::string>& OptionValues(const ps5settings::Launcher& settings) const;
 		std::map<std::string, std::string>& OptionValues(ps5settings::Launcher& settings) const;
+		// the options on Settings > Emulator here: a core's, its emulator's, or those a game can have of its own
+		std::vector<ps5libretro::CoreOption> OptionsHere() const;
 		std::string OptionsTitle() const; // the core's name, or the emulator's
 		void OpenSubPage(const Row& row);
 		void CloseSubPage();

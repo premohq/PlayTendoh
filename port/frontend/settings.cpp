@@ -1225,11 +1225,13 @@ namespace ps5settings
 		if (found != settings.games.end())
 			for (const auto& [name, value] : found->second)
 				SetValue(game, side, name, value);
-		// a libretro game's own core options over its side's (empty: the core's own value)
-		if (const auto options = settings.gameCoreOptions.find(GameKey(side, titleId)); options != settings.gameCoreOptions.end() && ps5retro::Find(side))
+		// a libretro game's own core options over its side's, and a Wii U game's own of Cemu's game profile with
+		// the side's Cemu options (empty: the core's own value, the profile's)
+		if (const auto options = settings.gameCoreOptions.find(GameKey(side, titleId));
+			options != settings.gameCoreOptions.end() && (ps5retro::Find(side) || side == "wiiu"))
 			for (const auto& [key, value] : options->second)
 			{
-				auto& chosen = Handheld(game, side).coreOptions;
+				auto& chosen = side == "wiiu" ? game.cemuOptions : Handheld(game, side).coreOptions;
 				if (value.empty())
 					chosen.erase(key);
 				else

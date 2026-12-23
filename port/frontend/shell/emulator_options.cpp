@@ -236,6 +236,28 @@ namespace ps5shell
 			return options;
 		}
 
+		// Cemu's for one game (its src/Cafe/GameProfile/GameProfile.cpp, as its Edit game profile has them), on a
+		// Wii U game's own settings: given over the game's own profile as it starts (patches/cemu 0058).
+		// Default, the profile's own, or Cemu's where the game has none
+		const std::vector<Option>& CemuGame()
+		{
+			const char* const kDefault = TrMark("Default");
+			static const std::vector<Option> options = {
+				{"cpuMode", TrMark("CPU mode"), TrMark("How the Wii U's CPU is emulated. Automatic is the multi-core recompiler where it can be."), "",
+					{{"", kDefault}, {"4", TrMark("Automatic")}, {"0", TrMark("Single-core interpreter")}, {"1", TrMark("Single-core recompiler")},
+						{"3", TrMark("Multi-core recompiler")}}, ""},
+				{"threadQuantum", TrMark("Thread quantum"), TrMark("How long each Wii U thread runs before the next, in cycles. For a game that needs another."), "",
+					{{"", kDefault}, {"20000", "20000"}, {"45000", "45000"}, {"60000", "60000"}, {"80000", "80000"}, {"100000", "100000"}}, ""},
+				{"accurateShaderMul", TrMark("Accurate shader multiplication"), TrMark("Shaders multiply as the Wii U does. Off is faster, and draws some games wrong."), "",
+					{{"", kDefault}, {"1", kOn}, {"0", kOff}}, ""},
+				{"loadSharedLibraries", TrMark("Shared libraries"), TrMark("Loads the Wii U libraries you put in cores/cemu/cafeLibs."), "",
+					{{"", kDefault}, {"1", kOn}, {"0", kOff}}, ""},
+				{"startWithPadView", TrMark("GamePad's screen first"), TrMark("The game starts with the GamePad's screen as the main one."), "",
+					{{"", kDefault}, {"1", kOn}, {"0", kOff}}, ""},
+			};
+			return options;
+		}
+
 		const std::vector<Option>* Of(ps5launcher::System side)
 		{
 			switch (side)
@@ -248,25 +270,36 @@ namespace ps5shell
 			default: return nullptr;
 			}
 		}
+
+		// a table's options in the player's language
+		std::vector<ps5libretro::CoreOption> Shown(const std::vector<Option>* table)
+		{
+			std::vector<ps5libretro::CoreOption> options;
+			if (table)
+				for (const Option& option : *table)
+				{
+					ps5libretro::CoreOption shown;
+					shown.key = option.key;
+					shown.label = Tr(option.label);
+					shown.info = Tr(option.info);
+					shown.category = *option.group ? Tr(option.group) : ""; // none: on the page itself
+					for (const auto& [value, name] : option.values)
+						shown.values.emplace_back(value, option.context ? TrC(option.context, name) : Tr(name));
+					shown.defaultValue = option.fallback;
+					options.push_back(std::move(shown));
+				}
+			return options;
+		}
 	}
 
 	std::vector<ps5libretro::CoreOption> EmulatorOptions(ps5launcher::System side)
 	{
-		std::vector<ps5libretro::CoreOption> options;
-		if (const std::vector<Option>* table = Of(side))
-			for (const Option& option : *table)
-			{
-				ps5libretro::CoreOption shown;
-				shown.key = option.key;
-				shown.label = Tr(option.label);
-				shown.info = Tr(option.info);
-				shown.category = Tr(option.group);
-				for (const auto& [value, name] : option.values)
-					shown.values.emplace_back(value, option.context ? TrC(option.context, name) : Tr(name));
-				shown.defaultValue = option.fallback;
-				options.push_back(std::move(shown));
-			}
-		return options;
+		return Shown(Of(side));
+	}
+
+	std::vector<ps5libretro::CoreOption> GameOptions(ps5launcher::System side)
+	{
+		return Shown(side == ps5launcher::System::WiiU ? &CemuGame() : nullptr);
 	}
 
 	const char* EmulatorTitle(ps5launcher::System side)

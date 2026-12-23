@@ -365,6 +365,9 @@ namespace ps5shell
 		for (const SettingsPage& page : SidePages())
 			if (page.id == "graphics" || page.id == "screens" || page.id == "controls" || page.id == "system" || page.id == "performance")
 				pages.push_back({page.id, page.title, game, page.icon});
+		// its emulator's settings for one game, where it has them (emulator_options.h): a gear, as its side's
+		if (!GameOptions(m_side).empty())
+			pages.push_back({"core", Tr("Emulator"), game, Icon::Gear});
 		// its saves alone (6.15), whatever settings it has of its own (a Switch game's are Eden's)
 		pages.push_back({"gamesaves", Tr("Saves"), TrF("{0}'s saves only. Settings has every system's.", m_gameName), Icon::Save});
 		if (Is3ds() || IsDs())
@@ -2161,6 +2164,11 @@ namespace ps5shell
 		return const_cast<std::map<std::string, std::string>&>(OptionValues(static_cast<const ps5settings::Launcher&>(settings)));
 	}
 
+	std::vector<ps5libretro::CoreOption> Shell::OptionsHere() const
+	{
+		return IsRetro() ? ps5libretro::CoreOptions(SideIndex()) : InGameSettings() ? GameOptions(m_side) : EmulatorOptions(m_side);
+	}
+
 	std::string Shell::OptionsTitle() const
 	{
 		return IsRetro() ? ps5libretro::CoreTitle(SideIndex()) : EmulatorTitle(m_side);
@@ -2170,7 +2178,7 @@ namespace ps5shell
 	{
 		std::vector<Row> rows;
 		const int side = SideIndex();
-		// a side with an emulator of its own: its options, every one about the emulator (emulator_options.h)
+		// a side with an emulator of its own: its options, every one about the emulator, or a game's (emulator_options.h)
 		const bool emulator = !IsRetro();
 		const std::map<std::string, std::string>& chosen = OptionValues(settings);
 		const auto topic = [emulator](const ps5libretro::CoreOption& option) {
@@ -2184,7 +2192,7 @@ namespace ps5shell
 			runtime.description = Tr("Which emulator plays this system's games, from the next game. Each keeps its own settings and saves.");
 			rows.push_back(runtime);
 		}
-		const std::vector<ps5libretro::CoreOption> options = emulator ? EmulatorOptions(m_side) : ps5libretro::CoreOptions(side);
+		const std::vector<ps5libretro::CoreOption> options = OptionsHere();
 		const int backend = emulator ? 0 : settings.retro[ps5retro::Slot(side)].retroBackend;
 		if (options.empty() || backend != 0)
 		{
@@ -2207,7 +2215,7 @@ namespace ps5shell
 			row.id = "core:" + option.key;
 			row.label = option.label;
 			row.group = group;
-			if (InGameSettings() && !emulator)
+			if (InGameSettings())
 				row.setting = row.id; // a game can have its own (ps5settings::Launcher::gameCoreOptions)
 			const auto found = chosen.find(option.key);
 			const std::string& value = found != chosen.end() ? found->second : option.defaultValue;
@@ -2682,7 +2690,7 @@ namespace ps5shell
 			// default reaches it
 			const std::string key = id.substr(5);
 			auto& chosen = OptionValues(settings);
-			for (const auto& option : IsRetro() ? ps5libretro::CoreOptions(SideIndex()) : EmulatorOptions(m_side))
+			for (const auto& option : OptionsHere())
 				if (option.key == key && index >= 0 && index < (int)option.values.size())
 				{
 					if (option.values[index].first == option.defaultValue)
@@ -3090,11 +3098,12 @@ namespace ps5shell
 	void Shell::KeepGameSetting(const std::string& setting, const ps5settings::Launcher& view)
 	{
 		const std::string side = ps5launcher::SideName(m_side);
-		if (setting.starts_with("core:") && IsRetro())
+		if (setting.starts_with("core:"))
 		{
-			// a core option: its value in the game's view, kept as the game's own (empty: the core's own value)
+			// a core option, or its emulator's: its value in the game's view, kept as the game's own (empty: the
+			// core's own value)
 			const std::string key = setting.substr(5);
-			const auto& chosen = view.retro[ps5retro::Slot(SideIndex())].coreOptions;
+			const auto& chosen = OptionValues(view);
 			const auto found = chosen.find(key);
 			m_settings.gameCoreOptions[ps5settings::GameKey(side, m_gameTitle)][key] = found == chosen.end() ? std::string() : found->second;
 			SaveSettings();
