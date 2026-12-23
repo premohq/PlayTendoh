@@ -109,7 +109,14 @@ namespace ps5menu
 		draw->AddRectFilledMultiColor({0, 0}, size, Colour(kLoadingGround, kLoadingShadeTopLeft), Colour(kLoadingGround, kLoadingShadeTopRight),
 			Colour(kLoadingGround, kLoadingShadeBottomRight), Colour(kLoadingGround, kLoadingShadeBottomLeft));
 		const ImVec2 origin{(size.x - 1920.0f * scale) * 0.5f, (size.y - 1080.0f * scale) * 0.5f};
-		const Canvas canvas{draw, scale, origin, Shown(colours, false)};
+		// (the side's own colours, dark on every theme: kBlue and the others, menu_canvas.h; High contrast's)
+		const Palette shown = CurrentAccess().contrast ? Contrasted(colours) : colours;
+		const Canvas canvas{draw, scale, origin, shown};
+		if (ps5festive::s_on) // Christmas mode: snow behind the cover and the words, lights along the top
+		{
+			DrawSnow(canvas, time);
+			DrawLights(canvas, time);
+		}
 		// the cover, as the launcher's tile showed it, with a soft shadow
 		const LoadingPicture& cover = loading.cover;
 		const bool hasCover = cover.id && cover.width > 0 && cover.height > 0;

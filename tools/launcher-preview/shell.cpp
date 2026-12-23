@@ -28,11 +28,14 @@
 // a newer release found; PREVIEW_NO_DATA, /data out of reach; PREVIEW_LAUNCH_ERROR, the last game not
 // started. PREVIEW_LANGUAGE names the menus' language ("de"; "qps", tools/lang.py pseudo's, for text
 // that does not fit), PREVIEW_SYSTEM_LANGUAGE the PS5's (its number: 4 is German, 0 Japanese).
-// PREVIEW_WHATSNEW starts as after an update (Make it yours, with what the version brings); PREVIEW_THEME
+// PREVIEW_WHATSNEW starts as after an update (Make it yours, with what the version brings; with
+// PREVIEW_LAYOUT_PROMPT or PREVIEW_REPORTS_PROMPT too, the first start's question of which layout or of
+// reports first, as for a console that never answered it); PREVIEW_THEME
 // names a theme (ui/theme.h's id: link-jack, midnight...); PREVIEW_SIDES the sides shown (1 Wii U, 2 3DS, 4 DS);
 // PREVIEW_FILTERS turns the Library's filters' row on; PREVIEW_LARGER_TEXT, PREVIEW_REDUCE_MOTION and
-// PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows. PREVIEW_ROM starts as a home screen
-// tile's game does, by its file's name, on PREVIEW_SIDE's side. PREVIEW_CONSOLE names a folder that
+// PREVIEW_HIGH_CONTRAST turn on Settings > Launcher's accessibility rows, PREVIEW_CLASSIC_SETTINGS its
+// Classic Settings (Settings' pages down the left, as before). PREVIEW_ROM starts as a home screen tile's game
+// does, by its file's name, on PREVIEW_SIDE's side. PREVIEW_CONSOLE names a folder that
 // stands for the console's / (mnt/usb0..., data/), every side's folder its own, for Playtendeux to find games
 // and files in (app/discovery.h): tools/launcher-preview/make-console.py makes one.
 
@@ -122,11 +125,13 @@ int main(int argc, char* argv[])
 	{
 		// earlier sessions: the side last used, the games last played, the counts their scans saved
 		settings.ui.setupDone = true;
-		settings.ui.reportsAsked = std::getenv("PREVIEW_REPORTS_PROMPT") == nullptr;
+		settings.ui.reportsAsked = settings.ui.reportsAskedPrerelease = std::getenv("PREVIEW_REPORTS_PROMPT") == nullptr;
+		if (!std::getenv("PREVIEW_FOLDERS"))
+			settings.ui.reorganizeAsked = 1 << 30; // Everything in one folder: put off for good
 		// the version run last: this one, unless the preview is of what an update brings
 		settings.ui.lastVersion = std::getenv("PREVIEW_WHATSNEW") ? "3.5.0" : PS5CEMU_VERSION;
 		settings.ui.lastSide = "wiiu";
-		settings.ui.layoutChosen = true;
+		settings.ui.layoutChosen = std::getenv("PREVIEW_LAYOUT_PROMPT") == nullptr;
 		if (const char* layout = std::getenv("PREVIEW_LAYOUT"))
 			settings.ui.layout = std::atoi(layout);
 		settings.lastGame = 0x00050000101C9400;
@@ -148,6 +153,7 @@ int main(int argc, char* argv[])
 		settings.ui.libraryFilters = true;
 	if (std::getenv("PREVIEW_NO_BADGES"))
 		settings.ui.compatBadges = false; // Settings > Launcher > How games run, off
+	settings.ui.festive = std::getenv("PREVIEW_FESTIVE") ? 1 : 2; // Christmas mode: the pictures the same whatever the day
 	if (const char* theme = std::getenv("PREVIEW_THEME"))
 		settings.ui.theme = theme;
 	if (std::getenv("PREVIEW_LARGER_TEXT"))
@@ -156,6 +162,8 @@ int main(int argc, char* argv[])
 		settings.ui.reduceMotion = true;
 	if (std::getenv("PREVIEW_HIGH_CONTRAST"))
 		settings.ui.highContrast = true;
+	if (std::getenv("PREVIEW_CLASSIC_SETTINGS"))
+		settings.ui.classicSettings = true; // Settings > Launcher > Classic Settings: its pages down the left
 	// the side it opens on: wiiu, 3ds, ds or switch
 	if (const char* side = std::getenv("PREVIEW_SIDE"))
 		settings.ui.lastSide = side;

@@ -7,6 +7,7 @@
 #include "app/discovery.h"
 #include "app/found_folders.h"
 #include "app/paths.h"
+#include "frontend/launcher.h"
 #include "frontend/settings.h"
 #include "retro/library.h"
 

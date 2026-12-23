@@ -418,6 +418,34 @@ namespace ps5shell
 		Toast(TrF("How about {0}?", game.entry.game.name));
 	}
 
+	void Shell::OpenSort()
+	{
+		// the orders, then Surprise me, which goes to a game of the list by chance and keeps the order
+		const int side = SideIndex();
+		std::vector<std::string> choices = SortNames();
+		// tr: the last choice of the Library's Sort list: a game of the list picked by chance, the order kept
+		choices.push_back(Tr("Surprise me"));
+		// Orbit, a console's own menu, or the filters off: the collections are picked here, not on the filter row
+		const bool collections = (Orbit() || ConsoleMenu() || !m_settings.ui.libraryFilters) && !LibraryCollections().empty();
+		if (collections)
+			choices.push_back(Tr("Collections"));
+		OpenPicker(TrC("tab", "Library"), Tr("Sort"), choices, m_settings.ui.librarySort[side], [this, side](int choice) {
+			if (choice == (int)std::size(kSorts))
+			{
+				SurpriseMe();
+				return;
+			}
+			if (choice == (int)std::size(kSorts) + 1)
+			{
+				OpenCollections();
+				return;
+			}
+			m_settings.ui.librarySort[side] = choice;
+			SaveSettings();
+			LibraryRefresh();
+		});
+	}
+
 	void Shell::LibraryUpdate(const ui::Press& press)
 	{
 		if (m_timelineStop)
@@ -426,6 +454,8 @@ namespace ps5shell
 			return;
 		}
 		if (Orbit() && OrbitUpdate(press))
+			return;
+		if (ConsoleMenu() && ConsoleMenuUpdate(press))
 			return;
 		const Button b = press.button;
 		{
@@ -458,33 +488,7 @@ namespace ps5shell
 		};
 		switch (b)
 		{
-		case Button::Square:
-		{
-			// the orders, then Surprise me, which goes to a game of the list by chance and keeps the order
-			std::vector<std::string> choices = SortNames();
-			// tr: the last choice of the Library's Sort list: a game of the list picked by chance, the order kept
-			choices.push_back(Tr("Surprise me"));
-			// Orbit, or the filters off: the collections are picked here, not on the filter row
-			const bool collections = (Orbit() || !filters) && !LibraryCollections().empty();
-			if (collections)
-				choices.push_back(Tr("Collections"));
-			OpenPicker(TrC("tab", "Library"), Tr("Sort"), choices, m_settings.ui.librarySort[side], [this, side](int choice) {
-				if (choice == (int)std::size(kSorts))
-				{
-					SurpriseMe();
-					return;
-				}
-				if (choice == (int)std::size(kSorts) + 1)
-				{
-					OpenCollections();
-					return;
-				}
-				m_settings.ui.librarySort[side] = choice;
-				SaveSettings();
-				LibraryRefresh();
-			});
-			return;
-		}
+		case Button::Square: OpenSort(); return;
 		case Button::Triangle: OpenKeyboard(); return;
 		case Button::Circle:
 			// the search let go, then up to the top, then the bar: the Library is where a side opens
@@ -676,6 +680,11 @@ namespace ps5shell
 			OrbitDraw(canvas);
 			return;
 		}
+		if (ConsoleMenu())
+		{
+			ConsoleMenuDraw(canvas);
+			return;
+		}
 		DrawBar(canvas, true);
 		{
 			std::string kicker, title, text;
@@ -721,7 +730,7 @@ namespace ps5shell
 		canvas.PushClip({0, 116, 1920, 964});
 		canvas.PushOffset(0, -scroll);
 		const ui::TextStyle heading = Style({32, ui::Weight::SemiBold, 1.0f});
-		const ui::TextStyle tool = Style({22, ui::Weight::Medium, 1.0f});
+		const ui::TextStyle tool = Style({24, ui::Weight::Medium, 1.0f});
 
 		// Recently played: its row at the left, and the game in focus there (or played last) in a panel at
 		// its right (6.0)
@@ -747,7 +756,7 @@ namespace ps5shell
 			m_recentScroll.target = std::max(0.0f, focusRight - rowRight);
 			m_recentScroll.omega = m_settings.ui.reduceMotion ? 60.0f : kScrollOmega;
 			m_recentScroll.Update(m_dt);
-			canvas.PushClip({0, 160, rowRight + 8, kRecentTop + kRecentHeight + 40 - 160});
+			canvas.PushClip({0, 160, rowRight + 8, kRecentTop + kRecentHeight + 100 - 160});
 			float x = kSafeX - m_recentScroll.value;
 			int lastGroup = -1;
 			// the game in focus lifted from its bottom left, so it rises clear of its neighbours, gliding up as
@@ -789,7 +798,7 @@ namespace ps5shell
 			float py = panel.y + 26;
 			canvas.Text(Style(kOverlineStyle), px, py, SystemName(m_side), Tertiary(), pw, 1);
 			py += 34;
-			const ui::TextBlock name = canvas.Text(Style({30, ui::Weight::SemiBold, 1.15f}), px, py, g.entry.game.name, kText, pw, 2);
+			const ui::TextBlock name = canvas.Text(Style({32, ui::Weight::SemiBold, 1.15f}), px, py, g.entry.game.name, kText, pw, 2);
 			py += name.height + 12;
 			std::vector<std::string> facts = {Played(g), LastPlayedWords(g.entry.lastPlayed)};
 			const ps5emu::Game& entry = g.entry.game;
@@ -805,7 +814,7 @@ namespace ps5shell
 			if (g.report)
 				Chip(canvas, px, py, TrC("status", g.report->status), ps5compat::Kind(g.report->status), 34);
 			const float hy = panel.Bottom() - 26 - 30;
-			const ui::TextStyle hintStyle = Style({22, ui::Weight::Medium, 1.0f});
+			const ui::TextStyle hintStyle = Style({24, ui::Weight::Medium, 1.0f});
 			canvas.Draw(Icon::Cross, {px, hy, 30, 30}, kText);
 			const ui::TextBlock play = m_fonts.Layout(hintStyle, Tr("Play"));
 			canvas.Text(play, px + 38, hy + 15 - play.height * 0.5f, kText);
@@ -884,7 +893,7 @@ namespace ps5shell
 			const auto chosen = std::find(collections.begin(), collections.end(), m_libraryCollection[side]);
 			const int filter = chosen != collections.end() ? LibraryFilters() + (int)(chosen - collections.begin()) : LibraryFilter();
 			ui::TextStyle pillStyle = Style({24, ui::Weight::Medium, 1.0f});
-			ui::TextStyle countStyle = Style({19, ui::Weight::SemiBold, 1.0f, 0, false, true});
+			ui::TextStyle countStyle = Style({20, ui::Weight::SemiBold, 1.0f, 0, false, true});
 			auto filtersWidth = [&] {
 				float width = 0;
 				for (int i = 0; i < count; i++)
@@ -947,7 +956,7 @@ namespace ps5shell
 			{
 				// Artic Base: a game from your 3DS
 				canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, Tr("Play from your 3DS"), kText, 1000, 1);
-				canvas.Text(Style({21, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, Tr("Artic Base, over your network"), Secondary(), 1000, 1);
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, Tr("Artic Base, over your network"), Secondary(), 1000, 1);
 				continue;
 			}
 			Game& g = m_games[m_shelf[index - offset]];
@@ -955,7 +964,7 @@ namespace ps5shell
 			DrawCover(canvas, g, cover.Offset((90 - cover.w) * 0.5f, 0), false, 0);
 			canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), row.x + 124, row.y + 18, g.entry.game.name, kText, 1000, 1);
 			const std::string facts = Facts({Played(g), LastPlayedWords(g.entry.lastPlayed)});
-			canvas.Text(Style({21, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, facts.empty() ? Byline(g) : facts, Secondary(), 1000, 1);
+			canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), row.x + 124, row.y + 54, facts.empty() ? Byline(g) : facts, Secondary(), 1000, 1);
 			if (g.report)
 				Chip(canvas, row.Right() - 260, row.CentreY() - 17, TrC("status", g.report->status), ps5compat::Kind(g.report->status), 34);
 		}
@@ -987,7 +996,7 @@ namespace ps5shell
 				const bool on = letter == current && game >= 0 && m_libraryZone == 2;
 				if (on)
 					canvas.Rect({1864 - 15, y - 2, 30, 30}, 15, Accent());
-				canvas.Text(Style({16, ui::Weight::SemiBold, 1.0f}), 1864, y + 6, std::string(1, letter), on ? kInk1 : Tertiary(), 0, 0, ui::Align::Centre);
+				canvas.Text(Style({18, ui::Weight::SemiBold, 1.0f}), 1864, y + 6, std::string(1, letter), on ? kInk1 : Tertiary(), 0, 0, ui::Align::Centre);
 				y += step;
 			}
 		}

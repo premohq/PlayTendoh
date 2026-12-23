@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ingame3ds.h"
+#include "boxart.h"
 #include "buttons_menu.h"
 #include "emulator.h"
 #include "keyboard_menu.h"
@@ -15,6 +16,7 @@
 #include "../ps5/kernel.h"
 #include "../ui/text.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ps5/pad.h"
 
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
@@ -59,13 +61,21 @@ namespace ps5ingame3ds
 		std::string s_name;
 		std::string s_details;	 // GameTDB's publisher and year (SetGame)
 		std::string s_coverPath; // the game's box art, or its icon
+		std::string s_cartridge; // a libretro game's: its real cartridge's picture, by its name (SetGame)
+		ps5menu::Machine s_machine = ps5menu::Machine::Slot; // and its console's own menu's kind
 		uint64_t s_titleId = 0;
 		Console s_console = Console::N3ds;
 		std::string s_system; // a libretro core's system ("NES"), for the badge
-		ps5menu::Palette s_systemColours = ps5menu::kBlue; // its colours, from its own (Start)
-
-		// the side's colours: the 3DS's sand, the DS's green, a libretro core's system's own
+		// the side's colours in the launcher's theme: the 3DS's sand, the DS's green, a libretro core's
+		// system's own (Start)
+		ps5menu::Palette s_colours = ps5menu::kGold;
 		const ps5menu::Palette& Colours()
+		{
+			return s_colours;
+		}
+		// and its own on every theme, the loading screen's: a libretro core's from its colour (Start)
+		ps5menu::Palette s_systemColours = ps5menu::kBlue;
+		const ps5menu::Palette& LoadingColours()
 		{
 			return s_console == Console::Nds ? ps5menu::kGreen : s_console == Console::Retro ? s_systemColours : ps5menu::kGold;
 		}
@@ -141,6 +151,9 @@ namespace ps5ingame3ds
 			ImTextureID pad = nullptr;	 // the Buttons page's DualSense (assets/ui/dualsense.tga), made then too
 			ps5menu::Wordmark wordmark;	 // Playtendeux's name (assets/ui/wordmark*.png), made then too
 			bool coverTried = false;
+			ImTextureID cartridge = nullptr; // a libretro game's cartridge, looked for each time the menu opens until it is there
+			bool cartridgeTried = false;
+			int cartridgeWidth = 0, cartridgeHeight = 0;
 			int coverWidth = 0, coverHeight = 0;
 			ps5menu::LoadingPicture blur; // the cover's small copy, the loading screen's ground, made with it
 			uint64_t fadeFrom = 0;		  // the game's first frame after the loading screen (sceKernelGetProcessTime)
@@ -181,7 +194,7 @@ namespace ps5ingame3ds
 			loading.cover = {g.cover, g.coverWidth, g.coverHeight};
 			loading.blur = g.blur;
 			loading.wordmark = g.wordmark;
-			ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, Colours(),
+			ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, LoadingColours(),
 				{g.big, g.chip, g.body, g.row, g.small}, loading, (sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 		}
 		uint32_t s_buttons = 0, s_pressed = 0;
@@ -445,9 +458,10 @@ namespace ps5ingame3ds
 			ImGui_ImplVulkan_ForgetDeviceObjects();
 			g.border = nullptr;
 			g.cover = nullptr;
+			g.cartridge = nullptr;
 			g.pad = nullptr;
 			g.wordmark = {};
-			g.coverTried = false;
+			g.coverTried = g.cartridgeTried = false;
 			g.retired.clear();
 			g.fontsUploaded = false;
 			g.uploadAge = -1;
@@ -1119,7 +1133,7 @@ namespace ps5ingame3ds
 			if (s_menuFresh.exchange(false))
 			{
 				// opened: on its first row, every category closed, the shortcut's buttons not counted
-				s_side.Reset();
+				s_side.Reset(s_console == Console::Nds ? ps5menu::Machine::Nds : s_console == Console::Retro ? s_machine : ps5menu::Machine::N3ds);
 				s_buttonsMenu.Reset();
 				s_stateAction.clear();
 			}
@@ -1159,7 +1173,7 @@ namespace ps5ingame3ds
 
 			ImGuiIO& io = ImGui::GetIO();
 			const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-			const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::Shown(Colours())};
+			const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
 			ps5menu::Header header;
 			header.system = s_console == Console::Nds ? "DS" : s_console == Console::Retro ? s_system : "3DS";
 			// tr: the in-game menu's badge: the game waits behind the menu
@@ -1169,11 +1183,15 @@ namespace ps5ingame3ds
 			header.cover = g.cover;
 			header.coverWidth = (float)g.coverWidth;
 			header.coverHeight = (float)g.coverHeight;
+			header.media = g.cartridge;
+			header.mediaWidth = (float)g.cartridgeWidth;
+			header.mediaHeight = (float)g.cartridgeHeight;
 			header.pad = g.pad;
+			header.beside = ps5menu::RemoteCardShown(s_side);
 			header.wordmark = g.wordmark;
 			s_side.Draw(canvas, {g.head, g.body, g.row, g.small, g.chip}, header, MenuRows(settings), Tiles(settings),
 				{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
-			ps5menu::DrawRemoteCard(canvas, {g.head, g.body, g.row, g.small, g.chip}, s_side.Focus());
+			ps5menu::DrawRemoteCard(canvas, {g.head, g.body, g.row, g.small, g.chip}, s_side);
 		}
 
 		// -- the keyboard ----------------------------------------------------------------------------
@@ -1247,8 +1265,27 @@ namespace ps5ingame3ds
 		s_cardsShown = false;					  // and the e-Reader's (SetCards)
 		s_cardMessage.clear();
 		s_system = system;
-		// its colour, and the dark of it for what is written on it (as the sides' palettes have)
+		// the loading screen's: its colour, and the dark of it for what is written on it (as the sides' palettes
+		// have), dark on every theme as the launcher's launch picture draws it (launch.cpp)
 		s_systemColours = ps5menu::Side(colour, ps5menu::InkOn(colour));
+		// its colours in the launcher's theme (menu_canvas.h). A libretro system's is its own (0xrrggbb), a little
+		// darker on a light theme's ground, as the launcher's side has it (AccentOf); the dark of it for what is
+		// written on it, as the sides' palettes have
+		if (console == Console::Retro)
+		{
+			const bool light = ps5menu::Lightness(ui::tokens::kText) < 0.5f;
+			auto kit = [&](uint32_t rgb, float keep) {
+				uint32_t out = 0xff000000;
+				for (int shift = 0; shift < 24; shift += 8)
+					out |= (uint32_t)((rgb >> (16 - shift) & 0xff) * keep) << shift;
+				return out;
+			};
+			s_colours = ps5menu::Themed(kit(colour, light ? 0.7f : 1.0f), kit(colour, 0.12f));
+		}
+		else if (console == Console::Nds)
+			s_colours = ps5menu::Themed(ui::tokens::kNds, ui::tokens::kNdsInk);
+		else
+			s_colours = ps5menu::Themed(ui::tokens::kN3ds, ui::tokens::kN3dsInk);
 		s_settings = settings;
 		s_changed = false;
 		s_controllers = {}; // a libretro game's, from its loop (SetControllers)
@@ -1260,11 +1297,13 @@ namespace ps5ingame3ds
 		s_resetRequested = false;
 	}
 
-	void SetGame(const std::string& details, const std::string& coverPath)
+	void SetGame(const std::string& details, const std::string& coverPath, const std::string& cartridge, ps5menu::Machine machine)
 	{
 		std::lock_guard lock(s_mutex);
 		s_details = details;
 		s_coverPath = coverPath;
+		s_cartridge = cartridge;
+		s_machine = machine;
 	}
 
 	void SetLoading(LoadingStep step, size_t done, size_t of)
@@ -1578,7 +1617,10 @@ namespace ps5ingame3ds
 			{
 				const uint64_t now = sceKernelGetProcessTime();
 				if (!g.fadeFrom)
+				{
 					g.fadeFrom = now;
+					ps5memory::LogFirstFrame(s_console == Console::N3ds ? "azahar" : s_console == Console::Nds ? "melonds" : "libretro");
+				}
 				fade = ps5menu::LoadingFadeAlpha((now - g.fadeFrom) / 1e6f);
 				if (fade <= 0)
 					s_loadingFades = false;
@@ -1670,6 +1712,28 @@ namespace ps5ingame3ds
 						ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
 							ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
 						(part ? g.wordmark.letters : g.wordmark.play) = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+			}
+			// its cartridge, for the design that stands it in its machine: its picture may still be on its way (the launcher
+			// asks for it as the game starts)
+			if (!open)
+				g.cartridgeTried = false;
+			else if (!g.cartridge && !g.cartridgeTried && ps5menu::s_design == ps5menu::Design::Console)
+			{
+				g.cartridgeTried = true;
+				std::string name;
+				{
+					std::lock_guard lock(s_mutex);
+					name = s_cartridge;
+				}
+				const std::string path = name.empty() ? std::string() : ps5boxart::CartPath(name);
+				std::vector<uint8_t> rgba;
+				int width = 0, height = 0;
+				if (!path.empty() && ps5tga::Load(path, 512, 512, rgba, width, height, ui::DecodeFile))
+				{
+					g.cartridge = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+					g.cartridgeWidth = width;
+					g.cartridgeHeight = height;
+				}
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};

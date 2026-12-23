@@ -26,6 +26,8 @@ namespace ps5eden
 	// (ps5settings::ForGame's), as Eden names them. copies: its update and DLC copied from a network share
 	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies,
 		bool exitAfterGame);
+	// Whether Eden can be asked for this game at all: false with why
+	bool CanStart(const ps5emu::Game& game, std::string& error);
 	// Eden's program in place of this one, the game started at once. Returns only when it could not
 	// start, with why
 	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies, bool exitAfterGame,

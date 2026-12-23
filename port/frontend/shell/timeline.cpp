@@ -9,7 +9,10 @@
 // card stays big enough to see beside an NES cartridge). Over the shelves, a ruler of the years in their eras,
 // every console's mark, and the player's own games by the year each came out; under them, the game in focus on
 // its label, and its console's placard on the slot it goes in. L1 and R1 step consoles, L2 and R2 eras, Cross
-// puts the game in the slot and starts it, Circle goes back. Up goes from the shelf to the ruler, where Left and
+// puts the game in the slot and starts it, Circle goes back. The shelf runs wall to wall, each era's part of the
+// wall in a tint of its first console's colour, as the ruler's; a lamp on a rail over it glides to the piece in
+// focus, which a plinth raises off the board, and the game's label is a white card with its number in the
+// collection, counted from the oldest console. Up goes from the shelf to the ruler, where Left and
 // Right move along the consoles' marks; Down to what is under it, the game's label, its manual's code and its
 // console's placard, each of which Cross opens large. Its own light ground and ink on every theme. A console
 // with no games is a slim bay with its thing drawn faint; the era in focus has its line over the shelves.
@@ -155,6 +158,15 @@ namespace ps5shell
 			return room;
 		}
 
+		// a room's colour: its first console's
+		System RoomSide(int room)
+		{
+			for (const Era& era : kEras)
+				if (RoomOf(era.year) == room)
+					return era.side;
+			return kEras[0].side;
+		}
+
 		const Era* EraOf(System side)
 		{
 			for (const Era& era : kEras)
@@ -176,25 +188,6 @@ namespace ps5shell
 			case System::GameCube:
 			case System::Wii: system = ps5boxart::System::GameCubeWii; return true;
 			default: return false;
-			}
-		}
-
-		// the LaunchBox Games Database's name for a libretro side's cartridges (ps5gameinfo::FindCart); empty: none
-		const char* CartSystem(System side)
-		{
-			switch (side)
-			{
-			case System::Nes: return "nes";
-			case System::Snes: return "snes";
-			case System::Gb:
-			case System::Sgb: return "gb";
-			case System::Gbc: return "gbc";
-			case System::Gba: return "gba";
-			case System::N64: return "n64";
-			case System::VirtualBoy: return "vb";
-			case System::PokemonMini: return "mini";
-			case System::GameWatch: return "gw"; // each game's own unit
-			default: return "";
 			}
 		}
 
@@ -379,9 +372,9 @@ namespace ps5shell
 			}
 		}
 
-		// what goes over the label: a disc's clear middle and its hole, the NES label's black strip, the
-		// Switches' band
-		void DrawOver(Canvas& canvas, int kind, const Box& b)
+		// what goes over the label: a disc's clear middle and its hole (the ground behind it), the NES label's black
+		// strip, the Switches' band
+		void DrawOver(Canvas& canvas, int kind, const Box& b, uint32_t ground)
 		{
 			const float u = b.w / kMedia[kind].wide;
 			auto at = [&](float x, float y, float w, float h) { return Box{b.x + x * u, b.y + y * u, w * u, h * u}; };
@@ -392,7 +385,7 @@ namespace ps5shell
 				canvas.Rect(clear, hub * u, 0x66ffffff);
 				canvas.Ring(clear, hub * u, 0.6f * u, 0x33000000);
 				const Box middle = at(d / 2 - hole, d / 2 - hole, hole * 2, hole * 2);
-				canvas.Rect(middle, hole * u, kPaper);
+				canvas.Rect(middle, hole * u, ground);
 				canvas.Ring(middle, hole * u, 0.8f * u, Rgb(0x9da1aa));
 				canvas.Ring(b, b.w / 2, (kind == kWiiUDisc ? 1.6f : 0.8f) * u, Rgb(0x9da1aa)); // the Wii U's rounded rim
 			}
@@ -410,6 +403,129 @@ namespace ps5shell
 					out += (out.empty() ? "" : " · ") + part;
 			return out;
 		}
+	}
+
+	// -- what a game came on, on the Timeline's shelves and the Console layout's -------------------------
+
+	MediaShape MediaShapeOf(System side)
+	{
+		const Era* era = EraOf(side);
+		const int kind = era ? era->media : kNesCart;
+		const Box slot{0, 0, 1, kMedia[kind].tall / kMedia[kind].wide};
+		return {slot.h, BodyBox(kind, slot).h};
+	}
+
+	const std::string& Shell::RealMedia(System side, const Game& game)
+	{
+		// its disc or card by its cover's ID, or its cartridge by its file's name: asked for the first time it is
+		// shown, looked for again as pictures arrive
+		GameMedia& media = m_gameMedia[game.entry.game.path.string()];
+		const uint32_t arrivals = ps5boxart::MediaArrivals() + 1;
+		if (!media.path.empty() || (media.looked == arrivals && (media.asked || !m_settings.boxArt)))
+			return media.path;
+		ps5boxart::System system;
+		const bool scans = MediaSystem(side, system);
+		if (!media.looked)
+		{
+			ps5gameinfo::Cart cart;
+			if (scans)
+				media.name = game.entry.game.gameId;
+			else if (*ps5retro::Cartridges((int)side) && ps5gameinfo::FindCart(ps5retro::Cartridges((int)side), game.entry.game.path.stem().string(), cart))
+				media.name = cart.picture;
+		}
+		media.looked = arrivals;
+		if (media.name.empty())
+		{
+			media.asked = true; // none to be had
+			return media.path;
+		}
+		media.path = scans ? ps5boxart::MediaPath(system, media.name) : ps5boxart::CartPath(media.name);
+		if (media.path.empty() && !media.asked && m_settings.boxArt)
+		{
+			media.asked = true;
+			if (scans)
+				ps5boxart::FetchMedia(system, {media.name});
+			else
+				ps5boxart::FetchCarts({media.name});
+		}
+		return media.path;
+	}
+
+	Box Shell::MediaBox(System side, const Box& slot, const std::string& real, const ui::Picture** picture)
+	{
+		// its picture as it is, its own shape clear around it, as large as the slot lets it, standing on its foot;
+		// else the drawn thing
+		const ui::Picture* scan = real.empty() ? nullptr : &m_images->Get(real);
+		if (scan && !(scan->texture && scan->width > 0 && scan->height > 0))
+			scan = nullptr;
+		if (picture)
+			*picture = scan;
+		if (!scan)
+		{
+			const Era* era = EraOf(side);
+			return BodyBox(era ? era->media : kNesCart, slot);
+		}
+		const float aspect = (float)scan->width / scan->height;
+		if (slot.w > slot.h * aspect)
+			return {slot.CentreX() - slot.h * aspect * 0.5f, slot.y, slot.h * aspect, slot.h};
+		return {slot.x, slot.Bottom() - slot.w / aspect, slot.w, slot.w / aspect};
+	}
+
+	Box Shell::DrawMedia(Canvas& canvas, System side, Game& game, const Box& slot, const std::string& real, bool words, uint32_t ground, float& radius)
+	{
+		// GameTDB's or LaunchBox's picture of it, else its body with the box art on its label (whole on a disc's round
+		// label, filling a cartridge's)
+		const Era* era = EraOf(side);
+		const int kind = era ? era->media : kNesCart;
+		const bool round = Round(kind);
+		const ui::Picture* scan = nullptr;
+		const Box box = MediaBox(side, slot, real, &scan);
+		if (scan)
+		{
+			radius = round ? box.w / 2 : box.w * 0.06f;
+			canvas.Shadow(box.Inset(box.w * 0.03f), radius, 6, 14, 0x29000000);
+			canvas.Image(scan->texture, box, 0);
+			return box;
+		}
+		radius = round ? box.w / 2 : box.w * 0.05f;
+		canvas.Shadow(box, radius, 6, 14, 0x29000000);
+		const Label label = DrawBody(canvas, kind, slot);
+		bool art = false;
+		AsSide(side, [&] {
+			const ui::Picture& picture = Cover(game);
+			if (picture.texture)
+			{
+				canvas.ImageCover(picture.texture, picture.width, picture.height, label.box, label.radius, 0xffffffff, 0.3f);
+				art = true;
+			}
+		});
+		if (!art)
+		{
+			const uint32_t accent = AccentOf(side) | 0xff000000;
+			canvas.LinearGradient(label.box, label.radius, ui::Mix(accent, 0xff000000, 0.55f), accent, label.box.x, label.box.y, label.box.Right(),
+				label.box.Bottom());
+			if (words && label.box.w >= 70)
+			{
+				const Box& l = label.box;
+				if (round)
+				{
+					// between its edge and its hub, as wide as the disc is there
+					ui::TextStyle name = Style({std::clamp(l.w / 11, 10.0f, 26.0f), ui::Weight::Bold, 1.1f});
+					const float width = l.w * 0.62f;
+					name.size = m_fonts.Fit(name, game.entry.game.name, width, 2, 10, 1);
+					const ui::TextBlock block = m_fonts.Layout(name, game.entry.game.name, width, 2);
+					canvas.Text(block, l.CentreX() - width / 2, l.CentreY() - l.h * 0.17f - block.height, 0xffffffff, ui::Align::Centre, width);
+				}
+				else
+				{
+					const float inset = std::max(6.0f, l.w * 0.06f);
+					canvas.Text(Style({std::clamp(l.w / 9, 10.0f, 26.0f), ui::Weight::Bold, 1.1f}), l.x + inset, l.y + inset, game.entry.game.name, 0xffffffff,
+						l.w - 2 * inset, l.w >= 160 ? 3 : 2);
+				}
+			}
+		}
+		DrawOver(canvas, kind, slot, ground);
+		return box;
 	}
 
 	// -- the Timeline's stop in the console lists ------------------------------------------------------
@@ -477,7 +593,10 @@ namespace ps5shell
 		const float top = orbit ? 150.0f : 236.0f;
 		canvas.PushAlpha(Enter(1));
 		if (orbit)
+		{
 			DrawWordmark(canvas, x, 72, 38, kText);
+			DrawHat(canvas, x + 5, 55, 28, -0.35f);
+		}
 		const Turning turning(*this, canvas);
 		// tr: the overline of the Timeline's card in the console lists: it is the library's museum
 		canvas.Text(Style(kOverlineStyle), x, top, Tr("Museum"), Secondary(), width, 1);
@@ -501,8 +620,6 @@ namespace ps5shell
 		Glass(canvas, panel, 28, Wash(0.06f));
 		TimelineRuler(canvas, {panel.x + 48, panel.y + 34, panel.w - 96, 176}, kText, Secondary(), 0, -1, -1);
 		canvas.PopAlpha();
-		if (orbit)
-			OrbitHintsDraw(canvas, false);
 	}
 
 	// -- the ruler: its eras, its years, a mark for each console, the player's games by the year each came out --
@@ -511,14 +628,18 @@ namespace ps5shell
 	{
 		auto yearX = [&](float year) { return area.x + (year - kFirstYear) / kYears * area.w; };
 		const float ruler = area.y + 114;
-		// the rooms: a band each, every other one a shade darker, its name under the years
-		const ui::TextStyle roomStyle = Style({12, ui::Weight::Bold, 1.0f, 1.2f, true});
+		// the rooms: a band each in its colour, its name under the years
+		const ui::TextStyle roomStyle = Style({12, ui::Weight::Bold, 1.1f, 1.2f, true});
 		for (int i = 0; i < kRoomCount; i++)
 		{
 			const float from = yearX((float)kRooms[i].from), to = i + 1 < kRoomCount ? yearX((float)kRooms[i + 1].from) : area.Right();
 			const int here = focusShelf >= 0 && focusShelf < (int)m_shelves.size() ? RoomOf(m_shelves[focusShelf].year) : -1;
-			canvas.Rect({from, area.y, to - from, area.h}, 0, ui::SetAlpha(ink, i == here ? 0.075f : i % 2 ? 0.04f : 0.015f));
-			canvas.Text(roomStyle, from + 8, area.Bottom() - 22, Tr(kRooms[i].name), i == here ? ink : quiet, to - from - 12, 1);
+			canvas.Rect({from, area.y, to - from, area.h}, 0, ui::SetAlpha(AccentOf(RoomSide(i)), i == here ? 0.2f : i % 2 ? 0.1f : 0.06f));
+			// (on two lines, smaller, where its years are few)
+			ui::TextStyle name = roomStyle;
+			name.size = m_fonts.Fit(name, Tr(kRooms[i].name), to - from - 12, 1, 11, 1);
+			const ui::TextBlock block = m_fonts.Layout(name, Tr(kRooms[i].name), to - from - 12, 2);
+			canvas.Text(block, from + 8, area.Bottom() - 15 - block.height / 2, i == here ? ink : quiet);
 		}
 		// the player's games, a bar at each year as tall as how many came out in it (from GameTDB's dates)
 		std::map<int, int> byYear;
@@ -548,43 +669,76 @@ namespace ps5shell
 				canvas.Text(label, x - label.width * 0.5f, ruler + 16, quiet);
 			}
 		}
-		// each console's mark at its year, in lanes where they crowd (the mid-1990s, 2001)
+		// each console's mark at its year, in lanes where they crowd (the mid-1990s, 2001): where each goes, then
+		// their stems, broken where one would cross another's name, then the marks
+		struct Mark
+		{
+			float x, y, size, nameX;
+			uint32_t colour;
+			ui::TextBlock name;
+		};
+		std::vector<Mark> marks;
 		float lanes[4] = {-999, -999, -999, -999};
 		const ui::TextStyle markStyle = Style({14, ui::Weight::Bold, 1.0f});
 		for (int i = 0; i < (int)m_shelves.size(); i++)
 		{
 			const TimelineShelf& one = m_shelves[i];
-			const float x = yearX((float)one.year);
+			Mark mark;
+			mark.x = yearX((float)one.year);
 			int lane = 0;
-			while (lane < 3 && x - lanes[lane] < 84)
+			while (lane < 3 && mark.x - lanes[lane] < 84)
 				lane++;
-			lanes[lane] = x;
-			const float y = ruler - 52 - lane * 26;
-			const uint32_t colour = AccentOf(one.side) | 0xff000000;
-			canvas.Rect({x - 1, y + 16, 2, ruler - (y + 16)}, 0, ui::SetAlpha(colour, 0.7f));
-			const float size = i == focusShelf ? 24.0f : 16.0f;
+			lanes[lane] = mark.x;
+			mark.y = ruler - 52 - lane * 26;
+			mark.colour = AccentOf(one.side) | 0xff000000;
+			mark.size = i == focusShelf ? 24.0f : 16.0f;
+			// its name right of its mark, or left of it at the ruler's end
+			mark.name = m_fonts.Layout(markStyle, one.brief);
+			const bool left = mark.x + mark.size / 2 + 6 + mark.name.width > area.Right() + 24;
+			mark.nameX = left ? mark.x - mark.size / 2 - 6 - mark.name.width : mark.x + mark.size / 2 + 6;
+			marks.push_back(std::move(mark));
+		}
+		for (const Mark& mark : marks)
+		{
+			std::vector<std::pair<float, float>> names; // those it would cross, the highest first
+			for (const Mark& other : marks)
+				if (other.y > mark.y && mark.x > other.nameX - 4 && mark.x < other.nameX + other.name.width + 4)
+					names.push_back({other.y - 2, other.y + 18});
+			std::sort(names.begin(), names.end());
+			float from = mark.y + 16;
+			auto stem = [&](float to) {
+				if (to > from)
+					canvas.Rect({mark.x - 1, from, 2, to - from}, 0, ui::SetAlpha(mark.colour, 0.7f));
+			};
+			for (const auto& [top, bottom] : names)
+			{
+				stem(top);
+				from = std::max(from, bottom);
+			}
+			stem(ruler);
+		}
+		for (int i = 0; i < (int)marks.size(); i++)
+		{
+			const Mark& mark = marks[i];
+			const float x = mark.x, y = mark.y, size = mark.size;
 			const Box dot{x - size / 2, y + 8 - size / 2, size, size};
 			if (ground)
 				canvas.Rect(dot.Scaled(1.25f), size * 0.625f, ground);
-			canvas.Rect(dot, size / 2, colour);
+			canvas.Rect(dot, size / 2, mark.colour);
 			if (i == focusShelf)
 				canvas.Ring(dot.Scaled(1.3f), size * 0.65f, 2, ink);
-			// its name right of its mark, or left of it at the ruler's end
-			const ui::TextBlock name = m_fonts.Layout(markStyle, one.brief);
-			const bool left = x + size / 2 + 6 + name.width > area.Right() + 24;
-			const float nameX = left ? x - size / 2 - 6 - name.width : x + size / 2 + 6;
 			if (i == focusShelf && active)
 			{
 				// the ruler has the focus: its console's mark and name in a ring of their own
-				const float from = std::min(nameX, x - size * 0.65f) - 10, to = std::max(nameX + name.width, x + size * 0.65f) + 10;
+				const float from = std::min(mark.nameX, x - size * 0.65f) - 10, to = std::max(mark.nameX + mark.name.width, x + size * 0.65f) + 10;
 				const Box ring{from, y + 8 - 20, to - from, 40};
 				if (ground)
 					canvas.Rect(ring, 20, ground);
 				canvas.Ring(ring, 20, 3, ink);
-				canvas.Rect(dot, size / 2, colour);
+				canvas.Rect(dot, size / 2, mark.colour);
 				canvas.Ring(dot.Scaled(1.3f), size * 0.65f, 2, ink);
 			}
-			canvas.Text(name, nameX, y, ink);
+			canvas.Text(mark.name, mark.nameX, y, ink);
 		}
 		// the game in focus: a playhead on the line at its year, gliding there
 		if (pointerYear >= 0)
@@ -671,7 +825,7 @@ namespace ps5shell
 				}
 			});
 			// a libretro side's games: their years, publishers and cartridges from the LaunchBox Games Database
-			const char* cartSystem = CartSystem(era.side);
+			const char* cartSystem = ps5retro::Cartridges((int)era.side);
 			std::map<std::string, std::string> carts; // a game's file -> its cartridge's picture
 			if (*cartSystem)
 				for (Game& game : shelf.games)
@@ -761,6 +915,7 @@ namespace ps5shell
 		m_timelineCard = -1;
 		m_shelfScroll.value = m_shelfScroll.target = -1; // there at once
 		m_rulerAt.value = m_rulerAt.target = -1;
+		m_lampAt.value = m_lampAt.target = -1;
 		m_onBar = false;
 		Show(ScreenId::Timeline);
 		m_screenAt = m_now;
@@ -938,6 +1093,9 @@ namespace ps5shell
 		m_shelfGame = std::clamp(m_shelfGame, 0, std::max(0, (int)shelf.games.size() - 1));
 		Game* focus = shelf.games.empty() ? nullptr : &shelf.games[m_shelfGame];
 		const Era* focusEra = EraOf(shelf.side);
+		int number = m_shelfGame + 1; // its number in the collection, from the oldest console's first game
+		for (int i = 0; i < m_shelfAt; i++)
+			number += (int)m_shelves[i].games.size();
 
 		// Cross has put it in the slot: it starts as the cartridge has gone in
 		constexpr double kInsertSeconds = 0.7;
@@ -962,6 +1120,7 @@ namespace ps5shell
 			std::strftime(clock, sizeof(clock), "%H:%M", &local);
 		canvas.PushAlpha(Enter(0));
 		const float logo = DrawWordmark(canvas, kLeft, 71, 34, kInk);
+		DrawHat(canvas, kLeft + 5, 56, 25, -0.35f);
 		canvas.Rect({kLeft + logo + 18, 56, 2, 30}, 0, ui::SetAlpha(kInk, 0.25f));
 		// tr: the view of every console's games on one shelf, a stop of its own in the console lists
 		const ui::TextBlock heading = canvas.Text(Style({32, ui::Weight::Bold, 1.0f, 0.3f, true}), kLeft + logo + 38, 54, Tr("Timeline"), kInk, 300, 1);
@@ -1021,8 +1180,6 @@ namespace ps5shell
 			return 1 - ui::ease::CubicOut(std::clamp(t, 0.0f, 1.0f));
 		};
 
-		// one piece: GameTDB's picture of it, else its body with the box art on its label (the box art whole on
-		// a disc's round label, filling a cartridge's); the box it took and its corner, for its ring
 		// a favourite's star, on the piece's corner (a disc's, by its rim)
 		auto favourite = [&](const Game& game, const Box& piece, bool round) {
 			if (!game.entry.favourite)
@@ -1035,71 +1192,57 @@ namespace ps5shell
 			canvas.Draw(Icon::Star, badge.Inset(size * 0.22f), kPaper);
 		};
 
-		// what a piece takes of its box: its picture (as it is, its own shape clear around it, as large as the box
-		// lets it, standing on its foot), else the drawn thing; and its picture, when it has one
-		auto pieceBox = [&](TimelineShelf& one, int index, const Box& box, const ui::Picture** picture) -> Box {
-			const std::string& scanPath = one.mediaArt[index];
-			const ui::Picture* scan = scanPath.empty() ? nullptr : &m_images->Get(scanPath);
-			*picture = scan && scan->texture && scan->width > 0 && scan->height > 0 ? scan : nullptr;
-			if (!*picture)
-				return BodyBox(one.media, box);
-			const float aspect = (float)scan->width / scan->height;
-			if (box.w > box.h * aspect)
-				return {box.CentreX() - box.h * aspect * 0.5f, box.y, box.h * aspect, box.h};
-			return {box.x, box.Bottom() - box.w / aspect, box.w, box.w / aspect};
-		};
-
-		auto drawPiece = [&](TimelineShelf& one, int index, const Box& box, bool words, float& radius) -> Box {
+		auto pieceBox = [&](TimelineShelf& one, int index, const Box& box) { return MediaBox(one.side, box, one.mediaArt[index]); };
+		// a room's wall: the paper with a little of its first console's colour in it
+		auto wallOf = [&](int year) { return ui::Mix(kPaper, AccentOf(RoomSide(RoomOf(year))) | 0xff000000, 0.1f); };
+		auto drawPiece = [&](TimelineShelf& one, int index, const Box& box, bool words, float& radius) {
 			Game& game = one.games[index];
-			const bool round = Round(one.media);
-			const ui::Picture* scan = nullptr;
-			const Box fitted = pieceBox(one, index, box, &scan);
-			if (scan)
-			{
-				radius = round ? fitted.w / 2 : fitted.w * 0.06f;
-				canvas.Shadow(fitted.Inset(fitted.w * 0.03f), radius, 6, 14, 0x29000000);
-				canvas.Image(scan->texture, fitted, 0);
-				if (words)
-					favourite(game, fitted, round);
-				return fitted;
-			}
-			const Box body = BodyBox(one.media, box);
-			radius = round ? body.w / 2 : body.w * 0.05f;
-			canvas.Shadow(body, radius, 6, 14, 0x29000000);
-			const Label label = DrawBody(canvas, one.media, box);
-			bool art = false;
-			AsSide(one.side, [&] {
-				const ui::Picture& picture = Cover(game);
-				if (picture.texture)
-				{
-					canvas.ImageCover(picture.texture, picture.width, picture.height, label.box, label.radius, 0xffffffff, 0.3f);
-					art = true;
-				}
-			});
-			if (!art)
-			{
-				const uint32_t accent = AccentOf(one.side) | 0xff000000;
-				canvas.LinearGradient(label.box, label.radius, ui::Mix(accent, 0xff000000, 0.55f), accent, label.box.x, label.box.y, label.box.Right(),
-					label.box.Bottom());
-				if (words && label.box.w >= 70)
-				{
-					const Box& l = label.box;
-					const float size = std::clamp(l.w / 9, 10.0f, 16.0f);
-					canvas.Text(Style({size, ui::Weight::Bold, 1.1f}), l.x + 6, round ? l.CentreY() - l.h * 0.36f : l.y + 6, game.entry.game.name, 0xffffffff,
-						round ? l.w * 0.5f : l.w - 12, round ? 3 : 2);
-				}
-			}
-			DrawOver(canvas, one.media, box);
+			const Box drawn = DrawMedia(canvas, one.side, game, box, one.mediaArt[index], words, words ? wallOf(one.year) : kPaper, radius);
 			if (words)
-				favourite(game, body, round);
-			return body;
+				favourite(game, drawn, Round(one.media));
+			return drawn;
 		};
 
-		const Box view{kLeft, kShelfTop, kView, 360};
+		// wall to wall: each room's wall behind its consoles, the rail for the lamp along its top, the board the
+		// pieces stand on, its front edge under them
+		const Box view{0, kShelfTop - 4, 1920, 364};
 		canvas.PushAlpha(Enter(1));
 		canvas.PushClip(view);
-		canvas.Rect({kLeft, kShelfBottom, kView, 8}, 2, kInk);
-		canvas.LinearGradient({kLeft, kShelfBottom + 8, kView, 26}, 0, ui::SetAlpha(kInk, 0.18f), ui::SetAlpha(kInk, 0), 0, kShelfBottom + 8, 0, kShelfBottom + 34);
+		for (int i = 0; i < (int)m_shelves.size(); i++)
+		{
+			const TimelineShelf& one = m_shelves[i];
+			const float from = i == 0 ? 0.0f : std::max(0.0f, kLeft + one.x - scroll);
+			const float to = i + 1 == (int)m_shelves.size() ? 1920.0f : std::min(1920.0f, kLeft + one.x + one.w - scroll);
+			if (to > from)
+				canvas.Rect({from, kShelfTop, to - from, kShelfBottom - kShelfTop}, 0, wallOf(one.year));
+		}
+		canvas.LinearGradient({0, kShelfTop, 1920, 36}, 0, ui::SetAlpha(kInk, 0.14f), ui::SetAlpha(kInk, 0), 0, kShelfTop, 0, kShelfTop + 36);
+		canvas.LinearGradient({0, kShelfBottom - 70, 1920, 70}, 0, ui::SetAlpha(kInk, 0), ui::SetAlpha(kInk, 0.07f), 0, kShelfBottom - 70, 0, kShelfBottom);
+		// the lamp, over the piece in focus: its light on the wall, then the rail and the lamp itself
+		m_lampAt.target = shelf.x + (focus ? 20 + m_shelfGame * (shelf.mediaW + gapOf) + shelf.mediaW / 2 : shelf.w / 2);
+		if (m_lampAt.value < 0)
+			m_lampAt.value = m_lampAt.target;
+		m_lampAt.omega = m_settings.ui.reduceMotion ? 60.0f : kScrollOmega;
+		m_lampAt.Update(m_dt);
+		const float lampX = kLeft + m_lampAt.value - scroll;
+		canvas.RadialGradient({lampX - 300, kShelfTop, 600, kShelfBottom - kShelfTop}, 0, 0xd9ffffff, 0x00ffffff, lampX, kShelfBottom - 120, 260, 230);
+		canvas.Rect({0, kShelfTop - 4, 1920, 4}, 0, kInk);
+		canvas.Rect({lampX - 17, kShelfTop - 2, 34, 9}, 4, kInk);
+		canvas.Rect({lampX - 11, kShelfTop + 7, 22, 3}, 1.5f, 0xffffffff);
+		canvas.LinearGradient({0, kShelfBottom - 6, 1920, 14}, 0, Rgb(0xcfd1d6), Rgb(0xf8f8fa), 0, kShelfBottom - 6, 0, kShelfBottom + 8);
+		canvas.LinearGradient({0, kShelfBottom + 8, 1920, 12}, 0, Rgb(0x2e3139), kInk, 0, kShelfBottom + 8, 0, kShelfBottom + 20);
+		canvas.LinearGradient({0, kShelfBottom + 20, 1920, 22}, 0, ui::SetAlpha(kInk, 0.2f), ui::SetAlpha(kInk, 0), 0, kShelfBottom + 20, 0, kShelfBottom + 42);
+		// where a piece meets what it stands on: a close dark shadow, narrow under a disc, which stands on its edge
+		// in a clear stand
+		auto standing = [&](const Box& piece, bool round, float foot, float alpha) {
+			const float w = piece.w * (round ? 0.56f : 1.08f);
+			canvas.RadialGradient({piece.CentreX() - w / 2, foot - 6, w, 12}, 0, ui::SetAlpha(kInk, 0.42f * alpha), ui::SetAlpha(kInk, 0), piece.CentreX(), foot, w / 2, 6);
+		};
+		auto stand = [&](const Box& piece, float foot) {
+			const Box clear{piece.CentreX() - piece.w * 0.17f, foot - 11, piece.w * 0.34f, 13};
+			canvas.Rect(clear, 4, 0x80ffffff);
+			canvas.Ring(clear, 4, 1, ui::SetAlpha(kInk, 0.2f));
+		};
 		struct Lift
 		{
 			float order, mix;
@@ -1114,21 +1257,28 @@ namespace ps5shell
 			const float x = kLeft + one.x - scroll;
 			if (x > 1920 || x + one.w < 0)
 				continue;
-			canvas.Rect({x, kShelfTop, 1, kShelfBottom - kShelfTop}, 0, ui::SetAlpha(kInk, 0.14f));
+			// the line between two consoles, a deeper one between two rooms
+			if (i > 0)
+			{
+				const bool door = RoomOf(one.year) != RoomOf(m_shelves[i - 1].year);
+				canvas.Rect({x - (door ? 1.5f : 0.5f), kShelfTop, door ? 3.0f : 1.0f, kShelfBottom - kShelfTop - 6}, 0, ui::SetAlpha(kInk, door ? 0.3f : 0.14f));
+			}
 			// its name stays in sight while a long shelf slides under it, until the next shelf's pushes it on
 			const float hx = std::max(x, std::min(kLeft, x + one.w - kShelfWidth));
 			const float hw = x + one.w - hx;
 			const uint32_t colour = AccentOf(one.side) | 0xff000000;
 			const bool empty = one.games.empty();
-			canvas.Rect({hx + 20, kShelfTop + 12, 12, 12}, 6, colour);
+			canvas.PushAlpha(std::clamp((x + one.w - kLeft) / 160, 0.0f, 1.0f)); // gone as it slides off the left
+			canvas.Rect({hx + 20, kShelfTop + 20, 12, 12}, 6, colour);
 			// an empty shelf's bay is slim: its console's short name, its year
 			const std::string name = empty ? std::string(one.brief) : SystemName(one.side);
 			ui::TextStyle shelfName = Style({28, ui::Weight::Bold, 1.0f, 0.2f, true});
 			shelfName.size = m_fonts.Fit(shelfName, name, hw - 56, 1, 16, 1);
-			canvas.Text(shelfName, hx + 42, kShelfTop + 6, name, empty ? kInk3 : kInk, hw - 56, 1);
+			canvas.Text(shelfName, hx + 42, kShelfTop + 14, name, empty ? kInk3 : kInk, hw - 56, 1);
 			const std::string sub = empty ? std::to_string(one.year)
 										  : Joined({std::to_string(one.year), Tr(kMedia[one.media].what), TrP((int)one.games.size(), "{0} game", "{0} games")});
-			canvas.Text(Style({14, ui::Weight::Medium, 1.0f, 0.4f, true, true}), hx + 20, kShelfTop + 42, sub, kInk3, hw - 40, 1);
+			canvas.Text(Style({14, ui::Weight::Medium, 1.0f, 0.4f, true, true}), hx + 20, kShelfTop + 50, sub, kInk3, hw - 40, 1);
+			canvas.PopAlpha();
 			if (empty)
 			{
 				// where its games would stand: the thing they came on, faint, ringed when the bay is in focus
@@ -1140,7 +1290,7 @@ namespace ps5shell
 				const float radius = Round(one.media) ? w / 2 : w * 0.05f;
 				canvas.PushAlpha(0.14f);
 				DrawBody(canvas, one.media, ghost);
-				DrawOver(canvas, one.media, ghost);
+				DrawOver(canvas, one.media, ghost, wallOf(one.year));
 				canvas.PopAlpha();
 				const bool on = i == m_shelfAt;
 				canvas.Ring(ghost, radius, on && m_timelineZone == 1 ? 3.0f : 1.5f, ui::SetAlpha(kInk, on ? 1.0f : 0.25f));
@@ -1168,7 +1318,11 @@ namespace ps5shell
 				{
 					float radius = 0;
 					canvas.PushAlpha(1 - above);
+					const Box shape = pieceBox(one, j, box);
+					standing(shape, Round(one.media), kShelfBottom, 1);
 					drawPiece(one, j, box, true, radius);
+					if (Round(one.media))
+						stand(shape, box.Bottom());
 					canvas.PopAlpha();
 				}
 			}
@@ -1179,11 +1333,25 @@ namespace ps5shell
 			const float scale = 1 + ((m_settings.ui.reduceMotion ? 1.0f : 1.12f) - 1) * lift.mix;
 			const Box& b = lift.box;
 			const Box lifted{b.x - b.w * (scale - 1) * 0.5f, b.Bottom() - b.h * scale - 36 * lift.mix, b.w * scale, b.h * scale};
-			const ui::Picture* picture = nullptr;
-			const Box shape = pieceBox(*lift.shelf, lift.index, lifted, &picture);
-			canvas.Shadow(shape, Round(lift.shelf->media) ? shape.w / 2 : 6, 30 * lift.mix, 40, ui::WithAlpha(0x52000000, lift.mix));
+			const Box shape = pieceBox(*lift.shelf, lift.index, lifted);
+			const bool round = Round(lift.shelf->media);
+			// the plinth that raises it, on the board (a piece still being set down comes down onto it): as wide as its
+			// place on the shelf, its top lit
+			const float rise = 36 * lift.mix, foot = kShelfBottom - rise, near = std::clamp(1 - (foot - lifted.Bottom()) / 90, 0.0f, 1.0f);
+			standing({b.x, foot, b.w, rise}, false, kShelfBottom, 1);
+			if (rise > 1)
+			{
+				const Box plinth{b.x, foot, b.w, rise};
+				canvas.LinearGradient(plinth, 2, Rgb(0xf6f7f9), Rgb(0xcfd2d9), 0, plinth.y, 0, plinth.Bottom());
+				canvas.Rect({plinth.x, plinth.y, plinth.w, std::min(5.0f, rise)}, 2, 0xffffffff);
+				canvas.Ring(plinth, 2, 1, ui::SetAlpha(kInk, 0.12f));
+			}
+			standing(shape, round, foot + 2, lift.mix * near);
+			canvas.Shadow(shape, round ? shape.w / 2 : 6, 10 * lift.mix, 34, ui::WithAlpha(0x46000000, lift.mix));
 			float radius = 0;
 			const Box drawn = drawPiece(*lift.shelf, lift.index, lifted, true, radius);
+			if (round)
+				stand(shape, lifted.Bottom());
 			if (m_timelineZone == 1) // the ring where the focus is: the ruler's mark or what is under the shelf have their own
 				canvas.Ring(drawn.Scaled(1.04f), radius * 1.04f, 3, ui::WithAlpha(kInk, lift.mix));
 		}
@@ -1194,29 +1362,42 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(2));
 		// its manual, where Nintendo keeps one online: a QR code at the label's end, to read it on a phone
 		const std::string manual = focus ? ManualOf(shelf.side, *focus) : std::string();
-		const float x = kLeft, width = manual.empty() ? 1180.0f : 1000.0f;
+		// from under the shelf to over the hints' row, its foot level with the machine's: a white card, its words
+		// inside it, the manual's code and Play at its right end
+		const Box label{kLeft, 666, 1224, 1080 - kHintsBottom - 30 - 24 - 666};
+		const float x = label.x + 32, cardEnd = label.Right() - 32, width = cardEnd - x - (manual.empty() ? 0.0f : 182.0f);
+		canvas.Shadow(label, 14, 8, 22, 0x29000000);
+		canvas.Rect(label, 14, 0xffffffff);
+		canvas.Ring(label, 14, 1, ui::SetAlpha(kInk, 0.08f));
 		// what is under the shelf has the focus: a ring round its label, its code or its placard
 		const int under = m_timelineZone == 2 && m_timelineCard < 0 ? (focus ? m_timelineItem == 1 && manual.empty() ? 0 : m_timelineItem : 2) : -1;
 		if (under == 0)
-			canvas.Ring({x - 22, 674, width + 44, 340}, 18, 3, kInk);
+			canvas.Ring(label.Inset(-8), 22, 3, kInk);
 		if (!manual.empty())
 		{
-			const Box code{kLeft + 1180 - 150, 694, 150, 150};
+			const Box code{cardEnd - 142, label.y + 48, 142, 142};
 			if (under == 1)
-				canvas.Ring({code.x - 16, code.y - 16, code.w + 32, code.h + 60}, 18, 3, kInk);
+				canvas.Ring({code.x - 12, code.y - 10, code.w + 24, code.h + 42}, 14, 3, kInk);
 			DrawManualQr(canvas, manual, code);
 			// tr: under a QR code on the Timeline's museum label: it opens the game's manual on a phone
 			const ui::TextBlock caption = m_fonts.Layout(Style({14, ui::Weight::Medium, 1.0f, 0.4f, true, true}), Tr("Manual"));
-			canvas.Text(caption, code.CentreX() - caption.width * 0.5f, code.Bottom() + 10, kInk3);
+			canvas.Text(caption, code.CentreX() - caption.width * 0.5f, code.Bottom() + 8, kInk3);
 		}
 		if (focus)
 		{
 			const int year = focus->year ? focus->year : shelf.year;
 			const std::string publisher = focus->known && !focus->info.publisher.empty() ? focus->info.publisher : focus->entry.game.publisher;
-			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, 690, Joined({SystemName(shelf.side), std::to_string(year), publisher}), kInk3, width, 1);
+			// its number in the collection at the card's other corner
+			const ui::TextStyle kicker = Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true});
+			const ui::TextBlock place = m_fonts.Layout(kicker, fmt::format("{} / {}", number, games));
+			canvas.Text(place, cardEnd - place.width, label.y + 22, kInk3);
+			canvas.Rect({x, label.y + 24, 12, 12}, 6, AccentOf(shelf.side) | 0xff000000);
+			canvas.Text(kicker, x + 22, label.y + 22, Joined({SystemName(shelf.side), std::to_string(year), publisher}), kInk3, cardEnd - place.width - 24 - x - 22, 1);
 			const std::string& gameName = focus->entry.game.name;
-			const ui::TextBlock title = canvas.Text(Style({gameName.size() > 22 ? 56.0f : 68.0f, ui::Weight::Bold, 1.04f}), x, 718, gameName, kInk, width, 2);
-			float factsY = 718 + title.height + 12;
+			ui::TextStyle titleStyle = Style({64, ui::Weight::Bold, 1.04f});
+			titleStyle.size = m_fonts.Fit(titleStyle, gameName, width, 1, 44, 2); // one line, or two at the smallest
+			const ui::TextBlock title = canvas.Text(titleStyle, x, label.y + 50, gameName, kInk, width, 2);
+			float factsY = label.y + 50 + title.height + 12;
 			// tr: on a game's museum label in the Timeline: {0} is the day it came out
 			const std::string released = focus->known && focus->info.released.size() > 4 ? TrF("Released {0}", ps5gameinfo::ReleaseDate(focus->info.released)) : "";
 			const std::string kind = focus->known ? ps5gameinfo::Genres(focus->info.genre, 2) : "";
@@ -1238,8 +1419,12 @@ namespace ps5shell
 				canvas.Rect({dx, factsY + 9, 10, 10}, 5, kind == "good" ? kGood : kind == "warn" ? kWarn : kBad);
 				canvas.Text(Style({22, ui::Weight::SemiBold, 1.2f}), dx + 18, factsY, TrC("status", focus->report->status), kInk2, width, 1);
 			}
-			float buttonY = factsY + 46;
-			// what the game is, as GameTDB tells it, in as many lines as the label has room for above Play (none
+			// Play at the card's foot, its right end
+			const ui::TextStyle playStyle = Style({22, ui::Weight::SemiBold, 1.0f});
+			const std::string play = Tr("Play");
+			const float playWidth = m_fonts.Width(playStyle, play) + 96;
+			const Box button{cardEnd - playWidth, label.Bottom() - 24 - 60, playWidth, 60};
+			// what the game is, as GameTDB tells it, in as many lines as the label has room for beside Play (none
 			// for a game GameTDB does not know): its paragraphs run on, past a first one that is only a tagline
 			// (short, or in capitals)
 			if (focus->known && !focus->info.synopsis.empty())
@@ -1257,30 +1442,26 @@ namespace ps5shell
 				about.erase(0, about.find_first_not_of('\n'));
 				std::replace(about.begin(), about.end(), '\n', ' ');
 				const ui::TextStyle aboutStyle = Style({19, ui::Weight::Regular, 1.35f});
-				const int lines = std::clamp((int)((1004 - 60 - 16 - (factsY + 40)) / (19 * 1.35f)), 0, 3);
+				const int lines = std::clamp((int)((label.Bottom() - 24 - (factsY + 44)) / (19 * 1.35f)), 0, 4);
 				if (lines > 0)
-				{
-					const ui::TextBlock text = canvas.Text(aboutStyle, x, factsY + 40, about, kInk3, std::min(width, 1080.0f), lines);
-					buttonY = factsY + 40 + text.height + 16;
-				}
+					canvas.Text(aboutStyle, x, factsY + 44, about, kInk3, std::min(width, button.x - 40 - x), lines);
 			}
-			const ui::TextStyle playStyle = Style({22, ui::Weight::SemiBold, 1.0f});
-			const std::string play = Tr("Play");
-			const Box button{x, buttonY, m_fonts.Width(playStyle, play) + 96, 60};
 			canvas.Rect(button, 30, kInk);
 			canvas.Draw(Icon::Cross, {button.x + 28, button.CentreY() - 12, 24, 24}, 0xffffffff);
-			const ui::TextBlock label = m_fonts.Layout(playStyle, play);
-			canvas.Text(label, button.x + 62, button.CentreY() - label.height * 0.5f, 0xffffffff);
+			const ui::TextBlock words = m_fonts.Layout(playStyle, play);
+			canvas.Text(words, button.x + 62, button.CentreY() - words.height * 0.5f, 0xffffffff);
 		}
 		else
 		{
-			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x, 690, std::string(SystemName(shelf.side)) + " · " + std::to_string(shelf.year), kInk3, width, 1);
-			const ui::TextBlock title = canvas.Text(Style({68, ui::Weight::Bold, 1.04f}), x, 718, Tr("An empty shelf"), kInk, width, 1);
-			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, 730 + title.height, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), kInk2, width, 2);
+			canvas.Text(Style({17, ui::Weight::Medium, 1.0f, 0.6f, true, true}), x + 22, label.y + 22, std::string(SystemName(shelf.side)) + " · " + std::to_string(shelf.year), kInk3, width, 1);
+			canvas.Rect({x, label.y + 24, 12, 12}, 6, AccentOf(shelf.side) | 0xff000000);
+			const ui::TextBlock title = canvas.Text(Style({64, ui::Weight::Bold, 1.04f}), x, label.y + 50, Tr("An empty shelf"), kInk, width, 1);
+			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), x, label.y + 62 + title.height, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), kInk2, width, 2);
 		}
 
-		// the console: its placard is the machine the game goes in, its slot on top
-		const Box machine{1364, 836, 460, 172};
+		// the console: its placard is the machine the game goes in, its slot on top (over the hints' row, as a
+		// sheet is)
+		const Box machine{1364, 1080 - kHintsBottom - 30 - 24 - 172, 460, 172};
 		const float slotY = machine.y + 26;
 		if (focus)
 		{
@@ -1292,10 +1473,13 @@ namespace ps5shell
 			drawPiece(shelf, m_shelfGame, piece, false, radius);
 			canvas.PopClip();
 		}
-		canvas.Rect(machine, 22, kInk);
+		canvas.Shadow(machine, 22, 12, 30, 0x47000000);
+		canvas.LinearGradient(machine, 22, Rgb(0x30333c), kInk, 0, machine.y, 0, machine.y + 70); // its top, lit
+		canvas.Ring(machine, 22, 1, 0x26ffffff);
 		if (under == 2)
 			canvas.Ring(machine.Inset(-8), 30, 3, kInk);
 		canvas.Rect({machine.CentreX() - 150, slotY, 300, 14}, 7, 0xff000000);
+		canvas.Rect({machine.CentreX() - 143, slotY + 14, 286, 1.5f}, 0, 0x33ffffff); // its lower lip
 		canvas.Rect({machine.Right() - 34, machine.y + 22, 10, 10}, 5, m_insertAt > 0 ? Rgb(0x2bd67b) : Rgb(0x5b6070));
 		const uint32_t accent = AccentOf(shelf.side) | 0xff000000;
 		DrawConsole(canvas, shelf.side, machine.x + 62, machine.y + 104, 72, accent, kInk, accent, ConsoleIcon(shelf.side, 72));
@@ -1314,31 +1498,24 @@ namespace ps5shell
 
 		// its hints, in its ink: what the focus's row does, then the bumpers and triggers, which step consoles and
 		// eras from any of them
-		const ui::TextStyle hint = Style({18, ui::Weight::Regular, 1.0f});
-		struct Item
-		{
-			Icon first, second;
-			bool two;
-			std::string words;
-		};
-		std::vector<Item> items;
+		std::vector<Hint> hints;
 		if (m_timelineCard >= 0)
 		{
 			if (m_timelineCard == 0)
-				items.push_back({Icon::Cross, Icon::Cross, false, Tr("Play")});
+				hints.push_back({Icon::Cross, Tr("Play")});
 		}
 		else
 		{
-			items.push_back({Icon::L1, Icon::R1, true, Tr("Previous or next console")});
-			items.push_back({Icon::L2, Icon::R2, true, Tr("Previous or next era")});
+			hints.push_back({Icon::R1, Tr("Previous or next console")});
+			hints.push_back({Icon::R2, Tr("Previous or next era")});
 			// tr: the Timeline's hint for Up and Down: up to the ruler of years, down to the game's label, manual and console
-			items.push_back({Icon::UpDown, Icon::UpDown, false, Tr("Years or details")});
+			hints.push_back({Icon::UpDown, Tr("Years or details")});
 			if (m_timelineZone != 1)
-				items.push_back({Icon::Cross, Icon::Cross, false, Tr("Open")});
+				hints.push_back({Icon::Cross, Tr("Open")});
 			else if (focus)
-				items.push_back({Icon::Cross, Icon::Cross, false, Tr("Play")});
+				hints.push_back({Icon::Cross, Tr("Play")});
 		}
-		items.push_back({Icon::Circle, Icon::Circle, false, Tr("Back")});
+		hints.push_back({Icon::Circle, Tr("Back")});
 
 		// the game's label, its manual's code or its console's placard, opened large: a dark card over the page,
 		// as the placard is
@@ -1375,6 +1552,22 @@ namespace ps5shell
 					Joined({shelf.games.empty() ? std::string(Tr("No games yet")) : TrP((int)shelf.games.size(), "{0} game", "{0} games"), hours}), white, tw - 24, 1);
 				if (shelf.games.empty())
 					canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), tx, y + 44, kOnPs5 ? TrF("Put its games in {0}, on the PS5 or a USB drive.", GamesFolder(shelf.side)) : TrF("Put its games in {0}, on this system or a drive.", GamesFolder(shelf.side)), soft, tw, 2);
+				else
+				{
+					// its games on a shelf of their own along the card's foot, as many as it holds
+					const float board = card.Bottom() - 60, fit = std::min({1.4f, 150 / shelf.mediaH, 200 / shelf.mediaW});
+					const float w = shelf.mediaW * fit, h = shelf.mediaH * fit, gap = std::max(18.0f, w * 0.14f), room = card.w - 2 * pad;
+					const int count = std::min((int)shelf.games.size(), std::max(1, (int)((room + gap) / (w + gap))));
+					float px = card.x + pad;
+					canvas.LinearGradient({card.x + pad - 16, board - 120, room + 32, 120}, 0, 0x00ffffff, 0x12ffffff, 0, board - 120, 0, board);
+					canvas.Rect({card.x + pad - 16, board, room + 32, 6}, 3, Rgb(0x5b6070));
+					for (int i = 0; i < count; i++, px += w + gap)
+					{
+						float radius = 0;
+						const Box piece = DrawMedia(canvas, shelf.side, shelf.games[i], {px, board - h, w, h}, shelf.mediaArt[i], true, kInk, radius);
+						canvas.Ring(piece, radius, 1, 0x26ffffff); // the darkest cartridges, off the card
+					}
+				}
 			}
 			else if (m_timelineCard == 1 && !manual.empty())
 			{
@@ -1396,7 +1589,7 @@ namespace ps5shell
 					if (!picture.texture || picture.width <= 0 || picture.height <= 0)
 						return;
 					const float aspect = (float)picture.width / picture.height;
-					const float w = std::min(440.0f, (card.h - 2 * pad) * aspect), h = w / aspect;
+					const float w = std::min(440.0f, (card.h - pad - 124) * aspect), h = w / aspect;
 					const Box art{card.x + pad, card.y + pad, w, h};
 					canvas.Shadow(art, 8, 10, 26, 0x66000000);
 					canvas.Image(picture.texture, art, 8);
@@ -1433,31 +1626,24 @@ namespace ps5shell
 				if (focus->known && !focus->info.synopsis.empty())
 				{
 					const ui::TextStyle body = Style({20, ui::Weight::Regular, 1.4f});
-					const int lines = std::max(0, (int)((card.Bottom() - pad - y) / (20 * 1.4f)));
+					const int lines = std::max(0, (int)((card.Bottom() - 124 - y) / (20 * 1.4f)));
 					std::string text = focus->info.synopsis;
 					std::replace(text.begin(), text.end(), '\n', ' ');
 					if (lines > 0)
 						canvas.Text(body, tx, y, text, soft, tw, lines);
 				}
+				// along its foot: the console it is on, and its number in the collection
+				const float foot = card.Bottom() - 96;
+				canvas.Rect({card.x + pad, foot, card.w - 2 * pad, 1}, 0, 0x2effffff);
+				DrawConsole(canvas, shelf.side, card.x + pad + 28, foot + 48, 56, accent, kInk, accent, ConsoleIcon(shelf.side, 56));
+				const ui::TextBlock console = canvas.Text(Style({22, ui::Weight::Bold, 1.0f}), card.x + pad + 76, foot + 36, SystemName(shelf.side), white, 600, 1);
+				canvas.Text(kicker, card.x + pad + 76 + console.width + 20, foot + 39, Joined({std::to_string(shelf.year), Tr(kMedia[shelf.media].what)}), quiet, 500, 1);
+				const ui::TextBlock place = m_fonts.Layout(kicker, fmt::format("{} / {}", number, games));
+				canvas.Text(place, card.Right() - pad - place.width, foot + 39, quiet);
 			}
 			canvas.PopAlpha();
 		}
 
-		float at = 1920 - kSafeX;
-		const float hintY = 1080 - 26 - 28;
-		for (int i = (int)items.size() - 1; i >= 0; i--)
-		{
-			const ui::TextBlock words = m_fonts.Layout(hint, items[i].words);
-			at -= words.width;
-			canvas.Text(words, at, hintY + 14 - words.height * 0.5f, kInk2);
-			at -= 32;
-			canvas.Draw(items[i].second, {at, hintY, 26, 28}, kInk2);
-			if (items[i].two)
-			{
-				at -= 30;
-				canvas.Draw(items[i].first, {at, hintY, 26, 28}, kInk2);
-			}
-			at -= 30;
-		}
+		DrawHints(canvas, hints, kInk2);
 	}
 }

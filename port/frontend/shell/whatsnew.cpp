@@ -64,7 +64,7 @@ namespace ps5shell
 		switch (m_newsThen)
 		{
 		case NewsThen::Welcome: StartOpen(false); break; // then the side
-		case NewsThen::Setup: ReportsAskThen([this] { SetupOpen(true); }); break; // the reports question first, then the side (FinishStart)
+		case NewsThen::Setup: StartAsk([this] { SetupOpen(true); }, false); break; // the reports question first, then the side (FinishStart)
 		case NewsThen::NewOptions: WelcomeOpen(); break;
 		case NewsThen::Side: OpenSide(m_side, !m_prepared); break;
 		}
@@ -82,8 +82,8 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(0));
 		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendeux {0}", ps5update::Readable(PS5CEMU_VERSION)), Secondary(), 1100, 1);
 		// tr: the heading of the screen a new version opens on, once: what it brings
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("What's new"), kText, 1100, 1);
-		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 206,
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("What's new"), kText, 1100, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 194,
 			Tr("The highlights. See the release notes on GitHub for everything."), Secondary(), 1920 - 2 * kSafeX, 2);
 		canvas.PopAlpha();
 

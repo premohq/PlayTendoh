@@ -398,7 +398,7 @@ namespace ps5shell
 			const Box card{kListX, kTop, kListW, 300};
 			Panel(canvas, card, kRadiusSheet);
 			canvas.Text(Style(kHeadingStyle), card.x + 40, card.y + 36, Tr("Nothing found to install"), kText, card.w - 80, 1);
-			canvas.Text(Style({22, ui::Weight::Regular, 1.45f}), card.x + 40, card.y + 96,
+			canvas.Text(Style({24, ui::Weight::Regular, 1.45f}), card.x + 40, card.y + 96,
 				Tr("Searched USB drives, extended storage, the games folder and /data for updates, DLC and games (folders with code, content and meta). Put them on a USB drive, or press Triangle to choose a folder."),
 				Secondary(), card.w - 80, 6);
 		}
@@ -451,7 +451,7 @@ namespace ps5shell
 				const std::string name = game >= 0 ? m_games[game].entry.game.name : !item.name.empty() ? item.name : Hex(item.baseTitleId);
 				canvas.Text(Style({26, ui::Weight::SemiBold, 1.0f}), kListX + 60, top + 22, name, kText, kListW - 340, 1);
 				if (game >= 0 && m_games[game].entry.game.hasUpdate)
-					canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), kListX + kListW - 260, top + 26, TrF("v{0} installed", m_games[game].entry.game.version),
+					canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), kListX + kListW - 260, top + 26, TrF("v{0} installed", m_games[game].entry.game.version),
 						Tertiary(), 260, 1, ui::Align::Right);
 				continue;
 			}
@@ -511,7 +511,7 @@ namespace ps5shell
 		{
 			canvas.Draw(Icon::Check, {aside.x + 36, ay + 2, 24, 24}, kGood);
 			canvas.Text(Style(kCaptionStyle), aside.x + 74, ay, label, Tertiary(), aside.w - 110, 1);
-			canvas.Text(Style({22, ui::Weight::Medium, 1.2f}), aside.x + 74, ay + 26, value, kText, aside.w - 110, 1);
+			canvas.Text(Style({24, ui::Weight::Medium, 1.2f}), aside.x + 74, ay + 26, value, kText, aside.w - 110, 1);
 			ay += 76;
 		}
 		canvas.Rect({aside.x + 36, ay, aside.w - 72, 1.5f}, 0, kLine);

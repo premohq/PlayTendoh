@@ -6,10 +6,10 @@
 //  3. the launcher until a game is chosen (frontend/shell.h), on the side last used;
 //  4. the game, on Cemu's or Azahar's Vulkan renderer, or melonDS's screens on VideoOut, with its side's
 //     settings and the game's own over them (frontend/settings.h, ForGame), until the in-game menu
-//     (touchpad + Options) asks for the library: a 3DS or DS game's emulator shuts down and the
-//     launcher shows again in this process; a Wii U game starts PS5-ECAM over (app/emulator.h,
-//     RestartToLibrary), as Cemu cannot let VideoOut go. A Switch game runs in Eden's own program
-//     instead (eden/eboot.bin, port/eden), which starts PS5-ECAM again on the Switch side when it ends.
+//     (touchpad + Options) asks for the library: the game's emulator shuts down and the launcher shows
+//     again in this process. After a Wii U game the next game starts PS5-ECAM over first (app/emulator.h,
+//     LoadExecApp), as Cemu cannot yet start a second one in a process. A Switch game runs in Eden's own
+//     program instead (eden/eboot.bin, port/eden), which starts PS5-ECAM again on the Switch side when it ends.
 
 #include "app/menu_access.h"
 #include "app/achievements.h"
@@ -31,6 +31,7 @@
 #include "azahar/azahar.h"
 #include "azahar/library.h"
 #include "eden/eden.h"
+#include "eden/eden_core.h"
 #include "eden/library.h"
 #include "eden/switch_file.h"
 #include "eglantine/launch.h"
@@ -38,12 +39,13 @@
 #include "frontend/launcher.h"
 #include "retro/library.h"
 #include "retro/launch.h"
+#include "retro/porpoise_core.h"
 #include "retro/porpoise_settings.h"
 #include "libretro/game.h"
 #include "melonds/library.h"
 #include "melonds/melonds.h"
 #include "frontend/settings.h"
-#include "ui/theme.h"
+#include "frontend/look.h"
 #include "frontend/shell.h"
 #include "app/achievements.h"
 #include "app/reports.h"
@@ -52,11 +54,13 @@
 #include "ps5/driver_clock.h"
 #include "ps5/kernel.h"
 #include "ps5/log.h"
+#include "ps5/memory_free.h"
 #include "ps5/notify.h"
 #include "ps5/pad.h"
 #include "ps5/privilege.h"
 #include "ps5/profiler.h"
 #include "ps5/threads.h"
+#include "ps5/video_out.h"
 #include "ps5/window.h"
 #include "stream/stream.h"
 
@@ -649,19 +653,10 @@ int main(int argc, char* argv[])
 	status.autoLaunchFrontend = tile.frontend && !tile.rom.empty();
 	status.reorganized = reorganized;
 	status.folders = folders;
-	// after the game: the library, or for a tile's game (--exit-after-game) the PS5's home screen, as
-	// the in-game menus say (SetExitAfterGame, below)
-	auto afterGame = [&](const char* side) {
-		if (ps5esde::GameFromFrontend())
-			ps5esde::BackToFrontend(ps5settings::Load()); // EmulationStation's game: back to it
-		if (ps5emu::ExitAfterGame())
-			ps5emu::ExitApp();
-		RememberSide(side);
-		ps5emu::RestartToLibrary();
-	};
-	// A 3DS or DS game's emulator, shut down whole, gives way to the launcher in this process: no
-	// restart, which the PS5 has answered by closing the app instead (#60, #68). What the in-game menu
-	// saved is read again; the launcher opens on the game's side.
+	// A game's emulator, shut down whole, gives way to the launcher in this process: no restart, which
+	// the PS5 has answered by closing the app instead (#60, #68). What the in-game menu saved is read
+	// again; the launcher opens on the game's side. A tile's game (--exit-after-game) goes to the PS5's
+	// home screen, as the in-game menus say (SetExitAfterGame, below).
 	std::optional<ps5launcher::System> gameRan; // the emulator whose game ran in this process
 	// A game that ended: the minutes since the launcher started it (ps5catalog::Played) added to its play
 	// time, which the library and the game's page show
@@ -682,22 +677,33 @@ int main(int argc, char* argv[])
 		gameRan = system;
 		ps5log::Line("[main] back to the library in this process, on the {} side", ps5launcher::SideTitle(system));
 	};
-	// a game on another emulator than the one whose game ran here: from a fresh process, where every
-	// renderer has always started (by --rom, as a home screen tile's); the same emulator's starts here
-	// again (Artic Base's, from the 3DS on the network, is no game a library lists: it starts here)
-	auto startsOver = [&](const ps5launcher::Choice& choice) {
-		return gameRan && choice.system != *gameRan && choice.system != ps5launcher::System::Switch && !ps5retro::IsRetro((int)choice.system) &&
-			!ps5azahar::IsArtic(choice.game.path.string());
-	};
 	// a classic's game on its libretro core, in this process (unless its Settings chose the second emulator, a
 	// program of its own: the NES's FCEUmm)
 	auto playsHere = [](const ps5launcher::Choice& choice, const ps5settings::Launcher& settings) {
 		return ps5libretro::Plays((int)choice.system) && !choice.game.path.empty() &&
 			settings.retro[ps5retro::Slot((int)choice.system)].retroBackend == 0;
 	};
+	// GameCube and Wii, where this copy has Porpoise as a core file (its own menus after a Wii U game, which
+	// are no game to start afresh with, in its program)
+	auto byCore = [&](const ps5launcher::Choice& choice) {
+		return ps5porpoise::HasCore((int)choice.system) && !(choice.game.path.empty() && gameRan == ps5launcher::System::WiiU);
+	};
+	// a game on another emulator than the one whose game ran here: from a fresh process, where every
+	// renderer has always started (by --rom, as a home screen tile's); the same emulator's starts here
+	// again (Artic Base's, from the 3DS on the network, is no game a library lists: it starts here). After a
+	// Wii U game, every game that runs in this process: Cemu cannot start a second one, and what it leaves
+	// loaded is not the next emulator's. Switch games by Eden's core file start like the others here; its
+	// program is a fresh process already
+	auto startsOver = [&](const ps5launcher::Choice& choice) {
+		if (!gameRan || ps5azahar::IsArtic(choice.game.path.string()) || (choice.system == ps5launcher::System::Switch && !ps5eden::HasCore()))
+			return false;
+		if (*gameRan == ps5launcher::System::WiiU)
+			return !ps5retro::IsRetro((int)choice.system) || playsHere(choice, settings) || byCore(choice);
+		return choice.system != *gameRan && !ps5retro::IsRetro((int)choice.system);
+	};
 	status.leaves = [&](const ps5launcher::Choice& choice) {
-		return choice.system == ps5launcher::System::Switch || choice.system == ps5launcher::System::Switch2 || startsOver(choice) ||
-			(ps5retro::IsRetro((int)choice.system) && !playsHere(choice, settings));
+		return (choice.system == ps5launcher::System::Switch && !ps5eden::HasCore()) || choice.system == ps5launcher::System::Switch2 ||
+			startsOver(choice) || (ps5retro::IsRetro((int)choice.system) && !playsHere(choice, settings) && !byCore(choice));
 	};
 	std::string error;
 	if (!privileges.filesystem)
@@ -729,33 +735,41 @@ int main(int argc, char* argv[])
 	// what the Switch side's last game came to in Eden's program (port/eden/eden.h): why it did not start
 	// or stopped, said once on the Switch side, never in ProsperoEden's launcher; and what its in-game
 	// menu changed, kept as the other sides' menus keep theirs. A program that left a crash report crashed:
-	// its game's report says so (crashed, not failed), as the app's own crash does
+	// its game's report says so (crashed, not failed), as the app's own crash does. A game of Eden's core file, in
+	// this process, leaves the same as it ends
 	std::string programCrash;
-	if (privileges.filesystem)
-		if (const ps5eden::Result result = ps5eden::TakeResult(); result.found)
+	auto takeSwitchResult = [&] {
+		const ps5eden::Result result = ps5eden::TakeResult();
+		if (!result.found)
+			return;
+		if (result.state == "failed" && result.error.rfind("crash-report:", 0) == 0)
+			programCrash = fmt::format("{} crashed ({})", settings.side == "switch2" ? "Lichii" : "Eden", result.error);
+		if (std::string why = ps5eden::ResultMessage(result, settings.side == "switch2"); !why.empty())
+			(settings.side == "switch2" ? status.launchErrorSwitch2 : status.launchErrorSwitch) = why;
+		// to when the game ended or was being left; a crash leaves "running", written as it started
+		if ((result.state == "ended" || result.state == "leaving") && result.written > 0)
 		{
-			if (result.state == "failed" && result.error.rfind("crash-report:", 0) == 0)
-				programCrash = fmt::format("{} crashed ({})", settings.side == "switch2" ? "Lichii" : "Eden", result.error);
-			if (std::string why = ps5eden::ResultMessage(result, settings.side == "switch2"); !why.empty())
-				(settings.side == "switch2" ? status.launchErrorSwitch2 : status.launchErrorSwitch) = why;
-			// to when the game ended or was being left; a crash leaves "running", written as it started
-			if ((result.state == "ended" || result.state == "leaving") && result.written > 0)
-			{
-				const ps5catalog::System side = settings.side == "switch2" ? ps5catalog::System::Switch2 : ps5catalog::System::Switch;
-				if (const ps5catalog::Entry* entry = ps5catalog::Find(side, result.titleId))
-					countPlayTime(side, result.titleId, entry->game.name, result.written);
-			}
-			if (result.changed)
-			{
-				ps5eden::KeepMenuChanges(result);
-				const ps5settings::Launcher kept = ps5settings::Load();
-				settings.nx = kept.nx;
-				settings.nx2 = kept.nx2;
-				settings.games = kept.games;
-				settings.rumble = kept.rumble;
-				ps5pad::SetVibrationEnabled(settings.rumble);
-			}
+			const ps5catalog::System side = settings.side == "switch2" ? ps5catalog::System::Switch2 : ps5catalog::System::Switch;
+			if (const ps5catalog::Entry* entry = ps5catalog::Find(side, result.titleId))
+				countPlayTime(side, result.titleId, entry->game.name, result.written);
 		}
+		if (result.changed)
+		{
+			ps5eden::KeepMenuChanges(result);
+			const ps5settings::Launcher kept = ps5settings::Load();
+			settings.nx = kept.nx;
+			settings.nx2 = kept.nx2;
+			settings.games = kept.games;
+			settings.rumble = kept.rumble;
+			ps5pad::SetVibrationEnabled(settings.rumble);
+		}
+	};
+	if (privileges.filesystem)
+		takeSwitchResult();
+
+	// the theme, and the in-game menus' design: a game from the home screen, or EmulationStation's, opens without the
+	// launcher, which sets them too
+	ps5launcher::ApplyLook(settings.ui);
 
 	// EmulationStation (port/esde/esde.h): the app started over after a game it started (the Wii U's, the
 	// Switch's and the other sides' programs come back so), which goes back to it with why it stopped,
@@ -903,8 +917,8 @@ int main(int argc, char* argv[])
 		ps5compat::StartFetch();
 		std::optional<ps5launcher::Choice> choice;
 		const ps5shell::Outcome outcome = ps5shell::Run(settings, status, prepare, choice);
-		// Settings > Accessibility for the in-game menus and the loading screen, as the launcher left it
-		ps5menu::CurrentAccess() = {settings.ui.largerText, settings.ui.highContrast, settings.ui.reduceMotion, ui::LightTheme()};
+		// the in-game menus and the loading screen look as the launcher left it: its theme, Settings > Accessibility
+		ps5launcher::ApplyLook(settings.ui);
 		const uint64_t stopping = sceKernelGetProcessTime();
 		ps5emu::FinishCoreStart(); // a 3DS or DS game chosen while Cemu's library was still loading waits for it
 		ps5update::Stop(); // nothing of the launcher's runs beside a game
@@ -958,6 +972,13 @@ int main(int argc, char* argv[])
 			if (choice->resume)
 				args.push_back("--resume");
 			ps5emu::LoadExecApp("eboot.bin", args, false);
+			if (*gameRan == ps5launcher::System::WiiU && choice->system == ps5launcher::System::WiiU)
+			{
+				ps5log::Line("[main] Playtendeux did not start again, and Cemu cannot start a second game: back to the launcher");
+				status.launchError = ps5lang::Tr("Playtendeux could not restart. Start it again from the home screen.");
+				settings.side = side;
+				continue;
+			}
 			ps5log::Line("[main] Playtendeux did not start again: {} starts in this process", game.name);
 		}
 		// a tile's game that closes the app after it: its in-game menu says so instead of the library (#48)
@@ -1007,6 +1028,40 @@ int main(int argc, char* argv[])
 			continue;
 		}
 
+		if (byCore(*choice))
+		{
+			// Porpoise as a core file: it opens the display, the sound and the controllers itself, on the
+			// output at 59.94 Hz, and gives them back (its own menus the same way, with no game)
+			const auto side = ps5launcher::SideName(choice->system);
+			RememberSide(side);
+			SetHighFrameRate(false);
+			ps5display::SetFramePacing(1);
+			ps5threads::EndIsolation();
+			static const ps5cores::Host host = {
+				[](const std::string& line) { ps5log::Line("[porpoise] {}", line); },
+				[] { ps5pad::Shutdown(); },
+				[] { ps5pad::Init(); },
+				[] { return ps5videoout::Handle(); },
+				[] { ps5memory::LogFirstFrame("porpoise"); },
+			};
+			const ps5cores::Played played = ps5porpoise::PlayInApp((int)choice->system, game.path.string(), host, error);
+			if (played == ps5cores::Played::Ended)
+			{
+				if (!game.path.empty())
+					countPlayTime((ps5catalog::System)(int)choice->system, game.titleId, game.name, std::time(nullptr));
+				backInProcess(choice->system);
+				continue;
+			}
+			if (played == ps5cores::Played::Failed)
+			{
+				ps5log::Line("[main] {} did not start: {}", game.name, error);
+				status.launchError = error;
+				settings.side = side;
+				continue;
+			}
+			// NoCore: its program, below
+		}
+
 		if (ps5retro::IsRetro((int)choice->system))
 		{
 			const auto side = ps5launcher::SideName(choice->system);
@@ -1028,16 +1083,52 @@ int main(int argc, char* argv[])
 		}
 		if (choice->system == ps5launcher::System::Switch)
 		{
+			// Eden in this process, where this copy has its core file: it opens the display, the sound and the
+			// controllers itself, at the refresh rate its settings ask for, and gives them back. Either way
+			// it draws PS5-ECAM's loading screen and in-game menu over the game (port/eden/ingame.h), from what
+			// the launcher left it (ps5eden::WriteSession), and says in its result file what became of it.
+			// The side is saved first, so a crash in it comes back here too.
+			RememberSide("switch");
+			settings.side = "switch"; // Shell::Run clears it, and says why on the Switch side
+			if (ps5eden::HasCore())
+			{
+				SetHighFrameRate(forGame.nx.nxHighRefresh);
+				ps5display::SetFramePacing(1);
+				ps5threads::EndIsolation();
+				static const ps5cores::Host host = {
+					[](const std::string& line) { ps5log::Line("[switch] {}", line); },
+					[] { ps5pad::Shutdown(); },
+					[] { ps5pad::Init(); },
+					[] { return ps5videoout::Handle(); },
+					[] { ps5memory::LogFirstFrame("eden"); },
+				};
+				status.launchErrorSwitch.clear(); // the game before's
+				const ps5cores::Played played = ps5eden::PlayInApp(launched, forGame, choice->launchAddOns, host, error);
+				if (played != ps5cores::Played::NoCore)
+				{
+					takeSwitchResult();
+					if (played == ps5cores::Played::Failed)
+					{
+						ps5log::Line("[main] {} did not start: {}", game.name, error);
+						if (status.launchErrorSwitch.empty())
+							status.launchErrorSwitch = error; // Eden's result says it better, when it left one
+					}
+					if (status.launchErrorSwitch.empty())
+						backInProcess(ps5launcher::System::Switch);
+					else
+					{
+						ps5pad::SetTurbo(0);
+						gameRan = ps5launcher::System::Switch; // its renderer may have started: said on its side, like a game's end
+					}
+					continue;
+				}
+			}
 			// Eden's own program in place of this one: it starts the game at once, with this side's settings
 			// and the game's own, and starts this app again on the Switch side when the game ends (or
-			// closes it, for a tile's game). The side is saved first, so a crash in it comes back here too.
-			// Eden draws PS5-ECAM's loading screen and in-game menu over the game (port/eden/ingame.h),
-			// from what the launcher left it (ps5eden::WriteSession).
-			RememberSide("switch");
+			// closes it, for a tile's game).
 			ps5eden::LaunchGame(launched, forGame, choice->launchAddOns, ps5emu::ExitAfterGame(), error);
 			ps5log::Line("[main] {} did not start: {}", game.name, error);
 			status.launchErrorSwitch = error;
-			settings.side = "switch"; // Shell::Run clears it, and says why on the Switch side
 			continue;
 		}
 
@@ -1108,10 +1199,17 @@ int main(int argc, char* argv[])
 		ps5window::Initialize();
 		if (ps5emu::LaunchGame(launched, error))
 		{
-			ps5emu::RunGame();
+			const bool stopped = ps5emu::RunGame();
 			countPlayTime(ps5catalog::System::WiiU, game.titleId, game.name, std::time(nullptr));
-			afterGame("wiiu");
-			return 0;
+			if (!stopped)
+			{
+				// the app is being started over from the stop that took too long: this waits for it
+				RememberSide("wiiu");
+				ps5emu::RestartToLibrary();
+				return 0;
+			}
+			backInProcess(ps5launcher::System::WiiU);
+			continue;
 		}
 		ps5log::Line("[main] {} did not start: {}", game.name, error);
 		if (!ps5emu::RendererStarted())

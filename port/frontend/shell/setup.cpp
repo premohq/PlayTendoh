@@ -172,10 +172,7 @@ namespace ps5shell
 	{
 		m_setupFirst = false;
 		// (a start that went straight to the Setup check has not been asked which layout yet)
-		if (!m_settings.ui.layoutChosen)
-			LayoutOpen([this] { OpenSide(m_side, true); });
-		else
-			OpenSide(m_side, true);
+		StartAsk([this] { OpenSide(m_side, true); });
 	}
 
 	void Shell::RunChecks()
@@ -712,7 +709,7 @@ namespace ps5shell
 		// what this is, and in one line whether anything needs you (6.0: no bar, no count of every check)
 		canvas.PushAlpha(Enter(0));
 		canvas.Text(Style(kOverlineStyle), kSafeX, 92, m_setupFirst ? Tr("Welcome to Playtendeux") : Tr("Help"), Secondary(), 1100, 1);
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("Let’s check your setup"), kText, 1100, 1);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("Let’s check your setup"), kText, 1100, 1);
 		const int needs = (int)std::count_if(m_checks.begin(), m_checks.end(), [](const Check& check) { return check.state == 1; });
 		{
 			const Box card{kSafeX, 206, kListWidth, 64};
@@ -782,12 +779,12 @@ namespace ps5shell
 				canvas.Draw(ready ? Icon::Check : Icon::Dash, icon.Inset(8), colour);
 				const float tx = icon.Right() + 20;
 				// tr: the Setup check's folded groups: optional checks and ready ones
-				const ui::TextBlock title = canvas.Text(Style({23, ui::Weight::SemiBold, 1.0f}), tx, row.CentreY() - 12, ready ? Tr("Ready") : Tr("Optional"), kText, 300, 1);
+				const ui::TextBlock title = canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), tx, row.CentreY() - 12, ready ? Tr("Ready") : Tr("Optional"), kText, 300, 1);
 				// tr: beside the Setup check's folded groups' names: {0} how many checks each holds
 				const std::string words = ready ? TrP(inGroup(2), "{0} thing works", "{0} things work") : TrP(inGroup(1), "{0} thing only some games need", "{0} things only some games need");
-				canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), tx + title.width + 16, row.CentreY() - 10, words, Secondary(), 520, 1);
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), tx + title.width + 16, row.CentreY() - 10, words, Secondary(), 520, 1);
 				// tr: the Setup check's folded groups: what Cross does
-				const ui::TextBlock action = m_fonts.Layout(Style({21, ui::Weight::SemiBold, 1.0f}), open ? Tr("Hide") : Tr("Show"), 200, 1);
+				const ui::TextBlock action = m_fonts.Layout(Style({20, ui::Weight::SemiBold, 1.0f}), open ? Tr("Hide") : Tr("Show"), 200, 1);
 				float right = row.Right() - 28 - 24;
 				canvas.Draw(open ? Icon::ChevronDown : Icon::ChevronRight, {right, row.CentreY() - 12, 24, 24}, focused ? kText : Secondary());
 				right -= 12 + action.width;
@@ -805,7 +802,7 @@ namespace ps5shell
 			float right = row.Right() - 28;
 			if (!check.action.empty() && (!slim || focused))
 			{
-				const ui::TextBlock action = m_fonts.Layout(Style({21, ui::Weight::SemiBold, 1.0f}), check.action, 280, 1);
+				const ui::TextBlock action = m_fonts.Layout(Style({20, ui::Weight::SemiBold, 1.0f}), check.action, 280, 1);
 				right -= action.width;
 				canvas.Text(action, right, row.CentreY() - action.height * 0.5f, focused ? kText : Secondary());
 				if (focused)
@@ -823,14 +820,14 @@ namespace ps5shell
 			const float tx = icon.Right() + 20;
 			if (slim)
 			{
-				const ui::TextBlock title = canvas.Text(Style({23, ui::Weight::SemiBold, 1.0f}), tx, row.CentreY() - 12, check.title, kText,
+				const ui::TextBlock title = canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), tx, row.CentreY() - 12, check.title, kText,
 					std::max(100.0f, (right - tx) * 0.45f), 1);
-				canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), tx + title.width + 16, row.CentreY() - 10, detail, Secondary(),
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), tx + title.width + 16, row.CentreY() - 10, detail, Secondary(),
 					std::max(60.0f, right - tx - title.width - 16), 1);
 			}
 			else
 			{
-				canvas.Text(Style({25, ui::Weight::SemiBold, 1.2f}), tx, row.y + 11, check.title, kText, std::max(100.0f, right - tx), 1);
+				canvas.Text(Style({24, ui::Weight::SemiBold, 1.2f}), tx, row.y + 11, check.title, kText, std::max(100.0f, right - tx), 1);
 				canvas.Text(Style({20, ui::Weight::Regular, 1.25f}), tx, row.y + 45, detail, Secondary(), std::max(100.0f, right - tx), 1);
 			}
 			if (focused)
@@ -852,7 +849,7 @@ namespace ps5shell
 		const Check& check = items[m_setupRow].check >= 0 ? m_checks[items[m_setupRow].check] : group;
 		const float inner = kAsideWidth - 2 * kAsidePad;
 		const ui::TextBlock heading = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.2f}), check.aboutTitle, inner, 2);
-		const ui::TextBlock about = m_fonts.Layout(Style({21, ui::Weight::Regular, 1.55f}), check.about, inner, 9);
+		const ui::TextBlock about = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.55f}), check.about, inner, 9);
 		float chipsHeight = 0;
 		{
 			float cx = 0;
@@ -915,10 +912,10 @@ namespace ps5shell
 			code = m_qrCodes.emplace(check.guide, ui::QrCode(check.guide)).first;
 		ui::DrawQr(canvas, code->second, {ax, y, qr, qr}, 12);
 		const float tx = ax + qr + 24, tw = aside.Right() - kAsidePad - tx;
-		const ui::TextBlock guideTitle = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.3f}), Tr("The guide, on your phone"), tw, 2);
+		const ui::TextBlock guideTitle = m_fonts.Layout(Style({24, ui::Weight::SemiBold, 1.3f}), Tr("The guide, on your phone"), tw, 2);
 		// tr: {0} is what the QR code opens ("the HEN setup guide"), {1} the site
 		const ui::TextBlock guideText =
-			m_fonts.Layout(Style({19, ui::Weight::Regular, 1.5f}), TrF("Scan it for {0}: {1}", check.guideTitle, kSite), tw, 4);
+			m_fonts.Layout(Style({20, ui::Weight::Regular, 1.5f}), TrF("Scan it for {0}: {1}", check.guideTitle, kSite), tw, 4);
 		const float ty = y + (qr - guideTitle.height - 6 - guideText.height) * 0.5f;
 		canvas.Text(guideTitle, tx, ty, kText);
 		canvas.Text(guideText, tx, ty + guideTitle.height + 6, Secondary());
@@ -955,8 +952,10 @@ namespace ps5shell
 			canvas.PushClip({seam, 0, 1920 - seam, 1080});
 			DrawWaves(canvas, 0.8f);
 			canvas.PopClip();
-			canvas.LinearGradient({seam - 1, 0, 2, 540}, 0, 0x00ffffff, 0x38ffffff, seam, 0, seam, 540);
-			canvas.LinearGradient({seam - 1, 540, 2, 540}, 0, 0x38ffffff, 0x00ffffff, seam, 540, seam, 1080);
+			// the seam itself: a line of light, or of ink on a light theme, where light would not show
+			const uint32_t line = light ? ui::SetAlpha(kText, 0.16f) : 0x38ffffff, clear = ui::SetAlpha(line, 0);
+			canvas.LinearGradient({seam - 1, 0, 2, 540}, 0, clear, line, seam, 0, seam, 540);
+			canvas.LinearGradient({seam - 1, 540, 2, 540}, 0, line, clear, seam, 540, seam, 1080);
 		}
 		if (!m_settings.ui.highContrast)
 			canvas.Grain(screen, 0x0cffffff);

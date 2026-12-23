@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crash.h"
+#include "core_loader.h"
 #include "log.h"
 
 #include <pthread.h>
@@ -48,6 +49,12 @@ namespace
 			Line("PS5: machine context:{}", std::string_view(words, std::min(used, sizeof(words))));
 		}
 
+		// in an emulator loaded as a core file (core_loader.h): which, and where in it. The app's own
+		// addresses say nothing of it: a core is loaded somewhere else each time
+		uintptr_t offset = 0;
+		if (const char* core = ps5_core_at(machine[kRip], &offset))
+			Line("PS5: in the core {} at +{:#x}", core, offset);
+
 		// the words on the crashed code's stack that point into the app's code: the return
 		// addresses of the frames it was in. From its RSP, or above RSP's page when the fault is in
 		// that page (a stack overflow), up to the top of the thread's stack where it is known.
@@ -72,9 +79,10 @@ namespace
 			pthread_attr_destroy(&attributes);
 		}
 		const uintptr_t low = self > 0x3000000 ? self - 0x3000000 : 0x10000, high = self + 0x3000000;
-		char frames[96 * 17];
-		size_t used = 0;
+		char frames[96 * 17], coreFrames[48 * 17];
+		size_t used = 0, coreUsed = 0;
 		int found = 0;
+		const char* inCore = nullptr;
 		for (uintptr_t at = here; here && at + 8 <= top && found < 96; at += 8)
 		{
 			const uintptr_t word = *reinterpret_cast<const uintptr_t*>(at);
@@ -83,9 +91,16 @@ namespace
 				used += fmt::format_to_n(frames + used, sizeof(frames) - used, " {:x}", word).size;
 				found++;
 			}
+			else if (const char* core = ps5_core_at(word, &offset); core && coreUsed + 17 <= sizeof(coreFrames))
+			{
+				coreUsed += fmt::format_to_n(coreFrames + coreUsed, sizeof(coreFrames) - coreUsed, " +{:x}", offset).size;
+				inCore = core;
+			}
 		}
 		Line("PS5: code addresses on the stack ({} bytes{}):{}", top - here, bounded ? "" : ", stack bounds unknown",
 			std::string_view(frames, std::min(used, sizeof(frames))));
+		if (inCore)
+			Line("PS5: the core {}'s on the stack:{}", inCore, std::string_view(coreFrames, std::min(coreUsed, sizeof(coreFrames))));
 		_Exit(1);
 	}
 }

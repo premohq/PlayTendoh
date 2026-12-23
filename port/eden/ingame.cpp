@@ -8,6 +8,7 @@
 #include "../app/side_menu.h"
 #include "../app/tga.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ui/text.h"
 
 #include <imgui.h>
@@ -33,6 +34,15 @@ namespace ps5ingamenx
 		using ps5lang::TrC;
 		using ps5lang::TrF;
 		using ps5lang::TrMark;
+
+		// the Switch's red in the launcher's theme, as the menus draw it (menu_canvas.h; the theme's colours are
+		// the session's, Start)
+		const ps5menu::Palette& Colours()
+		{
+			static ps5menu::Palette colours;
+			colours = ps5menu::Themed(ui::tokens::kNx, ui::tokens::kNxInk);
+			return colours;
+		}
 
 		// the game, from the session file (Start)
 		std::mutex s_mutex;
@@ -518,7 +528,7 @@ namespace ps5ingamenx
 			loading.cover = {g.cover.id, g.cover.width, g.cover.height};
 			loading.blur = {g.blur.id, g.blur.width, g.blur.height};
 			loading.wordmark = {g.wordmarkPlay.id, g.wordmarkLetters.id};
-			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kRed,
+			ps5menu::DrawLoading(ImGui::GetBackgroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kRed, // (dark on every theme)
 				{g.big, g.chip, g.body, g.row, g.small}, loading, time, alpha);
 			// this program starts on a black screen, to which the launcher went: it comes out of it
 			if (const float dark = ps5menu::LoadingFadeAlpha(time); dark > 0 && alpha >= 1)
@@ -795,7 +805,11 @@ namespace ps5ingamenx
 			}
 			if (s_menuFresh.exchange(false))
 			{
-				s_side.Reset();
+#ifdef PS5ECAM_SWITCH2
+				s_side.Reset(ps5menu::Machine::Switch2);
+#else
+				s_side.Reset(ps5menu::Machine::Switch);
+#endif
 				s_buttonsMenu.Reset();
 				FindAmiibo();
 			}
@@ -834,9 +848,13 @@ namespace ps5ingamenx
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::Shown(ps5menu::kRed)};
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
 			ps5menu::Header header;
+#ifdef PS5ECAM_SWITCH2
+			header.system = "Switch 2";
+#else
 			header.system = "Switch";
+#endif
 			header.status = Tr("Running"); // the game runs on behind the menu, as Cemu's does (ingame.h)
 			header.title = title;
 			header.details = details;
@@ -904,10 +922,22 @@ namespace ps5ingamenx
 				game = value;
 			else if (key == "root" && !value.empty())
 				root = value;
+			else if (key == "menu")
+				ps5menu::s_design = ps5menu::DesignOf(0, std::atoi(value.c_str())); // as the launcher has it (menu_design.h)
+			else if (key == "corners")
+				ps5menu::s_corners = std::clamp((float)std::atof(value.c_str()), 0.0f, 1.5f);
+			else if (key == "festive")
+				ps5festive::FromSession(std::atoi(value.c_str()));
+			else if (key.rfind("colour.", 0) == 0)
+			{
+				// the launcher's theme's colours (menu_theme.h): the menus are drawn in them, as the launcher was
+				if (uint32_t* colour = ps5menu::ThemeColour(std::string_view(key).substr(7)))
+					*colour = (uint32_t)std::strtoul(value.c_str(), nullptr, 16);
+			}
 			else if (key == "watermark")
 				watermark = value; // a pre-release's (app/prerelease.h), in the menus' language; none in a release
-			else if (key == "access" && value.size() >= 3) // Settings > Accessibility and the theme's light (app/menu_access.h)
-				ps5menu::CurrentAccess() = {value[0] == '1', value[1] == '1', value[2] == '1', value.size() > 3 && value[3] == '1'};
+			else if (key == "access" && value.size() >= 3) // Settings > Accessibility (app/menu_access.h)
+				ps5menu::CurrentAccess() = {value[0] == '1', value[1] == '1', value[2] == '1'};
 		}
 		const bool session = in.is_open() && !title.empty();
 		in.close();
@@ -1018,7 +1048,10 @@ namespace ps5ingamenx
 	void EndLoading()
 	{
 		if (s_drawsLoading)
+		{
 			s_loadingEndedAt = Now();
+			ps5memory::LogFirstFrame("ingamenx");
+		}
 		s_loading = false;
 		s_drawsLoading = false;
 	}

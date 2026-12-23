@@ -8,11 +8,14 @@
 #include "../../app/achievements.h"
 #include "../../app/shots.h"
 #include "../actions.h"
+#include "../look.h"
 #include "../sound.h"
 #include "../../app/boxart.h"
 #include "../../retro/porpoise_banner.h"
 #include "../../app/forwarders.h"
 #include "../../app/keyboard.h"
+#include "../../app/festive.h"
+#include "../../app/menu_theme.h"
 #include "../../app/mods.h"
 #include "../../app/pack_updates.h"
 #include "../../app/reports.h"
@@ -233,7 +236,7 @@ namespace ps5shell
 		{
 			// the reports question first, never asked yet: the Setup check goes on to the side (FinishStart)
 			if (!returning && m_status.autoLaunch.empty())
-				ReportsAskThen([this] { SetupOpen(true); });
+				StartAsk([this] { SetupOpen(true); }, false);
 			else
 				SetupOpen(true); // then the side (FinishStart)
 		}
@@ -241,10 +244,10 @@ namespace ps5shell
 			WelcomeOpen(); // then the side
 		else
 		{
-			// reports to the project, never asked yet (a start that went to the Setup check instead): asked
+			// the first start's questions never asked yet (a start that went to the Setup check instead): asked
 			// before the side, on a fresh start only
-			if (ps5reports::Available() && ps5reports::Unanswered(m_settings.ui.reports, m_settings.ui.reportsAsked, m_settings.ui.reportsAskedPrerelease) && !returning && m_status.autoLaunch.empty())
-				ReportsOpen([this] { OpenSide(m_side, true); });
+			if (StartUnasked() && !returning && m_status.autoLaunch.empty())
+				StartAsk([this] { OpenSide(m_side, true); });
 			else
 			{
 				// the side's Library, on the game played last: after a game, that game (6.8)
@@ -369,11 +372,12 @@ namespace ps5shell
 			// a GameCube or Wii game's: Porpoise's program draws its loading screen from the same words
 			if (IsPorpoise())
 			{
-				std::string details, cover;
+				std::string details, cover, disc;
 				for (const Game& game : m_games)
 					if (game.entry.game.path == m_choice->game.path)
 					{
 						cover = game.boxArt;
+						disc = RealMedia(m_side, game);
 						for (const std::string& part : {game.info.publisher, ps5gameinfo::Year(game.info.released)})
 							if (!part.empty())
 								details += (details.empty() ? "" : "  /  ") + part;
@@ -393,8 +397,13 @@ namespace ps5shell
 					const ps5quotes::Quote& quote = ps5quotes::kQuotes[(first + i) % ps5quotes::kCount];
 					quotes.emplace_back(ps5quotes::Words(quote), ps5quotes::Credit(quote));
 				}
+				// its in-game menu's design, and the theme it is drawn in
+				std::vector<std::pair<std::string, std::string>> look = {{"menu", std::to_string((int)ps5menu::s_design)},
+					{"corners", fmt::format("{:.2f}", ps5menu::Corners())}, {"media", disc}, {"festive", std::to_string(ps5festive::Session())}};
+				for (std::string_view name : ps5menu::ThemeColourNames())
+					look.emplace_back("colour." + std::string(name), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
 				ps5porpoise::WriteSession(SystemName(m_side), m_choice->game.name, details, cover,
-					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes, ps5prerelease::Words());
+					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes, look, ps5prerelease::Words());
 				{
 					// every game's Auto Boost: this one's, the first time
 					ps5porpoise::Pick pick;
@@ -670,8 +679,6 @@ namespace ps5shell
 			case ScreenId::Artic: ArticUpdate(press, actions); break;
 			case ScreenId::Updates: UpdatesUpdate(press); break;
 			case ScreenId::Shares: SharesUpdate(press, actions); break;
-			case ScreenId::Layout: LayoutUpdate(press); break;
-			case ScreenId::Reports: ReportsUpdate(press); break;
 			case ScreenId::Timeline: TimelineUpdate(press); break;
 			case ScreenId::Start: StartUpdate(press); break;
 			}
@@ -695,6 +702,7 @@ namespace ps5shell
 	void Shell::DrawScreen(Canvas& canvas, bool overlay)
 	{
 		DrawBackdrop(canvas);
+		DrawFestive(canvas);
 		// the glass on every screen shows the side's backdrop under it, blurred
 		GlassBackdrop(canvas, 0);
 		switch (m_screen)
@@ -712,11 +720,10 @@ namespace ps5shell
 		case ScreenId::Artic: ArticDraw(canvas); break;
 		case ScreenId::Updates: UpdatesDraw(canvas); break;
 		case ScreenId::Shares: SharesDraw(canvas); break;
-		case ScreenId::Layout: LayoutDraw(canvas); break;
-		case ScreenId::Reports: ReportsDraw(canvas); break;
 		case ScreenId::Timeline: TimelineDraw(canvas); break;
 		case ScreenId::Start: StartDraw(canvas); break;
 		}
+		DrawSnowBank(canvas);
 		if (overlay)
 			m_ringAsked = false; // the overlay's own focus is drawn with it
 		DrawFocusRing(canvas);
@@ -887,11 +894,7 @@ namespace ps5shell
 		std::error_code ec;
 		std::filesystem::create_directories(folder, ec); // where your own go, there to be found over FTP
 		m_themes = ui::AllThemes(folder);
-		ui::Theme theme = ui::FindTheme(m_settings.ui.theme, folder);
-		// Orbit's ground is the game's picture under a dark shade: a light theme's ink would not read on it
-		if (Orbit() && theme.light)
-			theme = ui::FindTheme("midnight", folder);
-		ui::ApplyTheme(theme);
+		const ui::Theme theme = ps5launcher::ApplyLook(m_settings.ui); // and the in-game menus' design (look.h)
 		ps5log::Line("[ui] theme: {}", theme.id.empty() ? std::string("Light (the default)") : theme.id);
 	}
 
@@ -1540,6 +1543,10 @@ namespace ps5shell
 		ps5catalog::Played(CatalogSide(), game.entry.game.titleId, std::time(nullptr));
 		game.entry.lastPlayed = std::time(nullptr);
 		ReportBegin(game.entry.game);
+		// its real cartridge or disc, for the in-game menu that shows it in its machine (a disc on Orbit's dial too): on
+		// its way by the time it opens
+		if (IsRetro() && (ps5menu::s_design == ps5menu::Design::Console || (IsPorpoise() && ps5menu::s_design == ps5menu::Design::Orbit)))
+			RealMedia(m_side, game);
 		ps5catalog::Save();
 		LaunchGame(game.entry.game,
 			IsRetro() ? Tr("Starting emulator") : IsDs()		 ? Tr("Starting the DS") :
@@ -1998,6 +2005,7 @@ namespace ps5shell
 		if (!orbit)
 		{
 			DrawMark(canvas, 115, y + h / 2, 30);
+			DrawHat(canvas, 101, y + h / 2 - 25, 38, -0.5f);
 			nameRight += DrawWordmark(canvas, 160, y + h / 2, 30, kText);
 		}
 		// the controllers and the clock, at the right (first: the side switch has the room they leave)
@@ -2029,7 +2037,7 @@ namespace ps5shell
 				canvas.Rect(pad, 7, kText);
 			else
 				canvas.Ring(pad, 7, 2, Wash(0.35f));
-			const ui::TextBlock text = m_fonts.Layout({14, ui::Weight::Bold, 1.0f}, fmt::format("P{}", player + 1));
+			const ui::TextBlock text = m_fonts.Layout({18, ui::Weight::Bold, 1.0f}, fmt::format("P{}", player + 1));
 			canvas.Text(text, pad.CentreX() - text.width * 0.5f, pad.CentreY() - text.height * 0.5f, player == 0 ? kInk1 : Secondary());
 			right -= 44;
 			pads = true;
@@ -2241,30 +2249,43 @@ namespace ps5shell
 			return hints;
 		}
 		case ScreenId::Start: return StartHints();
-		case ScreenId::Layout:
-		case ScreenId::Reports:
-		case ScreenId::Timeline: return {}; // their own, on their own grounds
+		case ScreenId::Timeline: return {}; // its own, on its own ground
 		case ScreenId::Library:
 		{
 			if (Orbit())
-				return {}; // its own, with the keys its dial has (OrbitHintsDraw)
-			if (m_timelineStop)
-				return {{Icon::Cross, Tr("Open")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
+			{
+				std::string kicker, title, text;
+				std::vector<std::string> buttons;
+				return OrbitHints(!m_orbitHome && LibraryState(kicker, title, text, buttons));
+			}
+			// what the focus does, then the two every place in the Library has: the tabs, the next console
+			std::vector<Hint> hints;
 			std::string kicker, title, text;
 			std::vector<std::string> buttons;
-			if (LibraryState(kicker, title, text, buttons))
-				return buttons.empty() ? std::vector<Hint>{{Icon::Touchpad, other}} : std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::Touchpad, other}};
-			if (m_libraryZone == 1)
-				return {{Icon::LeftRight, Tr("Filters")}, {Icon::Square, Tr("Sort")}, {Icon::Triangle, Tr("Search")}, {Icon::Touchpad, other}};
-			if (m_libraryZone == 2 && m_libraryIndex < ArticTiles())
-				return {{Icon::Cross, Tr("Open")}, {Icon::Touchpad, other}};
-			if (m_libraryZone == 0)
-				return {{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}, {Icon::LeftRight, Tr("Move")}, {Icon::Touchpad, other}};
-			return {{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
+			if (m_timelineStop)
+				hints = {{Icon::Cross, Tr("Open")}};
+			else if (LibraryState(kicker, title, text, buttons))
+			{
+				if (!buttons.empty())
+					hints = {{Icon::Cross, Tr("Choose")}};
+			}
+			else if (ConsoleMenu() && m_consoleDock >= 0)
+				hints = {{Icon::Cross, Tr("Choose")}, {Icon::Circle, Tr("Back")}};
+			else if (!ConsoleMenu() && m_libraryZone == 1)
+				hints = {{Icon::LeftRight, Tr("Filters")}, {Icon::Square, Tr("Sort")}, {Icon::Triangle, Tr("Search")}};
+			else if (!ConsoleMenu() && m_libraryZone == 2 && m_libraryIndex < ArticTiles())
+				hints = {{Icon::Cross, Tr("Open")}};
+			else
+				hints = {{Icon::Cross, Tr("Play")}, {Icon::Options, Tr("Options")}}; // a game, in the row or the list
+			hints.push_back({Icon::R2, tabs});
+			hints.push_back({Icon::Touchpad, other});
+			return hints;
 		}
 		case ScreenId::Hub: return {{Icon::Cross, m_hubAbout ? Tr("Back to the buttons") : Tr("Choose")}, {Icon::Options, Tr("Options")},
 			{Icon::UpDown, Tr("Scroll")}, {Icon::Circle, Tr("Back")}};
 		case ScreenId::Settings:
+			if (!m_settings.ui.classicSettings)
+				return AcrossHints(tabs, other);
 			if (InGameSettings())
 			{
 				if (!m_onRows)
@@ -2273,13 +2294,19 @@ namespace ps5shell
 					return {{Icon::Cross, Tr("Choose")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
 				return SettingsRowHints(true);
 			}
+			// the rows as the pages: what they do, then the tabs and the next console, which work on either
 			if (!m_onRows)
 				return {{Icon::UpDown, Tr("Pages")}, {Icon::Cross, Tr("Open")}, {Icon::Circle, Tr("Close")}, {Icon::R2, tabs}, {Icon::Touchpad, other}};
 			// Where games were found: a grid of places, each held to stop using it (FoundPlacesDraw)
-			if (m_subPage == "foundplaces")
-				// tr: the hints of Settings > Finding games > Where games were found
-				return {{Icon::LeftRight, Tr("Move")}, {Icon::Cross, Tr("Hold to stop using")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}};
-			return SettingsRowHints(false);
+			{
+				std::vector<Hint> hints = m_subPage == "foundplaces" ?
+					// tr: the hints of Settings > Finding games > Where games were found
+					std::vector<Hint>{{Icon::LeftRight, Tr("Move")}, {Icon::Cross, Tr("Hold to stop using")}, {Icon::Triangle, Tr("More info")}, {Icon::Circle, Tr("Back")}} :
+					SettingsRowHints(false);
+				hints.push_back({Icon::R2, tabs});
+				hints.push_back({Icon::Touchpad, other});
+				return hints;
+			}
 		case ScreenId::Packs:
 			return m_presetsFocus ?
 				std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::LeftRight, Tr("Change")}, {Icon::Circle, Tr("Back to the packs")}} :
@@ -2333,9 +2360,14 @@ namespace ps5shell
 		return hints;
 	}
 
-	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints)
+	void Shell::DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink)
 	{
-		const ui::TextStyle style = Style({22, ui::Weight::Medium, 1.0f});
+		// one row along the bottom, the same on every screen (Orbit and the Timeline had rows of their own,
+		// each a little smaller and lower); a screen on a ground of its own, the Timeline's paper, gives the
+		// ink for it
+		if (!ink)
+			ink = Secondary();
+		const ui::TextStyle style = Style({24, ui::Weight::Medium, 1.0f});
 		float x = 1920 - kSafeX;
 		const float y = 1080 - kHintsBottom - 30;
 		for (auto it = hints.rbegin(); it != hints.rend(); ++it)
@@ -2344,30 +2376,39 @@ namespace ps5shell
 				continue; // a hint with nothing to say (the touchpad's, with one side shown)
 			const ui::TextBlock text = m_fonts.Layout(style, it->text);
 			x -= text.width;
-			canvas.Text(text, x, y + 15 - text.height * 0.5f, Secondary());
+			canvas.Text(text, x, y + 15 - text.height * 0.5f, ink);
+			x -= 10;
 			// a computer's pad or keyboard: its own names for the face buttons and Options (ps5pad::LabelOf)
-			const uint32_t bit = it->icon == Icon::Cross ? ps5pad::kCross : it->icon == Icon::Circle ? ps5pad::kCircle :
+			const uint32_t bit = it->key ? 0 : it->icon == Icon::Cross ? ps5pad::kCross : it->icon == Icon::Circle ? ps5pad::kCircle :
 				it->icon == Icon::Square ? ps5pad::kSquare : it->icon == Icon::Triangle ? ps5pad::kTriangle :
 				it->icon == Icon::Options ? ps5pad::kOptions : 0;
 			if (const char* label = bit ? ps5pad::LabelOf(bit) : ""; *label)
 			{
 				const ui::TextBlock name = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), label);
 				const float width = std::max(30.0f, name.width + 16);
-				x -= 10 + width;
-				canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(Secondary(), 0.22f));
-				canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, Secondary());
+				x -= width;
+				canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(ink, 0.22f));
+				canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, ink);
 				x -= 4;
 				continue;
 			}
-			x -= 10 + 30;
-			if (it->icon == Icon::R2)
+			if (it->key)
 			{
-				canvas.Draw(Icon::R2, {x, y, 30, 30}, Secondary());
-				x -= 34;
-				canvas.Draw(Icon::L2, {x, y, 30, 30}, Secondary());
+				const ui::TextBlock key = m_fonts.Layout(Style({18, ui::Weight::Bold, 1.0f}), it->key);
+				x -= key.width + 14;
+				canvas.Rect({x, y + 2, key.width + 14, 26}, 7, ui::SetAlpha(ink, 0.16f));
+				canvas.Text(key, x + 7, y + 15 - key.height * 0.5f, ink);
 			}
 			else
-				canvas.Draw(it->icon, {x, y, 30, 30}, Secondary());
+			{
+				x -= 30;
+				canvas.Draw(it->icon, {x, y, 30, 30}, ink);
+				if (it->icon == Icon::R1 || it->icon == Icon::R2)
+				{
+					x -= 34;
+					canvas.Draw(it->icon == Icon::R1 ? Icon::L1 : Icon::L2, {x, y, 30, 30}, ink);
+				}
+			}
 			x -= 34;
 		}
 	}
@@ -2414,12 +2455,6 @@ namespace ps5shell
 	void Shell::DrawBackdrop(Canvas& canvas)
 	{
 		// the Setup check belongs to no side: the sides' colours, and the seam
-		if (m_screen == ScreenId::Layout || m_screen == ScreenId::Reports)
-		{
-			canvas.Rect({0, 0, 1920, 1080}, 0, 0xff0d0705); // #05070d, on every theme
-			canvas.RadialGradient({0, 0, 1920, 1080}, 0, 0x478a4a2a, 0x008a4a2a, 1630, 50, 760, 520);
-			return;
-		}
 		if (m_screen == ScreenId::Timeline)
 		{
 			canvas.Rect({0, 0, 1920, 1080}, 0, 0xffebe8e7); // #e7e8eb, on every theme
@@ -3357,9 +3392,7 @@ namespace ps5shell
 				canvas.Draw(icon != kIcons.end() ? icon->second : Icon::More, {row.x + 18, row.CentreY() - 14, 28, 28}, focused ? kText : Secondary());
 				canvas.Text(Style(kBodyStyle), row.x + 62, row.CentreY() - 19, m_menu.items[i].second, focused ? kText : Secondary());
 				if (focused)
-				{
-					canvas.Ring(row.Inset(-4), 18, 4, kFocus);
-				}
+					DrawLens(canvas, row, 14);
 			}
 			canvas.PopOffset();
 			canvas.PopAlpha();
@@ -3377,7 +3410,8 @@ namespace ps5shell
 			const int longest = std::max(10, ps5keyboard::MostKeys(ps5lang::Current()));
 			const float keyW = std::floor((tenKeys - gap * (longest - 1)) / longest);
 			const float height = 86 + (tallest + 1) * (keyH + gap) + 4;
-			const Box sheet{960 - 560, 1080 - 60 - height, 1120, height};
+			// (over the hints' row no longer: what its buttons do shows under it)
+			const Box sheet{960 - 560, 1080 - kHintsBottom - 30 - 24 - height, 1120, height};
 			canvas.PushAlpha(a);
 			canvas.PushOffset(0, (1 - a) * 60);
 			DrawSheet(canvas, sheet, a);
@@ -3395,7 +3429,7 @@ namespace ps5shell
 			canvas.Text(Style(kHeadingStyle), sheet.x + 80, sheet.y + 26, typed.empty() ? empty : typed + "_", typed.empty() ? Tertiary() : kText,
 				sheet.w - 120 - (m_keyboard.raw ? 260 : 0), 1);
 			// the page R1 goes to, by the letters it has ("abc", "äöü", "абв", "#+=")
-			canvas.Text(Style({22, ui::Weight::Medium, 1.0f}), sheet.Right() - 40 - 240, sheet.y + 34,
+			canvas.Text(Style({24, ui::Weight::Medium, 1.0f}), sheet.Right() - 40 - 240, sheet.y + 34,
 				TrF("L1 R1: {0}", pages[(pageIndex + 1) % pages.size()].label), Secondary(), 240, 1, ui::Align::Right);
 			const int actionRow = (int)page.rows.size();
 			for (int row = 0; row <= actionRow; row++)

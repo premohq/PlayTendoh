@@ -106,6 +106,14 @@ find_library(TURBOJPEG_LIBRARY turbojpeg REQUIRED)
 find_library(ARCHIVE_LIBRARY archive REQUIRED)
 find_library(LZMA_LIBRARY lzma REQUIRED)
 
+# what the emulators loaded as core files import from the app (ps5/core_loader.h): the table of it, from its list
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
+	COMMAND "${Python3_EXECUTABLE}" -B "${PS5CEMU_ROOT}/tools/core-imports.py" generate "${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
+	COMMAND "${CMAKE_COMMAND}" -E touch "${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
+	DEPENDS "${PS5CEMU_ROOT}/tools/core-imports.py" "${CMAKE_CURRENT_LIST_DIR}/ps5/core_imports.txt"
+	VERBATIM)
+
 add_library(CemuPS5 STATIC
 	app/emulator.cpp
 	app/emulator.h
@@ -164,8 +172,12 @@ add_library(CemuPS5 STATIC
 	app/usb_devices.h
 	app/wiiu_archives.cpp
 	app/wiiu_archives.h
+	app/festive.h
 	app/menu_canvas.h
 	app/loading_layout.h
+	app/menu_design.h
+	app/menu_designs.h
+	app/menu_theme.h
 	app/pack_updates.cpp
 	app/pack_updates.h
 	app/mods.cpp
@@ -189,12 +201,16 @@ add_library(CemuPS5 STATIC
 	azahar/library.h
 	eden/controls.cpp
 	eden/eden.h
+	eden/eden_core.cpp
+	eden/eden_core.h
 	eden/extras.cpp
 	eden/extras.h
 	eden/save_transfer.cpp
 	eden/save_transfer.h
 	retro/launch.cpp
 	retro/library.cpp
+	retro/porpoise_core.cpp
+	retro/porpoise_core.h
 	retro/porpoise_game.cpp
 	retro/porpoise_saves.cpp
 	retro/porpoise_game.h
@@ -240,6 +256,7 @@ add_library(CemuPS5 STATIC
 	frontend/launcher.h
 	frontend/settings.cpp
 	frontend/settings.h
+	frontend/look.h
 	frontend/shell.h
 	frontend/shell/host_ps5.cpp
 	frontend/shell/hub.cpp
@@ -258,8 +275,10 @@ add_library(CemuPS5 STATIC
 	frontend/shell/shell_internal.h
 	frontend/shell/welcome.cpp
 	frontend/shell/firststart.cpp
-	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
+	frontend/shell/console_menus.cpp
+	frontend/shell/festive.cpp
+	frontend/shell/settings_across.cpp
 	frontend/shell/timeline.cpp
 	frontend/shell/launch.cpp
 	frontend/shell/whatsnew.cpp
@@ -268,6 +287,12 @@ add_library(CemuPS5 STATIC
 	frontend/music.h
 	frontend/sound.cpp
 	frontend/sound.h
+	ps5/core_loader.cpp
+	ps5/core_loader.h
+	ps5/core_play.cpp
+	ps5/core_play.h
+	ps5/core_threads.cpp
+	"${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
 	ps5/crash.cpp
 	ps5/crash.h
 	ps5/display.cpp
@@ -296,6 +321,8 @@ add_library(CemuPS5 STATIC
 	ps5/privilege.h
 	ps5/threads.cpp
 	ps5/threads.h
+	ps5/video_out.cpp
+	ps5/video_out.h
 	ps5/vulkan_display.cpp
 	ps5/vulkan_display.h
 	ps5/window.h
@@ -362,6 +389,7 @@ set_source_files_properties(
 	eden/controls.cpp
 	retro/launch.cpp
 	retro/library.cpp
+	retro/porpoise_core.cpp
 	retro/porpoise_game.cpp
 	retro/porpoise_saves.cpp
 	retro/porpoise_settings.cpp
@@ -399,14 +427,20 @@ set_source_files_properties(
 	frontend/shell/shell.cpp
 	frontend/shell/welcome.cpp
 	frontend/shell/firststart.cpp
-	frontend/shell/reports.cpp
 	frontend/shell/orbit.cpp
+	frontend/shell/console_menus.cpp
+	frontend/shell/festive.cpp
+	frontend/shell/settings_across.cpp
 	frontend/shell/timeline.cpp
 	frontend/shell/launch.cpp
 	frontend/shell/whatsnew.cpp
 	frontend/shell/widgets.cpp
 	frontend/music.cpp
 	frontend/sound.cpp
+	ps5/core_loader.cpp
+	ps5/core_play.cpp
+	ps5/core_threads.cpp
+	"${CMAKE_CURRENT_BINARY_DIR}/core_imports.cpp"
 	ps5/display.cpp
 	ps5/driver_clock.cpp
 	ps5/fcntl.cpp
@@ -419,6 +453,7 @@ set_source_files_properties(
 	ps5/porpoise_usbhid.cpp
 	ps5/privilege.cpp
 	ps5/threads.cpp
+	ps5/video_out.cpp
 	ps5/vulkan_display.cpp
 	stream/jpeg.cpp
 	stream/stream.cpp

@@ -389,7 +389,7 @@ namespace ps5shell
 		// past what fits even so (more than 28 places): the line with the focus kept in sight
 		const int fit = std::max(1, (int)((area.h - kUnder + kGap) / (cardH + kGap)));
 		const int first = std::clamp(m_settingRow / columns - fit + 1, 0, std::max(0, lines - fit));
-		const ui::TextStyle nameStyle = Style({22, ui::Weight::SemiBold, 1.0f});
+		const ui::TextStyle nameStyle = Style({24, ui::Weight::SemiBold, 1.0f});
 		const ui::TextStyle detailStyle = Style({18, ui::Weight::Regular, 1.0f});
 		for (int i = first * columns; i < count && i < (first + fit) * columns; i++)
 		{
@@ -423,7 +423,7 @@ namespace ps5shell
 		if (m_onRows && m_settingRow < count && !rows[m_settingRow].description.empty())
 		{
 			const float y = area.y + std::min(lines, fit) * (cardH + kGap) + 4;
-			canvas.Text(Style({21, ui::Weight::Regular, 1.3f}), area.x + 8, y, rows[m_settingRow].description, Secondary(), area.w - 16, 1);
+			canvas.Text(Style({20, ui::Weight::Regular, 1.3f}), area.x + 8, y, rows[m_settingRow].description, Secondary(), area.w - 16, 1);
 		}
 	}
 }

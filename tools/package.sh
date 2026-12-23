@@ -20,7 +20,8 @@
 #                                     without the comments that say where each string is from)
 #     assets/borders/                 the 3DS side's border pictures (PNG)
 #     eden/                           the Switch side's program, ProsperoEdenX (tools/build-eden.sh): its
-#                                     eboot.bin, which the launcher starts with LoadExec, its frame
+#                                     core file (eden_core.so), which the app plays itself, its
+#                                     eboot.bin, which the launcher starts with LoadExec without it, its frame
 #                                     generation's network, its Lapy helper (lapy.elf, its way to /data
 #                                     where no HEN answers), its licence and notices; not its own
 #                                     launcher's ui/, which the Switch side never opens
@@ -90,6 +91,7 @@ if ((!check)); then
     sdk=${RADV_SDK:-$vulkan/.deps/native/ps5-payload-sdk}
     stubs=(--stub "$PS5CEMU_BUILD/link/libSceAgc.so" --stub "$PS5CEMU_BUILD/link/libSceAgcDriver.so")
 fi
+stubs+=(--stub "$PS5CEMU_BUILD/link/libSceCommonDialog.so") # the PS5 keyboard's (tools/link.sh)
 "$tool" link --in "$elf" --out "$work/eboot.elf" --stub-dir "$sdk/target/lib" "${stubs[@]}" \
     --module-sdk 0x02000009 --companion-sdk 0x08050001 --file-name eboot.elf
 rm -rf "$app"
@@ -207,6 +209,8 @@ elif [[ -f $PS5CEMU_BUILD/eden/app/eboot.bin ]]; then
     cp -a "$PS5CEMU_BUILD/eden/app" "$app/eden"
     mkdir -p "$app/eden/sce_module"
     cp "$boilerplate/runtime/libc.prx" "$app/eden/sce_module/libc.prx"
+    # an IN_APP=1 build's core file stays out of one without it
+    [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]] || rm -f "$app/eden/eden_core.so"
 elif ((!check)); then
     echo "build/eden is missing (make eden): the Switch side cannot start games" >&2
     [[ ${PS5CEMU_RELEASE:-0} == 1 ]] && exit 2
@@ -244,6 +248,7 @@ for system in porpoise n64 nes mupen64plus fceumm gbc gba; do
         [[ -f $runtime/ECAM-SOURCE.json ]] || { echo "Missing source provenance: $runtime" >&2; exit 2; }
         mkdir -p "$app/retro"
         cp -a "$runtime" "$app/retro/$system"
+        [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]] || rm -f "$app/retro/$system/porpoise_core.so" # as Eden's
     fi
 done
 

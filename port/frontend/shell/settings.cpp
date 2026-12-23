@@ -10,6 +10,7 @@
 #include "../../libretro/topics.h"
 #include "../actions.h"
 #include "../sound.h"
+#include "../../app/festive.h"
 #include "../../app/reports.h"
 #include "../../app/achievements.h"
 #include "../../app/boxart.h"
@@ -689,7 +690,7 @@ namespace ps5shell
 			own(choice("border", Tr("Border"), Options(kBorderThemes), hand.border, Tr("Artwork around the screen."),
 					Tr("Artwork around the screen."), Kind::Swatches),
 				"border");
-			own(slider("volume", Tr("Volume"), hand.volume, 100, Tr("The games' sound."), Tr("The game's sound. Left and Right change it by 10%.")),
+			own(slider("volume", Tr("Volume"), hand.volume, 100, Tr("The games' sound."), Tr("The game's sound.")),
 				"volume");
 			// and the emulator's own picture and sound options, behind a › row each
 			if (OnCore())
@@ -1481,7 +1482,7 @@ namespace ps5shell
 				which = others.empty() ? 0 : std::clamp(which, 0, (int)others.size() - 1);
 				Row* remove = cemu(action(Kind::Hold, "deleteaccount", Tr("Delete an account"),
 					others.empty() ? std::string(Tr("Only one")) : others[which] + "  ·  " + Tr("Hold Cross"),
-					others.empty() ? Tr("There is only one account, and games start on it.") : Tr("Left and Right choose which. Its saves stay in the Wii U's storage."),
+					others.empty() ? Tr("There is only one account, and games start on it.") : Tr("Its saves stay in the Wii U's storage."),
 					Tr("Removes the account. Its saves stay in the Wii U's storage and backups. You can't delete the account games start on.")));
 				remove->options = others;
 				remove->index = which;
@@ -1539,7 +1540,7 @@ namespace ps5shell
 				if (running && saves.restoring)
 					restoreValue = TrF("Copying: {0}", Percent(saves.total ? (int)(saves.copied * 100 / saves.total) : 0));
 				Row* restore = action(Kind::Hold, "restore", Tr("Restore from USB"), restoreValue,
-					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Left and Right choose which backup, the newest first."),
+					backups.empty() ? Tr("Back up first, or plug in the drive with your backups.") : Tr("Choose which backup, the newest first."),
 					// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 					TrF("Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts.",
 						ps5paths::Launcher()));
@@ -1707,18 +1708,29 @@ namespace ps5shell
 				const ui::Theme& current = m_themes.empty() ? ui::BuiltInThemes().front() : m_themes[std::min(index, (int)m_themes.size() - 1)];
 				choice("theme", Tr("Theme"), names, index,
 					current.id.rfind("user:", 0) == 0 ? current.description : std::string(Tr(current.description.c_str())),
-					TrF("The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. Games and in-game menus don't change.",
+					TrF("The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change.",
 						ps5paths::Launcher()));
 			}
 			// EmulationStation the third once the app has it: its download is the row below, never a choice
 			// here, which changes as focus passes over it (app/esde_get.h)
 			const bool esde = ps5esde::Available();
 			std::vector<std::string> layouts{Tr("Classic"), Tr("Orbit")};
+			// tr: the third layout of the Library (Settings > Launcher > Layout): each console drawn as its own menu
+			layouts.push_back(TrC("layout", "Console"));
 			if (esde)
 				layouts.push_back(Tr("EmulationStation"));
-			choice("launcher", Tr("Layout"), layouts, settings.ui.emulationStation && esde ? 2 : std::clamp(settings.ui.layout, 0, 1),
+			choice("launcher", Tr("Layout"), layouts, settings.ui.emulationStation && esde ? 3 : std::clamp(settings.ui.layout, 0, 2),
 				Tr("How the Library is laid out."),
-				Tr("Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."));
+				Tr("Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same.") +
+					std::string(" ") +
+					// tr: Settings > Launcher > Layout's help, after the other layouts': the Console layout
+					Tr("Console gives each console a look inspired by its own menu. Consoles that had no menu show their games on a shelf."));
+			// tr: Settings > Launcher: the design of the menu over a game (touchpad + Options); its choices after the first are
+			// the Layout row's
+			choice("gamemenu", Tr("In-game menu"), {Tr("Match the layout"), Tr("Classic"), Tr("Orbit"), TrC("layout", "Console")},
+				std::clamp(settings.ui.gameMenu, 0, 3), Tr("How the menu over a game looks."),
+				// tr: Settings > Launcher > In-game menu's help. Classic, Orbit and Console are the Layout row's choices
+				Tr("Classic is a sheet at the side of the screen. Orbit is its dial. Console looks like the menu of the console you're playing, or like the console itself if it had no menu. What's in the menu is the same in all three."));
 			{
 				// ES-DE in the app or not: its download, how it goes, and taking it out again
 				using State = ps5esdeget::Status::State;
@@ -1769,11 +1781,18 @@ namespace ps5shell
 				Tr("Each cover drawn as its box, turned a little, with its spine. Off: flat covers."));
 			toggle("pictures", Tr("Game pictures behind menus"), settings.ui.gamePictures, Tr("The selected game's cover, blurred, behind the menus."),
 				Tr("The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."));
+			// tr: Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
+			choice("festive", Tr("Christmas mode"), {Tr("Automatic"), Tr("On"), Tr("Off")}, std::clamp(settings.ui.festive, 0, 2),
+				Tr("Snow and lights in the menus."),
+				Tr("Snow and a string of lights in the launcher, on loading screens and over the in-game menu. Automatic: December 1 to January 6."));
 			toggle("filters", Tr("Library filters"), settings.ui.libraryFilters, Tr("A row of filters above the list."),
 				Tr("Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."));
 			// tr: Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 			toggle("compatbadges", Tr("How games run"), settings.ui.compatBadges, Tr("Playable, Issues or Not playable on each game."),
 				Tr("A badge on each game that has been reported: Playable, Issues or Not playable, from the compatibility list and players' reports, updated when the app starts. Off: no badges."));
+			// tr: Settings > Launcher: Settings laid out as before, its pages in a list down the left
+			toggle("classicsettings", Tr("Classic Settings"), settings.ui.classicSettings, Tr("Pages down the left, rows beside them."),
+				Tr("Settings as before: its pages in a list down the left and the open page's rows beside it. Off: the pages side by side across the screen, each page's settings in a column under it."));
 			// the launcher's music and menu sounds, the same on every side
 			std::vector<std::string> musicNames;
 			const std::vector<std::string> musicValues = MusicValues(&musicNames);
@@ -1787,7 +1806,7 @@ namespace ps5shell
 				TrF("Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}.",
 					ps5sound::MusicFolder()));
 			slider("musicvolume", Tr("Music volume"), settings.musicVolume, 100, Tr("Menu music volume."),
-				Tr("How loud the launcher's music is. Left and Right change it by 10%."));
+				Tr("How loud the launcher's music is."));
 			toggle("menusounds", Tr("Menu sounds"), settings.menuSounds, Tr("The sounds of moving and choosing."),
 				Tr("The launcher's sounds as you move, choose and go back."));
 			endSub();
@@ -1914,7 +1933,7 @@ namespace ps5shell
 		if (page == "system")
 		{
 			own(slider("volume", IsWiiU() ? Tr("Wii U games' volume") : Is3ds() ? Tr("3DS games' volume") : IsSwitch2() ? Tr("Switch 2 games' volume") : IsSwitch() ? Tr("Switch games' volume") : Tr("DS games' volume"),
-					IsWiiU() ? settings.volume : hand.volume, 100, Tr("The games' sound."), Tr("Game volume for this system. Left and Right change it by 10%.")),
+					IsWiiU() ? settings.volume : hand.volume, 100, Tr("The games' sound."), Tr("Game volume for this system.")),
 				"volume");
 			if (Is3ds())
 			{
@@ -2409,7 +2428,7 @@ namespace ps5shell
 		restore.value = backups.empty() ? std::string(Tr("No backups found")) : backups[chosen] + "  ·  " + Tr("Hold Cross");
 		if (running && status.restoring)
 			restore.value = TrF("Copying: {0}", Percent(status.total ? (int)(status.copied * 100 / status.total) : 0));
-		restore.description = backups.empty() ? Tr("No backup with this game's saves was found.") : Tr("Left and Right choose which backup, the newest first.");
+		restore.description = backups.empty() ? Tr("No backup with this game's saves was found.") : Tr("Choose which backup, the newest first.");
 		// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 		restore.help = TrF("Restores only this game's saves from the chosen backup. Current saves are moved to {0}/saves-before first, so nothing is lost.", ps5paths::Launcher());
 		restore.options = backups;
@@ -2712,15 +2731,19 @@ namespace ps5shell
 		else if (id == "launcher")
 		{
 			// EmulationStation from the app's next start, offered only once the app has it (its download is
-			// the row below: a choice changes as focus passes, so it never starts one); Classic or Orbit now
-			// (the row is "launcher": "layout" is the handhelds' screen layout, caught above)
-			settings.ui.emulationStation = index == 2 && ps5esde::Available();
-			if (index < 2)
-				settings.ui.layout = std::clamp(index, 0, 1);
+			// the row below: a choice changes as focus passes, so it never starts one); Classic, Orbit or
+			// Console now (the row is "launcher": "layout" is the handhelds' screen layout, caught above)
+			settings.ui.emulationStation = index == 3 && ps5esde::Available();
+			if (index < 3)
+				settings.ui.layout = std::clamp(index, 0, 2);
 			else if (settings.ui.emulationStation)
 				Toast(Tr("EmulationStation opens next time Playtendeux starts. Hold L1 while it starts to use this launcher instead."));
 			settings.ui.layoutChosen = true;
 		}
+		else if (id == "gamemenu")
+			settings.ui.gameMenu = std::clamp(index, 0, 3);
+		else if (id == "festive")
+			settings.ui.festive = std::clamp(index, 0, 2);
 		else if (id == "abeverywhere")
 		{
 			// A and B on every side: the 3DS's and the DS's now, the Wii U players' now when Cemu is up, else
@@ -2790,6 +2813,8 @@ namespace ps5shell
 				settings.ui.discover = on;
 			else if (id == "pictures")
 				settings.ui.gamePictures = on;
+			else if (id == "classicsettings")
+				settings.ui.classicSettings = on;
 			else if (id == "boxart3d")
 			{
 				settings.ui.boxArt3d = on;
@@ -2980,12 +3005,14 @@ namespace ps5shell
 		ps5sound::SetMusic(m_settings.music, m_settings.musicVolume);
 		ps5sound::SetMenuSounds(m_settings.menuSounds);
 		ps5pad::SetVibrationEnabled(m_settings.rumble);
-		if (id == "theme" || id == "launcher")
+		if (id == "theme" || id == "launcher" || id == "gamemenu")
 		{
 			ApplyTheme();
 			m_feedback.SetLight(Accent());
 			m_orbitHome = false;
 		}
+		if (id == "festive" || id == "reducemotion")
+			ps5festive::Set(m_settings.ui.festive, m_settings.ui.reduceMotion);
 		if (id.rfind("side-", 0) == 0)
 			SidesChanged();
 		if (id == "filters")
@@ -3932,6 +3959,11 @@ namespace ps5shell
 
 	void Shell::SettingsUpdate(const ui::Press& press, const ui::Actions& actions)
 	{
+		if (!m_settings.ui.classicSettings)
+		{
+			AcrossUpdate(press, actions); // the pages across, a column of rows crossing them (settings_across.cpp)
+			return;
+		}
 		const auto pages = SettingsPages();
 		if (pages.empty())
 		{
@@ -4155,11 +4187,11 @@ namespace ps5shell
 		const float tw = card.Right() - pad - tx;
 		const bool working = state.kind == ps5stream::State::Kind::Waiting || state.kind == ps5stream::State::Kind::Showing;
 		const ui::TextBlock overline = m_fonts.Layout(Style(kOverlineStyle), working ? Tr("Scan it, or open") : Tr("Remote touch screen"), tw, 1);
-		const ui::TextBlock address = m_fonts.Layout(Style({46, ui::Weight::SemiBold, 1.1f}), state.address, tw, 1);
+		const ui::TextBlock address = m_fonts.Layout(Style({44, ui::Weight::SemiBold, 1.1f}), state.address, tw, 1);
 		const std::string what = ps5stream::Describe(state.kind);
-		const ui::TextStyle chipStyle = Style({22, ui::Weight::Medium, 1.0f});
+		const ui::TextStyle chipStyle = Style({24, ui::Weight::Medium, 1.0f});
 		const float chipW = m_fonts.Width(chipStyle, what) + 60, chipH = 44;
-		const ui::TextBlock note = m_fonts.Layout(Style({21, ui::Weight::Regular, 1.5f}),
+		const ui::TextBlock note = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.5f}),
 			working ? Tr("Use a device on the same network as the PS5. No app needed. Sound stays on the PS5. Anyone on the network can open it.") :
 					  Tr("Turn it off and on again once that is fixed."),
 			std::min(tw, 660.0f), 3);
@@ -4207,6 +4239,11 @@ namespace ps5shell
 
 	void Shell::SettingsDraw(Canvas& canvas)
 	{
+		if (!m_settings.ui.classicSettings)
+		{
+			AcrossDraw(canvas); // (settings_across.cpp)
+			return;
+		}
 		// 6.0: Settings is a place of its own, not a box over the Library: the side's colour as a slow aurora
 		// behind glass, the pages on a floating rail with a liquid blob that
 		// slides and stretches between them, and every row of a page on one tall sheet of glass, a highlight
@@ -4327,8 +4364,8 @@ namespace ps5shell
 			const Turning turning(*this, canvas);
 			if (sub)
 				canvas.Text(Style({20, ui::Weight::SemiBold, 1.0f, 3.0f, true}), px, ty + 6, current.title + "  ›", ui::SetAlpha(accent, 0.95f), pw, 1);
-			canvas.Text(Style({60, ui::Weight::Bold, 1.05f, -0.8f}), px, ty + 32, sub ? m_subTitle : current.title, kText, pw, 1);
-			canvas.Text(Style({22, ui::Weight::Regular, 1.3f}), px, ty + 104, sub ? m_subLine : current.subtitle, Secondary(), pw, 1);
+			canvas.Text(Style({44, ui::Weight::Bold, 1.05f, -0.8f}), px, ty + 32, sub ? m_subTitle : current.title, kText, pw, 1);
+			canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), px, ty + 92, sub ? m_subLine : current.subtitle, Secondary(), pw, 1);
 		}
 		auto rows = SettingRows(m_page);
 		m_settingRow = std::clamp(m_settingRow, 0, std::max(0, (int)rows.size() - 1));
@@ -4423,7 +4460,7 @@ namespace ps5shell
 			}
 			if (!panel.empty() && textTop < bottom - 30)
 			{
-				const ui::TextStyle style = Style({m_page == "about" ? 20.0f : 21.0f, ui::Weight::Regular, 1.45f});
+				const ui::TextStyle style = Style({20, ui::Weight::Regular, 1.45f});
 				const int lines = std::max(1, (int)((bottom - textTop) / (style.size * style.lineHeight)));
 				canvas.Text(style, px + 8, textTop, panel, Secondary(), textW - 8, lines);
 			}

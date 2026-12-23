@@ -35,4 +35,7 @@ namespace ps5reshade
 	bool Wanted();
 	// The effects on the picture, once they are compiled for its size and format
 	void Apply(const Picture& picture);
+	// As Cemu's device goes (the game ended; the device is idle): the effects' objects on it, those of a
+	// preset still being compiled once that is done
+	void End();
 }

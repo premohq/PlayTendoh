@@ -73,6 +73,7 @@ namespace ps5pad
 
 	// Opens player 1's controller. False when no user or controller is available.
 	bool Init();
+	// Every controller let go, for an emulator that reads them itself, until Init again
 	void Shutdown();
 	// Looks for users who signed in or out (cheap; call it now and then).
 	void Rescan();

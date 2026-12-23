@@ -6,13 +6,15 @@
 // place, asked once; and a summary that asks nothing: the games found and where, and only what stands in
 // the way of playing them. Cross chooses and goes on, Circle goes back a step; the bar at the top right says
 // how far along it is. Everything else keeps its default and is in Settings. Settings > Make it yours runs
-// it again, and comes back there.
+// it again, and comes back there. A console set up before a question was asked has that question only, once,
+// on these screens (StartAsk).
 
 #include "shell_internal.h"
 #include "../../app/esde_get.h"
 #include "../../app/reports.h"
 #include "../../azahar/controls.h"
 #include "../../esde/esde.h"
+#include "../../ps5/privilege.h"
 
 #include <algorithm>
 #include <cmath>
@@ -25,6 +27,7 @@ namespace ps5shell
 	namespace
 	{
 		constexpr float kTop = 310; // the step's cards, under its question
+		constexpr int kLanguageColumns = 5; // wide enough for each language's name in full
 		constexpr float kQr = 150;
 
 		// tr: the first start's steps, as the bar at the top right names them
@@ -42,6 +45,15 @@ namespace ps5shell
 
 	std::vector<Shell::StartStep> Shell::StartSteps() const
 	{
+		if (m_startThen) // StartAsk: only what it asks
+		{
+			std::vector<StartStep> asked;
+			if (m_startAskLayout)
+				asked.push_back(StartStep::Layout);
+			if (m_startAskReports)
+				asked.push_back(StartStep::Reports);
+			return asked;
+		}
 		std::vector<StartStep> steps{StartStep::Language, StartStep::Easier, StartStep::Layout, StartStep::Buttons};
 		if (ps5reports::Available())
 			steps.push_back(StartStep::Reports);
@@ -69,6 +81,42 @@ namespace ps5shell
 	{
 		m_startFromSettings = fromSettings;
 		m_startFromCheck = m_startFromCheck && fromSettings;
+		m_startThen = nullptr;
+		// the player's games and files, looked for while the questions are answered
+		DiscoverStart();
+		RunChecks(); // for the summary at its end
+		StartShow();
+	}
+
+	bool Shell::ReportsUnasked() const
+	{
+		// where the answer can be kept: a console whose start goes to the Setup check may have no storage yet
+		return ps5reports::Available() && ps5privilege::Current().filesystem &&
+			ps5reports::Unanswered(m_settings.ui.reports, m_settings.ui.reportsAsked, m_settings.ui.reportsAskedPrerelease);
+	}
+
+	bool Shell::StartUnasked() const
+	{
+		return !m_settings.ui.layoutChosen || ReportsUnasked();
+	}
+
+	void Shell::StartAsk(std::function<void()> then, bool layout)
+	{
+		m_startAskLayout = layout && !m_settings.ui.layoutChosen;
+		m_startAskReports = ReportsUnasked();
+		if (!m_startAskLayout && !m_startAskReports)
+		{
+			then();
+			return;
+		}
+		m_startFromSettings = false;
+		m_startFromCheck = false;
+		m_startThen = std::move(then);
+		StartShow();
+	}
+
+	void Shell::StartShow()
+	{
 		m_startStep = 0;
 		m_startForward = true;
 		m_startWaiting = false;
@@ -78,7 +126,7 @@ namespace ps5shell
 		m_startFocus[(int)StartStep::Language] =
 			std::max(0, (int)(std::find(codes.begin(), codes.end(), m_settings.ui.language) - codes.begin()) % (int)codes.size());
 		m_startFocus[(int)StartStep::Easier] = 3; // Continue: one press for those who need none of them
-		m_startFocus[(int)StartStep::Layout] = m_settings.ui.emulationStation ? 2 : std::clamp(m_settings.ui.layout, 0, 1);
+		m_startFocus[(int)StartStep::Layout] = m_settings.ui.emulationStation ? kLayoutEsde : std::clamp(m_settings.ui.layout, 0, kLayoutConsole);
 		m_startFocus[(int)StartStep::Buttons] = ps5azahar::MappedInput(m_settings.n3ds, ps5azahar::Button::A) == ps5emu::PadInput::Circle ? 0 : 1;
 		m_startFocus[(int)StartStep::Reports] = m_settings.ui.reportsAsked && !m_settings.ui.reports ? 1 : 0; // Yes first (the owner's choice)
 		m_startFocus[(int)StartStep::Finding] = 0;
@@ -87,9 +135,6 @@ namespace ps5shell
 		m_startShown = (float)m_startFocus[(int)StartStep::Layout];
 		m_onBar = false;
 		m_message.clear();
-		// the player's games and files, looked for while the questions are answered
-		DiscoverStart();
-		RunChecks();
 		Show(ScreenId::Start);
 		m_screenAt = m_now;
 	}
@@ -123,7 +168,7 @@ namespace ps5shell
 			return;
 		}
 		// past the last question: the look's outcome, or a wait for it
-		if (by > 0 && Question(steps[m_startStep]) && (next >= (int)steps.size() || !Question(steps[next])))
+		if (!m_startThen && by > 0 && Question(steps[m_startStep]) && (next >= (int)steps.size() || !Question(steps[next])))
 		{
 			m_startWaiting = ps5discover::Busy();
 			m_startFiles = m_startWaiting ? std::vector<ps5discover::File>() : m_discovery.found.files;
@@ -161,11 +206,12 @@ namespace ps5shell
 
 	void Shell::StartFinish()
 	{
+		const bool layoutAsked = !m_startThen || m_startAskLayout;
 		m_settings.ui.setupDone = true;
-		m_settings.ui.layoutChosen = true;
+		m_settings.ui.layoutChosen = m_settings.ui.layoutChosen || layoutAsked;
 		SaveSettings();
 		// EmulationStation: fetched now, the app opens on it from its next start
-		if (m_settings.ui.emulationStation)
+		if (layoutAsked && m_settings.ui.emulationStation)
 		{
 			if (ps5esde::Available())
 				Toast(Tr("EmulationStation opens next time Playtendeux starts. Hold L1 while it starts to use this launcher instead."));
@@ -180,7 +226,13 @@ namespace ps5shell
 		ApplyTheme();
 		m_feedback.SetLight(Accent());
 		m_feedback.Play(ui::Cue::Select);
-		if (m_startFromSettings)
+		if (m_startThen)
+		{
+			const std::function<void()> then = std::move(m_startThen);
+			m_startThen = nullptr;
+			then();
+		}
+		else if (m_startFromSettings)
 			StartReturn();
 		else
 		{
@@ -226,8 +278,8 @@ namespace ps5shell
 			}
 			break;
 		case StartStep::Layout:
-			m_settings.ui.emulationStation = focus == 2;
-			if (focus < 2)
+			m_settings.ui.emulationStation = focus == kLayoutEsde;
+			if (focus < kLayoutEsde)
 				m_settings.ui.layout = focus;
 			SaveSettings();
 			break;
@@ -290,7 +342,7 @@ namespace ps5shell
 		const StartStep step = StartSteps()[m_startStep];
 		int& focus = m_startFocus[(int)step];
 		const int count = step == StartStep::Language ? (int)StartLanguages().size() :
-			step == StartStep::Layout				  ? 3 :
+			step == StartStep::Layout				  ? kLayoutEsde + 1 :
 			step == StartStep::Easier				  ? 4 :
 			step == StartStep::Finding				  ? 1 :
 			step == StartStep::Ready				  ? (int)StartNeeds().size() :
@@ -305,7 +357,6 @@ namespace ps5shell
 				m_feedback.Play(ui::Cue::Focus);
 			}
 		};
-		constexpr int kLanguageColumns = 6;
 		switch (press.button)
 		{
 		case Button::Left:
@@ -426,6 +477,7 @@ namespace ps5shell
 		const std::vector<StartStep> steps = StartSteps();
 		canvas.PushAlpha(Enter(0));
 		DrawMark(canvas, kSafeX + 30, 76, 30);
+		DrawHat(canvas, kSafeX + 16, 51, 38, -0.5f);
 		DrawWordmark(canvas, kSafeX + 74, 76, 28, kText);
 		// how far along: each step a bar with its name under it, the steps done filled, this one bright
 		const ui::TextStyle nameStyle = Style({18, ui::Weight::Medium, 1.0f});
@@ -452,8 +504,8 @@ namespace ps5shell
 		const float slide = (m_startForward ? 1 : -1) * 40.0f;
 		canvas.PushAlpha(Enter(1));
 		canvas.PushOffset((1 - Enter(1)) * slide, 0);
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 150, question, kText, 1920 - 2 * kSafeX, 1);
-		canvas.Text(Style({24, ui::Weight::Regular, 1.35f}), kSafeX, 228, line, Secondary(), 1300, 2);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 150, question, kText, 1920 - 2 * kSafeX, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.35f}), kSafeX, 216, line, Secondary(), 1300, 2);
 		canvas.PopOffset();
 		canvas.PopAlpha();
 	}
@@ -466,7 +518,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(3));
 		const float y = 1080 - kHintsBottom - 30;
 		canvas.Draw(Icon::Gear, {kSafeX, y, 30, 30}, Tertiary());
-		canvas.Text(Style({22, ui::Weight::Regular, 1.0f}), kSafeX + 42, y + 4, note, Tertiary(), 900, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.0f}), kSafeX + 42, y + 4, note, Tertiary(), 900, 1);
 		canvas.PopAlpha();
 	}
 
@@ -485,8 +537,8 @@ namespace ps5shell
 			canvas.PopOffset();
 			canvas.PopAlpha();
 		};
-		const ui::TextStyle nameStyle = Style({34, ui::Weight::SemiBold, 1.1f});
-		const ui::TextStyle aboutStyle = Style({21, ui::Weight::Regular, 1.4f});
+		const ui::TextStyle nameStyle = Style({32, ui::Weight::SemiBold, 1.1f});
+		const ui::TextStyle aboutStyle = Style({20, ui::Weight::Regular, 1.4f});
 
 		switch (step)
 		{
@@ -496,7 +548,7 @@ namespace ps5shell
 			StartHeader(canvas, Tr("Which language?"),
 				kOnPs5 ? Tr("Playtendeux speaks your PS5's language. Pick another if you like.") : Tr("Playtendeux speaks your system's language. Pick another if you like."));
 			const std::vector<std::string> codes = StartLanguages();
-			constexpr int kColumns = 6;
+			constexpr int kColumns = kLanguageColumns;
 			constexpr float kGap = 16, kHeight = 72;
 			const float width = (1920 - 2 * kSafeX - (kColumns - 1) * kGap) / kColumns;
 			body(2);
@@ -515,7 +567,7 @@ namespace ps5shell
 				{
 					// tr: the first start's languages: a tag on the PS5's own language (on a computer or a phone, the system's)
 					const std::string tag = kOnPs5 ? Tr("PS5") : Tr("System");
-					const ui::TextBlock text = m_fonts.Layout(Style({16, ui::Weight::SemiBold, 1.0f}), tag);
+					const ui::TextBlock text = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), tag);
 					const Box pill{right - text.width - 20, drawn.CentreY() - 14, text.width + 20, 28};
 					canvas.Rect(pill, 14, ui::SetAlpha(Accent(), 0.18f));
 					canvas.Text(text, pill.x + 10, pill.CentreY() - text.height * 0.5f, Accent());
@@ -526,7 +578,7 @@ namespace ps5shell
 					canvas.Draw(Icon::Check, {drawn.x + 22, drawn.CentreY() - 12, 24, 24}, Accent());
 				}
 				const float tx = drawn.x + (chosen ? 56 : 28);
-				canvas.Text(Style({22, ui::Weight::Medium, 1.0f}), tx, drawn.CentreY() - 12, name, kText, right - tx, 1);
+				canvas.Text(Style({24, ui::Weight::Medium, 1.0f}), tx, drawn.CentreY() - 12, name, kText, right - tx, 1);
 				if (on)
 					Focus(drawn, drawn.h / 2);
 			}
@@ -536,23 +588,25 @@ namespace ps5shell
 		}
 		case StartStep::Layout:
 		{
-			// tr: the first start's question: the Library's layouts (Classic, Orbit) or EmulationStation
+			// tr: the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
 			StartHeader(canvas, Tr("How do you want to browse your games?"), Tr("Your games, saves and settings are the same in each."));
 			struct Card
 			{
 				const char* name;
 				const char* about;
 			};
-			const Card cards[3] = {
+			const Card cards[kLayoutEsde + 1] = {
 				{Tr("Classic"), Tr("One console at a time. L1 and R1 switch consoles. Recently played on top, all games below.")},
 				{Tr("Orbit"), Tr("Turn the dial to pick a console. The centre shows what you played lately on any console.")},
+				// tr: the first start's layouts: Console, a look for each console inspired by its menu (a shelf where it had none)
+				{TrC("layout", "Console"), Tr("A look for each console, from the Switch 2 to the NES: inspired by its own menu, or a shelf if it had none.")},
 				// tr: the first start's layouts: EmulationStation, downloaded when the setup is done
 				{Tr("EmulationStation"), Tr("ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here.")},
 			};
 			m_startShown += (focus - m_startShown) * std::min(1.0f, (m_settings.ui.reduceMotion ? 60.0f : 12.0f) * m_dt);
 			body(2);
-			const int chosen = m_settings.ui.emulationStation ? 2 : m_settings.ui.layout;
-			for (int i = 0; i < 3; i++)
+			const int chosen = m_settings.ui.emulationStation ? kLayoutEsde : m_settings.ui.layout;
+			for (int i = 0; i <= kLayoutEsde; i++)
 			{
 				const float cardX = 570.0f + (i - m_startShown) * 840.0f;
 				if (cardX > 1920 || cardX + 780 < 0)
@@ -566,6 +620,8 @@ namespace ps5shell
 					LayoutClassicPreview(canvas, preview);
 				else if (i == 1)
 					LayoutOrbitPreview(canvas, preview);
+				else if (i == kLayoutConsole)
+					LayoutConsolePreview(canvas, preview);
 				else
 					LayoutEsdePreview(canvas, preview);
 				canvas.Ring(preview, 16, 1, 0x14ffffff);
@@ -658,7 +714,7 @@ namespace ps5shell
 			canvas.Text(Style({24, ui::Weight::SemiBold, 1.2f}), tx, strip.y + 34, Tr("What a report never has"), kText, tw, 1);
 			canvas.Text(aboutStyle, tx, strip.y + 76,
 				Tr("Your PSN name or ID, your console's serial or addresses, your accounts, folders, saves or game list."), Secondary(), tw, 2);
-			canvas.Text(Style({19, ui::Weight::Regular, 1.3f}), tx, strip.Bottom() - 50, Tr("Scan the code for every field a report has."), Tertiary(), tw, 1);
+			canvas.Text(Style({20, ui::Weight::Regular, 1.3f}), tx, strip.Bottom() - 50, Tr("Scan the code for every field a report has."), Tertiary(), tw, 1);
 			bodyEnd();
 			StartFooter(canvas, Tr("Change it later in Settings > Accounts and updates > Send reports."));
 			break;
@@ -730,9 +786,9 @@ namespace ps5shell
 			}
 			const float tx = card.x + 36, tw = card.w - 72;
 			canvas.Text(Style({32, ui::Weight::SemiBold, 1.1f}), tx, card.y + 200, cards[i].name, kText, tw, 1);
-			canvas.Text(Style({21, ui::Weight::Regular, 1.4f}), tx, card.y + 248, cards[i].about, Secondary(), tw, 3);
+			canvas.Text(Style({20, ui::Weight::Regular, 1.4f}), tx, card.y + 248, cards[i].about, Secondary(), tw, 3);
 			DrawToggle(canvas, tx, card.Bottom() - 36 - 36, cards[i].on, on);
-			canvas.Text(Style({22, ui::Weight::SemiBold, 1.0f}), tx + 64 + 16, card.Bottom() - 36 - 31, cards[i].on ? Tr("On") : Tr("Off"),
+			canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), tx + 64 + 16, card.Bottom() - 36 - 31, cards[i].on ? Tr("On") : Tr("Off"),
 				cards[i].on ? kText : Secondary(), tw - 80, 1);
 		}
 		// and on, below them, where the focus starts
@@ -801,8 +857,8 @@ namespace ps5shell
 		canvas.Text(Style(kOverlineStyle), ax, aside.y + 34, Tr("So far"), Secondary(), aw, 1);
 		canvas.Text(Style({44, ui::Weight::Bold, 1.0f}), ax, aside.y + 72, ps5lang::Decimal(ps5discover::Looked(), 0), kText, aw, 1);
 		// tr: under a number: how many files and folders the look has seen so far
-		canvas.Text(Style({21, ui::Weight::Regular, 1.3f}), ax, aside.y + 132, Tr("files and folders looked at"), Secondary(), aw, 1);
-		canvas.Text(Style({21, ui::Weight::Regular, 1.45f}), ax, aside.y + 200,
+		canvas.Text(Style({20, ui::Weight::Regular, 1.3f}), ax, aside.y + 132, Tr("files and folders looked at"), Secondary(), aw, 1);
+		canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), ax, aside.y + 200,
 			Tr("Games are played where they are. Nothing is moved, renamed or deleted."), Secondary(), aw, 4);
 		canvas.PopOffset();
 		canvas.PopAlpha();
@@ -827,10 +883,10 @@ namespace ps5shell
 			canvas.Rect(icon, 32, ui::SetAlpha(i == 0 ? kGood : Tertiary(), 0.16f));
 			canvas.Draw(i == 0 ? Icon::Download : Icon::Dash, icon.Inset(16), i == 0 ? kGood : Tertiary());
 			// tr: the first start's files question: the two choices
-			canvas.Text(Style({34, ui::Weight::SemiBold, 1.1f}), card.x + 36, card.y + 130, i == 0 ? Tr("Copy them") : Tr("Not now"), kText, card.w - 72, 1);
+			canvas.Text(Style({32, ui::Weight::SemiBold, 1.1f}), card.x + 36, card.y + 130, i == 0 ? Tr("Copy them") : Tr("Not now"), kText, card.w - 72, 1);
 			if (i == 1)
 			{
-				canvas.Text(Style({21, ui::Weight::Regular, 1.4f}), card.x + 36, card.y + 180, Tr("Settings > Finding games can copy them any time."), Secondary(),
+				canvas.Text(Style({20, ui::Weight::Regular, 1.4f}), card.x + 36, card.y + 180, Tr("Settings > Finding games can copy them any time."), Secondary(),
 					card.w - 72, 2);
 				continue;
 			}
@@ -840,14 +896,14 @@ namespace ps5shell
 			{
 				const ps5discover::File& file = m_startFiles[f];
 				canvas.Rect({card.x + 40, y + 10, 8, 8}, 4, Secondary());
-				const ui::TextBlock what = canvas.Text(Style({22, ui::Weight::SemiBold, 1.0f}), card.x + 62, y, FileWords(file), kText, 330, 1);
+				const ui::TextBlock what = canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), card.x + 62, y, FileWords(file), kText, 330, 1);
 				const std::string from = file.kind == ps5discover::File::Kind::Firmware ? file.from : file.from.substr(0, file.from.find_last_of('/'));
-				canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), card.x + 62 + what.width + 14, y + 2, ShortPath(PlaceName(from), 36), Secondary(),
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), card.x + 62 + what.width + 14, y + 2, ShortPath(PlaceName(from), 36), Secondary(),
 					card.Right() - 36 - (card.x + 62 + what.width + 14), 1);
 				y += 50;
 			}
 			if (m_startFiles.size() > 5)
-				canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), card.x + 62, y, TrP((long long)m_startFiles.size() - 5, "and {0} more", "and {0} more"), Secondary(),
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), card.x + 62, y, TrP((long long)m_startFiles.size() - 5, "and {0} more", "and {0} more"), Secondary(),
 					card.w - 98, 1);
 		}
 		canvas.PopOffset();
@@ -859,8 +915,8 @@ namespace ps5shell
 	{
 		const int focus = m_startFocus[(int)StartStep::Ready];
 		const std::vector<const Check*> needs = StartNeeds();
-		const ui::TextStyle nameStyle = Style({34, ui::Weight::SemiBold, 1.1f});
-		const ui::TextStyle aboutStyle = Style({21, ui::Weight::Regular, 1.4f});
+		const ui::TextStyle nameStyle = Style({32, ui::Weight::SemiBold, 1.1f});
+		const ui::TextStyle aboutStyle = Style({20, ui::Weight::Regular, 1.4f});
 		// the games found, a console each: in its own folder and wherever else they were found
 		struct Found
 		{
@@ -908,16 +964,17 @@ namespace ps5shell
 		else
 		{
 			constexpr int kColumns = 3;
-			const float cellW = (games.w - 72) / kColumns, cellH = 112;
+			// (a fourth line of consoles: closer together, clear of the words under them)
+			const float cellW = (games.w - 72) / kColumns, cellH = found.size() > 9 ? 92 : 112;
 			for (int i = 0; i < (int)found.size() && i < 12; i++)
 			{
-				const float x = games.x + 36 + (i % kColumns) * cellW, y = games.y + 82 + (i / kColumns) * cellH;
+				const float x = games.x + 36 + (i % kColumns) * cellW, y = games.y + (found.size() > 9 ? 74 : 82) + (i / kColumns) * cellH;
 				DrawBareConsole(canvas, found[i].side, {x, y + 8, 76, 76}, true);
-				canvas.Text(Style({22, ui::Weight::SemiBold, 1.0f}), x + 94, y + 18, SystemName(found[i].side), kText, cellW - 108, 1);
-				canvas.Text(Style({19, ui::Weight::Regular, 1.0f}), x + 94, y + 50, TrP(found[i].games, "{0} game", "{0} games", found[i].games), Secondary(),
+				canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), x + 94, y + 18, SystemName(found[i].side), kText, cellW - 108, 1);
+				canvas.Text(Style({20, ui::Weight::Regular, 1.0f}), x + 94, y + 50, TrP(found[i].games, "{0} game", "{0} games", found[i].games), Secondary(),
 					cellW - 108, 1);
 				if (!found[i].where.empty())
-					canvas.Text(Style({17, ui::Weight::Regular, 1.0f}), x + 94, y + 76, ShortPath(found[i].where, 30), Tertiary(), cellW - 108, 1);
+					canvas.Text(Style({18, ui::Weight::Regular, 1.0f}), x + 94, y + 76, ShortPath(found[i].where, 30), Tertiary(), cellW - 108, 1);
 			}
 			canvas.Text(aboutStyle, games.x + 36, games.Bottom() - 62,
 				looking ? DiscoverStatus() + " " + Tr("What it finds joins the Library.") :
@@ -951,7 +1008,7 @@ namespace ps5shell
 			const Box icon{row.x + 16, row.CentreY() - 20, 40, 40};
 			canvas.Rect(icon, 20, ui::SetAlpha(kWarn, 0.16f));
 			canvas.Draw(Icon::Warning, icon.Inset(9), kWarn);
-			canvas.Text(Style({22, ui::Weight::SemiBold, 1.1f}), icon.Right() + 16, row.y + 14, check.title, kText, row.Right() - icon.Right() - 32, 1);
+			canvas.Text(Style({24, ui::Weight::SemiBold, 1.1f}), icon.Right() + 16, row.y + 14, check.title, kText, row.Right() - icon.Right() - 32, 1);
 			canvas.Text(Style({18, ui::Weight::Regular, 1.2f}), icon.Right() + 16, row.y + 46, check.detail, Secondary(), row.Right() - icon.Right() - 32, 1);
 			y += 92;
 		}
@@ -961,7 +1018,7 @@ namespace ps5shell
 			y += 8;
 			canvas.Draw(Icon::Download, {side.x + 36, y + 2, 28, 28}, Secondary());
 			// tr: the first start's summary, while the files found are copied into place: {0} is how far, "40%"
-			canvas.Text(Style({19, ui::Weight::Regular, 1.35f}), side.x + 76, y, TrF("Copying your files into place: {0}", ps5lang::Percent((int)(ps5discover::CopyFraction() * 100))),
+			canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), side.x + 76, y, TrF("Copying your files into place: {0}", ps5lang::Percent((int)(ps5discover::CopyFraction() * 100))),
 				Secondary(), side.w - 112, 2);
 			y += 44;
 		}
@@ -969,7 +1026,7 @@ namespace ps5shell
 		{
 			y += 8;
 			canvas.Draw(Icon::Download, {side.x + 36, y + 2, 28, 28}, Secondary());
-			canvas.Text(Style({19, ui::Weight::Regular, 1.35f}), side.x + 76, y,
+			canvas.Text(Style({20, ui::Weight::Regular, 1.35f}), side.x + 76, y,
 				Tr("EmulationStation downloads when you start (about 850 MB). It opens next time Playtendeux starts."), Secondary(), side.w - 112, 3);
 		}
 		// the focused one's guide, on a phone
@@ -983,7 +1040,7 @@ namespace ps5shell
 			canvas.Rect(qrBox.Inset(-8), 12, 0xffffffff);
 			ui::DrawQr(canvas, code->second, qrBox, 8);
 			const float tx = qrBox.Right() + 28, tw = side.Right() - 36 - tx;
-			const ui::TextBlock title = m_fonts.Layout(Style({22, ui::Weight::SemiBold, 1.3f}), check.aboutTitle, tw, 2);
+			const ui::TextBlock title = m_fonts.Layout(Style({24, ui::Weight::SemiBold, 1.3f}), check.aboutTitle, tw, 2);
 			const ui::TextBlock about = m_fonts.Layout(Style({18, ui::Weight::Regular, 1.4f}), Tr("Scan it for how, on your phone."), tw, 2);
 			const float ty = qrBox.y + (kQr - title.height - 6 - about.height) * 0.5f;
 			canvas.Text(title, tx, ty, kText);

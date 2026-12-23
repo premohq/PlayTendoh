@@ -144,6 +144,15 @@ else
     exit 2
 fi
 
+# The PS5 keyboard's module, by a link stub of its own (tools/common-dialog-stub.c says whose it is)
+source=$PS5CEMU_ROOT/tools/common-dialog-stub.c
+if [[ ! -f $work/libSceCommonDialog.so || $source -nt $work/libSceCommonDialog.so || ${BASH_SOURCE[0]} -nt $work/libSceCommonDialog.so ]]; then
+    clang-18 -target x86_64-sie-ps5 -isysroot "$sdk" -isystem "$sdk/target/include" -std=c11 -O2 -fPIC \
+        -fvisibility-nodllstorageclass=default -c "$source" -o "$work/libSceCommonDialog.o"
+    "$sdk/bin/prospero-lld" --shared -soname libSceCommonDialog.sprx -o "$work/libSceCommonDialog.so" "$work/libSceCommonDialog.o"
+fi
+stubs+=("$work/libSceCommonDialog.so")
+
 # Optional hooks, weak and checked before use, that nothing on the console provides: as null they
 # stay out of the imports, which must all name a system module. The SDK libc's dlfcn wrappers report
 # no dynamic loader without theirs (as ProsperoEden links); zstd's are its tracing.
@@ -172,6 +181,9 @@ fi
 
 # fcntl (port/ps5/fcntl.cpp): the console refuses F_SETFD on a socket, which curl's connections need
 netfs_wraps+=(--wrap=fcntl)
+# the driver's one opening of the TV's output (port/ps5/video_out.h): its handle, for an emulator loaded
+# as a core file
+netfs_wraps+=(--wrap=sceVideoOutOpen)
 # mkdir (port/ps5/netfs_files.cpp): a folder made on /data anyone's to write, whatever the umask
 netfs_wraps+=(--wrap=mkdir)
 

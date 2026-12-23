@@ -1,0 +1,147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:12:06 +0000
+Subject: [PATCH] radv: a shader whose SPIR-V is refused builds no pipeline
+
+spirv_to_nir gives back nothing for SPIR-V it refuses, and RADV went on with
+that nothing: This War of Mine crashed in radv_shader_spirv_to_nir (reading
+address 0x40). The reason and the stage are written to stderr now, and the
+pipeline fails to be created (VK_ERROR_UNKNOWN), which an emulator catches:
+the draws that use it are left out.
+
+ProsperoEden's (its tools/patch-radv-spirv-failure.py).
+---
+ src/amd/vulkan/radv_pipeline_compute.c  |  8 ++++++++
+ src/amd/vulkan/radv_pipeline_graphics.c | 21 ++++++++++++++++-----
+ src/amd/vulkan/radv_pipeline_graphics.h |  2 +-
+ src/amd/vulkan/radv_shader.c            | 11 +++++++++++
+ 4 files changed, 36 insertions(+), 6 deletions(-)
+
+diff --git a/src/amd/vulkan/radv_pipeline_compute.c b/src/amd/vulkan/radv_pipeline_compute.c
+index e3846c6..96fd206 100644
+--- a/src/amd/vulkan/radv_pipeline_compute.c
++++ b/src/amd/vulkan/radv_pipeline_compute.c
+@@ -92,6 +92,8 @@ radv_compile_cs(const struct radv_compiler_info *compiler_info, struct radv_shad
+ 
+    /* Compile SPIR-V shader to NIR. */
+    cs_stage->nir = radv_shader_spirv_to_nir(compiler_info, cs_stage, NULL, is_internal);
++   if (!cs_stage->nir)
++      return NULL; /* ProsperoEden: SPIR-V the reader refused */
+ 
+    NIR_PASS(_, cs_stage->nir, ac_nir_lower_indirect_derefs);
+    NIR_PASS(_, cs_stage->nir, nir_lower_vars_to_ssa);
+@@ -207,6 +209,12 @@ radv_compute_pipeline_compile(const VkComputePipelineCreateInfo *pCreateInfo, st
+    struct radv_shader_debug_info cs_dbg = {0};
+    struct radv_shader_binary *cs_binary =
+       radv_compile_cs(compiler_info, &cs_stage, pipeline->base.is_internal, &cs_dbg);
++   if (!cs_binary) {
++      /* ProsperoEden: no pipeline from SPIR-V the reader refused */
++      radv_pipeline_stage_finish(&cs_stage);
++      result = VK_ERROR_UNKNOWN;
++      goto done;
++   }
+    pipeline->base.shaders[MESA_SHADER_COMPUTE] =
+       radv_shader_create(device, cache, cs_binary, skip_shaders_cache, &cs_dbg);
+ 
+diff --git a/src/amd/vulkan/radv_pipeline_graphics.c b/src/amd/vulkan/radv_pipeline_graphics.c
+index 272c425..e162198 100644
+--- a/src/amd/vulkan/radv_pipeline_graphics.c
++++ b/src/amd/vulkan/radv_pipeline_graphics.c
+@@ -2460,7 +2460,7 @@ radv_skip_graphics_pipeline_compile(const struct radv_device *device, const VkGr
+    return binary_stages == active_stages;
+ }
+ 
+-void
++bool
+ radv_graphics_shaders_compile(const struct radv_compiler_info *compiler_info, struct vk_pipeline_cache *cache,
+                               struct radv_shader_stage *stages, const struct radv_graphics_state_key *gfx_state,
+                               bool is_internal, struct radv_retained_shaders *retained_shaders, bool noop_fs,
+@@ -2490,7 +2490,7 @@ radv_graphics_shaders_compile(const struct radv_compiler_info *compiler_info, st
+          }
+          if (!stages[s].nir) {
+             stages[s].nir = radv_shader_spirv_to_nir(compiler_info, &stages[s], &options, is_internal);
+-            if (nir_cache)
++            if (nir_cache && stages[s].nir)
+                radv_pipeline_cache_insert_nir(compiler_info, cache, key, stages[s].nir);
+          }
+       }
+@@ -2498,6 +2498,12 @@ radv_graphics_shaders_compile(const struct radv_compiler_info *compiler_info, st
+       stages[s].feedback.duration += os_time_get_nano() - stage_start;
+    }
+ 
++   /* ProsperoEden: a stage whose SPIR-V was refused has no NIR, and nothing is compiled. */
++   for (unsigned s = 0; s < MESA_VULKAN_SHADER_STAGES; s++) {
++      if (stages[s].stage != MESA_SHADER_NONE && !stages[s].nir)
++         return false;
++   }
++
+    if (retained_shaders) {
+       radv_pipeline_retain_shaders(retained_shaders, stages);
+    }
+@@ -2852,6 +2858,7 @@ radv_graphics_shaders_compile(const struct radv_compiler_info *compiler_info, st
+       gs_compute->tess = gs_compute_nir.tess;
+       gs_compute->used = true;
+    }
++   return true;
+ }
+ 
+ void
+@@ -3104,9 +3111,13 @@ radv_graphics_pipeline_compile(struct radv_graphics_pipeline *pipeline, const Vk
+    struct radv_shader_debug_info debug[MESA_VULKAN_SHADER_STAGES] = {0};
+    struct radv_shader_debug_info gs_copy_debug = {0};
+    struct radv_gs_compute_binaries gs_compute = {0};
+-   radv_graphics_shaders_compile(compiler_info, cache, stages, &gfx_state->key.gfx_state, pipeline->base.is_internal,
+-                                 retained_shaders, noop_fs, debug, binaries, &gs_copy_debug, &gs_copy_binary,
+-                                 &gs_compute);
++   if (!radv_graphics_shaders_compile(compiler_info, cache, stages, &gfx_state->key.gfx_state,
++                                      pipeline->base.is_internal, retained_shaders, noop_fs, debug, binaries,
++                                      &gs_copy_debug, &gs_copy_binary, &gs_compute)) {
++      /* ProsperoEden: no pipeline from SPIR-V the reader refused */
++      result = VK_ERROR_UNKNOWN;
++      goto done;
++   }
+    radv_graphics_shaders_create(device, cache, skip_shaders_cache, pipeline->base.shaders, binaries, debug,
+                                 &pipeline->base.gs_copy_shader, gs_copy_binary, &gs_copy_debug);
+ 
+diff --git a/src/amd/vulkan/radv_pipeline_graphics.h b/src/amd/vulkan/radv_pipeline_graphics.h
+index 36ef2f4..e6b9839 100644
+--- a/src/amd/vulkan/radv_pipeline_graphics.h
++++ b/src/amd/vulkan/radv_pipeline_graphics.h
+@@ -648,7 +648,7 @@ struct radv_ps_epilog_key radv_generate_ps_epilog_key(const struct radv_compiler
+ 
+ struct radv_gs_compute_binaries;
+ 
+-void radv_graphics_shaders_compile(const struct radv_compiler_info *compiler_info, struct vk_pipeline_cache *cache,
++bool radv_graphics_shaders_compile(const struct radv_compiler_info *compiler_info, struct vk_pipeline_cache *cache,
+                                    struct radv_shader_stage *stages, const struct radv_graphics_state_key *gfx_state,
+                                    bool is_internal, struct radv_retained_shaders *retained_shaders, bool noop_fs,
+                                    struct radv_shader_debug_info *debug, struct radv_shader_binary **binaries,
+diff --git a/src/amd/vulkan/radv_shader.c b/src/amd/vulkan/radv_shader.c
+index 2818119..93b582b 100644
+--- a/src/amd/vulkan/radv_shader.c
++++ b/src/amd/vulkan/radv_shader.c
+@@ -354,6 +354,10 @@ radv_spirv_nir_debug(void *private_data, enum nir_spirv_debug_level level, size_
+ 
+    snprintf(buffer, sizeof(buffer), "SPIR-V offset %lu: %s", (unsigned long)spirv_offset, message);
+ 
++   /* ProsperoEden: why a shader's SPIR-V was refused, in the log */
++   if (level == NIR_SPIRV_DEBUG_LEVEL_ERROR)
++      fprintf(stderr, "[ProsperoEden] radv: %s\n", buffer);
++
+    vk_debug_report(debug_data->debug_report, vk_flags[level], debug_data->object, 0, 0, "radv", buffer);
+ }
+ 
+@@ -536,6 +540,13 @@ radv_shader_spirv_to_nir(const struct radv_compiler_info *compiler_info, struct
+       };
+       nir = spirv_to_nir(spirv, stage->spirv.size / 4, spec, stage->stage, stage->entrypoint, &spirv_options,
+                          &compiler_info->nir_options[stage->stage]);
++      if (!nir) {
++         /* ProsperoEden: SPIR-V the reader refused (why: the line before) builds no pipeline. */
++         fprintf(stderr, "[ProsperoEden] radv: a %s shader's SPIR-V (%u bytes) was refused: its pipeline is not built\n",
++                 _mesa_shader_stage_to_string(stage->stage), (unsigned)stage->spirv.size);
++         vtn_free_specialization(spec);
++         return NULL;
++      }
+       nir->info.internal |= is_internal;
+       assert(nir->info.stage == stage->stage);
+ 

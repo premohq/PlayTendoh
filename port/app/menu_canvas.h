@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PS5-ECAM: the in-game menus' look, the Wii U's (ingame.cpp), the 3DS's (ingame3ds.cpp) and the Switch's
 // (port/eden/ingame.cpp): the launcher's, drawn with ImGui on the launcher's 1920x1080 layout scaled to
-// the screen. Its colours are the launcher's tokens (port/ui/tokens.json), its type Lexend
-// (tools/render-menu-fonts.py's three weights), its focus the launcher's double ring. In a game there
-// is no glass: panels are ink at 92 %, with no blur (4.2, rule 11).
+// the screen. Its colours are the launcher's tokens (port/ui/tokens.json) as the launcher's theme set
+// them (Themed: a light theme's menus are light), its type Lexend (tools/render-menu-fonts.py's three
+// weights), its focus the launcher's double ring. In a game there is no glass: panels are ink at 92 %,
+// with no blur (4.2, rule 11).
 
 #pragma once
 
+#include "festive.h"
 #include "keyboard.h"
 #include "loading_layout.h"
-#include "menu_access.h"
 #include "lang.h"
+#include "menu_access.h"
+#include "menu_theme.h"
 #include "paths.h"
 #include "prerelease.h"
 #include "../ui/text.h"
@@ -120,32 +123,39 @@ namespace ps5menu
 	}
 
 	// A side's colours: the launcher's tokens, with the Wii U's sky or the 3DS's sand as the accent.
-	// The names before ink are those the menus have always used.
+	// The names before ink are those the menus have always used; sheet and sheetFoot are the sheet's top
+	// and foot, and wash what light lines and fills on it are drawn in (white on a dark sheet, the words'
+	// ink on a light one), each at its own alpha.
 	struct Palette
 	{
 		ImU32 title, text, copy, accent, kicker, line;
 		ImU32 panel, panelEdge, row, rowEdge, focus, focusEdge, dim;
 		ImU32 ink, faint, accentInk, bad, good;
+		ImU32 sheet, sheetFoot, wash;
 	};
 	constexpr Palette Side(uint32_t accent, uint32_t accentInk)
 	{
 		return {Colour(0xf5f7fb), Colour(0xf5f7fb), Colour(0xf5f7fb, 0xb3), Colour(accent), Colour(accent), Colour(0xffffff, 0x17),
 			Colour(0x0a0f1b, 0xeb), Colour(0xffffff, 0x1a), Colour(0xffffff, 0x0e), Colour(0xffffff, 0x1a), Colour(0xffffff, 0x16),
 			Colour(0xffffff), Colour(0x03050a, 0x9e), Colour(0x05070d), Colour(0xf5f7fb, 0x75), Colour(accentInk), Colour(0xff7272),
-			Colour(0x3dd6a3)};
+			Colour(0x3dd6a3), Colour(0x0c1120, 0xee), Colour(0x06080f, 0xf6), Colour(0xffffff)};
 	}
-	// A side's dark palette from its colours as they are drawn (a light sheet's Buttons page, on the game)
-	inline Palette SideOf(ImU32 accent, ImU32 accentInk)
+
+	// A colour at another alpha
+	constexpr ImU32 Alpha(ImU32 colour, uint8_t alpha)
 	{
-		Palette p = Side(0, 0);
-		p.accent = p.kicker = accent;
-		p.accentInk = accentInk;
-		return p;
+		return (colour & ~IM_COL32_A_MASK) | ((ImU32)alpha << IM_COL32_A_SHIFT);
 	}
-	constexpr Palette kBlue = Side(0x5aa9ff, kBlueInk);
-	constexpr Palette kGold = Side(0xf4b63f, kGoldInk);
-	constexpr Palette kGreen = Side(0x7ed957, kGreenInk); // the DS side's melon green
-	constexpr Palette kRed = Side(0xf2434f, kRedInk);   // the Switch side's (port/eden/ingame.h)
+
+	// How light a colour of the kit's is (tokens.h's: R in the lowest byte), 0 to 1, as the eye has it
+	inline float Lightness(uint32_t colour)
+	{
+		auto linear = [](float c) {
+			c /= 255.0f;
+			return c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f);
+		};
+		return 0.2126f * linear(colour & 255) + 0.7152f * linear(colour >> 8 & 255) + 0.0722f * linear(colour >> 16 & 255);
+	}
 
 	// A palette as High contrast has it (Settings > Accessibility, app/menu_access.h): panels solid, text
 	// and edges at full strength, the scrim behind a sheet darker
@@ -165,71 +175,59 @@ namespace ps5menu
 		p.rowEdge = alpha(p.rowEdge, 0x70);
 		p.focus = alpha(p.focus, 0x30);
 		p.dim = alpha(p.dim, 0xe0);
+		p.sheet = alpha(p.sheet, 0xff);
+		p.sheetFoot = alpha(p.sheetFoot, 0xff);
 		return p;
 	}
 
-	// A palette as a light launcher theme has it (app/menu_access.h): the sheet frosted white as the launcher's
-	// Settings cards are, dark ink, the side's colour kept for fills and deepened where it is text (kicker)
-	inline Palette Lit(Palette p)
-	{
-		const ImU32 accent = p.accent;
-		auto deepen = [](ImU32 colour) {
-			auto part = [&](int shift) { return (ImU32)(((colour >> shift) & 255) * 0.62f) << shift; };
-			return part(IM_COL32_R_SHIFT) | part(IM_COL32_G_SHIFT) | part(IM_COL32_B_SHIFT) | (colour & IM_COL32_A_MASK);
-		};
-		p.title = Colour(0x0b1220);
-		p.text = Colour(0x121b2d);
-		p.copy = Colour(0x1c2638, 0xc0);
-		p.faint = Colour(0x1c2638, 0x88);
-		p.kicker = deepen(accent);
-		p.line = Colour(0x0b1220, 0x16);
-		p.panel = Colour(0xf2f5fb, 0xf4);
-		p.panelEdge = Colour(0x0b1220, 0x18);
-		p.row = Colour(0xffffff, 0xe6);
-		p.rowEdge = Colour(0x0b1220, 0x14);
-		p.focus = Colour(0x0b1220, 0x0a);
-		p.focusEdge = Colour(0x0b1220, 0x30);
-		p.bad = Colour(0xd0303c);
-		p.good = Colour(0x128a5f);
-		return p;
-	}
-
-	// Whether the menus are drawn light (CurrentAccess().light)
+	// Whether the menus are drawn light: the theme's words are dark
 	inline bool LightSheet()
 	{
-		return CurrentAccess().light;
+		return Lightness(ui::tokens::kText) < 0.5f;
 	}
 
-	// The palette a menu is drawn with: the side's, lit for a light launcher theme, at high contrast, kept (a
-	// Canvas holds it by reference); the side's palettes are the ones above, so few. themed false: never lit (the
-	// loading screen, drawn on the game's dark colours)
-	inline const Palette& Shown(const Palette& palette, bool themed = true)
+	// A side's colours in the launcher's theme: its tokens as the theme set them (ui/theme.h; Eden's program
+	// has them from the session the launcher leaves it: menu_theme.h), so the menus over a game look as the
+	// launcher did, a light theme's sheet light with dark words. accent and accentInk are the kit's colours
+	// (tokens.h: R in the lowest byte, as ImGui's); on a light ground what is written on the side's colour is
+	// white where its own dark would not read. With the tokens as tokens.json has them, this is Side's. In High contrast,
+	// Contrasted.
+	inline Palette Themed(uint32_t accent, uint32_t accentInk)
 	{
-		const int mode = (themed && CurrentAccess().light ? 1 : 0) | (CurrentAccess().contrast ? 2 : 0);
-		if (mode == 0)
-			return palette;
-		static const Palette* sides[8][4] = {};
-		static Palette shown[8][4];
-		for (int i = 0; i < 8; i++)
-		{
-			if (sides[i][mode] == &palette)
-				return shown[i][mode];
-			if (!sides[i][mode])
-			{
-				sides[i][mode] = &palette;
-				Palette p = palette;
-				if (mode & 1)
-					p = Lit(p);
-				if (mode & 2)
-					p = Contrasted(p);
-				shown[i][mode] = p;
-				return shown[i][mode];
-			}
-		}
-		return palette;
+		using namespace ui::tokens;
+		auto mix = [](uint32_t a, uint32_t b, float t) {
+			uint32_t out = 0;
+			for (int shift = 0; shift < 32; shift += 8)
+				out |= (uint32_t)((a >> shift & 255) + ((float)(b >> shift & 255) - (a >> shift & 255)) * t + 0.5f) << shift;
+			return out;
+		};
+		const ImU32 onAccent = LightSheet() && Lightness(accent) < 0.6f ? 0xffffffffu : accentInk;
+		const Palette p{kText, kText, kText2, accent, accent, kLine, Alpha(kInk1, 0xeb), kGlassEdge, kGlass, kGlassEdge, kGlass2, kFocus, kScrim,
+			kInk0, kText3, onAccent, kBad, kGood, Alpha(mix(kInk1, kInk2, 0.3f), 0xee), Alpha(kInk0, 0xf6), Alpha(kText, 0xff)};
+		return CurrentAccess().contrast ? Contrasted(p) : p;
 	}
+	// The same side at night, whatever the theme: for what is dark on every theme (Orbit's dial, the machine a cartridge
+	// is in) or over the dimmed game. A light theme's darker accent is lifted, to read on it
+	inline Palette Night(const Palette& c)
+	{
+		if (Lightness(c.title) > 0.5f)
+			return c;
+		uint32_t accent = 0; // 0xrrggbb, as Side has it
+		for (int shift = 0; shift < 24; shift += 8)
+		{
+			const float part = (float)(c.accent >> shift & 255);
+			accent |= (uint32_t)(part + (255 - part) * 0.28f) << (16 - shift);
+		}
+		const Palette p = Side(accent, 0x0a0f1b);
+		return CurrentAccess().contrast ? Contrasted(p) : p;
+	}
+	// The sides' own, dark on every theme: the loading screen's, as the launcher's launch picture draws them
+	// before it (launch.cpp: the same inks, loading_layout.h), so a game starts in one picture
+	constexpr Palette kBlue = Side(0x5aa9ff, kBlueInk);
+	constexpr Palette kGold = Side(0xf4b63f, kGoldInk);
+	constexpr Palette kGreen = Side(0x7ed957, kGreenInk); // the DS side's melon green
+	constexpr Palette kRed = Side(0xf2434f, kRedInk);   // the Switch side's (port/eden/ingame.h)
 
-	// The type styles the menus use, each a font made at its size
 	// A pre-release's watermark (app/prerelease.h), every frame, over everything: its words in capitals, in the
 	// badges' type (18 SemiBold, the launcher's overline) and text-2, on the scrim with a chip's corners, in the
 	// screen's bottom-left corner, as the launcher draws it. No words (a release): nothing.
@@ -256,6 +254,7 @@ namespace ps5menu
 	inline constexpr float kWordmarkAspect = 1065.0f / 226.0f;
 	inline constexpr int kWordmarkWidth = 533, kWordmarkHeight = 113; // the size each menu loads it at
 
+	// The type styles the menus use, each a font made at its size
 	struct Fonts
 	{
 		ImFont* heading; // 32 SemiBold: the game's name, a sheet's title
@@ -624,6 +623,15 @@ namespace ps5menu
 					draw->AddLine(tip, {tip.x - side * 6 * scale, centre.y + 6 * scale}, colour, thick);
 				}
 			}
+			else if (std::strcmp(button, "updown") == 0)
+			{
+				for (const float side : {-1.0f, 1.0f})
+				{
+					const ImVec2 tip{centre.x, centre.y + side * (r + 1 * scale)};
+					draw->AddLine(tip, {tip.x - 6 * scale, tip.y - side * 6 * scale}, colour, thick);
+					draw->AddLine(tip, {tip.x + 6 * scale, tip.y - side * 6 * scale}, colour, thick);
+				}
+			}
 			else if (std::strcmp(button, "touchpad") == 0)
 				draw->AddRect({centre.x - r - 3 * scale, centre.y - r + 3 * scale}, {centre.x + r + 3 * scale, centre.y + r - 3 * scale}, colour,
 					3 * scale, 0, thick);
@@ -640,18 +648,34 @@ namespace ps5menu
 		// next one goes.
 		float Hint(ImFont* font, float x, float y, const char* button, const std::string& label, float size = kLabel - 2) const
 		{
-			Button(x + 11, y + 14, button, colours.copy);
-			Text(font, size, x + 30, y + 1 + (kLabel - 2 - size) * 0.5f, colours.copy, label);
-			return x + 30 + Width(font, size, label) + 32 * size / (kLabel - 2);
+			if (std::strcmp(button, "l1r1") == 0)
+				for (const float key : {0.0f, 36.0f}) // two keys, named
+				{
+					draw->AddRect(At(x + key, y + 3), At(x + key + 32, y + 25), colours.copy, 6 * scale, 0, 2 * scale);
+					TextCentred(font, 14, x + key + 16, y + 5.5f, colours.copy, key > 0 ? "R1" : "L1");
+				}
+			else
+				Button(x + 11, y + 14, button, colours.copy);
+			x += MarkWidth(button);
+			Text(font, size, x, y + 1 + (kLabel - 2 - size) * 0.5f, colours.copy, label);
+			return x + Width(font, size, label) + 32 * size / (kLabel - 2);
+		}
+		static float MarkWidth(const char* button) { return std::strcmp(button, "l1r1") == 0 ? 78.0f : 30.0f; }
+
+		// How wide hints are, at their full size
+		float HintsWidth(ImFont* font, const std::vector<std::pair<const char*, std::string>>& hints) const
+		{
+			float total = 0;
+			for (const auto& hint : hints)
+				total += MarkWidth(hint.first) + Width(font, kLabel - 2, hint.second) + 32;
+			return total;
 		}
 
 		// The size hints take to fit in a width together (a longer language's words), a quarter
 		// smaller at the most
 		float HintsSize(ImFont* font, const std::vector<std::pair<const char*, std::string>>& hints, float width) const
 		{
-			float total = 0;
-			for (const auto& hint : hints)
-				total += 30 + Width(font, kLabel - 2, hint.second) + 32;
+			const float total = HintsWidth(font, hints);
 			return total <= width ? kLabel - 2 : std::max((kLabel - 2) * 0.75f, (kLabel - 2) * width / total);
 		}
 
@@ -737,7 +761,6 @@ namespace ps5menu
 			}
 		}
 
-		// Hold to confirm: a ring that fills from the top over the hold
 		// Playtendeux's name, Play in the text's colour (white on a dark ground, ink on a light one); its width
 		float Wordmark(const ps5menu::Wordmark& mark, float x, float centreY, float height, ImU32 text) const
 		{
@@ -751,6 +774,7 @@ namespace ps5menu
 			return width;
 		}
 
+		// Hold to confirm: a ring that fills from the top over the hold
 		void HoldRing(float x, float y, float radius, float progress, ImU32 colour) const
 		{
 			draw->AddCircle(At(x, y), radius * scale, Fade(colour, 0.25f), 0, 3 * scale);
@@ -769,5 +793,42 @@ namespace ps5menu
 			draw->AddCircleFilled(at, radius, IM_COL32(255, 255, 255, 170));
 		draw->AddCircle(at, radius + 2.0f * scale, IM_COL32(0, 0, 0, 200), 0, 3.0f * scale);
 		draw->AddCircle(at, radius, IM_COL32(255, 255, 255, 255), 0, 2.5f * scale);
+	}
+
+	// Christmas mode's (festive.h), as the launcher draws them: the string of lights along the top
+	inline void DrawLights(const Canvas& canvas, float time, float alpha = 1.0f)
+	{
+		using namespace ui::tokens;
+		const float s = canvas.scale;
+		const ImU32 wire = Fade(kFestiveWire, alpha), colours[ps5festive::kBulbColours] = {kFestiveRed, kFestiveGold, kFestiveGreen, kFestiveBlue};
+		constexpr float kStep = 20;
+		for (float x = 0; x < 1920; x += kStep)
+			canvas.draw->AddLine(canvas.At(x, ps5festive::WireY(x)), canvas.At(x + kStep, ps5festive::WireY(x + kStep)), wire, 2 * s);
+		for (int i = 0; i < ps5festive::kBulbs; i++)
+		{
+			const ps5festive::Bulb bulb = ps5festive::BulbAt(i, time);
+			const ImU32 colour = colours[bulb.colour];
+			// its light round it, a few discs one in another, fainter as they grow
+			for (float r : {24.0f, 18.0f, 12.0f})
+				canvas.draw->AddCircleFilled(canvas.At(bulb.x, bulb.y + 11), r * s, Fade(colour, 0.1f * bulb.light * alpha), 24);
+			canvas.draw->AddRectFilled(canvas.At(bulb.x - 3, bulb.y - 1), canvas.At(bulb.x + 3, bulb.y + 5), wire, 1.5f * s);
+			canvas.draw->AddRectFilled(canvas.At(bulb.x - 5, bulb.y + 4), canvas.At(bulb.x + 5, bulb.y + 19), Fade(colour, (0.65f + 0.35f * bulb.light) * alpha), 5 * s);
+			canvas.draw->AddRectFilled(canvas.At(bulb.x - 2.5f, bulb.y + 7), canvas.At(bulb.x + 0.5f, bulb.y + 12), Fade(0xffffffffu, (0.35f + 0.4f * bulb.light) * alpha), 1.5f * s);
+		}
+	}
+	// and the snow, on a light ground with a cool shade round it
+	inline void DrawSnow(const Canvas& canvas, float time, float alpha = 1.0f)
+	{
+		using namespace ui::tokens;
+		const bool light = Lightness(kText) < 0.5f;
+		for (int i = 0; i < ps5festive::kFlakes; i++)
+		{
+			const ps5festive::Flake flake = ps5festive::FlakeAt(i, time);
+			const float r = (flake.crystal ? flake.size * 0.25f : flake.size / 2) * canvas.scale;
+			const ImVec2 at = canvas.At(flake.x, flake.y);
+			if (light)
+				canvas.draw->AddCircleFilled(at, r + 1.5f * canvas.scale, Fade(kSnowShade, flake.alpha * 0.7f * alpha), 12);
+			canvas.draw->AddCircleFilled(at, r, Fade(kSnow, (light ? 1.0f : flake.alpha) * alpha), 12);
+		}
 	}
 }

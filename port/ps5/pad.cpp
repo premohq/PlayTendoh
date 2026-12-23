@@ -77,6 +77,7 @@ namespace ps5pad
 		std::mutex s_mutex;
 		std::array<Slot, kMaxPlayers> s_slots;
 		bool s_initialized = false;
+		bool s_shutDown = false; // the controllers are a core's (retro/porpoise_core.h) until Init again
 		std::atomic<bool> s_vibrationEnabled{true};
 		std::atomic<Shortcut> s_pendingShortcut{Shortcut::None};
 		std::array<std::atomic<bool>, kMaxPlayers> s_touchpadButton{};
@@ -127,15 +128,19 @@ namespace ps5pad
 	bool Init()
 	{
 		std::lock_guard lock(s_mutex);
-		if (s_initialized)
+		if (s_initialized && !s_shutDown)
 			return s_slots[0].handle >= 0;
-		sceUserServiceInitialize(nullptr);
-		if (scePadInit() < 0)
+		if (!s_initialized)
 		{
-			ps5log::Line("[pad] scePadInit failed");
-			return false;
+			sceUserServiceInitialize(nullptr);
+			if (scePadInit() < 0)
+			{
+				ps5log::Line("[pad] scePadInit failed");
+				return false;
+			}
+			s_initialized = true;
 		}
-		s_initialized = true;
+		s_shutDown = false;
 		int32_t user = -1;
 		if (sceUserServiceGetForegroundUser(&user) < 0 || user < 0)
 			sceUserServiceGetInitialUser(&user);
@@ -149,12 +154,13 @@ namespace ps5pad
 		std::lock_guard lock(s_mutex);
 		for (int player = 0; player < kMaxPlayers; player++)
 			CloseSlot(player);
+		s_shutDown = true;
 	}
 
 	void Rescan()
 	{
 		std::lock_guard lock(s_mutex);
-		if (!s_initialized)
+		if (!s_initialized || s_shutDown)
 			return;
 		LoginUserIdList list;
 		std::fill(std::begin(list.userId), std::end(list.userId), -1);

@@ -8,7 +8,7 @@
 # PREVIEW_FIRST=1 starts it as on a first start, PREVIEW_CONSOLE=1 with a console's drives and /data to find
 # games in (tools/launcher-preview/make-console.py), PREVIEW_REMOTE=1 with the remote touch screen on,
 # PREVIEW_UPDATE=1 with a newer release found, PREVIEW_NO_DATA=1 with /data out of reach,
-# PREVIEW_LAYOUT=1 in Orbit, PREVIEW_PRERELEASE=C as pre-release C (its watermark), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
+# PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more games on every side: more than a page of Wii U games, a row of Switch games), PREVIEW_PRERELEASE=C as pre-release C (its watermark), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_FOLDERS=1 with the one folder offered, PREVIEW_FESTIVE=1 in Christmas mode (off without it, whatever the day), PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
 # qps, tools/lang.py pseudo's longer text) in that language, PREVIEW_SYSTEM_LANGUAGE=4 with the PS5 set to
 # its language number.
 #
@@ -73,6 +73,71 @@ for game in "Super Mario Odyssey [0100000000010000][v0].nsp" "The Legend of Zeld
     : >"$roms/$game"
 done
 : >"$out/eden/keys/prod.keys"
+# PREVIEW_MORE_GAMES: more Switch games than a row shows, and Switch 2 games as .nup files (roms/ is kept
+# between runs: they are taken away again without it)
+for game in "Splatoon 3.nsp" "Super Smash Bros. Ultimate.xci" "Pikmin 4.nsp" "Kirby and the Forgotten Land.nsp" \
+    "Xenoblade Chronicles 3.xci" "Fire Emblem Engage.nsp" "Luigi's Mansion 3.nsp"; do
+    if [[ -n ${PREVIEW_MORE_GAMES:-} ]]; then : >"$roms/$game"; else rm -f "$roms/$game"; fi
+done
+if [[ -n ${PREVIEW_MORE_GAMES:-} ]]; then
+    mkdir -p "$games/switch2"
+    for game in "Mario Kart World" "Donkey Kong Bananza" "Kirby Air Riders" "Drag x Drive" "Hyrule Warriors Age of Imprisonment" \
+        "Metroid Prime 4 Beyond" "Mario Tennis Fever"; do
+        : >"$games/switch2/$game.nup"
+    done
+    # and a few games on each of the other sides, in their folders (the GameCube's and the Wii's with a
+    # disc's head, its ID and its magic word, as the console's scan reads them)
+    python3 -B - "$games" <<'PY'
+import os, sys
+root = sys.argv[1]
+games = {
+    "n64": ["Super Mario 64 (USA).z64", "The Legend of Zelda - Ocarina of Time (USA).z64", "Mario Kart 64 (USA).z64", "Star Fox 64 (USA).z64",
+            "Paper Mario (USA).z64", "Banjo-Kazooie (USA).z64", "Kirby 64 - The Crystal Shards (USA).z64"],
+    "ique": ["Super Mario 64 (China).z64", "The Legend of Zelda - Ocarina of Time (China).z64", "Star Fox 64 (China).z64", "Dr. Mario 64 (China).z64"],
+    "n64dd": ["F-Zero X - Expansion Kit (Japan).ndd", "Mario Artist - Paint Studio (Japan).ndd", "Doshin the Giant (Japan).ndd", "SimCity 64 (Japan).ndd"],
+    "nes": ["Super Mario Bros. (World).nes", "The Legend of Zelda (USA).nes", "Metroid (USA).nes", "Kirby's Adventure (USA).nes",
+            "Punch-Out!! (USA).nes", "Excitebike (World).nes"],
+    "snes": ["Super Mario World (USA).sfc", "Super Metroid (USA).sfc", "The Legend of Zelda - A Link to the Past (USA).sfc",
+             "Donkey Kong Country (USA).sfc", "EarthBound (USA).sfc", "Super Mario Kart (USA).sfc"],
+    "gb": ["Tetris (World).gb", "Super Mario Land (World).gb", "Kirby's Dream Land (USA, Europe).gb", "The Legend of Zelda - Link's Awakening (USA).gb",
+           "Metroid II - Return of Samus (World).gb"],
+    "gbc": ["The Legend of Zelda - Oracle of Ages (USA).gbc", "Super Mario Bros. Deluxe (USA).gbc", "Wario Land 3 (World).gbc",
+            "Pokemon Pinball (USA).gbc", "Kirby Tilt 'n' Tumble (USA).gbc"],
+    "gba": ["Metroid - Zero Mission (USA).gba", "Mario Kart - Super Circuit (USA).gba"],
+    "vb": ["Mario's Tennis (Japan, USA).vb", "Wario Land (Japan, USA).vb", "Teleroboxer (Japan, USA).vb", "Galactic Pinball (Japan, USA).vb",
+           "Red Alarm (USA).vb"],
+    "pokemini": ["Pokemon Party mini (Europe).min", "Pokemon Pinball mini (USA).min", "Pokemon Puzzle Collection (Europe).min", "Pokemon Zany Cards (Europe).min"],
+    "fds": ["Zelda no Densetsu (Japan).fds", "Metroid (Japan).fds", "Super Mario Bros. 2 (Japan).fds", "Doki Doki Panic (Japan).fds", "Kid Icarus (Japan).fds"],
+    "sgb": ["Donkey Kong (World).gb", "Kirby's Dream Land 2 (USA, Europe).gb", "Space Invaders (USA).gb", "Mario's Picross (USA, Europe).gb"],
+    "gw": ["Ball (World).mgw", "Fire (World).mgw", "Octopus (World).mgw", "Donkey Kong (World).mgw", "Oil Panic (World).mgw"],
+    "satellaview": ["BS Zelda no Densetsu (Japan).bs", "BS F-Zero Grand Prix (Japan).bs", "Satella Walker (Japan).bs", "BS Super Mario USA (Japan).bs"],
+    "vs": ["VS. Super Mario Bros. (World).nes", "VS. Excitebike (World).nes", "VS. Duck Hunt (World).nes", "VS. Balloon Fight (World).nes",
+           "VS. Tennis (World).nes"],
+}
+for side, names in games.items():
+    os.makedirs(os.path.join(root, side), exist_ok=True)
+    for name in names:
+        open(os.path.join(root, side, name), "wb").close()
+def disc(path, ident, wii):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    head = bytearray(0x400)
+    if wii:
+        head[0:4] = b"WBFS"
+        head[0x200:0x206] = ident.encode()
+        head[0x218:0x21c] = bytes.fromhex("5d1c9ea3")
+    else:
+        head[0:6] = ident.encode()
+        head[0x1c:0x20] = bytes.fromhex("c2339f3d")
+    open(path, "wb").write(head)
+for name, ident in (("Super Mario Sunshine", "GMSE01"), ("The Legend of Zelda The Wind Waker", "GZLE01"), ("Metroid Prime", "GM8E01"),
+                    ("Pikmin", "GPIE01"), ("Luigi's Mansion", "GLME01"), ("F-Zero GX", "GFZE01")):
+    disc(os.path.join(root, "gamecube", f"{name} [{ident}].iso"), ident, False)
+for name, ident in (("Super Mario Galaxy", "RMGE01"), ("Wii Sports Resort", "RZTE01"), ("New Super Mario Bros. Wii", "SMNE01"),
+                    ("The Legend of Zelda Skyward Sword", "SOUE01"), ("Donkey Kong Country Returns", "SF8E01"), ("Kirby's Return to Dream Land", "SUKE01"),
+                    ("Xenoblade Chronicles", "SX4E01"), ("Metroid Prime 3 Corruption", "RM3E01"), ("Punch-Out!!", "R5PE01"), ("Wii Fit", "RFNE01")):
+    disc(os.path.join(root, "wii", f"{name} [{ident}]", f"{ident}.wbfs"), ident, True)
+PY
+fi
 # a Switch 2 game for the Switch 2 side (its settings pages), a folder with exefs/main, its npdm with a
 # Switch 2 title's ACID (0x300 bytes in, port/eden/exefs.h) and romfs/
 python3 -B - "$games/switch2/A Switch 2 game" <<'PY'
@@ -148,7 +213,7 @@ if [[ $(cat "$out/obj/flags" 2>/dev/null) != "${flags[*]}" ]]; then
 fi
 sources=(tools/launcher-preview/shell.cpp tools/launcher-preview/console.cpp
     port/frontend/shell/hub.cpp port/frontend/shell/installs.cpp port/frontend/shell/library.cpp port/frontend/shell/pages.cpp
-    port/frontend/shell/settings.cpp port/frontend/shell/consoles.cpp port/frontend/shell/orbit.cpp port/frontend/shell/timeline.cpp port/frontend/shell/launch.cpp port/frontend/shell/porpoise_rows.cpp port/frontend/shell/switch_extras.cpp port/frontend/shell/setup.cpp port/frontend/shell/discover.cpp port/frontend/shell/shares.cpp port/frontend/shell/shell.cpp port/frontend/shell/welcome.cpp port/frontend/shell/firststart.cpp port/frontend/shell/reports.cpp port/frontend/shell/whatsnew.cpp port/frontend/shell/widgets.cpp port/frontend/shell/cheat_rows.cpp
+    port/frontend/shell/settings.cpp port/frontend/shell/settings_across.cpp port/frontend/shell/consoles.cpp port/frontend/shell/orbit.cpp port/frontend/shell/console_menus.cpp port/frontend/shell/festive.cpp port/frontend/shell/timeline.cpp port/frontend/shell/launch.cpp port/frontend/shell/porpoise_rows.cpp port/frontend/shell/switch_extras.cpp port/frontend/shell/setup.cpp port/frontend/shell/discover.cpp port/frontend/shell/shares.cpp port/frontend/shell/shell.cpp port/frontend/shell/welcome.cpp port/frontend/shell/firststart.cpp port/frontend/shell/whatsnew.cpp port/frontend/shell/widgets.cpp port/frontend/shell/cheat_rows.cpp
     port/ui/canvas.cpp port/ui/feedback.cpp port/ui/gfx.cpp port/ui/images.cpp port/ui/input.cpp port/ui/qr.cpp port/ui/text.cpp port/ui/theme.cpp
     port/ui/vkfn.cpp port/app/catalog.cpp port/app/cheats.cpp port/app/reports.cpp port/app/prerelease.cpp port/app/saves.cpp port/app/reorganize.cpp port/app/folders.cpp port/app/discovery.cpp port/app/gameinfo.cpp port/app/lang.cpp port/app/compatibility.cpp port/app/keyboard.cpp port/frontend/actions.cpp
     port/frontend/settings.cpp port/azahar/library.cpp port/azahar/controls.cpp port/azahar/unavailable.cpp

@@ -21,7 +21,8 @@ def paths_for(kind):
     if kind == 'porpoise':
         return ['src/porpoise_main.cpp', 'src/porpoise_paths.hpp', 'src/porpoise_vk.cpp', 'tools/build-porpoise.sh']
     if kind in ('mupen64plus', 'fceumm'):
-        paths = ['ps5/coreorbis/main-boot.cpp', 'ps5/coreorbis/orbis-shims/ProsperoJailbreak.h']
+        paths = ['ps5/coreorbis/main-boot.cpp', 'ps5/coreorbis/orbis-shims/ProsperoJailbreak.h',
+                 'ps5/coreorbis/orbis-shims/ProsperoVideo.cpp', 'ps5/Makefile']
         if kind == 'mupen64plus':
             paths += ['ps5/frontend/fe_update.cpp']
         return paths + ['ps5/Makefile', 'ps5/coreorbis/orbis-shims/ProsperoVideo.cpp']
@@ -67,7 +68,7 @@ def check(sources=None, systems=None):
                 assert 'ecam_bridge::request.valid ? ecam_bridge::request.rom' in main
                 assert '9136' in (target / paths[1]).read_text() if kind == 'mupen64plus' else '9137' in (target / paths[1]).read_text()
                 if kind == 'mupen64plus':
-                    assert 'return {}; // ECAM bundle: standalone self-updater disabled.' in (target / paths[2]).read_text()
+                    assert 'return {}; // ECAM bundle: standalone self-updater disabled.' in (target / 'ps5/frontend/fe_update.cpp').read_text()
             else:
                 ast.parse((target / paths[2]).read_text())
                 assert '_LAPY_BASELINE' not in (target / paths[2]).read_text()

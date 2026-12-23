@@ -82,8 +82,6 @@ namespace ps5shell
 		Artic,
 		Updates, // Updates and DLC (6.12)
 		Shares,	 // Network shares (6.14)
-		Layout,	 // Make it yours' first step: Classic or Orbit (orbit.cpp)
-		Reports, // Make it yours' second: whether to send reports to the project, asked once (reports.cpp)
 		Timeline, // every console's games on one shelf, oldest to newest (timeline.cpp)
 		Start,	  // the first start's setup, one question a screen (firststart.cpp)
 	};
@@ -111,8 +109,9 @@ namespace ps5shell
 
 	struct Hint
 	{
-		Icon icon;
+		Icon icon; // R1 and R2 stand for their pairs, L1 R1 and L2 R2
 		std::string text;
+		const char* key = nullptr; // a key with no glyph of its own (R3): its name on a chip, in place of the icon
 	};
 
 	// A row of Settings, or of a page's list
@@ -153,6 +152,13 @@ namespace ps5shell
 	// its icon (RetroArch's, port/ui/consoles) in body, its colour, once it is on the GPU; else drawn in a
 	// few rounded shapes, cut its screens and buttons, second the Switch's other Joy-Con and the Game Boy's
 	// screen (consoles.cpp)
+	// what a side's games came on: how tall its slot is, and the thing drawn in it, for a width of 1 (timeline.cpp)
+	struct MediaShape
+	{
+		float slot, body;
+	};
+	MediaShape MediaShapeOf(System side);
+
 	// the Timeline's mark in the console lists (consoles.cpp): its ruler's line, and a console's dot on each of three stems
 	void DrawTimelineMark(Canvas& canvas, float cx, float cy, float s, uint32_t body, const uint32_t dots[3]);
 	void DrawConsole(Canvas& canvas, System side, float cx, float cy, float s, uint32_t body, uint32_t cut, uint32_t second,
@@ -192,7 +198,10 @@ namespace ps5shell
 		float DrawWordmark(Canvas& canvas, float x, float centreY, float height, uint32_t colour); // the logo's name; its width
 		void DrawBareConsole(Canvas& canvas, System side, const Box& box, float open); // a side's in the bar's carousel: its controller (consoles.cpp)
 		const ui::Picture* ConsoleIcon(System side, float size); // its icon at about size wide, once on the GPU (consoles.cpp)
-		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints);
+		void DrawFestive(Canvas& canvas); // Christmas mode's snow and lights, behind the screen (festive.cpp)
+		void DrawSnowBank(Canvas& canvas); // and what has settled, over it
+		void DrawHat(Canvas& canvas, float x, float y, float size, float tilt); // and a hat, its brim's middle at x, y
+		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink = 0); // ink: a ground of the screen's own's
 		void DrawOverlays(Canvas& canvas);
 		std::vector<Hint> Hints() const;
 
@@ -394,6 +403,7 @@ namespace ps5shell
 		// hairline, a chip's ground); what is drawn on a picture stays white instead
 		uint32_t Wash(float alpha) const;
 		void Focus(const Box& box, float radius, uint32_t glow = 0);
+		void DrawLens(Canvas& canvas, const Box& box, float radius); // its look, where it is; a menu over the screen draws its own
 		void DrawFocusRing(Canvas& canvas);
 		// how far a part is into its focused look, 0 to 1, gliding as the focus comes and goes, so what grows
 		// or lifts with the focus does not jump (widgets.cpp); key: what the part is, the same every frame
@@ -451,27 +461,38 @@ namespace ps5shell
 		bool BarUpdate(const ui::Press& press);
 		void FocusBar();
 
-		// The Library's layout (Settings > Launcher > Layout): Classic's, or Orbit's dial (orbit.cpp)
+		// The Library's layout (Settings > Launcher > Layout): Classic's, Orbit's dial (orbit.cpp), or Console's
+		// (console_menus.cpp), each side as its console's own menu, or (one that had none) a shelf of what its games came on
 		bool Orbit() const { return m_settings.ui.layout == 1; }
-		void LayoutOpen(std::function<void()> then); // asked once; then goes on
-		void LayoutUpdate(const ui::Press& press);
-		void LayoutDraw(Canvas& canvas);
+		// the layout question's cards (the first start's): the layouts by their values, then EmulationStation,
+		// the other launcher
+		static constexpr int kLayoutConsole = 2, kLayoutEsde = 3;
+		bool ConsoleMenu() const; // the Console layout, on a side drawn in its console's style (every side has one)
+		void ConsoleMenuDraw(Canvas& canvas);
+		bool ConsoleMenuUpdate(const ui::Press& press);		 // true: it took the press
+		void ConsolePagesDraw(Canvas& canvas, float scroll);	 // the Wii U's pages of tiles and its dock
+		void ConsoleChannelsDraw(Canvas& canvas, float scroll); // the Wii's pages of channels and its clock bar
+		void ConsoleRowDraw(Canvas& canvas, float scroll);		 // the Switches' and the iQue's row of tiles
+		void ConsoleScreensDraw(Canvas& canvas, float scroll);	 // the 3DS's and the DS's two screens
+		void ConsoleDiscsDraw(Canvas& canvas, float scroll);	 // the GameCube's discs
+		void ConsoleShelfDraw(Canvas& canvas, float scroll);	 // the others': what their games came on, on a shelf
+		void ConsoleBody(Canvas& canvas, bool cabinet, int tile, const Box& box); // the VS. System's cabinet, or the Satellaview's building
+		void ConsoleArt(Canvas& canvas, int tile, const Box& art, float radius, bool round = false); // a game's picture, in any of them
+		uint64_t ConsoleTileKey(int tile) const;	// and its focus's key
+		std::string ConsoleFocusName() const;	// what has the focus, named: a game, a tool
+		void ConsoleNameOver(Canvas& canvas, const std::string& words, const Box& over, float alpha, float size = 32); // in the side's colour
+		void ConsoleToolsDraw(Canvas& canvas, bool named); // the dock's buttons, where the menu has them
+		void OpenSort(); // the Library's orders, then Surprise me (and its collections, where it has no filter row)
+		// the layouts' pictures, on the layout question's cards (orbit.cpp)
 		void LayoutClassicPreview(Canvas& canvas, const Box& box);
-		// Reports to the project (app/reports.h): asked once, then Settings > Online
-		void ReportsOpen(std::function<void()> then);
-		// the reports question, never answered yet, then then: before a start's Setup check
-		void ReportsAskThen(std::function<void()> then);
-		void ReportsUpdate(const ui::Press& press);
-		void ReportsDraw(Canvas& canvas);
-		void ReportsAnswer(bool yes);
-		void ReportBegin(const ps5emu::Game& game); // a game starts: noted for its report
 		void LayoutOrbitPreview(Canvas& canvas, const Box& box);
+		void LayoutConsolePreview(Canvas& canvas, const Box& box);
 		void LayoutEsdePreview(Canvas& canvas, const Box& box);
-		float m_layoutShown = 0; // the cards of the setup's launcher question, turning to the focused one
+		void ReportBegin(const ps5emu::Game& game); // a game starts: noted for its report (app/reports.h)
 		void OrbitDraw(Canvas& canvas);
 		bool OrbitUpdate(const ui::Press& press); // true: it took the press
 		void OrbitHomeOpen(bool home);
-		void OrbitHintsDraw(Canvas& canvas, bool state);
+		std::vector<Hint> OrbitHints(bool state) const; // with the keys its dial has
 		void DrawOrbitBackdrop(Canvas& canvas, float pictureMix);
 		void DrawDial(Canvas& canvas); // consoles.cpp: the mark as the menu, turned by L1 and R1
 		// a game of any side, as the catalogue has it: made and drawn as its own side's
@@ -501,6 +522,12 @@ namespace ps5shell
 		void TimelineStopDraw(Canvas& canvas);
 		void TimelineStopColours(uint32_t dots[3]) const; // its mark's three dots: the consoles' colours it shows
 		void TimelineMedia(); // the real discs' and cards' pictures, looked for again as they arrive
+		// What a game came on, on the Timeline's shelves and the Console layout's: the real thing's picture (GameTDB's
+		// disc or card, LaunchBox's cartridge; empty until it has come), the box it takes of a slot as wide and tall as
+		// MediaShapeOf says, and it drawn there (its body under its box art, without a picture); radius: its corner's
+		const std::string& RealMedia(System side, const Game& game);
+		Box MediaBox(System side, const Box& slot, const std::string& real, const ui::Picture** picture = nullptr);
+		Box DrawMedia(Canvas& canvas, System side, Game& game, const Box& slot, const std::string& real, bool words, uint32_t ground, float& radius);
 		// A game's manual as Nintendo keeps it online (ps5gameinfo::FindManual), the Timeline's label's and the
 		// Game hub's QR code; empty when it has none. And that code drawn on its white card
 		std::string ManualOf(System side, const Game& game);
@@ -525,6 +552,13 @@ namespace ps5shell
 			Ready,
 		};
 		void StartOpen(bool fromSettings);
+		// the first start's questions a console that started before them never answered (which layout,
+		// whether to send reports to the project), asked once, on its screens; then goes on (at once when
+		// there are none)
+		bool StartUnasked() const;
+		void StartAsk(std::function<void()> then, bool layout = true); // layout: which layout, too; else the reports only
+		bool ReportsUnasked() const; // whether to send reports (app/reports.h): never answered, by a build with an intake
+		void StartShow();
 		void StartReturn(); // the first start opened again, left or done: back where it was opened from
 		void StartUpdate(const ui::Press& press);
 		void StartDraw(Canvas& canvas);
@@ -551,6 +585,8 @@ namespace ps5shell
 		std::vector<ps5discover::File> m_startFiles;
 		bool m_startForward = true;		 // the step came from the left (back) or the right
 		bool m_startFromSettings = false; // opened again, from Settings > Diagnostics or the Setup check: back there when done
+		std::function<void()> m_startThen; // StartAsk: its questions only, then this
+		bool m_startAskLayout = false, m_startAskReports = false;
 		bool m_startFromCheck = false;	  // from the Setup check (Square), which goes back where it was opened from
 		// the Settings row a page of its own was opened from (Game files' folder, updates and mods, network shares,
 		// Artic Base, the Setup check): back on it, not on the page's first row (Show, SettingsOpen)
@@ -623,6 +659,13 @@ namespace ps5shell
 		void SettingsOpen(const std::string& page, bool onRows = false, int row = 0);
 		void SettingsUpdate(const ui::Press& press, const ui::Actions& actions);
 		void SettingsDraw(Canvas& canvas);
+		// Settings across (settings_across.cpp), unless Settings > Launcher > Classic Settings is on: the pages
+		// side by side, the open page's rows in a column crossing them, a row's values in a list beside it
+		void AcrossUpdate(const ui::Press& press, const ui::Actions& actions);
+		void AcrossDraw(Canvas& canvas);
+		std::vector<Hint> AcrossHints(const std::string& tabs, const std::string& other) const;
+		void AcrossStep(const Row& row, int step, bool repeat); // a step in a row's list of values
+		void AcrossList(Canvas& canvas, const Row& row, const Box& panel);
 		Box SettingsDialog() const { return {200, 136, 1520, 820}; } // over the Library, on every side and theme (6.5)
 		std::vector<SettingsPage> SettingsPages() const; // the side's then Playtendeux's (or the game's, in game settings)
 		std::vector<SettingsPage> SidePages() const;	 // the side's own: its emulator's, its files, its accounts, its box art
@@ -968,18 +1011,20 @@ namespace ps5shell
 		std::string m_wordmark; // the logo's name: Play, a white shape to tint (port/ui/wordmark.png)
 		std::string m_wordmarkColour; // and tendeux in its own colours, drawn beside it (wordmark-colour.png)
 		std::string m_consoleIcons; // the consoles' icons' folder (port/ui/consoles)
-		// the layout's question, and Orbit
-		std::function<void()> m_layoutThen;
-		int m_layoutFocus = 0;
 		int m_esdeState = 0; // ES-DE's download's state last frame (app/esde_get.h), to say how it ended
-		bool m_layoutAskEsde = false; // ES-DE's card pressed once, where the app hasn't got it: its size shown, Cross again downloads
-		std::function<void()> m_reportsThen;
-		int m_reportsFocus = 1; // 0: Not now, 1: Yes
+		// Orbit
 		bool m_orbitHome = false;	   // on the dial's middle: the games played last, on every side
 		float m_dialTurn = -1;		   // the dial's turn, in sides (-1: not drawn yet)
 		ui::Spring m_orbitRail;		   // the row of games, slid as far as its focus needs
 		std::vector<SideGame> m_homeGames;
 		int m_homeIndex = 0;
+		// the Console layout's menu: the dock's button in focus (-1: a game's tile has it), how far it is
+		// scrolled (the Wii U's page, the Switch's first tile in view), gliding to the focused tile, and the side
+		// it was drawn for last (a side opened is shown where it was at once)
+		int m_consoleDock = -1;
+		ui::Spring m_consoleScroll;
+		int m_consoleSide = -1;
+		uint64_t m_consoleFrame = 0; // the frame it was drawn last
 		// the Timeline: a shelf for each side shown, by the year its console came out
 		struct TimelineShelf
 		{
@@ -997,7 +1042,17 @@ namespace ps5shell
 		int m_shelfAt = 0, m_shelfGame = 0;
 		ui::Spring m_shelfScroll;
 		ui::Spring m_rulerAt;		   // the ruler's pointer, gliding to the year of the game in focus
+		ui::Spring m_lampAt;		   // the lamp over the shelf, gliding to the piece in focus
 		uint32_t m_mediaArrivals = 0; // ps5boxart::MediaArrivals, last looked at
+		// a game's real thing (RealMedia), by its file: its name where its picture is, the picture once here, the arrivals
+		// it was looked for at (0: not yet), and whether it has been asked for
+		struct GameMedia
+		{
+			std::string name, path;
+			uint32_t looked = 0;
+			bool asked = false;
+		};
+		std::unordered_map<std::string, GameMedia> m_gameMedia;
 		uint64_t m_timelineKey = 0;   // what the shelves were made from (TimelineBuild): made again when it changes
 		double m_insertAt = 0;		   // when Cross put the game in the slot (0: not yet)
 		int m_timelineZone = 1;		   // where its focus is: the ruler (0), the shelf (1), what is under it (2)
@@ -1030,6 +1085,15 @@ namespace ps5shell
 		ui::Spring m_railBlob, m_rowBlob; // Settings' liquid highlights: the page open, the row focused
 		ui::Spring m_rowsScroll; // Settings' rows, gliding to keep the focus in sight
 		std::string m_rowsScrollPage; // the page they were on: a new one starts at its top
+		// Settings across: the pages gliding along, the column gliding to its focus and sliding in with a new
+		// page, a list of values gliding to its own; whether a row's values are open beside it; the side, page
+		// (and › page) the column shows, how deep, and from which page
+		ui::Spring m_acrossPage, m_acrossRow, m_acrossDepth, m_acrossList;
+		bool m_acrossOpen = false;
+		std::string m_acrossShown;
+		int m_acrossLevel = 0, m_acrossPageWas = 0;
+		std::string m_acrossCross; // the focused row's Cross, in a word, for the hints
+		bool m_acrossHold = false; // and whether it is held
 		std::string m_diagnosticsDone[3]; // Diagnostics' rows: the logs, Cemu's caches, Azahar's
 		std::string m_unpackedDone;	 // Diagnostics: what clearing the unpacked games did
 		uint64_t m_unpackedBytes = 0; // their size, looked at now and then

@@ -12,6 +12,7 @@
 #include <mutex>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -156,5 +157,22 @@ namespace ps5reshade
 		// the frames before it is compiled are shown as they are
 		if (s.current && s.currentKey == key)
 			s.current->Record(picture.commands, picture.image, picture.layout);
+	}
+
+	void End()
+	{
+		for (;;)
+		{
+			{
+				std::lock_guard lock(s.mutex);
+				if (!s.building)
+					break;
+			}
+			std::this_thread::sleep_for(std::chrono::milliseconds(5));
+		}
+		s.retired.clear();
+		s.current.reset();
+		s.ready.reset();
+		s.triedAny = false; // compiled again for another game
 	}
 }

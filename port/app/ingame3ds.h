@@ -17,6 +17,7 @@
 #include <vulkan/vulkan.h>
 
 #include "lang.h"
+#include "menu_design.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -112,7 +113,10 @@ namespace ps5ingame3ds
 		const std::string& system = "", uint32_t colour = 0x5aa9ff);
 	// The menu's top, once: GameTDB's facts on a line ("Nintendo  /  2015"), and the TGA of the
 	// game's box art or icon (empty: none).
-	void SetGame(const std::string& details, const std::string& coverPath);
+	// A libretro game's cartridge too, its picture's name at the LaunchBox Games Database (ps5gameinfo::FindCart; empty:
+	// none), and what its console's own menu was like: the Console design's (menu_design.h).
+	void SetGame(const std::string& details, const std::string& coverPath, const std::string& cartridge = "",
+		ps5menu::Machine machine = ps5menu::Machine::Slot);
 	// The loading screen (loading_screen.h, every side's), for a 3DS game: while Azahar makes the game's
 	// cached shaders ready before its first step, port/azahar/core.cpp presents a frame now and then
 	// and the screen is drawn in it, saying what Azahar is doing, done of of (of 0: not counted).

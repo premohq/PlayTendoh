@@ -18,6 +18,7 @@
 #include "../ps5/display.h"
 #include "../ps5/kernel.h"
 #include "../ps5/log.h"
+#include "../ps5/memory_free.h"
 #include "../ps5/pad.h"
 
 #include "audio/IAudioAPI.h"
@@ -55,6 +56,14 @@ namespace
 	using ps5lang::TrF;
 	using ps5lang::TrMark;
 	using ps5lang::TrP;
+
+	// the Wii U's sky in the launcher's theme, as the menus draw it (menu_canvas.h)
+	const ps5menu::Palette& Colours()
+	{
+		static ps5menu::Palette colours;
+		colours = ps5menu::Themed(ui::tokens::kWiiu, ui::tokens::kWiiuInk);
+		return colours;
+	}
 
 	std::atomic<bool> s_menuOpen{false};
 	std::atomic<uint64_t> s_menuOpenedAt{0}; // sceKernelGetProcessTime
@@ -684,7 +693,7 @@ namespace
 		loading.cover = {s_cover, s_coverWidth, s_coverHeight};
 		loading.blur = s_blur;
 		loading.wordmark = s_wordmark;
-		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kBlue, fonts, loading,
+		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kBlue, fonts, loading, // (dark on every theme)
 			(sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
 	}
 
@@ -696,7 +705,7 @@ namespace
 		if (s_menuFresh.exchange(false))
 		{
 			// opened: on its first row, every category closed, the shortcut's buttons not counted
-			s_side.Reset();
+			s_side.Reset(ps5menu::Machine::WiiU);
 			s_buttonsMenu.Reset();
 			FindAmiibo();
 			ps5emu::RequestGraphicPackList(); // the main thread lists them for the menu
@@ -742,7 +751,7 @@ namespace
 			Act(action);
 		ImGuiIO& io = ImGui::GetIO();
 		const ImVec2 origin{(io.DisplaySize.x - 1920.0f * scale) * 0.5f, (io.DisplaySize.y - 1080.0f * scale) * 0.5f};
-		const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, ps5menu::Shown(ps5menu::kBlue)};
+		const Canvas canvas{ImGui::GetForegroundDrawList(), scale, origin, Colours()};
 		ps5menu::Header header;
 		header.system = "Wii U";
 		// tr: the in-game menu's badge: the game goes on behind the menu (Cemu cannot pause it)
@@ -756,10 +765,11 @@ namespace
 		header.coverWidth = (float)s_coverWidth;
 		header.coverHeight = (float)s_coverHeight;
 		header.pad = s_pad;
+		header.beside = ps5menu::RemoteCardShown(s_side);
 		header.wordmark = s_wordmark;
 		s_side.Draw(canvas, fonts, header, MenuRows(), Tiles(),
 			{{"cross", Tr("Choose")}, {"leftright", Tr("Change")}, {"circle", s_side.Open().empty() ? Tr("Back to the game") : Tr("Back")}});
-		ps5menu::DrawRemoteCard(canvas, fonts, s_side.Focus());
+		ps5menu::DrawRemoteCard(canvas, fonts, s_side);
 	}
 }
 
@@ -1066,7 +1076,7 @@ bool PS5Cemu_DrawKeyboard(std::u16string& text, sint32 maxLength, bool counted, 
 	ps5menu::KeyboardAsk ask;
 	ask.maxLength = std::max(maxLength, 0);
 	ask.counted = counted;
-	const int button = s_keyboard.Draw("Playtendeux##KeyboardWiiU", scale, fonts, ps5menu::kBlue, ask, s_pressed, s_buttons);
+	const int button = s_keyboard.Draw("Playtendeux##KeyboardWiiU", scale, fonts, Colours(), ask, s_pressed, s_buttons);
 	text = ps5keyboard::ToUtf16(s_keyboard.typed);
 	s_keyboardText = text;
 	return button >= 0;
@@ -1106,7 +1116,10 @@ void PS5Cemu_RenderOverlay()
 	{
 		const uint64_t now = sceKernelGetProcessTime();
 		if (!s_fadeFrom)
+		{
 			s_fadeFrom = now;
+			ps5memory::LogFirstFrame("cemu");
+		}
 		if (const float since = (now - s_fadeFrom) / 1e6f; since < ps5menu::kLoadingFade)
 			DrawLoading(ps5menu::StartingStep(), -1, ps5menu::LoadingFadeAlpha(since));
 		else

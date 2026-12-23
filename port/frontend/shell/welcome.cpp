@@ -5,7 +5,6 @@
 // setup instead (firststart.cpp).
 
 #include "shell_internal.h"
-#include "../../app/reports.h"
 #include "../../app/updates.h"
 #include "../../azahar/controls.h"
 #include "../../ps5/pad.h"
@@ -31,24 +30,12 @@ namespace ps5shell
 		m_welcomeScroll = 0;
 		m_onBar = false;
 		m_message.clear();
-		Show(ScreenId::Welcome);
-		m_screenAt = m_now;
-		// its first steps, once each, for a console that never had them: which layout, then whether to send
-		// reports (6.0)
-		auto back = [this] {
+		// first, once each, the first start's questions a console that never had them (which layout, whether
+		// to send reports: 6.0), on the first start's screens
+		StartAsk([this] {
 			Show(ScreenId::Welcome);
 			m_screenAt = m_now;
-		};
-		auto reports = [this, back] {
-			if (ps5reports::Available() && ps5reports::Unanswered(m_settings.ui.reports, m_settings.ui.reportsAsked, m_settings.ui.reportsAskedPrerelease))
-				ReportsOpen(back);
-			else
-				back();
-		};
-		if (!m_settings.ui.layoutChosen)
-			LayoutOpen(reports);
-		else if (ps5reports::Available() && ps5reports::Unanswered(m_settings.ui.reports, m_settings.ui.reportsAsked, m_settings.ui.reportsAskedPrerelease))
-			ReportsOpen(back);
+		});
 	}
 
 	std::vector<Row> Shell::WelcomeRows()
@@ -188,8 +175,8 @@ namespace ps5shell
 		// what this is
 		canvas.PushAlpha(Enter(0));
 		canvas.Text(Style(kOverlineStyle), kSafeX, 92, TrF("Playtendeux {0}", ps5update::Readable(PS5CEMU_VERSION)), Secondary(), 1100, 1);
-		canvas.Text(Style({56, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("New in this version"), kText, 1100, 1);
-		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 206, Tr("A few new options to set up. They're also in Settings."), Secondary(), 1100, 1);
+		canvas.Text(Style({44, ui::Weight::Bold, 1.1f, -0.8f}), kSafeX, 122, Tr("New in this version"), kText, 1100, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.3f}), kSafeX, 194, Tr("A few new options to set up. They're also in Settings."), Secondary(), 1100, 1);
 		canvas.PopAlpha();
 
 		// the rows: those past the screen's foot scroll with the focus
@@ -215,9 +202,9 @@ namespace ps5shell
 		// Triangle)
 		const Row& row = rows[m_welcomeRow];
 		const float inner = kAsideWidth - 2 * kAsidePad;
-		const ui::TextBlock heading = m_fonts.Layout(Style({30, ui::Weight::SemiBold, 1.2f}), row.label, inner, 2);
+		const ui::TextBlock heading = m_fonts.Layout(Style({32, ui::Weight::SemiBold, 1.2f}), row.label, inner, 2);
 		const float top = kListTop + 10;
-		const ui::TextStyle aboutStyle = Style({21, ui::Weight::Regular, 1.55f});
+		const ui::TextStyle aboutStyle = Style({20, ui::Weight::Regular, 1.55f});
 		const float aboutRoom = kListBottom - top - (kAsidePad + 18 + 10 + heading.height + 14 + kAsidePad);
 		const int aboutLines = std::clamp((int)(aboutRoom / (aboutStyle.size * aboutStyle.lineHeight)), 1, 12);
 		const ui::TextBlock about = m_fonts.Layout(aboutStyle, row.help, inner, aboutLines);
