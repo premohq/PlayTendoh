@@ -26,6 +26,11 @@ namespace ps5eden
 	// (ps5settings::ForGame's), as Eden names them. copies: its update and DLC copied from a network share
 	std::vector<std::string> GameArguments(const ps5emu::Game& game, const ps5settings::Launcher& forGame, const std::vector<std::string>& copies,
 		bool exitAfterGame);
+	// Settings > Emulator's (port/frontend/shell/emulator_options.cpp) as the Switch's and the Switch 2's player
+	// take them, a setting a line: Eden's own by name ("eden.aspect_ratio=1": patches/eden 0033, patches/eglantine
+	// 0095), with the switch a clock's date of its own needs on, and the player's own ("hud_size=large": patches/eden
+	// 0034, patches/eglantine 0096)
+	std::vector<std::string> EmulatorSettings(const std::map<std::string, std::string>& options);
 	// Whether Eden can be asked for this game at all: false with why
 	bool CanStart(const ps5emu::Game& game, std::string& error);
 	// Eden's program in place of this one, the game started at once. Returns only when it could not

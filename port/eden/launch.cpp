@@ -130,9 +130,9 @@ namespace ps5eden
 		Set(args, "performance=" + performance);
 		Set(args, "mapping=" + MappingValue(nx));
 		// Settings > Emulator's: Eden's own settings by name, which ProsperoEden applies over its own as the
-		// game loads (patches/eden 0033; port/frontend/shell/emulator_options.cpp)
-		for (const auto& [key, value] : nx.coreOptions)
-			Set(args, "eden." + key + "=" + value);
+		// game loads (patches/eden 0033)
+		for (const std::string& setting : EmulatorSettings(nx.coreOptions))
+			Set(args, setting);
 		// the room Settings > Online > Multiplayer chose, joined before the game starts (ProsperoEden's rooms)
 		if (!nx.nxRoomHost.empty())
 		{
@@ -144,6 +144,37 @@ namespace ps5eden
 				Set(args, "room_password=" + nx.nxRoomPassword);
 		}
 		return args;
+	}
+
+	std::vector<std::string> EmulatorSettings(const std::map<std::string, std::string>& options)
+	{
+		// the overlay's pieces, a switch each in Settings, are the player's hud_fields: its bits in this order,
+		// all but the busiest core's on unless changed (its hud.h)
+		constexpr const char* kPieces[] = {"backend", "fps", "ms", "speed", "cpu", "gpu", "memory", "ping", "one_core", "resolution"};
+		int fields = 0x2ff;
+		bool pieces = false;
+		std::vector<std::string> settings;
+		for (const auto& [key, value] : options)
+		{
+			const auto piece = key.starts_with("player.hud_") ? std::find(std::begin(kPieces), std::end(kPieces), key.substr(11)) : std::end(kPieces);
+			if (piece != std::end(kPieces))
+			{
+				const int bit = 1 << (piece - std::begin(kPieces));
+				fields = value == "1" ? fields | bit : fields & ~bit;
+				pieces = true;
+			}
+			else if (key.starts_with("player."))
+				settings.push_back(key.substr(7) + "=" + value); // the player's own (patches/eden 0034, patches/eglantine 0096)
+			else
+				settings.push_back("eden." + key + "=" + value);
+		}
+		if (pieces)
+			settings.push_back("hud_fields=" + std::to_string(fields));
+		// a date typed in for the clock is Eden's only with its switch on (custom_rtc_enabled, which Eden's
+		// Settings pairs with it)
+		if (options.count("custom_rtc"))
+			settings.push_back("eden.custom_rtc_enabled=true");
+		return settings;
 	}
 
 	bool CanStart(const ps5emu::Game& game, std::string& error)

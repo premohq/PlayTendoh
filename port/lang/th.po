@@ -1343,7 +1343,7 @@ msgstr "จังหวะ​เฟรม"
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr "รักษา​อัตรา​เฟรม​ของ​เกม​ให้​สม่ำเสมอ: 60 fps สำหรับ 4K ที่ 120 Hz และ 30 สำหรับ 8K ที่ 60 Hz เมื่อ​ปิด​จะ​แสดง​แต่ละ​เฟรม​ทันที​ที่​เสร็จ"
 
-#: port/app/ingame.cpp:262 port/app/ingame3ds.cpp:721 port/eden/ingame.cpp:601 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:743 port/frontend/shell/settings.cpp:757 port/frontend/shell/settings.cpp:853 port/frontend/shell/settings.cpp:912 port/frontend/shell/settings.cpp:927
+#: port/app/ingame.cpp:262 port/app/ingame3ds.cpp:721 port/eden/ingame.cpp:601 port/frontend/shell/emulator_options.cpp:306 port/frontend/shell/porpoise_rows.cpp:117 port/frontend/shell/settings.cpp:743 port/frontend/shell/settings.cpp:757 port/frontend/shell/settings.cpp:853 port/frontend/shell/settings.cpp:912 port/frontend/shell/settings.cpp:927
 #, menu
 msgid "Frame generation"
 msgstr "การ​สร้าง​เฟรม"
@@ -1353,7 +1353,7 @@ msgstr "การ​สร้าง​เฟรม"
 msgid "Adds a frame between each pair, so 30 fps games play at 60."
 msgstr "สร้าง​เฟรม​ระหว่าง​ทุก​สอง​เฟรม​ของ​เกม 30 fps จึง​แสดง​ที่ 60 เปลี่ยน​ทันที"
 
-#: port/app/ingame.cpp:264 port/frontend/shell/settings.cpp:762 port/frontend/shell/switch_extras.cpp:97
+#: port/app/ingame.cpp:264 port/frontend/shell/emulator_options.cpp:363 port/frontend/shell/settings.cpp:762 port/frontend/shell/switch_extras.cpp:97
 #, menu
 msgid "ReShade"
 msgstr "ReShade"
@@ -1533,7 +1533,7 @@ msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr "ซ้าย​และ​ขวา​เลือก​ซีรีส์: โฟลเดอร์​ของ​ไฟล์​ดัมพ์​ใน {0}/amiibo"
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:362 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:835 port/app/ingame3ds.cpp:846 port/eden/ingame.cpp:615 port/frontend/shell/pages.cpp:949 port/frontend/shell/porpoise_rows.cpp:1062 port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:287 port/frontend/shell/settings.cpp:340 port/frontend/shell/settings.cpp:358
+#: port/app/ingame.cpp:362 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:835 port/app/ingame3ds.cpp:846 port/eden/ingame.cpp:615 port/frontend/shell/emulator_options.cpp:307 port/frontend/shell/pages.cpp:949 port/frontend/shell/porpoise_rows.cpp:1062 port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:287 port/frontend/shell/settings.cpp:340 port/frontend/shell/settings.cpp:358
 #, menu
 msgid "Controls"
 msgstr "การ​ควบคุม"
@@ -1665,7 +1665,7 @@ msgstr "{0}: {1}"
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:311 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:146 port/frontend/shell/porpoise_rows.cpp:250 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:305 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/porpoise_rows.cpp:431 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/settings.cpp:60 port/frontend/shell/settings.cpp:63 port/frontend/shell/settings.cpp:138 port/frontend/shell/settings.cpp:1164 port/frontend/shell/settings.cpp:1232 port/frontend/shell/settings.cpp:1257 port/frontend/shell/settings.cpp:1807 port/frontend/shell/welcome.cpp:24
+#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:318 port/frontend/shell/emulator_options.cpp:382 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:107 port/frontend/shell/porpoise_rows.cpp:146 port/frontend/shell/porpoise_rows.cpp:250 port/frontend/shell/porpoise_rows.cpp:303 port/frontend/shell/porpoise_rows.cpp:305 port/frontend/shell/porpoise_rows.cpp:311 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/porpoise_rows.cpp:431 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:441 port/frontend/shell/porpoise_rows.cpp:443 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:453 port/frontend/shell/porpoise_rows.cpp:455 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:465 port/frontend/shell/porpoise_rows.cpp:467 port/frontend/shell/settings.cpp:60 port/frontend/shell/settings.cpp:63 port/frontend/shell/settings.cpp:138 port/frontend/shell/settings.cpp:1164 port/frontend/shell/settings.cpp:1232 port/frontend/shell/settings.cpp:1257 port/frontend/shell/settings.cpp:1807 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Automatic"
 msgstr "อัตโนมัติ"
@@ -2059,7 +2059,7 @@ msgstr "เมื่อ​แสดง​เฉพาะ​หน้าจอ​
 msgid "How big the picture is on the TV, and its shape."
 msgstr ""
 
-#: port/app/ingame3ds.cpp:673 port/frontend/shell/settings.cpp:702
+#: port/app/ingame3ds.cpp:673 port/frontend/shell/emulator_options.cpp:322 port/frontend/shell/settings.cpp:702
 #, menu
 msgid "Size"
 msgstr ""
@@ -2165,7 +2165,7 @@ msgstr "ไม่มี"
 msgid "Above 100% speeds through slow parts. None runs as fast as possible. This game only."
 msgstr "สูง​กว่า 100% เร่ง​ฉาก​ที่​ช้า ไม่มี​จะ​เล่น​เร็ว​เท่า​ที่ PS5 ทำได้ เฉพาะ​เกม​นี้"
 
-#: port/app/ingame3ds.cpp:733 port/app/ingame3ds.cpp:736 port/eden/ingame.cpp:606
+#: port/app/ingame3ds.cpp:733 port/app/ingame3ds.cpp:736 port/eden/ingame.cpp:606 port/frontend/shell/emulator_options.cpp:331
 #, menu
 msgid "Speed"
 msgstr "ความเร็ว"
@@ -3868,74 +3868,74 @@ msgid "{0} player"
 msgid_plural "{0} players"
 msgstr[0] "{0} ผู้เล่น"
 
-#: port/eden/launch.cpp:153
+#: port/eden/launch.cpp:184
 msgid "This copy has no Switch emulator: eden/eboot.bin is missing."
 msgstr "เวอร์ชัน​นี้​ไม่มี​อีมูเลเตอร์ Switch: ไม่มี eden/eboot.bin ใน​โฟลเดอร์​ของ​แอป"
 
-#: port/eden/launch.cpp:161
+#: port/eden/launch.cpp:192
 msgid "Eden cannot read games on a network share. Copy this game to the PS5 or a USB drive to play it."
 msgstr "Eden อ่าน​เกม​บน​โฟลเดอร์​แชร์​ใน​เครือข่าย​ไม่ได้ คัดลอก​เกม​นี้​ไป​ยัง PS5 หรือ​ไดรฟ์ USB เพื่อ​เล่น"
 
-#: port/eden/launch.cpp:176 port/eden/launch.cpp:436
+#: port/eden/launch.cpp:207 port/eden/launch.cpp:467
 msgid "The PS5 did not start Eden. See the boot log for details."
 msgstr "เครื่อง​ไม่ได้​เริ่ม Eden บันทึก​การ​บูต​บอก​ว่า​เครื่อง​ตอบ​อะไร"
 
 #. a Switch 2 game crashed or was closed by the console; {0} is Lichii's logs folder
-#: port/eden/launch.cpp:340
+#: port/eden/launch.cpp:371
 msgid "The Switch 2 game stopped unexpectedly. Logs are in {0}."
 msgstr "เกม Switch 2 หยุด​ทำงาน: Lichii ปิด​ไป​ระหว่าง​เล่น บันทึก​ของ​มัน​อยู่​ใน {0}"
 
-#: port/eden/launch.cpp:341
+#: port/eden/launch.cpp:372
 msgid "The Switch game stopped unexpectedly. Logs are in {0}."
 msgstr "เกม Switch หยุด​ทำงาน: Eden ปิด​ไป​ระหว่าง​เล่น บันทึก​ของ​มัน​อยู่​ใน {0}"
 
 #. a Switch game's room (Settings > Online > Multiplayer) could not be joined: its name ({0}) and why ({1}, in English)
-#: port/eden/launch.cpp:351
+#: port/eden/launch.cpp:382
 msgid "The room {0} could not be joined: {1} Choose another in Settings > Online > Multiplayer, or play offline."
 msgstr "เข้า​ห้อง {0} ไม่ได้: {1} เลือก​ห้อง​อื่น​ใน การตั้งค่า > ออนไลน์ > ผู้เล่น​หลาย​คน หรือ​เล่น​แบบ​ออฟไลน์"
 
-#: port/eden/launch.cpp:354
+#: port/eden/launch.cpp:385
 msgid "Lichii could not find the game's file. Is the drive with it plugged in?"
 msgstr "Lichii หา​ไฟล์​ของ​เกม​ไม่​พบ ไดรฟ์​ที่​มี​ไฟล์​นั้น​เสียบ​อยู่​หรือ​ไม่"
 
-#: port/eden/launch.cpp:355
+#: port/eden/launch.cpp:386
 msgid "Eden could not find the game's file. Is the drive with it plugged in?"
 msgstr "Eden หา​ไฟล์​ของ​เกม​ไม่​พบ ไดรฟ์​ที่​มี​ไฟล์​นั้น​เสียบ​อยู่​หรือ​ไม่"
 
-#: port/eden/launch.cpp:358 port/retro/library.cpp:320 port/retro/library.cpp:363
+#: port/eden/launch.cpp:389 port/retro/library.cpp:320 port/retro/library.cpp:363
 msgid "The game file is empty or cannot be read."
 msgstr "ไฟล์​เกม​ว่าง​เปล่า​หรือ​อ่าน​ไม่ได้"
 
-#: port/eden/launch.cpp:364 port/frontend/shell/settings.cpp:1338 port/frontend/shell/setup.cpp:475
+#: port/eden/launch.cpp:395 port/frontend/shell/settings.cpp:1338 port/frontend/shell/setup.cpp:475
 msgid "prod.keys is missing: Lichii needs your own Switch keys"
 msgstr "ไม่พบ prod.keys: Lichii ต้องใช้คีย์ Switch ของคุณเอง"
 
-#: port/eden/launch.cpp:364 port/frontend/shell/settings.cpp:1355 port/frontend/shell/setup.cpp:451
+#: port/eden/launch.cpp:395 port/frontend/shell/settings.cpp:1355 port/frontend/shell/setup.cpp:451
 msgid "prod.keys is missing: Switch games need it"
 msgstr "ไม่มี prod.keys: หาก​ไม่มี Eden จะ​อ่าน​เกม Switch ไม่ได้"
 
 #. a Switch game did not start because the player's keys are older than it; {0} is Eden's game files folder, which has keys/ and firmware/ in it
-#: port/eden/launch.cpp:367
+#: port/eden/launch.cpp:398
 msgid "This game needs newer keys. Dump prod.keys again from your Switch on its latest system version into {0}/keys, and its firmware into {0}/firmware."
 msgstr "เกม​นี้​ต้อง​ใช้​คีย์​ที่​ใหม่​กว่า​ของ​คุณ: ตัว​เกม​หรือ​อัปเดต​ของ​เกม ถูก​สร้าง​มา​สำหรับ​เวอร์ชัน​ระบบ Switch ที่​ใหม่​กว่า​เวอร์ชัน​ที่​คุณ​ดึง prod.keys ออก​มา อัปเดต Switch ของ​คุณ​เป็น​เวอร์ชัน​ระบบ​ล่าสุด แล้ว​ดึง prod.keys ออก​มา​ใหม่​ไว้​ที่ {0}/keys และ​ดึง​เฟิร์มแวร์​ไว้​ที่ {0}/firmware"
 
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:371
+#: port/eden/launch.cpp:402
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
 msgstr "คีย์​ของ​คุณ​ถอด​รหัส​เกม​นี้​ไม่​ได้: prod.keys ใน {0}/keys ขาด​คีย์​สำหรับ​เกม​นี้​หรือ​มี​คีย์​ที่​ผิด หรือ​ไฟล์​เกม​เสียหาย ดึง prod.keys ออก​มา​ใหม่​จาก Switch ของ​คุณ​เอง และ​ตรวจ​สอบ​ไฟล์​เกม​บน​คอมพิวเตอร์"
 
 #. a Switch game did not start because its title key is missing (its dump has no ticket); {0} is Eden's game files folder, which has keys/ in it
-#: port/eden/launch.cpp:375
+#: port/eden/launch.cpp:406
 msgid "This game's title key is missing. Dump the game again with its ticket, or put your Switch's title.keys in {0}/keys."
 msgstr "ไม่​พบ​คีย์​ไตเติล​ของ​เกม​นี้: ไฟล์​ของ​เกม​ไม่มี​ตั๋ว (ticket) ดึง​เกม​ออก​มา​ใหม่​พร้อม​ตั๋ว​ของ​เกม หรือ​ใส่ title.keys จาก Switch ของ​คุณ​ไว้​ที่ {0}/keys"
 
 #. why a Switch 2 game stopped or did not start, in Lichii's own words (English)
-#: port/eden/launch.cpp:382 port/switch2/main.cpp:131
+#: port/eden/launch.cpp:413 port/switch2/main.cpp:131
 msgid "The Switch 2 game did not start or stopped: {0}"
 msgstr "เกม Switch 2 ไม่​เริ่ม​หรือ​หยุด​ทำงาน: {0}"
 
 #. why a Switch game stopped or did not start, in Eden's own words (English)
-#: port/eden/launch.cpp:384 port/switch2/main.cpp:131
+#: port/eden/launch.cpp:415 port/switch2/main.cpp:131
 msgid "The Switch game did not start or stopped: {0}"
 msgstr "เกม Switch ไม่​เริ่ม​หรือ​หยุด​ทำงาน: {0}"
 
@@ -4371,7 +4371,7 @@ msgstr ""
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:255 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:308 port/frontend/shell/porpoise_rows.cpp:186 port/frontend/shell/settings.cpp:998 port/frontend/shell/settings.cpp:1221 port/frontend/shell/settings.cpp:1277 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/emulator_options.cpp:255 port/frontend/shell/emulator_options.cpp:292 port/frontend/shell/emulator_options.cpp:379 port/frontend/shell/porpoise_rows.cpp:186 port/frontend/shell/settings.cpp:998 port/frontend/shell/settings.cpp:1221 port/frontend/shell/settings.cpp:1277 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "ค่า​เริ่มต้น"
 
@@ -4404,7 +4404,7 @@ msgid "Where the small screen sits, with Large top screen."
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
 msgid "Top right"
 msgstr ""
 
@@ -4413,12 +4413,12 @@ msgid "Middle right"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
 msgid "Bottom right"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:95 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
 msgid "Top left"
 msgstr ""
 
@@ -4427,7 +4427,7 @@ msgid "Middle left"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/porpoise_rows.cpp:425 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/settings.cpp:67
 msgid "Bottom left"
 msgstr ""
 
@@ -5097,7 +5097,7 @@ msgstr ""
 msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:278 port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
+#: port/frontend/shell/emulator_options.cpp:278 port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:274 port/frontend/shell/porpoise_rows.cpp:356
 msgid "Normal"
 msgstr ""
 
@@ -5181,55 +5181,206 @@ msgstr ""
 msgid "The Switch's time zone."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:310
+#: port/frontend/shell/emulator_options.cpp:299
+msgid "Clock's date"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:299
+msgid "The date and time the Switch's clock starts at, typed as 2025-01-31 18:00. Not set: the PS5's time."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:301
+msgid "Console name"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:301
+msgid "The Switch's name, as games and local play see it."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:308 port/frontend/shell/library.cpp:162 port/frontend/shell/library.cpp:271 port/frontend/shell/settings.cpp:229
+msgid "Diagnostics"
+msgstr "การ​วินิจฉัย"
+
+#: port/frontend/shell/emulator_options.cpp:315
+msgid "Shown on the overlay."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:317
+msgid "Target frame rate"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:317
+msgid "With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:320
+msgid "Multiplier"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:320
+msgid "With Frame generation on: how many frames each of the game's becomes."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:322
+msgid "How large the overlay is drawn."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:176 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:315
+msgid "Medium"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/porpoise_rows.cpp:276
+msgid "Large"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:324 port/frontend/shell/settings.cpp:775
+msgid "Corner"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:324 port/frontend/shell/settings.cpp:775
+msgid "Where on the screen it shows."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:327
+msgid "Colours"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:327
+msgid "Each figure in a colour of its own. Off: all in one."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:328
+msgid "Renderer"
+msgstr ""
+
+#. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
+#. the performance overlay's lines: what it shows
+#: port/frontend/shell/emulator_options.cpp:329 port/frontend/shell/settings.cpp:745 port/frontend/shell/settings.cpp:778
+msgid "Frame rate"
+msgstr "อัตรา​เฟรม"
+
+#. the performance overlay's lines: what it shows
+#: port/frontend/shell/emulator_options.cpp:329 port/frontend/shell/settings.cpp:778
+msgid "Frames shown each second."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:330
+msgid "Frame time"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:332 port/frontend/shell/settings.cpp:782
+msgid "CPU use"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:333
+msgid "Busiest CPU core only"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:333
+msgid "CPU use as its busiest core's, the one holding a game back. Off: each core's."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:335
+msgid "GPU use"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:336 port/frontend/shell/settings.cpp:784
+msgid "Memory use"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:337
+msgid "Room ping"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:338
+msgid "Game's resolution"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:339
+msgid "Vibration strength"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:339
+msgid "How strongly controllers vibrate, of what a game asks for."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:341 port/frontend/shell/porpoise_rows.cpp:400
+msgid "Debug logs"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:341 port/frontend/shell/porpoise_rows.cpp:400
+msgid "Keeps detailed logs for reporting a problem. Can slow games a little."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:343
+msgid "Logs written at once"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:343
+msgid "Each log line written as it comes, to find a crash. Games stutter while it is on."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:349
+msgid "Method"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:349
+msgid "How frames are made. Lossless Scaling needs your own Lossless.dll."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:363
+msgid "A ReShade look over the game, one of Eden's own. Applies to the next game."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:381
 msgid "CPU mode"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:310
+#: port/frontend/shell/emulator_options.cpp:381
 msgid "How the Wii U's CPU is emulated. Automatic is the multi-core recompiler where it can be."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:311
+#: port/frontend/shell/emulator_options.cpp:382
 msgid "Single-core interpreter"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:311
+#: port/frontend/shell/emulator_options.cpp:382
 msgid "Single-core recompiler"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:312
+#: port/frontend/shell/emulator_options.cpp:383
 msgid "Multi-core recompiler"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:313
+#: port/frontend/shell/emulator_options.cpp:384
 msgid "Thread quantum"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:313
+#: port/frontend/shell/emulator_options.cpp:384
 msgid "How long each Wii U thread runs before the next, in cycles. For a game that needs another."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:315
+#: port/frontend/shell/emulator_options.cpp:386
 msgid "Accurate shader multiplication"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:315
+#: port/frontend/shell/emulator_options.cpp:386
 msgid "Shaders multiply as the Wii U does. Off is faster, and draws some games wrong."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:317
+#: port/frontend/shell/emulator_options.cpp:388
 msgid "Shared libraries"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:317
+#: port/frontend/shell/emulator_options.cpp:388
 msgid "Loads the Wii U libraries you put in cores/cemu/cafeLibs."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:319
+#: port/frontend/shell/emulator_options.cpp:390
 msgid "GamePad's screen first"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:319
+#: port/frontend/shell/emulator_options.cpp:390
 msgid "The game starts with the GamePad's screen as the main one."
 msgstr ""
 
@@ -5935,10 +6086,6 @@ msgstr "มี​บาง​อย่าง​ต้อง​ตรวจสอ
 #: port/frontend/shell/library.cpp:162 port/frontend/shell/library.cpp:209 port/frontend/shell/library.cpp:229 port/frontend/shell/library.cpp:259 port/frontend/shell/settings.cpp:1925
 msgid "Setup check"
 msgstr "ตรวจ​ความ​พร้อม"
-
-#: port/frontend/shell/library.cpp:162 port/frontend/shell/library.cpp:271 port/frontend/shell/settings.cpp:229
-msgid "Diagnostics"
-msgstr "การ​วินิจฉัย"
 
 #: port/frontend/shell/library.cpp:169 port/frontend/shell/orbit.cpp:57 port/frontend/shell/shell.cpp:258 port/frontend/shell/shell.cpp:1493 port/frontend/shell/shell.cpp:1513 port/frontend/shell/shell.cpp:1599 port/frontend/shell/shell.cpp:3648
 msgid "Getting ready"
@@ -7223,10 +7370,6 @@ msgstr ""
 msgid "Adds a soft glow around bright areas."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:176 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:315
-msgid "Medium"
-msgstr ""
-
 #: port/frontend/shell/porpoise_rows.cpp:176
 msgid "High"
 msgstr ""
@@ -7593,10 +7736,6 @@ msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:276
 msgid "Small"
-msgstr ""
-
-#: port/frontend/shell/porpoise_rows.cpp:276
-msgid "Large"
 msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:277
@@ -8157,14 +8296,6 @@ msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:398
 msgid "For reporting a slow game: logs where the CPU spends its time. Costs a little speed; turn it off after."
-msgstr ""
-
-#: port/frontend/shell/porpoise_rows.cpp:400
-msgid "Debug logs"
-msgstr ""
-
-#: port/frontend/shell/porpoise_rows.cpp:400
-msgid "Keeps detailed logs for reporting a problem. Can slow games a little."
 msgstr ""
 
 #: port/frontend/shell/porpoise_rows.cpp:402
@@ -9472,12 +9603,6 @@ msgid "Original keeps the game's proportions, with bars at the sides where the s
 msgstr ""
 
 #. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
-#. the performance overlay's lines: what it shows
-#: port/frontend/shell/settings.cpp:745 port/frontend/shell/settings.cpp:778
-msgid "Frame rate"
-msgstr "อัตรา​เฟรม"
-
-#. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
 #: port/frontend/shell/settings.cpp:745
 msgid "120 Hz output, frame pacing and frame generation."
 msgstr "เอาต์พุต 120 Hz จังหวะ​เฟรม และ​การ​สร้าง​เฟรม"
@@ -9534,21 +9659,8 @@ msgstr ""
 msgid "Shows the frame rate, CPU and memory use in a corner of the screen. Also in the in-game menu."
 msgstr ""
 
-#: port/frontend/shell/settings.cpp:775
-msgid "Corner"
-msgstr ""
-
-#: port/frontend/shell/settings.cpp:775
-msgid "Where on the screen it shows."
-msgstr ""
-
 #: port/frontend/shell/settings.cpp:776
 msgid "The corner the overlay shows in, so it covers the part of the game you need least. Applies to the next game."
-msgstr ""
-
-#. the performance overlay's lines: what it shows
-#: port/frontend/shell/settings.cpp:778
-msgid "Frames shown each second."
 msgstr ""
 
 #: port/frontend/shell/settings.cpp:779
@@ -9568,19 +9680,11 @@ msgid "How many times a frame the game asks the GPU to draw something: a measure
 msgstr ""
 
 #: port/frontend/shell/settings.cpp:782
-msgid "CPU use"
-msgstr ""
-
-#: port/frontend/shell/settings.cpp:782
 msgid "How busy the emulator keeps the CPU."
 msgstr ""
 
 #: port/frontend/shell/settings.cpp:783
 msgid "How much of the PS5's CPU time Cemu uses. Near 100% the game may slow down."
-msgstr ""
-
-#: port/frontend/shell/settings.cpp:784
-msgid "Memory use"
 msgstr ""
 
 #: port/frontend/shell/settings.cpp:784

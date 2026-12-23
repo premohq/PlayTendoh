@@ -296,8 +296,79 @@ namespace ps5shell
 						{"29", "Navajo"}, {"30", "NZ"}, {"31", "NZ-CHAT"}, {"32", "Poland"}, {"33", "Portugal"}, {"34", "PRC"}, {"35", "PST8PDT"},
 						{"36", "ROC"}, {"37", "ROK"}, {"38", "Singapore"}, {"39", "Turkey"}, {"40", "UCT"}, {"41", "Universal"}, {"42", "UTC"},
 						{"43", "W-SU"}, {"44", "WET"}, {"45", "Zulu"}}, "0"},
+				{"custom_rtc", TrMark("Clock's date"), TrMark("The date and time the Switch's clock starts at, typed as 2025-01-31 18:00. Not set: the PS5's time."),
+					kSystem, {}, "", nullptr, ps5libretro::kTypedDate},
+				{"device_name", TrMark("Console name"), TrMark("The Switch's name, as games and local play see it."), kSystem, {}, "Eden", nullptr, 40},
 			};
 			return options;
+		}
+
+		const char* const kFrameGeneration = TrMark("Frame generation");
+		const char* const kControls = TrMark("Controls");
+		const char* const kDiagnostics = TrMark("Diagnostics");
+
+		// The Switch's player's own Settings (ProsperoEden's, and the Switch 2's Lichii's) as its file keeps them,
+		// given at launch as its own settings, "player." left off (ps5eden::EmulatorSettings: patches/eden 0034,
+		// patches/eglantine 0096). The overlay's pieces, a switch each here, are hud.h's bits of one there
+		std::vector<Option> Player(bool two)
+		{
+			const char* const shown = TrMark("Shown on the overlay.");
+			std::vector<Option> options = {
+				{"player.frame_gen_target", TrMark("Target frame rate"), TrMark("With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."),
+					kFrameGeneration, {{"auto", TrMark("Automatic")}, {"60", "60 fps"}, {"90", "90 fps"}, {"120", "120 fps"}, {"144", "144 fps"}, {"240", "240 fps"}},
+					"auto"},
+				{"player.frame_gen_multiplier", TrMark("Multiplier"), TrMark("With Frame generation on: how many frames each of the game's becomes."),
+					kFrameGeneration, {{"2", "2x"}, {"3", "3x"}, {"4", "4x"}}, "2"},
+				{"player.hud_size", TrMark("Size"), TrMark("How large the overlay is drawn."), kOverlay,
+					{{"regular", TrMark("Normal")}, {"medium", TrMark("Medium")}, {"large", TrMark("Large")}}, "regular"},
+				{"player.hud_corner", TrMark("Corner"), TrMark("Where on the screen it shows."), kOverlay,
+					{{"top_left", TrMark("Top left")}, {"top_right", TrMark("Top right")}, {"bottom_left", TrMark("Bottom left")},
+						{"bottom_right", TrMark("Bottom right")}}, "top_left"},
+				{"player.hud_colors", TrMark("Colours"), TrMark("Each figure in a colour of its own. Off: all in one."), kOverlay, OnOff(), "1"},
+				{"player.hud_backend", TrMark("Renderer"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_fps", TrMark("Frame rate"), TrMark("Frames shown each second."), kOverlay, OnOff(), "1"},
+				{"player.hud_ms", TrMark("Frame time"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_speed", TrMark("Speed"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_cpu", TrMark("CPU use"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_one_core", TrMark("Busiest CPU core only"), TrMark("CPU use as its busiest core's, the one holding a game back. Off: each core's."),
+					kOverlay, OnOff(), "0"},
+				{"player.hud_gpu", TrMark("GPU use"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_memory", TrMark("Memory use"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_ping", TrMark("Room ping"), shown, kOverlay, OnOff(), "1"},
+				{"player.hud_resolution", TrMark("Game's resolution"), shown, kOverlay, OnOff(), "1"},
+				{"player.vibration_strength", TrMark("Vibration strength"), TrMark("How strongly controllers vibrate, of what a game asks for."),
+					kControls, {{"25", "25%"}, {"50", "50%"}, {"75", "75%"}, {"100", "100%"}}, "100"},
+				{"player.detailed_logging", TrMark("Debug logs"), TrMark("Keeps detailed logs for reporting a problem. Can slow games a little."),
+					kDiagnostics, OnOff(), "0"},
+				{"player.immediate_logs", TrMark("Logs written at once"), TrMark("Each log line written as it comes, to find a crash. Games stutter while it is on."),
+					kDiagnostics, OnOff(), "0"},
+			};
+			// the Switch 2's: which frame generation (ProsperoEden's own is chosen from the files there are)
+			if (two)
+				options.insert(options.begin(),
+					{"player.frame_gen_type", TrMark("Method"), TrMark("How frames are made. Lossless Scaling needs your own Lossless.dll."),
+						kFrameGeneration, {{"fsr3", "AMD FSR 3"}, {"lsfg", "Lossless Scaling"}}, "fsr3"});
+			return options;
+		}
+
+		// Eden's with its player's, on the Switch's side or the Switch 2's
+		const std::vector<Option>& Switch(bool two)
+		{
+			const auto with = [](bool two) {
+				std::vector<Option> options = Eden();
+				// the Switch 2's ReShade look, one of the six its Eden comes with (patches/eglantine 0097; the Switch's
+				// are on Picture effects, ProsperoEden's own)
+				if (two)
+					options.push_back(
+						{"post_shader_preset", TrMark("ReShade"), TrMark("A ReShade look over the game, one of Eden's own. Applies to the next game."),
+							kGraphics, {{"", kOff}, {"Anime", "Anime"}, {"Cinematic", "Cinematic"}, {"Clean", "Clean"}, {"Dreamy", "Dreamy"}, {"Retro", "Retro"},
+								{"Vivid", "Vivid"}}, ""});
+				for (Option& option : Player(two))
+					options.push_back(std::move(option));
+				return options;
+			};
+			static const std::vector<Option> one = with(false), other = with(true);
+			return two ? other : one;
 		}
 
 		// Cemu's for one game (its src/Cafe/GameProfile/GameProfile.cpp, as its Edit game profile has them), on a
@@ -328,8 +399,8 @@ namespace ps5shell
 			{
 			case ps5launcher::System::WiiU: return &Cemu();
 			case ps5launcher::System::Nds: return &MelonDs();
-			case ps5launcher::System::Switch:
-			case ps5launcher::System::Switch2: return &Eden();
+			case ps5launcher::System::Switch: return &Switch(false);
+			case ps5launcher::System::Switch2: return &Switch(true);
 			case ps5launcher::System::N3ds: return &Azahar();
 			default: return nullptr;
 			}

@@ -1,0 +1,151 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 12:49:38 -0500
+Subject: [PATCH] Playtendoh's Switch 2 side: this program's own Settings from
+ its Settings > Emulator
+
+Frame generation's kind, target and multiplier, the overlay's size, corner, inks and pieces,
+vibration's strength and Diagnostics' Detailed logging and Write logs at once, each an
+--ecam-setting (the kinds, target, multiplier, size and corner by the names the settings file has
+them; the rest as numbers, the pieces as hud.h's bits), are session overrides PreferencesFor takes
+over the file's and the game's. Write logs at once restarts the log streams unbuffered once the
+request is read, since they start before it; Detailed logging is read through PreferencesFor where
+it was read from the file.
+---
+ headless/main.cpp              | 10 +++++++--
+ headless/preferences_check.cpp | 17 ++++++++++++++++
+ headless/settings_store.h      | 37 +++++++++++++++++++++++++++++++++-
+ 3 files changed, 61 insertions(+), 3 deletions(-)
+
+diff --git a/headless/main.cpp b/headless/main.cpp
+index 4da1ab1..395b6b3 100644
+--- a/headless/main.cpp
++++ b/headless/main.cpp
+@@ -700,6 +700,12 @@ int main(int argc, char** argv) {
+             LOG_ERROR(Frontend, "Ignoring invalid PS5-ECAM session path");
+ #endif
+         Eden::SetSessionPreferenceOverrides(forwarded.ecam_settings);
++        // PS5-ECAM's Write logs at once for this game, which the streams started without: every line from
++        // here on as it comes (what was buffered is written out first)
++        if (Eden::ActiveSessionPreferenceOverrides().immediate_logs == 1 && !Eden::LoadPreferences().immediate_logs) {
++            log_flusher.Stop();
++            if (!log_flusher.Start(true)) return 2;
++        }
+         // Memory packing: Smaller packs the game's memory with zstd (src/guest_memory_service.inc,
+         // read when the guest memory service starts); an EDEN_CRAM_CODEC in env.txt stays.
+         if (Eden::ActiveSessionPreferenceOverrides().memory_packing == 1) setenv("EDEN_CRAM_CODEC", "zstd", 0);
+@@ -900,7 +906,7 @@ int main(int argc, char** argv) {
+         Common::FS::CreateEdenPaths();
+         Eden::Performance::PlatformChecks();
+         Common::Log::Initialize();
+-        Eden::Multiplayer::SetDetailedLogging(Eden::LoadPreferences().detailed_logging);
++        Eden::Multiplayer::SetDetailedLogging(Eden::PreferencesFor(0).detailed_logging);
+         Eden::Multiplayer::RoomClient rooms;
+         for (;;) {
+         Eden::StopLimit::End();  // whatever game ran before is gone
+@@ -1182,7 +1188,7 @@ int main(int argc, char** argv) {
+             Common::Log::Filter filter;
+             filter.SetClassLevel(Common::Log::Class::Service_FS, Common::Log::Level::Info);
+ #if defined(PS5_NATIVE) && !defined(EDEN_DEV_PROFILE) && !defined(EDEN_DEV_ROM_ID)
+-            if (Eden::LoadPreferences().detailed_logging) filter.ParseFilterString("*:Debug");
++            if (Eden::PreferencesFor(0).detailed_logging) filter.ParseFilterString("*:Debug");
+ #endif
+             // Development: EDEN_LOG_FILTER (env.txt) names an Eden log filter, e.g. *:Info HW.GPU:Debug.
+             if (const char* development_filter = std::getenv("EDEN_LOG_FILTER"))
+diff --git a/headless/preferences_check.cpp b/headless/preferences_check.cpp
+index 8604887..5ecd018 100644
+--- a/headless/preferences_check.cpp
++++ b/headless/preferences_check.cpp
+@@ -544,6 +544,23 @@ int main() {
+     assert(!Eden::LoadGameDocked(quest, migrated) && Eden::LoadGameDocked(racer, migrated));
+     assert(std::filesystem::exists(folder + "/settings.txt"));
+ 
++    // PS5-ECAM's Settings > Emulator for this program's own Settings: the keys' names or numbers, over the
++    // file's for the session; a value that is none of them is left out
++    {
++        Eden::SetSessionPreferenceOverrides({"frame_gen_type=lsfg", "frame_gen_target=120", "frame_gen_multiplier=3",
++                                             "hud_size=large", "hud_corner=bottom_right", "hud_colors=0", "hud_fields=258",
++                                             "vibration_strength=50", "detailed_logging=1", "immediate_logs=1"});
++        const Eden::Preferences session = Eden::PreferencesFor(0, file);
++        assert(session.frame_gen_type == 1 && session.frame_gen_target == 3 && session.frame_gen_multiplier == 1 &&
++               session.hud_size == 2 && session.hud_corner == 3 && !session.hud_colors && session.hud_fields == 258 &&
++               session.vibration_strength == 50 && session.detailed_logging && session.immediate_logs);
++        Eden::SetSessionPreferenceOverrides({"hud_fields=4096", "vibration_strength=60", "hud_size=huge", "frame_gen_type=x"});
++        const auto& left = Eden::ActiveSessionPreferenceOverrides();
++        assert(left.hud_fields == -1 && left.vibration_strength == -1 && left.hud_size == -1 && left.frame_gen_type == -1);
++        assert(!Eden::LoadPreferences(file).immediate_logs); // the file's own are as they were
++        Eden::SetSessionPreferenceOverrides({});
++    }
++
+     std::filesystem::remove_all(directory);
+     std::filesystem::remove_all(legacy);
+     std::puts("settings store: all checks passed");
+diff --git a/headless/settings_store.h b/headless/settings_store.h
+index 2fe492c..6a565da 100644
+--- a/headless/settings_store.h
++++ b/headless/settings_store.h
+@@ -185,6 +185,11 @@ struct SessionPreferenceOverrides {
+     int unsafe_dma = -1, reactive_flushing = -1, skip_invalidation = -1;
+     int memory_packing = -1; // Settings > Performance > Memory packing: 0 Faster (LZ4), 1 Smaller (zstd)
+     int controller = -2;
++    // PS5-ECAM's Settings > Emulator, as this program's Settings has them: frame generation's kind, target
++    // and multiplier and the overlay's size and corner (indices of their keys, given by those names), its
++    // inks, its pieces (hud.h's bits), vibration's strength in percent and Diagnostics' two switches
++    int frame_gen_type = -1, frame_gen_target = -1, frame_gen_multiplier = -1, hud_size = -1, hud_corner = -1;
++    int hud_colors = -1, hud_fields = -1, vibration_strength = -1, detailed_logging = -1, immediate_logs = -1;
+ };
+ 
+ inline SessionPreferenceOverrides& ActiveSessionPreferenceOverrides() {
+@@ -199,7 +204,21 @@ inline void SetSessionPreferenceOverrides(const std::vector<std::string>& entrie
+         if (equals == std::string::npos) continue;
+         const std::string_view key{entry.data(), equals};
+         const std::string_view text{entry.data() + equals + 1, entry.size() - equals - 1};
+-        if (text.empty() || text.size() > 3) continue;
++        // those given by their keys' names, as the settings file has them
++        const auto named = [&](const char* const* keys, int count) {
++            for (int i = 0; i < count; ++i)
++                if (text == keys[i]) return i;
++            return -1;
++        };
++        if (key == "frame_gen_type") { value.frame_gen_type = named(kFrameGenTypeKeys, int(std::size(kFrameGenTypeKeys))); continue; }
++        if (key == "frame_gen_target") { value.frame_gen_target = named(kFrameGenTargetKeys, int(std::size(kFrameGenTargetKeys))); continue; }
++        if (key == "frame_gen_multiplier") {
++            value.frame_gen_multiplier = named(kFrameGenMultiplierKeys, int(std::size(kFrameGenMultiplierKeys)));
++            continue;
++        }
++        if (key == "hud_size") { value.hud_size = named(kHudSizeKeys, int(std::size(kHudSizeKeys))); continue; }
++        if (key == "hud_corner") { value.hud_corner = named(kHudCornerKeys, int(std::size(kHudCornerKeys))); continue; }
++        if (text.empty() || text.size() > 4) continue; // (four digits for the overlay's pieces)
+         int number = 0;
+         bool valid = true;
+         for (const char c : text) {
+@@ -225,6 +244,12 @@ inline void SetSessionPreferenceOverrides(const std::vector<std::string>& entrie
+         else if (key == "reactive_flushing" && number <= 1) value.reactive_flushing = number;
+         else if (key == "skip_invalidation" && number <= 1) value.skip_invalidation = number;
+         else if (key == "controller" && number <= int(std::size(kControllerKeys))) value.controller = number - 1;
++        else if (key == "hud_colors" && number <= 1) value.hud_colors = number;
++        else if (key == "hud_fields" && ValidHudFields(number)) value.hud_fields = number;
++        else if (key == "vibration_strength" && (number == 25 || number == 50 || number == 75 || number == 100))
++            value.vibration_strength = number;
++        else if (key == "detailed_logging" && number <= 1) value.detailed_logging = number;
++        else if (key == "immediate_logs" && number <= 1) value.immediate_logs = number;
+     }
+     ActiveSessionPreferenceOverrides() = value;
+ }
+@@ -724,6 +749,16 @@ inline Preferences PreferencesFor(uint64_t title_id, const std::string& file = S
+     if (session.refresh >= 0) result.refresh = session.refresh;
+     if (session.frame_gen >= 0) result.frame_gen = session.frame_gen != 0;
+     if (session.controller != -2) result.controller = session.controller;
++    if (session.frame_gen_type >= 0) result.frame_gen_type = session.frame_gen_type;
++    if (session.frame_gen_target >= 0) result.frame_gen_target = session.frame_gen_target;
++    if (session.frame_gen_multiplier >= 0) result.frame_gen_multiplier = session.frame_gen_multiplier;
++    if (session.hud_size >= 0) result.hud_size = session.hud_size;
++    if (session.hud_corner >= 0) result.hud_corner = session.hud_corner;
++    if (session.hud_colors >= 0) result.hud_colors = session.hud_colors != 0;
++    if (session.hud_fields >= 0) result.hud_fields = session.hud_fields;
++    if (session.vibration_strength >= 0) result.vibration_strength = session.vibration_strength;
++    if (session.detailed_logging >= 0) result.detailed_logging = session.detailed_logging != 0;
++    if (session.immediate_logs >= 0) result.immediate_logs = session.immediate_logs != 0;
+     return result;
+ }
+ 
