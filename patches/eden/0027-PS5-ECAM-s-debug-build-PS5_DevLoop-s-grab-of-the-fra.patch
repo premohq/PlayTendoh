@@ -4,7 +4,7 @@ Date: Tue, 17 Nov 2026 05:47:32 -0600
 Subject: [PATCH] PS5-ECAM's debug build: PS5_DevLoop's grab of the frame
  shown, OpenGL and Vulkan
 
-In PS5-ECAM's debug build (PLAYTENDOH_DEBUG, passed to Eden's configure) Eden answers PS5_DevLoop's grab
+In PS5-ECAM's debug build (PLAYTENDEUX_DEBUG, passed to Eden's configure) Eden answers PS5_DevLoop's grab
 with the frame as it is shown, with PS5-ECAM's port/devloop/grab.h: OpenGL's default framebuffer read
 back before each swap (the game's and the loading screen's, headless/graphics.cpp), and Vulkan's
 swapchain image at its present (tools/eden-patches/13-devloop-grab.diff, carried into the derived
@@ -25,7 +25,7 @@ index 96b5a82..75f442f 100644
  #include "diagnostics.h"
  #include "display_refresh.h"
  #include "graphics.h"
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +// PS5-ECAM: a debug build's PS5_DevLoop grab of the OpenGL frame shown (its port/devloop/grab.h)
 +#define DEVLOOP_NO_VULKAN
 +#include "app/paths.h"
@@ -39,7 +39,7 @@ index 96b5a82..75f442f 100644
  
  namespace Eden {
 +
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +namespace {
 +// Before a frame is shown: when PS5_DevLoop asks, the default framebuffer read back as it is about to be
 +// shown (the game with the HUD, the in-game menu and the loading screen over it) and written for the
@@ -79,7 +79,7 @@ index 96b5a82..75f442f 100644
                                              static_cast<uint32_t>(hud_fields.load(std::memory_order_relaxed)));
              DrawHud(text.data(), false);
          }
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +        DevLoopGrab(display, surface);
 +#endif
          Check(eglSwapBuffers(display, surface), "eglSwapBuffers");
@@ -89,7 +89,7 @@ index 96b5a82..75f442f 100644
              for (unsigned i = 0; i < dots; ++i) text[7 + i] = '.';
              DrawHud(text, true);
          }
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +        DevLoopGrab(display, surface);
 +#endif
          Check(eglSwapBuffers(display, surface), "loading swap");
@@ -106,8 +106,8 @@ index 9817add..67501ef 100644
 +# PS5-ECAM's debug build (its make DEBUG=1): PS5_DevLoop's grab of the frame shown, at OpenGL's swap
 +# (graphics.cpp) and Vulkan's present (tools/eden-patches/13-devloop-grab.diff), with PS5-ECAM's
 +# port/devloop/grab.h and app/paths.h from the port/ folder PS5ECAM_PORT names. Before any target exists.
-+if(PLAYTENDOH_DEBUG AND EXISTS "$ENV{PS5ECAM_PORT}/devloop/grab.h")
-+    add_compile_definitions(PLAYTENDOH_DEBUG=1)
++if(PLAYTENDEUX_DEBUG AND EXISTS "$ENV{PS5ECAM_PORT}/devloop/grab.h")
++    add_compile_definitions(PLAYTENDEUX_DEBUG=1)
 +    include_directories(AFTER "$ENV{PS5ECAM_PORT}")
 +endif()
 diff --git a/tools/build-headless-native.sh b/tools/build-headless-native.sh
@@ -118,7 +118,7 @@ index 750ec0d..b96ac2e 100644
      -DCMAKE_TOOLCHAIN_FILE="$root/headless/ps5.cmake" -DPS5_NATIVE=ON -DEDEN_DEVICE_FRONTEND="$devices" \
      -DCMAKE_BUILD_TYPE=Release -DENABLE_LTO=OFF \
      -DEDEN_PS5_VULKAN="${EDEN_PS5_VULKAN:-OFF}" \
-+    -DPLAYTENDOH_DEBUG="${PLAYTENDOH_DEBUG:-OFF}" \
++    -DPLAYTENDEUX_DEBUG="${PLAYTENDEUX_DEBUG:-OFF}" \
      -DEDEN_VULKAN_DRIVER="${EDEN_VULKAN_DRIVER:-CUSTOM}" \
      -DEDEN_DEV_VULKAN="${EDEN_DEV_VULKAN:-OFF}" \
      -DCMAKE_C_COMPILER_LAUNCHER="$cache" -DCMAKE_CXX_COMPILER_LAUNCHER="$cache" \
@@ -134,7 +134,7 @@ index 0000000..6e9ab38
 + #include "common/settings_enums.h"
 + #include "video_core/renderer_vulkan/vk_scheduler.h"
 + #include "video_core/renderer_vulkan/vk_swapchain.h"
-++#ifdef PLAYTENDOH_DEBUG
+++#ifdef PLAYTENDEUX_DEBUG
 ++// PS5-ECAM: a debug build's PS5_DevLoop grab of the frame shown (its port/devloop/grab.h, app/paths.h)
 ++#include "app/paths.h"
 ++#include "devloop/grab.h"
@@ -146,7 +146,7 @@ index 0000000..6e9ab38
 + 
 + namespace Vulkan {
 + 
-++#ifdef PLAYTENDOH_DEBUG
+++#ifdef PLAYTENDEUX_DEBUG
 ++namespace {
 ++devloop::Grab devloop_grab;
 ++VkQueue devloop_queue{};                // the present queue, as the grab submits to it
@@ -165,7 +165,7 @@ index 0000000..6e9ab38
 + 
 +-Swapchain::~Swapchain() = default;
 ++Swapchain::~Swapchain() {
-++#ifdef PLAYTENDOH_DEBUG
+++#ifdef PLAYTENDEUX_DEBUG
 ++    // what the grab made, while the device is still there (the renderer's swapchain goes before it)
 ++    devloop_grab.Destroy();
 ++    devloop_ready = false;
@@ -179,7 +179,7 @@ index 0000000..6e9ab38
 +         .pResults = nullptr,
 +     };
 +     std::scoped_lock lock{scheduler.submit_mutex};
-++#ifdef PLAYTENDOH_DEBUG
+++#ifdef PLAYTENDEUX_DEBUG
 ++    // PS5-ECAM: a debug build answers PS5_DevLoop's grab with the frame as it is shown
 ++    VkResult presented;
 ++    if (devloop_ready) {
@@ -203,7 +203,7 @@ index 0000000..6e9ab38
 +         .imageColorSpace = surface_format.colorSpace,
 +         .imageExtent = {},
 +         .imageArrayLayers = 1,
-++#ifdef PLAYTENDOH_DEBUG
+++#ifdef PLAYTENDEUX_DEBUG
 ++        // a debug build copies the frame shown out when PS5_DevLoop asks, where the surface lets it
 ++        .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
 ++                      (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT),
@@ -217,7 +217,7 @@ index 0000000..6e9ab38
 +     extent = swapchain_ci.imageExtent;
 + 
 +     images = swapchain.GetImages();
-++#ifdef PLAYTENDOH_DEBUG
+++#ifdef PLAYTENDEUX_DEBUG
 ++    if (!devloop_ready) {
 ++        const auto& dld = device.GetDispatchLoader();
 ++        VkPhysicalDeviceMemoryProperties memory{};

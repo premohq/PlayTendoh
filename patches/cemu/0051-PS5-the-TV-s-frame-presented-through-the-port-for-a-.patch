@@ -5,7 +5,7 @@ Subject: [PATCH] PS5: the TV's frame presented through the port, for a debug
  build's PS5_DevLoop grab
 
 VulkanRenderer::SwapBuffer presents through PS5Cemu_Present (port/cemu/DevLoopPS5), which in a debug
-build (PLAYTENDOH_DEBUG, given to CemuCafe) answers PS5_DevLoop's grab with the TV's swapchain image as
+build (PLAYTENDEUX_DEBUG, given to CemuCafe) answers PS5_DevLoop's grab with the TV's swapchain image as
 it is shown (port/devloop/grab.h), and in a release build is vkQueuePresentKHR. What it made for the
 device goes before the device.
 ---
@@ -26,8 +26,8 @@ index 85f5441..945670b 100644
  	)
  	target_include_directories(CemuCafe PUBLIC "${CEMU_PS5_PORT_DIR}/cemu")
 +	# a debug build (make DEBUG=1): PS5_DevLoop's grab of the TV's frame (port/cemu/DevLoopPS5.h)
-+	if(PLAYTENDOH_DEBUG)
-+		target_compile_definitions(CemuCafe PRIVATE PLAYTENDOH_DEBUG=1)
++	if(PLAYTENDEUX_DEBUG)
++		target_compile_definitions(CemuCafe PRIVATE PLAYTENDEUX_DEBUG=1)
 +	endif()
  	# frame generation (#66): Mihawk-99's PS5_MihawkGen, its compute shaders compiled into it, calling
  	# Vulkan through Cemu's entry points (VulkanAPI.h, read before its own headers)

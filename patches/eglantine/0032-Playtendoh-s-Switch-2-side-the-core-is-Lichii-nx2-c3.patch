@@ -14929,7 +14929,7 @@ index 9e7d1ab..5710530 100644
 -+Swapchain::~Swapchain() {
 + Swapchain::~Swapchain() {
 +     Common::DisplayHdrMonitor::Instance().SetPresentingHdr(false);
- +#ifdef PLAYTENDOH_DEBUG
+ +#ifdef PLAYTENDEUX_DEBUG
  +    // what the grab made, while the device is still there (the renderer's swapchain goes before it)
  +    devloop_grab.Destroy();
  +    devloop_ready = false;
@@ -14948,7 +14948,7 @@ index 9e7d1ab..5710530 100644
 +     const auto use_lock = LockForUse();
       std::scoped_lock lock{scheduler.submit_mutex};
 +     bool accepted = false;
- +#ifdef PLAYTENDOH_DEBUG
+ +#ifdef PLAYTENDEUX_DEBUG
  +    // PS5-ECAM: a debug build answers PS5_DevLoop's grab with the frame as it is shown
  +    VkResult presented;
 @@ -69,9 +66,9 @@ index a0ed5a4..e616549 100644

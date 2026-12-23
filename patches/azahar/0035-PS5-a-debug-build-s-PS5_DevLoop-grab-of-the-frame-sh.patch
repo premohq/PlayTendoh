@@ -3,7 +3,7 @@ From: Phononenom <64574232+Phononenom@users.noreply.github.com>
 Date: Tue, 17 Nov 2026 05:32:56 -0600
 Subject: [PATCH] PS5: a debug build's PS5_DevLoop grab of the frame shown
 
-In a debug build (PLAYTENDOH_DEBUG, given to video_core with the port's folder) Swapchain::Present answers
+In a debug build (PLAYTENDEUX_DEBUG, given to video_core with the port's folder) Swapchain::Present answers
 PS5_DevLoop's grab through the port's devloop/grab.h: the frame as it is shown, the 3DS's screens with
 whatever was drawn over them. What it made goes with the swapchain, before the device. A release build
 presents as before.
@@ -23,8 +23,8 @@ index 52ef483b2..05058d8c3 100644
 +
 +# PS5: a debug build's PS5_DevLoop grab of the frame shown (vk_swapchain.cpp), with the port's
 +# devloop/grab.h and app/paths.h (AZAHAR_EXTERNAL_FRONTEND is the port's azahar folder)
-+if (PLAYTENDOH_DEBUG AND AZAHAR_EXTERNAL_FRONTEND)
-+    target_compile_definitions(video_core PRIVATE PLAYTENDOH_DEBUG=1)
++if (PLAYTENDEUX_DEBUG AND AZAHAR_EXTERNAL_FRONTEND)
++    target_compile_definitions(video_core PRIVATE PLAYTENDEUX_DEBUG=1)
 +    target_include_directories(video_core PRIVATE ${AZAHAR_EXTERNAL_FRONTEND}/..)
 +endif()
 diff --git a/src/video_core/renderer_vulkan/vk_swapchain.cpp b/src/video_core/renderer_vulkan/vk_swapchain.cpp
@@ -35,7 +35,7 @@ index 14b9a5783..6bf89a3bf 100644
  #include "common/settings.h"
  #include "video_core/renderer_vulkan/vk_instance.h"
  #include "video_core/renderer_vulkan/vk_swapchain.h"
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +// PS5: a debug build's PS5_DevLoop grab of the frame shown (the port's devloop/grab.h, app/paths.h)
 +#include "app/paths.h"
 +#include "devloop/grab.h"
@@ -46,7 +46,7 @@ index 14b9a5783..6bf89a3bf 100644
  
  namespace Vulkan {
  
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +namespace {
 +devloop::Grab s_grab;
 +VkDevice s_grab_device = VK_NULL_HANDLE; // what the grab was made for
@@ -62,7 +62,7 @@ index 14b9a5783..6bf89a3bf 100644
      };
  
      MICROPROFILE_SCOPE(Vulkan_Present);
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +    // a debug build: the frame shown, as PS5_DevLoop's grab takes it (the port's devloop/grab.h)
 +    const VkDevice device = static_cast<VkDevice>(instance.GetDevice());
 +    if (s_grab_device != device) {
@@ -105,7 +105,7 @@ index 14b9a5783..6bf89a3bf 100644
  
  void Swapchain::Destroy() {
      vk::Device device = instance.GetDevice();
-+#ifdef PLAYTENDOH_DEBUG
++#ifdef PLAYTENDEUX_DEBUG
 +    // what the grab made, while the device is still there; made again with the next swapchain
 +    s_grab.Destroy();
 +    s_grab_device = VK_NULL_HANDLE;

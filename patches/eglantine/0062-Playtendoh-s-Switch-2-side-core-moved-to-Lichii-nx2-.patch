@@ -40,7 +40,7 @@ index 5710530..2895a88 100644
 + #include "common/thread.h"
   #include "video_core/renderer_vulkan/vk_scheduler.h"
   #include "video_core/renderer_vulkan/vk_swapchain.h"
- +#ifdef PLAYTENDOH_DEBUG
+ +#ifdef PLAYTENDEUX_DEBUG
 @@ -14,7 +14,7 @@ index 542dcd4f12..bd46332fd3 100644
   #include "video_core/vulkan_common/vk_enum_string_helper.h"
   #include "video_core/vulkan_common/vulkan_device.h"
@@ -69,7 +69,7 @@ index 5710530..2895a88 100644
       std::scoped_lock lock{scheduler.submit_mutex};
       bool accepted = false;
 +     const auto began = std::chrono::steady_clock::now();
- +#ifdef PLAYTENDOH_DEBUG
+ +#ifdef PLAYTENDEUX_DEBUG
  +    // PS5-ECAM: a debug build answers PS5_DevLoop's grab with the frame as it is shown
  +    VkResult presented;
 @@ -68,7 +68,7 @@ index 542dcd4f12..bd46332fd3 100644
