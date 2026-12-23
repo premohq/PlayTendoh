@@ -1196,6 +1196,11 @@ namespace ps5shell
 		else
 		{
 			m_status.coreReady = true;
+			// the Wii U's icons not kept from before: Cemu can read them now
+			if (IsWiiU())
+				for (Game& game : m_games)
+					if (game.icon.empty())
+						game.iconLooked = false;
 			// a list kept only when Cemu had one: else it looked, and what it found is the list
 			m_status.lastLook[SideIndex(System::WiiU)] = m_status.lastLook[SideIndex(System::WiiU)] && ps5emu::KeptGameList();
 			ps5emu::LogMemory(); // Cemu's start, against the 3DS side's
@@ -1284,13 +1289,17 @@ namespace ps5shell
 	{
 		if (!game.iconLooked && !m_iconLookedThisFrame)
 		{
-			// reading a Wii U game's icon mounts the game: one a frame
+			// reading a Wii U game's icon mounts the game: one a frame. Cemu's library, which reads it, loads beside the
+			// launcher (and not at all in a session of another side's): until it is up, the one kept from before (or
+			// written as its archive was read), and the rest looked for once it is (PollCore), not box art for good
 			game.iconLooked = true;
 			m_iconLookedThisFrame = true;
+			const std::string kept = IsWiiU() && !m_status.coreReady ? ps5emu::CoverFile(game.entry.game.titleId, false) : std::string();
 			game.icon = IsRetro() ? RetroCover(game.entry.game) : Is3ds()				? ps5azahar::CoverPath(game.entry.game.titleId) :
 				IsDs()						? ps5melonds::CoverPath(game.entry.game.titleId) :
 				IsSwitch()					? ps5eden::CoverPath(game.entry.game) :
 				m_status.coreReady			? ps5emu::CoverPath(game.entry.game.titleId) :
+				IsFile(kept)				? kept :
 											  std::string();
 		}
 		return game.icon;

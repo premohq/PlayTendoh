@@ -763,6 +763,10 @@ namespace ps5emu
 		const std::string path = fmt::format("{}/covers/boot/{:016x}.tga", output, titleId);
 		return std::filesystem::exists(path) ? path : std::string();
 	}
+	std::string CoverFile(uint64_t titleId, bool bootScreen)
+	{
+		return fmt::format("{}/covers{}/{:016x}.tga", output, bootScreen ? "/boot" : "", titleId);
+	}
 
 	std::vector<Game> ListGames()
 	{

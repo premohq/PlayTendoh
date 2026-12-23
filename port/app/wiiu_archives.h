@@ -33,8 +33,7 @@ namespace ps5emu
 	// company code's last two digits (WUP-P-ALZE and 0001: ALZE01)
 	std::string BoxId(const std::string& productCode, const std::string& companyCode);
 
-	// covers.cpp's: where a title's icon (or its boot screen) is written as the launcher reads it, and
-	// writing it there from the TGA a game's archive has (meta/iconTex.tga, bootTvTex.tga), once
-	std::string CoverFile(uint64_t titleId, bool bootScreen);
+	// covers.cpp's: writing a title's icon (or its boot screen) where the launcher reads it (CoverFile,
+	// emulator.h) from the TGA a game's archive has (meta/iconTex.tga, bootTvTex.tga), once
 	bool WriteCover(uint64_t titleId, bool bootScreen, const std::vector<uint8_t>& tga);
 }

@@ -199,6 +199,7 @@ namespace ps5emu
 	void LogMemory() {}
 	void Rescan() {}
 	std::string CoverPath(uint64_t) { return {}; }
+	std::string CoverFile(uint64_t, bool) { return {}; }
 	std::string BootScreenPath(uint64_t) { return {}; }
 	std::vector<Game> ListGames() { return {}; }
 	std::vector<GraphicPackInfo> ListGraphicPacks(uint64_t) { return {}; }

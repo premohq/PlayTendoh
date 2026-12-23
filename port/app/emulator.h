@@ -169,6 +169,9 @@ namespace ps5emu
 	// A game's icon (meta/iconTex.tga) as an uncompressed top-down TGA in /data/playtendeux/covers,
 	// extracted on first use; empty when the game has none or it cannot be read.
 	std::string CoverPath(uint64_t titleId);
+	// Where it is kept (or its boot screen) once read, there or not: covers.cpp writes it there, as an
+	// archive's scan does (wiiu_archives.h)
+	std::string CoverFile(uint64_t titleId, bool bootScreen);
 	// Its boot screen (meta/bootTvTex.tga, the 1280 x 720 picture the Wii U shows while it loads), the
 	// same way in /data/playtendeux/covers/boot: the launcher's backdrop for it.
 	// Mounts the title, so the launcher asks for one a frame at most.
