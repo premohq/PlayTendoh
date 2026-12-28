@@ -224,7 +224,11 @@ One report each and no log yet: ask for one before anything else.
    screen (the background blurs, nothing to pick, only Back works); on the Wii U, Mario & Sonic at the
    Rio 2016 Olympic Games, whose campaign stops with an error where single events play, and whose Mii has
    no head (most likely missing Mii files).
-10. **Pictures:** on the Wii U, Devil's Third (every character a shadow, the blood blue; 5.0.0), Need for
+10. **Pictures:** on the Wii U, Devil's Third (every character a shadow, the blood blue; 5.0.0 and 5.0.1,
+    [#135](https://github.com/premohq/Playtendeux/issues/135)). **Fix written** (`patches/cemu` 0056): what
+    lies past a shadow map's far end is lit again, as with a D24 depth texture, which the PS5's GPU does not
+    have. Worked out from reports of the same picture on AMD's other drivers, so to check on a console: the
+    characters lit and the blood red, and the shadows of other Wii U games as they were. Also Need for
     Speed Most Wanted U (white trees), The Wind Waker HD (a texture glitch while panning; 6.0 test build);
     on the Switch, Silver Pines (its background flashes); on the 3DS, Pokémon Ultra Sun and Ultra Moon
     (blur, wrong models, and a custom texture pack closes it).
