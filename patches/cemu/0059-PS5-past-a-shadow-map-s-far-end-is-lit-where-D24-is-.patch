@@ -1,0 +1,150 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ps5cemu <ps5cemu@localhost>
+Date: Mon, 28 Dec 2026 15:38:52 +0000
+Subject: [PATCH] PS5: past a shadow map's far end is lit where D24 is stored
+ as float
+
+The Wii U's depth textures are often D24_S8_UNORM. AMD's GPUs have no D24, so Cemu stores them as
+D32_SFLOAT_S8_UINT (GetTextureFormatInfoVK), and the two compare differently: Vulkan clamps the value
+compared with a fixed-point depth texture to 0..1 and leaves the one compared with a float texture as it
+is. A point past the shadow map's far end, at 1.02 against the map's empty 1.0, is lit with D24 and in
+shadow with D32.
+
+The decompiler now clamps it in the shader (SAMPLE_C, SAMPLE_C_L and SAMPLE_C_LZ), only when the device
+has no D24 and the texture unit's format is D24_S8_UNORM: D16 is stored as D16, and the console's own
+float formats stay as they were. The shaders' hashes and bindings are as they were too, so graphic packs
+still find theirs; a pack's own shader is left as it is.
+
+The SPIR-V kept from before has no clamp in it, so GeneratePrecompiledCacheId's constant moves on: each
+game compiles its shaders again at its next start.
+
+Meant for Devil's Third, whose characters are all in shadow on the PS5 and, as reported to Cemu
+(cemu-project/Cemu#1317), on the Steam Deck and Linux, with Vulkan and not with OpenGL. That this is its
+cause is worked out from those reports, not seen in the game yet.
+---
+ src/Cafe/HW/Latte/Core/LatteShader.cpp                   | 1 +
+ .../HW/Latte/LegacyShaderDecompiler/LatteDecompiler.h    | 1 +
+ .../LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp   | 4 ++++
+ .../LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp   | 9 ++++++---
+ .../LegacyShaderDecompiler/LatteDecompilerInternal.h     | 1 +
+ src/Cafe/HW/Latte/Renderer/RendererShader.cpp            | 2 +-
+ src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h       | 1 +
+ 7 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/src/Cafe/HW/Latte/Core/LatteShader.cpp b/src/Cafe/HW/Latte/Core/LatteShader.cpp
+index a25e771..8defe1e 100644
+--- a/src/Cafe/HW/Latte/Core/LatteShader.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteShader.cpp
+@@ -801,6 +801,7 @@ void LatteShader_GetDecompilerOptions(LatteDecompilerOptions& options, LatteCons
+ 	if (g_renderer->GetType() == RendererAPI::Vulkan)
+ 	{
+ 		options.spirvInstrinsics.hasRoundingModeRTEFloat32 = VulkanRenderer::GetInstance()->HasSPRIVRoundingModeRTE32();
++		options.d24StoredAsFloat = !VulkanRenderer::GetInstance()->HasD24S8();
+ 	}
+ #endif
+ 	options.strictMul = g_current_game_profile->GetAccurateShaderMul() != AccurateShaderMulOption::False;
+diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.h b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.h
+index 208ef2d..8e425fc 100644
+--- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.h
++++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompiler.h
+@@ -261,6 +261,7 @@ struct LatteDecompilerOptions
+ 	bool strictMul{}; // if true, 0*anything=0 rule is emulated
+ 	// Vulkan-specific
+ 	bool useTFViaSSBO{ false };
++	bool d24StoredAsFloat{ false }; // PS5: the device has no D24, D24_S8_UNORM textures are D32_SFLOAT_S8 (VulkanRenderer::GetTextureFormatInfoVK)
+ 	struct
+ 	{
+ 		bool hasRoundingModeRTEFloat32{ false };
+diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp
+index 59f7788..5406756 100644
+--- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp
++++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp
+@@ -891,6 +891,10 @@ void LatteDecompiler_analyze(LatteDecompilerShaderContext* shaderContext, LatteD
+ 		if(dim == Latte::E_DIM::DIM_CUBEMAP)
+ 			shaderContext->analyzer.hasCubeMapTexture = true;
+ 		shader->textureIsIntegerFormat[i] = texUnit.word4.get_NUM_FORM_ALL() == Latte::LATTE_SQ_TEX_RESOURCE_WORD4_N::E_NUM_FORMAT_ALL::NUM_FORMAT_INT;
++		// PS5: a comparison with a fixed-point depth texture clamps the compared value to 0..1, one with a float texture does not.
++		// D24 is float on a device without it (AMD's), so what lay past a shadow map's far end was all in shadow: the shader clamps it
++		if (shaderContext->options->d24StoredAsFloat && shader->textureUsesDepthCompare[i] && LatteTexture_ReconstructGX2Format(texUnit.word1, texUnit.word4) == Latte::E_GX2SURFFMT::D24_S8_UNORM)
++			shaderContext->analyzer.texUnitClampsDepthCompare.set(i);
+ 	}
+ 	// generate list of used texture units
+ 	shader->textureUnitListCount = 0;
+diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
+index ba58081..69bf66f 100644
+--- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
++++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
+@@ -2473,6 +2473,9 @@ void _emitTEXSampleTextureCode(LatteDecompilerShaderContext* shaderContext, Latt
+ 		if ( (texOpcode == GPU7_TEX_INST_SAMPLE_C || texOpcode == GPU7_TEX_INST_SAMPLE_C_L || texOpcode == GPU7_TEX_INST_SAMPLE_C_LZ) )
+ 		{
+ 			// shadow sampler
++			const bool clampCompare = shaderContext->analyzer.texUnitClampsDepthCompare.test(texInstruction->textureFetch.textureIndex);
++			const char* comparePrefix = clampCompare ? "clamp(" : "";
++			const char* compareSuffix = clampCompare ? ", 0.0, 1.0)" : "";
+ 			if (texDim == Latte::E_DIM::DIM_2D_ARRAY)
+ 			{
+ 				// 3 coords + compare value (as vec4)
+@@ -2483,7 +2486,7 @@ void _emitTEXSampleTextureCode(LatteDecompilerShaderContext* shaderContext, Latt
+ 				src->add(",");
+ 				_emitTEXSampleCoordInputComponent(shaderContext, texInstruction, 2, LATTE_DECOMPILER_DTYPE_FLOAT);
+ 
+-				src->addFmt(",{})", _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[3], -1, -1, -1, tempBuffer0));
++				src->addFmt(",{}{}{})", comparePrefix, _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[3], -1, -1, -1, tempBuffer0), compareSuffix);
+ 			}
+ 			else if (texDim == Latte::E_DIM::DIM_CUBEMAP)
+ 			{
+@@ -2507,7 +2510,7 @@ void _emitTEXSampleTextureCode(LatteDecompilerShaderContext* shaderContext, Latt
+ 				{
+ 					debugBreakpoint();
+ 				}
+-				src->addFmt("vec3({},0.0,{})", _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[0], -1, -1, -1, tempBuffer0), _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[3], -1, -1, -1, tempBuffer1));
++				src->addFmt("vec3({},0.0,{}{}{})", _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[0], -1, -1, -1, tempBuffer0), comparePrefix, _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[3], -1, -1, -1, tempBuffer1), compareSuffix);
+ 			}
+ 			else
+ 			{
+@@ -2519,7 +2522,7 @@ void _emitTEXSampleTextureCode(LatteDecompilerShaderContext* shaderContext, Latt
+ 				const uint8 compareSelector = texOpcode == GPU7_TEX_INST_SAMPLE_C_L ?
+ 					texInstruction->textureFetch.srcSel[2] :
+ 					texInstruction->textureFetch.srcSel[3];
+-				src->addFmt("vec3({}, {})", _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[0], texInstruction->textureFetch.srcSel[1], -1, -1, tempBuffer0), _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, compareSelector, -1, -1, -1, tempBuffer1));
++				src->addFmt("vec3({}, {}{}{})", _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, texInstruction->textureFetch.srcSel[0], texInstruction->textureFetch.srcSel[1], -1, -1, tempBuffer0), comparePrefix, _getTexGPRAccess(shaderContext, texInstruction->srcGpr, LATTE_DECOMPILER_DTYPE_FLOAT, compareSelector, -1, -1, -1, tempBuffer1), compareSuffix);
+ 			}
+ 		}
+ 		else if( texDim == Latte::E_DIM::DIM_3D || texDim == Latte::E_DIM::DIM_2D_ARRAY )
+diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerInternal.h b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerInternal.h
+index 0c1234e..d31703b 100644
+--- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerInternal.h
++++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerInternal.h
+@@ -229,6 +229,7 @@ struct LatteDecompilerShaderContext
+ 		bool hasSSBOWrite; // shader has instructions that write to SSBO
+ 		// textures
+ 		std::bitset<LATTE_NUM_MAX_TEX_UNITS> texUnitUsesTexelCoordinates;
++		std::bitset<LATTE_NUM_MAX_TEX_UNITS> texUnitClampsDepthCompare; // PS5: the shader clamps the value this depth texture is compared with
+ 		bool hasCubeMapTexture; // set to true if a cubemap texture is used
+ 		bool hasGradientLookup; // set to true if texture lookup with custom gradients is used
+ 		// misc
+diff --git a/src/Cafe/HW/Latte/Renderer/RendererShader.cpp b/src/Cafe/HW/Latte/Renderer/RendererShader.cpp
+index 293d959..66e2b7a 100644
+--- a/src/Cafe/HW/Latte/Renderer/RendererShader.cpp
++++ b/src/Cafe/HW/Latte/Renderer/RendererShader.cpp
+@@ -19,7 +19,7 @@ uint32 RendererShader::GeneratePrecompiledCacheId()
+ 	// settings that can influence shaders
+ 	v += (uint32)g_current_game_profile->GetAccurateShaderMul() * 133;
+ 
+-	v += 0x820a5291; // change this value for manual invalidation
++	v += 0x820a5292; // change this value for manual invalidation
+ 
+ 	return v;
+ }
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+index c93b1e5..deb1e0c 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+@@ -982,6 +982,7 @@ private:
+ public:
+ 	bool GetDisableMultithreadedCompilation() const { return m_featureControl.disableMultithreadedCompilation; }
+ 	bool HasSPRIVRoundingModeRTE32() const { return m_featureControl.shaderFloatControls.shaderRoundingModeRTEFloat32; }
++	bool HasD24S8() const { return m_supportedFormatInfo.fmt_d24_unorm_s8_uint; }
+ 	bool IsDebugMarkersEnabled() const { return m_featureControl.usingDebugMarkerTool; }
+ 	bool IsTracingToolEnabled() const { return m_featureControl.usingTracingTool; }
+ 	bool UseAttachmentFeedbackLoop() const { return m_featureControl.deviceExtensions.attachment_feedback_loop_dynamic_state; }
