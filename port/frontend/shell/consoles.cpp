@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Each console's look: its controller (or the handheld that is its controller, or what stands for it: a Disk
 // Card, a cabinet, a dish) drawn in a few rounded
 // shapes, for its tile in the side switch and the mark at the top left, every console's in a ring; and the

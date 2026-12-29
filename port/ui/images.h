@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: pictures. Covers, icons and backdrops are
 // decoded on a worker thread (TGA, PNG and JPEG, with stb_image), handed to the GPU a few a frame,
 // and let go of, least recently drawn first, past a limit. Each picture also gets two ambient

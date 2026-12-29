@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: getting out of the app sandbox.
 //
 // A homebrew title starts sandboxed: no /data, and no JIT memory for Cemu's recompiler. At start

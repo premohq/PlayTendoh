@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: each side's game list as last seen (catalog.h).
 
 #include "catalog.h"

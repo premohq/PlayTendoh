@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a libretro core's game on the console, as the DS side's is (port/melonds/melonds.h): the
 // side's core (plays.h) with the side's settings and the game's own over them, its picture on VideoOut
 // through the DS side's screens (port/melonds/screens.h, its one picture), its sound through AudioOut,

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: box art for the launcher's game details, from GameTDB (art.gametdb.com), which has
 // the Wii U's, the 3DS's, the DS's and the Switch's covers by the ID printed on each game's box (ALZE01
 // for a Wii U game, AREE for a 3DS one, AMCE for a DS one, AHNXA for a Switch one, found by its name:

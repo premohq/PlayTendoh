@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: reports to the project, for players who said yes (docs/REPORTS.md says exactly what is
 // sent). As the launcher starts a game it notes the session (reports/current.json); the next time the
 // launcher is up, in this process or after the app started over, that becomes one finished report in

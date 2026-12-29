@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: melonDS's core on the PS5 (melonds.h), built in melonDS's tree against its core
 // (tools/build-melonds.sh) and linked into the app with Cemu and Azahar.
 //

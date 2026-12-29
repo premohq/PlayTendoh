@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the amiibo dumps the in-game menus offer (the Wii U's, app/ingame.cpp; the Switch's,
 // eden/ingame.cpp): the figures' dumps in the data folder's amiibo/, those right in it and those in
 // its folders, however deep, a series each, as dumps are shared ("Kirby Amiibo/Kirby.bin"). A menu

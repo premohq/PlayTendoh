@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what Azahar's core calls that the PS5's libc does not export to a title, built as
 // FreeBSD's libc builds it.
 

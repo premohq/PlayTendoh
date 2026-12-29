@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: ProsperoEden's rooms on the Switch side, in the app's own Settings > Online > Multiplayer, never in
 // ProsperoEden's launcher. A room is a server where Switch games played in Eden find each other for
 // their local wireless play, as on desktop Eden. The public ones are listed by the same directory

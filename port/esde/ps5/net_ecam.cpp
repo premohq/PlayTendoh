@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: hosts' addresses for ES-DE's scraper. ES-DE's curl asks libc's getaddrinfo, and the one a
 // program of this port is linked with refuses every name (the SDK platform's ps5_getaddrinfo answers
 // EAI_FAIL), so no scraper site was ever reached. These take its place (tools/build-esde.sh keeps the

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: New in this version. After an update, once, the new options to set up, each a row as in
 // Settings (the same rows: Settings changes them later); What's new (whatsnew.cpp) has said what the
 // version brings before it. Circle goes on: nothing here has to be answered. A first start has its own

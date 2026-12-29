@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a libretro core's game (session.h). A core calls back through plain functions with no
 // pointer of the frontend's, so what they need is this file's one session, as RetroArch keeps its.
 #include "session.h"

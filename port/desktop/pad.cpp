@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: the controllers. port/ps5/pad.cpp (the players, the shortcuts, turbo, the
 // touchpad as a button) is the console's own; the calls it makes of the PS5 (scePad*, sceUserService*)
 // are answered here with SDL3's gamepads, which know most controllers: DualSense and DualShock 4 (their

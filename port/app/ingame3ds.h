@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the in-game menu over a 3DS game, a panel down the left as the Wii U's (ingame.h,
 // side_menu.h) in Azahar's gold (menu_canvas.h), with the game's box art at its top. It is drawn with Cemu's ImGui and its Vulkan backend into Azahar's frames,
 // through the hook patches/azahar adds to Azahar's renderer; the game's loop (port/azahar/core.cpp)

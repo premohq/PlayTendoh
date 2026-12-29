@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a libretro core, as the app links it. tools/build-libretro.py makes each core one object
 // whose entry points are <core>_retro_* (mesen_retro_run, mgba_retro_load_game); cores.cpp names them
 // for each core the registry knows (ps5retro::kSystems' core), and Find gives the ones this build has.

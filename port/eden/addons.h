@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a Switch game's update and DLC, as its page and the library show them (roadmap N3): the
 // update and DLC files the scan read (in the games folder, and in Eden's updates/ and dlc/), each
 // given to its game by the base title ID they share, as Eden pairs them when the game starts

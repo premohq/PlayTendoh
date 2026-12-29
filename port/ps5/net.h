@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: hosts' addresses for everything the app asks of the network (box art, updates, graphic
 // packs, RetroAchievements, network shares). The console's libc finds no name (getaddrinfo fails), so the
 // PS5's own resolver is asked: 2 s a try, three tries, never left waiting for good, and each host found

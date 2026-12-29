@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the new launcher, drawn on the GPU with the UI kit (port/ui):
 // the Wii U, 3DS and DS sides of one shell, switched in one press, each with its Library and its own
 // Settings, a game's hub, Game menu and game settings, and the pages for graphic packs, a player's

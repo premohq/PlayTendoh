@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a libretro core's game, as the app's frontend runs it (one at a time, as the DS side
 // runs melonDS): the core's calls (its environment, its picture, its sound, the RetroPads), its
 // options, the game's save RAM and its save states. Nothing here is the PS5's: the game's loop on the

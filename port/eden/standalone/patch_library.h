@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Cheat files as players download them: cheats/<first 16 hex digits of the build ID>.txt, the
 // layout cheat collections come in. Each [entry] is chosen on its own; the file's {master} code
 // comes with them. Nothing here ships third-party cheats; it reads what the player copied in.

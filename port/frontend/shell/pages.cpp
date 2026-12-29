@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the pages kept from the classic launcher, rebuilt, each a
 // list on the left and its detail on the right: a game's graphic packs (Cemu's folder tree, on and
 // off, presets as dropdowns, "choosing one turns it on"), a player's controls and buttons (the

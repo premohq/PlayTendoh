@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the new launcher (shell.h): its loop, the sides and their games, the bar along the top,
 // the hints, the backdrop, the overlays and the launch. The screens are in their own files
 // (shell_internal.h).

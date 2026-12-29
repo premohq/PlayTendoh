@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a game folder that holds its game as an ExeFS and a RomFS (exefs/ with main and main.npdm,
 // romfs/), how a Switch 2 title is dumped. Eden plays it from the path of its main, "<game>/exefs/main"
 // (eden-nx2, patches/eden 0021 and 0022). Its title ID is its main.npdm's, and a Switch 2 title is one

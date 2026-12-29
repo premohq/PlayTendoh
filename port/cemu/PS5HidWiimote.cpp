@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 #include "PS5HidWiimote.h"
 #include "../ps5/log.h"
 #include "../ps5/porpoise_hidapi.h"

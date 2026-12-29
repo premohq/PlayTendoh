@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Written by tools/render-shaders.sh from port/cemu/shaders: the Wii U's frame generation's shaders as SPIR-V.
 
 #pragma once

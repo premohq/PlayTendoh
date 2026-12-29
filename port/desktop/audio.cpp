@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: AudioOut (sceAudioOut*), which the launcher's sound, the classics, the DS
 // and Azahar's sink call, as an SDL3 audio stream a port. As on the console, Output takes one grain
 // (the length Open was given) and returns once the one before has played, which paces the thread that

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: the port's boot log, /data/playtendeux/logs/boot.log. Every line also goes to stdout, which
 // the console's klog shows. From StartWriter on, lines are written by a thread of the log's own (a
 // write to /data can take 25 ms on the console): Flush before the process ends or the file is read.

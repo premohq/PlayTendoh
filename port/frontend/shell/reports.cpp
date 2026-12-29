@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: Make it yours' second step, once, on a first start or the first start of 6.0: whether to
 // send reports to the project (app/reports.h). Off until the player answers; Yes has the focus (the
 // owner's choice, 6.0), so Cross answers yes, and Circle is Not now. Settings > Online changes it later.

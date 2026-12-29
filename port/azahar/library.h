@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the 3DS games in Azahar's game files folder, for the launcher.
 //
 // Each game's name, publisher, title ID and icon come from its SMDH, which is read where each kind

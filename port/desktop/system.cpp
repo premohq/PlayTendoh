@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: the PS5's own system calls the app's code makes (port/ps5/kernel.h and the
 // few its files declare where they use them), answered as a desktop would. Each keeps the PS5's meaning:
 // microseconds, the system's language by the PS5's numbers, a directory's entries as the C library's

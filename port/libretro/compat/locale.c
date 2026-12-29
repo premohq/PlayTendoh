@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: POSIX 2008's locale objects for mGBA's core (tools/build-libretro.py compiles this into it,
 // where its symbols are its own): the PS5's C library declares locale_t but has no newlocale or
 // uselocale. Its numbers are always formatted as the "C" locale's, the one mGBA asks for, so a locale

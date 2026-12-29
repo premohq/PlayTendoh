@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what every curl handle needs on the console, as ProsperoEden's console_curl.c found it on
 // hardware. The C library refuses curl's fcntl(O_NONBLOCK) on a socket (ps5/fcntl.cpp answers only
 // F_SETFD), so its sockets stayed blocking: after an answer, curl then waited for the server to close

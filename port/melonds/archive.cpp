@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: DS games in archives (archive.h). After melonDS's ArchiveUtil.cpp (GPL-3.0-or-later, the
 // melonDS team): every format and filter libarchive has, the regular files listed, one read out. Its
 // single archive_read_data is a loop here, as libarchive may answer a read in parts, and an entry is

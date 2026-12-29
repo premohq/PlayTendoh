@@ -18,6 +18,7 @@ render() {
     local folder=$1 out=$2 namespace=$3 what=$4
     {
         echo "// SPDX-License-Identifier: GPL-3.0-or-later"
+        echo "// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)"
         echo "// Written by tools/render-shaders.sh from ${folder#"$root"/}: $what as SPIR-V."
         echo
         echo "#pragma once"

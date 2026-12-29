@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: games in archives (.zip, .7z, .rar and tar files, plain or compressed) on every side.
 //
 // The DS side reads a game out of its archive into memory (melonds/archive.h); the 3DS's and the Wii

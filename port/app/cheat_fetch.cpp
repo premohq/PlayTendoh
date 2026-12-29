@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: cheats downloaded for the games in the library (cheats.h says from where, and into which file),
 // one game at a time on a thread of its own, as the box art is (boxart.cpp).
 #include "cheats.h"

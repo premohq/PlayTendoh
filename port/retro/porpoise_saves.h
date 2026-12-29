@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Porpoise-X's saves, a game at a time (its src/ui_memcard.cpp, without its pictures): the GameCube's two
 // cards, each a folder of .gci files or a whole-card image, and the Wii's folders. A USB drive's are in
 // Porpoise's own "Porpoise Saves" folder, so what Porpoise exported comes in here and the other way round.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on a PC, a Mac or a phone (docs/DESKTOP.md): main_ps5.cpp's start, without the console's.
 // The app's window opens, its data folder is the platform's (port/desktop/paths.cpp), and the launcher
 // runs in the window until a game is chosen; a game plays where its emulator is ported (the checklist

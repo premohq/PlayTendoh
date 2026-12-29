@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the remote touch screen's pictures (stream.h) as JPEGs, at quality 75, made no larger
 // than the GamePad's own 854 x 480. TurboJPEG, which the app already links for box art.
 

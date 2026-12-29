@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: Wii U games in archives (game_archives.h) for the Wii U side's library, which Cemu's own
 // scan does not read: a title's folder (code, content and meta) in a .zip, .7z, .rar or tar archive in
 // the game files folder, read on a thread of its own beside Cemu's scan. The game is the archive's first

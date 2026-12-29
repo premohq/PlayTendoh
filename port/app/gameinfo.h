@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what GameTDB (https://www.gametdb.com) knows of a game, for its details page and the
 // in-game menus: its description, developer, publisher, release date, genre, players and rating, by
 // the ID on its box, as the box art is found (boxart.h). The app carries GameTDB's English Wii U,

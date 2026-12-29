@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: QR codes (qr.h), as ISO/IEC 18004 lays them out: the data in byte mode with
 // its Reed-Solomon codewords in blocks, interleaved, placed in two-column zigzags around the finder,
 // timing and alignment patterns, masked, then the format (and from version 7 the version) bits.

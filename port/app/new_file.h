@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a file made only where there is none, never one emptied. The console's fopen is Sony's
 // libc, a Dinkumware stdio (_Fopen, _Foprep), which reads a mode's 'r', 'w' or 'a' and then '+' and 'b'
 // and stops at anything else: C11's "wx" opens as "w" there, and "w" empties the file that is there.

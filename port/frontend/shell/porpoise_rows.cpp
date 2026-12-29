@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // The GameCube and Wii sides' settings: Porpoise-X's own (src/ui_app_settings.cpp, add_game_rows), in the
 // app's words, on the pages the other sides have. Each is read from and written to Porpoise's files
 // (port/retro/porpoise_settings.h): every game's in its settings.ini, which the two sides share (Porpoise

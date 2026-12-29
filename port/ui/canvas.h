@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: drawing a frame. The canvas records shapes,
 // pictures and text into the frame's draw list in the 1920 x 1080 layout space, inside the clips,
 // opacities and offsets pushed; Gfx draws the list. Icons and the controller's glyphs are drawn as

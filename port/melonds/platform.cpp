@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what melonDS's core asks of its frontend (melonDS::Platform, Platform.h), on the PS5:
 // files through the C library (local files are melonDS's data folder's, Root()), threads, semaphores
 // and mutexes from the standard library, the clock, the game's save handed to the game's loop

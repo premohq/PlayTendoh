@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the Cemu community graphic packs, as Cemu's "Download latest community graphic packs"
 // gets them (gui/wxgui/DownloadGraphicPacksWindow.cpp): GitHub's latest release of
 // cemu-project/cemu_graphic_packs, when it is newer than the packs in graphicPacks/

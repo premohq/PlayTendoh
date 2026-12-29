@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: FreeBSD's pthread_np.h, which the PS5's system has and the app's code names
 // its threads with, as Linux, macOS and Windows name theirs (the Switch 2's build takes it too: its threads
 // keep their names).

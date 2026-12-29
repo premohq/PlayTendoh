@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the compatibility feed's fetch (compatibility.h). Three seconds after the launcher is up, on
 // a thread of its own, once a launch: the site's status.json, asked with the kept copy's ETag (an answer
 // of 304 leaves it as it is), 20 seconds at most. A new one is kept and read, and the launcher's badges

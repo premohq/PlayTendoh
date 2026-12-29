@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: what the UI answers with besides the picture (8.2 and
 // 8.3): the menu's sounds (frontend/sound.h), the DualSense's rumble, and its light bar in the side's
 // colour. Rumble is a faint tick as the focus steps, a light pulse for a refusal and a stronger one for a

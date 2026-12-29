@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the DS's sound on the PS5's AudioOut (frontend.h). As Azahar's sink (port/azahar/sink.cpp)
 // and Cemu's PS5AudioAPI: a thread feeds AudioOut 256-frame stereo grains at 48 kHz, and
 // sceAudioOutOutput, blocking until the previous grain plays, paces it.

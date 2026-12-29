@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: cheats, for every side whose emulator has them, in the file that emulator reads, each
 // cheat off until the player turns it on (and kept so for the game):
 //   NES, SNES, Game Boys, GBA, N64 and the  <side's data>/cheats/<game file>.cht   RetroArch's format, its

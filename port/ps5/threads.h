@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: where the emulator's threads run. By default the system places every thread, as in
 // 1.0: pinning made Breath of the Wild slower on a console (a pinned thread cannot be moved away
 // from a busy core), so it is only an experiment, turned on with "pinCpuThreads": true in

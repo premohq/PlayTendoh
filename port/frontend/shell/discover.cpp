@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the launcher's side of finding the player's games and files (app/discovery.h). A look runs on
 // the first start while its questions are answered, at each fresh start once the side's own games are
 // listed, whenever a drive is plugged in, and from the Setup check's Look now; never while a game runs (the

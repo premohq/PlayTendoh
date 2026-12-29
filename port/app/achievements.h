@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: RetroAchievements in DS games and the libretro sides' (port/libretro/game.cpp), with rcheevos' rc_client
 // (.deps/rcheevos): RetroAchievements has sets for the DS, none for the Wii U or the 3DS. Softcore
 // only: save states, cheats and the speed settings stay as they are.

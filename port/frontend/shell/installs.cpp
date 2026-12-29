@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: Updates and DLC, the Wii U's. What the drives plugged in, the
 // PS5's /data and the games folder have to install is found by itself (ps5emu::StartFindingInstallables)
 // and listed by game, each with what is installed now; Cross installs one, Square every new one, one

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: EmulationStation (ES-DE, port/esde/esde.h) as a download from inside the app, so the
 // release stays small and only who wants it fetches it. Settings > Launcher (and the setup's launcher
 // question) ask for it: GitHub's release tagged kTag holds ES-DE-PS5.zip (the es-de folder, made by

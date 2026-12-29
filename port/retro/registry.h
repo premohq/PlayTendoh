@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the systems after the first four sides (Wii U, 3DS, DS, Switch), the launcher's sides 4
 // on, in this order. Each runs on a libretro core linked into the app, with the app's in-game menu
 // (port/libretro; core: its name there), or, the GameCube and the Wii, on Porpoise X bundled beside it

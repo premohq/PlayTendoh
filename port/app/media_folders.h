@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the folders a front end keeps beside a collection's games (ES-DE's covers, manuals and
 // videos, EmulationStation's and Batocera's images, and the like), which hold no games. The libraries'
 // walks leave them out: on a network share each of their thousands of files cost the walk a call to

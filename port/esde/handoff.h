@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM and EmulationStation (ES-DE): how a game goes from one program to the other and back. ES-DE
 // runs as a program of its own in the app's folder (es-de/es-de.bin, tools/build-esde.sh), started by
 // PS5-ECAM through LoadExec as Eden is; this header is compiled into both (port/esde/esde.h, and

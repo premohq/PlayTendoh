@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the launcher's settings, ps5cemu.json in the data folder (app/paths.h). Cemu's own
 // settings stay in its settings.xml; the launcher writes the few it manages (game folder, volume,
 // overlay, upscaling filter) into both. Azahar's are here (n3ds), and given to it when a 3DS game

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the launcher's themes, skins over its one layout. A theme sets the colours the kit draws
 // with (tokens.h's, by tokens.json's names), how round its corners are, and what moves behind the
 // menus; every screen, button and setting is the same in each. The built-in ones are below; more can

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Bounded, single-producer frame-interval capture. No disk writes or allocations in Record().
 #pragma once
 #include "new_file.h"

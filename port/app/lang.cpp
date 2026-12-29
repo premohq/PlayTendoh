@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the languages (lang.h). A table is a gettext .po file, read whole: each entry's
 // English (msgid, with its msgctxt when it has one) and its translation, or its plural forms in the
 // order the language's rule numbers them. Entries flagged fuzzy are left out; entries flagged menu

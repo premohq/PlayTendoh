@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the reports' sender (reports.h). A few seconds after the launcher is up, the outbox is
 // posted to the intake (ps5reports::Url()), one report at a time, on a thread of its own; a game stops it
 // first (StopSending, beside ps5update::Stop), so nothing is sent while one runs. Answers: 2xx sent, and

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: updating the app from inside it. When the app starts fresh (not coming back from a
 // game), one background request asks GitHub for the latest release; when it is newer than this build,
 // the launcher asks whether to install it. Installing downloads the release's ZIP from the

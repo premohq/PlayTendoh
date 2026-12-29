@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: how a game runs in the app, for the launcher's badges and game pages: Playable, Issues or
 // Not playable. One feed for every system (tools/compat_feed.py): the owner's own statuses
 // (tools/compat-list.json) and what players' reports say, which the site makes every

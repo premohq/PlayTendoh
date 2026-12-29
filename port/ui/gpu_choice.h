@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: which GPU the launcher (ui/gfx.cpp) and the DS's and the classics' screens
 // (melonds/screens.cpp) draw with, and its graphics queue. The console has one GPU, taken as it always
 // was. A desktop may list several (a laptop's Intel and Nvidia, a software one): the one that can show

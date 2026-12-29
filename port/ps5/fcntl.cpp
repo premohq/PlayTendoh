@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: fcntl for a title. The app is linked with -Wl,--wrap=fcntl (tools/link.sh), so every
 // call comes here first and goes on to the C library's own (__real_fcntl).
 //

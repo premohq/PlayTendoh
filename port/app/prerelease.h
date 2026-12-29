@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: a pre-release says so on the screen at all times, a release never. A pre-release is a nightly
 // (make's CHANNEL: a build not made from a release's tag or Playtendeux, the main branch) with its letter, A to Z, the pre-releases
 // of a version counted (make's PRERELEASE: 6.0.0 C is 6.0.0's third). Its watermark is its words in the

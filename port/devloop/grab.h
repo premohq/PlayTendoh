@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: a debug build's answer to PS5_DevLoop's grab (github.com/griches/PS5_DevLoop, AGENTS.md:
 // "Giving a title grab"), for any program that shows its frames through Vulkan: the launcher (ui/gfx.cpp),
 // the DS's and the libretro cores' screens (melonds/screens.cpp), and the programs of their own, which

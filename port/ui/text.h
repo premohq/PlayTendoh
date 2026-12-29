@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: text. Lexend's four weights come baked
 // into a signed-distance atlas (fonts/lexend.sdf, tools/render-sdf-font.sh: Latin, with what Romanian
 // and Vietnamese need), so nothing is rendered as the launcher starts; a character Lexend lacks (a

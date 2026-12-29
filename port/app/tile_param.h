@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: a home screen tile's param.json without the download data the PS5 Forwarder Format asks for.
 // psfwd_param_json (the format's src/psfwd.c) writes "downloadDataSize": 256, and the PS5 sets that much aside
 // for every app it registers, so each tile took about 256 MB of the console's storage, though the tile

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the in-game menus' sheet, the Wii U's (ingame.cpp) and the 3DS's (ingame3ds.cpp), as the
 // launcher's Quick Menu. One full-height glass sheet against the left edge of the screen over the
 // game (6.0), dimmed more on the left than on the right: the game's cover, badges and name at its top,

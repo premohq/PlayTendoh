@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 # PS5-ECAM's payloads, built with the payload SDK (tools/package.sh):
 #   tile-installer.elf   moves the home screen tiles the app made into /data/homebrew (tile_installer.c)
 

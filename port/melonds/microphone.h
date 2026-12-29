@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Optional recorded input; melonDS Platform.h requests signed mono PCM at 47.6 kHz.
 #pragma once
 #include "../app/own_status.h"

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the languages. Every word the launcher and the in-game menus
 // show is English in the code, and is looked up in the language's string table: assets/lang/<code>.po,
 // gettext's format, made from the code and checked by tools/lang.py. The table is read as the app

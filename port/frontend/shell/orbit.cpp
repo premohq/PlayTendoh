@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the Library's second layout, Orbit, and the question that picks it. The mark, every
 // console's controller in a ring, is a dial as tall as the screen (DrawDial, consoles.cpp) that L1 and R1
 // turn; the side at its pointer is open beside it, its games in a row under the one in focus, whose

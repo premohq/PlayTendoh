@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 # The link rule of azahar_ps5_libraries (CMakeLists.txt): writes the archives CMake would link, one
 # absolute path a line, into LIST, and touches TARGET so the build sees it done.
 #

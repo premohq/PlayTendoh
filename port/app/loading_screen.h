@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the loading screen a game starts behind on every side whose emulator makes its shaders
 // ready first, the Switch's first: the game's cover on its own colours blurred, the system, the
 // game's name, GameTDB's publisher and year, then what the emulator is doing, with a bar for the
