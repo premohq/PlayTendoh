@@ -1048,10 +1048,8 @@ namespace ps5shell
 		DrawFoot(canvas, true);
 		turning.emplace(*this, canvas);
 		const float viewTop = std::max(listTop - scroll, 196.0f), view = 960 - viewTop;
+		std::vector<char> letters;
 		if (m_settings.ui.librarySort[side] == 1 && m_shelf.size() > 12 && view > 160)
-		{
-			// sorted A to Z: an index of the letters at the right, the focused game's lit
-			std::vector<char> letters;
 			for (int index : m_shelf)
 			{
 				const char c = m_games[index].sortName.empty() ? '#' : (char)std::toupper((unsigned char)m_games[index].sortName[0]);
@@ -1059,6 +1057,9 @@ namespace ps5shell
 				if (std::find(letters.begin(), letters.end(), letter) == letters.end())
 					letters.push_back(letter);
 			}
+		if (letters.size() > 1) // (names all in another script would have the one #)
+		{
+			// sorted A to Z: an index of the letters at the right, the focused game's lit
 			const char current = game >= 0 && !m_games[game].sortName.empty() && std::isalpha((unsigned char)m_games[game].sortName[0]) ?
 				(char)std::toupper((unsigned char)m_games[game].sortName[0]) :
 				'#';

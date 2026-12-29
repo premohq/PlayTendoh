@@ -702,7 +702,7 @@ namespace ps5shell
 		const int offset = ArticTiles();
 		if (m_libraryIndex < 0 || m_libraryIndex >= (int)m_shelf.size() + offset)
 			return {};
-		return m_libraryIndex < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[m_libraryIndex - offset]].entry.game.name;
+		return m_libraryIndex < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[m_libraryIndex - offset]].entry.game.ShownName();
 	}
 
 	void Shell::ConsoleArt(Canvas& canvas, int i, const Box& art, float radius, bool round)
@@ -742,12 +742,12 @@ namespace ps5shell
 			// on its colours: white, whatever the theme; on a disc, across its lower half, clear of the hub
 			if (round)
 			{
-				const ui::TextBlock block = m_fonts.Layout(name, g.entry.game.name, art.w * 0.6f, 2);
+				const ui::TextBlock block = m_fonts.Layout(name, g.entry.game.ShownName(), art.w * 0.6f, 2);
 				canvas.Text(block, art.x + art.w * 0.2f, art.CentreY() + art.h * 0.2f, 0xffffffff, ui::Align::Centre, art.w * 0.6f);
 			}
 			else if (art.w >= 120) // a small icon (the 3DS's and DS's) has no room: its top screen names it
 			{
-				const ui::TextBlock block = m_fonts.Layout(name, g.entry.game.name, art.w - 28, 4);
+				const ui::TextBlock block = m_fonts.Layout(name, g.entry.game.ShownName(), art.w - 28, 4);
 				canvas.Text(block, art.x + 14, art.Bottom() - 14 - block.height, 0xffffffff);
 			}
 		}
@@ -942,7 +942,7 @@ namespace ps5shell
 		canvas.PopClip();
 		canvas.PopAlpha();
 		if (focused >= 0)
-			bubble(focused < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[focused - offset]].entry.game.name, focusedFrame.CentreX(),
+			bubble(focused < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[focused - offset]].entry.game.ShownName(), focusedFrame.CentreX(),
 				focusedFrame.y, focusedMix);
 
 		// the dock: its tools standing on their own along the foot, each in a colour of its own, as the Wii U's

@@ -180,8 +180,8 @@ cp /etc/ssl/certs/ca-certificates.crt "$app/assets/cacert.pem"
 mkdir -p "$app/assets/forwarder/sce_module"
 cp "$deps/ps5-forwarder-format/template/eboot.bin" "$app/assets/forwarder/"
 cp "$deps/ps5-forwarder-format/template/sce_module/libc.prx" "$app/assets/forwarder/sce_module/"
-# GameTDB's game information for the details page and the in-game menus (tools/render-gametdb.py,
-# committed)
+# GameTDB's game information for the details page and the in-game menus, and the games' names in other
+# languages (tools/render-gametdb.py, tools/render-names.py, committed)
 mkdir -p "$app/assets/gametdb"
 cp "$PS5CEMU_ROOT"/port/app/gametdb/*.tsv.gz "$app/assets/gametdb/"
 # the menus' translations (app/lang.h, tools/lang.py): every table but the pseudo-language's, which

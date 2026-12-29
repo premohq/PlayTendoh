@@ -152,4 +152,7 @@ New sides, each with its own settings, saves and in-game menu:
 - The app's image is back under 400 MiB; a larger image restarted the console as the app started, and the
   build now refuses one.
 - Danish, and every new string in every language.
+- Games show their names in the menus' language on every system, where a game has one: ゼルダの伝説 in
+  Japanese, Pokémon Rouge in French. The classics, the GameCube, the Wii and the Switch had only their
+  file's or their English name before.
 - The repository is now premohq/PlayTendoh.

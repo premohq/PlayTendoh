@@ -2580,12 +2580,12 @@ namespace ps5shell
 
 	// Settings > Play time: each side's minutes and how many of its games were played, all sides',
 	// and the most played games (the catalogue's counts: ps5catalog::Ended)
-	std::string Shell::PlayTimeText() const
+	std::string Shell::PlayTimeText()
 	{
 		struct Played
 		{
-			std::string name;
-			const char* side;
+			System side;
+			const ps5catalog::Entry* entry;
 			uint32_t minutes;
 		};
 		std::vector<Played> games;
@@ -2600,7 +2600,7 @@ namespace ps5shell
 				{
 					minutes += entry.minutesPlayed;
 					played++;
-					games.push_back({entry.game.name, SideTitle((System)side), entry.minutesPlayed});
+					games.push_back({(System)side, &entry, entry.minutesPlayed});
 				}
 			all += minutes;
 			if (played > 0)
@@ -2613,11 +2613,21 @@ namespace ps5shell
 		// tr: Settings > Play time: every side's play time added up
 		text += TrF("In all: {0}", Duration(all)) + "\n\n" + Tr("Most played") + "\n";
 		for (size_t i = 0; i < games.size() && i < 10; i++)
-			text += fmt::format("{}. {}  ·  {}  ·  {}\n", i + 1, games[i].name, Duration(games[i].minutes), games[i].side);
+		{
+			const ps5emu::Game& played = games[i].entry->game;
+			std::string& name = m_playedNames[ps5lang::Current() + played.path.string() + played.ShownName()];
+			if (name.empty())
+				AsSide(games[i].side, [&] {
+					Game game;
+					MakeGame(game, *games[i].entry);
+					name = game.entry.game.ShownName();
+				});
+			text += fmt::format("{}. {}  ·  {}  ·  {}\n", i + 1, name, Duration(games[i].minutes), SideTitle(games[i].side));
+		}
 		return text;
 	}
 
-	std::string Shell::PanelText(const std::string& page) const
+	std::string Shell::PanelText(const std::string& page)
 	{
 		if (InGameSettings())
 			return {};
@@ -3270,7 +3280,7 @@ namespace ps5shell
 		m_gameFrom = m_screen == ScreenId::Hub ? ScreenId::Hub : ScreenId::Library;
 		m_sidePage = m_page;
 		m_gameTitle = g.titleId;
-		m_gameName = g.name;
+		m_gameName = g.ShownName();
 		m_gameView = ps5settings::ForGame(m_settings, ps5launcher::SideName(m_side), g.titleId);
 		m_gameRef = {SideIndex(), g.titleId, g.path.string()};
 		m_gameSavesAt = -100;

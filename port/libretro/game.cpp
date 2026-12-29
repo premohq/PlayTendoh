@@ -1137,7 +1137,7 @@ namespace ps5libretro
 		const ps5retro::System& system = ps5retro::Of(side);
 		s_side = side;
 		s_key = system.key;
-		s_name = game.name;
+		s_name = game.ShownName();
 		s_titleId = game.titleId;
 		s_settings = s_launched = settings;
 		s_gameOnly = ps5settings::HasOwn(ps5settings::Load(), s_key, s_titleId);

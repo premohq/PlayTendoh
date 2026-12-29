@@ -315,6 +315,8 @@ namespace ps5gameinfo
 		std::unordered_map<std::string, std::string> s_carts; // under s_mutex: "<system>\t<name>" -> the rest of its line
 		bool s_boxesLoaded = false;							  // under s_mutex
 		std::unordered_map<std::string, std::string> s_boxes; // under s_mutex: the same, its boxes
+		bool s_namesLoaded = false;							  // under s_mutex
+		std::unordered_map<std::string, std::string> s_names; // under s_mutex: the same, its names by language
 
 		// One of tools/render-carts.py's tables whole, under s_mutex; without: what goes without it
 		void LoadNames(const char* table, std::unordered_map<std::string, std::string>& names, const char* without)
@@ -522,6 +524,57 @@ namespace ps5gameinfo
 		return {};
 	}
 
+	namespace
+	{
+		// The language's own of a game's names ("fr=Pokémon Rouge", tab-separated), else its base language's
+		// (fr-CA: fr's), else empty
+		std::string NameIn(const std::string& key)
+		{
+			std::lock_guard lock(s_mutex);
+			if (!s_namesLoaded)
+				s_namesLoaded = true, LoadNames("names.tsv.gz", s_names, "the classics keep their files' names");
+			const auto at = s_names.find(key);
+			if (at == s_names.end())
+				return {};
+			const std::string line = '\t' + at->second, code = ps5lang::Current();
+			for (const std::string& language : {code, code.substr(0, code.find('-'))})
+			{
+				const std::string field = '\t' + language + '=';
+				if (const size_t start = line.find(field); start != std::string::npos)
+					return line.substr(start + field.size(), line.find('\t', start + field.size()) - start - field.size());
+			}
+			return {};
+		}
+
+		bool InEnglish() { return ps5lang::Current().rfind("en", 0) == 0; }
+	}
+
+	std::string LocalName(const std::string& system, const std::string& fileName)
+	{
+		if (system.empty() || InEnglish())
+			return {};
+		std::string name = CartName(fileName);
+		if (name.size() < 2)
+			return {};
+		// a Game Boy game in the Game Boy Color's list, or one the other way round; the Disk System's games are the
+		// NES's but for the few that share a name with another game
+		for (const std::string& in : {system, std::string(system == "gbc" ? "gb" : system == "gb" ? "gbc" : system == "fds" ? "nes" : "")})
+			if (!in.empty())
+				if (std::string own = NameIn(in + '\t' + name); !own.empty())
+					return own;
+		return {};
+	}
+
+	std::string LocalDiscName(const std::string& id, const std::string& fileName, const std::string& title)
+	{
+		if (id.size() != 6 || InEnglish())
+			return {};
+		const std::string name = CartName(fileName);
+		if (name.size() < 2 || CartName(title).find(name) == std::string::npos)
+			return {};
+		return NameIn("wii\t" + id.substr(0, 3) + id.substr(4)); // every region's: RMCE01, RMCP01 and RMCJ01 are RMC01
+	}
+
 	void SetFolder(const std::string& folder)
 	{
 		std::lock_guard lock(s_mutex);
@@ -531,5 +584,7 @@ namespace ps5gameinfo
 		s_cartsLoaded = false;
 		s_manuals.clear();
 		s_manualsLoaded = false;
+		s_names.clear();
+		s_namesLoaded = false;
 	}
 }

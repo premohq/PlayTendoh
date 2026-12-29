@@ -76,6 +76,9 @@ work stops before a game starts.
   Tiles need elfldr on port 9021, which the app also uses to put a tile in `/data/homebrew` when the
   sandbox can't. **Remove from home screen**, in the same menu, takes it away again.
 - **Your language:** the menus follow the PS5's language; **Settings > Language** chooses another.
+  A game's name follows it on every system where the game has one in that language, as a console set to it
+  would show; the others keep the English name, or their file's. A name of your own stays as you wrote it, and
+  search finds a game by its file's name too.
 
 ### EmulationStation, the other frontend
 

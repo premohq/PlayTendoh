@@ -62,6 +62,15 @@ namespace ps5retro
 		return key == "nes" ? "nes" : key == "snes" ? "snes" : key == "gb" || key == "sgb" ? "gb" : key == "gbc" ? "gbc" : key == "gba" ? "gba" :
 			key == "n64" ? "n64" : key == "vb" ? "vb" : key == "pokemini" ? "mini" : key == "gw" ? "gw" /* each game's own unit */ : "";
 	}
+	// The side as the table of the games' names in other languages has it (ps5gameinfo::LocalName); empty for the
+	// GameCube and the Wii, whose discs go by their IDs
+	inline const char* Names(int side)
+	{
+		if (!IsRetro(side))
+			return "";
+		const std::string_view key = Of(side).key;
+		return key == "fds" ? "fds" : key == "vs" ? "nes" : key == "satellaview" ? "snes" : key == "ique" || key == "n64dd" ? "n64" : Cartridges(side);
+	}
 	// A side's console as libretro's thumbnails name its folder (its covers, by each game file's name): the
 	// launcher's box art and the in-game menu's
 	inline const char* Thumbnails(int side)

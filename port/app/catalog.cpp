@@ -87,6 +87,7 @@ namespace ps5catalog
 				entry.game.hasUpdate = item.HasMember("hasUpdate") && item["hasUpdate"].IsBool() && item["hasUpdate"].GetBool();
 				entry.game.dlcCount = (uint32_t)Int(item, "dlc");
 				entry.game.versionName = String(item, "versionName");
+				entry.game.shown = String(item, "shown");
 				entry.game.format = String(item, "format");
 				entry.game.publisher = String(item, "publisher");
 				entry.game.gameId = String(item, "gameId");
@@ -147,6 +148,11 @@ namespace ps5catalog
 				{
 					writer.Key("versionName"); // a Switch game's update's version, as the game shows it
 					writer.String(entry.game.versionName.c_str());
+				}
+				if (!entry.game.shown.empty())
+				{
+					writer.Key("shown"); // a Switch game's name in the menus' language, until its library is looked through
+					writer.String(entry.game.shown.c_str());
 				}
 				writer.Key("format");
 				writer.String(entry.game.format.c_str());

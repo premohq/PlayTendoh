@@ -65,6 +65,13 @@ namespace ps5gameinfo
 	// GameTDB's), matched as FindCart's are: the PDF's address, for a QR code; empty when there is none.
 	// system: nes, snes or wiiu.
 	std::string FindManual(const std::string& system, const std::vector<std::string>& names);
+	// A game's name in the menus' language, for the systems whose files have none: the classics', by the game
+	// file's name (matched as FindCart's are), and a GameCube or Wii disc's, by its ID, unless its file has a name
+	// of the player's own rather than title, GameTDB's, or a part of it (a hack keeps the game's ID). Empty in
+	// English, and for a game with no other name in the language. From tools/render-names.py's table,
+	// names.tsv.gz (Wikidata's names, and GameTDB's for the discs). system: ps5retro::Names.
+	std::string LocalName(const std::string& system, const std::string& fileName);
+	std::string LocalDiscName(const std::string& id, const std::string& fileName, const std::string& title);
 	// Where the databases are (default: the app's assets/gametdb); the launcher's preview on a PC
 	// gives its own.
 	void SetFolder(const std::string& folder);

@@ -211,6 +211,7 @@ and drawn again:
 | `tools/render-sdf-font.sh` | Lexend's signed-distance atlas for the launcher (`port/ui/fonts/lexend.sdf`, committed) |
 | `tools/render-menu-fonts.py` | Lexend's Regular, Medium and SemiBold for the in-game menus, which ImGui draws (`port/ui/fonts/Lexend-*.ttf`, committed). Needs fontTools |
 | `tools/render-gametdb.py` | GameTDB's game information, as the game pages and in-game menus read it (`port/app/gametdb`, committed) |
+| `tools/render-names.py` | The classics' and the discs' names in the menus' languages (`port/app/gametdb/names.tsv.gz`, committed), from Wikidata (CC0) and the `wiitdb-*.txt` title lists in Dolphin's `Data/Sys`. `--from FOLDER` keeps Wikidata's answers there, to run again without asking |
 | `tools/render-background.py` | The Wii U Homebrew Launcher's background as a still picture, which the icons, the home screen background and the banner draw on. The launcher draws it moving (`port/frontend/shell/shell.cpp`) |
 | `tools/render-icons.py` | The launcher's icons: the GamePad on the bubbles, the 3DS on the waves, the DS on melon green with its pixels, and the Wii U and 3DS side by side. Run by `package.sh` |
 | `tools/render-shaders.sh` | The UI kit's and the DS screens' SPIR-V (`port/ui/shaders.h`, `port/melonds/shaders.h`, committed), with a glslangValidator |
@@ -278,6 +279,7 @@ with `pkg-config` and `libfmt-dev`),
 `test-music.sh` (with `ffmpeg`), `test-update.sh` (an update's ZIP unpacked four files at a time, with
 `libzip-dev` and `libfmt-dev`; `CXX=g++ SANITIZE=thread` runs it under ThreadSanitizer),
 `test-catalog.sh` (the library's `library.json`: every side's games, games in archives, play time),
+`test-names.sh` (the games' names in the menus' language),
 `test-screens.sh` (where the DS's screens go: every layout, swap, quarter turn and gap),
 `test-saves.sh` (Back up to USB and Restore from USB, into a writable `/mnt/usb0`, with `libfmt-dev`),
 and the remote touch screen's tests above. The same commands run them on your own PC.

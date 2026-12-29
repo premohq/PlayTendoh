@@ -52,6 +52,10 @@ namespace ps5lang
 	// 3 German, 4 Italian, 5 Spanish, 6 Chinese, 7 Korean, 8 Dutch, 9 Portuguese, 10 Russian,
 	// 11 Traditional Chinese; English for a language they never had. Safe from any thread.
 	int NintendoLanguage();
+	// The same as the Switch numbers the names in a game's control data: 0 American English, 1 British English,
+	// 2 Japanese, 3 French, 4 German, 5 Latin American Spanish, 6 Spanish, 7 Italian, 8 Dutch, 9 Canadian French,
+	// 10 Portuguese, 11 Russian, 12 Korean, 13 Traditional Chinese, 14 Simplified Chinese, 15 Brazilian Portuguese
+	int SwitchLanguage();
 	bool RightToLeft();			  // Arabic's
 
 	const char* Tr(const char* english);

@@ -75,6 +75,21 @@ for game in "Super Mario Odyssey [0100000000010000][v0].nsp" "The Legend of Zeld
     : >"$roms/$game"
 done
 : >"$out/eden/keys/prod.keys"
+# two of them read before: their names in the languages their files have, as the library keeps them (port/eden/library.cpp)
+mkdir -p "$out/eden/covers"
+python3 -B - "$out/eden/covers" <<'PY'
+import sys
+games = {
+    "Super Mario Odyssey [0100000000010000][v0].nsp": {0: "Super Mario Odyssey", 2: "スーパーマリオ オデッセイ", 12: "슈퍼 마리오 오디세이", 14: "超级马力欧 奥德赛"},
+    "Animal Crossing New Horizons [01006F8002326000].nsp": {0: "Animal Crossing: New Horizons", 2: "あつまれ どうぶつの森", 12: "모여봐요 동물의 숲", 14: "集合啦！动物森友会"},
+}
+for game, names in games.items():
+    key = 2166136261
+    for byte in game.encode():
+        key = (key ^ byte) * 16777619 & 0xffffffff
+    with open("%s/%08x.names" % (sys.argv[1], key), "w", encoding="utf-8", newline="") as out:
+        out.write("".join(names.get(i, "") + "\n" for i in range(16)))
+PY
 # PREVIEW_MORE_GAMES: more Switch games than a row shows, and Switch 2 games as .nup files (roms/ is kept
 # between runs: they are taken away again without it)
 for game in "Splatoon 3.nsp" "Super Smash Bros. Ultimate.xci" "Pikmin 4.nsp" "Kirby and the Forgotten Land.nsp" \

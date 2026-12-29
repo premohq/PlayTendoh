@@ -59,6 +59,7 @@ static void Write()
 	ps5emu::Game kirby = Make(kKirby, "Kirby", "/data/playtendeux/eden/roms/kirby.nsp");
 	kirby.hasUpdate = true;
 	kirby.versionName = "1.1.0";
+	kirby.shown = "星のカービィ";
 	kirby.dlcCount = 1;
 	Replace(System::Switch, {kirby});
 
@@ -120,6 +121,8 @@ static void Read()
 	Check(kirby && Games(System::Switch).size() == 1 && kirby->game.hasUpdate && kirby->game.versionName == "1.1.0" && kirby->game.dlcCount == 1,
 		"a Switch game, its update's version as the game shows it and its DLC");
 	Check(zelda && zelda->game.versionName.empty(), "no version name for a game that has none");
+	Check(kirby && kirby->game.name != kirby->game.shown && kirby->game.ShownName() == "星のカービィ" && zelda && zelda->game.ShownName() == zelda->game.name,
+		"a Switch game's name in the menus' language beside its English one, a game with none shown by its own");
 	Check(!Find(System::Nds, kPokemon), "each side its own");
 
 	// a new scan: what is known of each game kept by title ID, a game first found now dated now

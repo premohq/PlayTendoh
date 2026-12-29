@@ -414,7 +414,8 @@ says where the app is going and how to fit in.
   consoles' marks in the launcher (CC BY 4.0; shrunk and made white on clear, the Switch's also with a raised 2
   for the Switch 2, tools/render-console-icons.py)
 - [GameTDB](https://www.gametdb.com/) for box art and game information, the
-  [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) for the Timeline's cartridges, the 3D boxes and the classics' years, and the authors of the
+  [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) for the Timeline's cartridges, the 3D boxes and the classics' years,
+  [Wikidata](https://www.wikidata.org/) for the classics' names in other languages (CC0), and the authors of the
   [Cemu community graphic packs](https://github.com/cemu-project/cemu_graphic_packs)
 
 ## License

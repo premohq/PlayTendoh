@@ -42,6 +42,10 @@ namespace ps5emu
 		uint64_t archiveSize = 0;
 		bool archiveFolder = false;
 		bool Archived() const { return archiveIndex >= 0 || archiveFolder; }
+		// Its name in the menus' language where name is another (a Switch game's, which GameTDB is asked by, a
+		// classic's and a disc's, which their files give: ps5gameinfo::LocalName); empty: name is what is shown
+		std::string shown;
+		const std::string& ShownName() const { return shown.empty() ? name : shown; }
 	};
 
 	// What the launcher's settings change in Cemu's.

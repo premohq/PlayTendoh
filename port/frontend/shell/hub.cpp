@@ -173,9 +173,9 @@ namespace ps5shell
 			canvas.PushAlpha(Enter(0));
 			const ui::TextStyle side = Style({24, ui::Weight::Medium, 1.0f});
 			canvas.Draw(Icon::L1, {kSafeX, 52, 34, 30}, Tertiary());
-			canvas.Text(side, kSafeX + 46, 54, before.entry.game.name, Tertiary(), 560, 1);
+			canvas.Text(side, kSafeX + 46, 54, before.entry.game.ShownName(), Tertiary(), 560, 1);
 			canvas.Draw(Icon::R1, {1920 - kSafeX - 34, 52, 34, 30}, Tertiary());
-			const ui::TextBlock afterName = m_fonts.Layout(side, after.entry.game.name, 560, 1);
+			const ui::TextBlock afterName = m_fonts.Layout(side, after.entry.game.ShownName(), 560, 1);
 			canvas.Text(afterName, 1920 - kSafeX - 46 - afterName.width, 54, Tertiary());
 			canvas.PopAlpha();
 		}
@@ -198,8 +198,8 @@ namespace ps5shell
 		const std::string kicker = Join({g.gameId, game.known ? game.info.region : "", IsDs() ? "" : ShownId(g)}, " · ");
 		canvas.Text(Style({18, ui::Weight::SemiBold, 1.9f, 3.5f, true}), kx, 150, kicker, Secondary(), 1920 - kSafeX - kx, 1);
 		ui::TextStyle display = Style(kDisplayStyle);
-		display.size = m_fonts.Fit(display, g.name, 1228, 2, display.size - 16, 8);
-		const ui::TextBlock title = canvas.Text(display, x, 196, g.name, kText, 1228, 2);
+		display.size = m_fonts.Fit(display, g.ShownName(), 1228, 2, display.size - 16, 8);
+		const ui::TextBlock title = canvas.Text(display, x, 196, g.ShownName(), kText, 1228, 2);
 		float cy = 196 + std::max(title.height, display.size * 1.04f) + 18;
 		float cx = x;
 		if (game.report)

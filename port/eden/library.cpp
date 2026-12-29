@@ -8,6 +8,7 @@
 #include "../eglantine/launch.h"
 #include "../app/found_folders.h"
 #include "../app/gameinfo.h"
+#include "../app/lang.h"
 #include "../app/media_folders.h"
 #include "../app/paths.h"
 #include "../ps5/log.h"
@@ -220,6 +221,41 @@ namespace ps5eden
 			std::rename(staged.c_str(), file.c_str());
 		}
 
+		// And in each language its files have it in, a line each (<key>.names), as ps5lang::SwitchLanguage numbers
+		// them; the file is there, if empty, once the game has been read
+		void KeepNames(const fs::path& path, const std::vector<std::string>& names)
+		{
+			std::error_code ec;
+			fs::create_directories(CoversFolder(), ec);
+			const std::string file = CoverFile(path, "names"), staged = file + ".new";
+			{
+				std::ofstream out(staged, std::ios::binary | std::ios::trunc);
+				for (const std::string& name : names)
+					out << (std::any_of(name.begin(), name.end(), [](char c) { return (unsigned char)c < 0x20; }) ? std::string() : name) << '\n';
+				if (!out)
+					return;
+			}
+			std::rename(staged.c_str(), file.c_str());
+		}
+
+		// The one in the menus' language, else in the same language as another country has it (Canada's French,
+		// France's); empty when the game has neither, or has not been read
+		std::string SavedLocalName(const fs::path& path)
+		{
+			std::vector<std::string> names;
+			std::ifstream in(CoverFile(path, "names"));
+			for (std::string line; names.size() < 16 && std::getline(in, line);)
+				names.push_back(line);
+			names.resize(16);
+			const int wanted = ps5lang::SwitchLanguage();
+			if (!names[(size_t)wanted].empty())
+				return names[(size_t)wanted];
+			for (const auto& [one, other] : {std::pair{0, 1}, {3, 9}, {5, 6}, {10, 15}, {13, 14}})
+				if (wanted == one || wanted == other)
+					return names[(size_t)(wanted == one ? other : one)];
+			return {};
+		}
+
 		void Add(const fs::path& path, std::vector<ps5emu::Game>& games, uint64_t readId = 0)
 		{
 			ps5emu::Game game;
@@ -229,6 +265,8 @@ namespace ps5eden
 			game.titleId = readId ? readId : tagged ? tagged : kIdTag | HashPath(CoverKey(path));
 			const std::string saved = SavedTitle(path);
 			game.name = !saved.empty() ? saved : CleanTitle(path);
+			if (std::string local = SavedLocalName(path); local != game.name)
+				game.shown = std::move(local);
 			// a game folder's ExeFS (a Switch 2 title): its program's ID, and the folder's name
 			exefs::Npdm npdm;
 			if (IsExeFsMain(path.string()))
@@ -356,8 +394,10 @@ namespace ps5eden
 				}
 				Known file;
 				const bool stamped = Stamp(path, file.size, file.time);
-				if (const auto earlier = known.find(path.string());
-					stamped && earlier != known.end() && earlier->second.size == file.size && earlier->second.time == file.time)
+				const auto earlier = known.find(path.string());
+				const bool same = stamped && earlier != known.end() && earlier->second.size == file.size && earlier->second.time == file.time;
+				// one read before its names in every language were kept is read once more
+				if (same && (!keyed || earlier->second.kind != nx::Kind::Game || Exists(CoverFile(path, "names"))))
 					file = earlier->second;
 				else if (keyed && stamped && !IsSwitch2PackageName(path.filename().string()))
 				{
@@ -370,11 +410,18 @@ namespace ps5eden
 						file.version = info.version;
 						known[path.string()] = file;
 						if (info.kind == nx::Kind::Game)
+						{
 							KeepName(path, info.name);
+							KeepNames(path, info.names);
+						}
 						read++;
 					}
 					else
+					{
 						failed++;
+						if (same)
+							file = earlier->second;
+					}
 					if (!why.empty())
 						ps5log::Line("[switch] {}: {}", path.filename().string(), why);
 				}
@@ -435,6 +482,8 @@ namespace ps5eden
 				if (info.icon.empty() || !nx::WriteIconTga(info.icon, cover))
 					continue;
 				KeepName(path, info.name);
+				if (!info.names.empty())
+					KeepNames(path, info.names);
 				made++;
 				s_coverArrivals++;
 			}

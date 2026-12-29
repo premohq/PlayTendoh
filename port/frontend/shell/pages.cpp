@@ -313,7 +313,7 @@ namespace ps5shell
 	{
 		Game& game = m_games[m_packsGame];
 		WantBackdrop(&game);
-		DrawPageHeader(canvas, Tr("Graphic packs"), game.entry.game.name,
+		DrawPageHeader(canvas, Tr("Graphic packs"), game.entry.game.ShownName(),
 			Tr("Cross turns a pack on or off. Right shows its presets. Changes apply next time the game starts."));
 		canvas.PushAlpha(Enter(1));
 		int packCount = 0, packNumber = 0;

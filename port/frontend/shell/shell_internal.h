@@ -724,8 +724,8 @@ namespace ps5shell
 		std::string OptionsTitle() const; // the core's name, or the emulator's
 		void OpenSubPage(const Row& row);
 		void CloseSubPage();
-		std::string PanelText(const std::string& page) const;
-		std::string PlayTimeText() const; // Settings > Play time
+		std::string PanelText(const std::string& page);
+		std::string PlayTimeText(); // Settings > Play time
 		void ChangeSetting(const Row& row, int step, bool cross);
 		// a row's value changed: in the settings given (the side's, or a game's view of them)
 		bool ApplyRow(ps5settings::Launcher& settings, const Row& row, int step, bool cross);
@@ -955,6 +955,7 @@ namespace ps5shell
 		int m_compatGeneration = -1; // the compatibility feed the games' reports are from (ps5compat::Generation)
 		bool m_compatShown = true;	 // and whether they were found at all (Settings > Launcher > How games run)
 		bool m_scanning = false;
+		bool m_namesLook = false; // the menus' language changed: the games' names in it, once nothing is looked through (PollGames)
 		bool m_listed = false; // the side's scan has finished: m_games is all it found
 		uint32_t m_boxArrivals = 0;
 		uint32_t m_switchCoverArrivals = 0; // ps5eden::CoverArrivals, last looked at
@@ -1165,6 +1166,7 @@ namespace ps5shell
 		// settings look like with its own over them, and where Circle goes back to
 		uint64_t m_gameTitle = 0;
 		std::string m_gameName;
+		std::map<std::string, std::string> m_playedNames; // Settings > Play time: a game's name as shown, by the language and its file
 		ps5settings::Launcher m_gameView;
 		ScreenId m_gameFrom = ScreenId::Library;
 		std::string m_sidePage = "graphics"; // the side's page, kept while game settings are open

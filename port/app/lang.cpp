@@ -125,6 +125,7 @@ namespace ps5lang
 		std::atomic<const Table*> s_current{nullptr};
 		std::string s_code = kSource;
 		std::atomic<int> s_nintendo{1}; // s_code as NintendoLanguage numbers it, for the libraries' threads
+		std::atomic<int> s_switch{0};	// and as SwitchLanguage does
 		std::string s_folder;
 		MenuFont s_menuFont;
 
@@ -325,6 +326,16 @@ namespace ps5lang
 					return number;
 			return 1;
 		}
+
+		int Switch(const std::string& code)
+		{
+			static const std::pair<const char*, int> kSwitch[] = {{"en-GB", 1}, {"ja", 2}, {"fr", 3}, {"de", 4}, {"es-419", 5}, {"es", 6},
+				{"it", 7}, {"nl", 8}, {"fr-CA", 9}, {"pt-PT", 10}, {"ru", 11}, {"ko", 12}, {"zh-Hant", 13}, {"zh-Hans", 14}, {"pt-BR", 15}};
+			for (const auto& [name, number] : kSwitch)
+				if (code == name)
+					return number;
+			return 0;
+		}
 	}
 
 	bool Load(const std::string& setting)
@@ -336,6 +347,7 @@ namespace ps5lang
 		{
 			s_current = nullptr;
 			s_nintendo = Nintendo(s_code);
+			s_switch = Switch(s_code);
 			ps5log::Line("[lang] {}: the English the app is written in", code);
 			return true;
 		}
@@ -344,6 +356,7 @@ namespace ps5lang
 		if (!table)
 			s_code = kSource;
 		s_nintendo = Nintendo(s_code);
+		s_switch = Switch(s_code);
 		return table != nullptr;
 	}
 
@@ -360,6 +373,11 @@ namespace ps5lang
 	int NintendoLanguage()
 	{
 		return s_nintendo;
+	}
+
+	int SwitchLanguage()
+	{
+		return s_switch;
 	}
 
 	bool RightToLeft()

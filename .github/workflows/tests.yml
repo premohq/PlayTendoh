@@ -122,7 +122,7 @@ jobs:
         run: bash tools/tests/test-update.sh
 
       - name: Library catalogue
-        run: bash tools/tests/test-catalog.sh
+        run: bash tools/tests/test-catalog.sh && bash tools/tests/test-names.sh
       - name: Cheats' files
         run: bash tools/tests/test-cheats.sh
       - name: Reports (scrubber, queue, intake)

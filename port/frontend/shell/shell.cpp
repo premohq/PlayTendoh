@@ -363,7 +363,7 @@ namespace ps5shell
 		if (m_choice)
 		{
 			const ui::Fonts::FontFile font = m_fonts.FileFor(
-				ps5lang::MenuCharacters() + ps5keyboard::Characters(ps5lang::Current()) + ui::Decode(m_choice->game.name));
+				ps5lang::MenuCharacters() + ps5keyboard::Characters(ps5lang::Current()) + ui::Decode(m_choice->game.ShownName()));
 			ps5lang::SetMenuFont({font.path, font.face});
 			if (!font.path.empty())
 				ps5log::Line("[ui] the in-game menu's second font: {} (face {})", font.path, font.face);
@@ -404,7 +404,7 @@ namespace ps5shell
 					{"corners", fmt::format("{:.2f}", ps5menu::Corners())}, {"media", disc}, {"festive", std::to_string(ps5festive::Session())}};
 				for (std::string_view name : ps5menu::ThemeColourNames())
 					look.emplace_back("colour." + std::string(name), fmt::format("{:08x}", *ps5menu::ThemeColour(name)));
-				ps5porpoise::WriteSession(SystemName(m_side), m_choice->game.name, details, cover,
+				ps5porpoise::WriteSession(SystemName(m_side), m_choice->game.ShownName(), details, cover,
 					ps5boxart::TitleArtPath(std::filesystem::path(m_choice->game.path).stem().string()), quotes, look, ps5prerelease::Words());
 				{
 					// every game's Auto Boost: this one's, the first time
@@ -418,7 +418,7 @@ namespace ps5shell
 			}
 			if (m_choice->system == ps5launcher::System::Switch || m_choice->system == ps5launcher::System::Switch2)
 			{
-				ps5eden::Session session{m_choice->game.name};
+				ps5eden::Session session{m_choice->game.ShownName()};
 				session.titleId = m_choice->game.titleId;
 				// the game in the side's list: by its file, else its title ID (a Switch 2 game's may be none)
 				const Game* listed = nullptr;
@@ -1071,9 +1071,15 @@ namespace ps5shell
 			if (bare.empty() || bare == id)
 				name = game.known && !game.info.title.empty() ? game.info.title : !folderName.empty() ? folderName : name;
 		}
+		// a classic's or a disc's name in the menus' language, where it has one; a name of the player's own, which
+		// is no game's, stays
+		if (IsPorpoise())
+			game.entry.game.shown = game.known ? ps5gameinfo::LocalDiscName(game.entry.game.gameId, game.entry.game.name, game.info.title) : std::string();
+		else if (IsRetro())
+			game.entry.game.shown = ps5gameinfo::LocalName(ps5retro::Names(SideIndex()), entry.game.name);
 		game.report = ReportOf(m_side, game);
 		game.year = game.known && game.info.released.size() >= 4 ? std::atoi(game.info.released.substr(0, 4).c_str()) : 0;
-		std::string name = Lower(game.entry.game.name);
+		std::string name = Lower(game.entry.game.ShownName());
 		if (name.rfind("the ", 0) == 0)
 			name = name.substr(4);
 		game.sortName = name;
@@ -1081,7 +1087,7 @@ namespace ps5shell
 		ps5shown::Name shown{game.entry.game.name, {}};
 		if (IsRetro())
 			shown = ps5shown::Of(game.entry.game.name);
-		game.shown = shown.name;
+		game.shown = game.entry.game.shown.empty() ? shown.name : game.entry.game.shown;
 		game.tags = shown.tags;
 	}
 
@@ -1249,6 +1255,16 @@ namespace ps5shell
 			if (none && m_screen == ScreenId::Library && !m_timelineStop && !m_orbitHome && m_arriveBy < 0 && !m_turnTo)
 				Arrive(0); // the first games in place of the words about looking for them
 		}
+		// the menus' language changed: the games' names in it, the classics' from their table, the others' from their
+		// files, looked through again (but for a network share's, whose list is kept until Rescan: #75)
+		if (m_namesLook && CoreReady() && !m_prepareWaits && !m_scanning && !SystemScanning())
+		{
+			m_namesLook = false;
+			if (IsRetro() || m_status.lastLook[SideIndex()])
+				LoadGames();
+			else
+				LookForGames();
+		}
 		// a Switch game's cover read from its file after the list was shown: its game looks again
 		if (IsSwitch() && ps5eden::CoverArrivals() != m_switchCoverArrivals)
 		{
@@ -1404,7 +1420,10 @@ namespace ps5shell
 
 	void Shell::ApplyLanguage()
 	{
+		const std::string before = ps5lang::Current();
 		ps5lang::Load(m_settings.ui.language);
+		if (ps5lang::Current() != before)
+			m_namesLook = true; // the games' names in it (PollGames)
 		m_fonts.SetLanguage(ps5lang::Current());
 		if (m_screen == ScreenId::Setup || m_screen == ScreenId::Start)
 			RunChecks();
@@ -1489,7 +1508,7 @@ namespace ps5shell
 		// a game that crashed the last times it was played: once with nothing extra, when the player likes
 		if (!safe && SafeStarts() && ps5safestart::Offered(ps5paths::SafeStarts(), ps5settings::GameKey(SideName(m_side), game.titleId)))
 		{
-			OpenPicker(game.name, Tr("This game crashed twice in a row"),
+			OpenPicker(game.ShownName(), Tr("This game crashed twice in a row"),
 				// tr: starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 				{Tr("Start without mods, cheats or changed settings"), Tr("Start as usual")}, -1, [this, titleId = game.titleId, resume](int choice) {
 					if (const int again = FindGame(titleId); again >= 0)
@@ -1633,7 +1652,7 @@ namespace ps5shell
 		m_unpack.open = true;
 		m_unpack.at = m_now;
 		m_unpack.titleId = game.titleId;
-		m_unpack.name = game.name;
+		m_unpack.name = game.ShownName();
 		m_unpack.finished = false;
 		m_unpack.progress.done = 0;
 		m_unpack.progress.total = game.archiveSize;
@@ -1656,7 +1675,7 @@ namespace ps5shell
 		m_unpack.open = true;
 		m_unpack.at = m_now + 0.5; // when its sheet comes in: not for a game copied before
 		m_unpack.titleId = game.titleId;
-		m_unpack.name = game.name;
+		m_unpack.name = game.ShownName();
 		m_unpack.finished = false;
 		m_unpack.progress.done = 0;
 		m_unpack.progress.total = 0; // once the share has said what there is
@@ -1770,16 +1789,16 @@ namespace ps5shell
 		std::string cover = game.boxArt;
 		if (cover.empty() || !IsFile(cover))
 			cover = IconOf(game);
-		ps5forwarders::Start({game.entry.game.name, game.entry.game.path.string(), cover});
+		ps5forwarders::Start({game.entry.game.ShownName(), game.entry.game.path.string(), cover});
 		m_feedback.Play(ui::Cue::Select);
-		Toast(TrF("Adding {0} to the home screen…", game.entry.game.name));
+		Toast(TrF("Adding {0} to the home screen…", game.entry.game.ShownName()));
 	}
 
 	void Shell::RemoveTile(Game& game)
 	{
 		ps5forwarders::StartRemove({game.entry.game.name, game.entry.game.path.string(), {}});
 		m_feedback.Play(ui::Cue::Select);
-		Toast(TrF("Removing {0} from the home screen…", game.entry.game.name));
+		Toast(TrF("Removing {0} from the home screen…", game.entry.game.ShownName()));
 	}
 
 	void Shell::PollTiles()
@@ -2856,7 +2875,7 @@ namespace ps5shell
 						ps5collections::SyncMembership(item.entry, *now);
 			LibraryRefresh();
 		};
-		OpenPicker(m_games[game].entry.game.name, Tr("Collections"), choices, -1, [this, catalog, title, names, set](int choice) {
+		OpenPicker(m_games[game].entry.game.ShownName(), Tr("Collections"), choices, -1, [this, catalog, title, names, set](int choice) {
 			if (choice == 0)
 			{
 				OpenNameKeyboard(Tr("New collection"), "", 48, [set](const std::string& name) {
@@ -3275,7 +3294,7 @@ namespace ps5shell
 						choices.push_back({true, true});
 					}
 					const uint64_t titleId = g.entry.game.titleId;
-					OpenPicker(g.entry.game.name, Tr("Remove its update or DLC"), options, -1, [this, titleId, choices, wiiu](int choice) {
+					OpenPicker(g.entry.game.ShownName(), Tr("Remove its update or DLC"), options, -1, [this, titleId, choices, wiiu](int choice) {
 						std::string error;
 						const auto& [update, dlc] = choices[choice];
 						if (wiiu ? ps5emu::RemoveInstalled(titleId, update, dlc, error) : ps5azahar::RemoveInstalled(titleId, update, dlc, error))

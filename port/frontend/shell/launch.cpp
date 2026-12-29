@@ -44,7 +44,7 @@ namespace ps5shell
 		m_launch.at = m_now;
 		m_launch.side = m_side;
 		m_launch.key = CoverKey(m_side, game.titleId);
-		m_launch.title = game.name;
+		m_launch.title = game.ShownName();
 		m_launch.cover = cover;
 		m_launch.caption = caption;
 		// from where its cover was last drawn, the one in focus when there are two

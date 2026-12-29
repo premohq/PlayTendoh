@@ -356,11 +356,15 @@ namespace ps5eden::nx
 				const size_t wanted = nacpSize >= kNacpVersion + kNacpVersionSize ? kNacpVersion + kNacpVersionSize : kNacpNames;
 				if (nacpSize >= kNacpNames && read(romfs + dataOffset + nacp->second.first, wanted, names))
 				{
-					for (size_t language = 0; language < 16 && info.name.empty(); language++)
+					info.names.assign(16, {});
+					for (size_t language = 0; language < 16; language++)
 					{
 						const char* text = (const char*)names.data() + language * 0x300;
 						const std::string name(text, strnlen(text, 0x200));
-						if (UsableName(name))
+						if (!UsableName(name))
+							continue;
+						info.names[language] = name;
+						if (info.name.empty())
 							info.name = name;
 					}
 					if (names.size() >= kNacpVersion + kNacpVersionSize)

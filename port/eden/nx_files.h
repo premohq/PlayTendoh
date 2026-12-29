@@ -49,6 +49,7 @@ namespace ps5eden::nx
 		uint64_t titleId = 0;
 		Kind kind = Kind::Unknown;
 		std::string name;		   // the game's own, from its control data; empty when not read
+		std::vector<std::string> names; // and in each language its control data has it in, as ps5lang::SwitchLanguage numbers them (16, or none)
 		std::string version;	   // its version as the game shows it ("1.2.0"), from its control data
 		std::vector<uint8_t> icon; // its icon (JPEG), when asked for and read
 	};

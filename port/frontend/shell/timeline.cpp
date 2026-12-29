@@ -513,14 +513,14 @@ namespace ps5shell
 					// between its edge and its hub, as wide as the disc is there
 					ui::TextStyle name = Style({std::clamp(l.w / 11, 10.0f, 26.0f), ui::Weight::Bold, 1.1f});
 					const float width = l.w * 0.62f;
-					name.size = m_fonts.Fit(name, game.entry.game.name, width, 2, 10, 1);
-					const ui::TextBlock block = m_fonts.Layout(name, game.entry.game.name, width, 2);
+					name.size = m_fonts.Fit(name, game.entry.game.ShownName(), width, 2, 10, 1);
+					const ui::TextBlock block = m_fonts.Layout(name, game.entry.game.ShownName(), width, 2);
 					canvas.Text(block, l.CentreX() - width / 2, l.CentreY() - l.h * 0.17f - block.height, 0xffffffff, ui::Align::Centre, width);
 				}
 				else
 				{
 					const float inset = std::max(6.0f, l.w * 0.06f);
-					canvas.Text(Style({std::clamp(l.w / 9, 10.0f, 26.0f), ui::Weight::Bold, 1.1f}), l.x + inset, l.y + inset, game.entry.game.name, 0xffffffff,
+					canvas.Text(Style({std::clamp(l.w / 9, 10.0f, 26.0f), ui::Weight::Bold, 1.1f}), l.x + inset, l.y + inset, game.entry.game.ShownName(), 0xffffffff,
 						l.w - 2 * inset, l.w >= 160 ? 3 : 2);
 				}
 			}
@@ -795,6 +795,7 @@ namespace ps5shell
 					{
 						mix(entry.game.titleId);
 						mix(std::hash<std::string>{}(entry.game.path.string()));
+						mix(std::hash<std::string>{}(entry.game.ShownName()));
 						mix((uint64_t)entry.hidden | (uint64_t)entry.favourite << 1);
 						mix(entry.minutesPlayed);
 						mix((uint64_t)entry.lastPlayed);
@@ -1394,7 +1395,7 @@ namespace ps5shell
 			canvas.Text(place, cardEnd - place.width, label.y + 22, kInk3);
 			canvas.Rect({x, label.y + 24, 12, 12}, 6, AccentOf(shelf.side) | 0xff000000);
 			canvas.Text(kicker, x + 22, label.y + 22, Joined({SystemName(shelf.side), std::to_string(year), publisher}), kInk3, cardEnd - place.width - 24 - x - 22, 1);
-			const std::string& gameName = focus->entry.game.name;
+			const std::string& gameName = focus->entry.game.ShownName();
 			ui::TextStyle titleStyle = Style({64, ui::Weight::Bold, 1.04f});
 			titleStyle.size = m_fonts.Fit(titleStyle, gameName, width, 1, 44, 2); // one line, or two at the smallest
 			const ui::TextBlock title = canvas.Text(titleStyle, x, label.y + 50, gameName, kInk, width, 2);
@@ -1575,7 +1576,7 @@ namespace ps5shell
 				// the manual: its code as large as the card lets it, and its address in words under it
 				const Box code{card.CentreX() - 240, card.y + 150, 480, 480};
 				canvas.Text(kicker, card.x + pad, card.y + pad + 8, Tr("Manual"), quiet, card.w - 2 * pad, 1);
-				canvas.Text(Style({30, ui::Weight::Bold, 1.1f}), card.x + pad, card.y + pad + 36, focus->entry.game.name, white, card.w - 2 * pad, 1);
+				canvas.Text(Style({30, ui::Weight::Bold, 1.1f}), card.x + pad, card.y + pad + 36, focus->entry.game.ShownName(), white, card.w - 2 * pad, 1);
 				DrawManualQr(canvas, manual, code);
 				const ui::TextStyle address = Style({18, ui::Weight::Regular, 1.3f, 0, false, true});
 				const ui::TextBlock words = m_fonts.Layout(address, manual, card.w - 2 * pad, 2);
@@ -1608,7 +1609,7 @@ namespace ps5shell
 				const int year = focus->year ? focus->year : shelf.year;
 				const std::string publisher = focus->known && !focus->info.publisher.empty() ? focus->info.publisher : focus->entry.game.publisher;
 				canvas.Text(kicker, tx, card.y + pad + 8, Joined({SystemName(shelf.side), std::to_string(year), publisher}), quiet, tw, 1);
-				const ui::TextBlock title = canvas.Text(Style({48, ui::Weight::Bold, 1.06f}), tx, card.y + pad + 40, focus->entry.game.name, white, tw, 3);
+				const ui::TextBlock title = canvas.Text(Style({48, ui::Weight::Bold, 1.06f}), tx, card.y + pad + 40, focus->entry.game.ShownName(), white, tw, 3);
 				float y = card.y + pad + 40 + title.height + 18;
 				const std::string released = focus->known && focus->info.released.size() > 4 ? TrF("Released {0}", ps5gameinfo::ReleaseDate(focus->info.released)) : "";
 				const std::string about = Joined({released, focus->known ? ps5gameinfo::Genres(focus->info.genre, 3) : ""});
