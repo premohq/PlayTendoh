@@ -149,7 +149,9 @@ namespace ps5ingame3ds
 	// each slot's time (empty: nothing saved) and what came of the last save or load; for it, a save
 	// (load false) or load chosen in the menu, once.
 	constexpr int kStateSlots = 5;
-	void SetStateSlots(const std::vector<std::string>& times);
+	// pictures: the game as each was saved (ps5shots::SaveStatePicture's files), which the Save states page shows
+	// in place of the game's cover; none, or a file that is not there, leaves the cover.
+	void SetStateSlots(const std::vector<std::string>& times, const std::vector<std::string>& pictures = {});
 	void SetStateMessage(const std::string& message);
 	bool TakeStateRequest(bool& load, int& slot);
 	// The save state shortcuts (ps5pad::Shortcut::SaveState, LoadState): a save to the menu's slot or

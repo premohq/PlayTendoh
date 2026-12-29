@@ -198,7 +198,8 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
 - DualSense: A on Circle and B on Cross like a real DS, the left stick as a second D-pad, every
   button remappable (**Settings > Controls > Buttons**), the touchpad as the touch screen, and R3 held to blow
   into the microphone.
-- Save states (five slots), melonDS's `.mch` cheats and the same in-game menu as the 3DS side's.
+- Save states (five slots, each with a picture of the game as it was saved, as on the classics), melonDS's `.mch`
+  cheats and the same in-game menu as the 3DS side's.
 - Games in `.zip`, `.7z`, `.rar` and tar archives play as they are, as in melonDS's own frontend.
 - No BIOS needed: melonDS's own replacements run most games. Your own DS's `bios7.bin`, `bios9.bin`
   and `firmware.bin` in `/data/playtendeux/system/ds` are used when they are there

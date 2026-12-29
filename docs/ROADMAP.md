@@ -980,9 +980,10 @@ first start's Setup offers it as soon as a drive is plugged in.
 
 ### Quality of life: in a game
 
-<a id="g2"></a>**G2. Pictures and times on the save state slots** (M)
-The slots show a number and whether they are empty. A small picture of the game and when it was made, as
-RetroArch, Delta and DuckStation show them. The frame can be read as the remote screen reads it.
+<a id="g2"></a>**G2. Pictures and times on the save state slots** (M) · **Written** for the DS and the classics, not yet tried on a console
+While the in-game menu's Save states page is open, the picture saved beside the chosen slot's state
+(`ps5shots::SaveStatePicture`) stands where the game's cover is, and the slot says when it was saved. Left: the
+3DS, whose states have a time but no picture yet: its frame can be read as the remote screen reads it.
 
 <a id="g5"></a>**G5. Touch hotspots** (M)
 A DualSense button that touches one fixed point of the touch screen: a game's map, its item menu, its

@@ -716,19 +716,20 @@ namespace ps5libretro
 
 		void ShowStateSlots()
 		{
-			std::vector<std::string> times(kStateSlots);
+			std::vector<std::string> times(kStateSlots), pictures(kStateSlots);
 			for (int slot = 1; slot <= kStateSlots; slot++)
 			{
 				struct stat info{};
 				if (stat(StatePath(slot).c_str(), &info) != 0)
 					continue;
 				const std::time_t time = info.st_mtime;
-				char text[32] = "saved";
+				std::string text = ps5lang::Tr("saved");
 				if (const std::tm* local = std::localtime(&time))
-					std::strftime(text, sizeof(text), "%b %d, %H:%M", local);
+					text = ps5lang::ShortDateTime(local->tm_mon + 1, local->tm_mday, local->tm_hour, local->tm_min);
 				times[slot - 1] = text;
+				pictures[slot - 1] = StatePath(slot) + ".png"; // SaveStatePicture's
 			}
-			ps5ingame3ds::SetStateSlots(times);
+			ps5ingame3ds::SetStateSlots(times, pictures);
 		}
 
 		// What the menu changed, while the game runs; kept for the next games in the side's settings, or

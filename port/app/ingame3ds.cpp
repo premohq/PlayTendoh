@@ -85,6 +85,8 @@ namespace ps5ingame3ds
 		std::atomic<uint64_t> s_openedAt{0}; // sceKernelGetProcessTime
 		std::atomic<bool> s_libraryRequested{false};
 		std::vector<std::string> s_stateTimes; // under s_mutex, with the four below
+		std::vector<std::string> s_statePictures; // and the game as it was saved, a picture's file each
+		int s_stateLists = 0; // goes up with each list: a slot saved again has a new picture
 		std::string s_stateMessage;
 		int s_stateRequest = 0; // a save to slot n (n), a load from it (-n)
 		bool s_undoAvailable = false; // the game as it was before the last load is kept (SetUndoAvailable)
@@ -155,6 +157,9 @@ namespace ps5ingame3ds
 			bool cartridgeTried = false;
 			int cartridgeWidth = 0, cartridgeHeight = 0;
 			int coverWidth = 0, coverHeight = 0;
+			ImTextureID slot = nullptr; // the game as the menu's save state slot was saved, while that page is open
+			int slotWidth = 0, slotHeight = 0;
+			std::pair<int, int> slotShown; // the slot it is of (0: none), and the list it was in (s_stateLists)
 			ps5menu::LoadingPicture blur; // the cover's small copy, the loading screen's ground, made with it
 			uint64_t fadeFrom = 0;		  // the game's first frame after the loading screen (sceKernelGetProcessTime)
 			std::vector<std::pair<ImTextureID, int>> retired; // textures and their age in frames, until the GPU is done with them
@@ -459,6 +464,8 @@ namespace ps5ingame3ds
 			g.border = nullptr;
 			g.cover = nullptr;
 			g.cartridge = nullptr;
+			g.slot = nullptr;
+			g.slotShown = {};
 			g.pad = nullptr;
 			g.wordmark = {};
 			g.coverTried = g.cartridgeTried = false;
@@ -1180,9 +1187,9 @@ namespace ps5ingame3ds
 			header.status = Tr("Paused");
 			header.title = name;
 			header.details = details;
-			header.cover = g.cover;
-			header.coverWidth = (float)g.coverWidth;
-			header.coverHeight = (float)g.coverHeight;
+			header.cover = g.slot ? g.slot : g.cover;
+			header.coverWidth = (float)(g.slot ? g.slotWidth : g.coverWidth);
+			header.coverHeight = (float)(g.slot ? g.slotHeight : g.coverHeight);
 			header.media = g.cartridge;
 			header.mediaWidth = (float)g.cartridgeWidth;
 			header.mediaHeight = (float)g.cartridgeHeight;
@@ -1398,10 +1405,12 @@ namespace ps5ingame3ds
 		s_screensHeight = height;
 	}
 
-	void SetStateSlots(const std::vector<std::string>& times)
+	void SetStateSlots(const std::vector<std::string>& times, const std::vector<std::string>& pictures)
 	{
 		std::lock_guard lock(s_mutex);
 		s_stateTimes = times;
+		s_statePictures = pictures;
+		s_stateLists++;
 	}
 
 	void SetStateMessage(const std::string& message)
@@ -1712,6 +1721,28 @@ namespace ps5ingame3ds
 						ps5tga::Load(ps5paths::Assets() + (part ? "/ui/wordmark-colour.png" : "/ui/wordmark.png"), ps5menu::kWordmarkWidth,
 							ps5menu::kWordmarkHeight, rgba, width, height, ui::DecodeFile))
 						(part ? g.wordmark.letters : g.wordmark.play) = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {width, height});
+			}
+			// the game as the chosen slot was saved, while the Save states page is open
+			{
+				std::pair<int, int> shown;
+				std::string path;
+				if (open && s_side.Open() == "states")
+				{
+					std::lock_guard lock(s_mutex);
+					shown = {s_stateSlot, s_stateLists};
+					if (s_stateSlot <= (int)s_statePictures.size())
+						path = s_statePictures[s_stateSlot - 1];
+				}
+				if (shown != g.slotShown)
+				{
+					g.slotShown = shown;
+					if (g.slot)
+						g.retired.emplace_back(g.slot, 0);
+					g.slot = nullptr;
+					std::vector<uint8_t> rgba;
+					if (!path.empty() && ps5tga::Load(path, 480, 360, rgba, g.slotWidth, g.slotHeight, ui::DecodeFile))
+						g.slot = ImGui_ImplVulkan_GenerateTexture(target.commandBuffer, rgba, {g.slotWidth, g.slotHeight});
+				}
 			}
 			// its cartridge, for the design that stands it in its machine: its picture may still be on its way (the launcher
 			// asks for it as the game starts)
