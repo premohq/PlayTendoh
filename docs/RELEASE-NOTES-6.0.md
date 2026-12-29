@@ -110,6 +110,7 @@ New sides, each with its own settings, saves and in-game menu:
 - Installs no longer sit for hours at 0 %, and a copy cut short is never listed as a game (#96).
 - The touchpad's shortcuts work with a Pro Controller, in games that read only the GamePad (#93).
 - Frame generation leaves the second screen, the menus and the notifications as they are (#94).
+- **Output resolution** (Settings > Graphics): send the TV 4K, 1440p or 1080p, for every game or one (#133).
 - 120 Hz output is kept while the display settles into it, on the Wii U and the 3DS (#103).
 - Each game builds its shaders again the first time it starts after this update.
 

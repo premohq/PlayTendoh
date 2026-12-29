@@ -337,9 +337,9 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
   library as a grid, and one for every console): the Console layout is one, in 6.0; #124 (a picture gallery
   for the USB devices' figures), a new screen, waiting on the owner's yes (CONTRIBUTING.md); #133 (a way to
-  turn off the upscaling to 4K): the Switch's and Switch 2's row now names the size they send to the TV, 1080p
-  unless changed, and the Wii U, which always sends 4K, would need an output size of its own, which its driver
-  has (`port/ps5/vulkan_display.cpp`); #135 (Devil's Third, above); #117, #131 and #134 (the README's
+  turn off the upscaling to 4K): **written**: the Wii U has the Switch's **Output resolution** (4K unless changed,
+  the console's or one game's), and every Upscaling row names the size sent. To try on a console: a Wii U game at
+  1080p, the library after it at its own size, then one at 4K, and 120 Hz with each; #135 (Devil's Third, above); #117, #131 and #134 (the README's
   6.0 download, not there until the release); #123 (empty, a duplicate: to close). The report intake's:
   #125 (anyone's reports on the table), #126 (the table read whole for a request) and #129 (a closed
   session counted as a failure by the intake alone) are fixed in `tools/log-intake`, live once it is

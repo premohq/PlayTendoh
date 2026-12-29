@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PS5Cemu: Cemu's WindowSystem on the PS5. There is one window, the TV, at VideoOut's 3840x2160
-// (display.h); no separate GamePad window (the GamePad's picture can be the main one, or go in a
+// PS5Cemu: Cemu's WindowSystem on the PS5. There is one window, the TV, at the size VideoOut is sent
+// (display.h: 3840x2160 unless Settings > Graphics says less); no separate GamePad window (the GamePad's picture can be the main one, or go in a
 // corner: app/ingame.h); no keyboard. Error dialogs go to the boot log, a system notification and the launcher.
 
 #include "WindowSystem.h"
@@ -16,21 +16,24 @@ namespace
 	WindowSystem::WindowInfo s_windowInfo;
 	std::mutex s_errorMutex;
 	std::string s_lastError;
+	int32_t s_width = (int32_t)ps5display::kWidth, s_height = (int32_t)ps5display::kHeight; // Initialize's output
 
 	void UpdateSizes()
 	{
-		s_windowInfo.width = (int32_t)ps5display::kWidth;
-		s_windowInfo.height = (int32_t)ps5display::kHeight;
-		s_windowInfo.phys_width = (int32_t)ps5display::kWidth;
-		s_windowInfo.phys_height = (int32_t)ps5display::kHeight;
-		s_windowInfo.dpi_scale = ps5display::kHeight / 1080.0;
+		s_windowInfo.width = s_width;
+		s_windowInfo.height = s_height;
+		s_windowInfo.phys_width = s_width;
+		s_windowInfo.phys_height = s_height;
+		s_windowInfo.dpi_scale = s_height / 1080.0;
 	}
 }
 
 namespace ps5window
 {
-	void Initialize()
+	void Initialize(int output)
 	{
+		s_height = output == 0 ? 1080 : output == 1 ? 1440 : (int32_t)ps5display::kHeight;
+		s_width = s_height * 16 / 9;
 		UpdateSizes();
 		s_windowInfo.app_active = true;
 		s_windowInfo.is_fullscreen = true;

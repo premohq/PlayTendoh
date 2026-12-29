@@ -59,7 +59,7 @@ namespace ps5vk
 
 	std::vector<const char*> SurfaceExtensions() { return {VK_KHR_SURFACE_EXTENSION_NAME, VK_NN_VI_SURFACE_EXTENSION_NAME}; }
 
-	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error)
+	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error, VkExtent2D)
 	{
 		NWindow* window = nwindowGetDefault();
 		nwindowSetDimensions(window, 1920, 1080);

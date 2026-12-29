@@ -41,73 +41,73 @@ msgctxt "genre"
 msgid "Skateboarding"
 msgstr "Patineta"
 
-#: port/app/ingame.cpp:177 port/frontend/actions.cpp:510
+#: port/app/ingame.cpp:184 port/frontend/actions.cpp:510
 #, menu
 msgid "Wii U Pro Controller"
 msgstr "Control Pro de Wii U"
 
-#: port/app/ingame.cpp:178 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
+#: port/app/ingame.cpp:185 port/frontend/actions.cpp:511 port/frontend/shell/porpoise_rows.cpp:260 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 #, menu
 msgid "Classic Controller"
 msgstr "Control Clásico"
 
-#: port/app/ingame.cpp:179 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:92
+#: port/app/ingame.cpp:186 port/frontend/actions.cpp:512 port/frontend/shell/porpoise_rows.cpp:92
 #, menu
 msgid "Wii Remote"
 msgstr "Control remoto Wii"
 
-#: port/app/ingame.cpp:180 port/frontend/actions.cpp:513
+#: port/app/ingame.cpp:187 port/frontend/actions.cpp:513
 #, menu
 msgid "Wii Remote + Nunchuk"
 msgstr "Control remoto Wii + Nunchuk"
 
 #. an original Wii Remote through a DolphinBar, not the DualSense playing one
-#: port/app/ingame.cpp:181 port/frontend/actions.cpp:515
+#: port/app/ingame.cpp:188 port/frontend/actions.cpp:515
 #, menu
 msgid "Real Wii Remote"
 msgstr "Control remoto Wii real"
 
-#: port/app/ingame.cpp:182 port/frontend/actions.cpp:516
+#: port/app/ingame.cpp:189 port/frontend/actions.cpp:516
 #, menu
 msgid "Real Wii Remote + Nunchuk"
 msgstr "Control remoto Wii real + Nunchuk"
 
-#: port/app/ingame.cpp:185 port/frontend/actions.cpp:519
+#: port/app/ingame.cpp:192 port/frontend/actions.cpp:519
 #, menu
 msgid "No controller"
 msgstr "Sin control"
 
-#: port/app/ingame.cpp:363
+#: port/app/ingame.cpp:370
 #, menu
 msgid "Each player's controller, motion, vibration and buttons."
 msgstr "El control de cada jugador, movimiento, vibración, zonas muertas, y A y B."
 
-#: port/app/ingame.cpp:365
+#: port/app/ingame.cpp:372
 #, menu
 msgid "{0} (no Wii Remote found)"
 msgstr "{0} (no se encontró ningún control remoto Wii)"
 
-#: port/app/ingame.cpp:366
+#: port/app/ingame.cpp:373
 #, menu
 msgid "Left and Right choose which player to set up."
 msgstr "De quién es el control de los ajustes de abajo: Izquierda y Derecha eligen el jugador."
 
-#: port/app/ingame.cpp:367 port/frontend/shell/pages.cpp:456 port/frontend/shell/pages.cpp:504 port/frontend/shell/pages.cpp:619
+#: port/app/ingame.cpp:374 port/frontend/shell/pages.cpp:456 port/frontend/shell/pages.cpp:504 port/frontend/shell/pages.cpp:619
 #, menu
 msgid "Emulated controller"
 msgstr "Control emulado"
 
-#: port/app/ingame.cpp:390 port/frontend/shell/pages.cpp:663
+#: port/app/ingame.cpp:397 port/frontend/shell/pages.cpp:663
 #, menu
 msgid "Its own"
 msgstr "Del control"
 
-#: port/app/ingame.cpp:392 port/frontend/shell/pages.cpp:664
+#: port/app/ingame.cpp:399 port/frontend/shell/pages.cpp:664
 #, menu
 msgid "This setting is for the DualSense. A real Wii Remote uses its own buttons, pointer, motion and rumble."
 msgstr "Un control remoto Wii real tiene sus propios botones, puntero, movimiento y vibración: este ajuste es para el DualSense."
 
-#: port/app/ingame.cpp:401 port/frontend/shell/pages.cpp:454
+#: port/app/ingame.cpp:408 port/frontend/shell/pages.cpp:454
 #, menu
 msgid "Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm."
 msgstr "Los botones, la vibración, el movimiento y las zonas muertas por defecto de este control. Se mantiene para confirmar."
@@ -213,7 +213,7 @@ msgstr "Controles"
 msgid "{0}: none found yet. Plug a DolphinBar set to mode 4 into the PS5 and sync a Wii Remote to it."
 msgstr "{0}: aún no se ha encontrado ninguno. Conecta una DolphinBar en el modo 4 a la PS5 y sincroniza un control remoto Wii con ella."
 
-#: port/frontend/shell/pages.cpp:621 port/frontend/shell/settings.cpp:1069
+#: port/frontend/shell/pages.cpp:621 port/frontend/shell/settings.cpp:1073
 msgid "Use DualSense motion."
 msgstr "El movimiento del DualSense como el del control."
 
@@ -225,33 +225,33 @@ msgstr "El {0} no tiene sensores de movimiento. Para el movimiento, elige el Gam
 msgid "The Wii Remote's buttons are under Buttons."
 msgstr "Los botones del Control remoto Wii están en Botones."
 
-#: port/frontend/shell/settings.cpp:597 port/frontend/shell/settings.cpp:1373
+#: port/frontend/shell/settings.cpp:598 port/frontend/shell/settings.cpp:1377
 msgid "Games on a computer or a NAS, over SMB or NFS."
 msgstr "Juegos en una computadora o un NAS, por SMB o NFS."
 
-#: port/frontend/shell/settings.cpp:598 port/frontend/shell/settings.cpp:1374
+#: port/frontend/shell/settings.cpp:599 port/frontend/shell/settings.cpp:1378
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
 msgstr "Una carpeta compartida por una computadora con Windows, macOS o Linux o por un NAS, leída donde está: agrégala aquí y elige después una carpeta de juegos en ella con el explorador de carpetas, donde cada recurso compartido es una pestaña. Nunca se escribe nada en ella; las partidas guardadas y las instalaciones se quedan en la PS5. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/frontend/shell/settings.cpp:832
+#: port/frontend/shell/settings.cpp:836
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "Paquetes de texturas en {0}/azahar/load/textures/<ID del título>, como los carga Azahar para computadora."
 
-#: port/frontend/shell/settings.cpp:1025
+#: port/frontend/shell/settings.cpp:1029
 msgid "Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."
 msgstr "Elige un botón del DualSense: mientras lo mantengas pulsado en un juego, se pulsa y se suelta solo unas quince veces por segundo, para los juegos en los que hay que presionar un botón muy rápido. El botón conserva su asignación. Ninguno lo desactiva. Lo tienen todos los jugadores de este lado."
 
-#: port/frontend/shell/settings.cpp:1051
+#: port/frontend/shell/settings.cpp:1055
 msgid "Cross sets this player's controller, motion and buttons."
 msgstr "Cruz: el control, el movimiento y los botones de este jugador."
 
 #. Settings > Game files > Network shares, on the Switch side: its emulator cannot read a share itself
-#: port/frontend/shell/settings.cpp:1372
+#: port/frontend/shell/settings.cpp:1376
 msgid "Games on a computer or a NAS. Each is copied to the PS5 the first time it starts."
 msgstr "Juegos en una computadora o un NAS. Cada uno se copia a la PS5 la primera vez que se inicia."
 
-#: port/frontend/shell/settings.cpp:2031
+#: port/frontend/shell/settings.cpp:2035
 msgid ""
 "Shows {0} in a browser on a phone, tablet or computer on your network, with touch. Scan the code or open the address. Buttons and sound stay on the PS5.\n"
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
@@ -262,11 +262,11 @@ msgstr ""
 "Un solo interruptor para todos los lados (la pantalla del GamePad es la del jugador 1), también en el menú de cada juego (clic en el panel táctil + OPTIONS). A partir de la idea y el prototipo de dolphin78 (#38)."
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/frontend/shell/settings.cpp:2034 port/frontend/shell/settings.cpp:2036
+#: port/frontend/shell/settings.cpp:2038 port/frontend/shell/settings.cpp:2040
 msgid "Show {0} on a phone or tablet, with touch."
 msgstr "{0} en el navegador de un celular o una tableta, con control táctil."
 
-#: port/frontend/shell/settings.cpp:2651
+#: port/frontend/shell/settings.cpp:2655
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Activado, un código QR aquí abre la segunda pantalla del juego en el navegador de un celular. No hay que instalar nada; el celular debe estar en la red de la PS5."
 

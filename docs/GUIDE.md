@@ -123,7 +123,9 @@ default) and its scraper for box art, screenshots and videos, in Mihawk's PS5 po
   (one that keeps the game from starting, say); Updates and DLC puts it back.
 - **Accounts** (**Settings > Accounts and saves**): up to twelve Wii U accounts, each with its own
   saves, or one for each PS5 user, so everyone who signs in to the PS5 plays on their own saves.
-- **AMD FSR 1** as the fifth *Upscaling to 4K* filter, in Settings, a game's settings and the in-game
+- **Output resolution**, for all games or for one: 2160p (the default), 1440p or 1080p sent to the TV, which the
+  PS5 scales to the screen. Less work for the GPU; the *Upscaling* row names the size chosen.
+- **AMD FSR 1** as the fifth *Upscaling* filter, in Settings, a game's settings and the in-game
   menu: a sharper picture for a game drawn below 4K.
 - **Frame generation** (**Settings > Graphics > Frame rate**, a game's settings or the in-game menu;
   off by default): while a game takes two refreshes a frame or more,
@@ -234,7 +236,7 @@ New in 5.0.0: a side of its own, in the Switch's red, to the right of the DS.
   game ends it starts Playtendeux again, on the Switch side. A game's home screen tile closes the app
   instead, as on the other sides.
 - **Settings** on the Switch side: the internal resolution (0.5x to 4x of the game's own 720p
-  handheld or 1080p docked), upscaling to 4K (FSR 1 among them), ASTC textures (compressed, or full
+  handheld or 1080p docked), upscaling to the size sent to the TV (FSR 1 among them), ASTC textures (compressed, or full
   quality for a game whose textures look blocky), FSR 1's sharpening, **anti-aliasing** (FXAA or
   SMAA; off by default), **frame generation** (ProsperoEden's own: a game at 30 fps shown at 60; off
   by default. It is Lossless Scaling's when your own copy of its `Lossless.dll`, from the Lossless

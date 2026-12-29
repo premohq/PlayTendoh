@@ -55,6 +55,7 @@
 #include "input/InputManager.h"
 #include "util/crypto/aes128.h"
 #include "util/highresolutiontimer/HighResolutionTimer.h"
+#include "WindowSystem.h"
 
 #include <algorithm>
 #include <atomic>
@@ -952,7 +953,7 @@ namespace ps5emu
 		try
 		{
 			g_renderer = std::make_unique<VulkanRenderer>();
-			VulkanRenderer::GetInstance()->InitializeSurface({(sint32)ps5display::kWidth, (sint32)ps5display::kHeight}, true);
+			VulkanRenderer::GetInstance()->InitializeSurface({(sint32)WindowSystem::GetWindowInfo().width, (sint32)WindowSystem::GetWindowInfo().height}, true);
 		}
 		catch (const std::exception& ex)
 		{

@@ -240,7 +240,8 @@ namespace ps5settings
 	struct Launcher
 	{
 		std::string gamesFolder = ps5paths::Games();
-		int upscaleFilter = 1;		  // how the game's picture is scaled to 4K: Cemu's upscale_filter
+		int upscaleFilter = 1;		  // how the game's picture is scaled to the size sent to the TV: Cemu's upscale_filter
+		int wiiuOutput = 2;			  // that size: 1080p, 1440p, 2160p, as the Switch's nxOutput (#133)
 		bool highFrameRate = false;	  // the 119.88 Hz mode where the display has it
 		// frame pacing (ps5/display.h): each frame shown for at least this many refreshes, 1 to 3;
 		// 2 is an even 60 fps at 119.88 Hz and an even 30 at 59.94 Hz (Settings > Graphics, in-game Graphics)

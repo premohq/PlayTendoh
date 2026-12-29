@@ -4,6 +4,7 @@
 // VideoOut.
 
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
+#include "WindowSystem.h"
 #include "../ps5/vulkan_display.h"
 
 PFN_vkVoidFunction PS5_VulkanGetGlobalProc(const char* name)
@@ -17,7 +18,8 @@ PFN_vkVoidFunction PS5_VulkanGetGlobalProc(const char* name)
 VkSurfaceKHR PS5_CreateDisplaySurface(VkInstance instance)
 {
 	std::string error;
-	const VkSurfaceKHR surface = ps5vk::CreateDisplaySurface(instance, error);
+	const auto& window = WindowSystem::GetWindowInfo(); // the size Settings > Graphics sends the TV (ps5window::Initialize)
+	const VkSurfaceKHR surface = ps5vk::CreateDisplaySurface(instance, error, {(uint32_t)window.width, (uint32_t)window.height});
 	if (surface == VK_NULL_HANDLE)
 		throw std::runtime_error("PS5: " + error);
 	return surface;

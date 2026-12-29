@@ -15,7 +15,7 @@ namespace ps5vk
 		return &vk_icdGetInstanceProcAddr;
 	}
 
-	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error)
+	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error, VkExtent2D size)
 	{
 		auto gipa = GetInstanceProcAddr();
 #define LOAD(name) auto name = reinterpret_cast<PFN_##name>(gipa(instance, #name))
@@ -54,8 +54,8 @@ namespace ps5vk
 		vkGetPhysicalDeviceDisplayPropertiesKHR(device, &count, displays.data());
 		const VkDisplayKHR display = displays[0].display;
 
-		// 3840x2160 (the driver also offers 2560x1440 and 1920x1080, which VideoOut scales up), at
-		// the high refresh rate only when the 120 Hz setting is on
+		// the size asked for, else 3840x2160 (the driver also offers 2560x1440 and 1920x1080, which VideoOut
+		// scales up), at the high refresh rate only when the 120 Hz setting is on
 		count = 0;
 		vkGetDisplayModePropertiesKHR(device, display, &count, nullptr);
 		std::vector<VkDisplayModePropertiesKHR> modes(count);
@@ -66,13 +66,19 @@ namespace ps5vk
 			return VK_NULL_HANDLE;
 		}
 		const bool highFrameRate = ps5display::HighFrameRate();
-		const auto fullSize = [](const VkDisplayModePropertiesKHR& mode) {
-			return mode.parameters.visibleRegion.width == ps5display::kWidth && mode.parameters.visibleRegion.height == ps5display::kHeight;
+		const auto has = [&](const VkExtent2D& wanted) {
+			return std::any_of(modes.begin(), modes.end(), [&](const VkDisplayModePropertiesKHR& mode) {
+				return mode.parameters.visibleRegion.width == wanted.width && mode.parameters.visibleRegion.height == wanted.height;
+			});
 		};
+		if (size.width != 0 && !has(size))
+			ps5log::Line("[vulkan] VideoOut has no {}x{} mode: {}x{} instead", size.width, size.height, ps5display::kWidth, ps5display::kHeight);
+		if (size.width == 0 || !has(size))
+			size = {ps5display::kWidth, ps5display::kHeight};
 		const VkDisplayModePropertiesKHR* chosen = nullptr;
 		for (const auto& mode : modes)
 		{
-			if (!fullSize(mode))
+			if (mode.parameters.visibleRegion.width != size.width || mode.parameters.visibleRegion.height != size.height)
 				continue;
 			if (!chosen)
 				chosen = &mode;
@@ -84,7 +90,7 @@ namespace ps5vk
 		}
 		if (!chosen)
 		{
-			error = fmt::format("VideoOut has no {}x{} mode", ps5display::kWidth, ps5display::kHeight);
+			error = fmt::format("VideoOut has no {}x{} mode", size.width, size.height);
 			return VK_NULL_HANDLE;
 		}
 		if (highFrameRate && chosen->parameters.refreshRate < 100000)

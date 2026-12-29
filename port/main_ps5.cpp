@@ -1197,7 +1197,7 @@ int main(int argc, char* argv[])
 		ps5emu::SetReShade(forGame.reshade);
 		if (forGame.reshade)
 			ps5log::Line("[reshade] on for this game: its preset is compiled at the first frame");
-		ps5window::Initialize();
+		ps5window::Initialize(forGame.wiiuOutput);
 		if (ps5emu::LaunchGame(launched, error))
 		{
 			const bool stopped = ps5emu::RunGame();

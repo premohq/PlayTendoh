@@ -143,7 +143,7 @@ namespace ps5vk
 		return names ? std::vector<const char*>(names, names + count) : std::vector<const char*>{};
 	}
 
-	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error)
+	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error, VkExtent2D)
 	{
 		VkSurfaceKHR surface = VK_NULL_HANDLE;
 		if (!ps5desktop::Window() || !SDL_Vulkan_CreateSurface(ps5desktop::Window(), instance, nullptr, &surface))

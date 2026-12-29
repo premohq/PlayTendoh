@@ -146,8 +146,15 @@ namespace
 
 	float UiScale()
 	{
-		// VideoOut is 3840x2160: the overlays at the size they have on a 1080p screen
+		// VideoOut is sent 3840x2160, or less where the player chose it: the overlays at the size they have on a 1080p screen
 		return std::max(1.0f, ImGui::GetIO().DisplaySize.y / 1080.0f);
+	}
+
+	// The size the picture is scaled to, as Settings > Graphics names it: what the TV is sent
+	std::string UpscaledTo()
+	{
+		const int height = (int)std::lround(ImGui::GetIO().DisplaySize.y);
+		return height >= 2160 || height <= 0 ? "4K" : fmt::format("{}p", height);
 	}
 
 	using ps5menu::DrawCursor;
@@ -251,7 +258,7 @@ namespace
 		rows.push_back(screens);
 		rows.push_back({"graphics", Tr("Graphics"), Tr(kFilters[filter]), false,
 			Tr("Upscaling, accuracy and the performance overlay. Applies to all games."), {
-			{"upscaling", TrF("Upscaling to {0}", "4K"), Tr(kFilters[filter]), true,
+			{"upscaling", TrF("Upscaling to {0}", UpscaledTo()), Tr(kFilters[filter]), true,
 				Tr("Bicubic is sharpest, Hermite softer, Bilinear softest.")},
 			{"barriers", Tr("Accurate barriers"), config.vk_accurate_barriers ? on : off, true,
 				Tr("Off can raise the frame rate, but some games may flicker or show wrong shadows.")},

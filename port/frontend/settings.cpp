@@ -368,6 +368,7 @@ namespace ps5settings
 		settings.gamesFolder = ps5paths::Relocated(settings.gamesFolder); // saved before the data moved to a drive (#52)
 		settings.gamesFolder = ps5paths::Moved(settings.gamesFolder); // or before the Wii U had a folder of its own (app/reorganize.h)
 		ReadInt(json, "upscaleFilter", settings.upscaleFilter, 0, 4);
+		ReadInt(json, "wiiuOutput", settings.wiiuOutput, 0, 2);
 		ReadBool(json, "highFrameRate", settings.highFrameRate);
 		ReadInt(json, "framePacing", settings.framePacing, 1, 3);
 		ReadBool(json, "frameGeneration", settings.frameGeneration);
@@ -639,6 +640,8 @@ namespace ps5settings
 		writer.String(settings.gamesFolder.c_str());
 		writer.Key("upscaleFilter");
 		writer.Int(settings.upscaleFilter);
+		writer.Key("wiiuOutput");
+		writer.Int(settings.wiiuOutput);
 		writer.Key("highFrameRate");
 		writer.Bool(settings.highFrameRate);
 		writer.Key("framePacing");
@@ -998,6 +1001,7 @@ namespace ps5settings
 		{
 			static const std::vector<Field> fields = {
 				{"upscaleFilter", &Launcher::upscaleFilter, nullptr, nullptr, nullptr, 0, 4},
+				{"wiiuOutput", &Launcher::wiiuOutput, nullptr, nullptr, nullptr, 0, 2},
 				{"highFrameRate", nullptr, &Launcher::highFrameRate},
 				{"framePacing", &Launcher::framePacing, nullptr, nullptr, nullptr, 1, 3},
 				{"frameGeneration", nullptr, &Launcher::frameGeneration},
@@ -1117,7 +1121,7 @@ namespace ps5settings
 
 	const std::vector<std::string>& GameSettingNames(const std::string& side)
 	{
-		static const std::vector<std::string> wiiu = {"upscaleFilter", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
+		static const std::vector<std::string> wiiu = {"upscaleFilter", "wiiuOutput", "highFrameRate", "framePacing", "frameGeneration", "reshade", "overlay", "asyncShaders",
 			"volume", "cornerOpacity", "turbo", "touchpadClick"};
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
 			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",

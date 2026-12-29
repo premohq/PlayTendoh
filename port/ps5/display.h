@@ -2,9 +2,9 @@
 // PS5Cemu: the output, shared by the launcher's and Cemu's Vulkan surfaces. RADV's VideoOut display
 // (PS5_Mesa's wsi_common_videoout.c) has a 3840x2160 mode at 59.94 Hz, one at 119.88 Hz where the
 // title declares high-frame-rate output and the display takes it, and the same at 2560x1440 and
-// 1920x1080, which VideoOut scales to the screen. The emulators take the 3840x2160 one: Cemu scales
-// the game's picture to it with its upscaling filter, and the launcher draws its 1920x1080 layout at
-// twice the size.
+// 1920x1080, which VideoOut scales to the screen. The emulators take the 3840x2160 one, but Cemu the
+// one Settings > Graphics > Output resolution says: it scales the game's picture to it with its
+// upscaling filter. The launcher draws its 1920x1080 layout at twice the size.
 
 #pragma once
 
