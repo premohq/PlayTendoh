@@ -140,6 +140,7 @@ New sides, each with its own settings, saves and in-game menu:
 
 - The right stick can be the stylus, for games that aim by touch (Settings > Screens).
 - The DS's RetroAchievements find the game's set again (#107).
+- **DSi games** from a cartridge play, with the BIOS, firmware and NAND from your own DSi.
 
 ## Under the hood
 

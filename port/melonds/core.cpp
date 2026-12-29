@@ -4,7 +4,9 @@
 //
 //  - a DS in DS mode, started straight into the game (direct boot) with melonDS's own BIOS and
 //    firmware (FreeBIOS and one it makes, with the PS5's user name and the launcher's language), or
-//    a DS's own dumps from Root()/bios;
+//    a DS's own dumps from Root()/bios; a DSi game on a DSi, started straight into it too, with the
+//    player's own DSi's BIOS, firmware and NAND from the same folder (kDsiFiles), as melonDS's own
+//    frontend makes one;
 //  - the CPUs on melonDS's JIT, its code in the console's executable direct memory (patches/melonds),
 //    or on its interpreter where there is none; the 3D on its software renderer, on a thread of its own;
 //  - the emulation, and the screens on VideoOut (screens.h), on a thread of their own: a DS frame for
@@ -29,6 +31,7 @@
 #include "../app/gameinfo.h"
 #include "../app/ingame3ds.h"
 #include "../app/lang.h"
+#include "../app/own_status.h"
 #include "../azahar/controls.h"
 #include "../ps5/display.h"
 #include "../ps5/kernel.h"
@@ -40,6 +43,8 @@
 
 #include "ARCodeFile.h"
 #include "Args.h"
+#include "DSi.h"
+#include "DSi_NAND.h"
 #include "GPU3D_Soft.h"
 #include "NDS.h"
 #include "NDSCart.h"
@@ -62,6 +67,7 @@
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
 #include <sys/stat.h>
 #include <utility>
@@ -170,17 +176,20 @@ namespace ps5melonds
 		// RetroAchievements (app/achievements.h): signed in, the game's set is checked after each frame
 		bool s_cheevos = false;
 
-		// The DS's memory as rcheevos' DS map has it: 0 to 0x3FFFFF the main RAM (4 MiB at 0x02000000; a
-		// DSi's more is not there), 0x1000000 to 0x1003FFF the ARM9's data TCM. From the emulation's thread,
-		// between two frames.
+		// The DS's memory as rcheevos' DS and DSi maps have it: from 0 the main RAM (at 0x02000000: a DS's 4
+		// MiB, to 0x3FFFFF; a DSi's 16, to 0xFFFFFF, melonDS's MainRAMMask), 0x1000000 to 0x1003FFF the ARM9's
+		// data TCM. melonDS keeps the 16 MiB for a DS too (in its JIT's memory, with a DSi's new WRAM, and in
+		// every save state), so a DSi takes hardly more of the PS5's memory than a DS (its DSP in HLE: no Teakra).
+		// From the emulation's thread, between two frames.
 		uint32_t ReadDsMemory(uint32_t address, uint8_t* buffer, uint32_t size)
 		{
 			melonDS::NDS* nds = s_nds;
 			if (!nds)
 				return 0;
-			if (address < 0x400000)
+			const uint32_t mainRam = nds->MainRAMMask + 1;
+			if (address < mainRam)
 			{
-				const uint32_t count = std::min<uint32_t>(size, 0x400000 - address);
+				const uint32_t count = std::min<uint32_t>(size, mainRam - address);
 				std::memcpy(buffer, nds->MainRAM + address, count);
 				return count;
 			}
@@ -244,7 +253,7 @@ namespace ps5melonds
 
 		// -- the console's parts -----------------------------------------------------------------
 
-		// A DS's own BIOS from Root()/bios, when both are there at their sizes
+		// A console's own BIOS from Folder("bios") (a DS's, a DSi's), when it is there at its size
 		template<size_t N>
 		std::unique_ptr<std::array<u8, N>> ReadBios(const char* name)
 		{
@@ -282,6 +291,57 @@ namespace ps5melonds
 			return found == settings.coreOptions.end() ? -1 : std::clamp(std::atoi(found->second.c_str()), low, high);
 		}
 
+		// The launcher's language as a DS's (melonDS's Firmware::Language), -1 when it has none: the 3DS's
+		// languages are the DS's up to Chinese (6); Korean and the rest have none on a DS
+		int DsLanguage(int language)
+		{
+			return language < 0 ? -1 : language <= 6 ? language : 1;
+		}
+
+		// The launcher's language in a firmware's settings (a DS's or a DSi's), when it has one
+		void SetLanguage(melonDS::Firmware& firmware, int language)
+		{
+			if ((language = DsLanguage(language)) < 0)
+				return;
+			auto& user = firmware.GetEffectiveUserData();
+			user.Settings &= ~melonDS::Firmware::Language::Reserved;
+			user.Settings |= (melonDS::u16)language;
+		}
+
+		// The owner's birthday, colour and message where Settings > Emulator has them chosen
+		// (port/frontend/shell/emulator_options.cpp), else the console's own: in a firmware's settings, or in a
+		// DSi's NAND's. The message's length, -1 where none is typed in
+		template<typename User>
+		int SetOwner(User& user, const ps5settings::N3ds& settings)
+		{
+			if (const int month = Chosen(settings, "Firmware.BirthdayMonth", 1, 12); month > 0)
+				user.BirthdayMonth = (melonDS::u8)month;
+			if (const int day = Chosen(settings, "Firmware.BirthdayDay", 1, 31); day > 0)
+				user.BirthdayDay = (melonDS::u8)day;
+			if (const int colour = Chosen(settings, "Firmware.FavouriteColour", 0, 15); colour >= 0)
+				user.FavoriteColor = (melonDS::u8)colour;
+			const auto message = settings.coreOptions.find("Firmware.Message");
+			if (message == settings.coreOptions.end())
+				return -1;
+			// typed in: up to its 26 letters
+			std::fill(std::begin(user.Message), std::end(user.Message), u'\0');
+			return (int)Utf16(message->second, user.Message, 26);
+		}
+
+		// A console's own firmware from Folder("bios"), as it is (a DS's firmware.bin, a DSi's); none when it is
+		// not there or cannot be read
+		std::optional<melonDS::Firmware> ReadOwnFirmware(const std::string& name)
+		{
+			melonDS::Platform::FileHandle* file = melonDS::Platform::OpenFile(Folder("bios") + "/" + name, melonDS::Platform::Read);
+			if (!file)
+				return std::nullopt;
+			melonDS::Firmware dumped(file);
+			melonDS::Platform::CloseFile(file);
+			if (!dumped.Buffer())
+				return std::nullopt;
+			return dumped;
+		}
+
 		// The firmware a DS game sees: a DS's own (firmware.bin) as it is, with the launcher's language;
 		// else one melonDS makes, with the PS5 user's name as the DS's
 		melonDS::Firmware MakeFirmware(const ps5settings::N3ds& settings, bool own, std::string& about)
@@ -289,15 +349,10 @@ namespace ps5melonds
 			melonDS::Firmware firmware(0);
 			bool loaded = false;
 			if (own)
-				if (melonDS::Platform::FileHandle* file = melonDS::Platform::OpenFile(Folder("bios") + "/firmware.bin", melonDS::Platform::Read))
+				if (std::optional<melonDS::Firmware> dumped = ReadOwnFirmware("firmware.bin"))
 				{
-					melonDS::Firmware dumped(file);
-					melonDS::Platform::CloseFile(file);
-					if (dumped.Buffer())
-					{
-						firmware = std::move(dumped);
-						loaded = true;
-					}
+					firmware = std::move(*dumped);
+					loaded = true;
 				}
 			auto& user = firmware.GetEffectiveUserData();
 			if (!loaded)
@@ -308,29 +363,109 @@ namespace ps5melonds
 				std::fill(std::begin(user.Nickname), std::end(user.Nickname), u'\0');
 				user.NameLength = (melonDS::u16)Utf16(name, user.Nickname, 10);
 			}
-			// the 3DS's languages are the DS's up to Chinese (6); Korean and the rest have none on a DS
-			if (settings.language >= 0)
-			{
-				const int language = settings.language <= 6 ? settings.language : 1;
-				user.Settings &= ~melonDS::Firmware::Language::Reserved;
-				user.Settings |= (melonDS::u16)language;
-			}
-			// and Settings > Emulator's, where chosen (port/frontend/shell/emulator_options.cpp): else the firmware's own
-			if (const int month = Chosen(settings, "Firmware.BirthdayMonth", 1, 12); month > 0)
-				user.BirthdayMonth = (melonDS::u8)month;
-			if (const int day = Chosen(settings, "Firmware.BirthdayDay", 1, 31); day > 0)
-				user.BirthdayDay = (melonDS::u8)day;
-			if (const int colour = Chosen(settings, "Firmware.FavouriteColour", 0, 15); colour >= 0)
-				user.FavoriteColor = (melonDS::u8)colour;
-			if (const auto message = settings.coreOptions.find("Firmware.Message"); message != settings.coreOptions.end())
-			{
-				// typed in: the owner's message, up to its 26 letters
-				std::fill(std::begin(user.Message), std::end(user.Message), u'\0');
-				user.MessageLength = (melonDS::u16)Utf16(message->second, user.Message, 26);
-			}
+			SetLanguage(firmware, settings.language);
+			if (const int length = SetOwner(user, settings); length >= 0)
+				user.MessageLength = (melonDS::u16)length;
 			firmware.UpdateChecksums();
 			about = loaded ? "the DS's own firmware" : "melonDS's firmware";
 			return firmware;
+		}
+
+		// -- a DSi, for DSi games ----------------------------------------------------------------------
+
+		// What melonDS needs to be a DSi (its DSiArgs), from the player's own DSi: kDsiFiles, in Folder("bios")
+		struct DsiParts
+		{
+			std::unique_ptr<melonDS::DSiBIOSImage> bios9, bios7;
+			std::optional<melonDS::Firmware> firmware;
+			std::optional<melonDS::DSi_NAND::NANDImage> nand;
+		};
+
+		// The DSi's own files, read as melonDS's own frontend reads them (EmuInstance's loadDSiARM9BIOS,
+		// loadDSiARM7BIOS, loadFirmware and loadNAND), for a DSi without its full boot (melonDS's default). False,
+		// with what is wrong in the player's words, when one is missing or cannot be used: every one missing is
+		// named, with the folder they go in
+		bool ReadDsi(const ps5settings::N3ds& settings, DsiParts& parts, std::string& error)
+		{
+			const std::string folder = Folder("bios");
+			std::string missing;
+			for (const DsiFile& file : kDsiFiles)
+			{
+				std::error_code ec;
+				if (ps5files::OwnStatus(fs::path(folder) / file.name, ec).type() == fs::file_type::not_found)
+					missing += (missing.empty() ? "" : ", ") + std::string(file.name);
+			}
+			if (!missing.empty())
+			{
+				ps5log::Line("[ds] a DSi game, and the DSi's own files are not all in {}: {} missing", folder, missing);
+				// tr: why a DSi game did not start: {0} is a folder, {1} the files missing from it ("dsi_bios7.bin, dsi_nand.bin")
+				error = ps5lang::TrF("This DSi game needs files from your own DSi in {0}. Missing: {1}", folder, missing);
+				return false;
+			}
+			// one that is there but that melonDS cannot use: which, and why in the boot log
+			auto unusable = [&](const DsiFile& file, const char* why) {
+				ps5log::Line("[ds] a DSi game, and {}/{} {}", folder, file.name, why);
+				// tr: why a DSi game did not start: {0} is one of the DSi's files (dsi_nand.bin), {1} the folder it is in
+				error = ps5lang::TrF("This DSi game could not use {0} in {1}. Dump it from your DSi again.", file.name, folder);
+				return false;
+			};
+
+			parts.bios9 = ReadBios<melonDS::DSiBIOSSize>(kDsiBios9.name);
+			if (!parts.bios9)
+				return unusable(kDsiBios9, "is not a DSi's ARM9 BIOS (64 KiB)");
+			parts.bios7 = ReadBios<melonDS::DSiBIOSSize>(kDsiBios7.name);
+			if (!parts.bios7)
+				return unusable(kDsiBios7, "is not a DSi's ARM7 BIOS (64 KiB)");
+			// without the full boot, each BIOS's reset vector a branch to itself, as melonDS's frontend patches
+			// them (the ARM7's key for the NAND, at 0x8308, is left as it is)
+			for (melonDS::DSiBIOSImage* bios : {parts.bios9.get(), parts.bios7.get()})
+			{
+				const u32 loop = 0xEAFFFFFE;
+				std::memcpy(bios->data(), &loop, sizeof(loop));
+			}
+
+			std::error_code ec;
+			if (fs::file_size(fs::path(folder) / kDsiFirmware.name, ec) != kDsiFirmware.size || ec)
+				return unusable(kDsiFirmware, "is not a DSi's firmware (128 KiB)");
+			parts.firmware = ReadOwnFirmware(kDsiFirmware.name);
+			if (!parts.firmware)
+				return unusable(kDsiFirmware, "could not be read");
+			SetLanguage(*parts.firmware, settings.language);
+			if (const int length = SetOwner(parts.firmware->GetEffectiveUserData(), settings); length >= 0)
+				parts.firmware->GetEffectiveUserData().MessageLength = (melonDS::u16)length;
+			parts.firmware->UpdateChecksums();
+
+			// the NAND, to read and to write as melonDS opens it: its key from the DSi's ARM7 BIOS, its footer
+			// (no$gba's, which the DSi's dump tools add) its console's
+			melonDS::Platform::FileHandle* file = melonDS::Platform::OpenFile(folder + "/" + kDsiNand.name, melonDS::Platform::ReadWriteExisting);
+			if (!file)
+				return unusable(kDsiNand, "could not be opened to read and write");
+			melonDS::DSi_NAND::NANDImage nand(file, &(*parts.bios7)[0x8308]);
+			if (!nand) // (and the file closed)
+				return unusable(kDsiNand, "has no footer from a DSi's dump (\"DSi eMMC CID/CPU\")");
+			{
+				// its settings as melonDS's frontend writes them back into it before each start: the touch
+				// screen calibrated as melonDS's DSi expects it, and here the launcher's language and the
+				// owner's birthday, colour and message. The mount closed before the NAND moves
+				melonDS::DSi_NAND::NANDMount mount(nand);
+				if (!mount)
+					return unusable(kDsiNand, "could not be mounted: a damaged dump, or its footer another DSi's");
+				melonDS::DSi_NAND::DSiFirmwareSystemSettings user{};
+				if (!mount.ReadUserData(user))
+					return unusable(kDsiNand, "has no settings (TWLCFG0.dat, TWLCFG1.dat) that can be read");
+				if (const int language = DsLanguage(settings.language); language >= 0)
+					user.Language = (melonDS::Firmware::Language)language;
+				SetOwner(user, settings);
+				user.TouchCalibrationADC1 = {0, 0};
+				user.TouchCalibrationPixel1 = {0, 0};
+				user.TouchCalibrationADC2 = {255 << 4, 191 << 4};
+				user.TouchCalibrationPixel2 = {255, 191};
+				user.UpdateHash();
+				if (!mount.ApplyUserData(user))
+					return unusable(kDsiNand, "could not have its settings written");
+			}
+			parts.nand.emplace(std::move(nand));
+			return true;
 		}
 
 		// The game's save: Root()/saves, or the first time, a .sav beside the game (taken, not moved)
@@ -959,13 +1094,19 @@ namespace ps5melonds
 			error = ps5lang::Tr("This is not a DS game Playtendeux can read.");
 			return false;
 		}
-		if (title.dsiOnly)
+		// a DSi game: melonDS plays it only as a DSi, with the player's own DSi's files, read before anything
+		// else is. A DS game with a DSi's extras (DSi-enhanced) starts as a DS, as before
+		const bool dsi = title.dsiOnly;
+		if (title.dsiWare)
 		{
-			// melonDS plays DSi games only as a DSi, with a DSi's own BIOS and system memory, which this
-			// app does not set up yet
-			error = ps5lang::Tr("DSi games are not supported yet.");
+			// a downloaded one runs from the DSi's own memory, installed there with its ticket: not from its file
+			// tr: why a DSi game did not start: it is DSiWare, a download, where one from a cartridge plays
+			error = ps5lang::Tr("This is DSiWare, a downloaded DSi game. Only DSi games from a cartridge play.");
 			return false;
 		}
+		DsiParts dsiParts;
+		if (dsi && !ReadDsi(settings, dsiParts, error))
+			return false;
 		if (file.empty())
 			file = ReadFile(path);
 		if (file.empty())
@@ -1000,8 +1141,9 @@ namespace ps5melonds
 		}
 
 		// a GBA cartridge in Slot-2, when it is on and the game has one (melonds/slot2/<game>.gba): a game
-		// without one starts with the slot empty, and so does one whose cartridge cannot be read, saying why
-		auto slot = slot2::Load(ps5paths::NdsSlot2(), ps5paths::NdsSlot2Saves(), s_stem, settings.dsSlot2);
+		// without one starts with the slot empty, and so does one whose cartridge cannot be read, saying why.
+		// A DSi has no Slot-2
+		auto slot = dsi ? slot2::Cartridge{} : slot2::Load(ps5paths::NdsSlot2(), ps5paths::NdsSlot2Saves(), s_stem, settings.dsSlot2);
 		std::unique_ptr<melonDS::GBACart::CartCommon> gba;
 		if (!slot.rom.empty())
 		{
@@ -1023,7 +1165,8 @@ namespace ps5melonds
 			s_gbaSavePath = slot.savePath; s_gbaSave = slot.save; s_gbaDirty = false;
 		}
 
-		// the console: a DS's own BIOS and firmware, or melonDS's
+		// the console: a DS's own BIOS and firmware, or melonDS's; a DSi's firmware is its own (melonDS makes
+		// none for a DSi), its DS BIOS as a DS's is (a DSi game runs on its DSi BIOS)
 		melonDS::NDSArgs args;
 		auto bios9 = settings.dsOwnBios ? ReadBios<melonDS::ARM9BIOSSize>("bios9.bin") : nullptr;
 		auto bios7 = settings.dsOwnBios ? ReadBios<melonDS::ARM7BIOSSize>("bios7.bin") : nullptr;
@@ -1034,7 +1177,13 @@ namespace ps5melonds
 			args.ARM7BIOS = std::move(bios7);
 		}
 		std::string firmwareAbout;
-		args.Firmware = MakeFirmware(settings, ownBios, firmwareAbout);
+		if (dsi)
+		{
+			args.Firmware = std::move(*dsiParts.firmware);
+			firmwareAbout = "the DSi's own firmware";
+		}
+		else
+			args.Firmware = MakeFirmware(settings, ownBios, firmwareAbout);
 		// the JIT where the console gives executable memory, its code reached by the slow path (no fast memory)
 		s_jit = settings.dsJit && ps5privilege::Current().executable;
 		if (s_jit)
@@ -1043,7 +1192,8 @@ namespace ps5melonds
 			args.JIT = std::nullopt;
 		args.OutputSampleRate = 48000.0;
 		args.Renderer3D = std::make_unique<melonDS::SoftRenderer>();
-		ps5log::Line("[ds] {} and {}; the CPUs on {}", ownBios ? "the DS's own BIOS" : "melonDS's BIOS (FreeBIOS)", firmwareAbout,
+		ps5log::Line("[ds] {}{} and {}; the CPUs on {}", dsi ? "a DSi, with the DSi's own BIOS and NAND; " : "",
+			ownBios ? "the DS's own BIOS" : "melonDS's BIOS (FreeBIOS)", firmwareAbout,
 			s_jit ? "the JIT" : settings.dsJit ? "the interpreter (no executable memory)" : "the interpreter (dsJit off)");
 
 		const auto gameMic = fs::path(Root()) / "microphone" / (s_stem + ".wav");
@@ -1061,15 +1211,27 @@ namespace ps5melonds
 		if (s_captureEnabled)
 		{
 			s_captureGame = game.gameId.empty() ? s_stem : game.gameId;
-			s_captureSettings = {{"jit_active", s_jit}, {"own_bios_active", ownBios},
+			s_captureSettings = {{"jit_active", s_jit}, {"own_bios_active", ownBios}, {"dsi", dsi},
 				{"slot2", settings.dsSlot2}, {"microphone_source", settings.dsMicSource},
 				{"touch_x", settings.dsTouchX}, {"touch_y", settings.dsTouchY}, {"touch_scale", settings.dsTouchScale},
 				{"layout", settings.layout}, {"filter", settings.dsFilter}, {"rotation", settings.dsRotation},
 				{"volume", settings.volume}, {"language_requested", settings.language}};
 		}
-		s_nds = new melonDS::NDS(std::move(args), nullptr);
+		if (dsi)
+		{
+			// a DSi as melonDS's own frontend makes one by default: without its full boot, no SD card, its DSP
+			// in HLE unless Accurate is chosen (whose AAC music plays: this app has no decoder for HLE's). Saves, save states, cheats and the menu are a DS game's (melonDS::DSi is an NDS)
+			melonDS::DSiArgs dsiArgs{std::move(args), std::move(dsiParts.bios9), std::move(dsiParts.bios7), std::move(*dsiParts.nand), std::nullopt, false,
+				Chosen(settings, "DSi.DSP.HLE", 0, 1) != 0};
+			s_nds = new melonDS::DSi(std::move(dsiArgs), nullptr);
+		}
+		else
+			s_nds = new melonDS::NDS(std::move(args), nullptr);
 		s_nds->Reset();
-		s_nds->SPI.GetPowerMan()->SetBatteryLevelOkay(Chosen(settings, "DS.Battery.LevelOkay", 0, 1) != 0); // full, unless Low is chosen
+		const bool batteryFull = Chosen(settings, "DS.Battery.LevelOkay", 0, 1) != 0; // full, unless Low is chosen
+		s_nds->SPI.GetPowerMan()->SetBatteryLevelOkay(batteryFull);
+		if (dsi) // a DSi's games ask its power chip
+			static_cast<melonDS::DSi*>(s_nds)->I2C.GetBPTWL()->SetBatteryLevel(batteryFull ? melonDS::DSi_BPTWL::batteryLevel_Full : melonDS::DSi_BPTWL::batteryLevel_Low);
 		{
 			// the DS's clock is the PS5's
 			const std::time_t now = std::time(nullptr);

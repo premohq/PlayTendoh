@@ -42,7 +42,8 @@ namespace ps5melonds
 		std::string gameCode;  // AMCE; empty for homebrew without one
 		uint64_t titleId = 0;  // kIdTag, the header's checksum, the game code
 		uint8_t version = 0;   // the ROM's revision
-		bool dsiOnly = false;  // a DSi game (melonDS's DS mode cannot start it)
+		bool dsiOnly = false;  // a DSi game (melonDS starts it only as a DSi: core.cpp, kDsiFiles)
+		bool dsiWare = false;  // a DSi game that was a download (DSiWare), which runs only installed in a DSi's NAND
 		bool dsiEnhanced = false;
 		std::vector<uint8_t> icon; // 32x32 BGRA, top-down; transparent where the DS's is
 	};

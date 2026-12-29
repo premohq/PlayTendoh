@@ -345,7 +345,7 @@ namespace melonDS::Platform
 	void WriteFirmware(const Firmware&, u32, u32, void*)
 	{
 		// the firmware's settings stay as the game started with them: the launcher's (core.cpp), or the
-		// DS's own firmware.bin, which is not written to
+		// DS's own firmware.bin (a DSi's dsi_firmware.bin), which is not written to
 	}
 
 	void WriteDateTime(int, int, int, int, int, int, void*)
@@ -389,7 +389,8 @@ namespace melonDS::Platform
 		return ps5melonds::microphone::source.Read(data, maxlength, ps5melonds::input::Blowing());
 	}
 
-	// The DSi's AAC decoder (its DSP's, in HLE): none, as DS games never ask
+	// The DSi's AAC decoder (its DSP's, in HLE): none. DS games never ask; a DSi game that does plays that
+	// sound as silence, or by the DSP's own program (Settings > Emulator's DSi sound processor)
 	AACDecoder* AAC_Init() { return nullptr; }
 	void AAC_DeInit(AACDecoder*) {}
 	bool AAC_Configure(AACDecoder*, int, int) { return false; }

@@ -384,6 +384,34 @@ namespace ps5shell
 		if (SideShown(System::Nds))
 			m_checks.push_back(nds);
 
+		// a DSi's own files, which only the games made for the DSi alone need: melonDS plays those as a DSi
+		const std::vector<std::string> dsiMissing = ps5melonds::DsiFilesMissing();
+		std::string dsiNames, dsiMissingNames;
+		for (const ps5melonds::DsiFile& file : ps5melonds::kDsiFiles)
+			dsiNames += (dsiNames.empty() ? "" : ", ") + std::string(file.name);
+		for (const std::string& name : dsiMissing)
+			dsiMissingNames += (dsiMissingNames.empty() ? "" : ", ") + name;
+		// tr: the Setup check's row for a DSi's own BIOS, firmware and NAND
+		Check dsi{"dsi-files", Tr("DSi files")};
+		dsi.state = dsiMissing.empty() ? 0 : 2;
+		if (dsiMissing.empty())
+			dsi.detail = Tr("Your DSi's files were found: DSi games can start");
+		else if (dsiMissing.size() == std::size(ps5melonds::kDsiFiles))
+			// tr: the Setup check's DSi files, none of them there
+			dsi.detail = Tr("Optional: only DSi games need them");
+		else
+			// tr: the Setup check's DSi files, some of them there: {0} those still missing ("dsi_nand.bin")
+			dsi.detail = TrF("Still missing: {0}", dsiMissingNames);
+		dsi.action = dsiMissing.empty() ? "" : Tr("How to");
+		dsi.aboutTitle = Tr("Your DSi's own files");
+		// tr: {0} is the folder, {1} the DSi's files' names ("dsi_bios9.bin, dsi_bios7.bin, dsi_firmware.bin, dsi_nand.bin")
+		dsi.about = TrF("Games made for the DSi alone play as a DSi, which needs your own DSi's files: put {1} in {0}. DS games don't need them. Playtendeux does not include them.",
+			ps5paths::NdsBios(), dsiNames);
+		dsi.guide = Guide("ds#dsi");
+		dsi.guideTitle = Tr("the DS page");
+		if (SideShown(System::Nds))
+			m_checks.push_back(dsi);
+
 		// the classic consoles' BIOS files, where their emulator in the app reads one from the side's system
 		// folder (libretro/game.h): the two that cannot start without theirs, and the ones with a built-in
 		// stand-in that use the console's own when it is there

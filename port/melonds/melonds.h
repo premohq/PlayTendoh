@@ -11,7 +11,8 @@
 //   states/<game file>.ml1-5  save states, melonDS's own format
 //   cheats/<game file>.mch    cheats, melonDS's own format (or the .mch beside the game)
 //   bios/                     a DS's own bios7.bin, bios9.bin and firmware.bin, when there; without
-//                             them melonDS's own replacements run the game (FreeBIOS)
+//                             them melonDS's own replacements run the game (FreeBIOS). A DSi's own
+//                             files (kDsiFiles), which DSi games need: they play as a DSi
 
 #pragma once
 
@@ -19,7 +20,9 @@
 #include "../app/paths.h"
 #include "../frontend/settings.h"
 
+#include <cstdint>
 #include <string>
+#include <vector>
 
 namespace ps5melonds
 {
@@ -41,4 +44,20 @@ namespace ps5melonds
 	bool CoreTouched();
 	// Whether a DS's own BIOS and firmware are in Root()/bios (the Setup check's)
 	bool OwnBiosFound();
+
+	// A DSi's own files, which a game made for the DSi alone needs (melonDS plays it only as a DSi), in the
+	// DS's BIOS folder (ps5paths::NdsBios()), named as RetroArch's melonDS names them (melonDS's own frontend
+	// has no names for them), at the sizes melonDS takes (0: any)
+	struct DsiFile
+	{
+		const char* name;
+		uint64_t size;
+	};
+	inline constexpr DsiFile kDsiBios9{"dsi_bios9.bin", 0x10000};		// its ARM9 BIOS
+	inline constexpr DsiFile kDsiBios7{"dsi_bios7.bin", 0x10000};		// its ARM7 BIOS, which holds the NAND's key
+	inline constexpr DsiFile kDsiFirmware{"dsi_firmware.bin", 0x20000}; // its firmware
+	inline constexpr DsiFile kDsiNand{"dsi_nand.bin", 0};				// its NAND, with the footer its dump tools add
+	inline constexpr DsiFile kDsiFiles[] = {kDsiBios9, kDsiBios7, kDsiFirmware, kDsiNand};
+	// Those of kDsiFiles that are not in the BIOS folder at their size (the Setup check's), by name
+	std::vector<std::string> DsiFilesMissing();
 }

@@ -495,7 +495,7 @@ msgstr "I file di base del gioco non sono stati trovati."
 msgid "The game could not be mounted. Check that its files are still in the game files folder."
 msgstr "Impossibile montare il gioco. Controlla che i suoi file siano ancora nella cartella dei giochi."
 
-#: port/app/emulator.cpp:927 port/azahar/core.cpp:661 port/eden/eden_core.cpp:45 port/retro/launch.cpp:62 port/retro/porpoise_core.cpp:60
+#: port/app/emulator.cpp:927 port/azahar/core.cpp:664 port/eden/eden_core.cpp:45 port/retro/launch.cpp:62 port/retro/porpoise_core.cpp:60
 #, menu
 msgid "The game could not be started."
 msgstr "Impossibile avviare il gioco."
@@ -517,7 +517,7 @@ msgstr "Manca il suo title.tik."
 msgid "The executable could not be started."
 msgstr "Impossibile avviare l’eseguibile."
 
-#: port/app/emulator.cpp:959 port/melonds/core.cpp:1095
+#: port/app/emulator.cpp:959 port/melonds/core.cpp:1257
 msgid "The Vulkan renderer did not start: {0}"
 msgstr "Il renderer Vulkan non si è avviato: {0}"
 
@@ -631,32 +631,32 @@ msgid "{0} MB"
 msgstr "{0} MB"
 
 #. why an archived game could not start; {0} is why, in English (the archive's library's words)
-#: port/app/game_archives.cpp:848 port/app/game_archives.cpp:944
+#: port/app/game_archives.cpp:878 port/app/game_archives.cpp:974
 msgid "The archive could not be read: {0}"
 msgstr "Impossibile leggere l’archivio: {0}"
 
 #. why an archived game could not start; {0} and {1} are sizes, as in 2.4 GB
-#: port/app/game_archives.cpp:861
+#: port/app/game_archives.cpp:891
 msgid "Unpacking the game needs {0} of free space, and {1} is free."
 msgstr "Per estrarre il gioco servono {0} di spazio libero, e ne sono liberi {1}."
 
 #. why an archived game could not start; {0} is the folder the games unpacked from archives are kept in
-#: port/app/game_archives.cpp:870 port/app/game_archives.cpp:945 port/app/game_archives.cpp:1090
+#: port/app/game_archives.cpp:900 port/app/game_archives.cpp:975 port/app/game_archives.cpp:1172
 msgid "The game could not be written to {0}."
 msgstr "Impossibile scrivere il gioco in {0}."
 
 #. why an archived game could not start
-#: port/app/game_archives.cpp:948
+#: port/app/game_archives.cpp:978
 msgid "The archive has changed. Look for games again in Settings > Game files."
 msgstr "L’archivio è cambiato da quando la libreria l’ha letto: cerca di nuovo i giochi (Impostazioni > File di gioco)."
 
 #. why a game on a network share could not be copied to the PS5 to start; {0} and {1} are sizes, as in 2.4 GB
-#: port/app/game_archives.cpp:1049
+#: port/app/game_archives.cpp:1120
 msgid "Copying the game needs {0} of free space, and {1} is free."
 msgstr "Per copiare il gioco servono {0} di spazio libero, e ne sono liberi {1}."
 
 #. why a game on a network share could not be copied to the PS5 to start
-#: port/app/game_archives.cpp:1093
+#: port/app/game_archives.cpp:1175
 msgid "The game could not be read from the network share. Check that the computer or NAS is on, then try again."
 msgstr "Non è stato possibile leggere il gioco dalla condivisione di rete. Controlla che il computer o il NAS sia acceso, poi riprova."
 
@@ -1196,7 +1196,7 @@ msgstr "AMD FSR 1"
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/app/side_menu.h:529 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:34 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:782 port/frontend/shell/porpoise_rows.cpp:1278 port/frontend/shell/porpoise_rows.cpp:1730 port/frontend/shell/porpoise_rows.cpp:1839 port/frontend/shell/porpoise_rows.cpp:1871 port/frontend/shell/porpoise_rows.cpp:1881 port/frontend/shell/porpoise_rows.cpp:1895 port/frontend/shell/porpoise_rows.cpp:1913 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:1418 port/frontend/shell/settings.cpp:1808 port/frontend/shell/settings.cpp:2034 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:66
+#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/app/side_menu.h:529 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:34 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:782 port/frontend/shell/porpoise_rows.cpp:1278 port/frontend/shell/porpoise_rows.cpp:1730 port/frontend/shell/porpoise_rows.cpp:1839 port/frontend/shell/porpoise_rows.cpp:1871 port/frontend/shell/porpoise_rows.cpp:1881 port/frontend/shell/porpoise_rows.cpp:1895 port/frontend/shell/porpoise_rows.cpp:1913 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:1418 port/frontend/shell/settings.cpp:1808 port/frontend/shell/settings.cpp:2034 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:67
 #, menu
 msgid "On"
 msgstr "Attivo"
@@ -1208,7 +1208,7 @@ msgstr "Attivo"
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
-#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame.cpp:338 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/eden/ingame.cpp:96 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:33 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/pages.cpp:628 port/frontend/shell/porpoise_rows.cpp:104 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:133 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:194 port/frontend/shell/porpoise_rows.cpp:196 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:273 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:287 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:316 port/frontend/shell/porpoise_rows.cpp:352 port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469 port/frontend/shell/porpoise_rows.cpp:481 port/frontend/shell/porpoise_rows.cpp:782 port/frontend/shell/porpoise_rows.cpp:1278 port/frontend/shell/porpoise_rows.cpp:1730 port/frontend/shell/porpoise_rows.cpp:1839 port/frontend/shell/porpoise_rows.cpp:1871 port/frontend/shell/porpoise_rows.cpp:1881 port/frontend/shell/porpoise_rows.cpp:1895 port/frontend/shell/porpoise_rows.cpp:1913 port/frontend/shell/settings.cpp:87 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:768 port/frontend/shell/settings.cpp:880 port/frontend/shell/settings.cpp:1592 port/frontend/shell/settings.cpp:1808 port/frontend/shell/settings.cpp:2012 port/frontend/shell/settings.cpp:2034 port/frontend/shell/settings.cpp:2073 port/frontend/shell/settings.cpp:2081 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:66 port/frontend/shell/switch_extras.cpp:99 port/ps5/display.h:47
+#: port/app/ingame.cpp:229 port/app/ingame.cpp:312 port/app/ingame.cpp:312 port/app/ingame.cpp:338 port/app/ingame3ds.cpp:625 port/app/ingame3ds.cpp:939 port/app/remote_menu.h:29 port/app/side_menu.h:525 port/eden/ingame.cpp:96 port/eden/ingame.cpp:587 port/frontend/shell/cheat_rows.cpp:39 port/frontend/shell/cheat_rows.cpp:109 port/frontend/shell/emulator_options.cpp:33 port/frontend/shell/firststart.cpp:791 port/frontend/shell/pages.cpp:620 port/frontend/shell/pages.cpp:628 port/frontend/shell/porpoise_rows.cpp:104 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:133 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:194 port/frontend/shell/porpoise_rows.cpp:196 port/frontend/shell/porpoise_rows.cpp:271 port/frontend/shell/porpoise_rows.cpp:273 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:281 port/frontend/shell/porpoise_rows.cpp:283 port/frontend/shell/porpoise_rows.cpp:287 port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:316 port/frontend/shell/porpoise_rows.cpp:352 port/frontend/shell/porpoise_rows.cpp:445 port/frontend/shell/porpoise_rows.cpp:457 port/frontend/shell/porpoise_rows.cpp:469 port/frontend/shell/porpoise_rows.cpp:481 port/frontend/shell/porpoise_rows.cpp:782 port/frontend/shell/porpoise_rows.cpp:1278 port/frontend/shell/porpoise_rows.cpp:1730 port/frontend/shell/porpoise_rows.cpp:1839 port/frontend/shell/porpoise_rows.cpp:1871 port/frontend/shell/porpoise_rows.cpp:1881 port/frontend/shell/porpoise_rows.cpp:1895 port/frontend/shell/porpoise_rows.cpp:1913 port/frontend/shell/settings.cpp:87 port/frontend/shell/settings.cpp:591 port/frontend/shell/settings.cpp:624 port/frontend/shell/settings.cpp:768 port/frontend/shell/settings.cpp:880 port/frontend/shell/settings.cpp:1592 port/frontend/shell/settings.cpp:1808 port/frontend/shell/settings.cpp:2012 port/frontend/shell/settings.cpp:2034 port/frontend/shell/settings.cpp:2073 port/frontend/shell/settings.cpp:2081 port/frontend/shell/settings_across.cpp:46 port/frontend/shell/switch_extras.cpp:67 port/frontend/shell/switch_extras.cpp:100 port/ps5/display.h:47
 #, menu
 msgid "Off"
 msgstr "Disattivo"
@@ -1232,7 +1232,7 @@ msgid "Screens"
 msgstr "Schermi"
 
 #. Settings > Graphics on the Wii U side: the picture's shape, the game's own or stretched to the screen
-#: port/app/ingame.cpp:232 port/app/ingame.cpp:249 port/frontend/shell/emulator_options.cpp:90 port/frontend/shell/emulator_options.cpp:250 port/frontend/shell/settings.cpp:735
+#: port/app/ingame.cpp:232 port/app/ingame.cpp:249 port/frontend/shell/emulator_options.cpp:90 port/frontend/shell/emulator_options.cpp:252 port/frontend/shell/settings.cpp:735
 #, menu
 msgid "Stretched"
 msgstr "Allungata"
@@ -1338,7 +1338,7 @@ msgstr "Compilazione asincrona degli shader"
 msgid "Builds shaders in the background. Less stutter, but some things may appear late."
 msgstr "Attivo: i nuovi shader si compilano mentre il gioco prosegue. Niente scatti, ma qualcosa può mancare per un attimo."
 
-#: port/app/ingame.cpp:260 port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/settings.cpp:753
+#: port/app/ingame.cpp:260 port/frontend/shell/emulator_options.cpp:255 port/frontend/shell/settings.cpp:753
 #, menu
 msgid "Frame pacing"
 msgstr "Cadenza dei fotogrammi"
@@ -1348,7 +1348,7 @@ msgstr "Cadenza dei fotogrammi"
 msgid "Keeps the frame rate steady (60 fps at 4K 120 Hz, 30 at 8K 60 Hz). Off shows each frame when ready."
 msgstr "Mantiene il gioco a un ritmo costante: 60 fps in 4K a 120 Hz, 30 in 8K a 60 Hz. Disattivato mostra ogni fotogramma appena è pronto."
 
-#: port/app/ingame.cpp:262 port/app/ingame3ds.cpp:721 port/eden/ingame.cpp:601 port/frontend/shell/emulator_options.cpp:307 port/frontend/shell/porpoise_rows.cpp:118 port/frontend/shell/settings.cpp:743 port/frontend/shell/settings.cpp:757 port/frontend/shell/settings.cpp:853 port/frontend/shell/settings.cpp:913 port/frontend/shell/settings.cpp:928
+#: port/app/ingame.cpp:262 port/app/ingame3ds.cpp:721 port/eden/ingame.cpp:601 port/frontend/shell/emulator_options.cpp:309 port/frontend/shell/porpoise_rows.cpp:118 port/frontend/shell/settings.cpp:743 port/frontend/shell/settings.cpp:757 port/frontend/shell/settings.cpp:853 port/frontend/shell/settings.cpp:913 port/frontend/shell/settings.cpp:928
 #, menu
 msgid "Frame generation"
 msgstr "Generazione di fotogrammi"
@@ -1358,7 +1358,7 @@ msgstr "Generazione di fotogrammi"
 msgid "Adds a frame between each pair, so 30 fps games play at 60."
 msgstr "Un fotogramma creato tra ogni coppia di fotogrammi di un gioco a 30 fps, così è mostrato a 60. Cambia subito."
 
-#: port/app/ingame.cpp:264 port/frontend/shell/emulator_options.cpp:364 port/frontend/shell/settings.cpp:762 port/frontend/shell/switch_extras.cpp:97
+#: port/app/ingame.cpp:264 port/frontend/shell/emulator_options.cpp:366 port/frontend/shell/settings.cpp:762 port/frontend/shell/switch_extras.cpp:98
 #, menu
 msgid "ReShade"
 msgstr "ReShade"
@@ -1539,7 +1539,7 @@ msgid "Left and Right choose a series (a folder in {0}/amiibo)."
 msgstr "Sinistra e Destra scelgono una serie: una cartella di dump in {0}/amiibo."
 
 #. the DS's lid, closed or open
-#: port/app/ingame.cpp:362 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:835 port/app/ingame3ds.cpp:846 port/eden/ingame.cpp:615 port/frontend/shell/emulator_options.cpp:308 port/frontend/shell/pages.cpp:949 port/frontend/shell/porpoise_rows.cpp:1073 port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:287 port/frontend/shell/settings.cpp:340 port/frontend/shell/settings.cpp:358
+#: port/app/ingame.cpp:362 port/app/ingame3ds.cpp:827 port/app/ingame3ds.cpp:835 port/app/ingame3ds.cpp:846 port/eden/ingame.cpp:615 port/frontend/shell/emulator_options.cpp:310 port/frontend/shell/pages.cpp:949 port/frontend/shell/porpoise_rows.cpp:1073 port/frontend/shell/settings.cpp:251 port/frontend/shell/settings.cpp:276 port/frontend/shell/settings.cpp:287 port/frontend/shell/settings.cpp:340 port/frontend/shell/settings.cpp:358
 #, menu
 msgid "Controls"
 msgstr "Comandi"
@@ -1549,7 +1549,7 @@ msgstr "Comandi"
 msgid "Each player's controller, motion, vibration and buttons."
 msgstr "Il controller di ogni giocatore, movimento, vibrazione, zone morte, e A e B."
 
-#: port/app/ingame.cpp:364 port/frontend/shell/switch_extras.cpp:112
+#: port/app/ingame.cpp:364 port/frontend/shell/switch_extras.cpp:113
 #, menu
 msgid "Player"
 msgstr "Giocatore"
@@ -1671,7 +1671,7 @@ msgstr "{0}: {1}"
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
 #. Settings > Launcher: snow and a string of lights in the menus for the holidays; Automatic, On or Off
 #. what a Wii U player's touchpad click does (as Settings > Controls > Player names them)
-#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:252 port/frontend/shell/emulator_options.cpp:254 port/frontend/shell/emulator_options.cpp:293 port/frontend/shell/emulator_options.cpp:319 port/frontend/shell/emulator_options.cpp:383 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:147 port/frontend/shell/porpoise_rows.cpp:251 port/frontend/shell/porpoise_rows.cpp:304 port/frontend/shell/porpoise_rows.cpp:306 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:440 port/frontend/shell/porpoise_rows.cpp:442 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:454 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:464 port/frontend/shell/porpoise_rows.cpp:466 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/porpoise_rows.cpp:476 port/frontend/shell/porpoise_rows.cpp:478 port/frontend/shell/porpoise_rows.cpp:1285 port/frontend/shell/settings.cpp:60 port/frontend/shell/settings.cpp:63 port/frontend/shell/settings.cpp:138 port/frontend/shell/settings.cpp:1165 port/frontend/shell/settings.cpp:1233 port/frontend/shell/settings.cpp:1258 port/frontend/shell/settings.cpp:1808 port/frontend/shell/welcome.cpp:24
+#: port/app/ingame.cpp:381 port/eden/ingame.cpp:102 port/frontend/shell/emulator_options.cpp:254 port/frontend/shell/emulator_options.cpp:256 port/frontend/shell/emulator_options.cpp:295 port/frontend/shell/emulator_options.cpp:321 port/frontend/shell/emulator_options.cpp:385 port/frontend/shell/pages.cpp:55 port/frontend/shell/porpoise_rows.cpp:108 port/frontend/shell/porpoise_rows.cpp:147 port/frontend/shell/porpoise_rows.cpp:251 port/frontend/shell/porpoise_rows.cpp:304 port/frontend/shell/porpoise_rows.cpp:306 port/frontend/shell/porpoise_rows.cpp:312 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:440 port/frontend/shell/porpoise_rows.cpp:442 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:452 port/frontend/shell/porpoise_rows.cpp:454 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:464 port/frontend/shell/porpoise_rows.cpp:466 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/porpoise_rows.cpp:476 port/frontend/shell/porpoise_rows.cpp:478 port/frontend/shell/porpoise_rows.cpp:1285 port/frontend/shell/settings.cpp:60 port/frontend/shell/settings.cpp:63 port/frontend/shell/settings.cpp:138 port/frontend/shell/settings.cpp:1165 port/frontend/shell/settings.cpp:1233 port/frontend/shell/settings.cpp:1258 port/frontend/shell/settings.cpp:1808 port/frontend/shell/welcome.cpp:24
 #, menu
 msgid "Automatic"
 msgstr "Automatica"
@@ -2065,7 +2065,7 @@ msgstr "Con il solo schermo superiore, il touch pad tocca comunque quello inferi
 msgid "How big the picture is on the TV, and its shape."
 msgstr "Quanto è grande l’immagine sulla TV, e la sua forma."
 
-#: port/app/ingame3ds.cpp:673 port/frontend/shell/emulator_options.cpp:323 port/frontend/shell/settings.cpp:702
+#: port/app/ingame3ds.cpp:673 port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/settings.cpp:702
 #, menu
 msgid "Size"
 msgstr "Dimensioni"
@@ -2172,7 +2172,7 @@ msgstr "Nessuno"
 msgid "Above 100% speeds through slow parts. None runs as fast as possible. This game only."
 msgstr "Sopra il 100% accelera le scene lente; Nessuno va veloce quanto può la PS5. Solo per questo gioco."
 
-#: port/app/ingame3ds.cpp:733 port/app/ingame3ds.cpp:736 port/eden/ingame.cpp:606 port/frontend/shell/emulator_options.cpp:332
+#: port/app/ingame3ds.cpp:733 port/app/ingame3ds.cpp:736 port/eden/ingame.cpp:606 port/frontend/shell/emulator_options.cpp:334
 #, menu
 msgid "Speed"
 msgstr "Velocità"
@@ -2187,7 +2187,7 @@ msgstr "Quanto velocemente può andare il gioco."
 msgid "CPU clock and speed limit."
 msgstr "Il clock della CPU emulata, e quanto veloce può andare il gioco."
 
-#: port/app/ingame3ds.cpp:737 port/frontend/shell/emulator_options.cpp:278 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/settings.cpp:1129
+#: port/app/ingame3ds.cpp:737 port/frontend/shell/emulator_options.cpp:280 port/frontend/shell/porpoise_rows.cpp:397 port/frontend/shell/settings.cpp:1129
 #, menu
 msgid "CPU clock"
 msgstr "Clock della CPU"
@@ -2552,7 +2552,7 @@ msgstr "Riavvia"
 #. Settings > Game files > One folder: {0} names the folders other apps use, as PS5GBC, PS5N64
 #. {0} is the version the last update replaced, as in 5.0.0
 #. no save of this Switch game in standalone ProsperoEden or on a USB drive
-#: port/app/ingame3ds.cpp:944 port/frontend/shell/pages.cpp:657 port/frontend/shell/pages.cpp:1696 port/frontend/shell/pages.cpp:1698 port/frontend/shell/porpoise_rows.cpp:1747 port/frontend/shell/settings.cpp:547 port/frontend/shell/settings.cpp:1040 port/frontend/shell/settings.cpp:1096 port/frontend/shell/settings.cpp:1431 port/frontend/shell/settings.cpp:1442 port/frontend/shell/settings.cpp:1456 port/frontend/shell/settings.cpp:1507 port/frontend/shell/settings.cpp:1562 port/frontend/shell/settings.cpp:1604 port/frontend/shell/settings.cpp:1706 port/frontend/shell/settings.cpp:1944 port/frontend/shell/settings.cpp:1999 port/frontend/shell/settings.cpp:2002 port/frontend/shell/settings.cpp:2134 port/frontend/shell/settings.cpp:2145 port/frontend/shell/settings.cpp:2343 port/frontend/shell/settings.cpp:2486 port/frontend/shell/settings.cpp:2526 port/frontend/shell/settings.cpp:2552 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:130
+#: port/app/ingame3ds.cpp:944 port/frontend/shell/pages.cpp:657 port/frontend/shell/pages.cpp:1696 port/frontend/shell/pages.cpp:1698 port/frontend/shell/porpoise_rows.cpp:1747 port/frontend/shell/settings.cpp:547 port/frontend/shell/settings.cpp:1040 port/frontend/shell/settings.cpp:1096 port/frontend/shell/settings.cpp:1431 port/frontend/shell/settings.cpp:1442 port/frontend/shell/settings.cpp:1456 port/frontend/shell/settings.cpp:1507 port/frontend/shell/settings.cpp:1562 port/frontend/shell/settings.cpp:1604 port/frontend/shell/settings.cpp:1706 port/frontend/shell/settings.cpp:1944 port/frontend/shell/settings.cpp:1999 port/frontend/shell/settings.cpp:2002 port/frontend/shell/settings.cpp:2134 port/frontend/shell/settings.cpp:2145 port/frontend/shell/settings.cpp:2343 port/frontend/shell/settings.cpp:2486 port/frontend/shell/settings.cpp:2526 port/frontend/shell/settings.cpp:2552 port/frontend/shell/shares.cpp:331 port/frontend/shell/switch_extras.cpp:131
 #, menu
 msgid "Hold Cross"
 msgstr "Tieni premuto Croce"
@@ -2710,7 +2710,7 @@ msgstr "La sua cartella meta non descrive un titolo Wii U (meta.xml)."
 msgid "It is already installed here."
 msgstr "È già installato qui."
 
-#: port/app/install.cpp:562 port/app/install.cpp:628 port/azahar/core.cpp:1177
+#: port/app/install.cpp:562 port/app/install.cpp:628 port/azahar/core.cpp:1180
 #, menu
 msgid "An install is already running."
 msgstr "È già in corso un’installazione."
@@ -3204,7 +3204,7 @@ msgid "A save could not be moved: {0}"
 msgstr "Impossibile mettere da parte un salvataggio: {0}"
 
 #. {0} says what could not be copied, with the system's own words
-#: port/app/saves.cpp:365 port/frontend/shell/discover.cpp:174
+#: port/app/saves.cpp:365 port/frontend/shell/discover.cpp:177
 msgid "A file could not be copied: {0}"
 msgstr "Impossibile copiare un file: {0}"
 
@@ -3537,155 +3537,155 @@ msgid "{0}: off"
 msgstr "{0}: disattivo"
 
 #. how a save state's save or load went
-#: port/azahar/core.cpp:345 port/libretro/game.cpp:876 port/melonds/core.cpp:613
+#: port/azahar/core.cpp:345 port/libretro/game.cpp:876 port/melonds/core.cpp:748
 #, menu
 msgid "Loaded slot {0}"
 msgstr "Slot {0} caricato"
 
 #. how a save state's save or load went
-#: port/azahar/core.cpp:345 port/libretro/game.cpp:870 port/melonds/core.cpp:596
+#: port/azahar/core.cpp:345 port/libretro/game.cpp:870 port/melonds/core.cpp:731
 #, menu
 msgid "Saved slot {0}"
 msgstr "Salvato nello slot {0}"
 
-#: port/azahar/core.cpp:346 port/melonds/core.cpp:626
+#: port/azahar/core.cpp:346 port/melonds/core.cpp:761
 #, menu
 msgid "Made by another version"
 msgstr "Creato da un’altra versione"
 
-#: port/azahar/core.cpp:347 port/libretro/game.cpp:860 port/libretro/game.cpp:870 port/libretro/game.cpp:875 port/libretro/game.cpp:924 port/melonds/core.cpp:583 port/melonds/core.cpp:597 port/melonds/core.cpp:605 port/melonds/core.cpp:607
+#: port/azahar/core.cpp:347 port/libretro/game.cpp:860 port/libretro/game.cpp:870 port/libretro/game.cpp:875 port/libretro/game.cpp:924 port/melonds/core.cpp:718 port/melonds/core.cpp:732 port/melonds/core.cpp:740 port/melonds/core.cpp:742
 #, menu
 msgid "It did not work"
 msgstr "Non ha funzionato"
 
 #. how undoing the last load went
-#: port/azahar/core.cpp:349 port/libretro/game.cpp:860 port/melonds/core.cpp:578
+#: port/azahar/core.cpp:349 port/libretro/game.cpp:860 port/melonds/core.cpp:713
 #, menu
 msgid "Load undone"
 msgstr "Tornato a prima del caricamento"
 
-#: port/azahar/core.cpp:352 port/libretro/game.cpp:876 port/melonds/core.cpp:613
+#: port/azahar/core.cpp:352 port/libretro/game.cpp:876 port/melonds/core.cpp:748
 #, menu
 msgid "Back where you left off"
 msgstr "Di nuovo dove eri rimasto"
 
 #. why a 3DS game did not start
-#: port/azahar/core.cpp:646
+#: port/azahar/core.cpp:649
 #, menu
 msgid "This is not a 3DS game Playtendeux can start."
 msgstr "Non è un gioco 3DS che Azahar può avviare."
 
-#: port/azahar/core.cpp:647 port/melonds/core.cpp:973
+#: port/azahar/core.cpp:650 port/melonds/core.cpp:1114
 #, menu
 msgid "The game could not be loaded."
 msgstr "Impossibile caricare il gioco."
 
-#: port/azahar/core.cpp:651 port/frontend/shell/shell.cpp:1506
+#: port/azahar/core.cpp:654 port/frontend/shell/shell.cpp:1506
 #, menu
 msgid "This game is encrypted. Decrypt it on your 3DS with GodMode9 first."
 msgstr "Il gioco è criptato, e Azahar avvia solo giochi decriptati, con o senza chiavi: decriptalo prima sul tuo 3DS (GodMode9)."
 
-#: port/azahar/core.cpp:652
+#: port/azahar/core.cpp:655
 #, menu
 msgid "The game's format is not supported."
 msgstr "Il formato del gioco non è supportato."
 
-#: port/azahar/core.cpp:653
+#: port/azahar/core.cpp:656
 #, menu
 msgid "GBA Virtual Console games are not supported."
 msgstr "I giochi GBA della Virtual Console non sono supportati."
 
-#: port/azahar/core.cpp:654
+#: port/azahar/core.cpp:657
 #, menu
 msgid "The game's system mode could not be found."
 msgstr "Impossibile trovare la modalità di sistema del gioco."
 
-#: port/azahar/core.cpp:655
+#: port/azahar/core.cpp:658
 #, menu
 msgid "The game needs 3DS system files that are missing."
 msgstr "Il gioco richiede file di sistema del 3DS che Azahar non ha."
 
-#: port/azahar/core.cpp:657
+#: port/azahar/core.cpp:660
 #, menu
 msgid "The game's patches could not be applied."
 msgstr "Impossibile applicare le patch del gioco."
 
-#: port/azahar/core.cpp:658
+#: port/azahar/core.cpp:661
 #, menu
 msgid "The 3DS renderer or CPU did not start."
 msgstr "Il renderer o la CPU di Azahar non si sono avviati."
 
-#: port/azahar/core.cpp:660
+#: port/azahar/core.cpp:663
 #, menu
 msgid "Artic Base did not answer. Check the 3DS's address, that Artic Base is running, and that both are on the same network."
 msgstr "Il server Artic Base non ha risposto: controlla l’indirizzo del 3DS, che Artic Base sia in esecuzione e che il 3DS e la PS5 siano sulla stessa rete."
 
-#: port/azahar/core.cpp:776
+#: port/azahar/core.cpp:779
 #, menu
 msgid "The game is busy: try again"
 msgstr "Il gioco è occupato: riprova"
 
 #. the PS5's notification as an Artic Base game ends because the 3DS stopped answering
-#: port/azahar/core.cpp:808
+#: port/azahar/core.cpp:811
 #, menu
 msgid "The 3DS stopped responding, so the game stopped."
 msgstr "Il 3DS ha smesso di rispondere: il gioco Artic Base si è fermato."
 
-#: port/azahar/core.cpp:810
+#: port/azahar/core.cpp:813
 #, menu
 msgid "The 3DS game stopped: {0}"
 msgstr "Il gioco 3DS si è fermato: {0}"
 
-#: port/azahar/core.cpp:861
+#: port/azahar/core.cpp:864
 #, menu
 msgid "Install CIA files first in Settings > Game files, then start the game."
 msgstr "Un file CIA si installa, non si gioca: installalo da Impostazioni > File di gioco, poi avvia il gioco."
 
-#: port/azahar/core.cpp:912
+#: port/azahar/core.cpp:915
 #, menu
 msgid "Azahar did not start: {0}"
 msgstr "Azahar non si è avviato: {0}"
 
-#: port/azahar/core.cpp:921
+#: port/azahar/core.cpp:924
 #, menu
 msgid "Artic Setup did not finish. Check the Artic Setup Tool on the 3DS for the reason, or check the 3DS's address and that both are on the same network."
 msgstr "Artic Setup non è terminato: l’Artic Setup Tool sul 3DS indica il motivo. Se non indica nulla, controlla l’indirizzo del 3DS e che il 3DS e la PS5 siano sulla stessa rete."
 
 #. why an Artic Base game did not start, when the 3DS had answered; Y is the 3DS's button
-#: port/azahar/core.cpp:926
+#: port/azahar/core.cpp:929
 #, menu
 msgid "Artic Base stopped before the game started. On the 3DS, press Y in the Artic Base app to restart it, then connect again. If it keeps stopping, use Settings > Diagnostics > Copy logs to USB."
 msgstr "Il 3DS ha risposto, poi Artic Base si è fermato prima che il gioco partisse. Sul 3DS, premi Y nell’app Artic Base per riavviarne il server, poi connettiti di nuovo. Se si ferma ancora, Impostazioni > Diagnostica > Copia i log su USB copia il log di Azahar, che dice cosa non ha funzionato."
 
 #. the PS5's notification as a 3DS game starts
-#: port/azahar/core.cpp:1002
+#: port/azahar/core.cpp:1005
 #, menu
 msgid "Touchpad click + Options opens the in-game menu. Touchpad click alone shows the bottom screen"
 msgstr "Clic sul touch pad + OPTIONS: il menu di gioco. Un clic sul touch pad da solo: lo schermo inferiore"
 
 #. why a CIA file could not be installed, after "It could not be installed:"
-#: port/azahar/core.cpp:1246
+#: port/azahar/core.cpp:1249
 #, menu
 msgid "it is encrypted. Decrypt it with GodMode9 on a 3DS, or use a decrypted .3ds or .cci file instead"
 msgstr "è criptato, il CIA o il gioco al suo interno. Azahar installa solo file CIA del tutto decriptati: decriptalo con GodMode9 su un 3DS, oppure gioca il file .3ds o .cci decriptato del gioco"
 
-#: port/azahar/core.cpp:1248
+#: port/azahar/core.cpp:1251
 #, menu
 msgid "it is not a CIA file, or it is damaged (check the file's size)"
 msgstr "non è un file CIA, oppure è danneggiato (controlla le dimensioni del file)"
 
-#: port/azahar/core.cpp:1250
+#: port/azahar/core.cpp:1253
 #, menu
 msgid "the file could not be read"
 msgstr "impossibile leggere il file"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/azahar/core.cpp:1253
+#: port/azahar/core.cpp:1256
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
 msgstr "Azahar si è fermato a metà; {0}/azahar/log/azahar_log.txt spiega perché"
 
-#: port/azahar/core.cpp:1255
+#: port/azahar/core.cpp:1258
 #, menu
 msgid "it is not a CIA file Playtendeux can install"
 msgstr "non è un CIA che Azahar può installare"
@@ -3915,11 +3915,11 @@ msgstr "Eden non ha trovato il file del gioco. L’unità che lo contiene è col
 msgid "The game file is empty or cannot be read."
 msgstr "Il file del gioco è vuoto o non è leggibile."
 
-#: port/eden/launch.cpp:395 port/frontend/shell/settings.cpp:1339 port/frontend/shell/setup.cpp:475
+#: port/eden/launch.cpp:395 port/frontend/shell/settings.cpp:1339 port/frontend/shell/setup.cpp:503
 msgid "prod.keys is missing: Lichii needs your own Switch keys"
 msgstr "prod.keys non è presente: Lichii richiede le tue chiavi Switch"
 
-#: port/eden/launch.cpp:395 port/frontend/shell/settings.cpp:1356 port/frontend/shell/setup.cpp:451
+#: port/eden/launch.cpp:395 port/frontend/shell/settings.cpp:1356 port/frontend/shell/setup.cpp:479
 msgid "prod.keys is missing: Switch games need it"
 msgstr "Manca prod.keys: senza, Eden non può leggere i giochi Switch"
 
@@ -4195,57 +4195,57 @@ msgstr "Gioca dal tuo 3DS"
 msgid "Play"
 msgstr "Gioca"
 
-#: port/frontend/shell/discover.cpp:125 port/frontend/shell/installs.cpp:351
+#: port/frontend/shell/discover.cpp:128 port/frontend/shell/installs.cpp:351
 msgid "Looking in {0}…"
 msgstr "Ricerca in {0}…"
 
-#: port/frontend/shell/discover.cpp:172
+#: port/frontend/shell/discover.cpp:175
 msgid "Copied {0} file into place"
 msgid_plural "Copied {0} files into place"
 msgstr[0] "{0} file copiato al suo posto"
 msgstr[1] "{0} file copiati al loro posto"
 
 #. a toast after Playtendeux found games by itself: {1} is a console, {2} where ("USB drive 1 / roms")
-#: port/frontend/shell/discover.cpp:265
+#: port/frontend/shell/discover.cpp:268
 msgid "Found {0} {1} game in {2}"
 msgid_plural "Found {0} {1} games in {2}"
 msgstr[0] "Trovato {0} gioco {1} in {2}"
 msgstr[1] "Trovati {0} giochi {1} in {2}"
 
-#: port/frontend/shell/discover.cpp:268
+#: port/frontend/shell/discover.cpp:271
 msgid "Found {0} file to copy into place: see Settings > Finding games"
 msgid_plural "Found {0} files to copy into place: see Settings > Finding games"
 msgstr[0] "{0} file da copiare al suo posto: vedi Impostazioni > Ricerca giochi"
 msgstr[1] "{0} file da copiare al loro posto: vedi Impostazioni > Ricerca giochi"
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
-#: port/frontend/shell/discover.cpp:290
+#: port/frontend/shell/discover.cpp:293
 msgid "Switch title keys"
 msgstr "Chiavi titolo Switch"
 
 #. what Playtendeux found to copy into place, as the first start and the Setup check list it
-#: port/frontend/shell/discover.cpp:290 port/frontend/shell/setup.cpp:447
+#: port/frontend/shell/discover.cpp:293 port/frontend/shell/setup.cpp:475
 msgid "Switch keys"
 msgstr "Chiavi Switch"
 
-#: port/frontend/shell/discover.cpp:291
+#: port/frontend/shell/discover.cpp:294
 msgid "Switch firmware ({0} file)"
 msgid_plural "Switch firmware ({0} files)"
 msgstr[0] "Firmware Switch ({0} file)"
 msgstr[1] "Firmware Switch ({0} file)"
 
-#: port/frontend/shell/discover.cpp:292 port/frontend/shell/settings.cpp:1379 port/frontend/shell/setup.cpp:338
+#: port/frontend/shell/discover.cpp:295 port/frontend/shell/settings.cpp:1379 port/frontend/shell/setup.cpp:338
 msgid "Wii U disc keys"
 msgstr "Chiavi dei dischi Wii U"
 
 #. a console's BIOS file found to copy: {0} is the console, {1} its file's name
-#: port/frontend/shell/discover.cpp:297
+#: port/frontend/shell/discover.cpp:300
 msgid "{0} BIOS ({1})"
 msgstr "BIOS di {0} ({1})"
 
 #. after the first three of what was found: "Switch keys, GBA BIOS, DS BIOS and 2 more"
 #. Settings > Game files: where Playtendeux found a system's games, and how many places besides
-#: port/frontend/shell/discover.cpp:307 port/frontend/shell/discover.cpp:341 port/frontend/shell/firststart.cpp:906
+#: port/frontend/shell/discover.cpp:310 port/frontend/shell/discover.cpp:344 port/frontend/shell/firststart.cpp:906
 msgid "and {0} more"
 msgid_plural "and {0} more"
 msgstr[0] "e {0} in più"
@@ -4254,17 +4254,17 @@ msgstr[1] "e altri {0}"
 #. Settings > Game files' folder row, when Playtendeux found the system's games by itself: {0} is where
 #. {0} is the Switch 2 emulator's data folder
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/frontend/shell/discover.cpp:343 port/frontend/shell/pages.cpp:1456 port/frontend/shell/pages.cpp:1476
+#: port/frontend/shell/discover.cpp:346 port/frontend/shell/pages.cpp:1456 port/frontend/shell/pages.cpp:1476
 msgid "Found in {0}"
 msgstr "Trovato in {0}"
 
 #. {0} is the system's own games folder
-#: port/frontend/shell/discover.cpp:345
+#: port/frontend/shell/discover.cpp:348
 msgid "Its own folder, {0}, and where Playtendeux found its games. Cross picks one folder of your own instead."
 msgstr "La sua cartella, {0}, e dove Playtendeux ha trovato i suoi giochi. Con Croce scegli una cartella tua invece."
 
 #. a toast after the player asked Playtendeux to stop using a place: {0} is a console, {1} where
-#: port/frontend/shell/discover.cpp:377
+#: port/frontend/shell/discover.cpp:380
 msgid "{0}: not looking in {1} any more"
 msgstr "{0}: non cerca più in {1}"
 
@@ -4378,7 +4378,7 @@ msgstr ""
 msgid "Waits each time the game sends its drawing to the GPU. Fixes a very few games."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:249 port/frontend/shell/porpoise_rows.cpp:146
+#: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/porpoise_rows.cpp:146
 msgid "Aspect ratio"
 msgstr "Proporzioni"
 
@@ -4389,7 +4389,7 @@ msgstr ""
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/emulator_options.cpp:90 port/frontend/shell/emulator_options.cpp:252 port/frontend/shell/emulator_options.cpp:256 port/frontend/shell/emulator_options.cpp:293 port/frontend/shell/emulator_options.cpp:380 port/frontend/shell/porpoise_rows.cpp:187 port/frontend/shell/settings.cpp:999 port/frontend/shell/settings.cpp:1222 port/frontend/shell/settings.cpp:1278 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:98 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/emulator_options.cpp:90 port/frontend/shell/emulator_options.cpp:254 port/frontend/shell/emulator_options.cpp:258 port/frontend/shell/emulator_options.cpp:295 port/frontend/shell/emulator_options.cpp:382 port/frontend/shell/porpoise_rows.cpp:187 port/frontend/shell/settings.cpp:999 port/frontend/shell/settings.cpp:1222 port/frontend/shell/settings.cpp:1278 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:99 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "Predefinito"
 
@@ -4422,7 +4422,7 @@ msgid "Where the small screen sits, with Large top screen."
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Top right"
 msgstr "In alto a destra"
 
@@ -4431,12 +4431,12 @@ msgid "Middle right"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:327 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:329 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Bottom right"
 msgstr "In basso a destra"
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Top left"
 msgstr "In alto a sinistra"
 
@@ -4445,7 +4445,7 @@ msgid "Middle left"
 msgstr ""
 
 #. the corners of the screen the Wii U's performance overlay can show in
-#: port/frontend/shell/emulator_options.cpp:97 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
+#: port/frontend/shell/emulator_options.cpp:97 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:436 port/frontend/shell/porpoise_rows.cpp:448 port/frontend/shell/porpoise_rows.cpp:460 port/frontend/shell/porpoise_rows.cpp:472 port/frontend/shell/settings.cpp:67
 msgid "Bottom left"
 msgstr "In basso a sinistra"
 
@@ -4968,437 +4968,449 @@ msgid "Low"
 msgstr "Bassa"
 
 #: port/frontend/shell/emulator_options.cpp:234
-msgid "Message"
+msgid "DSi sound processor"
 msgstr ""
 
 #: port/frontend/shell/emulator_options.cpp:234
-msgid "The DS owner's message, up to 26 letters, as games see it."
+msgid "For DSi games. Accurate runs its own program: slower, with the music Fast leaves silent in some games."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:239
-msgid "CPU"
-msgstr ""
+#: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/porpoise_rows.cpp:161
+msgid "Fast"
+msgstr "Veloce"
 
-#: port/frontend/shell/emulator_options.cpp:249
-msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/porpoise_rows.cpp:174
-msgid "Anisotropic filtering"
-msgstr "Filtro anisotropico"
-
-#: port/frontend/shell/emulator_options.cpp:251
-msgid "Sharper textures seen at an angle."
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:253
-msgid "The frame rate frames are paced for, to stutter less."
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:255
-msgid "GPU fences"
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:255
-msgid "Immediate is fastest. Balanced and Accurate fix some games, a little slower."
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:256
-msgid "Immediate"
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:256
-msgid "Balanced"
-msgstr ""
-
-#: port/frontend/shell/emulator_options.cpp:256
+#: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/emulator_options.cpp:258
 msgid "Accurate"
 msgstr ""
 
+#: port/frontend/shell/emulator_options.cpp:236
+msgid "Message"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:236
+msgid "The DS owner's message, up to 26 letters, as games see it."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:241
+msgid "CPU"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:251
+msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/porpoise_rows.cpp:174
+msgid "Anisotropic filtering"
+msgstr "Filtro anisotropico"
+
+#: port/frontend/shell/emulator_options.cpp:253
+msgid "Sharper textures seen at an angle."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:255
+msgid "The frame rate frames are paced for, to stutter less."
+msgstr ""
+
 #: port/frontend/shell/emulator_options.cpp:257
+msgid "GPU fences"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:257
+msgid "Immediate is fastest. Balanced and Accurate fix some games, a little slower."
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:258
+msgid "Immediate"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:258
+msgid "Balanced"
+msgstr ""
+
+#: port/frontend/shell/emulator_options.cpp:259
 msgid "Sync memory operations"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:257
+#: port/frontend/shell/emulator_options.cpp:259
 msgid "Fixes some games, Unreal Engine 4 ones often, a little slower."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:259
+#: port/frontend/shell/emulator_options.cpp:261
 msgid "Barrier feedback loops"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:259
+#: port/frontend/shell/emulator_options.cpp:261
 msgid "Better transparency effects in some games."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:260
+#: port/frontend/shell/emulator_options.cpp:262
 msgid "Buffer history"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:260
+#: port/frontend/shell/emulator_options.cpp:262
 msgid "Earlier frames kept for the game: better pictures and steadier speed in some games."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:262
+#: port/frontend/shell/emulator_options.cpp:264
 msgid "Fix bloom"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:262
+#: port/frontend/shell/emulator_options.cpp:264
 msgid "Removes the bloom in Burnout."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:263
+#: port/frontend/shell/emulator_options.cpp:265
 msgid "Videos at their own frame rate"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:263
+#: port/frontend/shell/emulator_options.cpp:265
 msgid "A game's videos play at their own frame rate, not the game's."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:265
+#: port/frontend/shell/emulator_options.cpp:267
 msgid "Force maximum clocks"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:265
+#: port/frontend/shell/emulator_options.cpp:267
 msgid "Keeps the GPU busy so its clock stays high. Steadier, and warmer."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:267
+#: port/frontend/shell/emulator_options.cpp:269
 msgid "Sample shading"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:267
+#: port/frontend/shell/emulator_options.cpp:269
 msgid "Shades each sample of an anti-aliased edge: smoother, and slower."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:269
+#: port/frontend/shell/emulator_options.cpp:271
 msgid "GPU unswizzle"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:269
+#: port/frontend/shell/emulator_options.cpp:271
 msgid "3D textures decoded on the GPU, faster. Off if a game crashes or glitches."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:271
+#: port/frontend/shell/emulator_options.cpp:273
 msgid "GPU unswizzle texture size"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:271
+#: port/frontend/shell/emulator_options.cpp:273
 msgid "The largest texture decoded on the GPU; smaller ones the CPU decodes."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:273
+#: port/frontend/shell/emulator_options.cpp:275
 msgid "GPU unswizzle per frame"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:273
+#: port/frontend/shell/emulator_options.cpp:275
 msgid "Texture data decoded each frame: more stutters less as textures load."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:275
+#: port/frontend/shell/emulator_options.cpp:277
 msgid "GPU unswizzle slices"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:275
+#: port/frontend/shell/emulator_options.cpp:277
 msgid "A 3D texture's slices decoded at once."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:277
+#: port/frontend/shell/emulator_options.cpp:279
 msgid "Mute sound"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:277
+#: port/frontend/shell/emulator_options.cpp:279
 msgid "No game sound."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:278
+#: port/frontend/shell/emulator_options.cpp:280
 msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:279 port/frontend/shell/emulator_options.cpp:324 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:357
+#: port/frontend/shell/emulator_options.cpp:281 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:275 port/frontend/shell/porpoise_rows.cpp:357
 msgid "Normal"
 msgstr "Normale"
 
-#: port/frontend/shell/emulator_options.cpp:279
+#: port/frontend/shell/emulator_options.cpp:281
 msgid "Boost"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:279
+#: port/frontend/shell/emulator_options.cpp:281
 msgid "Overclock"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:280
+#: port/frontend/shell/emulator_options.cpp:282
 msgid "Custom CPU ticks"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:280
+#: port/frontend/shell/emulator_options.cpp:282
 msgid "CPU ticks of your own, below."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:281
+#: port/frontend/shell/emulator_options.cpp:283
 msgid "CPU ticks"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:281
+#: port/frontend/shell/emulator_options.cpp:283
 msgid "With Custom CPU ticks on. Higher can be faster, and can hang a game."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:283
+#: port/frontend/shell/emulator_options.cpp:285
 msgid "Sync core speed"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:283
+#: port/frontend/shell/emulator_options.cpp:285
 msgid "The CPU keeps pace with the frame rate: a higher one, at the game's own speed."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:285
+#: port/frontend/shell/emulator_options.cpp:287
 msgid "Unfuse FMA"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:285
+#: port/frontend/shell/emulator_options.cpp:287
 msgid "With Unsafe CPU on: faster multiply-adds, a little less exact."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:286
+#: port/frontend/shell/emulator_options.cpp:288
 msgid "Faster reciprocals"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:286
+#: port/frontend/shell/emulator_options.cpp:288
 msgid "With Unsafe CPU on: faster estimates, a little less exact."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:287
+#: port/frontend/shell/emulator_options.cpp:289
 msgid "Faster 32-bit vectors"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:287
+#: port/frontend/shell/emulator_options.cpp:289
 msgid "With Unsafe CPU on: 32-bit games' vector maths, in the wrong rounding."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:289
+#: port/frontend/shell/emulator_options.cpp:291
 msgid "Inaccurate NaN"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:289
+#: port/frontend/shell/emulator_options.cpp:291
 msgid "With Unsafe CPU on: no NaN checks, faster and less exact."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:290
+#: port/frontend/shell/emulator_options.cpp:292
 msgid "Ignore the global monitor"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:290
+#: port/frontend/shell/emulator_options.cpp:292
 msgid "With Unsafe CPU on: faster exclusive memory access. Some games hang."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:292
+#: port/frontend/shell/emulator_options.cpp:294
 msgid "Time zone"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:292
+#: port/frontend/shell/emulator_options.cpp:294
 msgid "The Switch's time zone."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:300
+#: port/frontend/shell/emulator_options.cpp:302
 msgid "Clock's date"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:300
+#: port/frontend/shell/emulator_options.cpp:302
 msgid "The date and time the Switch's clock starts at, typed as 2025-01-31 18:00. Not set: the PS5's time."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:302
+#: port/frontend/shell/emulator_options.cpp:304
 msgid "Console name"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:302
+#: port/frontend/shell/emulator_options.cpp:304
 msgid "The Switch's name, as games and local play see it."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:309 port/frontend/shell/library.cpp:162 port/frontend/shell/library.cpp:271 port/frontend/shell/settings.cpp:229
+#: port/frontend/shell/emulator_options.cpp:311 port/frontend/shell/library.cpp:162 port/frontend/shell/library.cpp:271 port/frontend/shell/settings.cpp:229
 msgid "Diagnostics"
 msgstr "Diagnostica"
 
-#: port/frontend/shell/emulator_options.cpp:316
+#: port/frontend/shell/emulator_options.cpp:318
 msgid "Shown on the overlay."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:318
+#: port/frontend/shell/emulator_options.cpp:320
 msgid "Target frame rate"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:318
+#: port/frontend/shell/emulator_options.cpp:320
 msgid "With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:321
+#: port/frontend/shell/emulator_options.cpp:323
 msgid "Multiplier"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:321
+#: port/frontend/shell/emulator_options.cpp:323
 msgid "With Frame generation on: how many frames each of the game's becomes."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:323
+#: port/frontend/shell/emulator_options.cpp:325
 msgid "How large the overlay is drawn."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:324 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:316
+#: port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:177 port/frontend/shell/porpoise_rows.cpp:277 port/frontend/shell/porpoise_rows.cpp:316
 msgid "Medium"
 msgstr "Media"
 
-#: port/frontend/shell/emulator_options.cpp:324 port/frontend/shell/porpoise_rows.cpp:277
+#: port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:277
 msgid "Large"
 msgstr "Grande"
 
-#: port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/settings.cpp:775
+#: port/frontend/shell/emulator_options.cpp:327 port/frontend/shell/settings.cpp:775
 msgid "Corner"
 msgstr "Angolo"
 
-#: port/frontend/shell/emulator_options.cpp:325 port/frontend/shell/settings.cpp:775
+#: port/frontend/shell/emulator_options.cpp:327 port/frontend/shell/settings.cpp:775
 msgid "Where on the screen it shows."
 msgstr "Dove sullo schermo si mostra."
 
-#: port/frontend/shell/emulator_options.cpp:328
+#: port/frontend/shell/emulator_options.cpp:330
 msgid "Colours"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:328
+#: port/frontend/shell/emulator_options.cpp:330
 msgid "Each figure in a colour of its own. Off: all in one."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:329
+#: port/frontend/shell/emulator_options.cpp:331
 msgid "Renderer"
 msgstr ""
 
 #. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
 #. the performance overlay's lines: what it shows
-#: port/frontend/shell/emulator_options.cpp:330 port/frontend/shell/settings.cpp:745 port/frontend/shell/settings.cpp:778
+#: port/frontend/shell/emulator_options.cpp:332 port/frontend/shell/settings.cpp:745 port/frontend/shell/settings.cpp:778
 msgid "Frame rate"
 msgstr "Frequenza dei fotogrammi"
 
 #. the performance overlay's lines: what it shows
-#: port/frontend/shell/emulator_options.cpp:330 port/frontend/shell/settings.cpp:778
+#: port/frontend/shell/emulator_options.cpp:332 port/frontend/shell/settings.cpp:778
 msgid "Frames shown each second."
 msgstr "I frame mostrati ogni secondo."
 
-#: port/frontend/shell/emulator_options.cpp:331
+#: port/frontend/shell/emulator_options.cpp:333
 msgid "Frame time"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:333 port/frontend/shell/settings.cpp:782
+#: port/frontend/shell/emulator_options.cpp:335 port/frontend/shell/settings.cpp:782
 msgid "CPU use"
 msgstr "Uso della CPU"
 
-#: port/frontend/shell/emulator_options.cpp:334
+#: port/frontend/shell/emulator_options.cpp:336
 msgid "Busiest CPU core only"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:334
+#: port/frontend/shell/emulator_options.cpp:336
 msgid "CPU use as its busiest core's, the one holding a game back. Off: each core's."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:336
+#: port/frontend/shell/emulator_options.cpp:338
 msgid "GPU use"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:337 port/frontend/shell/settings.cpp:784
+#: port/frontend/shell/emulator_options.cpp:339 port/frontend/shell/settings.cpp:784
 msgid "Memory use"
 msgstr "Uso della memoria"
 
-#: port/frontend/shell/emulator_options.cpp:338
+#: port/frontend/shell/emulator_options.cpp:340
 msgid "Room ping"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:339
+#: port/frontend/shell/emulator_options.cpp:341
 msgid "Game's resolution"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:340
+#: port/frontend/shell/emulator_options.cpp:342
 msgid "Vibration strength"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:340
+#: port/frontend/shell/emulator_options.cpp:342
 msgid "How strongly controllers vibrate, of what a game asks for."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:342 port/frontend/shell/porpoise_rows.cpp:411
+#: port/frontend/shell/emulator_options.cpp:344 port/frontend/shell/porpoise_rows.cpp:411
 msgid "Debug logs"
 msgstr "Log di debug"
 
-#: port/frontend/shell/emulator_options.cpp:342 port/frontend/shell/porpoise_rows.cpp:411
+#: port/frontend/shell/emulator_options.cpp:344 port/frontend/shell/porpoise_rows.cpp:411
 msgid "Keeps detailed logs for reporting a problem. Can slow games a little."
 msgstr "Conserva i log dettagliati di Porpoise nella sua cartella di debug, per segnalare un problema. Può rallentare un po' un gioco."
 
-#: port/frontend/shell/emulator_options.cpp:344
+#: port/frontend/shell/emulator_options.cpp:346
 msgid "Logs written at once"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:344
+#: port/frontend/shell/emulator_options.cpp:346
 msgid "Each log line written as it comes, to find a crash. Games stutter while it is on."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:350
+#: port/frontend/shell/emulator_options.cpp:352
 msgid "Method"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:350
+#: port/frontend/shell/emulator_options.cpp:352
 msgid "How frames are made. Lossless Scaling needs your own Lossless.dll."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:364
+#: port/frontend/shell/emulator_options.cpp:366
 msgid "A ReShade look over the game, one of Eden's own. Applies to the next game."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:382
+#: port/frontend/shell/emulator_options.cpp:384
 msgid "CPU mode"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:382
+#: port/frontend/shell/emulator_options.cpp:384
 msgid "How the Wii U's CPU is emulated. Automatic is the multi-core recompiler where it can be."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:383
+#: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core interpreter"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:383
+#: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core recompiler"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:384
+#: port/frontend/shell/emulator_options.cpp:386
 msgid "Multi-core recompiler"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:385
+#: port/frontend/shell/emulator_options.cpp:387
 msgid "Thread quantum"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:385
+#: port/frontend/shell/emulator_options.cpp:387
 msgid "How long each Wii U thread runs before the next, in cycles. For a game that needs another."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:387
+#: port/frontend/shell/emulator_options.cpp:389
 msgid "Accurate shader multiplication"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:387
+#: port/frontend/shell/emulator_options.cpp:389
 msgid "Shaders multiply as the Wii U does. Off is faster, and draws some games wrong."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:389
+#: port/frontend/shell/emulator_options.cpp:391
 msgid "Shared libraries"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:389
+#: port/frontend/shell/emulator_options.cpp:391
 msgid "Loads the Wii U libraries you put in cores/cemu/cafeLibs."
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:391
+#: port/frontend/shell/emulator_options.cpp:393
 msgid "GamePad's screen first"
 msgstr ""
 
-#: port/frontend/shell/emulator_options.cpp:391
+#: port/frontend/shell/emulator_options.cpp:393
 msgid "The game starts with the GamePad's screen as the main one."
 msgstr ""
 
@@ -5427,7 +5439,7 @@ msgid "Files"
 msgstr "File"
 
 #. the Setup check's folded groups: optional checks and ready ones
-#: port/frontend/shell/firststart.cpp:35 port/frontend/shell/setup.cpp:782 port/frontend/shell/setup.cpp:844
+#: port/frontend/shell/firststart.cpp:35 port/frontend/shell/setup.cpp:810 port/frontend/shell/setup.cpp:872
 msgid "Ready"
 msgstr "Pronto"
 
@@ -5785,7 +5797,7 @@ msgid "Storage and game speed are fine"
 msgstr "Spazio e velocità di gioco vanno bene"
 
 #. the first start's summary, while the files found are copied into place: {0} is how far, "40%"
-#: port/frontend/shell/firststart.cpp:1021 port/frontend/shell/settings.cpp:1871 port/frontend/shell/setup.cpp:579 port/frontend/shell/setup.cpp:818
+#: port/frontend/shell/firststart.cpp:1021 port/frontend/shell/settings.cpp:1871 port/frontend/shell/setup.cpp:607 port/frontend/shell/setup.cpp:846
 msgid "Copying your files into place: {0}"
 msgstr "Copio i tuoi file al loro posto: {0}"
 
@@ -5804,7 +5816,7 @@ msgstr "Impostazioni > Controllo della configurazione ha i dettagli in qualsiasi
 #. a chip: the game's update, by its version ("Update v208")
 #. an update found to install ({0}: its version, as 208)
 #. the update a Wii U game has installed ({0}: its version, as 208)
-#: port/frontend/shell/hub.cpp:209 port/frontend/shell/hub.cpp:218 port/frontend/shell/installs.cpp:42 port/frontend/shell/library.cpp:692 port/frontend/shell/library.cpp:694 port/frontend/shell/switch_extras.cpp:77
+#: port/frontend/shell/hub.cpp:209 port/frontend/shell/hub.cpp:218 port/frontend/shell/installs.cpp:42 port/frontend/shell/library.cpp:692 port/frontend/shell/library.cpp:694 port/frontend/shell/switch_extras.cpp:78
 msgid "Update v{0}"
 msgstr "Aggiornamento v{0}"
 
@@ -6057,7 +6069,7 @@ msgid "To install"
 msgstr "Da installare"
 
 #. a title's version to install ({0}), and the one installed now ({1})
-#: port/frontend/shell/installs.cpp:506 port/frontend/shell/pages.cpp:1417 port/frontend/shell/pages.cpp:1499 port/frontend/shell/settings.cpp:231 port/frontend/shell/switch_extras.cpp:76
+#: port/frontend/shell/installs.cpp:506 port/frontend/shell/pages.cpp:1417 port/frontend/shell/pages.cpp:1499 port/frontend/shell/settings.cpp:231 port/frontend/shell/switch_extras.cpp:77
 msgid "Version"
 msgstr "Versione"
 
@@ -6177,11 +6189,11 @@ msgstr "Metti i tuoi giochi DS (.nds, da soli o in archivi .zip, .7z o .rar) in 
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "Metti le cartelle dei giochi Switch 2 in {0}; ognuna richiede exefs/main e romfs/ (oppure base/exefs/main e romfs/). Conserva gli aggiornamenti nella cartella del gioco."
 
-#: port/frontend/shell/library.cpp:221 port/frontend/shell/setup.cpp:478 port/main_ps5.cpp:630
+#: port/frontend/shell/library.cpp:221 port/frontend/shell/setup.cpp:506 port/main_ps5.cpp:630
 msgid "Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys."
 msgstr "Metti il tuo prod.keys in {0}/keys. Playtendeux ed Lichii non includono chiavi."
 
-#: port/frontend/shell/library.cpp:222 port/frontend/shell/setup.cpp:486 port/main_ps5.cpp:632
+#: port/frontend/shell/library.cpp:222 port/frontend/shell/setup.cpp:514 port/main_ps5.cpp:632
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware."
 msgstr "Metti i tuoi file di firmware Switch in {0}/firmware. Né Playtendeux né Lichii includono il firmware."
 
@@ -7334,10 +7346,6 @@ msgstr "Precisione della cache delle texture"
 #: port/frontend/shell/porpoise_rows.cpp:160
 msgid "Safe fixes some games' text and effects; Fast is quickest."
 msgstr "Sicura corregge testi ed effetti di alcuni giochi; Veloce è la più rapida."
-
-#: port/frontend/shell/porpoise_rows.cpp:161
-msgid "Fast"
-msgstr "Veloce"
 
 #: port/frontend/shell/porpoise_rows.cpp:161
 msgid "Middle"
@@ -9504,7 +9512,7 @@ msgid_plural "{0} mods added"
 msgstr[0] "{0} mod aggiunta"
 msgstr[1] "{0} mod aggiunte"
 
-#: port/frontend/shell/settings.cpp:468 port/frontend/shell/settings.cpp:524 port/frontend/shell/switch_extras.cpp:92
+#: port/frontend/shell/settings.cpp:468 port/frontend/shell/settings.cpp:524 port/frontend/shell/switch_extras.cpp:93
 msgid "No mods found"
 msgstr "Nessuna mod trovata"
 
@@ -10745,7 +10753,7 @@ msgstr "Manca"
 msgid "Keys and firmware"
 msgstr "Chiavi e firmware"
 
-#: port/frontend/shell/settings.cpp:1340 port/frontend/shell/setup.cpp:483
+#: port/frontend/shell/settings.cpp:1340 port/frontend/shell/setup.cpp:511
 msgid "Firmware is missing: some games need it"
 msgstr "Firmware non presente: alcuni giochi ne hanno bisogno"
 
@@ -10761,7 +10769,7 @@ msgstr "Metti il tuo prod.keys in {0}/keys. Né Playtendeux né Lichii includono
 msgid "Put your own Switch firmware files in {0}/firmware. Neither app includes firmware."
 msgstr "Metti i tuoi file firmware Switch in {0}/firmware. Nessuna delle due app include il firmware."
 
-#: port/frontend/shell/settings.cpp:1357 port/frontend/shell/setup.cpp:461
+#: port/frontend/shell/settings.cpp:1357 port/frontend/shell/setup.cpp:489
 msgid "No firmware yet: many games need it to start"
 msgstr "Ancora nessun firmware: molti giochi ne hanno bisogno per avviarsi"
 
@@ -10769,11 +10777,11 @@ msgstr "Ancora nessun firmware: molti giochi ne hanno bisogno per avviarsi"
 msgid "Your keys are ready."
 msgstr "Eden può leggere i tuoi giochi."
 
-#: port/frontend/shell/settings.cpp:1359 port/frontend/shell/setup.cpp:454
+#: port/frontend/shell/settings.cpp:1359 port/frontend/shell/setup.cpp:482
 msgid "Switch games need your own console's keys: prod.keys (and title.keys) from your Switch, in {0}/keys. Playtendeux does not include keys."
 msgstr "Eden legge i giochi Switch con le chiavi della tua console: prod.keys (e title.keys), estratte dalla tua Switch, in {0}/keys. Playtendeux non include chiavi."
 
-#: port/frontend/shell/settings.cpp:1362 port/frontend/shell/setup.cpp:464
+#: port/frontend/shell/settings.cpp:1362 port/frontend/shell/setup.cpp:492
 msgid "Many Switch games need firmware: the .nca files from your Switch, in {0}/firmware. Playtendeux does not include firmware."
 msgstr "Molti giochi Switch hanno bisogno dei file di sistema della console: i file .nca del suo firmware, estratti dalla tua Switch, in {0}/firmware. Playtendeux non include firmware."
 
@@ -11076,7 +11084,7 @@ msgid "Restores the chosen backup's saves and settings. Current saves are moved 
 msgstr "Rimette i salvataggi del backup scelto da dove provenivano. I salvataggi presenti ora vengono prima spostati in {0}/saves-before, quindi non si perde nulla; i salvataggi che il backup non ha restano come sono. Tornano anche le sue impostazioni, e Playtendeux si riavvia per usarle."
 
 #. Settings > Online: a row that opens the box art's settings (GameTDB on or off, downloading the covers again)
-#: port/frontend/shell/settings.cpp:1592 port/frontend/shell/settings.cpp:1600 port/frontend/shell/setup.cpp:496
+#: port/frontend/shell/settings.cpp:1592 port/frontend/shell/settings.cpp:1600 port/frontend/shell/setup.cpp:524
 msgid "Box art"
 msgstr "Copertine"
 
@@ -11652,7 +11660,7 @@ msgid_plural "{0} games found"
 msgstr[0] "{0} gioco trovato"
 msgstr[1] "{0} giochi trovati"
 
-#: port/frontend/shell/settings.cpp:1867 port/frontend/shell/setup.cpp:556
+#: port/frontend/shell/settings.cpp:1867 port/frontend/shell/setup.cpp:584
 msgid "Look now"
 msgstr "Cerca ora"
 
@@ -11941,7 +11949,7 @@ msgstr ""
 msgid "Show {0} on a phone or tablet, with touch."
 msgstr "{0} nel browser di uno smartphone o di un tablet, con il tocco."
 
-#: port/frontend/shell/settings.cpp:2094 port/frontend/shell/switch_extras.cpp:116
+#: port/frontend/shell/settings.cpp:2094 port/frontend/shell/switch_extras.cpp:117
 msgid "Remembered for this PS5 user. Each player has their own saves."
 msgstr "Ricordato per questo utente PS5. Ogni giocatore ha i propri salvataggi; nessuno viene spostato o eliminato."
 
@@ -12130,13 +12138,13 @@ msgstr "Salvataggi: {0}/user/nand/user/save. Aggiornamenti e DLC: accanto a un g
 
 #. the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
 #: port/frontend/shell/settings.cpp:2644
-msgid "Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DSi games and DS wireless are not supported."
-msgstr "Salvataggi: {0} (un .sav accanto al gioco viene usato la prima volta). Stati salvati: {1}. Trucchi: {2}/<file del gioco>.mch. Giochi GBA nello Slot 2: {3}/<file del gioco>.gba. I giochi DSi e il wireless DS non sono supportati."
+msgid "Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DS wireless is not supported."
+msgstr ""
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2648
-msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DSi games and DS wireless are not supported."
-msgstr "Salvataggi: {0}/melonds/saves (un .sav accanto al gioco viene preso la prima volta). Stati salvati: melonds/states. Trucchi: melonds/cheats/<file del gioco>.mch, nel formato di melonDS. Un gioco GBA per lo slot 2: melonds/slot2/<file del gioco>.gba. I giochi DSi e la connessione wireless del DS non sono supportati."
+msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DS wireless is not supported."
+msgstr ""
 
 #: port/frontend/shell/settings.cpp:2651
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
@@ -12597,7 +12605,7 @@ msgid "the GameCube and Wii page"
 msgstr "la pagina GameCube e Wii"
 
 #. what the QR code opens: "Scan it for the GameCube and Wii page"
-#: port/frontend/shell/setup.cpp:272 port/frontend/shell/setup.cpp:436
+#: port/frontend/shell/setup.cpp:272 port/frontend/shell/setup.cpp:464
 msgid "the classic consoles page"
 msgstr "la pagina delle console classiche"
 
@@ -12643,12 +12651,12 @@ msgid "the 3DS page"
 msgstr "la pagina sul 3DS"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:322 port/frontend/shell/setup.cpp:383
+#: port/frontend/shell/setup.cpp:322 port/frontend/shell/setup.cpp:383 port/frontend/shell/setup.cpp:411
 msgid "the DS page"
 msgstr "la pagina DS"
 
 #. what the QR code opens: "Scan it for the Wii U page"
-#: port/frontend/shell/setup.cpp:322 port/frontend/shell/setup.cpp:457
+#: port/frontend/shell/setup.cpp:322 port/frontend/shell/setup.cpp:485
 msgid "the Switch page"
 msgstr "la pagina Switch"
 
@@ -12661,7 +12669,7 @@ msgstr "la pagina Wii U"
 msgid "Where your Switch 2 games go"
 msgstr "Dove salvare i giochi Switch 2"
 
-#: port/frontend/shell/setup.cpp:329 port/frontend/shell/setup.cpp:480
+#: port/frontend/shell/setup.cpp:329 port/frontend/shell/setup.cpp:508
 msgid "the Switch 2 page"
 msgstr "la pagina Switch 2"
 
@@ -12675,7 +12683,7 @@ msgid_plural "keys.txt found · {0} keys"
 msgstr[0] "keys.txt trovato · {0} chiave"
 msgstr[1] "keys.txt trovato · {0} chiavi"
 
-#: port/frontend/shell/setup.cpp:345 port/frontend/shell/setup.cpp:378 port/frontend/shell/setup.cpp:427 port/frontend/shell/setup.cpp:452 port/frontend/shell/setup.cpp:462 port/frontend/shell/setup.cpp:476 port/frontend/shell/setup.cpp:484
+#: port/frontend/shell/setup.cpp:345 port/frontend/shell/setup.cpp:378 port/frontend/shell/setup.cpp:405 port/frontend/shell/setup.cpp:455 port/frontend/shell/setup.cpp:480 port/frontend/shell/setup.cpp:490 port/frontend/shell/setup.cpp:504 port/frontend/shell/setup.cpp:512
 msgid "How to"
 msgstr "Come fare"
 
@@ -12719,294 +12727,322 @@ msgstr "Il BIOS e il firmware del tuo DS"
 msgid "DS games run on a built-in BIOS and firmware, which most games are fine with. For the few that aren't, put bios7.bin, bios9.bin and firmware.bin from your own DS in {0}/bios. Playtendeux does not include a BIOS."
 msgstr "melonDS fa girare i giochi DS con il proprio BIOS (FreeBIOS) e il proprio firmware, che vanno bene per la maggior parte dei giochi. I pochi che non funzionano così usano quelli del tuo DS: bios7.bin, bios9.bin e firmware.bin, estratti dal DS, in {0}/bios. Playtendeux non include alcun BIOS."
 
+#. the Setup check's row for a DSi's own BIOS, firmware and NAND
+#: port/frontend/shell/setup.cpp:395
+msgid "DSi files"
+msgstr ""
+
+#: port/frontend/shell/setup.cpp:398
+msgid "Your DSi's files were found: DSi games can start"
+msgstr ""
+
+#. the Setup check's DSi files, none of them there
+#: port/frontend/shell/setup.cpp:401
+msgid "Optional: only DSi games need them"
+msgstr ""
+
+#. the Setup check's DSi files, some of them there: {0} those still missing ("dsi_nand.bin")
+#: port/frontend/shell/setup.cpp:404
+msgid "Still missing: {0}"
+msgstr ""
+
+#: port/frontend/shell/setup.cpp:406
+msgid "Your DSi's own files"
+msgstr ""
+
+#. {0} is the folder, {1} the DSi's files' names ("dsi_bios9.bin, dsi_bios7.bin, dsi_firmware.bin, dsi_nand.bin")
+#: port/frontend/shell/setup.cpp:408
+msgid "Games made for the DSi alone play as a DSi, which needs your own DSi's files: put {1} in {0}. DS games don't need them. Playtendeux does not include them."
+msgstr ""
+
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
-#: port/frontend/shell/setup.cpp:424
+#: port/frontend/shell/setup.cpp:452
 msgid "{0} found"
 msgstr "{0} trovato"
 
-#: port/frontend/shell/setup.cpp:425
+#: port/frontend/shell/setup.cpp:453
 msgid "{0} is missing: {1} games need it"
 msgstr "{0} manca: serve per i giochi {1}"
 
-#: port/frontend/shell/setup.cpp:426
+#: port/frontend/shell/setup.cpp:454
 msgid "Using the built-in BIOS. {0} is optional"
 msgstr "Uso il BIOS integrato. {0} è facoltativo"
 
 #. the Setup check's panel for a console's BIOS file
-#: port/frontend/shell/setup.cpp:429
+#: port/frontend/shell/setup.cpp:457
 msgid "The console's own BIOS"
 msgstr "Il BIOS della tua console"
 
-#: port/frontend/shell/setup.cpp:432
+#: port/frontend/shell/setup.cpp:460
 msgid "{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendeux does not include a BIOS."
 msgstr "I giochi {0} richiedono il BIOS della console: metti {1} della tua console in {2}. Playtendeux non include un BIOS."
 
-#: port/frontend/shell/setup.cpp:433
+#: port/frontend/shell/setup.cpp:461
 msgid "{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendeux does not include a BIOS."
 msgstr "I giochi {0} funzionano con un BIOS integrato, che va bene per la maggior parte dei titoli. Per usare quello della tua console, metti {1} in {2}. Playtendeux non include un BIOS."
 
-#: port/frontend/shell/setup.cpp:449
+#: port/frontend/shell/setup.cpp:477
 msgid "prod.keys found"
 msgstr "prod.keys trovato: Eden può leggere i tuoi giochi"
 
-#: port/frontend/shell/setup.cpp:450
+#: port/frontend/shell/setup.cpp:478
 msgid "prod.keys is empty: Switch games need your keys in it"
 msgstr "prod.keys è vuoto: i giochi Switch hanno bisogno delle tue chiavi"
 
-#: port/frontend/shell/setup.cpp:453
+#: port/frontend/shell/setup.cpp:481
 msgid "Your Switch's keys"
 msgstr "Le chiavi della tua Switch"
 
-#: port/frontend/shell/setup.cpp:458
+#: port/frontend/shell/setup.cpp:486
 msgid "Switch firmware"
 msgstr "Firmware Switch"
 
-#: port/frontend/shell/setup.cpp:460
+#: port/frontend/shell/setup.cpp:488
 msgid "Firmware found"
 msgstr "Firmware trovato: i giochi che hanno bisogno dei file di sistema si avviano"
 
-#: port/frontend/shell/setup.cpp:463
+#: port/frontend/shell/setup.cpp:491
 msgid "Your Switch's firmware"
 msgstr "Il firmware della tua Switch"
 
-#: port/frontend/shell/setup.cpp:473 port/main_ps5.cpp:629
+#: port/frontend/shell/setup.cpp:501 port/main_ps5.cpp:629
 msgid "Switch 2 keys"
 msgstr "Chiavi Switch 2"
 
-#: port/frontend/shell/setup.cpp:475
+#: port/frontend/shell/setup.cpp:503
 msgid "prod.keys found for Lichii"
 msgstr "prod.keys per Lichii trovate"
 
-#: port/frontend/shell/setup.cpp:477
+#: port/frontend/shell/setup.cpp:505
 msgid "Your Switch 2 keys"
 msgstr "Le chiavi del tuo emulatore Switch 2"
 
-#: port/frontend/shell/setup.cpp:481 port/main_ps5.cpp:631
+#: port/frontend/shell/setup.cpp:509 port/main_ps5.cpp:631
 msgid "Switch 2 firmware"
 msgstr "Firmware Switch 2"
 
-#: port/frontend/shell/setup.cpp:483
+#: port/frontend/shell/setup.cpp:511
 msgid "Firmware found for Lichii"
 msgstr "Firmware per Lichii trovato"
 
-#: port/frontend/shell/setup.cpp:485
+#: port/frontend/shell/setup.cpp:513
 msgid "Your Switch 2 firmware"
 msgstr "Il firmware del tuo emulatore Switch 2"
 
-#: port/frontend/shell/setup.cpp:498
+#: port/frontend/shell/setup.cpp:526
 msgid "what Playtendeux fetches online"
 msgstr "cosa scarica online Playtendeux"
 
-#: port/frontend/shell/setup.cpp:499
+#: port/frontend/shell/setup.cpp:527
 msgid "Covers from GameTDB"
 msgstr "Copertine da GameTDB"
 
-#: port/frontend/shell/setup.cpp:500
+#: port/frontend/shell/setup.cpp:528
 msgid "Covers for new games come from GameTDB. Offline, game icons are shown and Playtendeux tries again next time."
 msgstr "La prima volta che un gioco compare, la sua copertina arriva da GameTDB (art.gametdb.com), tramite l’ID sulla confezione. Senza connessione vengono mostrate le icone dei giochi, e il prossimo avvio riprova."
 
-#: port/frontend/shell/setup.cpp:505
+#: port/frontend/shell/setup.cpp:533
 msgid "Off: the games' icons are shown instead"
 msgstr "Disattivo: vengono mostrate le icone dei giochi"
 
-#: port/frontend/shell/setup.cpp:506
+#: port/frontend/shell/setup.cpp:534
 msgid "Turn on"
 msgstr "Attiva"
 
-#: port/frontend/shell/setup.cpp:511
+#: port/frontend/shell/setup.cpp:539
 msgid "GameTDB did not answer: the games' icons are shown instead"
 msgstr "GameTDB non ha risposto: vengono mostrate le icone dei giochi"
 
-#: port/frontend/shell/setup.cpp:516
+#: port/frontend/shell/setup.cpp:544
 msgid "GameTDB is reachable · {0} cover"
 msgid_plural "GameTDB is reachable · {0} covers"
 msgstr[0] "GameTDB raggiungibile · {0} copertina"
 msgstr[1] "GameTDB raggiungibile · {0} copertine"
 
-#: port/frontend/shell/setup.cpp:517
+#: port/frontend/shell/setup.cpp:545
 msgid "On · {0} cover"
 msgid_plural "On · {0} covers"
 msgstr[0] "Attivo · {0} copertina"
 msgstr[1] "Attivo · {0} copertine"
 
-#: port/frontend/shell/setup.cpp:518
+#: port/frontend/shell/setup.cpp:546
 msgid "On: covers download as games are added"
 msgstr "Attivo: le copertine arrivano man mano che compaiono i tuoi giochi"
 
-#: port/frontend/shell/setup.cpp:538
+#: port/frontend/shell/setup.cpp:566
 msgid "Another copy of Playtendeux"
 msgstr "Un’altra copia di Playtendeux"
 
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
-#: port/frontend/shell/setup.cpp:541
+#: port/frontend/shell/setup.cpp:569
 msgid "In {0}: the home screen may start it instead"
 msgstr "In {0}: la schermata iniziale potrebbe avviare quella copia"
 
-#: port/frontend/shell/setup.cpp:542
+#: port/frontend/shell/setup.cpp:570
 msgid "{0} in {1}: the home screen may start it instead"
 msgstr "{0} in {1}: la schermata iniziale potrebbe avviare quella copia"
 
-#: port/frontend/shell/setup.cpp:543
+#: port/frontend/shell/setup.cpp:571
 msgid "Why an old version comes back"
 msgstr "Perché riappare una versione vecchia"
 
 #. {0} is where the other copies are
-#: port/frontend/shell/setup.cpp:545
+#: port/frontend/shell/setup.cpp:573
 msgid "Playtendeux is also in {0}. The PS5's home screen can start that copy instead of this one, so an older version seems to come back after a restart. Keep one: delete the copy you don't use, with FTP or a file manager."
 msgstr "C’è anche un Playtendeux in {0}. La schermata iniziale della PS5 può avviare quella copia invece di questa, così dopo un riavvio sembra torni una versione più vecchia. Tienine solo una: elimina la copia che non usi, con FTP o un file manager."
 
-#: port/frontend/shell/setup.cpp:549
+#: port/frontend/shell/setup.cpp:577
 msgid "the troubleshooting page"
 msgstr "la pagina della risoluzione dei problemi"
 
-#: port/frontend/shell/setup.cpp:555
+#: port/frontend/shell/setup.cpp:583
 msgid "Find games and files"
 msgstr "Trova giochi e file"
 
-#: port/frontend/shell/setup.cpp:563
+#: port/frontend/shell/setup.cpp:591
 msgid "Found {0} game on your drives and the PS5"
 msgid_plural "Found {0} games on your drives and the PS5"
 msgstr[0] "Trovato {0} gioco sulle tue unità e sulla PS5"
 msgstr[1] "Trovati {0} giochi sulle tue unità e sulla PS5"
 
-#: port/frontend/shell/setup.cpp:563
+#: port/frontend/shell/setup.cpp:591
 msgid "Found {0} game on your drives and this system"
 msgid_plural "Found {0} games on your drives and this system"
 msgstr[0] "Trovato {0} gioco sulle tue unità e su questo sistema"
 msgstr[1] "Trovati {0} giochi sulle tue unità e su questo sistema"
 
-#: port/frontend/shell/setup.cpp:564
+#: port/frontend/shell/setup.cpp:592
 msgid "Looks on your USB drives and in /data for games, BIOS and keys"
 msgstr "Cerca nelle tue unità USB e in /data giochi, BIOS e chiavi"
 
-#: port/frontend/shell/setup.cpp:565
+#: port/frontend/shell/setup.cpp:593
 msgid "Put your games anywhere"
 msgstr "Metti i tuoi giochi dove vuoi"
 
 #. {0} is the drop folder, /data/playtendeux
-#: port/frontend/shell/setup.cpp:567
+#: port/frontend/shell/setup.cpp:595
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is."
 msgstr "Playtendeux cerca nelle tue unità USB e nella memoria estesa, in /data/homebrew e in {0}, in qualsiasi cartella, i giochi di ogni sistema, i file BIOS, le chiavi Switch, il firmware e le chiavi dei dischi Wii U. I giochi si avviano da dove sono. Una cartella scelta in Impostazioni > File di gioco viene usata così com’è."
 
 #. what the QR code opens: "Scan it for the Setup check page"
-#: port/frontend/shell/setup.cpp:571 port/frontend/shell/setup.cpp:592
+#: port/frontend/shell/setup.cpp:599 port/frontend/shell/setup.cpp:620
 msgid "the Setup check page"
 msgstr "la pagina del Controllo della configurazione"
 
-#: port/frontend/shell/setup.cpp:575
+#: port/frontend/shell/setup.cpp:603
 msgid "Files to copy"
 msgstr "File da copiare"
 
-#: port/frontend/shell/setup.cpp:577
+#: port/frontend/shell/setup.cpp:605
 msgid "Copy"
 msgstr "Copia"
 
-#: port/frontend/shell/setup.cpp:581
+#: port/frontend/shell/setup.cpp:609
 msgid "Found, and not in place yet"
 msgstr "Trovato, ma non ancora al posto giusto"
 
 #. a file found and where it goes: "Switch keys: from USB drive 1 / switch / prod.keys to /data/eden/keys"
-#: port/frontend/shell/setup.cpp:587
+#: port/frontend/shell/setup.cpp:615
 msgid "{0}: from {1} to {2}"
 msgstr "{0}: da {1} a {2}"
 
-#: port/frontend/shell/setup.cpp:589
+#: port/frontend/shell/setup.cpp:617
 msgid "Their emulators only read these from folders of their own. Cross copies them there: yours stay where they are, and nothing already there is replaced."
 msgstr "I loro emulatori leggono questi file solo dalle cartelle proprie. Croce li copia lì: i tuoi restano dove sono, e niente di già presente viene sostituito."
 
-#: port/frontend/shell/setup.cpp:677
+#: port/frontend/shell/setup.cpp:705
 msgid "Checked again"
 msgstr "Ricontrollato"
 
-#: port/frontend/shell/setup.cpp:711
+#: port/frontend/shell/setup.cpp:739
 msgid "Welcome to Playtendeux"
 msgstr "Ti diamo il benvenuto in Playtendeux"
 
-#: port/frontend/shell/setup.cpp:711
+#: port/frontend/shell/setup.cpp:739
 msgid "Help"
 msgstr "Aiuto"
 
-#: port/frontend/shell/setup.cpp:712
+#: port/frontend/shell/setup.cpp:740
 msgid "Let’s check your setup"
 msgstr "Controlliamo la tua configurazione"
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
-#: port/frontend/shell/setup.cpp:722
+#: port/frontend/shell/setup.cpp:750
 msgid "{0} thing needs you"
 msgid_plural "{0} things need you"
 msgstr[0] "{0} cosa richiede la tua attenzione"
 msgstr[1] "{0} cose richiedono la tua attenzione"
 
 #. the Setup check's summary: how many checks need the player, or that every one is ready
-#: port/frontend/shell/setup.cpp:722
+#: port/frontend/shell/setup.cpp:750
 msgid "Everything is ready"
 msgstr "Tutto è pronto"
 
 #. the Setup check's summary, after how many things need the player: what fixing them does
-#: port/frontend/shell/setup.cpp:725
+#: port/frontend/shell/setup.cpp:753
 msgid "Fix these and your games can play."
 msgstr "Risolvili e i tuoi giochi si avvieranno."
 
 #. the Setup check's summary, after how many things need the player: what fixing them does
-#: port/frontend/shell/setup.cpp:725
+#: port/frontend/shell/setup.cpp:753
 msgid "Your games can play."
 msgstr "I tuoi giochi si possono avviare."
 
 #. the Setup check: above what needs the player; {0} how many
-#: port/frontend/shell/setup.cpp:767
+#: port/frontend/shell/setup.cpp:795
 msgid "Needs you · {0}"
 msgstr "Serve il tuo intervento · {0}"
 
 #. the Setup check's folded groups: optional checks and ready ones
-#: port/frontend/shell/setup.cpp:782 port/frontend/shell/setup.cpp:844
+#: port/frontend/shell/setup.cpp:810 port/frontend/shell/setup.cpp:872
 msgid "Optional"
 msgstr "Facoltativo"
 
 #. beside the Setup check's folded groups' names: {0} how many checks each holds
-#: port/frontend/shell/setup.cpp:784
+#: port/frontend/shell/setup.cpp:812
 msgid "{0} thing works"
 msgid_plural "{0} things work"
 msgstr[0] "{0} cosa funziona"
 msgstr[1] "{0} cose funzionano"
 
 #. beside the Setup check's folded groups' names: {0} how many checks each holds
-#: port/frontend/shell/setup.cpp:784
+#: port/frontend/shell/setup.cpp:812
 msgid "{0} thing only some games need"
 msgid_plural "{0} things only some games need"
 msgstr[0] "{0} cosa che serve solo ad alcuni giochi"
 msgstr[1] "{0} cose che servono solo ad alcuni giochi"
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:787 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/setup.cpp:815 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2280
 msgid "Hide"
 msgstr "Nascondi"
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:787 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/setup.cpp:815 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2280
 msgid "Show"
 msgstr "Mostra"
 
-#: port/frontend/shell/setup.cpp:845
+#: port/frontend/shell/setup.cpp:873
 msgid "Nothing to do"
 msgstr "Niente da fare"
 
-#: port/frontend/shell/setup.cpp:845
+#: port/frontend/shell/setup.cpp:873
 msgid "Only for some games"
 msgstr "Solo per alcuni giochi"
 
-#: port/frontend/shell/setup.cpp:847
+#: port/frontend/shell/setup.cpp:875
 msgid "Each of these works as it is. Cross shows them, with what was found: your games, keys and box art."
 msgstr "Ognuno di questi funziona così com’è. Croce li mostra, con ciò che è stato trovato: i tuoi giochi, chiavi e copertine."
 
-#: port/frontend/shell/setup.cpp:848
+#: port/frontend/shell/setup.cpp:876
 msgid "These matter only to a few games or features: a console's own BIOS, the 3DS's system files and the like. Cross shows them."
 msgstr "Riguardano solo pochi giochi o funzioni: il BIOS della console, i file di sistema del 3DS e simili. Croce li mostra."
 
-#: port/frontend/shell/setup.cpp:915
+#: port/frontend/shell/setup.cpp:943
 msgid "The guide, on your phone"
 msgstr "La guida, sul tuo telefono"
 
-#: port/frontend/shell/setup.cpp:918
+#: port/frontend/shell/setup.cpp:946
 msgid "Scan it for {0}: {1}"
 msgstr "Scansionalo per {0}: {1}"
 
@@ -13209,7 +13245,7 @@ msgstr "Aggiungi"
 msgid "Hold to remove"
 msgstr "Tieni premuto per rimuovere"
 
-#: port/frontend/shell/shares.cpp:532 port/frontend/shell/switch_extras.cpp:137
+#: port/frontend/shell/shares.cpp:532 port/frontend/shell/switch_extras.cpp:138
 msgid "Look again"
 msgstr "Cerca di nuovo"
 
@@ -13673,119 +13709,119 @@ msgstr "Copia del gioco sulla PS5. Avviene una sola volta."
 msgid "Unpacking the game. This only happens once."
 msgstr "Estrazione del gioco dal suo archivio. Avviene una sola volta: la copia viene tenuta per il prossimo avvio."
 
-#: port/frontend/shell/switch_extras.cpp:56
+#: port/frontend/shell/switch_extras.cpp:57
 msgid "The Switch settings could not be read"
 msgstr "Non è stato possibile leggere le impostazioni di Eden"
 
-#: port/frontend/shell/switch_extras.cpp:61
+#: port/frontend/shell/switch_extras.cpp:62
 msgid "This game has no title ID"
 msgstr "Questo gioco non ha un ID titolo"
 
-#: port/frontend/shell/switch_extras.cpp:61
+#: port/frontend/shell/switch_extras.cpp:62
 msgid "Mods and cheats need the game's title ID, which needs your Switch keys. Add the keys, then look for games again."
 msgstr "Mod e trucchi vanno per l’ID titolo di un gioco, che Eden legge con le chiavi della Switch: aggiungi le chiavi, poi cerca di nuovo i giochi."
 
-#: port/frontend/shell/switch_extras.cpp:67
+#: port/frontend/shell/switch_extras.cpp:68
 msgid "Applies next time the game starts. The files themselves are not changed."
 msgstr "Dal prossimo avvio del gioco. I file restano dove sono: cambia solo la scelta di Eden."
 
-#: port/frontend/shell/switch_extras.cpp:77
+#: port/frontend/shell/switch_extras.cpp:78
 msgid "Base game"
 msgstr "Gioco base"
 
-#: port/frontend/shell/switch_extras.cpp:79
+#: port/frontend/shell/switch_extras.cpp:80
 msgid "From updates/{0}/{1}. The highest version there is used."
 msgstr "Da updates/{0}/{1}. Viene usata la versione più alta presente."
 
-#: port/frontend/shell/switch_extras.cpp:80
+#: port/frontend/shell/switch_extras.cpp:81
 msgid "Put an update in updates/{0}/, in a folder named for its version."
 msgstr "Metti un aggiornamento in updates/{0}/, in una cartella chiamata come la sua versione."
 
-#: port/frontend/shell/switch_extras.cpp:86
+#: port/frontend/shell/switch_extras.cpp:87
 msgid "Use cheats"
 msgstr "Usa i trucchi"
 
-#: port/frontend/shell/switch_extras.cpp:86
+#: port/frontend/shell/switch_extras.cpp:87
 msgid "Use mods"
 msgstr "Usa le mod"
 
-#: port/frontend/shell/switch_extras.cpp:87
+#: port/frontend/shell/switch_extras.cpp:88
 msgid "Off: your choices below are kept for next time."
 msgstr "Disattivo, la scelta di ognuno qui sotto resta per quando sarà di nuovo attivo."
 
-#: port/frontend/shell/switch_extras.cpp:91
+#: port/frontend/shell/switch_extras.cpp:92
 msgid "A mod: code patches, or the game's own files replaced."
 msgstr "Una mod: patch del codice, o file del gioco sostituiti."
 
-#: port/frontend/shell/switch_extras.cpp:92
+#: port/frontend/shell/switch_extras.cpp:93
 msgid "No cheats found"
 msgstr "Nessun trucco trovato"
 
-#: port/frontend/shell/switch_extras.cpp:93
+#: port/frontend/shell/switch_extras.cpp:94
 msgid "Put them in the game's mods or cheats folder, then Look again."
 msgstr "Mettili nella cartella mods o cheats del gioco, poi Cerca di nuovo."
 
-#: port/frontend/shell/switch_extras.cpp:103
+#: port/frontend/shell/switch_extras.cpp:104
 msgid "A ReShade look over the game, built-in or your own. Applies to the next game."
 msgstr "Un look ReShade sopra l’immagine del gioco, uno di Eden o uno tuo. Vale dal prossimo gioco."
 
-#: port/frontend/shell/switch_extras.cpp:104
+#: port/frontend/shell/switch_extras.cpp:105
 msgid "Default uses the system's look; Off uses none. Put your own .fxp looks in the game's reshade folder or in user/post_presets."
 msgstr "Predefinito è il look del lato, Disattivo nessuno, per questo gioco. I tuoi look sono file .fxp nella cartella reshade del gioco o in user/post_presets di Eden."
 
-#: port/frontend/shell/switch_extras.cpp:109
+#: port/frontend/shell/switch_extras.cpp:110
 msgid "No players yet"
 msgstr "Ancora nessun giocatore"
 
-#: port/frontend/shell/switch_extras.cpp:109
+#: port/frontend/shell/switch_extras.cpp:110
 msgid "Add one below, or start a Switch game."
 msgstr "Creane uno qui sotto, o avvia una volta un gioco Switch."
 
-#: port/frontend/shell/switch_extras.cpp:115
+#: port/frontend/shell/switch_extras.cpp:116
 msgid "Who plays the next Switch game."
 msgstr "Chi gioca al prossimo gioco Switch."
 
-#: port/frontend/shell/switch_extras.cpp:120
+#: port/frontend/shell/switch_extras.cpp:121
 msgid "New player"
 msgstr "Nuovo giocatore"
 
-#: port/frontend/shell/switch_extras.cpp:121
+#: port/frontend/shell/switch_extras.cpp:122
 msgid "A player with their own saves."
 msgstr "Un giocatore con i propri salvataggi."
 
-#: port/frontend/shell/switch_extras.cpp:126
+#: port/frontend/shell/switch_extras.cpp:127
 msgid "Rename the player"
 msgstr "Rinomina il giocatore"
 
-#: port/frontend/shell/switch_extras.cpp:129
+#: port/frontend/shell/switch_extras.cpp:130
 msgid "Remove the player"
 msgstr "Rimuovi il giocatore"
 
-#: port/frontend/shell/switch_extras.cpp:130
+#: port/frontend/shell/switch_extras.cpp:131
 msgid "Removes them from the list. Their saves and settings are kept."
 msgstr "Solo dall’elenco: i suoi salvataggi e le sue impostazioni restano."
 
-#: port/frontend/shell/switch_extras.cpp:131
+#: port/frontend/shell/switch_extras.cpp:132
 msgid "The last player can't be removed."
 msgstr "L’ultimo giocatore resta. L’elenco di prima viene tenuto come profiles.dat.ecam-before."
 
-#: port/frontend/shell/switch_extras.cpp:138
+#: port/frontend/shell/switch_extras.cpp:139
 msgid "Checks the game's folders and settings again."
 msgstr "Rilegge le cartelle del gioco e le impostazioni di Eden."
 
-#: port/frontend/shell/switch_extras.cpp:160
+#: port/frontend/shell/switch_extras.cpp:161
 msgid "A name for the new player"
 msgstr "Un nome per il nuovo giocatore"
 
-#: port/frontend/shell/switch_extras.cpp:160
+#: port/frontend/shell/switch_extras.cpp:161
 msgid "The player's new name"
 msgstr "Il nuovo nome del giocatore"
 
-#: port/frontend/shell/switch_extras.cpp:166
+#: port/frontend/shell/switch_extras.cpp:167
 msgid "Player added. Choose them in Player to play as them"
 msgstr "Nuovo giocatore creato: sceglilo in Giocatore per giocare con lui"
 
-#: port/frontend/shell/switch_extras.cpp:166
+#: port/frontend/shell/switch_extras.cpp:167
 msgid "Player renamed"
 msgstr "Giocatore rinominato"
 
@@ -14215,48 +14251,59 @@ msgstr "Il launcher non si è potuto avviare. Il log di avvio in {0}/logs spiega
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "Il launcher non si è avviato: {0}. Il log di avvio in {1}/logs ha più dettagli."
 
+#. why a DSi game did not start: {0} is a folder, {1} the files missing from it ("dsi_bios7.bin, dsi_nand.bin")
+#: port/melonds/core.cpp:402
+msgid "This DSi game needs files from your own DSi in {0}. Missing: {1}"
+msgstr ""
+
+#. why a DSi game did not start: {0} is one of the DSi's files (dsi_nand.bin), {1} the folder it is in
+#: port/melonds/core.cpp:409
+msgid "This DSi game could not use {0} in {1}. Dump it from your DSi again."
+msgstr ""
+
 #. a notification as a DS game stops because the PS5's GPU stopped drawing its screens
-#: port/melonds/core.cpp:857
+#: port/melonds/core.cpp:992
 msgid "The DS game's graphics stopped working."
 msgstr "Gli schermi del gioco DS si sono fermati (il dispositivo della GPU è andato perso)."
 
 #. why a DS game in a .zip, .7z or .rar archive did not start
-#: port/melonds/core.cpp:941
+#: port/melonds/core.cpp:1076
 msgid "There is no DS game in this archive, or the archive could not be read."
 msgstr "In questo archivio non c’è nessun gioco DS, oppure l’archivio non è leggibile."
 
-#: port/melonds/core.cpp:947
+#: port/melonds/core.cpp:1082
 msgid "The DS game in this archive could not be read. The archive may be damaged."
 msgstr "Impossibile leggere il gioco DS in questo archivio: l’archivio è completo?"
 
 #. why a DS game did not start
-#: port/melonds/core.cpp:959 port/melonds/core.cpp:998
+#: port/melonds/core.cpp:1094 port/melonds/core.cpp:1139
 msgid "This is not a DS game Playtendeux can read."
 msgstr "Non è un gioco DS che melonDS può leggere."
 
-#: port/melonds/core.cpp:966
-msgid "DSi games are not supported yet."
-msgstr "I giochi DSi non sono ancora supportati."
+#. why a DSi game did not start: it is DSiWare, a download, where one from a cartridge plays
+#: port/melonds/core.cpp:1104
+msgid "This is DSiWare, a downloaded DSi game. Only DSi games from a cartridge play."
+msgstr ""
 
-#: port/melonds/core.cpp:1015
+#: port/melonds/core.cpp:1157
 msgid "The Slot-2 GBA cartridge could not be read, so the game starts without it."
 msgstr "Non è stato possibile leggere la cartuccia GBA dello slot 2: il gioco si avvia senza (il log di avvio spiega perché)."
 
-#: port/melonds/core.cpp:1057
+#: port/melonds/core.cpp:1207
 msgid "The microphone recording could not be read, so noise is used instead."
 msgstr "Non è stato possibile leggere la registrazione del microfono: soffiare fa rumore al suo posto (il log di avvio spiega perché)."
 
 #. the PS5's notification as a DS game starts
-#: port/melonds/core.cpp:1166
+#: port/melonds/core.cpp:1328
 msgid "Touchpad click + Options opens the in-game menu. Touchpad click alone touches the screen. R3 is the microphone"
 msgstr "Clic sul touch pad + OPTIONS: il menu di gioco. Un clic sul touch pad da solo: il touch screen. R3: il microfono"
 
 #. notifications as melonDS stops a DS game
-#: port/melonds/core.cpp:1284
+#: port/melonds/core.cpp:1446
 msgid "This game needs GBA mode, which is not supported."
 msgstr "Il gioco ha chiesto la modalità GBA del DS, che melonDS non ha."
 
-#: port/melonds/core.cpp:1286
+#: port/melonds/core.cpp:1448
 msgid "The DS game crashed."
 msgstr "Il gioco DS si è bloccato."
 

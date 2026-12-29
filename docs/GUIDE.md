@@ -219,7 +219,10 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
   has one; the cartridge's save is then kept in `/data/playtendeux/saves/ds/slot2` (and in backups), and the
   files you put in `slot2` are never written. A DS game with no cartridge there starts with the slot
   empty. It does not play GBA games.
-- Not there: DSi games and the DS's wireless.
+- **DSi games:** one made for the DSi alone, from a cartridge, plays as a DSi, with your own DSi's
+  `dsi_bios9.bin`, `dsi_bios7.bin`, `dsi_firmware.bin` and `dsi_nand.bin` in the DS's BIOS folder. The NAND is
+  written to as the DSi runs: keep a copy elsewhere. A DS game with DSi extras plays as a DS game.
+- Not there: DSiWare (the DSi's downloads) and the DS's wireless.
 
 ## Nintendo Switch (Eden)
 

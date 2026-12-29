@@ -43,7 +43,7 @@ has run on a PS5 yet.
 - **Builds for PC, Mac, Linux and Android** with this release, once a 6.0 build has been confirmed good
   on a console (the owner, 9 November): see *Later: Playtendeux beyond the PS5*.
 - **The systems and features still missing** (the owner, 9 November: "add support for any console or
-  feature named we don't support"): the Nintendo 64DD, the Sufami Turbo, DSi-only games ([D2](#d2)),
+  feature named we don't support"): the Sufami Turbo, DSiWare ([D2](#d2)),
   e-Reader cards, and a look at the Color TV-Game (dedicated consoles with no game files: only if an
   emulator plays them). **Arcade is less of a concern** (the owner, same day): PlayChoice-10, Nintendo
   Super System, Aleck64, Triforce and Nintendo's own boards stay on this roadmap, after the rest.
@@ -1045,9 +1045,12 @@ The guide explains how to copy saves from Cemu or Citra on a PC by FTP, path by 
 could import them from a USB drive itself, in the PC emulators' layouts, SaveMii's for the Wii U and
 Checkpoint's for the 3DS. Apollo Save Tool does this on the PS4.
 
-<a id="d2"></a>**D2. DSi games** (L)
-melonDS plays DSi games with a DSi's own BIOS, firmware and NAND. The app refuses them today
-(`port/melonds/core.cpp`: "DSi games are not supported yet").
+<a id="d2"></a>**D2. DSi games** (L) · **Written** for a cartridge's, not yet built or run
+A game made for the DSi alone starts as a DSi (`port/melonds/core.cpp`), with the player's own `dsi_bios9.bin`,
+`dsi_bios7.bin`, `dsi_firmware.bin` and `dsi_nand.bin` in the DS's BIOS folder (`system/ds`). The Setup check has
+a row for them. Compiled and linked against melonDS on a PC. To try on a console: one DSi game, its save and a
+save state, **Settings > Emulator > DSi sound processor** each way, and a DS game after it. Left: DSiWare, which
+has to be installed in the NAND with its ticket and title metadata (melonDS's `ImportTitle`).
 
 <a id="d3"></a>**D3. DS Wi-Fi through Wiimmfi** (L)
 melonDS emulates the DS's wireless, and Wiimmfi still runs Nintendo WFC for Pokémon's GTS and Mario

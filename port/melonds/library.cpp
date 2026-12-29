@@ -213,6 +213,9 @@ namespace ps5melonds
 				title.gameCode.clear();
 			title.version = header[0x1E];
 			title.dsiOnly = unit == 3;
+			// the high half of a DSi game's title ID, past the DS's own header: 0x00030004 is a download's
+			uint8_t high[4];
+			title.dsiWare = title.dsiOnly && read(0x234, high, sizeof(high)) && U32(high) == 0x00030004;
 			title.dsiEnhanced = unit == 2;
 			// the header's checksum (of its first 0x15E bytes) and the game code, as they are in the file
 			title.titleId = kIdTag | (uint64_t)U16(header + 0x15E) << 32 | U32(header + 0x0C);
@@ -580,5 +583,19 @@ namespace ps5melonds
 		std::error_code ec;
 		const std::string folder = ps5paths::NdsBios() + "/";
 		return fs::file_size(folder + "bios9.bin", ec) == 0x1000 && !ec && fs::file_size(folder + "bios7.bin", ec) == 0x4000 && !ec;
+	}
+
+	std::vector<std::string> DsiFilesMissing()
+	{
+		// as OwnBiosFound looks: a file of the size melonDS takes (a folder has none)
+		std::vector<std::string> missing;
+		for (const DsiFile& file : kDsiFiles)
+		{
+			std::error_code ec;
+			const uintmax_t size = fs::file_size(fs::path(ps5paths::NdsBios()) / file.name, ec);
+			if (ec || (file.size ? size != file.size : size == 0))
+				missing.push_back(file.name);
+		}
+		return missing;
 	}
 }

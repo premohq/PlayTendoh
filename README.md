@@ -133,7 +133,7 @@ Playtendeux is free. If it brings your games back, you can support it:
 |---|---|---|
 | **Wii U** | Cemu: x64 recompiler, Vulkan | `.wua`, `.wud`, `.wux`, unpacked games, also in `.zip`, `.7z` and `.rar` |
 | **Nintendo 3DS** | Azahar: dynarmic recompiler, Vulkan | `.3ds`, `.cci`, `.cxi`, `.app`, `.3dsx`, `.elf`, compressed `.z*`, archives; installed `.cia` |
-| **Nintendo DS** | melonDS: ARM recompiler | `.nds`, also in archives |
+| **Nintendo DS** and DSi | melonDS: ARM recompiler | `.nds`, `.dsi`, also in archives |
 | **Nintendo Switch** | Eden (ProsperoEden), its own program | `.nsp`, `.xci`, each alone or with its update and DLC |
 | **Switch 2** (experimental) | EglantinePS5 on Lichii, its own program | game folders with ExeFS and RomFS, NUP |
 | **GameCube**, **Wii** | Dolphin (Porpoise X), its own program | `.iso`, `.gcm`, `.rvz`, `.ciso`, `.gcz`, `.wia`; Wii `.wbfs`, `.wad` |
@@ -203,7 +203,7 @@ folders, in `/data/playtendeux`, for those who like to put things in place thems
 |---|---|---|
 | **Wii U** | `roms/wiiu` | disc keys in `system/wiiu/keys.txt` for encrypted `.wud` and `.wux` |
 | **3DS** | `roms/3ds` | nothing: games must be decrypted dumps; `.cia` files install from Settings |
-| **DS** | `roms/ds` | nothing: your own BIOS and firmware in `system/ds` are optional |
+| **DS** | `roms/ds` | nothing: your own BIOS and firmware in `system/ds` are optional (DSi games need your DSi's) |
 | **Switch** | `roms/switch` | your Switch's `prod.keys` (and `title.keys`) in `system/switch/keys`, and its firmware in `system/switch/firmware` |
 | **Switch 2** | `/data/eglantineps5/roms`, a folder per game | `prod.keys` in `/data/eglantineps5/keys`, firmware in `/data/eglantineps5/firmware` |
 | **GameCube**, **Wii** | `/data/porpoise/games/GameCube`, `/data/porpoise/games/Wii` | nothing |

@@ -83,6 +83,9 @@ namespace ps5shell
 			{"ds", "bios9.bin", {4096}, {ps5paths::NdsBios()}},
 			{"ds", "firmware.bin", {131072, 262144, 524288}, {ps5paths::NdsBios()}},
 		};
+		// a DSi's, which DSi games need (melonds/melonds.h): its BIOS, its firmware, its NAND (any size)
+		for (const ps5melonds::DsiFile& file : ps5melonds::kDsiFiles)
+			targets.bios.push_back({"ds", file.name, file.size ? std::vector<uint64_t>{file.size} : std::vector<uint64_t>{}, {ps5paths::NdsBios()}});
 		// the Switch's keys and firmware, for Eden and for the Switch 2's Lichii alike
 		targets.keys = {ps5eden::Files("keys"), OnConsole(ps5eglantine::DataFolder()) + "/keys"};
 		targets.firmware = {ps5eden::Files("firmware"), OnConsole(ps5eglantine::DataFolder()) + "/firmware"};

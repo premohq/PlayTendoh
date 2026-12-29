@@ -231,6 +231,8 @@ namespace ps5shell
 						{"14", TrMark("Light purple")}, {"15", TrMark("Dark pink")}}, "0"},
 				{"DS.Battery.LevelOkay", TrMark("Battery"), TrMark("How full the DS's battery is, as games see it. A few warn when it is low."),
 					kSystem, {{"1", TrMark("Full")}, {"0", TrMark("Low")}}, "1"},
+				{"DSi.DSP.HLE", TrMark("DSi sound processor"), TrMark("For DSi games. Accurate runs its own program: slower, with the music Fast leaves silent in some games."),
+					kSystem, {{"1", TrMark("Fast")}, {"0", TrMark("Accurate")}}, "1"},
 				{"Firmware.Message", TrMark("Message"), TrMark("The DS owner's message, up to 26 letters, as games see it."), kSystem, {}, "", nullptr, 26},
 			};
 			return options;

@@ -85,6 +85,20 @@ are on the [Game Boy Advance side](classics.md).
 melonDS's `.mch` cheats: `/data/playtendeux/mods/ds/cheats/<the game's file name>.mch`, turned on or off in the in-game
 menu.
 
+## DSi games {#dsi}
+
+Games made for the DSi alone, from a cartridge, play as a DSi. That needs files dumped from your own DSi, in
+`/data/playtendeux/system/ds`:
+
+- `dsi_bios9.bin` and `dsi_bios7.bin`
+- `dsi_firmware.bin`
+- `dsi_nand.bin`, as the dump tool made it (it adds a few bytes at the end that are needed)
+
+Keep a copy of the NAND somewhere else: the DSi writes to this one as it runs. The **Setup check** says which
+file is missing. DS games never need these, and a DS game with DSi extras plays as a DS game.
+
+DSiWare, the games a DSi downloaded, doesn't play.
+
 ## Good to know {#good-to-know}
 
-DSi games and the DS's wireless aren't supported.
+The DS's wireless isn't supported.
