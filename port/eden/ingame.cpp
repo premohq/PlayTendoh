@@ -588,7 +588,7 @@ namespace ps5ingamenx
 			std::vector<Row> rows;
 			Row graphics{"graphics", Tr("Graphics"), FilterName(settings.filter), false,
 				Tr("Upscaling, anti-aliasing, frame generation and the performance overlay. Applies to all games."), {
-				{"filter", Tr("Upscaling to 4K"), FilterName(settings.filter), true,
+				{"filter", TrF("Upscaling to {0}", g.target.height >= 2160 ? std::string("4K") : fmt::format("{}p", g.target.height)), FilterName(settings.filter), true,
 					Tr("Bicubic is sharp, Bilinear softer, AMD FSR 1 keeps edges clean.")},
 			}};
 			// FSR 1's own setting, while it is the filter

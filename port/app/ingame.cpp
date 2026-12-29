@@ -251,7 +251,7 @@ namespace
 		rows.push_back(screens);
 		rows.push_back({"graphics", Tr("Graphics"), Tr(kFilters[filter]), false,
 			Tr("Upscaling, accuracy and the performance overlay. Applies to all games."), {
-			{"upscaling", Tr("Upscaling to 4K"), Tr(kFilters[filter]), true,
+			{"upscaling", TrF("Upscaling to {0}", "4K"), Tr(kFilters[filter]), true,
 				Tr("Bicubic is sharpest, Hermite softer, Bilinear softest.")},
 			{"barriers", Tr("Accurate barriers"), config.vk_accurate_barriers ? on : off, true,
 				Tr("Off can raise the frame rate, but some games may flicker or show wrong shadows.")},

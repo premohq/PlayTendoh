@@ -727,7 +727,7 @@ namespace ps5shell
 			// Cemu's own (its settings.xml, ps5emu::CemuSettings) on the side's pages only: a game has none of its own
 			const bool sidePage = !InGameSettings();
 			const ps5emu::CemuSettings wiiu = m_status.coreReady ? ps5emu::GetCemuSettings() : ps5emu::CemuSettings{};
-			own(choice("upscaling", Tr("Upscaling to 4K"), Options(kUpscaleFilters), settings.upscaleFilter, Tr("How the picture is scaled to the TV."),
+			own(choice("upscaling", TrF("Upscaling to {0}", "4K"), Options(kUpscaleFilters), settings.upscaleFilter, Tr("How the picture is scaled to the TV."),
 					Tr("Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost.")),
 				"upscaleFilter");
 			if (sidePage)
@@ -869,7 +869,8 @@ namespace ps5shell
 			std::vector<std::string> filters;
 			for (int filter : kNxFilters)
 				filters.push_back(Tr(kUpscaleFilters[filter]));
-			own(choice("nx-filter", Tr("Upscaling to 4K"), filters, hand.nxFilter, Tr("How the picture is scaled to the TV."),
+			// tr: Settings > Graphics and the in-game menu: how the picture is scaled to the size sent to the TV, {0}: 4K, 1440p or 1080p
+			own(choice("nx-filter", TrF("Upscaling to {0}", std::array{"1080p", "1440p", "4K"}[std::clamp(hand.nxOutput, 0, 2)]), filters, hand.nxFilter, Tr("How the picture is scaled to the TV."),
 					IsSwitch2() ? Tr("Choose Bilinear, AMD FSR 1, Bicubic or Nearest neighbour. Applies when the next game starts.") :
 					Tr("Bilinear is soft, Bicubic sharper, Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost.")),
 				"nxFilter");
