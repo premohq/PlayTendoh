@@ -31,9 +31,8 @@ has run on a PS5 yet.
 2. **Players' reports** ([For 6.0](#for-60)): the fixes already written, on GitHub and checked on a
    console; then the rest of that list fixed or settled by a log: the Switch's rest mode, its games on
    USB, Mario Kart 8 Deluxe, firmware 23 and the lost `keys` folder first.
-3. **Translations:** the new strings in all 27 languages (`tools/lang.py check` lists them): on 29 December 17
-   languages lack about 330 of the 3,195, and ten about 1,270. Paused by the owner; a string not translated
-   shows in English.
+3. **Translations: done** on 29 December, all 3,195 strings in all 27 languages, the earlier ones read again.
+   A string added from here on shows in English until it is translated (`tools/lang.py check` lists them).
 4. **One full build**, every step of `.github/workflows/tests.yml`, and the PC preview.
 5. **On a console:** the launchers and the first start's question, the Buttons on each side, the
    GameCube and Wii pages, the reports' question, a Switch 2 game (a NUP one too), and the list under
