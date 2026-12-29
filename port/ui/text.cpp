@@ -355,6 +355,11 @@ namespace ui
 			if (types[i] == Direction::Neutral && types[i - 1] == Direction::Number && types[i + 1] == Direction::Number &&
 				(line[i] == '.' || line[i] == ',' || line[i] == ':' || line[i] == '/'))
 				types[i] = Direction::Number;
+		// a path's first slash and a file type's dot (/data, .cht) go with the word they begin
+		for (size_t i = 0; i + 1 < n; i++)
+			if ((line[i] == '/' || line[i] == '.') && types[i + 1] == Direction::Left &&
+				(i == 0 || line[i - 1] == ' ' || line[i - 1] == 0x00a0 || line[i - 1] == '(' || line[i - 1] == 0x00ab))
+				types[i] = Direction::Left;
 		for (size_t i = 0; i < n; i++)
 			if (line[i] == '%' || line[i] == 0x066a)
 			{
