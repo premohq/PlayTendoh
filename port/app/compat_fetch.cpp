@@ -101,7 +101,6 @@ namespace ps5compat
 			curl_slist* headers = ps5curl::Headers(curl_slist_append(nullptr, "Accept: application/json"));
 			if (!tag.empty())
 				headers = curl_slist_append(headers, ("If-None-Match: " + tag).c_str());
-			curl_easy_setopt(curl, CURLOPT_URL, kUrl);
 			curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve);
 			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
@@ -115,10 +114,19 @@ namespace ps5compat
 			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &answer);
 			curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, Header);
 			curl_easy_setopt(curl, CURLOPT_HEADERDATA, &answer);
-			const CURLcode result = curl_easy_perform(curl);
+			CURLcode result = CURLE_OK;
 			long status = 0;
-			if (result == CURLE_OK)
-				curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+			for (const char* url : kUrls)
+			{
+				answer = {};
+				status = 0;
+				curl_easy_setopt(curl, CURLOPT_URL, url);
+				result = curl_easy_perform(curl);
+				if (result == CURLE_OK)
+					curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+				if (status != 404)
+					break;
+			}
 			curl_easy_cleanup(curl);
 			curl_slist_free_all(headers);
 			curl_slist_free_all(resolve);

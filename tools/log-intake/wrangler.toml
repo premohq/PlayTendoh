@@ -39,6 +39,10 @@ NETWORK_DAILY_REPORTS = "50"
 DAILY_REPORTS = "5000"
 DAILY_LOG_BYTES = "26214400"
 BLOCKED_NETWORKS = ""
+# The repository and branch whose site is built again each hour, by the names they have until the release renames them:
+# take both out then, and deploy (src/index.js has the new names)
+PAGES_REPOSITORY = "premohq/PlayTendoh"
+PAGES_BRANCH = "Playtendoh"
 
 # Reports older than 180 days are deleted once a day.
 [triggers]
