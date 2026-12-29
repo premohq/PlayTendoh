@@ -347,9 +347,9 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   the console's or one game's), and every Upscaling row names the size sent. To try on a console: a Wii U game at
   1080p, the library after it at its own size, then one at 4K, and 120 Hz with each; #135 (Devil's Third, above); #117, #131 and #134 (the README's
   6.0 download, not there until the release); #123 (empty, a duplicate: to close). The report intake's:
-  #125 (anyone's reports on the table), #126 (the table read whole for a request) and #129 (a closed
-  session counted as a failure by the intake alone) are fixed in `tools/log-intake`, live once it is
-  deployed (its README's upgrade); #127 (no hourly site rebuild) wants the `PAGES_TOKEN` secret, and the
+  #125 (anyone's reports on the table) and #126 (the table read whole for a request) are fixed in
+  `tools/log-intake`, live once it is deployed (its README's upgrade), and a closed session no longer counts as
+  a failure on the table (`4bdd824f`, live); #127 (no hourly site rebuild) wants the `PAGES_TOKEN` secret, and the
   Worker's log now says when it is missing. #128 (5.1.0 emptying the Wii U's `keys.txt`) is closed, its
   fix (`166e5af`) in 6.0.
 
