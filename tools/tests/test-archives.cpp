@@ -527,6 +527,47 @@ int main(int argc, char* argv[])
 		CHECK(ReadFile(kartFolder + "/exefs/main.npdm") == "npdm" && ReadFile(kartFolder + "/romfs/data/a/b.bin") == "deep" &&
 			fs::is_regular_file(kartFolder + "/romfs/empty.bin"));
 
+		// a game's mods and cheats beside it on the share: in the game's folder itself, by the names Eden looks for,
+		// whatever their case there; a folder it has none of, or an empty one, is nothing said
+		const std::string pikmin = "/net/test/Games/Pikmin/Pikmin.nsp";
+		write(nas + "/Games/Pikmin/Pikmin.nsp", "pikmin");
+		write(nas + "/Games/Pikmin/Mods/60 fps/exefs/main.pchtxt", "patch");
+		write(nas + "/Games/Pikmin/Mods/Red/romfs/a/b.bin", "red");
+		fs::create_directories(nas + "/Games/Pikmin/reshade");
+		const std::vector<ps5archive::Shared> modded{{pikmin, "", false}, {"/net/test/Games/Pikmin/mods", "", true, "mods"},
+			{"/net/test/Games/Pikmin/cheats", "", true, "cheats"}, {"/net/test/Games/Pikmin/reshade", "", true, "reshade"}};
+		ps5archive::Progress mods;
+		CHECK(ps5archive::Copy(pikmin, modded, &mods, copies, error) && mods.total == 14 && mods.done == 14 && !Partials());
+		const std::string pikminFolder = copies[0].substr(0, copies[0].find('/', ps5archive::UnpackedRoot().size() + 1));
+		CHECK(copies[1] == pikminFolder + "/mods" && copies[2].empty() && copies[3].empty());
+		CHECK(ReadFile(copies[1] + "/60 fps/exefs/main.pchtxt") == "patch" && ReadFile(copies[1] + "/Red/romfs/a/b.bin") == "red");
+		// again: nothing copied; and with the computer off, those copied before
+		CHECK(ps5archive::Copy(pikmin, modded, &mods, again, error) && again == copies && mods.total == 0);
+		s_share = work + "/off";
+		CHECK(ps5archive::Copy(pikmin, modded, nullptr, again, error) && again == copies);
+		s_share = nas;
+		// one changed, one gone and cheats added: the mods copied again whole, the game not
+		write(nas + "/Games/Pikmin/Mods/60 fps/exefs/main.pchtxt", "patch 2");
+		fs::remove_all(nas + "/Games/Pikmin/Mods/Red");
+		write(nas + "/Games/Pikmin/cheats/0123456789ABCDEF.txt", "cheat");
+		CHECK(ps5archive::Copy(pikmin, modded, &mods, again, error) && mods.total == 12 && again[0] == copies[0] && again[1] == copies[1]);
+		CHECK(ReadFile(again[1] + "/60 fps/exefs/main.pchtxt") == "patch 2" && !fs::exists(again[1] + "/Red") &&
+			ReadFile(again[2] + "/0123456789ABCDEF.txt") == "cheat" && !Partials());
+		// a copy of them cut short, so with no note of what it is: copied again
+		fs::remove(pikminFolder + "/.mods");
+		fs::remove(again[1] + "/60 fps/exefs/main.pchtxt");
+		CHECK(ps5archive::Copy(pikmin, modded, &mods, again, error) && mods.total == 7 && ReadFile(again[1] + "/60 fps/exefs/main.pchtxt") == "patch 2");
+		// taken off the share: their copy goes too
+		fs::remove_all(nas + "/Games/Pikmin/Mods");
+		CHECK(ps5archive::Copy(pikmin, modded, nullptr, again, error) && again[1].empty() && !fs::exists(pikminFolder + "/mods") &&
+			!fs::exists(pikminFolder + "/.mods") && fs::exists(again[2]));
+		// a game in a folder copied whole: its mods once, in their place
+		write(nas + "/Games/Kirby/exefs/main", "main");
+		write(nas + "/Games/Kirby/Mods/Fast/exefs/main.ips", "fast");
+		const std::string kirby = "/net/test/Games/Kirby/exefs/main";
+		CHECK(ps5archive::Copy(kirby, {{kirby, "/net/test/Games/Kirby", false}, {"/net/test/Games/Kirby/mods", "", true, "mods"}}, &mods, again, error) && mods.total == 8);
+		CHECK(ReadFile(again[1] + "/Fast/exefs/main.ips") == "fast" && !fs::exists(again[0].substr(0, again[0].size() - std::string("/exefs/main").size()) + "/Mods"));
+
 		// a game on the PS5 whose update alone is on the share: without it while the computer is off
 		const std::vector<ps5archive::Shared> update{{"/net/test/Updates/Zelda 1.2.nsp", "", true}};
 		s_share = work + "/off";
@@ -536,7 +577,7 @@ int main(int argc, char* argv[])
 
 		// Settings > Diagnostics
 		CHECK(ps5archive::UnpackedBytes() > 0);
-		CHECK(ps5archive::ClearUnpacked() == (seven ? 10 : 8) && ps5archive::UnpackedBytes() == 0 && ps5archive::Unpacked(mario).empty());
+		CHECK(ps5archive::ClearUnpacked() == (seven ? 12 : 10) && ps5archive::UnpackedBytes() == 0 && ps5archive::Unpacked(mario).empty());
 	}
 	ps5emu::archives::Stop();
 	std::printf("ok\n");

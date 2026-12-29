@@ -29,8 +29,9 @@ namespace ps5shell
 		{
 			context.title = m_gameTitle;
 			const auto parent = std::filesystem::path(m_gameRef.file).parent_path().lexically_normal();
-			const std::string& games = switch2 ? m_settings.nx2.gamesFolder : m_settings.nx.gamesFolder;
-			if (parent != std::filesystem::path(ps5eden::ScanFolder(games)).lexically_normal())
+			if (!switch2)
+				context.gameFolder = ps5eden::OwnFolder(m_gameRef.file, m_settings.nx.gamesFolder); // as the game's start says it
+			else if (parent != std::filesystem::path(ps5eden::ScanFolder(m_settings.nx2.gamesFolder)).lexically_normal())
 				context.gameFolder = parent.string();
 		}
 		return context;

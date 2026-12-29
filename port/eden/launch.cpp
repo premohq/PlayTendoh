@@ -76,11 +76,11 @@ namespace ps5eden
 		std::vector<std::string> args = {"--rom", game.path.string()};
 		if (exitAfterGame)
 			args.push_back("--exit-after-game");
-		// where the side lists its games from: a game in a folder of its own there brings that folder's
-		// update, DLC and mods, as one in Eden's roms/ does (patches/eden 0018). A game copied from a network
-		// share has such a folder among the copies, however many DLC files are in it (#101)
-		const std::string copied = ps5archive::UnpackedRoot();
-		Set(args, "games_folder=" + (game.path.string().rfind(copied + "/", 0) == 0 ? copied : ScanFolder(nx.gamesFolder)));
+		// where the side lists the game from, its games folder or one Playtendeux found: a game in a folder of its
+		// own there brings that folder's update, DLC and mods, as one in Eden's roms/ does (patches/eden 0018). A
+		// game copied from a network share has such a folder among the copies, however many DLC files are in it (#101)
+		const std::string copied = ps5archive::UnpackedRoot(), from = ListedFrom(game.path.string(), nx.gamesFolder);
+		Set(args, "games_folder=" + (game.path.string().rfind(copied + "/", 0) == 0 ? copied : from.empty() ? ScanFolder(nx.gamesFolder) : from));
 		// and the update and DLC files the library gave the game there, which Eden takes wherever they
 		// are: one in a folder other than the game's (Games/ and Updates/ side by side) showed on the
 		// game's page and was never applied (#106, patches/eden 0024). LoadExec carries them too: a

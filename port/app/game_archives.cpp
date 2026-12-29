@@ -796,9 +796,11 @@ namespace ps5archive
 		{
 			std::string from, to; // its path, and where it goes in its copy's folder
 			uint64_t size = 0;
+			int64_t time = 0;
 		};
 
-		// The files in a folder and the folders in it, each to its place under to. With the C library's calls,
+		// The files in a folder and the folders in it, each to its place under to (empty: the copy's folder itself).
+		// With the C library's calls,
 		// which answer for a share's folder wherever this is linked. False when one could not be read
 		bool Walk(const std::string& folder, const std::string& to, int depth, const Progress* progress, std::vector<Piece>& pieces)
 		{
@@ -815,12 +817,40 @@ namespace ps5archive
 				struct stat info{};
 				if ((progress && progress->cancel) || stat((folder + "/" + name).c_str(), &info) != 0)
 					return false;
+				const std::string place = to.empty() ? name : to + "/" + name;
 				if (S_ISREG(info.st_mode))
-					pieces.push_back({folder + "/" + name, to + "/" + name, (uint64_t)info.st_size});
-				else if (S_ISDIR(info.st_mode) && !Walk(folder + "/" + name, to + "/" + name, depth + 1, progress, pieces))
+					pieces.push_back({folder + "/" + name, place, (uint64_t)info.st_size, (int64_t)info.st_mtim.tv_sec * 1000000000 + info.st_mtim.tv_nsec});
+				else if (S_ISDIR(info.st_mode) && !Walk(folder + "/" + name, place, depth + 1, progress, pieces))
 					return false;
 			}
 			return true;
+		}
+
+		// A folder by its path, its own name in any case, as the share has it (an NFS one tells Mods from mods,
+		// and Eden takes either); empty when there is none
+		std::string FolderAt(const std::string& path)
+		{
+			const size_t slash = path.find_last_of('/');
+			const std::string in = path.substr(0, slash), wanted = Lower(path.substr(slash + 1));
+			std::string found;
+			if (DIR* dir = opendir(in.c_str()))
+			{
+				while (const dirent* entry = readdir(dir))
+				{
+					struct stat info{};
+					if (found.empty() && Lower(entry->d_name) == wanted && stat((in + "/" + entry->d_name).c_str(), &info) == 0 && S_ISDIR(info.st_mode))
+						found = in + "/" + entry->d_name;
+				}
+				closedir(dir);
+			}
+			return found;
+		}
+
+		// What a folder beside a game was when it was copied, kept beside its copy: written once that is whole
+		std::string NoteOf(const std::string& part)
+		{
+			const size_t slash = part.find_last_of('/');
+			return part.substr(0, slash + 1) + "." + part.substr(slash + 1);
 		}
 	}
 
@@ -978,6 +1008,7 @@ namespace ps5archive
 			size_t index;
 			std::string part;
 			std::vector<Piece> pieces;
+			std::string note; // a folder beside the game: what it is now (NoteOf)
 		};
 		std::vector<Missing> missing;
 		std::set<std::string> current;
@@ -990,22 +1021,55 @@ namespace ps5archive
 			const Shared& file = files[i];
 			uint64_t size = 0, first = 0;
 			int64_t time = 0, firstTime = 0;
-			const bool there = reached && Probes::Stamp(file.file, size, time);
+			const bool beside = !file.beside.empty();
+			const std::string own = folder + "/" + file.beside, found = beside && reached ? FolderAt(file.file) : std::string();
+			const bool there = reached && (beside ? !found.empty() : Probes::Stamp(file.file, size, time));
 			// one that is not there: gone from the share, or the share gone since its first file answered
 			if (!there && reached)
 				reached = i > 0 && Probes::Stamp(files[0].file, first, firstTime);
 			if (!there)
 			{
-				if (!reached)
+				if (!reached && beside && IsRegular(NoteOf(own)))
+					copies[i] = own;
+				else if (!reached && !beside)
 					for (const std::string& part : before)
 						if (IsRegular(part + "/" + InCopy(file)))
 							copies[i] = part + "/" + InCopy(file);
-				ps5log::Line("[archives] {} could not be reached{}", file.file, copies[i].empty() ? "" : ": its copy from before");
+				if (!beside || !copies[i].empty()) // most games have no such folder
+					ps5log::Line("[archives] {} could not be reached{}", file.file, copies[i].empty() ? "" : ": its copy from before");
 				if (copies[i].empty() && !file.optional)
 				{
 					why = "not there, and no copy of it";
 					failure = Failure::Read;
 				}
+				continue;
+			}
+			if (beside)
+			{
+				std::vector<Piece> pieces;
+				if (!Walk(found, {}, 0, progress, pieces))
+				{
+					why = "the folder " + found;
+					failure = progress && progress->cancel ? Failure::Cancelled : Failure::Read;
+					continue;
+				}
+				if (pieces.empty())
+					continue;
+				std::sort(pieces.begin(), pieces.end(), [](const Piece& a, const Piece& b) { return a.to < b.to; });
+				std::string what;
+				for (const Piece& piece : pieces)
+					what += piece.from + '\n' + std::to_string(piece.size) + '\n' + std::to_string(piece.time) + '\n';
+				const std::string note = Named(what);
+				std::ifstream kept(NoteOf(own));
+				if (std::string((std::istreambuf_iterator<char>(kept)), std::istreambuf_iterator<char>()) == note && fs::is_directory(own, ec))
+				{
+					current.insert(own);
+					copies[i] = own;
+					continue;
+				}
+				for (const Piece& piece : pieces)
+					total += piece.size;
+				missing.push_back({i, own, std::move(pieces), note});
 				continue;
 			}
 			const std::string part = folder + "/" + Named(file.file + '\n' + std::to_string(size) + '\n' + std::to_string(time) + '\n' + file.folder);
@@ -1015,7 +1079,7 @@ namespace ps5archive
 				copies[i] = part + "/" + InCopy(file);
 				continue;
 			}
-			Missing& one = missing.emplace_back(Missing{i, part, {}});
+			Missing& one = missing.emplace_back(Missing{i, part, {}, {}});
 			if (file.folder.empty())
 				one.pieces.push_back({file.file, InCopy(file), size});
 			else if (!Walk(file.folder, NameOf(file.folder), 0, progress, one.pieces))
@@ -1023,6 +1087,12 @@ namespace ps5archive
 				why = "the folder " + file.folder;
 				failure = progress && progress->cancel ? Failure::Cancelled : Failure::Read;
 			}
+			// a folder with a place of its own in the game's (its mods) is not copied twice
+			std::erase_if(one.pieces, [&](const Piece& piece) {
+				return std::any_of(files.begin(), files.end(), [&](const Shared& other) {
+					return !other.beside.empty() && Lower(piece.from).rfind(Lower(other.file) + "/", 0) == 0;
+				});
+			});
 			for (const Piece& piece : one.pieces)
 				total += piece.size;
 		}
@@ -1035,6 +1105,7 @@ namespace ps5archive
 			for (const std::string& part : before)
 				if (!current.count(part))
 				{
+					fs::remove(NoteOf(part), ec);
 					fs::remove_all(part, ec);
 					changed = true;
 				}
@@ -1067,6 +1138,11 @@ namespace ps5archive
 					if (failure = CopyEntry(stream, to, piece.size, progress, block, why); failure != Failure::None)
 						break;
 				}
+				if (failure == Failure::None && !one.note.empty())
+				{
+					fs::remove(NoteOf(one.part), ec);
+					fs::remove_all(one.part, ec); // one left there, when the share was gone part-way
+				}
 				if (failure == Failure::None && rename(partial.c_str(), one.part.c_str()) != 0)
 				{
 					why = std::strerror(errno);
@@ -1076,6 +1152,12 @@ namespace ps5archive
 				{
 					fs::remove_all(partial, ec); // the files before it stay, whole: the next start goes on from them
 					break;
+				}
+				if (!one.note.empty())
+				{
+					std::ofstream(NoteOf(one.part), std::ios::binary) << one.note;
+					copies[one.index] = one.part;
+					continue;
 				}
 				copies[one.index] = one.part + "/" + InCopy(files[one.index]);
 			}

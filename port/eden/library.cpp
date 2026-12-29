@@ -525,6 +525,16 @@ namespace ps5eden
 		return folder.empty() || folder == DefaultGamesFolder(switch2Side) ? Files("roms", switch2Side) : folder;
 	}
 
+	std::string ListedFrom(const std::string& game, const std::string& folder)
+	{
+		return addons::RootOf(game, ps5found::With("switch", ScanFolder(folder)));
+	}
+
+	std::string OwnFolder(const std::string& game, const std::string& folder)
+	{
+		return addons::OwnFolder(game, ps5found::With("switch", ScanFolder(folder)));
+	}
+
 	bool KeysFound()
 	{
 		return Exists(Files("keys/prod.keys"));
@@ -668,7 +678,13 @@ namespace ps5eden
 		const std::string path = game.path.string();
 		if (addons::OnShare(path))
 			files.push_back({path, IsExeFsMain(path) ? game.path.parent_path().parent_path().string() : std::string(), false});
-		if (switch2Side || IsMadeId(game.titleId))
+		if (switch2Side)
+			return files;
+		// what Eden reads in a game's own folder, there or not: only the copying asks the share
+		if (const std::string own = addons::OnShare(path) ? OwnFolder(path, folder) : std::string(); !own.empty())
+			for (const char* beside : {"mods", "cheats", "reshade"})
+				files.push_back({own + "/" + beside, {}, true, beside});
+		if (IsMadeId(game.titleId))
 			return files;
 		std::vector<addons::File> found;
 		{

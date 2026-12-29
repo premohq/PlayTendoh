@@ -861,8 +861,9 @@ archives are in, under the same sheet. Each game has a folder there: its file, o
 the Switch side its newest update and its DLC on the share (`ps5eden::SharedFiles`), which Eden finds as in
 any game's folder of its own. A file is copied again only when its size or time changes; with the computer
 off, the copy plays. To try on a console: how long a 15 GB game takes over a cable and over Wi-Fi, Circle in
-the middle of one, an update added on the share after, and a start with the computer off. Left: a game's mods
-beside it on the share are not copied.
+the middle of one, an update added on the share after, and a start with the computer off. A Switch game's
+`mods`, `cheats` and `reshade` folders beside it on the share are copied too, whole, and again when a file in
+them changes; to try: a mod added on the share after the first start, and one taken away.
 
 <a id="n3"></a>**N3. Updates and DLC, shown** (S to M) · **Done** for the Switch (`port/eden/addons.h`): the update's version as the game shows it and the DLC count, on its page and in Recently played
 The library pairs a game with the update and DLC beside it, but does not show it. Show which version

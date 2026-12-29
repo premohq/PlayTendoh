@@ -48,6 +48,11 @@ namespace ps5eden
 	std::string Switch2FilesFolder();
 	// The games folder a scan of folder looks in: Eden's roms/ for the default one
 	std::string ScanFolder(const std::string& folder, bool switch2Side = false);
+	// The folder the Switch side lists a game from: its games folder (folder, as in its settings), or one
+	// Playtendeux found by itself (app/found_folders.h). And the game's own folder there, whose mods, cheats and
+	// post-processing are its own; empty for a game directly in it (addons.h)
+	std::string ListedFrom(const std::string& game, const std::string& folder);
+	std::string OwnFolder(const std::string& game, const std::string& folder);
 	bool KeysFound();	  // prod.keys in Eden's keys/
 	bool FirmwareFound(); // anything in Eden's firmware/
 	// Where Eden loads Lossless Scaling's frame generation from, the player's own copy of the
@@ -79,7 +84,8 @@ namespace ps5eden
 	std::vector<std::string> AddOnFiles(const ps5emu::Game& game, size_t maxLength);
 	// The files of a game that are on a network share, which its program cannot read: to copy to the PS5
 	// before it starts (ps5archive::Copy, #101). The game's own first, when it is there, then on the Switch
-	// side its newest update and its DLC (Lichii takes those from its own folders). folder: the side's games
+	// side the mods, cheats and post-processing in its own folder, its newest update and its DLC (Lichii takes
+	// those from its own folders). folder: the side's games
 	// folder, whose list may be its last look's. Empty: the game starts from where it is
 	std::vector<ps5archive::Shared> SharedFiles(const ps5emu::Game& game, const std::string& folder, bool switch2Side);
 	// The games in a folder, as the scan finds them: -1 when it cannot be read

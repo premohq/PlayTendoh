@@ -1598,7 +1598,7 @@ namespace ps5shell
 			for (size_t i = 0; i < copies.size(); i++)
 				if (files[i].file == path)
 					m_unpack.path = copies[i];
-				else if (!copies[i].empty())
+				else if (!copies[i].empty() && files[i].beside.empty()) // (its mods are in its copy's folder, where Eden looks)
 					m_unpack.addOns.push_back(copies[i]);
 			m_unpack.finished = true;
 		});

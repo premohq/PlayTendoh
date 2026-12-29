@@ -355,7 +355,8 @@ themselves, so a game there is copied to the PS5 the first time it starts, with 
 (Circle cancels); a Switch game's newest update and its DLC on the share come with it. The next start
 copies only what has changed, and with the computer off the game starts from its copy. The copies are kept
 with the [games unpacked from archives](#games-in-archives) and make room the same way: each needs the
-game's size, and 256 MB more, free. A Switch game's mods are not copied: put them in `/data/playtendeux/mods/switch`.
+game's size, and 256 MB more, free. A Switch game's `mods`, `cheats` and `reshade` folders, in a folder of its
+own on the share, are copied with it too, and again when something in them changes.
 
 ```text
 /data/playtendeux/

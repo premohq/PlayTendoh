@@ -87,6 +87,29 @@ namespace ps5eden::addons
 	// A path on a network share, which the launcher reads and Eden does not (#101)
 	inline bool OnShare(const std::string& path) { return path.rfind("/net/", 0) == 0; }
 
+	// Of the folders the side looks through, the one a game is in, the closest to it; empty: in none of them
+	inline std::string RootOf(const std::string& game, const std::vector<std::string>& roots)
+	{
+		std::string closest;
+		for (std::string root : roots)
+		{
+			while (root.size() > 1 && root.back() == '/')
+				root.pop_back();
+			if (root.size() > closest.size() && game.rfind(root + "/", 0) == 0)
+				closest = std::move(root);
+		}
+		return closest;
+	}
+
+	// A game's own folder, whose mods, cheats and post-processing are the game's: the first one under the
+	// folder it is listed from, as Eden has it (its headless/game_addons.h); empty for a game directly there
+	inline std::string OwnFolder(const std::string& game, const std::vector<std::string>& roots)
+	{
+		const std::string root = RootOf(game, roots);
+		const size_t slash = root.empty() ? std::string::npos : game.find('/', root.size() + 1);
+		return slash == std::string::npos ? std::string() : game.substr(0, slash);
+	}
+
 	// The files of a game's update and DLC among those found, updates first, for Eden to take wherever
 	// they are (patches/eden 0024, #106): together at most maxLength characters with a '|' between
 	// them, as the launch hands them over. A path with a '|' in it is left out (FAT and exFAT names
