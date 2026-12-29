@@ -17,7 +17,9 @@
 namespace ps5compat
 {
 	// what the console fetches, and where it keeps it
-	constexpr const char* kUrl = "https://premohq.github.io/Playtendeux/status.json";
+	// where the site has it, by the repository's name, then by its name before (GitHub sends a renamed repository's
+	// addresses on, but never its site's): the first that has it
+	constexpr const char* kUrls[] = {"https://premohq.github.io/Playtendeux/status.json", "https://premohq.github.io/PlayTendoh/status.json"};
 
 	struct Report
 	{
