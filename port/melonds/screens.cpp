@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the DS's two screens on the TV (screens.h). Set up as the UI kit and Cemu's renderer
 // are on the console, where both are known to draw: B8G8R8A8_UNORM and FIFO, a render pass that
 // clears, host-visible buffers flushed after writing, device-local optimal-tiled images filled by a

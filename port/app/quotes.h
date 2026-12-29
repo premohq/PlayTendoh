@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: words from the people who made Nintendo's games, for the loading screens while a game's
 // shaders are made ready (loading_screen.h, every side's, and Porpoise X's, handed them in its session file:
 // retro/porpoise_settings.h). One after another, from a different one each start. Each as it was said in

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: where its data is (port/app/paths.h's DesktopConsoleRoot). A folder of the
 // app's own stands for the console's /, and its data/ for /data, so every folder keeps the console's
 // layout inside it: ~/.local/share/playtendeux/data/playtendeux, .../data/cemu, .../data/PS5NES... (on a

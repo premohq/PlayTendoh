@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: ReShade's effects on Vulkan. A Runtime holds the GPU's side of a ps5reshade::Chain (its
 // textures, samplers, uniform buffers, render passes and pipelines) and records the chain's
 // techniques on a picture in place, pass by pass as ReShade's own runtime does (runtime.cpp,

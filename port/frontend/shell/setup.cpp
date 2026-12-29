@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the Setup check. It answers "why doesn't it work?" in one place: storage, the recompilers, each side's games and keys,
 // the 3DS's system files, the DS's BIOS and box art, each with its status, what it means and what to
 // do, and a QR code to the guide's page about it. It shows on the first start and whenever storage or

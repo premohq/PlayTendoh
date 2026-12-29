@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: where every emulator in the app keeps logs of its own, in one table, for both places logs
 // are gathered: Settings > Diagnostics > Copy logs to USB (frontend/actions.cpp) and a game's report
 // (app/reports.h, its Session::logs). Each had a list of its own, and each missed some: Lichii's logs on

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux's texture layer: ASTC textures kept as BC in the PS5's video memory, converted on
 // its GPU in one dispatch (port/texture/astc_to_bc.comp). This header is what a renderer needs to
 // run the shader: the push constants, how many workgroups, where each level's output goes, and

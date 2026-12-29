@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the remote touch screen's page (stream.h), from dolphin78's prototype (#38): the
 // picture, filling the browser, and its touches; a quiet splash while there is no picture, with the
 // way to the files page (files.h).

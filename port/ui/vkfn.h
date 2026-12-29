@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: the Vulkan functions it calls, loaded through the driver's
 // vkGetInstanceProcAddr (on the console RADV is linked into the app, with no loader: vulkan_display.h;
 // the PC preview passes the loader's). One table per process; the kit has one device at a time.

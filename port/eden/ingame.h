@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the Switch side's loading screen and in-game menu, drawn by Eden's program (eden/eboot.bin,
 // eden.h) over its own frames, so a Switch game starts and pauses as the other sides' do, never in
 // ProsperoEden's screens. The menu is the Wii U's and the 3DS's (side_menu.h, menu_canvas.h) in the

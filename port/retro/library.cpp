@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 #include "library.h"
 #include "../app/lang.h"
 #include "../app/found_folders.h"

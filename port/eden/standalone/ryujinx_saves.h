@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Save transfer: a game's save data comes in from, or goes out to, plain folders. Emulators like Eden
 // keep a save as the files the game wrote, so nothing is converted; only the folders differ.
 //

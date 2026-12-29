@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: an update's files (updates.cpp): the release's ZIP unpacked, and its folders made, moved and
 // deleted, a few files at a time, as install.cpp copies a game. The PS5's drive takes about 10 ms to
 // make, link or move a file: one at a time, the 1,852 files of 5.0.1 took a minute to install (#78).

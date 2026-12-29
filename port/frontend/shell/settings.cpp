@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: Settings: what the side you are on can change, found at a
 // glance. One short list of pages with icons down the left, the side's own and the few every side
 // shares, and nothing of another side; the page's rows across the rest of the screen, each a control

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: Cemu's WindowSystem on the PS5. There is one window, the TV, at the size VideoOut is sent
 // (display.h: 3840x2160 unless Settings > Graphics says less); no separate GamePad window (the GamePad's picture can be the main one, or go in a
 // corner: app/ingame.h); no keyboard. Error dialogs go to the boot log, a system notification and the launcher.

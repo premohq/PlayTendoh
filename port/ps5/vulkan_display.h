@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: Vulkan on the PS5's RADV, for Cemu's renderer.
 //
 // The driver (Mesa's RADV with a PS5 winsys, PS5_Mesa) is linked into the title, so its

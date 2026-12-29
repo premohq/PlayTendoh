@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the 3DS's cameras on a PS5, which has none to lend: both see a picture, the newest in
 // azahar/camera (a PNG or JPEG, put there by FTP or sent from a phone with the remote touch screen's
 // files page), fitted into the frame on white, so a game's QR code reader can read it: Pokemon's QR

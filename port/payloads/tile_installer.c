@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: puts the home screen tiles the app made into /data/homebrew (app/forwarders.h).
 //
 // /data/homebrew is root's: without a HEN the app's sandbox can read it but not make folders in it.

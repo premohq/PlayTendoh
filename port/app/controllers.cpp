@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: Cemu's controller settings for the launcher (emulator.h).
 //
 // Each player has an emulated controller (GamePad, Pro Controller, Classic Controller, Wii Remote)

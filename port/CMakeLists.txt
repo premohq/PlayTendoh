@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 # PS5-ECAM: the port's host code, added to Cemu's tree by its CEMU_PS5 option (src/CMakeLists.txt):
 # the console layer (ps5/), Cemu's start-up and graphic packs (app/), Azahar's side (azahar/) with its
 # DS games (melonds/), and the launcher (frontend/shell/), drawn on the GPU with the UI kit (ui/).

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the launcher's music as the sound thread plays it (frontend/sound.cpp): its own piece,
 // or the player's MP3 and WAV files from /data/playtendeux/music. A file is
 // read as it plays, a few thousand frames at a time, and resampled to 48 kHz; nothing of it is held

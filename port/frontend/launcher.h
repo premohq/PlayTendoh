@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what the launcher (shell.h) and main_ps5.cpp share: the system sides, what the launcher
 // shows of their state, and the game it returns.
 

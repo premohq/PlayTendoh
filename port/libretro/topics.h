@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: what a libretro core's option is about, so Settings and the in-game menu can put a core's
 // picture options with the picture's and its sound options with the sound's, and leave under Emulator only
 // what is the emulated console's. Cores name their options as they like and few group them, so this goes

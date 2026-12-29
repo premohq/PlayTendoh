@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the remote touch screen's second page, /files (stream.h, SetUploadFolders): files from
 // a phone or a computer, sent straight into the app's folders. Where they go (/folders), the files
 // to send, and each one's progress as it goes up (PUT /upload), one after another.

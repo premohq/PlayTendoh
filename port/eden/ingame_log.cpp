@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the port's log (ps5/log.h) in Eden's program, for the Switch side's loading screen and in-game
 // menu (ingame.h): its lines go to Eden's own output, which its log keeps, never to the app's boot log.
 #include "../ps5/log.h"

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: a DualSense as a Cemu controller.
 //
 // Buttons are numbered as below; the sticks are the axis (left) and rotation (right), and the

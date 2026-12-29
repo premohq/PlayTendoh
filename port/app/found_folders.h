@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the folders Playtendeux found a system's games in by itself (app/discovery.h), which its
 // library looks through beside its own games folder: games are played where they are, nothing is moved.
 // Set by the launcher (ps5settings::ApplyFound) only for a side whose games folder is still its own one: a

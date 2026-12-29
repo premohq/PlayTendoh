@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Mods: what the player put beside a game, in the layout Eden's patch manager reads and mod
 // archives come in. In the game's own folder in roms/ (issue 168):
 //

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what the launcher (shell/) does besides drawing: the folder
 // browser's listing (with sceKernelGetdents, as ProsperoEden's does) and the drives, what a folder
 // holds for each side, copying the logs to USB, clearing the shader caches, the Artic Base address, a

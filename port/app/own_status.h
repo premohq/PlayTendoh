@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a path's own status, a link's rather than its target's (std::filesystem::symlink_status),
 // where lstat is refused. ShadowMountPlus 1.7 mounts /data into an app without a HEN with lstat refused
 // (EPERM) and stat answered: there, stat's, as nothing on /data is a link (app/system_layout.h's Status,

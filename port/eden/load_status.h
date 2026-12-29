@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Why Eden could not load a game, from the words its program fails with (ProsperoEdenX's
 // headless/main.cpp): "Loader status N. Check this ROM, its keys and firmware; see stderr.log.", N
 // being Eden's Core::SystemResultStatus. A loader's own failure is ErrorLoader (7) plus its

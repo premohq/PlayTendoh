@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: what the launcher asks of the parts not ported yet (docs/DESKTOP.md's
 // checklist), answered as an app without them: no Wii U games (Cemu), nothing downloaded (the update,
 // box art, cheats, packs: the console's fetches use its own curl), no network shares, no remote screen,

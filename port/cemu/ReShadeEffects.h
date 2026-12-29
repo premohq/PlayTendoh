@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: ReShade's effects as far as the CPU takes them. ReShade's own compiler (.deps/reshade,
 // BSD-3-Clause) turns the .fx files a preset uses into SPIR-V, one module per entry point; this
 // finds the files, reads the preset (ReShade's ReShadePreset.ini, as the PC writes it), fills the

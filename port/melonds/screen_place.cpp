@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: where the DS's screens go on the TV (screens.h, Place), apart from the Vulkan that draws them
 // there, so tools/tests/test-screens.sh can check it on a PC.
 #include "screens.h"

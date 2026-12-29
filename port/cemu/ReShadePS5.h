@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: ReShade on the Wii U side's picture. The preset and effects a PC's ReShade uses
 // (ReShadeEffects.h: /data/cemu/reshade, ReShadePreset.ini or presets/<title ID>.ini, Shaders/ and
 // Textures/) run on the TV's picture each frame (ReShadeRuntime.h), once Cemu has drawn it into the

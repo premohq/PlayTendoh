@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the remote touch screen in the in-game menus (#38, from
 // dolphin78's idea and prototype), the Wii U's (ingame.cpp) and the 3DS's and DS's (ingame3ds.cpp).
 // A row, On or Off, the same setting as the launcher's page; while it is on and focused, a card beside

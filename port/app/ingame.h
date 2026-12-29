@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: what the port shows and decides over a running game (ingame.cpp):
 //   - its loading screen (loading_screen.h, every side's), in place of Cemu's shader cache screen;
 //   - its menu (touchpad + Options), a panel down the left (side_menu.h) with the game's box art,

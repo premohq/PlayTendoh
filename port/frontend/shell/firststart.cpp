@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the first start's setup, one question a screen (6.0). The language, what makes it easier to
 // see, the layout, where A is and the reports, each its own step with a few cards to choose from; meanwhile
 // Playtendeux looks for the player's games and files everywhere they might be (discover.cpp). Then, while the

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the controllers other than the pad that some games on the libretro sides were made for, and
 // which one a game gets (the in-game Buttons page's Controller row): Arkanoid's paddle and the Zapper on
 // the NES, the Power Pad, the SNES Mouse (Mario Paint) and the Super Scope. The DualSense stands in for

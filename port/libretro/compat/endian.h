@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: glibc's <endian.h> for the libretro cores (tools/build-libretro.py puts this folder first):
 // the PS5's C library is FreeBSD's, whose byte order is in <sys/endian.h> with other names.
 #pragma once

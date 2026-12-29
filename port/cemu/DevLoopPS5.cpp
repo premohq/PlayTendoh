@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 #include "DevLoopPS5.h"
 #include "FrameGenPS5.h"
 #include "ReShadePS5.h"

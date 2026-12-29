@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: whether this build is a pre-release, and its watermark's words (prerelease.h).
 
 #include "prerelease.h"

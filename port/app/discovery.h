@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: finding a player's games and files wherever they put them (6.0). A look goes through the
 // folders it is given (the USB drives and extended storage, /data/homebrew, /data and its folders, the drop
 // folder), a bounded number of entries and folders deep, on a thread of its own, and says:

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the in-game menus' Buttons category (side_menu.h): which DualSense button presses each of the
 // game's buttons, changed without leaving the game, as Customize Buttons does in Porpoise's menu on the
 // GameCube and Wii sides (Phononenom's sheet) and Settings > Controls > Buttons does in the launcher. A row

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the remote touch screen's WebSockets (stream.h), from dolphin78's prototype (#38).
 #pragma once
 #include <chrono>

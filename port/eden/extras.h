@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // ECAM's pre-launch controls for features already in the pinned standalone Eden.
 #pragma once
 #include <cstdint>

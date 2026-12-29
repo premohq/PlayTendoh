@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the cores the registry names (ps5retro::kSystems' core), by the entry points
 // tools/build-libretro.py gives them. Each is a weak reference: a core this build does not link is
 // null, and Find leaves it out, so the app links with any of them or none (hidden: resolved to null

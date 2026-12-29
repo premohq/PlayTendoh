@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5Cemu: the console functions the port calls. All are exported by libkernel, libSceVideoOut,
 // libSceAudioOut, libScePad, libSceUserService and libSceSystemService; the payload SDK's stub
 // libraries name them, and the title converter imports them by NID.

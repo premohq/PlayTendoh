@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on a PC or a Mac (docs/DESKTOP.md): what port/desktop's files share. The app's code talks
 // to the console through port/ps5's calls and a few of the PS5's own (sceAudioOut*, scePad*,
 // sceKernel*); on the desktop each is answered here, with SDL3, and the code above is the same as the

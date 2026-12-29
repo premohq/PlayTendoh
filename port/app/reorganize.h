@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: an install from before given a folder for each system, and put back (the prompt at start,
 // Settings > Game files > A folder for each system).
 //

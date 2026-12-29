@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: a real Wii Remote for Cemu's own Wii Remote code (input/api/Wiimote), through a
 // Mayflash DolphinBar in its Wii Remote mode, as Cemu's HidapiWiimote has one on a PC. The PS5 has
 // no hidapi in a title; the hid_* calls here are Project Porpoise's, over the console's USB nodes

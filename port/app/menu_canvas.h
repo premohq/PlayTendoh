@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the in-game menus' look, the Wii U's (ingame.cpp), the 3DS's (ingame3ds.cpp) and the Switch's
 // (port/eden/ingame.cpp): the launcher's, drawn with ImGui on the launcher's 1920x1080 layout scaled to
 // the screen. Its colours are the launcher's tokens (port/ui/tokens.json) as the launcher's theme set

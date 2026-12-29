@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: What's new, once a version, before anything else: after an update (a first start has its
 // setup instead, firststart.cpp), what the version brings, a card each, as its release notes'
 // highlights say it. Cross or Circle goes on to what was next: the Setup check, the update's new

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux 6.0: one folder for everything, by kind and then by console (app/system_layout.h's folders.txt
 // says where each part is; ps5paths answers from it):
 //

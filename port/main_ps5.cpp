@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the entry point (Cemu's src/main.cpp on the desktop).
 //
 //  1. out of the sandbox: /data, and JIT memory for the recompilers (ps5/privilege.h);

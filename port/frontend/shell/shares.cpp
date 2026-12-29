@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: Network shares, Settings > Game files' page for the SMB and NFS
 // shares app/netfs.cpp reads games from. The page lists them; Cross opens a share's sheet (or a new one's):
 // the computers on the PS5's network that share files, looked for as it opens, the type, the computer, the

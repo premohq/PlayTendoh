@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: drawing on the GPU. A Vulkan device of the
 // kit's own on the driver the app links, presenting to VideoOut's display surface at 3840 x 2160, or
 // rendering into an image read back each frame (the PC preview). Everything is one instanced pipeline:

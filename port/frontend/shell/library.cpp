@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the Library, where every side opens, the launcher's one layout (Meyer Oscar's, 6.11).
 // Recently played first: the side's games by when they were last played, a row of their box art under
 // Today, This week and Earlier, the focused one's name, play time, when it was played and its update

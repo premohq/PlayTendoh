@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the Timeline, a museum of the library (6.0). It is a stop of its own in the console lists, after
 // the last console (the Classic carousel's, Orbit's dial), whose card opens it. Every console's games on one
 // shelf, oldest console to newest, each game drawn as what it came on, in that thing's true shape: GameTDB's

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: a game's own tile on the PS5's home screen, in the open
 // PS5 Forwarder Format (github.com/heydemoura/ps5-forwarder-format, its psfwd library, GPL-3.0): a
 // folder in /data/homebrew holding the format's tile program, whose forwarder.json asks the format's

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux: the pictures Orbit puts behind the game in focus. First a game's own moment, the picture
 // each save state leaves beside its file (<state file>.png: what you were doing when you saved); then a
 // screenshot of the game from libretro's thumbnails (thumbnails.libretro.com), which have the Wii U, the

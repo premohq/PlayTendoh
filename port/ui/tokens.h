@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Written by tools/render-tokens.py from port/ui/tokens.json: the UI's colours, sizes, type and
 // motion. Colours are RGBA, R in the lowest byte; the launcher's theme
 // (ui/theme.h) sets the colours it draws with, which start as tokens.json's.

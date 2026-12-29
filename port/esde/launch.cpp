@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: ES-DE started from the launcher, and a game it started handed back to it (esde.h, handoff.h).
 #include "esde.h"
 #include "handoff.h"

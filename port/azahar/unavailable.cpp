@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: azahar.h for a build without Azahar's core. The launcher's 3DS side works (its
 // library, settings and controls), and a game says why it cannot start.
 

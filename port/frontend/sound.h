@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the launcher's sound: its music, looping under every screen, and its menu's sounds as
 // the cursor moves and choices are made. Both are PS5-ECAM's own, synthesised by
 // tools/render-sounds.py into assets/ui/sounds; the music is in the spirit of a Nintendo console's

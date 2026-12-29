@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the launcher's cheats (app/cheats.h): Fetch cheats automatically, every game in the library looked
 // for as the launcher starts; a game's Cheats page in its settings, Get cheats first, then each cheat on or off
 // (the libretro sides', the 3DS's and the DS's: the Switch's and Porpoise's own pages have their lists, Get

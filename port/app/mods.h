@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: Wii U mods from a USB drive (docs/MODS.md). A Cemu mod is a graphic pack: a rules.txt
 // beside the folders whose files take the game's place (content/, aoc/, code/) and its patches and
 // shaders, which Cemu finds anywhere in graphicPacks/ (GraphicPack2::LoadAll). The mods in a drive's

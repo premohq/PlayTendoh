@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux on the desktop: the launcher's Host (port/frontend/shell.h), host_ps5.cpp's on the console.
 // It draws in the app's window through the system's Vulkan driver, at the window's size in pixels, from
 // the app's assets/ui, with the system's own fonts for the scripts Lexend lacks; each frame it takes the

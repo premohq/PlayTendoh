@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: what a Switch game file (.nsp or .xci) is, read with the player's own keys (prod.keys and
 // title.keys in Eden's keys/) as Eden reads it: its title ID, whether it is a game, an update or DLC,
 // its own name and its icon, for the Switch side's library (#64, #67). Without this the launcher had

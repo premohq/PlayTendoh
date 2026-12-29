@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM's UI kit: the DualSense as actions. Any connected
 // controller drives the UI; the left stick moves as the D-pad does; the directions, the shoulders
 // and the triggers repeat while held (400 ms, then every 90 ms on a steady beat, as the classic launcher's), and a

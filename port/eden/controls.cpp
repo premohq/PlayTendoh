@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the Switch side's buttons and system language, as Eden takes them (eden.h)
 #include "eden.h"
 #include "../app/lang.h"

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the 3DS's cameras (camera.cpp): a picture from azahar/camera, which both see.
 #pragma once
 

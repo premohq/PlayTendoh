@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Switch package names accepted by the shared Switch and Switch 2 library scanner.
 #pragma once
 

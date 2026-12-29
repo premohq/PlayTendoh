@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the in-game menus, the Wii U's (ingame.cpp), the 3DS's, the DS's and the libretro systems'
 // (ingame3ds.cpp) and the Switch's (port/eden/ingame.cpp). What is in them and what the controller does is the
 // same everywhere: the game, its quick actions, then the list. A row is a setting, an action, or a category that
