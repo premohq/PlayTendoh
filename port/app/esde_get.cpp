@@ -8,6 +8,7 @@
 #include "../ps5/curl_socket.h"
 #include "../ps5/log.h"
 #include "../ps5/net.h"
+#include "../platform/platform.h"
 
 #include <curl/curl.h>
 #include <rapidjson/document.h>
@@ -17,8 +18,6 @@
 #include <fstream>
 #include <mutex>
 #include <thread>
-
-extern "C" int sceNetInit(void);
 
 namespace fs = std::filesystem;
 
@@ -282,7 +281,7 @@ namespace ps5esdeget
 			{
 				~Running() { s_running = false; }
 			} running;
-			sceNetInit();
+			platform::NetworkStart();
 			curl_global_init(CURL_GLOBAL_DEFAULT);
 			curl_slist* resolve = nullptr;
 			for (const char* host : kHosts)

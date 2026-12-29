@@ -343,6 +343,7 @@ namespace ps5shell
 			if (item.Bottom() < top || item.y > bottom)
 				continue;
 			const bool chosen = i == index;
+			Target(item, kRadiusCard, chosen, std::function<void()>(), chosen ? Button::Cross : i > index ? Button::Down : Button::Up, chosen ? 1 : std::abs(i - index));
 			if (chosen)
 			{
 				canvas.Rect(item, kRadiusCard, ui::SetAlpha(Accent(), light ? 0.16f : 0.24f));
@@ -457,6 +458,8 @@ namespace ps5shell
 				continue;
 			const float away = std::fabs(cx - kCatX) / kCatStep, near = std::clamp(1 - away, 0.0f, 1.0f);
 			const float size = 44 + 36 * near;
+			if (i != page && !sub && !open)
+				Target({cx - kCatStep * 0.45f, kCatY - 44, kCatStep * 0.9f, 88}, 20, false, [this] { m_onBar = false; }, i > page ? Button::Right : Button::Left, std::abs(i - page));
 			if (near > 0.01f && !contrast)
 				canvas.RadialGradient({cx - 90, kCatY - 90, 180, 180}, 0, ui::SetAlpha(accent, (light ? 0.30f : 0.45f) * near), ui::SetAlpha(accent, 0), cx,
 					kCatY, 90, 90);
@@ -549,6 +552,8 @@ namespace ps5shell
 				continue;
 			canvas.PushAlpha(alpha);
 			const bool focus = i == m_settingRow;
+			if (alpha > 0.3f)
+				Target({kCatX - 56, y, kColumnRight - (kCatX - 56), RowTop(d + 1, grow) - y}, 24, focus, [this, i] { m_onBar = m_acrossOpen = false, m_settingRow = i; });
 			// its label, its value under it, and (the focus) its line of help: the glyph beside the first two
 			const ui::TextBlock label = m_fonts.Layout(focus ? focusStyle : labelStyle, row.label, kColumnRight - 24 - kTextX, 1);
 			const std::string value = ValueOf(row);

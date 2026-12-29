@@ -307,13 +307,33 @@
     },
     {
       "name": "sdl3",
-      "about": "SDL 3.4.22 (zlib), from libsdl-org's own repository: the desktop build's window, Vulkan surface, gamepads, keyboard and sound (docs/DESKTOP.md, port/desktop). Fetched for it alone (for: desktop)",
+      "about": "SDL 3.4.22 (zlib), from libsdl-org's own repository: the desktop build's window, Vulkan surface, gamepads, keyboard and sound (docs/DESKTOP.md, pc/src). Fetched for it alone (for: desktop)",
       "for": "desktop",
       "kind": "git",
       "url": "https://github.com/libsdl-org/SDL.git",
       "commit": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
       "path": ".deps/SDL3",
       "creates": ".deps/SDL3/include/SDL3/SDL.h"
+    },
+    {
+      "name": "filesystem",
+      "about": "gulrak's filesystem 1.5.16 (MIT, header-only): std::filesystem for the PC app on Windows, with UTF-8 paths and '/' as the consoles and Linux have them (pc/compat/windows/filesystem). Fetched for it alone (for: desktop)",
+      "for": "desktop",
+      "kind": "files",
+      "dest": ".deps/filesystem",
+      "creates": ".deps/filesystem/filesystem.hpp",
+      "files": [
+        {
+          "name": "filesystem.hpp",
+          "url": "https://raw.githubusercontent.com/gulrak/filesystem/c306390e0d5670e3d832e7798d27e99e41668a9b/include/ghc/filesystem.hpp",
+          "sha256": "b7a1c642416cbe10cf5c826ec59c65e2618e8a95d2507b08330dc5348a516757"
+        },
+        {
+          "name": "LICENSE",
+          "url": "https://raw.githubusercontent.com/gulrak/filesystem/c306390e0d5670e3d832e7798d27e99e41668a9b/LICENSE",
+          "sha256": "1b265537c97cfb422ffb52492c96979943f54fab8746a6dd38d8329953d487cc"
+        }
+      ]
     },
     {
       "name": "libounce",

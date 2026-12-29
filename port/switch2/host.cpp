@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2: the launcher's Host (port/frontend/shell.h), host_ps5.cpp's on the console
-// and port/desktop/host.cpp's on a computer. It draws on the console's window through OunceVK
+// and pc/src/host.cpp's on a computer. It draws on the console's window through OunceVK
 // (window.cpp), at 1920 x 1080, from the app's assets/ui in its RomFS; each frame it takes the console's
 // messages, and when the console asks the app to end (HOME's close, a game started from the launcher), it
 // ends (what the launcher keeps is saved as it changes).

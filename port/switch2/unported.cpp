@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2: what the launcher asks of the parts not ported yet (docs/SWITCH2.md's
-// checklist), answered as port/desktop/unported.cpp answers them on a computer: no Wii U games (Cemu),
+// checklist), answered as pc/src/unported.cpp answers them on a computer: no Wii U games (Cemu),
 // nothing downloaded (the update, box art, cheats, packs: the console's fetches use its own curl), no
 // network shares, no remote screen, no home screen tiles. Each goes from here as its part is ported;
 // none makes anything up.

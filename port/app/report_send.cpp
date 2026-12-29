@@ -12,6 +12,7 @@
 #include "../ps5/curl_socket.h"
 #include "../ps5/log.h"
 #include "../ps5/net.h"
+#include "../platform/platform.h"
 
 #include <curl/curl.h>
 
@@ -20,8 +21,6 @@
 #include <ctime>
 #include <string>
 #include <thread>
-
-extern "C" int sceNetInit(void);
 
 namespace ps5reports
 {
@@ -94,7 +93,7 @@ namespace ps5reports
 			const std::vector<std::string> pending = Pending(std::time(nullptr));
 			if (pending.empty())
 				return;
-			sceNetInit();
+			platform::NetworkStart();
 			curl_global_init(CURL_GLOBAL_DEFAULT);
 			curl_slist* resolve = ps5net::AddResolve(nullptr, Host(Url()), 443);
 			if (!resolve)

@@ -8,6 +8,7 @@
 #include "lang.h"
 #include "paths.h"
 #include "../ps5/log.h"
+#include "../platform/platform.h"
 
 #include <algorithm>
 #include <atomic>
@@ -17,8 +18,6 @@
 #include <mutex>
 #include <set>
 #include <unordered_map>
-
-extern "C" int32_t sceSystemServiceParamGetInt(int32_t paramId, int32_t* value);
 
 namespace ps5lang
 {
@@ -100,6 +99,9 @@ namespace ps5lang
 			std::vector<std::string> forms; // the translation, or its plural forms
 			bool plural = false;
 			bool menu = false;
+			std::vector<std::vector<std::string>> named; // the forms as each kind of controller names its buttons
+
+			const std::string& Form(size_t index) const;
 		};
 
 		struct Table
@@ -128,6 +130,15 @@ namespace ps5lang
 		std::atomic<int> s_switch{0};	// and as SwitchLanguage does
 		std::string s_folder;
 		MenuFont s_menuFont;
+		std::vector<std::vector<std::pair<std::string, std::string>>> s_buttonNames; // SetButtonNames
+		std::atomic<size_t> s_buttons{0};
+
+		const std::string& Entry::Form(size_t index) const
+		{
+			static const std::string kNone;
+			const std::vector<std::string>& all = named.empty() ? forms : named[std::min<size_t>(s_buttons, named.size() - 1)];
+			return index < all.size() ? all[index] : kNone;
+		}
 
 		std::string Key(const char* context, std::string_view english)
 		{
@@ -255,6 +266,40 @@ namespace ps5lang
 			return true;
 		}
 
+		// a platform's own words over a table's (SetButtonNames says how they name the controller's buttons)
+		void Overlay(const std::string& folder, const std::string& code, Table& table)
+		{
+			Table words;
+			if (s_buttonNames.empty() || !Parse(folder + "/platform/" + code + ".po", words))
+				return;
+			for (auto& [key, entry] : words.entries)
+			{
+				const bool names = std::any_of(entry.forms.begin(), entry.forms.end(), [](const std::string& form) { return form.find('[') != std::string::npos; });
+				for (const auto& set : s_buttonNames)
+				{
+					if (!names)
+						break;
+					std::vector<std::string> forms = entry.forms;
+					for (std::string& form : forms)
+						for (const auto& [button, name] : set)
+						{
+							std::string shown = name;
+							if (name[0] == '@')
+							{
+								const Entry* own = table.Find(Key("button", name.substr(1)));
+								shown = own && !own->forms.empty() && !own->forms[0].empty() ? own->forms[0] : name.substr(1);
+							}
+							for (size_t at = 0; (at = form.find(button, at)) != std::string::npos; at += shown.size())
+								form.replace(at, button.size(), shown);
+						}
+					entry.named.push_back(std::move(forms));
+				}
+				const auto before = table.entries.find(key);
+				entry.menu |= before != table.entries.end() && before->second.menu;
+				table.entries[key] = std::move(entry);
+			}
+		}
+
 		const Table* Read(const std::string& code)
 		{
 			for (const auto& table : s_tables)
@@ -263,13 +308,19 @@ namespace ps5lang
 			auto table = std::make_unique<Table>();
 			table->code = code;
 			const std::string folder = s_folder.empty() ? ps5paths::Assets() + "/lang" : s_folder;
-			if (!Parse(folder + "/" + code + ".po", *table))
+			if (!Parse(folder + "/" + code + ".po", *table) && code != kSource)
 			{
 				ps5log::Line("[lang] no table for {} in {}", code, folder);
 				return nullptr;
 			}
 			if (const char* parent = Parent(code))
 				table->parent = Read(parent);
+			// the platform's words: the English ones where this language has none yet, then its parent's and its own
+			Overlay(folder, kSource, *table);
+			if (const char* parent = Parent(code))
+				Overlay(folder, parent, *table);
+			if (code != kSource)
+				Overlay(folder, code, *table);
 			ps5log::Line("[lang] {}: {} strings", code, table->entries.size());
 			s_tables.push_back(std::move(table));
 			return s_tables.back().get();
@@ -291,8 +342,7 @@ namespace ps5lang
 
 	std::string SystemLanguage()
 	{
-		int32_t value = -1;
-		if (sceSystemServiceParamGetInt(1, &value) == 0) // SCE_SYSTEM_SERVICE_PARAM_ID_LANG
+		if (const int32_t value = platform::SystemLanguage(); value >= 0)
 			for (const Language& language : kLanguages)
 				if (language.system == value)
 					return language.code;
@@ -345,7 +395,8 @@ namespace ps5lang
 		s_code = code;
 		if (code == kSource)
 		{
-			s_current = nullptr;
+			const Table* table = s_buttonNames.empty() ? nullptr : Read(code); // nothing in it but a platform's words
+			s_current = table && !table->entries.empty() ? table : nullptr;
 			s_nintendo = Nintendo(s_code);
 			s_switch = Switch(s_code);
 			ps5log::Line("[lang] {}: the English the app is written in", code);
@@ -358,6 +409,16 @@ namespace ps5lang
 		s_nintendo = Nintendo(s_code);
 		s_switch = Switch(s_code);
 		return table != nullptr;
+	}
+
+	void SetButtonNames(std::vector<std::vector<std::pair<std::string, std::string>>> names)
+	{
+		s_buttonNames = std::move(names);
+	}
+
+	void SetButtons(int set)
+	{
+		s_buttons = (size_t)std::max(set, 0);
 	}
 
 	void SetFolder(std::string folder)
@@ -391,7 +452,7 @@ namespace ps5lang
 		if (!table || !english || !*english)
 			return english;
 		const Entry* entry = table->Find(english);
-		return entry && !entry->forms.empty() && !entry->forms[0].empty() ? entry->forms[0].c_str() : english;
+		return entry && !entry->Form(0).empty() ? entry->Form(0).c_str() : english;
 	}
 
 	std::string Tr(const std::string& english)
@@ -400,7 +461,7 @@ namespace ps5lang
 		if (!table || english.empty())
 			return english;
 		const Entry* entry = table->Find(english);
-		return entry && !entry->forms.empty() && !entry->forms[0].empty() ? entry->forms[0] : english;
+		return entry && !entry->Form(0).empty() ? entry->Form(0) : english;
 	}
 
 	const char* TrC(const char* context, const char* english)
@@ -409,7 +470,7 @@ namespace ps5lang
 		if (!table || !english || !*english)
 			return english;
 		const Entry* entry = table->Find(Key(context, english));
-		return entry && !entry->forms.empty() && !entry->forms[0].empty() ? entry->forms[0].c_str() : english;
+		return entry && !entry->Form(0).empty() ? entry->Form(0).c_str() : english;
 	}
 
 	std::string TrC(const char* context, const std::string& english)
@@ -418,7 +479,7 @@ namespace ps5lang
 		if (!table || english.empty())
 			return english;
 		const Entry* entry = table->Find(Key(context, english));
-		return entry && !entry->forms.empty() && !entry->forms[0].empty() ? entry->forms[0] : english;
+		return entry && !entry->Form(0).empty() ? entry->Form(0) : english;
 	}
 
 	namespace detail
@@ -430,8 +491,8 @@ namespace ps5lang
 				if (const Entry* entry = table->Find(Key(context, one)); entry && entry->plural)
 				{
 					const size_t index = (size_t)PluralIndex(table->code, count);
-					if (index < entry->forms.size() && !entry->forms[index].empty())
-						return entry->forms[index].c_str();
+					if (const std::string& form = entry->Form(index); !form.empty())
+						return form.c_str();
 				}
 			return count == 1 ? one : other;
 		}

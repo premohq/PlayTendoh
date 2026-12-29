@@ -33,7 +33,7 @@
 #include "../../app/esde_get.h"
 #include "../../esde/esde.h"
 #include "../../melonds/library.h"
-#include "../../ps5/kernel.h"
+#include "../../platform/platform.h"
 #include "../../ps5/log.h"
 #include "../../ps5/notify.h"
 #include "../../ps5/pad.h"
@@ -481,6 +481,10 @@ namespace ps5shell
 			ps5pad::Rescan(); // controllers joining or leaving, about every two seconds
 
 		ui::Actions actions = m_input.Poll(m_now);
+#ifdef PLAYTENDEUX_DESKTOP
+		if (!m_capture.active)
+			PointerUpdate(actions);
+#endif
 		// the screensaver, for OLED screens: the launcher dims after kIdleSeconds with no button pressed,
 		// and the press that wakes it does nothing else
 		constexpr double kIdleSeconds = 300;
@@ -601,7 +605,7 @@ namespace ps5shell
 		// the PS5's splash goes once the launcher is drawn
 		if (!m_splashHidden)
 		{
-			sceSystemServiceHideSplashScreen();
+			platform::HideSplash();
 			m_splashHidden = true;
 		}
 		// the tour log's line, every 600 frames
@@ -736,6 +740,10 @@ namespace ps5shell
 	{
 		m_drawing = &canvas;
 		m_coversDrawn.clear();
+#ifdef PLAYTENDEUX_DESKTOP
+		m_targets.clear();
+		m_wheelAcross = false;
+#endif
 		const bool overlay = m_picker.open || m_help.open || m_menu.open || m_keyboard.open || m_update.open || UnpackShown() || m_reorganize.open;
 		if (LaunchShown() < 1) // (nothing of it shows under the launch's picture)
 			DrawScreen(canvas, overlay);
@@ -744,7 +752,14 @@ namespace ps5shell
 		// and a sheet, a picker or the keyboard over it shows the screen under it, blurred
 		if (overlay)
 			GlassBackdrop(canvas, 1);
+#ifdef PLAYTENDEUX_DESKTOP
+		if (overlay)
+			m_targets.clear(); // the screen under it is not to be clicked
+#endif
 		DrawOverlays(canvas);
+#ifdef PLAYTENDEUX_DESKTOP
+		PointerDraw(canvas);
+#endif
 		// a pre-release says so at all times (app/prerelease.h): its words on the scrim in the corner, over
 		// everything, as the in-game layers draw them (ps5menu::DrawWatermark); a release never
 		if (static const std::string words = ps5prerelease::Words(); !words.empty())
@@ -2229,11 +2244,15 @@ namespace ps5shell
 						Focus({left - 16, y, kOpen + kWords + name.width + 16 + 24, h}, h / 2);
 				}
 				canvas.PopAlpha();
+				if (seen > 0.5f)
+					Target({x - 10, y, next - x - 4, h}, h / 2, m_onBar && m_barFocus == which, [this, which] { m_onBar = true, m_barFocus = which; });
 				x = next;
 			}
 			const float turn = std::min(x, end + 12);
 			canvas.Draw(Icon::L1, {turn, y + 12, 36, 32}, Wash(0.45f));
 			canvas.Draw(Icon::R1, {turn + 40, y + 12, 36, 32}, Wash(0.45f));
+			KeyTarget({turn - 2, y + 8, 40, 40}, Button::L1);
+			KeyTarget({turn + 38, y + 8, 40, 40}, Button::R1);
 		}
 
 		if (tabs)
@@ -2248,6 +2267,11 @@ namespace ps5shell
 				canvas.Text(text, x + 26, tab.CentreY() - text.height * 0.5f, selected[i] ? kInk1 : Secondary());
 				if (m_onBar && m_barFocus == i + kSides)
 					Focus(tab, h / 2);
+				Target(tab, h / 2, selected[i], [this, i] {
+					m_onBar = false;
+					if (const ScreenId to = i ? ScreenId::Settings : ScreenId::Library; m_tab != to)
+						ShowTab(to);
+				}, Button::Count);
 				x += tabWidths[i] + 6;
 			}
 		}
@@ -2459,21 +2483,49 @@ namespace ps5shell
 			if (!first)
 				canvas.Rect({x + 15, y + 13, 4, 4}, 2, ui::SetAlpha(ink, 0.35f));
 			first = false;
+			const float hintRight = x;
+			auto target = [&](float left) {
+				const Button press = it->key && std::string_view(it->key) == "R3" ? Button::R3 : it->key ? Button::Count :
+					it->icon == Icon::Cross	   ? Button::Cross :
+					it->icon == Icon::Circle   ? Button::Circle :
+					it->icon == Icon::Square   ? Button::Square :
+					it->icon == Icon::Triangle ? Button::Triangle :
+					it->icon == Icon::Options  ? Button::Options :
+					it->icon == Icon::Touchpad ? Button::Touchpad :
+					it->icon == Icon::L1	   ? Button::L1 :
+					it->icon == Icon::R1	   ? Button::R1 :
+					it->icon == Icon::L2	   ? Button::L2 :
+					it->icon == Icon::R2	   ? (m_tab == ScreenId::Settings && m_screen == ScreenId::Settings ? Button::L2 : Button::R2) :
+												 Button::Count;
+				if (press != Button::Count)
+					KeyTarget({left - 12, y - 8, hintRight - left + 24, 46}, press);
+			};
 			const ui::TextBlock text = m_fonts.Layout(style, it->text);
 			x -= text.width;
 			canvas.Text(text, x, y + 15 - text.height * 0.5f, ink);
 			x -= 10;
 			// a computer's pad or keyboard: its own names for the face buttons and Options (ps5pad::LabelOf)
-			const uint32_t bit = it->key ? 0 : it->icon == Icon::Cross ? ps5pad::kCross : it->icon == Icon::Circle ? ps5pad::kCircle :
+			// the shoulders' and triggers' hints are both of theirs
+			uint32_t bits[2] = {it->key ? 0 : it->icon == Icon::Cross ? ps5pad::kCross : it->icon == Icon::Circle ? ps5pad::kCircle :
 				it->icon == Icon::Square ? ps5pad::kSquare : it->icon == Icon::Triangle ? ps5pad::kTriangle :
-				it->icon == Icon::Options ? ps5pad::kOptions : 0;
-			if (const char* label = bit ? ps5pad::LabelOf(bit) : ""; *label)
+				it->icon == Icon::Options ? ps5pad::kOptions : it->icon == Icon::Touchpad ? ps5pad::kTouchPad : it->icon == Icon::L1 ? ps5pad::kL1 :
+				it->icon == Icon::L2 ? ps5pad::kL2 : it->icon == Icon::R1 ? ps5pad::kR1 : it->icon == Icon::R2 ? ps5pad::kR2 : 0,
+				it->icon == Icon::R1 ? ps5pad::kL1 : it->icon == Icon::R2 ? ps5pad::kL2 : 0};
+			if (it->key && std::string_view(it->key) == "R3")
+				bits[0] = ps5pad::kR3;
+			if (bits[0] && *ps5pad::LabelOf(bits[0]))
 			{
-				const ui::TextBlock name = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), label);
-				const float width = std::max(30.0f, name.width + 16);
-				x -= width;
-				canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(ink, 0.22f));
-				canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, ink);
+				for (const uint32_t bit : bits)
+				{
+					if (!bit || (bit == bits[1] && it->key))
+						continue;
+					const ui::TextBlock name = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), ps5pad::LabelOf(bit));
+					const float width = std::max(30.0f, name.width + 16);
+					x -= width + (bit == bits[1] ? 6 : 0);
+					canvas.Rect({x, y, width, 30}, 15, ui::SetAlpha(ink, 0.22f));
+					canvas.Text(name, x + (width - name.width) * 0.5f, y + 15 - name.height * 0.5f, ink);
+				}
+				target(x);
 				x -= 34; // the same gap to the next hint as an icon's
 				continue;
 			}
@@ -2494,8 +2546,10 @@ namespace ps5shell
 					canvas.Draw(it->icon == Icon::R1 ? Icon::L1 : Icon::L2, {x, y, 30, 30}, ink);
 				}
 			}
+			target(x);
 			x -= 34;
 		}
+		m_hintsLeft = x + 34;
 	}
 
 	// -- the backdrop (7.4): the focused game's colours and picture, the side's motif, grain ----------
@@ -3416,6 +3470,7 @@ namespace ps5shell
 				const bool focused = i == m_picker.selected;
 				if (focused)
 					canvas.Rect(row, 14, Surface2());
+				Target(row, 14, focused, [this, i] { m_picker.selected = i; });
 				// the option, and on the one in use a check and "In use" (at most 160 wide) after it
 				float labelWidth = row.w - 180;
 				if (i == m_picker.active)
@@ -3473,6 +3528,7 @@ namespace ps5shell
 				const bool focused = i == m_menu.selected;
 				if (focused)
 					canvas.Rect(row, 14, Surface2());
+				Target(row, 14, focused, [this, i] { m_menu.selected = i; });
 				const auto icon = kIcons.find(m_menu.items[i].first);
 				canvas.Draw(icon != kIcons.end() ? icon->second : Icon::More, {row.x + 18, row.CentreY() - 14, 28, 28}, focused ? kText : Secondary());
 				canvas.Text(Style(kBodyStyle), row.x + 62, row.CentreY() - 19, m_menu.items[i].second, focused ? kText : Secondary());
@@ -3536,6 +3592,7 @@ namespace ps5shell
 					const bool focused = m_keyboard.row == row && m_keyboard.column == k;
 					const bool lit = last && k == 0 && m_keyboard.shift; // Shift held on
 					canvas.Rect(key, 12, focused ? kText : lit ? Accent() : Surface2());
+					Target(key, 12, focused, [this, row, k] { m_keyboard.row = row, m_keyboard.column = k; });
 					// tr: the on-screen keyboard's keys
 					const std::string label = !last ? ps5keyboard::Label(page.rows[row][k], m_keyboard.shift) :
 						k == 0 ? std::string(m_keyboard.shift ? Tr("Shift: on") : Tr("Shift")) : k == 1 ? Tr("Space") : k == 2 ? Tr("Delete") : Tr("Done");
@@ -3621,6 +3678,7 @@ namespace ps5shell
 			for (int i = 0; i < (int)choices.size(); i++)
 			{
 				const Box b = PillButton(canvas, x, sheet.Bottom() - 48 - 72, choices[i], i == 0, i == m_update.choice);
+				Target(b, b.h / 2, i == m_update.choice, [this, i] { m_update.choice = i; });
 				x += b.w + 20;
 			}
 			DrawFocusRing(canvas);
@@ -3662,6 +3720,7 @@ namespace ps5shell
 			for (int i = 0; i < (int)choices.size(); i++)
 			{
 				const Box b = PillButton(canvas, x, sheet.Bottom() - 48 - 72, choices[i], i == 0, i == m_reorganize.choice);
+				Target(b, b.h / 2, i == m_reorganize.choice, [this, i] { m_reorganize.choice = i; });
 				x += b.w + 20;
 			}
 			DrawFocusRing(canvas);

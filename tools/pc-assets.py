@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The desktop app's assets (docs/DESKTOP.md), as tools/package.sh lays out the console's:
 
-    desktop-assets.py APP_FOLDER
+    pc-assets.py APP_FOLDER [WORDS_FOLDER]
 
-writes APP_FOLDER/assets: ui/ (the launcher's font, its marks and wordmark, its sounds, the sides' tiles),
+WORDS_FOLDER: the platform's own words (pc/lang), into lang/platform. It writes APP_FOLDER/assets: ui/ (the launcher's font, its marks and wordmark, its sounds, the sides' tiles),
 lang/ (the menus' translations), gametdb/ (the games' details), borders/ (the 3DS side's), and
 compatibility.json (how games run, the list's). The desktop build runs it after linking, and its install
 puts the folder in share/playtendeux; the Switch 2's build (switch2/CMakeLists.txt) puts it in its RomFS.
@@ -30,7 +30,7 @@ def files(folder, pattern):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     assets = os.path.join(sys.argv[1], "assets")
     ui = os.path.join(assets, "ui")
@@ -56,6 +56,13 @@ def main():
             continue
         with open(po, encoding="utf-8") as source, open(os.path.join(lang, os.path.basename(po)), "w", encoding="utf-8") as out:
             out.writelines(line for line in source if not (re.match(r"#[^,]", line) or line in ("#\n", "\n")))
+    # the PC's own words over them (pc/lang)
+    if len(sys.argv) == 3:
+        own = os.path.join(lang, "platform")
+        os.makedirs(own, exist_ok=True)
+        for po in files(sys.argv[2], r".*\.po"):
+            with open(po, encoding="utf-8") as source, open(os.path.join(own, os.path.basename(po)), "w", encoding="utf-8") as out:
+                out.writelines(line for line in source if not (re.match(r"#[^,]", line) or line in ("#\n", "\n")))
     copy(files(os.path.join(ROOT, "port", "app", "gametdb"), r".*\.tsv\.gz"), os.path.join(assets, "gametdb"))
     copy(files(os.path.join(ROOT, "port", "azahar", "borders"), r".*\.png"), os.path.join(assets, "borders"))
     subprocess.run([sys.executable, "-B", os.path.join(ROOT, "tools", "compat_feed.py"), "--out", os.path.join(assets, "compatibility.json")],

@@ -10,6 +10,7 @@
 #include "frontend.h"
 #include "microphone.h"
 #include "melonds.h"
+#include "../app/system_layout.h"
 #include "../ps5/log.h"
 
 #include "Platform.h"
@@ -86,7 +87,7 @@ namespace melonDS::Platform
 
 	std::string GetLocalFilePath(const std::string& filename)
 	{
-		if (!filename.empty() && filename[0] == '/')
+		if (ecam_layout::Full(filename))
 			return filename;
 		return ps5melonds::Root() + "/" + filename;
 	}

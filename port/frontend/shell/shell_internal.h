@@ -208,6 +208,7 @@ namespace ps5shell
 		void DrawFestive(Canvas& canvas); // Christmas mode's snow and lights, behind the screen (festive.cpp)
 		void DrawSnowBank(Canvas& canvas); // and what has settled, over it
 		void DrawHat(Canvas& canvas, float x, float y, float size, float tilt); // and a hat, its brim's middle at x, y
+		float m_hintsLeft = 1920; // where the last frame's hints began, for what is said beside them
 		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink = 0); // ink: a ground of the screen's own's
 		void DrawOverlays(Canvas& canvas);
 		std::vector<Hint> Hints() const;
@@ -440,6 +441,76 @@ namespace ps5shell
 		void Slide(Rail& rail, uint64_t list, int index, int total, float left, float right, float gap, const std::function<float(int)>& rest,
 			const std::function<float(int)>& now);
 		static uint64_t FocusKey(std::string_view what, uint64_t salt = 0);
+
+		// -- a computer's mouse (pc/src/pointer.cpp) -------------------------------------------------
+		// What can be clicked says so as it is drawn, whether it has the focus or not: where it is, and how the
+		// focus is put on it. A click does that, then presses Cross, so the mouse does what the pad does and the
+		// screens know of no mouse. Nothing of it is in the consoles' apps
+#ifdef PLAYTENDEUX_DESKTOP
+		static constexpr bool kPointer = true;
+#else
+		static constexpr bool kPointer = false;
+#endif
+		struct PointerTarget
+		{
+			Box box;
+			float radius = 0;
+			bool focused = false;
+			std::function<void()> focus;
+			Button press = Button::Cross; // Count: nothing, the focus there is all
+			int times = 1;
+			bool selects = false;		  // a game: a click puts the focus on it, and one more opens it
+			float fraction = -1;		  // a slider's track: where its knob is, which follows the mouse held
+		};
+		void AddTarget(PointerTarget target);
+		template<typename Focus>
+		void Target(const Box& box, float radius, bool focused, Focus&& focus, Button press = Button::Cross, int times = 1)
+		{
+			if constexpr (kPointer)
+				AddTarget({box, radius, focused, std::forward<Focus>(focus), press, times});
+		}
+		// a button of the controller drawn on the screen, in the hints and on a card
+		void KeyTarget(const Box& box, Button press)
+		{
+			if constexpr (kPointer)
+				AddTarget({box, box.h / 2, false, {}, press});
+		}
+		// a game in the open side's list, by its place there
+		void GameTarget(const Box& box, float radius, int index, bool focused)
+		{
+			if constexpr (kPointer)
+			{
+				PointerTarget target{box, radius, focused, [this, index] {
+										 m_onBar = false;
+										 m_consoleDock = -1;
+										 m_libraryZone = 2;
+										 m_libraryIndex = index;
+										 if (LibraryGame() >= 0)
+											 m_libraryFocusTitle = m_games[LibraryGame()].entry.game.titleId;
+									 }};
+				target.selects = true;
+				AddTarget(std::move(target));
+			}
+		}
+		// the wheel goes along a row of games, where one has the focus, rather than up and down
+		void WheelAcross()
+		{
+#ifdef PLAYTENDEUX_DESKTOP
+			m_wheelAcross = true;
+#endif
+		}
+#ifdef PLAYTENDEUX_DESKTOP
+		void PointerUpdate(ui::Actions& actions);
+		void PointerDraw(Canvas& canvas); // what is under it, lit
+		const PointerTarget* PointerOn() const;
+		std::vector<PointerTarget> m_targets; // this frame's, the ones drawn last on top
+		float m_pointerX = 0, m_pointerY = 0;
+		bool m_pointerHere = false, m_wheelAcross = false;
+		double m_pointerHeld = -1; // since when the button is down on what Cross is held on
+		bool m_pointerSlides = false;
+		float m_slideX = 0, m_slideY = 0;
+		int m_slideWay = 0;
+#endif
 		void Panel(Canvas& canvas, const Box& box, float radius);
 		// 6.0's liquid glass (widgets.cpp): fill, then light caught across its top, a bright edge above and a
 		// shade below, as a lens of glass over what is behind; high contrast: the fill and a plain edge

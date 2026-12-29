@@ -12,7 +12,7 @@
 #include "../eglantine/launch.h"
 #include "../retro/porpoise_settings.h"
 #include "../retro/registry.h"
-#include "../ps5/kernel.h"
+#include "../platform/platform.h"
 #include "../ps5/log.h"
 
 #include <algorithm>
@@ -97,9 +97,9 @@ namespace ps5actions
 	// A folder's entry as a path; an entry that is a path already (a drive's, below) stays one
 	std::string JoinPath(const std::string& folder, const std::string& name)
 	{
-		if (name.starts_with('/'))
+		if (ecam_layout::Full(name))
 			return name;
-		return folder == "/" ? "/" + name : folder + "/" + name;
+		return folder.ends_with('/') ? folder + name : folder + "/" + name; // (/, or a PC's drive, C:/)
 	}
 
 	std::string ConsoleRoot()
@@ -136,6 +136,9 @@ namespace ps5actions
 
 	std::string PlaceName(const std::string& folder)
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return ps5paths::DesktopShown(folder);
+#endif
 		for (const std::string& drive : ConnectedDrives())
 			if (folder == drive || folder.starts_with(drive + "/"))
 			{
@@ -295,13 +298,8 @@ namespace ps5actions
 	std::string DriveName(const std::string& path)
 	{
 #ifdef PLAYTENDEUX_DESKTOP
-		// a computer's disk: its name (a volume's label, a Windows drive's letter)
-		for (const std::string& drive : ps5paths::DesktopDrives())
-			if (path == drive)
-			{
-				const std::string name = std::filesystem::path(drive).filename().string();
-				return name.empty() ? drive : name;
-			}
+		if (!ps5netfs::is_net(path))
+			return ps5paths::DesktopPlaceName(path);
 #endif
 		const std::string mnt = ConsoleRoot() + "/mnt/";
 		if (path.starts_with(mnt + "usb"))
@@ -316,6 +314,8 @@ namespace ps5actions
 	std::string ParentPath(const std::string& folder)
 	{
 		const size_t slash = folder.find_last_of('/');
+		if (slash == 2 && folder[1] == ':') // a PC's drive, C:/, and what is at its top
+			return folder.substr(0, 3);
 		return slash == 0 || slash == std::string::npos ? "/" : folder.substr(0, slash);
 	}
 
@@ -338,7 +338,7 @@ namespace ps5actions
 		ok = false;
 		std::vector<std::string> names;
 		// a network share's, from the share layer (app/netfs.h): its open() takes a share's files only,
-		// and sceKernelGetdents knows nothing of /net, so a share's tab never opened (#49)
+		// and the system knows nothing of /net, so a share's tab never opened (#49)
 		if (ps5netfs::is_net(path))
 		{
 			std::vector<ps5netfs::Entry> entries;
@@ -351,60 +351,21 @@ namespace ps5actions
 			std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return Lower(a) < Lower(b); });
 			return names;
 		}
-		// an entry, by its name and its type as the folder gives it
-		auto take = [&](const std::string& entry, uint8_t type) {
-			if (entry.empty() || entry == "." || entry == "..")
-				return;
-			bool isFolder = type == DT_DIR, isFile = type == DT_REG;
-			if (type == DT_UNKNOWN || type == DT_LNK)
+		std::vector<platform::FolderEntry> entries;
+		ok = platform::ReadFolder(path, entries);
+		for (const platform::FolderEntry& entry : entries)
+		{
+			using Kind = platform::FolderEntry::Kind;
+			bool isFolder = entry.kind == Kind::Folder, isFile = entry.kind == Kind::File;
+			if (entry.kind == Kind::Unknown)
 			{
-				const std::string full = JoinPath(path, entry);
+				const std::string full = JoinPath(path, entry.name);
 				isFolder = IsFolder(full);
 				isFile = IsFile(full);
 			}
 			if (folders ? isFolder : isFile)
-				names.push_back(entry);
-		};
-#ifdef PLAYTENDEUX_SWITCH2
-		// the Switch 2's C library reads a folder with readdir, and has no sceKernelGetdents (switch2/system.cpp)
-		DIR* dir = opendir(path.c_str());
-		if (!dir)
-			return names;
-		while (const dirent* entry = readdir(dir))
-			take(entry->d_name, entry->d_type);
-		closedir(dir);
-		ok = true;
-#else
-		const int fd = open(path.c_str(), O_RDONLY | O_DIRECTORY);
-		if (fd < 0)
-			return names;
-		std::vector<char> buffer(65536);
-		for (;;)
-		{
-			const int count = sceKernelGetdents(fd, buffer.data(), (int)buffer.size());
-			if (count == 0)
-			{
-				ok = true;
-				break;
-			}
-			if (count < 0 || count > (int)buffer.size())
-				break;
-			for (size_t offset = 0; offset + offsetof(dirent, d_name) < (size_t)count;)
-			{
-				uint16_t length;
-				uint8_t type;
-				std::memcpy(&length, buffer.data() + offset + offsetof(dirent, d_reclen), sizeof(length));
-				std::memcpy(&type, buffer.data() + offset + offsetof(dirent, d_type), sizeof(type));
-				if (length <= offsetof(dirent, d_name) || offset + length > (size_t)count)
-					break;
-				const char* name = buffer.data() + offset + offsetof(dirent, d_name);
-				const std::string entry(name, strnlen(name, length - offsetof(dirent, d_name)));
-				offset += length;
-				take(entry, type);
-			}
+				names.push_back(entry.name);
 		}
-		close(fd);
-#endif
 		std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) { return Lower(a) < Lower(b); });
 		return names;
 	}

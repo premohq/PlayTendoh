@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
+// Playtendeux for PC, on Windows: std::filesystem as the consoles and Linux have it. The compiler's own has
+// wide paths that come back with '\' in them, where the shared code looks for '/' in some three hundred
+// places; this is gulrak's (MIT, tools/deps.json), with UTF-8 paths and '/' (pc/CMakeLists.txt makes the copy
+// that keeps '/'). Windows itself takes either.
+#pragma once
+#define GHC_WIN_DISABLE_WSTRING_STORAGE_TYPE
+#define GHC_WIN_DISABLE_AUTO_PREFIXES
+#include <chrono>
+#include <ghc/filesystem.hpp>
+
+namespace std::filesystem
+{
+	using namespace ghc::filesystem;
+}

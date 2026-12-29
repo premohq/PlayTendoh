@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 #include "log.h"
-#include "kernel.h"
 #include "../app/paths.h"
+#include "../platform/platform.h"
 
 #include <pthread.h>
 #include <pthread_np.h>
@@ -221,6 +221,7 @@ namespace ps5log
 
 	void ForwardDriverMessages()
 	{
+#ifndef PLAYTENDEUX_DESKTOP // (a computer's driver keeps no log on stderr)
 		static std::once_flag s_once;
 		std::call_once(s_once, [] {
 			// The stream stderr is moved to the pipe, not descriptor 2: a title may not dup2 (the
@@ -246,12 +247,13 @@ namespace ps5log
 			stderr = stream;
 			std::thread(ForwardStderr, ends[0]).detach();
 		});
+#endif
 	}
 
 	void Write(std::string_view line)
 	{
 		// milliseconds since the title started, which is what matters when reading a boot log
-		const uint64_t ms = sceKernelGetProcessTime() / 1000;
+		const uint64_t ms = platform::Microseconds() / 1000;
 		std::string text = fmt::format("[{:6}.{:03}] {}\n", ms / 1000, ms % 1000, line);
 		if (!s_file.load())
 		{

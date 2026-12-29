@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendeux on the desktop: the window, and VideoOut's calls answered with it (ps5vk, ps5display). The
+// Playtendeux for PC: the window, and VideoOut's calls answered with it (ps5vk, ps5display). The
 // launcher and the DS's and the classics' screens each make their own Vulkan instance and a surface on
 // it, as on the console, one after the other: here those surfaces are the app's one window's, through
 // the system's Vulkan loader and its driver (Nvidia's, Mesa's RADV or ANV, MoltenVK). The window can be
 // resized, and F11 or Alt+Enter makes it full screen and back; the launcher's swapchain follows it
 // (ui::Target::size). The mouse pointer shows while it moves, and hides again after a moment.
-#include "platform.h"
-#include "../ps5/display.h"
-#include "../ps5/vulkan_display.h"
+#include "app.h"
+#include "../../port/ps5/display.h"
+#include "../../port/ps5/vulkan_display.h"
 
 #include <SDL3/SDL_vulkan.h>
 
@@ -16,18 +16,44 @@
 #include <cstdlib>
 #include <filesystem>
 
-namespace ps5desktop
+namespace pcapp
 {
 	namespace
 	{
 		SDL_Window* s_window = nullptr;
 		std::atomic<bool> s_closed{false};
 		uint32_t s_refreshMillihertz = 60000;
+		Pointer s_pointer;
+		float s_wheel = 0; // a touchpad's wheel comes in parts of a notch
+		uint64_t s_pointerMoved = 0;
+		bool s_typing = false, s_hand = false;
+
+		// a place in the window to the launcher's layout: its 16:9, as large as fits, in the middle (ui::Gfx)
+		void Place(float x, float y)
+		{
+			int width = 0, height = 0;
+			SDL_GetWindowSize(s_window, &width, &height);
+			const float scale = std::min(width / 1920.0f, height / 1080.0f);
+			if (scale <= 0)
+				return;
+			s_pointer.x = (x - (width - 1920 * scale) / 2) / scale;
+			s_pointer.y = (y - (height - 1080 * scale) / 2) / scale;
+		}
+		void Seen()
+		{
+			if (!s_pointerMoved)
+				SDL_ShowCursor();
+			s_pointerMoved = SDL_GetTicks();
+			s_pointer.here = true;
+		}
 	}
 
 	bool Start(bool fullscreen, int width, int height, std::string& error)
 	{
-		SDL_SetAppMetadata("Playtendeux", nullptr, "com.premohq.playtendeux");
+		Introduce();
+		SDL_SetAppMetadata("PlayTendeux", PS5CEMU_VERSION, "io.github.premohq.Playtendeux");
+		SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_CREATOR_STRING, "PlayTendeux");
+		SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_TYPE_STRING, "game");
 		// the DualSense's own report, for its touchpad, motion and light bar (SDL's HIDAPI driver)
 		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5, "1");
 		SDL_SetHint(SDL_HINT_JOYSTICK_ENHANCED_REPORTS, "1");
@@ -44,7 +70,7 @@ namespace ps5desktop
 		SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_RESIZABLE;
 		if (fullscreen)
 			flags |= SDL_WINDOW_FULLSCREEN;
-		s_window = SDL_CreateWindow("Playtendeux", width, height, flags);
+		s_window = SDL_CreateWindow("PlayTendeux", width, height, flags);
 		if (!s_window)
 		{
 			error = SDL_GetError();
@@ -71,7 +97,9 @@ namespace ps5desktop
 
 	bool PumpEvents()
 	{
-		static uint64_t s_pointerMoved = 0;
+#ifdef PLAYTENDEUX_DEBUG
+		Script();
+#endif
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
 		{
@@ -82,8 +110,49 @@ namespace ps5desktop
 				SDL_SetWindowFullscreen(s_window, !(SDL_GetWindowFlags(s_window) & SDL_WINDOW_FULLSCREEN));
 			else if (event.type == SDL_EVENT_MOUSE_MOTION)
 			{
-				s_pointerMoved = SDL_GetTicks();
-				SDL_ShowCursor();
+				Place(event.motion.x, event.motion.y);
+				s_pointer.moved = true;
+				Seen();
+			}
+			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+			{
+				Place(event.button.x, event.button.y);
+				Seen();
+				if (event.button.button == SDL_BUTTON_LEFT)
+					s_pointer.clicked = s_pointer.down = true;
+				else if (event.button.button == SDL_BUTTON_RIGHT || event.button.button == SDL_BUTTON_X1)
+					s_pointer.back = true;
+			}
+			else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT)
+				s_pointer.down = false;
+			else if (event.type == SDL_EVENT_MOUSE_WHEEL)
+			{
+				s_wheel += event.wheel.y - event.wheel.x;
+				const int notches = (int)s_wheel;
+				s_wheel -= notches;
+				s_pointer.wheel += notches;
+				Seen();
+			}
+			else if (event.type == SDL_EVENT_WINDOW_MOUSE_LEAVE)
+				s_pointer.here = false;
+			else if (s_typing && event.type == SDL_EVENT_TEXT_INPUT)
+				s_pointer.typed += event.text.text;
+			else if (s_typing && event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_BACKSPACE)
+				s_pointer.typed += '\b';
+			else if (s_typing && event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.scancode == SDL_SCANCODE_ESCAPE)
+				s_pointer.typed += '\x1b';
+			else if (s_typing && event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat &&
+				(event.key.scancode == SDL_SCANCODE_RETURN || event.key.scancode == SDL_SCANCODE_KP_ENTER))
+				s_pointer.typed += '\r';
+			else if (s_typing && event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_V && (event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)))
+			{
+				// pasted: an address, a password; one line of it
+				if (char* pasted = SDL_GetClipboardText())
+				{
+					const std::string text = pasted;
+					s_pointer.typed += text.substr(0, text.find_first_of("\r\n\b"));
+					SDL_free(pasted);
+				}
 			}
 			else if (event.type == SDL_EVENT_WINDOW_DISPLAY_CHANGED)
 				if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(s_window)); mode && mode->refresh_rate > 0)
@@ -92,10 +161,41 @@ namespace ps5desktop
 		if (s_pointerMoved && SDL_GetTicks() - s_pointerMoved > 2000)
 		{
 			s_pointerMoved = 0;
+			s_pointer.here = false;
 			SDL_HideCursor();
 		}
 		return !s_closed;
 	}
+
+	Pointer TakePointer()
+	{
+		Pointer now = s_pointer;
+		s_pointer.moved = s_pointer.clicked = s_pointer.back = false;
+		s_pointer.wheel = 0;
+		s_pointer.typed.clear();
+		return now;
+	}
+
+	void ShowHand(bool hand)
+	{
+		if (hand == s_hand)
+			return;
+		s_hand = hand;
+		static SDL_Cursor* const s_cursors[2] = {SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_DEFAULT), SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_POINTER)};
+		SDL_SetCursor(s_cursors[hand]);
+	}
+
+	void SetTyping(bool typing)
+	{
+		if (typing == s_typing)
+			return;
+		s_typing = typing;
+		if (typing)
+			SDL_StartTextInput(s_window);
+		else
+			SDL_StopTextInput(s_window);
+	}
+	bool Typing() { return s_typing; }
 
 	void SizeInPixels(uint32_t& width, uint32_t& height)
 	{
@@ -106,27 +206,19 @@ namespace ps5desktop
 		height = (uint32_t)std::max(h, 0);
 	}
 
-	std::string DataFolder()
-	{
-		// SDL's preferences folder: the platform's place for an app's own data, made when missing
-		if (char* path = SDL_GetPrefPath(nullptr, "playtendeux"))
-		{
-			std::string folder = path;
-			SDL_free(path);
-			while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\'))
-				folder.pop_back();
-			return folder;
-		}
-		return (std::filesystem::temp_directory_path() / "playtendeux").string();
-	}
-
 	std::string ProgramFolder()
 	{
 		std::string folder = SDL_GetBasePath() ? SDL_GetBasePath() : "./";
-		while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\'))
+		std::replace(folder.begin(), folder.end(), '\\', '/');
+		while (folder.size() > 1 && folder.back() == '/')
 			folder.pop_back();
 		return folder;
 	}
+
+#ifndef _WIN32
+	void Introduce() {}
+	std::string VolumeLabel(const std::string&) { return {}; }
+#endif
 }
 
 namespace ps5vk
@@ -146,7 +238,7 @@ namespace ps5vk
 	VkSurfaceKHR CreateDisplaySurface(VkInstance instance, std::string& error, VkExtent2D)
 	{
 		VkSurfaceKHR surface = VK_NULL_HANDLE;
-		if (!ps5desktop::Window() || !SDL_Vulkan_CreateSurface(ps5desktop::Window(), instance, nullptr, &surface))
+		if (!pcapp::Window() || !SDL_Vulkan_CreateSurface(pcapp::Window(), instance, nullptr, &surface))
 		{
 			error = std::string("the window's Vulkan surface: ") + SDL_GetError();
 			return VK_NULL_HANDLE;
@@ -165,9 +257,9 @@ namespace ps5display
 	}
 	void SetHighFrameRate(bool) {}
 	void ConfigureOutput(bool) {}
-	bool HighFrameRate() { return ps5desktop::s_refreshMillihertz > 100000; }
+	bool HighFrameRate() { return pcapp::s_refreshMillihertz > 100000; }
 	void SetOutputRefresh(uint32_t) {}
-	uint32_t OutputRefresh() { return ps5desktop::s_refreshMillihertz; }
+	uint32_t OutputRefresh() { return pcapp::s_refreshMillihertz; }
 	bool SetFramePacing(int refreshes)
 	{
 		s_pacing = refreshes;

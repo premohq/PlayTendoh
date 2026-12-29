@@ -47,6 +47,8 @@ namespace ui
 		// now, 0 x 0 while it is hidden. The swapchain is made again when it changes, and the layout keeps its
 		// 16:9 in the middle. None on the console, whose VideoOut keeps its size
 		std::function<void(uint32_t& width, uint32_t& height)> size;
+		// how frames wait for the display: each for its refresh, unless a test that nobody watches says otherwise
+		VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR;
 	};
 
 	// One quad, as the shaders take it (shaders/ui.vert's attributes).

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
+// What Windows shows of the app: its icon, its name, its publisher and its version (pc/CMakeLists.txt fills
+// the @...@ in)
+#pragma code_page(65001)
+#include <winver.h>
+
+1 ICON "@ICON@"
+1 24 "@MANIFEST@"
+
+1 VERSIONINFO
+FILEVERSION @VERSION_COMMAS@,0
+PRODUCTVERSION @VERSION_COMMAS@,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "040904B0"
+		BEGIN
+			VALUE "CompanyName", "PlayTendeux"
+			VALUE "ProductName", "PlayTendeux"
+			VALUE "FileDescription", "PlayTendeux"
+			VALUE "InternalName", "PlayTendeux"
+			VALUE "OriginalFilename", "PlayTendeux.exe"
+			VALUE "FileVersion", "@PLAYTENDEUX_VERSION@"
+			VALUE "ProductVersion", "@PLAYTENDEUX_VERSION@"
+			VALUE "LegalCopyright", "Playtendeux \251 2026 premohq and contributors. GPL-3.0."
+		END
+	END
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x0409, 1200
+	END
+END

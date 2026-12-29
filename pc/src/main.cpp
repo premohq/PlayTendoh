@@ -1,27 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
-// Playtendeux on a PC, a Mac or a phone (docs/DESKTOP.md): main_ps5.cpp's start, without the console's.
-// The app's window opens, its data folder is the platform's (port/desktop/paths.cpp), and the launcher
+// Playtendeux for PC (docs/DESKTOP.md): its start. The app's window opens, its data folder is the player's
+// (pc/src/paths.cpp), and the launcher
 // runs in the window until a game is chosen; a game plays where its emulator is ported (the checklist
 // in docs/DESKTOP.md), and otherwise the launcher says so and opens again.
 //
 //   playtendeux [--fullscreen] [--window WIDTHxHEIGHT]
-#include "platform.h"
-#include "../app/catalog.h"
-#include "../app/folders.h"
-#include "../app/lang.h"
-#include "../app/paths.h"
-#include "../azahar/library.h"
-#include "../eden/library.h"
-#include "../frontend/launcher.h"
-#include "../frontend/settings.h"
-#include "../frontend/shell.h"
-#include "../libretro/plays.h"
-#include "../melonds/library.h"
-#include "../ps5/log.h"
-#include "../ps5/pad.h"
-#include "../retro/library.h"
-#include "../retro/registry.h"
+#include "app.h"
+#include "../../port/app/catalog.h"
+#include "../../port/app/folders.h"
+#include "../../port/app/lang.h"
+#include "../../port/app/paths.h"
+#include "../../port/azahar/library.h"
+#include "../../port/eden/library.h"
+#include "../../port/frontend/launcher.h"
+#include "../../port/frontend/settings.h"
+#include "../../port/frontend/shell.h"
+#include "../../port/libretro/plays.h"
+#include "../../port/melonds/library.h"
+#include "../../port/ps5/log.h"
+#include "../../port/ps5/pad.h"
+#include "../../port/retro/library.h"
+#include "../../port/retro/registry.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -30,7 +30,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-#include <string>
 
 namespace
 {
@@ -40,7 +39,7 @@ namespace
 	{
 		if (const char* folder = std::getenv("PLAYTENDEUX_APP"); folder && *folder)
 			return folder;
-		const std::string program = ps5desktop::ProgramFolder();
+		const std::string program = pcapp::ProgramFolder();
 		std::error_code ec;
 		for (const std::string& candidate : {program, program + "/../share/playtendeux", program + "/../Resources"})
 			if (std::filesystem::is_directory(candidate + "/assets/ui", ec))
@@ -78,16 +77,15 @@ int main(int argc, char* argv[])
 		}
 	}
 	std::string error;
-	if (!ps5desktop::Start(fullscreen, width, height, error))
+	if (!pcapp::Start(fullscreen, width, height, error))
 	{
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Playtendeux", ("Playtendeux cannot start: " + error).c_str(), nullptr);
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "PlayTendeux", ("PlayTendeux cannot start: " + error).c_str(), nullptr);
 		std::fprintf(stderr, "Playtendeux cannot start: %s\n", error.c_str());
 		return 1;
 	}
 
 	ps5paths::detail::AppDirSlot() = AppFolder();
-	// the one folder (app/folders.h), as the console's start has it: a new install's at once, a move asked for
-	// made, before any system's folder is decided
+	// the app's folder laid out (pc/src/folders.cpp), before any system's place in it is decided
 	std::vector<std::string> foldering;
 	const ps5folders::Outcome folders = ps5folders::Start(ps5paths::Root(), ps5paths::kDefaultRoot, foldering);
 	ps5paths::RefreshFolders();
@@ -107,6 +105,7 @@ int main(int argc, char* argv[])
 
 	ps5settings::Launcher settings = ps5settings::Load();
 	ps5settings::ApplyFound(settings);
+	ps5lang::SetButtonNames(pcapp::ButtonNames());
 	ps5lang::Load(settings.ui.language);
 	ps5pad::Init();
 	ps5pad::SetVibrationEnabled(settings.rumble);
@@ -142,8 +141,8 @@ int main(int argc, char* argv[])
 		{
 			ps5log::Line("[main] the launcher ended: {}", ps5shell::LastFailure());
 			if (outcome == ps5shell::Outcome::Failed || outcome == ps5shell::Outcome::Classic)
-				SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Playtendeux", ("The launcher cannot draw: " + ps5shell::LastFailure()).c_str(),
-					ps5desktop::Window());
+				SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "PlayTendeux", ("The launcher cannot draw: " + ps5shell::LastFailure()).c_str(),
+					pcapp::Window());
 			break;
 		}
 		ps5log::Line("[main] chosen: {} ({} side)", choice->game.name, ps5launcher::SideTitle(choice->system));
@@ -164,6 +163,6 @@ int main(int argc, char* argv[])
 	}
 	ps5catalog::Save();
 	ps5log::FlushAll();
-	ps5desktop::Finish();
+	pcapp::Finish();
 	return 0;
 }

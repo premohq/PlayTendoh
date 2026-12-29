@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
-// Playtendeux on the desktop: the controllers. port/ps5/pad.cpp (the players, the shortcuts, turbo, the
+// Playtendeux for PC: the controllers. port/ps5/pad.cpp (the players, the shortcuts, turbo, the
 // touchpad as a button) is the console's own; the calls it makes of the PS5 (scePad*, sceUserService*)
 // are answered here with SDL3's gamepads, which know most controllers: DualSense and DualShock 4 (their
 // touchpad, motion, light bar and rumble), Xbox pads, Switch Pro and Joy-Cons, 8BitDo's, the Steam Deck's
@@ -16,8 +16,9 @@
 // The keyboard: the arrows are the D-pad, W A S D the left stick, I J K L the right one; Enter, Space or Z
 // is Cross, Esc, Backspace or X Circle, C Square, V Triangle; Q and E are L1 and R1, 1 and 3 L2 and R2,
 // Tab Options, F2 Create, F3 the touchpad. In a game, Esc and F1 open its menu.
-#include "platform.h"
-#include "../ps5/pad.h"
+#include "app.h"
+#include "../../port/ps5/pad.h"
+#include "../../port/app/paths.h"
 
 #include <algorithm>
 #include <atomic>
@@ -74,7 +75,7 @@ namespace
 		if (!s_mappingsRead)
 		{
 			s_mappingsRead = true;
-			const std::string file = ps5desktop::DataFolder() + "/gamecontrollerdb.txt";
+			const std::string file = pcapp::DataFolder() + "/gamecontrollerdb.txt";
 			if (SDL_GetPathInfo(file.c_str(), nullptr))
 				SDL_AddGamepadMappingsFromFile(file.c_str());
 		}
@@ -169,7 +170,7 @@ namespace
 	}
 }
 
-namespace ps5desktop
+namespace pcapp
 {
 	uint32_t KeyboardButtons(uint8_t sticks[4], uint8_t triggers[2])
 	{
@@ -186,6 +187,27 @@ namespace ps5desktop
 			{SDL_SCANCODE_Q, kL1}, {SDL_SCANCODE_E, kR1}, {SDL_SCANCODE_1, kL2}, {SDL_SCANCODE_3, kR2}, {SDL_SCANCODE_TAB, kOptions},
 			{SDL_SCANCODE_F2, kCreate}, {SDL_SCANCODE_F3, kTouchPad}, {SDL_SCANCODE_R, kL3}, {SDL_SCANCODE_F, kR3}};
 		uint32_t buttons = 0;
+#ifdef PLAYTENDEUX_DEBUG
+		buttons = s_scriptButtons;
+#endif
+		// typing in the launcher's keyboard (pointer.cpp): the arrows go over its keys, and the rest
+		// type (window.cpp). What was held as it closed (Enter, for one) is not a press of the menu behind it
+		static bool s_wasTyping = false;
+		if (Typing() || s_wasTyping)
+		{
+			bool any = keys[SDL_SCANCODE_ESCAPE];
+			for (const Key& key : kKeys)
+				any |= keys[key.key];
+			s_wasTyping = Typing() || any;
+			for (int i = 0; i < 4; i++)
+				if (Typing() && keys[kKeys[i].key])
+					buttons |= kKeys[i].button;
+			sticks[0] = sticks[1] = sticks[2] = sticks[3] = 128;
+			triggers[0] = triggers[1] = 0;
+			if (buttons)
+				s_keyboardLast = true;
+			return buttons;
+		}
 		for (const Key& key : kKeys)
 			if (keys[key.key])
 				buttons |= key.button;
@@ -210,6 +232,22 @@ namespace ps5desktop
 
 namespace ps5pad
 {
+	namespace
+	{
+		// each button as an Xbox pad, a Nintendo pad (by place) and the keyboard have it, and as the PC's own
+		// words name it (pc/lang)
+		struct Name
+		{
+			uint32_t button;
+			const char* word;
+			const char* names[3];
+		};
+		constexpr Name kNames[] = {{kCross, "Cross", {"A", "B", "Enter"}}, {kCircle, "Circle", {"B", "A", "Esc"}}, {kSquare, "Square", {"X", "Y", "C"}},
+			{kTriangle, "Triangle", {"Y", "X", "V"}}, {kOptions, "Options", {"Menu", "+", "Tab"}}, {kTouchPad, "Touchpad", {"View", "-", "F3"}},
+			{kL1, "L1", {"LB", "L", "Q"}}, {kR1, "R1", {"RB", "R", "E"}}, {kL2, "L2", {"LT", "ZL", "1"}}, {kR2, "R2", {"RT", "ZR", "3"}},
+			{kL3, "L3", {"LS", "LS", "R"}}, {kR3, "R3", {"RS", "RS", "F"}}};
+	}
+
 	Labels ButtonLabels()
 	{
 		std::lock_guard<std::recursive_mutex> lock(s_mutex);
@@ -225,16 +263,35 @@ namespace ps5pad
 
 	const char* LabelOf(uint32_t button)
 	{
-		switch (ButtonLabels())
+		const int set = (int)ButtonLabels();
+		for (const auto& name : kNames)
+			if (name.button == button)
+				return set ? name.names[set - 1] : "";
+		return "";
+	}
+}
+
+namespace pcapp
+{
+	std::vector<std::vector<std::pair<std::string, std::string>>> ButtonNames()
+	{
+		std::vector<std::vector<std::pair<std::string, std::string>>> sets(4);
+		const std::string porpoise = ps5paths::DesktopShown(ps5paths::OnConsole("/data/porpoise"));
+		for (int set = 0; set < 4; set++)
 		{
-		case Labels::Xbox:
-			return button == kCross ? "A" : button == kCircle ? "B" : button == kSquare ? "X" : button == kTriangle ? "Y" : button == kOptions ? "Menu" : "";
-		case Labels::Nintendo:
-			return button == kCross ? "B" : button == kCircle ? "A" : button == kSquare ? "Y" : button == kTriangle ? "X" : button == kOptions ? "+" : "";
-		case Labels::Keyboard:
-			return button == kCross ? "Enter" : button == kCircle ? "Esc" : button == kSquare ? "C" : button == kTriangle ? "V" : button == kOptions ? "Tab" : "";
-		default: return "";
+			for (const auto& name : ps5pad::kNames)
+			{
+				const std::string word = name.word;
+				const std::string shown = set ? name.names[set - 1] : word.size() == 2 || word == "Options" ? word : "@" + word;
+				sets[set].push_back({"[" + word + "]", shown});
+				if (word == "Touchpad")
+					sets[set].push_back({"[touchpad]", shown});
+			}
+			// the in-game menu's own
+			sets[set].push_back({"[menu]", set == 0 ? "Touchpad + Options" : set == 1 ? "View + Menu" : set == 2 ? "- and +" : "Esc"});
+			sets[set].push_back({"[porpoise]", porpoise});
 		}
+		return sets;
 	}
 }
 
@@ -292,7 +349,7 @@ extern "C"
 		if (handle == kKeyboardUser)
 		{
 			uint8_t sticks[4], triggers[2];
-			data->buttons = ps5desktop::KeyboardButtons(sticks, triggers);
+			data->buttons = pcapp::KeyboardButtons(sticks, triggers);
 			data->leftX = sticks[0], data->leftY = sticks[1], data->rightX = sticks[2], data->rightY = sticks[3];
 			data->l2 = triggers[0], data->r2 = triggers[1];
 			data->orientation[3] = 1.0f;
@@ -308,7 +365,7 @@ extern "C"
 		if (handle == kFirstPadUser)
 		{
 			uint8_t sticks[4], triggers[2];
-			data->buttons |= ps5desktop::KeyboardButtons(sticks, triggers);
+			data->buttons |= pcapp::KeyboardButtons(sticks, triggers);
 		}
 		data->connected = 1;
 		data->connectedCount = 1;

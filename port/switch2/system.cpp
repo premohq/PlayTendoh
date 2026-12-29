@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2: the PS5's own system calls the app's code makes (port/ps5/kernel.h and the
-// few its files declare where they use them), answered as port/desktop/system.cpp answers them on a
+// few its files declare where they use them), answered as pc/src/system.cpp answers them on a
 // computer, with libounce. Each keeps the PS5's meaning: microseconds, the system's language by the
 // PS5's numbers.
 #include "../ps5/kernel.h"

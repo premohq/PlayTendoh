@@ -1866,7 +1866,7 @@ namespace ps5shell
 			toggle("discover", Tr("Find games by itself"), settings.ui.discover, kOnPs5 ? Tr("On your drives and the PS5, at each start and when a drive is plugged in.") : Tr("On your drives and this system, at each start and when a drive is plugged in."),
 				// tr: {0} is the drop folder, /data/playtendeux
 				TrF("Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now.",
-					"/data/playtendeux"));
+					ps5paths::DropFolderName()));
 			int found = 0;
 			for (const ps5discover::Place& place : m_discovery.found.places)
 				found += place.games;
@@ -1926,7 +1926,7 @@ namespace ps5shell
 					Tr("Hold Cross to look in them again."), "");
 			endSub();
 			// tr: Settings > Finding games: the folder made for the player's games, BIOS and keys
-			action(Kind::Action, "dropfolder", Tr("Drop folder"), "/data/playtendeux", Tr("Put games, BIOS and keys here, in any folders."),
+			action(Kind::Action, "dropfolder", Tr("Drop folder"), ps5paths::DropFolderName(), Tr("Put games, BIOS and keys here, in any folders."),
 				Tr("A folder Playtendeux makes for you: copy anything into it with FTP or a file manager, in any folders, each console's or all together. It is looked through as Playtendeux starts. USB drives are looked through too, whatever their folders are called."));
 		}
 		else if (page == "diagnostics")
@@ -2643,7 +2643,7 @@ namespace ps5shell
 		if (page == "finding")
 			// tr: {0} is the drop folder, /data/playtendeux
 			return TrF("Where Playtendeux looks: every USB drive and the extended storage, {0}, /data/homebrew and the rest of /data, in any folders, and never inside another app's folder. What it finds: every system's games by their file types (a .zip by the file in it), BIOS files by their names and sizes, prod.keys, title.keys, a folder of firmware .nca files, and keys.txt with Wii U disc keys. It looks at each start, once the Library is up, and when a drive is plugged in, and stops whenever a game starts.",
-				"/data/playtendeux");
+				ps5paths::DropFolderName());
 		if (page == "launcher")
 			return TrF("Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\nbase: a theme to start from (light, link-jack, classic, midnight, eden). colours: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden.",
 				ps5paths::Launcher());
@@ -4518,6 +4518,11 @@ namespace ps5shell
 			const bool selected = i == page;
 			const Box item{rail.x + 14, ry, railW - 28, step - 6};
 			const uint32_t ink = selected ? (ui::Luminance(accent) > 0.6f ? 0xff1b0f0a : 0xffffffff) : Secondary();
+			Target(item, item.h / 2, selected && !m_onRows, [this, id = pages[i].id] {
+				m_onBar = m_onRows = false;
+				m_page = id;
+				m_message.clear();
+			}, Button::Count);
 			canvas.Draw(pages[i].icon, {item.x + 20, item.CentreY() - 14, 28, 28}, ink);
 			ui::TextStyle style = Style({23, selected ? ui::Weight::SemiBold : ui::Weight::Medium, 1.0f});
 			style.minScale = 1;
@@ -4604,6 +4609,7 @@ namespace ps5shell
 			const bool focused = m_onRows && i == m_settingRow;
 			if (i > 0)
 				canvas.Rect({px + 32, box.y - 4, pw - 64, 1}, 0, ui::SetAlpha(kText, light ? 0.08f : 0.07f));
+			Target(box, 22, focused, [this, i] { m_onBar = false, m_onRows = true, m_settingRow = i; });
 			DrawRow(canvas, rows[i], box, focused, labelScale, true);
 			if (focused && rows[i].kind == Row::Kind::Hold)
 				HoldRing(canvas, box, m_holdProgress);

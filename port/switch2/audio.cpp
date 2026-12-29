@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2: AudioOut (sceAudioOut*), which the launcher's sound, the classics and the
-// DS call, on the console's audio out (libounce's audout), as port/desktop/audio.cpp has it on SDL. The
+// DS call, on the console's audio out (libounce's audout), as pc/src/audio.cpp has it on SDL. The
 // console has one output for the app, so the ports opened are mixed into it by a thread of their own,
 // 1024 frames at a time at 48 kHz, as the PS5's AudioOut mixes them. As on the PS5, Output takes one grain
 // (the length Open was given) and returns once the one before has played, which paces the thread that

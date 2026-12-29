@@ -344,6 +344,7 @@ namespace ps5shell
 				}
 				const auto& pack = m_packs[item.pack];
 				Glass(canvas, box, 16, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
+				Target(box, 16, focused && !m_presetsFocus, [this, i] { m_presetsFocus = false, m_packItem = i; });
 				canvas.Text(Style(kBodyStyle), box.x + 24, box.CentreY() - 19, pack.name, kText, box.w - 160, 1);
 				DrawToggle(canvas, box.Right() - 24 - 64, box.CentreY() - 18, pack.enabled, focused);
 				if (focused && !m_presetsFocus)
@@ -380,6 +381,7 @@ namespace ps5shell
 				row.kind = Row::Kind::Choice;
 				row.label = choice.category.empty() ? std::string(Tr("Preset")) : choice.category;
 				row.value = choice.presets.empty() ? "" : choice.presets[std::clamp(choice.active, 0, (int)choice.presets.size() - 1)];
+				Target(box, kRadiusCard, focused && m_presetsFocus, [this, i] { m_presetsFocus = true, m_presetSelected = i; });
 				DrawRow(canvas, row, box, focused && m_presetsFocus);
 			});
 		canvas.PopAlpha();
@@ -673,6 +675,7 @@ namespace ps5shell
 		for (int i = 0; i < kPlayerRows; i++)
 		{
 			const Box box{kListX, kListTop + i * kPlayerRowStep - scroll, kListWidth, kPlayerRowHeight};
+			Target(box, kRadiusCard, i == m_playerRow, [this, i] { m_playerRow = i; });
 			DrawRow(canvas, rows[i], box, i == m_playerRow, labelScale);
 			if (i == kRowReset && i == m_playerRow)
 				HoldRing(canvas, box, m_holdProgress);
@@ -962,6 +965,7 @@ namespace ps5shell
 		DrawList(canvas, {kListX, kListTop, kListWidth, kListBottom - kListTop}, count, m_mapSelected, m_listScroll.value, 72,
 			[&](int i, const Box& box, bool focused) {
 				Glass(canvas, box, 16, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
+				Target(box, 16, focused, [this, i] { m_mapSelected = i; });
 				canvas.Text(Style(kBodyStyle), box.x + 24, box.CentreY() - 19, ButtonName(mappings[i].button), kText, box.w * 0.55f, 1);
 				const bool unset = mappings[i].input.empty();
 				canvas.Text(Style(kLabelStyle), box.Right() - 24 - box.w * 0.4f, box.CentreY() - 16,
@@ -1031,7 +1035,7 @@ namespace ps5shell
 			m_pageFrom = ScreenId::Setup;
 		const std::string& games = GamesFolder(m_filesSide);
 		std::string start = mode != 0 && !m_installFolder.empty() ? m_installFolder : games.empty() ? ps5paths::Games() : games;
-		while (!BrowseTo(start) && start != "/")
+		while (!BrowseTo(start) && start != ParentPath(start))
 			start = ParentPath(start);
 		m_filesMessage.clear();
 		m_listScroll.Snap(0);
@@ -1046,7 +1050,7 @@ namespace ps5shell
 			return false;
 		m_browseFolder = folder;
 		m_browseEntries.clear();
-		if (folder != "/")
+		if (folder != ParentPath(folder))
 			m_browseEntries.push_back("..");
 		// the drives are tabs across the top now (6.6), not rows
 		m_browseEntries.insert(m_browseEntries.end(), folders.begin(), folders.end());
@@ -1067,9 +1071,13 @@ namespace ps5shell
 
 	std::vector<std::string> Shell::BrowseTabs() const
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		std::vector<std::string> tabs = ps5paths::DesktopTabs();
+#else
 		std::vector<std::string> tabs{"/data"};
 		for (const std::string& drive : ConnectedDrives())
 			tabs.push_back(drive);
+#endif
 		// each network share after the drives (6.14), as /net/<its name>: a Switch game there is copied to the PS5
 		// before it starts, as Eden and Lichii, programs of their own, cannot read it (StartCopying, #101)
 		for (const ps5netfs::Share& share : ps5netfs::shares())
@@ -1081,7 +1089,7 @@ namespace ps5shell
 	{
 		const std::vector<std::string> tabs = BrowseTabs();
 		for (int i = 1; i < (int)tabs.size(); i++)
-			if (m_browseFolder == tabs[i] || m_browseFolder.starts_with(tabs[i] + "/"))
+			if (ps5paths::Within(m_browseFolder, tabs[i]))
 				return i;
 		return 0; // anywhere else is the PS5's
 	}
@@ -1342,10 +1350,12 @@ namespace ps5shell
 			canvas.Draw(Icon::L1, {kListX, y + 7, 34, 30}, tabs.size() > 1 ? Secondary() : Tertiary());
 			for (int i = 0; i < (int)tabs.size(); i++)
 			{
-				const std::string label = i == 0 ? std::string(kOnPs5 ? Tr("PS5") : Tr("System")) : DriveName(tabs[i]);
+				const std::string label = tabs[i] == "/data" ? std::string(kOnPs5 ? Tr("PS5") : Tr("System")) : DriveName(tabs[i]);
 				const float w = m_fonts.Width(style, label) + 66;
 				const Box tab{x, y, w, h};
 				const bool on = i == current;
+				if (!on)
+					Target(tab, h / 2, false, std::function<void()>(), i > current ? Button::R1 : Button::L1, std::abs(i - current));
 				Glass(canvas, tab, h / 2, on ? ui::SetAlpha(Accent(), 0.22f) : Surface(), 0.7f);
 				if (on)
 					canvas.Ring(tab, h / 2, 1.5f, ui::SetAlpha(Accent(), 0.55f));
@@ -1373,7 +1383,8 @@ namespace ps5shell
 		DrawList(canvas, {kListX, kTabbedTop, kListWidth, kListBottom - kTabbedTop}, count, m_browseSelected, m_listScroll.value, 72,
 			[&](int i, const Box& box, bool focused) {
 				const std::string& entry = m_browseEntries[i];
-				const bool up = entry == "..", drive = entry.starts_with('/'), file = IsFileEntry(i);
+				Target(box, 16, focused, [this, i] { m_browseSelected = i; });
+				const bool up = entry == "..", drive = ecam_layout::Full(entry), file = IsFileEntry(i);
 				// the row in focus on glass; the others on the ground, a faint line under each (one pane, not a pane a row)
 				if (focused)
 					Glass(canvas, box, 16, Surface2());
@@ -1706,6 +1717,7 @@ namespace ps5shell
 			row.label = items[i].name;
 			row.value = items[i].value;
 			const Box box{kListX, kListTop + i * 108.0f, kListWidth, 96};
+			Target(box, kRadiusCard, i == m_articRow, [this, i] { m_articRow = i; });
 			DrawRow(canvas, row, box, i == m_articRow);
 			if (i == m_articRow && items[i].kind == Row::Kind::Hold)
 				HoldRing(canvas, box, m_holdProgress);

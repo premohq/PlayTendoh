@@ -2,7 +2,7 @@
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the DS's sound on the PS5's AudioOut (frontend.h). As Azahar's sink (port/azahar/sink.cpp)
 // and Cemu's PS5AudioAPI: a thread feeds AudioOut 256-frame stereo grains at 48 kHz, and
-// sceAudioOutOutput, blocking until the previous grain plays, paces it.
+// the sound out (platform::audio), blocking until the previous grain plays, paces it.
 //
 // melonDS resamples the DS's own sound to 48 kHz itself (its output rate, NDSArgs), into a buffer of
 // about 40 ms the thread reads. The game runs at the rate the screens are shown, 59.94 frames a second,
@@ -15,6 +15,7 @@
 
 #include "NDS.h"
 #include "SPU.h"
+#include "../platform/platform.h"
 
 #include <algorithm>
 #include <array>
@@ -22,29 +23,12 @@
 #include <cmath>
 #include <thread>
 
-extern "C"
-{
-	int sceAudioOutInit(void);
-	int sceAudioOutOpen(int userId, int type, int index, uint32_t length, uint32_t frequency, uint32_t format);
-	int sceAudioOutClose(int handle);
-	int sceAudioOutOutput(int handle, const void* samples);
-	int sceAudioOutSetVolume(int handle, int flags, const int* volumes);
-	void* scePthreadSelf();
-	int scePthreadGetprio(void* thread, int* priority);
-	int scePthreadSetprio(void* thread, int priority);
-}
-
 namespace ps5melonds::sound
 {
 	namespace
 	{
-		constexpr int kUserSystem = 0xff; // the port belongs to the system, not to one user
-		constexpr int kPortMain = 0;
-		constexpr uint32_t kGrain = 256; // frames per sceAudioOutOutput
+		constexpr uint32_t kGrain = 256; // frames per Output
 		constexpr uint32_t kRate = 48000;
-		constexpr uint32_t kFormatStereoS16 = 1;
-		constexpr int kVolumeFlagsLeftRight = 3;
-		constexpr int kVolume0dB = 32768;
 		// as Azahar's sound thread: above the emulation's, so a busy CPU does not leave AudioOut without
 		// its next grain (256 the highest, 767 the lowest, threads start at 700)
 		constexpr int kAudioPriority = 384;
@@ -62,12 +46,10 @@ namespace ps5melonds::sound
 
 		void RaisePriority()
 		{
-			void* self = scePthreadSelf();
 			int was = 0;
-			scePthreadGetprio(self, &was);
+			const int result = platform::RaiseThread(kAudioPriority, &was);
 			if (was > 0 && was <= kAudioPriority)
 				return;
-			const int result = scePthreadSetprio(self, kAudioPriority);
 			ps5log::Line("[ds] sound thread priority {} -> {}{}", was, kAudioPriority,
 				result == 0 ? std::string() : fmt::format(" refused ({:#x}): it stays", (uint32_t)result));
 		}
@@ -101,7 +83,7 @@ namespace ps5melonds::sound
 				else if (volume < 100)
 					for (melonDS::s16& sample : grain)
 						sample = (melonDS::s16)(sample * volume / 100);
-				if (sceAudioOutOutput(s_port, grain.data()) < 0)
+				if (platform::audio::Output(s_port, grain.data()) < 0)
 				{
 					ps5log::Line("[ds] AudioOut output failed: the sound stops");
 					return;
@@ -112,15 +94,13 @@ namespace ps5melonds::sound
 
 	void Start(melonDS::NDS& nds)
 	{
-		sceAudioOutInit(); // an error when the launcher has already: the port says
-		s_port = sceAudioOutOpen(kUserSystem, kPortMain, 0, kGrain, kRate, kFormatStereoS16);
+		s_port = platform::audio::Open(kGrain, kRate);
 		if (s_port < 0)
 		{
 			ps5log::Line("[ds] AudioOut did not open ({:#x}): no sound", (uint32_t)s_port);
 			return;
 		}
-		const std::array<int, 8> volumes{kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB};
-		sceAudioOutSetVolume(s_port, kVolumeFlagsLeftRight, volumes.data());
+		platform::audio::SetVolume(s_port, 100);
 		s_nds = &nds;
 		s_fill = kTargetFill;
 		s_skew = 1.0;
@@ -135,8 +115,8 @@ namespace ps5melonds::sound
 			s_thread.join();
 		if (s_port >= 0)
 		{
-			sceAudioOutOutput(s_port, nullptr); // wait for the last grain
-			sceAudioOutClose(s_port);
+			platform::audio::Output(s_port, nullptr); // wait for the last grain
+			platform::audio::Close(s_port);
 		}
 		s_port = -1;
 		s_nds = nullptr;

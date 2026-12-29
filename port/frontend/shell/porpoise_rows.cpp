@@ -1079,7 +1079,11 @@ namespace ps5shell
 		canvas.PushClip({kListX - 20, kListTop - 12, kListWidth + 40, kListBottom - kListTop + 24});
 		const float labelScale = LabelScale(rows, kListWidth);
 		for (int i = 0; i < (int)rows.size(); i++)
-			DrawRow(canvas, rows[i], {kListX, kListTop + i * kStep - scroll, kListWidth, kHeight}, i == m_playerRow, labelScale);
+		{
+			const Box box{kListX, kListTop + i * kStep - scroll, kListWidth, kHeight};
+			Target(box, kRadiusCard, i == m_playerRow, [this, i] { m_playerRow = i; });
+			DrawRow(canvas, rows[i], box, i == m_playerRow, labelScale);
+		}
 		canvas.PopClip();
 		canvas.PopAlpha();
 		canvas.PushAlpha(Enter(2));

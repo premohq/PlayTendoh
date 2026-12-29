@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2: the controllers. port/ps5/pad.cpp (the players, the shortcuts, turbo, the
 // touchpad as a button) is the console's own; the calls it makes of the PS5 (scePad*, sceUserService*)
-// are answered here with libounce's pads, as port/desktop/pad.cpp answers them with SDL: the Joy-Con on
+// are answered here with libounce's pads, as pc/src/pad.cpp answers them with SDL: the Joy-Con on
 // the console or in a grip, a pair of Joy-Con apart, a Pro Controller. Player 1 is the first controller
 // or the Joy-Con on the console, players 2 to 4 the second to fourth controllers.
 //

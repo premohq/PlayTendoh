@@ -11,6 +11,7 @@
 #include "../ps5/log.h"
 #include "../ps5/net.h"
 #include "paths.h"
+#include "../platform/platform.h"
 
 #include <curl/curl.h>
 
@@ -19,8 +20,6 @@
 #include <cstring>
 #include <string>
 #include <thread>
-
-extern "C" int sceNetInit(void);
 
 namespace ps5compat
 {
@@ -80,7 +79,7 @@ namespace ps5compat
 			if (s_stop)
 				return;
 			const auto started = std::chrono::steady_clock::now();
-			sceNetInit();
+			platform::NetworkStart();
 			curl_global_init(CURL_GLOBAL_DEFAULT);
 			curl_slist* resolve = ps5net::AddResolve(nullptr, kHost, 443);
 			if (!resolve)

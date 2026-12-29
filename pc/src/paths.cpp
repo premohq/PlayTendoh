@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
-// Playtendeux on the desktop: where its data is (port/app/paths.h's DesktopConsoleRoot). A folder of the
-// app's own stands for the console's /, and its data/ for /data, so every folder keeps the console's
-// layout inside it: ~/.local/share/playtendeux/data/playtendeux, .../data/cemu, .../data/PS5NES... (on a
-// Mac ~/Library/Application Support/playtendeux, on Windows %APPDATA%\playtendeux, in a Flatpak its
-// own ~/.var/app/<id>/data/playtendeux). PLAYTENDEUX_HOME names another.
-#include "platform.h"
-#include "../app/paths.h"
+// Playtendeux for PC: where its data is (port/app/paths.h), and where games, BIOS and keys may be. Everything
+// is in one folder of the player's, easy to find and to back up: PlayTendeux in their home folder
+// (C:/Users/<name>/PlayTendeux, ~/PlayTendeux), laid out as the consoles' one folder: roms/, saves/, mods/,
+// system/, cores/, launcher/. A folder named "PlayTendeux data" beside the program is used instead when it is
+// there (a copy to carry on a drive), and PLAYTENDEUX_HOME names any other.
+#include "app.h"
+#include "../../port/app/paths.h"
 
 #include <algorithm>
 #include <cctype>
@@ -16,42 +16,73 @@
 #include <sys/stat.h>
 #include <vector>
 
+namespace
+{
+	std::string Slashes(std::string path)
+	{
+#ifdef _WIN32
+		std::replace(path.begin(), path.end(), '\\', '/');
+#endif
+		while (path.size() > 1 && path.back() == '/' && !(path.size() == 3 && path[1] == ':'))
+			path.pop_back();
+		return path;
+	}
+
+	std::string Home()
+	{
+#ifdef _WIN32
+		const char* home = std::getenv("USERPROFILE");
+#else
+		const char* home = std::getenv("HOME");
+#endif
+		return home ? Slashes(home) : "";
+	}
+}
+
+namespace pcapp
+{
+	std::string DataFolder()
+	{
+		static const std::string folder = [] {
+			if (const char* named = std::getenv("PLAYTENDEUX_HOME"); named && *named)
+				return Slashes(named);
+			std::error_code ec;
+			if (const std::string beside = ProgramFolder() + "/PlayTendeux data"; std::filesystem::is_directory(beside, ec))
+				return beside;
+			const std::string home = Home();
+			return (home.empty() ? ProgramFolder() : home) + "/PlayTendeux";
+		}();
+		return folder;
+	}
+}
+
 namespace ps5paths
 {
-	const char* DesktopConsoleRoot()
+	const char* DesktopDefaultRoot()
 	{
-		static const std::string root = [] {
-			std::string folder;
-			if (const char* home = std::getenv("PLAYTENDEUX_HOME"); home && *home)
-				folder = home;
-			else
-				folder = ps5desktop::DataFolder();
-			std::error_code ec;
-			std::filesystem::create_directories(folder + "/data", ec);
-			return folder;
-		}();
+		static const std::string root = pcapp::DataFolder();
 		return root.c_str();
 	}
 
-	const char* DesktopDefaultRoot()
+	const char* DesktopConsoleRoot()
 	{
-		static const std::string root = std::string(DesktopConsoleRoot()) + "/data/playtendeux";
+		static const std::string root = pcapp::DataFolder() + "/cores";
 		return root.c_str();
+	}
+
+	std::string DesktopShown(const std::string& path)
+	{
+		std::string shown = path;
+#ifdef _WIN32
+		if (ecam_layout::Full(path) && path[0] != '/')
+			std::replace(shown.begin(), shown.end(), '/', '\\');
+#endif
+		return shown;
 	}
 
 	namespace
 	{
 		namespace fs = std::filesystem;
-
-		std::string Home()
-		{
-			const char* home = std::getenv("HOME");
-#ifdef _WIN32
-			if (!home || !*home)
-				home = std::getenv("USERPROFILE");
-#endif
-			return home ? home : "";
-		}
 
 		bool IsFolder(const std::string& path)
 		{
@@ -118,6 +149,31 @@ namespace ps5paths
 		return drives;
 	}
 
+	std::string DesktopPlaceName(const std::string& path)
+	{
+		if (const std::string label = pcapp::VolumeLabel(path); !label.empty())
+			return label;
+		const std::string name = path.substr(path.find_last_of('/') + 1);
+		return name.empty() ? DesktopShown(path) : name;
+	}
+
+	std::vector<std::string> DesktopTabs()
+	{
+		std::vector<std::string> tabs{DesktopDefaultRoot()};
+		if (const std::string home = Home(); IsFolder(home))
+			tabs.push_back(home);
+#ifdef _WIN32
+		for (char letter = 'A'; letter <= 'Z'; letter++)
+			if (const std::string drive = std::string(1, letter) + ":/"; IsFolder(drive))
+				tabs.push_back(drive);
+#else
+		tabs.push_back("/");
+		for (const std::string& drive : DesktopDrives())
+			tabs.push_back(drive);
+#endif
+		return tabs;
+	}
+
 	std::vector<DesktopPlace> DesktopGamePlaces()
 	{
 		std::vector<DesktopPlace> places;
@@ -136,7 +192,7 @@ namespace ps5paths
 		// other frontends' and emulators' folders: BIOS (RetroArch's system folder) and keys (Eden's, yuzu's and
 		// its other forks', Ryujinx's), Cemu's keys.txt
 #if defined(_WIN32)
-		const std::string config = std::getenv("APPDATA") ? std::getenv("APPDATA") : home + "/AppData/Roaming";
+		const std::string config = std::getenv("APPDATA") ? Slashes(std::getenv("APPDATA")) : home + "/AppData/Roaming";
 		add("C:/RetroArch-Win64/system", 1);
 		add(config + "/RetroArch/system", 1);
 		for (const char* name : {"eden/keys", "yuzu/keys", "suyu/keys", "citron/keys", "Ryujinx/system", "Cemu"})

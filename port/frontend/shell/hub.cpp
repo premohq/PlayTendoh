@@ -237,6 +237,7 @@ namespace ps5shell
 		m_hubAction = std::clamp(m_hubAction, 0, actions - 1);
 		const float ay = cy + 72;
 		Box b = PillButton(canvas, x, ay, Tr("Play"), true, !m_hubAbout && m_hubAction == 0, Icon::Play, true, 72, 420);
+		Target(b, b.h / 2, !m_hubAbout && m_hubAction == 0, [this, action = 0] { m_hubAbout = false, m_hubAction = action; });
 		float bx = b.Right() + 20;
 		if (packs)
 		{
@@ -244,12 +245,15 @@ namespace ps5shell
 				game.packsOn = ps5emu::EnabledGraphicPackCount(g.titleId);
 			b = PillButton(canvas, bx, ay, game.packsOn > 0 ? TrP(game.packsOn, "Graphic packs · {0} on", "Graphic packs · {0} on") : std::string(Tr("Graphic packs")),
 				false, !m_hubAbout && m_hubAction == 1, Icon::Play, false, 72, 620);
+			Target(b, b.h / 2, !m_hubAbout && m_hubAction == 1, [this, action = 1] { m_hubAbout = false, m_hubAction = action; });
 			bx = b.Right() + 20;
 		}
 		const bool own = ps5settings::HasOwn(m_settings, ps5launcher::SideName(m_side), g.titleId);
 		b = PillButton(canvas, bx, ay, own ? Tr("Game settings · custom") : Tr("Game settings"), false, !m_hubAbout && m_hubAction == actions - 2);
+		Target(b, b.h / 2, !m_hubAbout && m_hubAction == actions - 2, [this, action = actions - 2] { m_hubAbout = false, m_hubAction = action; });
 		bx = b.Right() + 20;
-		IconButton(canvas, bx, ay, Icon::More, !m_hubAbout && m_hubAction == actions - 1);
+		b = IconButton(canvas, bx, ay, Icon::More, !m_hubAbout && m_hubAction == actions - 1);
+		Target(b, b.h / 2, !m_hubAbout && m_hubAction == actions - 1, [this, action = actions - 1] { m_hubAbout = false, m_hubAction = action; });
 		canvas.PopOffset();
 		canvas.PopAlpha();
 
@@ -276,6 +280,7 @@ namespace ps5shell
 		canvas.PopClip();
 		if (m_hubAbout)
 			Focus(aboutBox, 16);
+		Target(aboutBox, 16, m_hubAbout, [this] { m_hubAbout = true; }, Button::Count);
 
 		// the facts, and how it runs
 		const float fx = 1284;

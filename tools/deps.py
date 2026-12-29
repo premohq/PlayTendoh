@@ -158,7 +158,7 @@ def main():
         unknown = set(names) - {item["name"] for item in items}
         if unknown:
             sys.exit(f"no such item: {', '.join(sorted(unknown))}")
-        # all of them but those another build fetches for itself by name (for: desktop, make desktop's)
+        # all of them but those another build fetches for itself by name (for: desktop, the PC app's: tools/pc.py)
         fetch([item for item in items if item["name"] in names] if names else [item for item in items if "for" not in item])
     elif command == "status":
         status(items)

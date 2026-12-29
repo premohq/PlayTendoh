@@ -76,7 +76,7 @@ namespace ps5shell
 		const std::vector<std::string> drives = ConnectedDrives();
 		auto driveOf = [&](const std::string& folder) {
 			for (const std::string& drive : drives)
-				if (folder == drive || folder.starts_with(drive + "/"))
+				if (ps5paths::Within(folder, drive))
 					return drive;
 			return std::string("/data");
 		};
@@ -464,6 +464,7 @@ namespace ps5shell
 			Glass(canvas, box, kRadiusCard, focused ? Surface2() : Surface(), focused ? 1.0f : 0.6f);
 			if (focused)
 				Focus(box, kRadiusCard);
+			Target(box, kRadiusCard, focused, [this, row = line.row] { m_updates.selected = row; });
 			canvas.Text(Style({24, ui::Weight::SemiBold, 1.0f}), box.x + 26, box.CentreY() - 15, WhatItIs(item), kText, 200, 1);
 			ui::TextStyle facts = Style({20, ui::Weight::Regular, 1.0f});
 			facts.tabular = true;

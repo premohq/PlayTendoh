@@ -519,7 +519,7 @@ namespace ps5shell
 		canvas.PushAlpha(Enter(3));
 		const float y = 1080 - kHintsBottom - 30;
 		canvas.Draw(Icon::Gear, {kSafeX, y, 30, 30}, Tertiary());
-		canvas.Text(Style({24, ui::Weight::Regular, 1.0f}), kSafeX + 42, y + 4, note, Tertiary(), 900, 1);
+		canvas.Text(Style({24, ui::Weight::Regular, 1.0f}), kSafeX + 42, y + 4, note, Tertiary(), std::min(900.0f, m_hintsLeft - kSafeX - 42 - 40), 1);
 		canvas.PopAlpha();
 	}
 
@@ -582,6 +582,7 @@ namespace ps5shell
 				canvas.Text(Style({24, ui::Weight::Medium, 1.0f}), tx, drawn.CentreY() - 12, name, kText, right - tx, 1);
 				if (on)
 					Focus(drawn, drawn.h / 2);
+				Target(drawn, drawn.h / 2, on, [this, i] { m_startFocus[(int)StartStep::Language] = i; });
 			}
 			bodyEnd();
 			StartFooter(canvas, Tr("Change it later in Settings > Language."));
@@ -615,6 +616,7 @@ namespace ps5shell
 				const bool on = i == focus;
 				canvas.PushAlpha(on ? 1.0f : 0.55f);
 				const Box card = StartCard(canvas, {cardX, kTop, 780, 590}, on, i == chosen && m_settings.ui.layoutChosen, std::string("start-layout") + char('0' + i));
+				Target(card, kRadiusSheet, on, [this, i] { m_startFocus[(int)StartStep::Layout] = i; });
 				const Box preview{card.x + 30, card.y + 30, 720, 405};
 				canvas.Rect(preview, 16, 0xff0d0705);
 				if (i == 0)
@@ -645,6 +647,7 @@ namespace ps5shell
 			{
 				const bool on = i == focus;
 				const Box card = StartCard(canvas, {left + i * (width + gap), kTop + 10, width, 480}, on, i == chosen, std::string("start-buttons") + char('0' + i));
+				Target(card, kRadiusSheet, on, [this, i] { m_startFocus[(int)StartStep::Buttons] = i; });
 				// the face buttons as a diamond, each with the Nintendo letter it plays
 				const float cx = card.CentreX(), cy = card.y + 180, apart = 82, size = 70;
 				struct Face
@@ -691,6 +694,7 @@ namespace ps5shell
 				const bool on = i == focus;
 				const Box card = StartCard(canvas, {left + i * (width + gap), kTop + 10, width, 300}, on, m_settings.ui.reportsAsked && m_settings.ui.reports == (i == 0),
 					std::string("start-reports") + char('0' + i));
+				Target(card, kRadiusSheet, on, [this, i] { m_startFocus[(int)StartStep::Reports] = i; });
 				const Box icon{card.x + 36, card.y + 40, 64, 64};
 				canvas.Rect(icon, 32, ui::SetAlpha(i == 0 ? kGood : Tertiary(), 0.16f));
 				canvas.Draw(i == 0 ? Icon::Heart : Icon::Dash, icon.Inset(16), i == 0 ? kGood : Tertiary());
@@ -755,6 +759,7 @@ namespace ps5shell
 		{
 			const bool on = focus == i;
 			const Box card = StartCard(canvas, {kSafeX + i * (width + kGap), kTop, width, kHeight}, on, false, std::string("start-easier") + char('0' + i));
+			Target(card, kRadiusSheet, on, [this, i] { m_startFocus[(int)StartStep::Easier] = i; });
 			// what it does, shown: the letters larger, ink on paper, a ball that keeps still
 			const Box art{card.x + 32, card.y + 32, card.w - 64, 140};
 			canvas.Rect(art, 16, Wash(0.06f));
@@ -795,7 +800,8 @@ namespace ps5shell
 		// and on, below them, where the focus starts
 		const std::string label = Tr("Continue");
 		const float buttonWidth = m_fonts.Width(Style({28, ui::Weight::SemiBold, 1.0f}), label) + 2 * 72 * 0.55f;
-		PillButton(canvas, 960 - buttonWidth / 2, kTop + kHeight + 52, label, true, focus == 3);
+		const Box go = PillButton(canvas, 960 - buttonWidth / 2, kTop + kHeight + 52, label, true, focus == 3);
+		Target(go, go.h / 2, focus == 3, [this] { m_startFocus[(int)StartStep::Easier] = 3; });
 		canvas.PopOffset();
 		canvas.PopAlpha();
 		StartFooter(canvas, Tr("Change it later in Settings > Accessibility."));
@@ -880,6 +886,7 @@ namespace ps5shell
 		{
 			const bool on = focus == i;
 			const Box card = StartCard(canvas, {left + i * (width + gap), kTop + 10, width, height}, on, false, std::string("start-files") + char('0' + i));
+			Target(card, kRadiusSheet, on, [this, i] { m_startFocus[(int)StartStep::Files] = i; });
 			const Box icon{card.x + 36, card.y + 40, 64, 64};
 			canvas.Rect(icon, 32, ui::SetAlpha(i == 0 ? kGood : Tertiary(), 0.16f));
 			canvas.Draw(i == 0 ? Icon::Download : Icon::Dash, icon.Inset(16), i == 0 ? kGood : Tertiary());
@@ -959,7 +966,7 @@ namespace ps5shell
 			canvas.Text(aboutStyle, games.x + 36, games.y + 238,
 				// tr: {0} is the drop folder, /data/playtendeux
 				TrF("Put your games anywhere on a USB drive or in {0}, in any folders: each console's in one, or all together. Playtendeux finds them each time it starts, and when you plug in a drive.",
-					"/data/playtendeux"),
+					ps5paths::DropFolderName()),
 				Secondary(), games.w - 72, 5);
 		}
 		else
@@ -1001,6 +1008,7 @@ namespace ps5shell
 			const Check& check = *needs[i];
 			const bool on = i == focus;
 			const Box row{side.x + 20, y, side.w - 40, 84};
+			Target(row, 18, on, [this, i] { m_startFocus[(int)StartStep::Ready] = i; });
 			if (on)
 			{
 				canvas.Rect(row, 18, ui::SetAlpha(Accent(), LightGround() ? 0.08f : 0.14f));

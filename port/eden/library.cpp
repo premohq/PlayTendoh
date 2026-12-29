@@ -200,7 +200,11 @@ namespace ps5eden
 			if (stat(path.c_str(), &info) != 0 || !S_ISREG(info.st_mode))
 				return false;
 			size = (uint64_t)info.st_size;
+#ifdef _WIN32
+			time = (int64_t)info.st_mtime * 1000000000;
+#else
 			time = (int64_t)info.st_mtim.tv_sec * 1000000000 + info.st_mtim.tv_nsec;
+#endif
 			return true;
 		}
 
@@ -535,7 +539,7 @@ namespace ps5eden
 				if (!json.Parse(text.c_str()).HasParseError() && json.IsObject() && json.HasMember("game_files") && json["game_files"].IsString())
 				{
 					const std::string saved = ps5paths::Followed(json["game_files"].GetString());
-					if (saved.size() > 1 && saved[0] == '/' && saved.back() != '/')
+					if (saved.size() > 1 && ecam_layout::Full(saved) && saved.back() != '/')
 						return saved == std::string(ps5paths::kDefaultRoot) + "/eden" || saved == DataFolder() ? std::string() : saved;
 				}
 			}

@@ -32,12 +32,12 @@
 #include "../azahar/controls.h"
 #include "../melonds/screens.h"
 #include "../ps5/display.h"
-#include "../ps5/kernel.h"
 #include "../ps5/log.h"
 #include "../ps5/notify.h"
 #include "../ps5/pad.h"
 #include "../retro/library.h"
 #include "../retro/registry.h"
+#include "../platform/platform.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -59,18 +59,6 @@
 #include <sys/stat.h>
 #include <thread>
 #include <vector>
-
-extern "C"
-{
-	int sceAudioOutInit(void);
-	int sceAudioOutOpen(int userId, int type, int index, uint32_t length, uint32_t frequency, uint32_t format);
-	int sceAudioOutClose(int handle);
-	int sceAudioOutOutput(int handle, const void* samples);
-	int sceAudioOutSetVolume(int handle, int flags, const int* volumes);
-	void* scePthreadSelf(void);
-	int scePthreadGetprio(void* thread, int* priority);
-	int scePthreadSetprio(void* thread, int priority);
-}
 
 namespace ps5libretro
 {
@@ -236,13 +224,8 @@ namespace ps5libretro
 
 		// -- the sound ---------------------------------------------------------------------------------
 
-		constexpr int kUserSystem = 0xff;
-		constexpr int kPortMain = 0;
 		constexpr uint32_t kGrain = 256;
 		constexpr uint32_t kRate = 48000;
-		constexpr uint32_t kFormatStereoS16 = 1;
-		constexpr int kVolumeFlagsLeftRight = 3;
-		constexpr int kVolume0dB = 32768;
 		constexpr int kAudioPriority = 384;
 		constexpr size_t kTargetFill = 2400; // frames waiting for AudioOut: 50 ms
 
@@ -256,11 +239,7 @@ namespace ps5libretro
 
 		void FeedSound()
 		{
-			void* self = scePthreadSelf();
-			int was = 0;
-			scePthreadGetprio(self, &was);
-			if (was <= 0 || was > kAudioPriority)
-				scePthreadSetprio(self, kAudioPriority);
+			platform::RaiseThread(kAudioPriority);
 			std::vector<int16_t> grain(kGrain * 2);
 			while (!s_soundStop)
 			{
@@ -271,24 +250,20 @@ namespace ps5libretro
 					std::fill(grain.begin() + have, grain.end(), 0);
 					s_sound.erase(s_sound.begin(), s_sound.begin() + have);
 				}
-				if (sceAudioOutOutput(s_port, grain.data()) < 0)
-					sceKernelUsleep(5000);
+				if (platform::audio::Output(s_port, grain.data()) < 0)
+					platform::Sleep(5000);
 			}
 		}
 
 		void SetVolume(int percent)
 		{
-			if (s_port < 0)
-				return;
-			const int volume = kVolume0dB * std::clamp(percent, 0, 100) / 100;
-			const int volumes[2] = {volume, volume};
-			sceAudioOutSetVolume(s_port, kVolumeFlagsLeftRight, volumes);
+			if (s_port >= 0)
+				platform::audio::SetVolume(s_port, percent);
 		}
 
 		void StartSound()
 		{
-			sceAudioOutInit(); // an error when the launcher has already: the port says
-			s_port = sceAudioOutOpen(kUserSystem, kPortMain, 0, kGrain, kRate, kFormatStereoS16);
+			s_port = platform::audio::Open(kGrain, kRate);
 			if (s_port < 0)
 			{
 				ps5log::Line("[retro] AudioOut did not open ({:#x}): no sound", (uint32_t)s_port);
@@ -306,8 +281,8 @@ namespace ps5libretro
 				s_soundThread.join();
 			if (s_port >= 0)
 			{
-				sceAudioOutOutput(s_port, nullptr); // the last grain played
-				sceAudioOutClose(s_port);
+				platform::audio::Output(s_port, nullptr); // the last grain played
+				platform::audio::Close(s_port);
 			}
 			s_port = -1;
 			std::lock_guard lock(s_soundMutex);
@@ -1323,16 +1298,16 @@ namespace ps5libretro
 		uint64_t polls = 0, quitAskedAt = 0;
 		std::pair<int, bool> shownControllers{s_plugs.load(), MotionUsed()};
 		uint32_t lastRun = 0, lastShown = 0;
-		uint64_t lastSecond = sceKernelGetProcessTime();
+		uint64_t lastSecond = platform::Microseconds();
 		while (s_running && !s_stop)
 		{
-			sceKernelUsleep(4000);
+			platform::Sleep(4000);
 			ReadPads(ps5ingame3ds::MenuOpen());
 			if (++polls % 500 == 0)
 				ps5pad::Rescan();
 			if (polls % 250 == 0)
 			{
-				const uint64_t now = sceKernelGetProcessTime();
+				const uint64_t now = platform::Microseconds();
 				const double seconds = std::max(1e-3, (now - lastSecond) / 1e6);
 				const uint32_t run = s_framesRun, shown = s_framesShown;
 				const double fps = (shown - lastShown) / seconds;
@@ -1443,7 +1418,7 @@ namespace ps5libretro
 				s_stateRequest = load ? -slot : slot;
 			else if (ps5ingame3ds::TakeUndoRequest())
 				s_stateRequest = kUndoRequest;
-			if (quitAskedAt && sceKernelGetProcessTime() - quitAskedAt > 8000000 && !s_stop)
+			if (quitAskedAt && platform::Microseconds() - quitAskedAt > 8000000 && !s_stop)
 			{
 				ps5log::Line("[retro] no state for the quit after 8 s: quitting without it");
 				s_stop = true;
@@ -1455,7 +1430,7 @@ namespace ps5libretro
 				if (!s_quitAfterState)
 				{
 					s_quitAfterState = true;
-					quitAskedAt = sceKernelGetProcessTime();
+					quitAskedAt = platform::Microseconds();
 					s_stateRequest = kResumeSlot;
 				}
 				else

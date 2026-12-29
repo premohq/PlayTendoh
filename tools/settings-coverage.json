@@ -930,7 +930,7 @@
     "Emu.ExternalBIOSEnable": ["row", "dsownbios", "dsOwnBios"],
     "Emu.ConsoleType": ["port", "a DSi for the games made for one alone, a DS for the rest", "title.dsiOnly"],
     "Emu.DirectBoot": ["port", "on: a game starts without the DS's menu", "SetupDirectBoot"],
-    "Firmware.Username": ["port", "the PS5 user's name, or the DS's own firmware's", "sceUserServiceGetUserName"],
+    "Firmware.Username": ["port", "the PS5 user's name, or the DS's own firmware's", "platform::UserName"],
     "Firmware.Language": ["row", "language", "settings.language"],
     "Firmware.BirthdayMonth": ["row", "core:Firmware.BirthdayMonth", "Chosen(settings, \"Firmware.BirthdayMonth\", 1, 12)"],
     "Firmware.BirthdayDay": ["row", "core:Firmware.BirthdayDay", "Chosen(settings, \"Firmware.BirthdayDay\", 1, 31)"],

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the launcher's sound (sound.h). As Cemu's PS5AudioAPI and Azahar's sink play theirs:
-// a thread feeds AudioOut 256-frame stereo grains at 48 kHz, and sceAudioOutOutput, blocking until
+// a thread feeds AudioOut 256-frame stereo grains at 48 kHz, and the sound out (platform::audio), blocking until
 // the previous grain plays, paces it. The thread mixes the music and the menu's sounds into each
 // grain, and reads the files itself, so the launcher never waits on them.
 //
@@ -15,6 +15,7 @@
 #include "../ps5/log.h"
 
 #include "music.h"
+#include "../platform/platform.h"
 
 #include <algorithm>
 #include <array>
@@ -27,28 +28,12 @@
 #include <thread>
 #include <vector>
 
-extern "C"
-{
-	int sceAudioOutInit(void);
-	int sceAudioOutOpen(int userId, int type, int index, uint32_t length, uint32_t frequency, uint32_t format);
-	int sceAudioOutClose(int handle);
-	int sceAudioOutOutput(int handle, const void* samples);
-	int sceAudioOutSetVolume(int handle, int flags, const int* volumes);
-	void* scePthreadSelf();
-	int scePthreadSetprio(void* thread, int priority);
-}
-
 namespace ps5sound
 {
 	namespace
 	{
-		constexpr int kUserSystem = 0xff; // the port belongs to the system, not to one user
-		constexpr int kPortMain = 0;
-		constexpr uint32_t kGrain = 256; // frames per sceAudioOutOutput
+		constexpr uint32_t kGrain = 256; // frames per Output
 		constexpr uint32_t kRate = 48000;
-		constexpr uint32_t kFormatStereoS16 = 1;
-		constexpr int kVolumeFlagsLeftRight = 3;
-		constexpr int kVolume0dB = 32768;
 		// above the launcher's other threads (the game scans, the box art), as Cemu's and Azahar's
 		// sound threads are above their emulation: it wakes every 5 ms and works briefly
 		constexpr int kSoundPriority = 384;
@@ -201,7 +186,7 @@ namespace ps5sound
 
 		void RaisePriority()
 		{
-			const int result = scePthreadSetprio(scePthreadSelf(), kSoundPriority);
+			const int result = platform::RaiseThread(kSoundPriority);
 			if (result != 0)
 				ps5log::Line("[sound] the thread's priority stays ({:#x})", (uint32_t)result);
 		}
@@ -311,7 +296,7 @@ namespace ps5sound
 				for (size_t i = 0; i < grain.size(); i++)
 					grain[i] = (int16_t)std::clamp(mix[i], -32768.0f, 32767.0f);
 
-				if (sceAudioOutOutput(port, grain.data()) < 0)
+				if (platform::audio::Output(port, grain.data()) < 0)
 				{
 					ps5log::Line("[sound] AudioOut output failed: the launcher is silent");
 					break;
@@ -319,8 +304,8 @@ namespace ps5sound
 				if (closing && level == 0 && voices.empty())
 					break;
 			}
-			sceAudioOutOutput(port, nullptr); // wait for the last grain
-			sceAudioOutClose(port);
+			platform::audio::Output(port, nullptr); // wait for the last grain
+			platform::audio::Close(port);
 		}
 	}
 
@@ -341,16 +326,13 @@ namespace ps5sound
 		std::filesystem::create_directories(MusicFolder(), ec);
 		if (s_thread.joinable())
 			return;
-		static const int initialized = sceAudioOutInit(); // Cemu's and Azahar's own calls then report it done
-		(void)initialized;
-		const int port = sceAudioOutOpen(kUserSystem, kPortMain, 0, kGrain, kRate, kFormatStereoS16);
+		const int port = platform::audio::Open(kGrain, kRate);
 		if (port < 0)
 		{
 			ps5log::Line("[sound] AudioOut did not open ({:#x}): the launcher is silent", (uint32_t)port);
 			return;
 		}
-		const std::array<int, 8> volumes{kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB};
-		sceAudioOutSetVolume(port, kVolumeFlagsLeftRight, volumes.data());
+		platform::audio::SetVolume(port, 100);
 		{
 			std::lock_guard lock(s_wanted.mutex);
 			s_wanted.music = music;

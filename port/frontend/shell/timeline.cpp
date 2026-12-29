@@ -612,7 +612,8 @@ namespace ps5shell
 		const ui::TextBlock body = canvas.Text(Style(kBodyStyle), x, y,
 			Tr("Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."), Secondary(), std::min(width, 1000.0f), 3);
 		y += body.height + 30;
-		PillButton(canvas, x, y, Tr("Open"), true, !m_onBar, Icon::Cross, true, 64);
+		const Box openIt = PillButton(canvas, x, y, Tr("Open"), true, !m_onBar, Icon::Cross, true, 64);
+		Target(openIt, 32, !m_onBar, [this] { m_onBar = false; });
 		canvas.PopAlpha();
 
 		// the ruler in little, on glass: the eras, every console's mark, the player's games by their years

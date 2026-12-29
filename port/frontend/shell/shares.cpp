@@ -562,6 +562,8 @@ namespace ps5shell
 			Glass(canvas, box, kRadiusCard, focused ? Surface2() : Surface());
 			if (focused)
 				Focus(box, kRadiusCard);
+			if (!m_shares.editing)
+				Target(box, kRadiusCard, focused, [this, i] { m_shares.selected = i; });
 			const bool add = i == (int)m_shares.list.size();
 			canvas.Draw(add ? Icon::Sparkle : Icon::Folder, {box.x + 26, box.CentreY() - 16, 32, 32}, Accent());
 			if (add)
@@ -603,6 +605,7 @@ namespace ps5shell
 			const bool focused = i == m_shares.row;
 			const float h = focused && !rows[i].description.empty() ? kFieldH + 32 : kFieldH;
 			const Box box{sheet.x + 40, y, sheet.w - 80, h};
+			Target(box, kRadiusCard, focused, [this, i] { m_shares.row = i; });
 			DrawRow(canvas, rows[i], box, focused, labelScale);
 			if (focused)
 			{

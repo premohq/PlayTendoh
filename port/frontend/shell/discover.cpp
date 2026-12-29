@@ -42,7 +42,7 @@ namespace ps5shell
 
 	std::string Shell::DropFolder()
 	{
-		return ConsoleRoot() + "/data/playtendeux";
+		return ps5paths::DropFolder();
 	}
 
 	std::vector<ps5discover::Root> Shell::DiscoverRoots() const
@@ -51,13 +51,14 @@ namespace ps5shell
 		std::vector<ps5discover::Root> roots{{DropFolder(), 6}};
 		for (const std::string& drive : ConnectedDrives())
 			roots.push_back({drive, 6});
-		const std::string data = ConsoleRoot() + "/data";
-		roots.push_back({data + "/homebrew", 5});
-		roots.push_back({data, 3}); // its own folders: every system's, and those a player made there
 #ifdef PLAYTENDEUX_DESKTOP
 		// a computer's: the player's folders and other frontends' and emulators' (paths.h)
 		for (const ps5paths::DesktopPlace& place : ps5paths::DesktopGamePlaces())
 			roots.push_back({place.folder, place.depth});
+#else
+		const std::string data = ConsoleRoot() + "/data";
+		roots.push_back({data + "/homebrew", 5});
+		roots.push_back({data, 3}); // its own folders: every system's, and those a player made there
 #endif
 		return roots;
 	}
@@ -232,7 +233,7 @@ namespace ps5shell
 		for (auto& [side, folders] : m_settings.ui.found)
 			std::erase_if(folders, [&](const std::string& folder) {
 				const bool onDrive = folder.starts_with(ConsoleRoot() + "/mnt/");
-				const bool driveHere = std::any_of(drives.begin(), drives.end(), [&](const std::string& drive) { return folder.starts_with(drive + "/") || folder == drive; });
+				const bool driveHere = std::any_of(drives.begin(), drives.end(), [&](const std::string& drive) { return ps5paths::Within(folder, drive) || folder == drive; });
 				return (!onDrive || driveHere) && !IsFolder(folder);
 			});
 		ps5settings::ApplyFound(m_settings);
@@ -422,6 +423,7 @@ namespace ps5shell
 					HoldRing(canvas, drawn, m_holdProgress);
 			}
 			canvas.PopAlpha();
+			Target(drawn, 22, focused, [this, i] { m_onBar = false, m_onRows = true, m_settingRow = i; });
 		}
 		// what Cross held does on the focused one
 		if (m_onRows && m_settingRow < count && !rows[m_settingRow].description.empty())

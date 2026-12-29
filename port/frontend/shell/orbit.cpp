@@ -391,7 +391,9 @@ namespace ps5shell
 			canvas.PopOffset();
 			canvas.PopAlpha();
 			const Box play = PillButton(canvas, x, kButtonsTop, Tr("Play"), true, false, Icon::Cross, true, kButtonHeight);
-			PillButton(canvas, play.Right() + 16, kButtonsTop, Tr("Options"), false, false, Icon::Options, true, kButtonHeight);
+			const Box options = PillButton(canvas, play.Right() + 16, kButtonsTop, Tr("Options"), false, false, Icon::Options, true, kButtonHeight);
+			KeyTarget(play, Button::Cross);
+			KeyTarget(options, Button::Options);
 		}
 		else if (m_orbitHome && AnyGames())
 			// tr: Orbit's Home before any game was played
@@ -404,10 +406,10 @@ namespace ps5shell
 				looking ? DiscoverStatus() :
 						  // tr: Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendeux
 						  TrF("Put your games anywhere on a USB drive or in {0}, in any folders. Playtendeux finds them each time it starts and when you plug in a drive.",
-							  "/data/playtendeux"),
+							  ps5paths::DropFolderName()),
 				Secondary(), width, 4);
 			if (!looking)
-				PillButton(canvas, x, 410 + text.height + 32, Tr("Look for games"), true, !m_onBar, Icon::Search, true, 64);
+				KeyTarget(PillButton(canvas, x, 410 + text.height + 32, Tr("Look for games"), true, !m_onBar, Icon::Search, true, 64), Button::Cross);
 		}
 
 		OrbitRailDraw(canvas);
@@ -474,7 +476,15 @@ namespace ps5shell
 					Focus(box, kRadiusCover);
 			}
 			canvas.PopAlpha();
+			if (m_orbitHome && !focused)
+				Target(box, kRadiusCover, false, [this, i] { m_onBar = false, m_homeIndex = i; }, Button::Count);
+			else if (m_orbitHome)
+				Target(box, kRadiusCover, true, std::function<void()>());
+			else
+				GameTarget(box, kRadiusCover, i, focused);
 		};
+		if (!m_onBar)
+			WheelAcross();
 		std::vector<std::pair<float, int>> lifted; // (how far lifted, which), drawn last, the most lifted on top
 		std::vector<float> lefts(mixes.size());
 		lefts[at - first] = m_orbitRail.left.value;

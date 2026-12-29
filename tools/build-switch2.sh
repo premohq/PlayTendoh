@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Playtendeux for the Switch 2 (docs/SWITCH2.md): the app as homebrew, build/switch2/app/playtendeux.nro,
-# for the Homebrew Menu, built by switch2/CMakeLists.txt as desktop/CMakeLists.txt builds a computer's:
+# for the Homebrew Menu, built by switch2/CMakeLists.txt as pc/CMakeLists.txt builds a computer's:
 #
 #   tools/build-switch2.sh            (make switch2)
 #

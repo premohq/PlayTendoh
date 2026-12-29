@@ -380,7 +380,7 @@ namespace ui
 			info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
 			info.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
 			info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-			info.presentMode = VK_PRESENT_MODE_FIFO_KHR;
+			info.presentMode = m_target.presentMode;
 			info.clipped = VK_TRUE;
 			result = vk::vkCreateSwapchainKHR(m_device, &info, nullptr, &m_swapchain);
 			if (result != VK_SUCCESS)

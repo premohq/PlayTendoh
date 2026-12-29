@@ -811,6 +811,7 @@ namespace ps5shell
 			canvas.Draw(dock[i].icon, button.Inset(button.w * 0.29f), ui::Mix(ink, onFill, mix));
 			if (on)
 				Focus(button, radius);
+			Target(button, radius, on, [this, i] { m_onBar = false, m_consoleDock = i; });
 			if (named)
 				ConsoleNameOver(canvas, dock[i].label, button, mix, 26);
 		}
@@ -925,12 +926,13 @@ namespace ps5shell
 			if (mix > 0.002f || on)
 				lifted.push_back({mix + (on ? 1 : 0), mix, i});
 			else
-				drawTile(i, slot, 0);
+				GameTarget(drawTile(i, slot, 0), kRadiusSheet, i, false);
 		}
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [order, mix, i] : lifted)
 		{
 			const Box frame = drawTile(i, TileSlot(i, scroll), mix);
+			GameTarget(frame, kRadiusSheet, i, i == m_libraryIndex && tilesFocused);
 			if (i == m_libraryIndex && tilesFocused)
 			{
 				focused = i;
@@ -969,6 +971,7 @@ namespace ps5shell
 			canvas.Draw(dock[i].icon, glyph, panes ? kText : WiiUToolInk(dock[i].tool));
 			if (on)
 				Focus(button, kRadiusCard);
+			Target(button, kRadiusCard, on, [this, i] { m_onBar = false, m_consoleDock = i; });
 			bubble(dock[i].label, button.CentreX(), button.y - 4, mix);
 		}
 		canvas.PopAlpha();
@@ -976,6 +979,7 @@ namespace ps5shell
 
 	void Shell::ConsoleRowDraw(Canvas& canvas, float scroll)
 	{
+		WheelAcross();
 		const Menu menu = MenuOf(m_side);
 		const Lane lane = LaneOf(menu, m_side);
 		const RowLook look = RowLookOf(menu);
@@ -1013,12 +1017,13 @@ namespace ps5shell
 			if (mix > 0.002f || on)
 				lifted.push_back({mix + (on ? 1 : 0), mix, i});
 			else
-				drawTile(i, 0);
+				GameTarget(drawTile(i, 0), look.radius + kRingGap, i, false);
 		}
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [order, mix, i] : lifted)
 		{
 			const Box ring = drawTile(i, mix);
+			GameTarget(ring, look.radius + kRingGap, i, i == m_libraryIndex && tilesFocused);
 			if (i == m_libraryIndex && tilesFocused)
 			{
 				focused = i;
@@ -1093,12 +1098,13 @@ namespace ps5shell
 			if (mix > 0.002f || on)
 				lifted.push_back({mix + (on ? 1 : 0), mix, i});
 			else
-				drawIcon(i, 0);
+				GameTarget(drawIcon(i, 0), kRadiusChip, i, false);
 		}
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [order, mix, i] : lifted)
 		{
 			const Box box = drawIcon(i, mix);
+			GameTarget(box, kRadiusChip, i, i == m_libraryIndex && tilesFocused);
 			if (i == m_libraryIndex && tilesFocused)
 			{
 				focused = i;
@@ -1311,12 +1317,13 @@ namespace ps5shell
 			if (mix > 0.002f || on)
 				lifted.push_back({mix + (on ? 1 : 0), mix, i});
 			else
-				drawChannel(i, 0);
+				GameTarget(drawChannel(i, 0), kRadiusCard, i, false);
 		}
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [order, mix, i] : lifted)
 		{
 			const Box box = drawChannel(i, mix);
+			GameTarget(box, kRadiusCard, i, i == m_libraryIndex && tilesFocused);
 			if (i == m_libraryIndex && tilesFocused)
 				Focus(box, kRadiusCard);
 		}
@@ -1395,6 +1402,7 @@ namespace ps5shell
 			// its shine
 			canvas.RadialGradient(box, size / 2, 0x30ffffff, 0x00ffffff, x - size * 0.18f, y - size * 0.22f, size * 0.5f, size * 0.5f);
 			canvas.PopAlpha();
+			GameTarget(box, size / 2, i, on);
 			if (on)
 			{
 				focused = i;
@@ -1475,12 +1483,13 @@ namespace ps5shell
 			if (mix > 0.002f || on)
 				lifted.push_back({mix + (on ? 1 : 0), mix, i});
 			else
-				drawItem(i, 0);
+				GameTarget(drawItem(i, 0), kRadiusCard, i, false);
 		}
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [order, mix, i] : lifted)
 		{
 			const Box box = drawItem(i, mix);
+			GameTarget(box, kRadiusCard, i, i == m_libraryIndex && tilesFocused);
 			if (i == m_libraryIndex && tilesFocused)
 			{
 				focused = i;

@@ -266,7 +266,7 @@ namespace ps5shell
 				games.about = ps5settings::ChoseGamesFolder(m_settings, ps5launcher::SideName(side)) ?
 					TrF("This system's games are in {0}, the folder you chose. Subfolders are searched too.", folder) :
 					// tr: {0} is the drop folder, /data/playtendeux
-					TrF("Put this system's games anywhere on a USB drive or in {0}: Playtendeux finds them. Or choose a folder of your own.", "/data/playtendeux");
+					TrF("Put this system's games anywhere on a USB drive or in {0}: Playtendeux finds them. Or choose a folder of your own.", ps5paths::DropFolderName());
 				const bool porpoise = ps5retro::Is(index, "gamecube") || ps5retro::Is(index, "wii");
 				games.guide = Guide(porpoise ? "gamecube-wii#games" : "classics#games");
 				// tr: what the QR code opens: "Scan it for the GameCube and Wii page"
@@ -594,7 +594,7 @@ namespace ps5shell
 			look.aboutTitle = Tr("Put your games anywhere");
 			// tr: {0} is the drop folder, /data/playtendeux
 			look.about = TrF("Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is.",
-				"/data/playtendeux");
+				ps5paths::DropFolderName());
 			look.guide = Guide("setup-check#finding-games");
 			// tr: what the QR code opens: "Scan it for the Setup check page"
 			look.guideTitle = Tr("the Setup check page");
@@ -797,6 +797,7 @@ namespace ps5shell
 			Glass(canvas, row, slim ? 18 : kRadiusCard, focused ? Surface2() : slim ? ui::WithAlpha(Surface(), 0.7f) : Surface(), focused ? 1.0f : 0.6f);
 			if (focused && !m_settings.ui.highContrast)
 				canvas.Rect(row, slim ? 18 : kRadiusCard, ui::SetAlpha(Accent(), LightGround() ? 0.07f : 0.10f));
+			Target(row, slim ? 18 : kRadiusCard, focused, [this, i] { m_setupRow = i; });
 			const float iconSize = slim ? 34 : 44;
 			const Box icon{row.x + 20, row.CentreY() - iconSize * 0.5f, iconSize, iconSize};
 			if (item.check < 0)

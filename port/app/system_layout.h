@@ -37,6 +37,14 @@ namespace ecam_layout
         const std::string parent = Parent(shared);
         return parent + (parent == "/" ? "" : "/") + system;
     }
+    // Whether a path says where it is by itself: from /, or on Windows (the PC app) from a drive's letter
+    inline bool Full(const std::string& path)
+    {
+#ifdef _WIN32
+        if (path.size() > 2 && path[1] == ':' && path[2] == '/' && ((path[0] | 0x20) >= 'a' && (path[0] | 0x20) <= 'z')) return true;
+#endif
+        return !path.empty() && path[0] == '/';
+    }
     // A path's own status, a link's rather than its target's. ShadowMountPlus 1.7 mounts /data into an
     // app without a HEN with lstat refused (EPERM) and stat answered: there, stat's, as nothing on /data
     // is a link
@@ -184,7 +192,7 @@ namespace ecam_layout
     }
     inline std::string Absolute(const std::string& root, const std::string& path)
     {
-        return path.empty() || path[0] == '/' ? path : Parent(root) + "/" + path;
+        return path.empty() || Full(path) ? path : Parent(root) + "/" + path;
     }
     struct Folders
     {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2 (docs/SWITCH2.md): main_ps5.cpp's start, without the PS5's, as
-// port/desktop/main.cpp is a computer's. The app is homebrew (playtendeux.nro, switch2/CMakeLists.txt),
+// pc/src/main.cpp is a computer's. The app is homebrew (playtendeux.nro, switch2/CMakeLists.txt),
 // started from the Homebrew Menu; its data is where the PS5 keeps it, on the SD card (/data/playtendeux and
 // the systems' folders beside it), and the launcher runs until a game is chosen. The Switch's and the
 // Switch 2's games are the console's own: the console starts the one chosen as the app ends

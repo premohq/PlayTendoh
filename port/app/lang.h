@@ -71,6 +71,14 @@ namespace ps5lang
 	constexpr bool kOnPs5 = true;
 #endif
 
+	// A platform's own words: its app's assets/lang/platform/<language>.po (a PC's are pc/lang), by the English
+	// written here, laid over the language's table. They name a button of the controller as [Cross], [Options]
+	// or [touchpad], which is shown as the one in hand has it: names, a set for each kind of controller, and
+	// which of them is in hand (at any time, from any thread). "@Cross": as this language calls the DualSense's.
+	// The PS5's app packages none, and has nothing of it
+	void SetButtonNames(std::vector<std::vector<std::pair<std::string, std::string>>> names); // before Load
+	void SetButtons(int set);
+
 	constexpr const char* TrMark(const char* english) { return english; }
 	constexpr const char* TrMarkC(const char*, const char* english) { return english; }
 

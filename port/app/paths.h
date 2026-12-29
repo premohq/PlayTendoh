@@ -51,11 +51,17 @@ namespace ps5paths
 #define PS5CEMU_DATA "/data/playtendeux"
 #endif
 #ifdef PLAYTENDEUX_DESKTOP
-	// On a PC, a Mac or a phone (docs/DESKTOP.md) a folder of the app's own stands for the console's /,
-	// its data/ for /data: ~/.local/share/playtendeux/data/ps5cemu and the systems' folders beside it,
-	// as they are on the console (port/desktop/paths.cpp)
+	// On a PC (docs/DESKTOP.md, pc/src/paths.cpp) everything is in one folder of the player's, PlayTendeux in
+	// their home folder (DesktopDefaultRoot), laid out as the console's one folder; what the consoles' programs
+	// keep in a folder of their own in /data is in its cores/ (DesktopConsoleRoot)
 	const char* DesktopConsoleRoot();
 	const char* DesktopDefaultRoot();
+	// a path as the computer writes it (with a \ between folders on Windows), for the player to read
+	std::string DesktopShown(const std::string& path);
+	// a drive's or one of DesktopTabs' folder's own name: "Data (D:)", "PlayTendeux"
+	std::string DesktopPlaceName(const std::string& path);
+	// where the folder browser starts from: the app's folder, the player's, then every drive
+	std::vector<std::string> DesktopTabs();
 	inline const char* const kDefaultRoot = DesktopDefaultRoot();
 	// A computer's drives as the console's USB drives: the disks it has mounted (USB sticks, other disks,
 	// a Windows PC's other letters, a Mac's volumes), and the places games, BIOS and keys are kept there:
@@ -93,7 +99,28 @@ namespace ps5paths
 	{
 		const std::string root = ConsoleRoot();
 		// (no starts_with: melonDS's own build, whose frontend has this header, is C++17)
+#ifdef PLAYTENDEUX_DESKTOP
+		return path.compare(0, 6, "/data/") == 0 ? root + path.substr(5) : path;
+#else
 		return !root.empty() && (path == "/data" || path.compare(0, 6, "/data/") == 0) ? root + path : path;
+#endif
+	}
+	// The folder Playtendeux makes for the player's games, BIOS and keys, and as it names it to them
+	inline std::string DropFolder()
+	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return kDefaultRoot;
+#else
+		return ConsoleRoot() + "/data/playtendeux";
+#endif
+	}
+	inline std::string DropFolderName()
+	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return DesktopShown(kDefaultRoot);
+#else
+		return "/data/playtendeux";
+#endif
 	}
 	// the data folder's name at the top of the app's drive (DecideRoot): the app's name before 5.0.0,
 	// kept, as /data/playtendeux is, so the data people have there stays theirs
@@ -348,6 +375,10 @@ namespace ps5paths
 	// header, is C++17.)
 	inline bool Within(const std::string& path, const std::string& folder)
 	{
+#ifdef _WIN32
+		if (folder.size() == 3 && folder[1] == ':') // a PC's drive, C:/
+			return path.compare(0, 3, folder) == 0;
+#endif
 		return path.compare(0, folder.size(), folder) == 0 && (path.size() == folder.size() || path[folder.size()] == '/');
 	}
 
@@ -409,7 +440,7 @@ namespace ps5paths
 	inline std::string Moved(const std::string& saved)
 	{
 		const std::string path = Followed(Renamed(saved));
-		if (path.empty() || path[0] != '/' || Present(path))
+		if (!ecam_layout::Full(path) || Present(path))
 			return path;
 		std::string moved;
 		auto under = [&](const std::string& old, const std::string& now) {

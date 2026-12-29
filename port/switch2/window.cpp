@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux on the Switch 2: the app's window, and VideoOut's calls answered with it (ps5vk,
-// ps5display), as port/desktop/window.cpp answers them with SDL. The launcher and the games' screens
+// ps5display), as pc/src/window.cpp answers them with SDL. The launcher and the games' screens
 // each make their own Vulkan instance and a surface on it, as on the PS5, one after the other: here
 // through OunceVK (NVK with a Switch 2 backend, linked into the app as RADV is on the PS5: Horizon has
 // no Vulkan loader either), on the application's own window (VK_NN_vi_surface on libnx's default

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
-// Playtendeux on the desktop: what the console's HEN grants (port/ps5/privilege.h), which a desktop's
+// Playtendeux for PC: what the console's HEN grants (port/ps5/privilege.h), which a desktop's
 // program has as it starts: its own folders, and memory it can run code from (the recompilers').
-#include "../ps5/privilege.h"
+#include "../../port/ps5/privilege.h"
 
 namespace ps5privilege
 {

@@ -203,7 +203,7 @@ namespace ps5shell
 		{
 			// tr: the Library of a system with no games yet; {0} is the drop folder, /data/playtendeux
 			text = TrF("Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendeux finds them each time it starts and when you plug in a drive. Or choose a folder of your own.",
-				"/data/playtendeux");
+				ps5paths::DropFolderName());
 			if (IsSwitch() && !IsSwitch2())
 				text += " " + TrF("You also need your Switch's keys in {0}/keys and firmware in {0}/firmware.", ps5eden::GameFilesFolder());
 			// tr: the empty Library's button: Playtendeux looks on the drives and in /data now
@@ -302,6 +302,7 @@ namespace ps5shell
 		{
 			const Box b = PillButton(canvas, x, card.y + 96 + titleBlock.height + textBlock.height, buttons[i], i == 0, !m_onBar && m_stateButton == i);
 			m_stateButtons.push_back(b);
+			Target(b, b.h / 2, !m_onBar && m_stateButton == i, [this, i] { m_onBar = false, m_stateButton = i; });
 			x += b.w + 20;
 		}
 		canvas.PopAlpha();
@@ -704,7 +705,9 @@ namespace ps5shell
 			y += canvas.Text(style, x, y, line, Secondary(), width, 1).height + 10;
 		}
 		const Box play = PillButton(canvas, x, buttons, Tr("Play"), true, false, Icon::Cross, true, 56, width * 0.5f);
-		PillButton(canvas, play.Right() + 14, buttons, Tr("Options"), false, false, Icon::Options, true, 56, card.Right() - 24 - play.Right() - 14);
+		const Box options = PillButton(canvas, play.Right() + 14, buttons, Tr("Options"), false, false, Icon::Options, true, 56, card.Right() - 24 - play.Right() - 14);
+		KeyTarget(play, Button::Cross);
+		KeyTarget(options, Button::Options);
 	}
 
 	void Shell::LibraryRecent(Canvas& canvas)
@@ -716,6 +719,8 @@ namespace ps5shell
 		canvas.Text(Style({32, ui::Weight::SemiBold, 1.0f}), kSafeX, 130, Tr("Recently played"), kText, 900, 1);
 		// open while the row has the focus, or had it before the bar; the list below it has rows of its own words
 		const bool zone = m_libraryZone == 0;
+		if (zone && !m_onBar)
+			WheelAcross();
 		std::vector<float> widths(total), opens(total);
 		for (int i = 0; i < total; i++)
 		{
@@ -762,6 +767,7 @@ namespace ps5shell
 				if (pass == 0)
 				{
 					DrawCover(canvas, g, cover, false, 0, true);
+					Target(cover, kRadiusCover, false, [this, i] { m_onBar = false, m_libraryZone = 0, m_recentIndex = i; }, Button::Count);
 					continue;
 				}
 				const float radius = kRadiusCard * 0.8f;
@@ -969,6 +975,8 @@ namespace ps5shell
 				}
 				if (!m_onBar && m_libraryZone == 1 && on)
 					Focus(pill, 24);
+				if (!on)
+					Target(pill, 24, false, [this] { m_onBar = false, m_libraryZone = 1; }, i > filter ? Button::Right : Button::Left, std::abs(i - filter));
 				x += w + 14;
 			}
 		}
@@ -1009,6 +1017,7 @@ namespace ps5shell
 			}
 			if (focused)
 				Focus(row, kRadiusCard, index < offset ? kN3ds : 0);
+			GameTarget(row, kRadiusCard, index, focused);
 			constexpr float kName = 124, kWhen = 1160; // where its name and its play time start
 			const ui::TextStyle nameStyle = Style({26, ui::Weight::SemiBold, 1.0f}), lineStyle = Style({20, ui::Weight::Regular, 1.0f});
 			// two lines about the row's middle, or the one there is

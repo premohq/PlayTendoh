@@ -689,7 +689,18 @@ namespace ps5shell
 				inner - (textX - box.x - 28) - bannerWidth, 1);
 			canvas.PopAlpha();
 		}
-		// the control, on the right
+		// the control, on the right. A computer's mouse chooses each of its values by itself: the focus on the row
+		// (the target just made of it), then as many steps as it is away
+#ifdef PLAYTENDEUX_DESKTOP
+		const std::function<void()> rowFocus = !m_targets.empty() && m_targets.back().box.Contains(canvas.Seen(box).CentreX(), canvas.Seen(box).CentreY()) ?
+			m_targets.back().focus : std::function<void()>();
+#endif
+		auto valueTarget = [&]([[maybe_unused]] const Box& at, [[maybe_unused]] float radius, [[maybe_unused]] int i, [[maybe_unused]] int now) {
+#ifdef PLAYTENDEUX_DESKTOP
+			if (i != now)
+				Target(at, radius, false, rowFocus, i > now ? Button::Right : Button::Left, std::abs(i - now));
+#endif
+		};
 		const float centre = box.CentreY() + (labelY + labelBlock.height * 0.5f - box.CentreY()) * described;
 		// the value's text: as wide as it may be, and no wider than the label leaves it
 		const float valueRoom = std::max(60.0f, std::min(valueMost, inner - labelBlock.width - 24 - fixed));
@@ -699,6 +710,11 @@ namespace ps5shell
 		case Row::Kind::Slider:
 		{
 			const float x = right - kTrack;
+#ifdef PLAYTENDEUX_DESKTOP
+			PointerTarget track{{x - 14, centre - 26, kTrack + 28, 52}, 14, focused, rowFocus, Button::Count};
+			track.fraction = row.fraction;
+			AddTarget(std::move(track));
+#endif
 			canvas.Rect({x, centre - 3, kTrack, 6}, 3, Wash(0.18f));
 			canvas.Rect({x, centre - 3, kTrack * row.fraction, 6}, 3, Accent());
 			canvas.Rect({x + kTrack * row.fraction - 11, centre - 11, 22, 22}, 11, 0xffffffff);
@@ -711,8 +727,11 @@ namespace ps5shell
 			const int count = (int)row.options.size();
 			float x = right - count * (kPip + kPipGap) + kPipGap;
 			for (int i = 0; i < count; i++, x += kPip + kPipGap)
+			{
+				valueTarget({x - kPipGap * 0.5f, centre - 24, kPip + kPipGap, 48}, 6, i, row.index);
 				canvas.Rect({x, centre - (i == row.index ? 9.0f : 5.0f), kPip, i == row.index ? 18.0f : 10.0f}, 4,
 					i <= row.index ? (i == row.index ? Accent() : ui::SetAlpha(Accent(), 0.45f)) : Wash(0.18f));
+			}
 			const ui::TextBlock text = m_fonts.Layout(value, row.value, valueRoom, 1);
 			canvas.Text(text, right - count * (kPip + kPipGap) - 16 - text.width, centre - text.height * 0.5f, focused ? kText : Secondary());
 			break;
@@ -732,6 +751,7 @@ namespace ps5shell
 			for (int i = 0; i < (int)row.options.size(); i++)
 			{
 				const float w = segmentWidth(row.options[i]);
+				valueTarget({x, centre - 26, w, 52}, 11, i, row.index);
 				if (i == row.index)
 					canvas.Rect({x, centre - 22, w, 44}, 11, kText);
 				const ui::TextBlock text = m_fonts.Layout(segment, row.options[i], w - 40 + 0.5f, 1);
@@ -753,6 +773,7 @@ namespace ps5shell
 			{
 				x -= kSwatch;
 				const Box swatch{x, centre - 16, kSwatch, 32};
+				valueTarget(swatch, 8, i, row.index);
 				const uint32_t* colours = kSwatches[std::min(i, 5)];
 				canvas.LinearGradient(swatch, 8, colours[0], colours[1], swatch.x, swatch.y, swatch.Right(), swatch.y);
 				canvas.Ring(swatch, 8, i == row.index ? 3.0f : 1.5f, i == row.index ? Accent() : Wash(0.2f));

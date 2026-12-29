@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Playtendeux on the Switch 2 (docs/SWITCH2.md): the launcher and the emulators ported so far, as homebrew
 # for the Homebrew Menu (playtendeux.nro), built with devkitPro's devkitA64 against libounce (libnx for the
-# Switch 2) through its CMake toolchain, with OunceVK, the Vulkan driver, linked in. desktop/CMakeLists.txt
+# Switch 2) through its CMake toolchain, with OunceVK, the Vulkan driver, linked in. pc/CMakeLists.txt
 # is a computer's; the PS5's app is the Makefile's and never comes through here.
 #
 #   tools/build-switch2.sh            (make switch2: libounce and OunceVK at their pins, then this)
@@ -41,7 +41,7 @@ file(CREATE_LINK ${pacbrew_fmt} ${fmt_include}/fmt SYMBOLIC)
 
 # -- the app -------------------------------------------------------------------------------------
 
-# the launcher: desktop/CMakeLists.txt's launcher_sources, the same files
+# the launcher: pc/CMakeLists.txt's launcher_sources, the same files
 set(launcher_sources
 	frontend/shell/hub.cpp frontend/shell/installs.cpp frontend/shell/library.cpp frontend/shell/pages.cpp frontend/shell/settings.cpp
 	frontend/shell/consoles.cpp frontend/shell/orbit.cpp frontend/shell/timeline.cpp frontend/shell/launch.cpp frontend/shell/porpoise_rows.cpp
@@ -58,7 +58,7 @@ set(launcher_sources
 	melonds/library.cpp melonds/unavailable.cpp
 	eden/library.cpp eden/nx_files.cpp eden/controls.cpp eden/extras.cpp eden/save_transfer.cpp
 	ps5/pad.cpp ps5/log.cpp ps5/notify.cpp)
-# the Switch 2's answers to the PS5's calls, as port/desktop's are a computer's
+# the Switch 2's answers to the PS5's calls, as pc/src's are a computer's
 set(switch2_sources
 	switch2/main.cpp switch2/window.cpp switch2/host.cpp switch2/system.cpp switch2/audio.cpp switch2/pad.cpp switch2/privilege.cpp
 	switch2/installed.cpp switch2/unported.cpp)
@@ -68,7 +68,7 @@ list(TRANSFORM switch2_sources PREPEND ${ROOT}/port/)
 add_executable(playtendeux ${launcher_sources} ${switch2_sources})
 target_compile_definitions(playtendeux PRIVATE PLAYTENDEUX_SWITCH2 FMT_HEADER_ONLY "PS5CEMU_VERSION=\"${PLAYTENDEUX_VERSION}\"")
 target_include_directories(playtendeux PRIVATE
-	${ROOT}/port/desktop/compat # FreeBSD's pthread_np.h, as the desktop has it
+	${ROOT}/pc/compat # FreeBSD's pthread_np.h, as the desktop has it
 	${ROOT}/port ${ROOT}/port/app ${fmt_include} ${OUNCEVK}/include
 	${DEVKITPRO}/portlibs/switch/include ${DEVKITPRO}/portlibs/switch/include/freetype2
 	${PLAYTENDEUX_DEPS}/rapidjson/include ${PLAYTENDEUX_DEPS}/reshade/deps/stb ${PLAYTENDEUX_DEPS}/dr_libs)
@@ -80,12 +80,12 @@ target_link_options(playtendeux PRIVATE -Wl,--gc-sections)
 # its own), zstd and TurboJPEG
 target_link_libraries(playtendeux PRIVATE vulkan freetype harfbuzz png bz2 z zstd turbojpeg)
 
-# its assets in its RomFS, as the desktop's are beside it (tools/desktop-assets.py): romfs:/assets
+# its assets in its RomFS, as the desktop's are beside it (tools/pc-assets.py): romfs:/assets
 set(romfs ${CMAKE_BINARY_DIR}/romfs)
 file(MAKE_DIRECTORY ${romfs})
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_command(TARGET playtendeux POST_BUILD
-	COMMAND Python3::Interpreter -B ${ROOT}/tools/desktop-assets.py ${romfs}
+	COMMAND Python3::Interpreter -B ${ROOT}/tools/pc-assets.py ${romfs}
 	COMMENT "The app's assets")
 
 # the Homebrew Menu's tile (a 256 x 256 JPEG of the app's icon) and title

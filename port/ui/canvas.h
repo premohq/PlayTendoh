@@ -23,6 +23,7 @@ namespace ui
 		float Bottom() const { return y + h; }
 		float CentreX() const { return x + w * 0.5f; }
 		float CentreY() const { return y + h * 0.5f; }
+		bool Contains(float px, float py) const { return px >= x && px < Right() && py >= y && py < Bottom(); }
 		Box Inset(float by) const { return {x + by, y + by, w - 2 * by, h - 2 * by}; }
 		Box Inset(float dx, float dy) const { return {x + dx, y + dy, w - 2 * dx, h - 2 * dy}; }
 		Box Offset(float dx, float dy) const { return {x + dx, y + dy, w, h}; }
@@ -154,6 +155,19 @@ namespace ui
 		float Alpha() const { return m_alpha.empty() ? 1.0f : m_alpha.back(); }
 		// where a box given now is drawn: the offsets pushed, added up
 		Box Placed(const Box& box) const { return box.Offset(m_dx, m_dy); }
+		// and as much of it as the clips let show
+		Box Seen(const Box& box) const
+		{
+			Box seen = Placed(box);
+			if (!m_clips.empty())
+			{
+				const Box& clip = m_clips.back().box;
+				const float left = seen.x > clip.x ? seen.x : clip.x, top = seen.y > clip.y ? seen.y : clip.y;
+				const float right = seen.Right() < clip.Right() ? seen.Right() : clip.Right(), bottom = seen.Bottom() < clip.Bottom() ? seen.Bottom() : clip.Bottom();
+				seen = {left, top, right > left ? right - left : 0, bottom > top ? bottom - top : 0};
+			}
+			return seen;
+		}
 
 	private:
 		void Add(Instance instance, TextureId texture = 0);

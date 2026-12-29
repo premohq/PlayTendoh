@@ -191,6 +191,7 @@ namespace ps5shell
 		for (int i = 0; i < (int)rows.size(); i++)
 		{
 			const Box box{kSafeX, kListTop + i * kRowStep - m_welcomeScroll, kListWidth, kRowHeight};
+			Target(box, kRadiusCard, i == m_welcomeRow, [this, i] { m_welcomeRow = i; });
 			DrawRow(canvas, rows[i], box, i == m_welcomeRow, labelScale);
 		}
 		canvas.PopClip();

@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
+// Playtendeux for PC: what the shared code asks of the system (port/platform/platform.h), as a computer
+// answers it: the C++ clock, the signed-in user's name, the system's language, its notifications.
+#include "app.h"
+#include "../../port/platform/platform.h"
+#include "../../port/ps5/log.h"
+#include "../../port/ps5/notify.h"
+
+#include <chrono>
+#include <cstdlib>
+#include <string>
+#include <thread>
+#ifndef _WIN32
+#include <dirent.h>
+#endif
+
+namespace
+{
+	const auto kStarted = std::chrono::steady_clock::now();
+
+	// the language's number (app/lang.cpp's table, the PS5's numbers), from the first locale the player prefers
+	int32_t LanguageNumber()
+	{
+		int count = 0;
+		SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+		std::string language = locales && count > 0 && locales[0]->language ? locales[0]->language : "en";
+		std::string country = locales && count > 0 && locales[0]->country ? locales[0]->country : "";
+		SDL_free(locales);
+		struct Number
+		{
+			const char* language;
+			const char* country; // empty: any
+			int32_t number;
+		};
+		static constexpr Number kNumbers[] = {{"ja", "", 0}, {"en", "US", 1}, {"fr", "CA", 22}, {"fr", "", 2}, {"es", "419", 20}, {"es", "MX", 20},
+			{"es", "", 3}, {"de", "", 4}, {"it", "", 5}, {"nl", "", 6}, {"pt", "BR", 17}, {"pt", "", 7}, {"ru", "", 8}, {"ko", "", 9},
+			{"zh", "TW", 10}, {"zh", "HK", 10}, {"zh", "", 11}, {"fi", "", 12}, {"sv", "", 13}, {"da", "", 14}, {"nb", "", 15}, {"no", "", 15},
+			{"pl", "", 16}, {"en", "", 18}, {"tr", "", 19}, {"ar", "", 21}, {"cs", "", 23}, {"hu", "", 24}, {"el", "", 25}, {"ro", "", 26},
+			{"th", "", 27}, {"vi", "", 28}, {"id", "", 29}, {"uk", "", 30}};
+		for (const Number& n : kNumbers)
+			if (language == n.language && (!*n.country || country == n.country))
+				return n.number;
+		return 18; // English (United Kingdom), the app's own
+	}
+}
+
+namespace platform
+{
+	uint64_t Microseconds()
+	{
+		return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - kStarted).count();
+	}
+
+	void Sleep(uint32_t microseconds) { std::this_thread::sleep_for(std::chrono::microseconds(microseconds)); }
+
+	int32_t SystemLanguage() { return LanguageNumber(); }
+
+	std::string UserName(int)
+	{
+		for (const char* name : {"USERNAME", "USER"})
+			if (const char* user = std::getenv(name); user && *user)
+				return user;
+		return {};
+	}
+
+	void NetworkStart() {} // there from the start
+	void HideSplash() {}   // the window is its own
+
+	int RaiseThread(int, int* was)
+	{
+		if (was)
+			*was = 0;
+		// Windows and macOS give any thread a higher priority; Linux may refuse, and the scheduler's own does
+		SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+		return 0;
+	}
+
+#ifndef _WIN32 // (Windows': windows.cpp)
+	bool ReadFolder(const std::string& path, std::vector<FolderEntry>& entries)
+	{
+		using Kind = FolderEntry::Kind;
+		DIR* folder = opendir(path.c_str());
+		if (!folder)
+			return false;
+		while (const dirent* entry = readdir(folder))
+			if (const std::string name = entry->d_name; name != "." && name != "..")
+				entries.push_back({name, entry->d_type == DT_DIR ? Kind::Folder : entry->d_type == DT_REG ? Kind::File :
+					entry->d_type == DT_UNKNOWN || entry->d_type == DT_LNK ? Kind::Unknown : Kind::Other});
+		closedir(folder);
+		return true;
+	}
+#endif
+}
+
+namespace ps5notify
+{
+	// what matters is in the launcher's own toasts; the log has the rest
+	void Send(const std::string& message) { ps5log::Line("[notify] {}", message); }
+}

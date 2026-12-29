@@ -35,7 +35,7 @@
 #include "../app/own_status.h"
 #include "../azahar/controls.h"
 #include "../ps5/display.h"
-#include "../ps5/kernel.h"
+#include "../platform/platform.h"
 #include "../ps5/log.h"
 #include "../ps5/notify.h"
 #include "../ps5/pad.h"
@@ -74,8 +74,6 @@
 #include <utility>
 #include <variant>
 #include <vector>
-
-extern "C" int32_t sceUserServiceGetUserName(int32_t userId, char* name, size_t size);
 
 namespace fs = std::filesystem;
 
@@ -165,7 +163,7 @@ namespace ps5melonds
 		std::mutex s_saveMutex;
 		std::vector<u8> s_save;
 		bool s_saveDirty = false;
-		uint64_t s_saveChangedAt = 0; // sceKernelGetProcessTime
+		uint64_t s_saveChangedAt = 0; // platform::Microseconds
 		std::mutex s_gbaSaveMutex;
 		std::vector<u8> s_gbaSave;
 		std::string s_gbaSavePath;
@@ -359,11 +357,11 @@ namespace ps5melonds
 			auto& user = firmware.GetEffectiveUserData();
 			if (!loaded)
 			{
-				char name[32] = {};
-				if (sceUserServiceGetUserName(ps5pad::UserId(0), name, sizeof(name) - 1) != 0 || !name[0])
-					std::snprintf(name, sizeof(name), "PS5");
+				std::string name = platform::UserName(ps5pad::UserId(0));
+				if (name.empty())
+					name = ps5lang::kOnPs5 ? "PS5" : "Player";
 				std::fill(std::begin(user.Nickname), std::end(user.Nickname), u'\0');
-				user.NameLength = (melonDS::u16)Utf16(name, user.Nickname, 10);
+				user.NameLength = (melonDS::u16)Utf16(name.c_str(), user.Nickname, 10);
 			}
 			SetLanguage(firmware, settings.language);
 			if (const int length = SetOwner(user, settings); length >= 0)
@@ -489,7 +487,7 @@ namespace ps5melonds
 		{
 			{
 				std::lock_guard lock(s_gbaSaveMutex);
-				if (s_gbaDirty && !s_gbaSavePath.empty() && (now || sceKernelGetProcessTime() - s_gbaChangedAt >= 1000000))
+				if (s_gbaDirty && !s_gbaSavePath.empty() && (now || platform::Microseconds() - s_gbaChangedAt >= 1000000))
 				{
 					std::error_code ec;
 					fs::create_directories(fs::path(s_gbaSavePath).parent_path(), ec);
@@ -501,7 +499,7 @@ namespace ps5melonds
 			{
 				std::lock_guard lock(s_saveMutex);
 				// once the game has stopped writing for a second (a save is written in many pieces)
-				if (!s_saveDirty || (!now && sceKernelGetProcessTime() - s_saveChangedAt < 1000000))
+				if (!s_saveDirty || (!now && platform::Microseconds() - s_saveChangedAt < 1000000))
 					return;
 				data = s_save;
 				s_saveDirty = false;
@@ -861,7 +859,7 @@ namespace ps5melonds
 			const double refresh = ps5display::OutputRefresh() ? ps5display::OutputRefresh() / 1000.0 : 59.94;
 			const uint64_t period = (uint64_t)(1e6 / refresh);
 			double owed = 0;		   // DS frames to run at a speed above 100%
-			uint64_t nextFrame = 0;	   // when the next frame is due (sceKernelGetProcessTime), should VideoOut not pace
+			uint64_t nextFrame = 0;	   // when the next frame is due (platform::Microseconds), should VideoOut not pace
 			while (!s_stop)
 			{
 				if (const int request = s_stateRequest.exchange(0))
@@ -957,9 +955,9 @@ namespace ps5melonds
 							frames = std::max(1, (int)owed);
 							owed -= frames;
 						}
-						const uint64_t start = sceKernelGetProcessTime();
+						const uint64_t start = platform::Microseconds();
 						int ran = 0;
-						for (int i = 0; !s_stop && (i < frames || (speed == 0 && sceKernelGetProcessTime() - start < 12000)); i++)
+						for (int i = 0; !s_stop && (i < frames || (speed == 0 && platform::Microseconds() - start < 12000)); i++)
 						{
 							nds.RunFrame();
 							s_framesEmulated++;
@@ -981,10 +979,10 @@ namespace ps5melonds
 						SendTouchScreen(frame.bottom);
 					// VideoOut's flips pace the frames; should they not, a frame is not shown more than
 					// 2 ms before it is due
-					const uint64_t now = sceKernelGetProcessTime();
+					const uint64_t now = platform::Microseconds();
 					if (speed == 100 && nextFrame > now + 2000)
-						sceKernelUsleep((uint32_t)(nextFrame - now - 1000));
-					nextFrame = std::max(nextFrame + period, sceKernelGetProcessTime());
+						platform::Sleep((uint32_t)(nextFrame - now - 1000));
+					nextFrame = std::max(nextFrame + period, platform::Microseconds());
 				}
 				else if (s_cheevos)
 					ps5cheevos::Idle(); // paused: what the server answered is still dealt with
@@ -998,7 +996,7 @@ namespace ps5melonds
 				if (s_captureEnabled)
 				{
 					if (held || s_rewinding || input::FastForward() || s_stateRequest.load()) s_capture.Discontinuity();
-					else s_capture.Record(sceKernelGetProcessTime());
+					else s_capture.Record(platform::Microseconds());
 				}
 				s_framesShown++;
 			}
@@ -1021,7 +1019,7 @@ namespace ps5melonds
 		std::lock_guard lock(s_saveMutex);
 		s_save.assign(data, data + length);
 		s_saveDirty = true;
-		s_saveChangedAt = sceKernelGetProcessTime();
+		s_saveChangedAt = platform::Microseconds();
 	}
 	void GbaSaveChanged(const u8* data, u32 length)
 	{
@@ -1029,7 +1027,7 @@ namespace ps5melonds
 		std::lock_guard lock(s_gbaSaveMutex);
 		if (s_gbaSavePath.empty()) return;
 		s_gbaSave.assign(data, data + length); s_gbaDirty = true;
-		s_gbaChangedAt = sceKernelGetProcessTime();
+		s_gbaChangedAt = platform::Microseconds();
 	}
 
 	bool Available()
@@ -1079,14 +1077,14 @@ namespace ps5melonds
 				error = ps5lang::Tr("There is no DS game in this archive, or the archive could not be read.");
 				return false;
 			}
-			const uint64_t started = sceKernelGetProcessTime();
+			const uint64_t started = platform::Microseconds();
 			if (!archive::Read(path, found, file))
 			{
 				error = ps5lang::Tr("The DS game in this archive could not be read. The archive may be damaged.");
 				return false;
 			}
 			ps5log::Line("[ds] {} read from the archive: {} MiB in {} ms", found.member.empty() ? std::string("its DS ROM") : found.member,
-				file.size() >> 20, (sceKernelGetProcessTime() - started) / 1000);
+				file.size() >> 20, (platform::Microseconds() - started) / 1000);
 			title = Inspect(file);
 		}
 		else
@@ -1344,13 +1342,13 @@ namespace ps5melonds
 			ps5log::Line("[ds] resuming where it was left");
 			s_stateRequest = -kResumeSlot;
 		}
-		uint64_t polls = 0, quitAskedAt = 0; // quitAskedAt: when the quit asked for its state (sceKernelGetProcessTime)
+		uint64_t polls = 0, quitAskedAt = 0; // quitAskedAt: when the quit asked for its state (platform::Microseconds)
 		uint32_t lastEmulated = 0, lastShown = 0;
-		uint64_t lastSecond = sceKernelGetProcessTime();
+		uint64_t lastSecond = platform::Microseconds();
 		ps5emu::LogMemory();
 		while (s_running && !s_stop)
 		{
-			sceKernelUsleep(4000);
+			platform::Sleep(4000);
 			input::Update(ps5ingame3ds::MenuOpen(), s_bottomShown); // the game sees no buttons while the menu is up
 			if (++polls % 500 == 0)
 				ps5pad::Rescan(); // controllers joining or leaving, about every two seconds
@@ -1359,7 +1357,7 @@ namespace ps5melonds
 			if (polls % 250 == 0)
 			{
 				// about once a second: the overlay's numbers, from the frames shown and emulated
-				const uint64_t now = sceKernelGetProcessTime();
+				const uint64_t now = platform::Microseconds();
 				const double seconds = std::max(1e-3, (now - lastSecond) / 1e6);
 				const uint32_t emulated = s_framesEmulated, shown = s_framesShown;
 				const double fps = (shown - lastShown) / seconds;
@@ -1429,7 +1427,7 @@ namespace ps5melonds
 			if (ps5ingame3ds::TakeResetRequest())
 				s_resetRequest = true;
 			// a state for the quit that does not come (the emulation stuck): the quit without it
-			if (quitAskedAt && sceKernelGetProcessTime() - quitAskedAt > 8000000 && !s_stop)
+			if (quitAskedAt && platform::Microseconds() - quitAskedAt > 8000000 && !s_stop)
 			{
 				ps5log::Line("[ds] no state for the quit after 8 s: quitting without it");
 				s_stop = true;
@@ -1441,7 +1439,7 @@ namespace ps5melonds
 				if (!s_quitAfterState)
 				{
 					s_quitAfterState = true;
-					quitAskedAt = sceKernelGetProcessTime();
+					quitAskedAt = platform::Microseconds();
 					s_stateRequest = kResumeSlot;
 				}
 				else
@@ -1472,7 +1470,7 @@ namespace ps5melonds
 		s_shutDown = false;
 		std::thread([] {
 			for (int waited = 0; waited < 50 && !s_shutDown; waited++)
-				sceKernelUsleep(100000);
+				platform::Sleep(100000);
 			if (s_shutDown)
 				return;
 			ps5log::Line("[ds] shutting down takes over 5 s: starting over without waiting");
@@ -1490,7 +1488,7 @@ namespace ps5melonds
 			std::error_code ec;
 			const fs::path captures = fs::path(Root()) / "captures";
 			fs::create_directories(captures, ec);
-			const std::string captureFile = (captures / fmt::format("{}-{}.csv", s_stem, sceKernelGetProcessTime())).string();
+			const std::string captureFile = (captures / fmt::format("{}-{}.csv", s_stem, platform::Microseconds())).string();
 			if (!ec && s_capture.WriteCsv(captureFile))
 			{
 #ifndef PS5CEMU_VERSION

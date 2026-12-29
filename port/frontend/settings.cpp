@@ -597,7 +597,7 @@ namespace ps5settings
 							continue;
 						std::vector<std::string>& folders = (*places)[side.name.GetString()];
 						for (const auto& folder : side.value.GetArray())
-							if (folder.IsString() && folder.GetStringLength() > 1 && folder.GetString()[0] == '/' && folders.size() < 16)
+							if (folder.IsString() && folder.GetStringLength() > 1 && ecam_layout::Full(folder.GetString()) && folders.size() < 16)
 								folders.push_back(folder.GetString());
 					}
 			ReadString(ui, "lastVersion", out.lastVersion);

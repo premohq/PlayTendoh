@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 #include "pad.h"
-#include "kernel.h"
+#include "../platform/platform.h"
 #include "log.h"
 
 #include <algorithm>
@@ -280,7 +280,7 @@ namespace ps5pad
 		constexpr uint64_t kTouchDelayUs = 150000; // a shortcut's button within this is no touch
 		constexpr uint64_t kTapUs = 80000;		   // how long a shorter click touches, once released
 		constexpr uint64_t kLoadHoldUs = 600000;   // Triangle held this long loads: a load loses what was played since
-		const uint64_t now = sceKernelGetProcessTime();
+		const uint64_t now = platform::Microseconds();
 		std::lock_guard lock(s_mutex);
 		Slot& slot = s_slots[std::clamp(player, 0, kMaxPlayers - 1)];
 		const uint32_t previous = slot.lastButtons;
@@ -351,7 +351,7 @@ namespace ps5pad
 			return;
 		{
 			std::lock_guard lock(s_mutex);
-			if (sceKernelGetProcessTime() - s_slots[player].filteredAt < kQuietUs)
+			if (platform::Microseconds() - s_slots[player].filteredAt < kQuietUs)
 				return;
 		}
 		Data data;
@@ -405,7 +405,7 @@ namespace ps5pad
 			return buttons;
 		// down for 33 ms, up for 33 ms: about fifteen presses a second, which games read as presses
 		constexpr uint64_t kBeatUs = 33333;
-		const bool up = (sceKernelGetProcessTime() / kBeatUs) & 1;
+		const bool up = (platform::Microseconds() / kBeatUs) & 1;
 		return up ? buttons & ~turbo : buttons;
 	}
 #if !defined(PLAYTENDEUX_DESKTOP) && !defined(PLAYTENDEUX_SWITCH2)

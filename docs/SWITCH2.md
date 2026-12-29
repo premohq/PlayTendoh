@@ -9,7 +9,7 @@ the plan, and what is done so far. **Nothing of it has run on a console yet.**
 ## How: the PS5's calls, answered by the Switch 2
 
 As on the desktop, the app's own code is kept as it is and each of the PS5's calls has a Switch 2 answer
-(`port/switch2`, beside `port/desktop`), with [libounce](https://github.com/ouncebrew/libounce), libnx for
+(`port/switch2`, beside `pc/src`), with [libounce](https://github.com/ouncebrew/libounce), libnx for
 the Switch 2. The PS5 build is not changed by any of it: a Switch 2 file is compiled only into the Switch 2
 build.
 
@@ -71,7 +71,7 @@ through Zink. It is linked into the app as RADV is on the PS5 (Horizon has no Vu
     make switch2        # build/switch2/app/playtendeux.nro, for sdmc:/switch/
     make ouncevk        # OunceVK alone: build/switch2/ouncevk (make switch2 builds it when it is missing)
 
-`switch2/CMakeLists.txt` builds it with the launcher's sources as `desktop/CMakeLists.txt` lists them,
+`switch2/CMakeLists.txt` builds it with the launcher's sources as `pc/CMakeLists.txt` lists them,
 through libounce's CMake toolchain, and `tools/build-switch2.sh` gets it ready: devkitPro (`DEVKITPRO`) with
 devkitA64, devkitpro-cmake, switch-tools and the Switch portlibs; libounce and OunceVK at their pins
 (`tools/build-ouncevk.sh`, its own recipe in a container); nothing installed in devkitPro.

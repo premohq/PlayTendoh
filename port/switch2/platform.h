@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Playtendeux on the Switch 2 (docs/SWITCH2.md): what port/switch2's files share, as port/desktop's
+// Playtendeux on the Switch 2 (docs/SWITCH2.md): what port/switch2's files share, as pc/src's
 // platform.h is the desktop's. The app's code talks to the console through port/ps5's calls and a few of
 // the PS5's own (sceAudioOut*, scePad*, sceKernel*); on the Switch 2 each is answered here, with libounce
 // (libnx for the Switch 2) and OunceVK, and the code above is the same as the console's. Nothing here is

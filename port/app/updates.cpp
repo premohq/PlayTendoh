@@ -11,6 +11,7 @@
 #include "../ps5/log.h"
 #include "../ps5/curl_socket.h"
 #include "../ps5/net.h"
+#include "../platform/platform.h"
 
 #include <curl/curl.h>
 #include <rapidjson/document.h>
@@ -31,8 +32,6 @@
 
 // The PS5's network library: getaddrinfo finds nothing on the console, so each host's address comes
 // from the PS5's resolver (ps5/net.h) and is given to curl
-extern "C" int sceNetInit(void);
-
 namespace fs = std::filesystem;
 
 namespace ps5update
@@ -615,7 +614,7 @@ namespace ps5update
 			{
 				~Running() { s_running = false; }
 			} running;
-			sceNetInit();
+			platform::NetworkStart();
 			curl_global_init(CURL_GLOBAL_DEFAULT);
 			curl_slist* resolve = Resolve();
 			if (!resolve)

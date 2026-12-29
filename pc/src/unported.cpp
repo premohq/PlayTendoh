@@ -1,33 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
-// Playtendeux on the desktop: what the launcher asks of the parts not ported yet (docs/DESKTOP.md's
+// Playtendeux for PC: what the launcher asks of the parts not ported yet (docs/DESKTOP.md's
 // checklist), answered as an app without them: no Wii U games (Cemu), nothing downloaded (the update,
 // box art, cheats, packs: the console's fetches use its own curl), no network shares, no remote screen,
 // no home screen tiles. Each goes from here as its part is ported; none makes anything up.
-#include "../app/achievements.h"
-#include "../app/boxart.h"
-#include "../app/cheats.h"
-#include "../app/emulator.h"
-#include "../app/esde_get.h"
-#include "../app/forwarders.h"
-#include "../app/game_archives.h"
-#include "../app/lang.h"
-#include "../app/mods.h"
-#include "../app/netfs.h"
-#include "../app/pack_updates.h"
-#include "../app/paths.h"
-#include "../app/shots.h"
-#include "../app/updates.h"
-#include "../app/usb_devices.h"
-#include "../eden/eden.h"
-#include "../eden/rooms.h"
-#include "../eglantine/launch.h"
-#include "../esde/esde.h"
-#include "../frontend/settings.h"
-#include "../libretro/game.h"
-#include "../libretro/plays.h"
-#include "../melonds/archive.h"
-#include "../stream/stream.h"
+#include "../../port/app/achievements.h"
+#include "../../port/app/boxart.h"
+#include "../../port/app/cheats.h"
+#include "../../port/app/emulator.h"
+#include "../../port/app/esde_get.h"
+#include "../../port/app/forwarders.h"
+#include "../../port/app/game_archives.h"
+#include "../../port/app/lang.h"
+#include "../../port/app/mods.h"
+#include "../../port/app/netfs.h"
+#include "../../port/app/pack_updates.h"
+#include "../../port/app/paths.h"
+#include "../../port/app/shots.h"
+#include "../../port/app/updates.h"
+#include "../../port/app/usb_devices.h"
+#include "../../port/eden/eden.h"
+#include "../../port/eden/rooms.h"
+#include "../../port/eglantine/launch.h"
+#include "../../port/esde/esde.h"
+#include "../../port/frontend/settings.h"
+#include "../../port/libretro/game.h"
+#include "../../port/libretro/plays.h"
+#include "../../port/melonds/archive.h"
+#include "../../port/stream/stream.h"
 
 #include <fstream>
 
