@@ -184,6 +184,41 @@ int main()
 		SetGameOwn(side, mine, false, ForGame(Load(), side, mine));
 		Check(!HasOwn(Load(), side, mine) && buttonsOf(side, mine).empty(), (named + "its own given up: the side's again").c_str());
 	}
+	// a game's own emulator options (Game settings > Emulator), every side's but the Wii U's (its Cemu profile's)
+	using Options = std::map<std::string, std::string>;
+	const auto optionsOf = [](const char* side, uint64_t game) { return Handheld(ForGame(Load(), side, game), side).coreOptions; };
+	for (const char* side : {"3ds", "ds", "switch", "switch2", "snes"})
+	{
+		const uint64_t mine = 0x7101, other = 0x7102;
+		const std::string named = std::string(side) + ": ";
+		const Options sides = {{"custom_layout", "1"}, {"typed", "Hello"}};
+		Launcher launcher = Load();
+		Handheld(launcher, side).coreOptions = sides;
+		launcher.gameCoreOptions[GameKey(side, mine)] = {{"typed", "Only here"}};
+		Save(launcher);
+		Check(HasOwn(Load(), side, mine) && optionsOf(side, mine) == Options{{"custom_layout", "1"}, {"typed", "Only here"}} && optionsOf(side, other) == sides,
+			(named + "a game's own emulator option is over its side's, for that game alone").c_str());
+		// an in-game menu that ends one, as the 3DS's layout ends Custom layout
+		const auto end = [&](uint64_t game) {
+			const Launcher before = ForGame(Load(), side, game);
+			Launcher after = before;
+			Handheld(after, side).coreOptions.erase("custom_layout");
+			SaveChanges(side, game, before, after);
+		};
+		end(mine);
+		Check(!optionsOf(side, mine).count("custom_layout") && Handheld(Load(), side).coreOptions == sides && optionsOf(side, other) == sides,
+			(named + "one ended in the game's menu stays ended there, and on elsewhere").c_str());
+		end(other);
+		Check(Handheld(Load(), side).coreOptions == Options{{"typed", "Hello"}}, (named + "ended in a game with none of its own, it is the side's").c_str());
+		SetGameOwn(side, other, true, ForGame(Load(), side, other));
+		launcher = Load();
+		Handheld(launcher, side).coreOptions.clear();
+		Save(launcher);
+		Check(optionsOf(side, other) == Options{{"typed", "Hello"}}, (named + "a game given settings of its own keeps the options it had").c_str());
+		SetGameOwn(side, other, false, Load());
+		SetGameOwn(side, mine, false, Load());
+		Check(!HasOwn(Load(), side, mine) && optionsOf(side, mine).empty() && optionsOf(side, other).empty(), (named + "given up: the side's again").c_str());
+	}
 	// the turbo button, the side's and a game's own, kept in a game's settings as a number
 	Launcher turbo = Load();
 	turbo.turbo = "Cross";

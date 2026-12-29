@@ -591,7 +591,10 @@ namespace ps5azahar
 				SetMapping(s_settings, (size_t)Button::Y, menu.aOnCircle ? PadInput::Square : PadInput::Triangle);
 			}
 			// the renderer and the sound read these as they go
-			// (Settings > Emulator's Custom layout stays until the menu's own layout is changed: options.cpp)
+			// (Settings > Emulator's Custom layout stays until the menu's own layout is changed, and is off from then,
+			// at the next start too: options.cpp)
+			if (relaid)
+				s_settings.coreOptions.erase("custom_layout");
 			if (relaid || values.layout_option.GetValue() != Settings::LayoutOption::CustomLayout)
 				values.layout_option = LayoutOf(menu.layout);
 			values.swap_screen = menu.swapScreens;
