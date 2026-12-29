@@ -330,7 +330,8 @@ namespace ps5shell
 			canvas.Ring(card, kRadiusCard, 1.5f, ui::SetAlpha(colour, 0.25f));
 			canvas.Draw(kind == "good" ? Icon::Check : Icon::Warning, {card.x + 24, card.y + 22, 28, 28}, colour);
 			const std::string heading = kind == "good" ? std::string(Tr("Runs well on PS5")) : TrC("status", game.report->status);
-			canvas.Text(Style({26, ui::Weight::SemiBold, 1.2f}), card.x + 62, card.y + 22, heading, ui::Mix(colour, 0xffffffff, 0.3f), card.w - 86, 1);
+			canvas.Text(Style({26, ui::Weight::SemiBold, 1.2f}), card.x + 62, card.y + 22, heading,
+				ui::LightTheme() ? colour : ui::Mix(colour, 0xffffffff, 0.3f), card.w - 86, 1);
 			// the list's notes; else what players' reports say, how many and how they went
 			const ps5compat::Report& report = *game.report;
 			std::string notes;
