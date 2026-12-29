@@ -123,8 +123,6 @@ namespace ps5shell
 		}
 		constexpr int kHolds[] = {400, 600, 800, 1000, 1200, 1500};
 		constexpr int kClocks[] = {25, 50, 75, 100, 125, 150, 200, 300, 400}; // the 3DS's CPU clock, as its in-game menu has them
-		// tr: how the DS's screens are scaled to the TV: the filters' names
-		constexpr const char* kDsFilters[] = {TrMark("Sharp"), TrMark("Smooth"), TrMark("Square pixels")};
 		// tr: the DS's two screens turned together, a quarter turn at a time, for the games held on their side:
 		// upright, a quarter turn clockwise, upside down, a quarter turn counterclockwise
 		constexpr const char* kDsRotations[] = {TrMark("Upright"), TrMark("90° right"), TrMark("Upside down"), TrMark("90° left")};
@@ -698,7 +696,8 @@ namespace ps5shell
 			// as its in-game menu's Picture, Graphics and Volume have them (app/ingame3ds.h), each a game can have its own of
 			own(choice("retro-filter", Tr("Screen filter"), Options(ps5ingame3ds::kScreenFilters), hand.dsFilter,
 					Tr("Sharp, smooth, or a tube TV's lines."),
-					Tr("Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too.")),
+					std::string(Tr("Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too.")) +
+						" " + Tr(ps5ingame3ds::kLcdHelp)),
 				"dsFilter");
 			own(choice("retro-size", Tr("Size"), Options(ps5ingame3ds::kPictureSizes), hand.pictureSize, Tr("How big the picture is on the TV."),
 					Tr("Fit makes it as large as the screen allows. Whole pixels keeps every pixel the same size, with a frame around it. Fill screen stretches it edge to edge.")),
@@ -941,8 +940,12 @@ namespace ps5shell
 		}
 		else if (page == "graphics")
 		{
-			own(choice("dsfilter", Tr("Screen filter"), Options(kDsFilters), hand.dsFilter, Tr("How the DS's screens are scaled."),
-					Tr("Sharp keeps pixels crisp and even at any size. Smooth blends them. Square pixels can look uneven at some sizes. Also in the in-game menu."),
+			std::vector<std::string> filters;
+			for (const int filter : ps5ingame3ds::kDsScreenFilters)
+				filters.push_back(Tr(ps5ingame3ds::kScreenFilters[filter]));
+			own(choice("dsfilter", Tr("Screen filter"), std::move(filters), ps5ingame3ds::DsScreenFilter(hand.dsFilter), Tr("How the DS's screens are scaled."),
+					std::string(Tr("Sharp keeps pixels crisp and even at any size. Smooth blends them. Square pixels can look uneven at some sizes. Also in the in-game menu.")) +
+						" " + Tr(ps5ingame3ds::kLcdHelp),
 					Kind::Segmented),
 				"dsFilter");
 			const bool executable = ps5privilege::Current().executable;
@@ -2788,7 +2791,7 @@ namespace ps5shell
 		else if (id == "dsmic")
 			hand.dsMicSource = std::clamp(index, 0, 2);
 		else if (id == "dsfilter")
-			hand.dsFilter = std::clamp(index, 0, 2);
+			hand.dsFilter = ps5ingame3ds::kDsScreenFilters[std::clamp(index, 0, (int)std::size(ps5ingame3ds::kDsScreenFilters) - 1)];
 		else if (id == "retro-filter")
 			hand.dsFilter = std::clamp(index, 0, ps5ingame3ds::kScreenFilterCount - 1);
 		else if (id == "retro-size")

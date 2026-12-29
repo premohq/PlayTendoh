@@ -188,7 +188,7 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
 
 - melonDS 1.1's core, with its ARM recompiler in the executable memory the PS5 gives (its
   interpreter otherwise) and its software renderer on a thread of its own.
-- The two screens at 4K, with a **Sharp**, **Smooth** or **Square pixels** filter, in the same layouts
+- The two screens at 4K, with a **Sharp**, **Smooth**, **Square pixels** or **LCD** filter, in the same layouts
   and borders as the 3DS side's, set apart from them (**Settings > Screens**).
 - **Screen rotation** (**Settings > Screens** or the in-game menu's Screens and border): upright, 90°
   right, upside down or 90° left, for Hotel Dusk and the other games held on their side, for the side

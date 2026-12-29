@@ -100,7 +100,7 @@ namespace ps5settings
 			ReadBool(json, "customTextures", n3ds.customTextures);
 			ReadBool(json, "asyncShaderCompilation", n3ds.asyncShaders);
 			ReadInt(json, "border", n3ds.border, 0, 5);
-			ReadInt(json, "dsFilter", n3ds.dsFilter, 0, 4); // a libretro side's CRT and Curved CRT too
+			ReadInt(json, "dsFilter", n3ds.dsFilter, 0, 5); // a libretro side's CRT and Curved CRT too
 			ReadInt(json, "pictureSize", n3ds.pictureSize, 0, 2);
 			ReadInt(json, "pictureShape", n3ds.pictureShape, 0, 3);
 			ReadInt(json, "retroController", n3ds.retroController, 0, 4);
@@ -1027,7 +1027,7 @@ namespace ps5settings
 				{"region", nullptr, nullptr, &N3ds::region, nullptr, -1, 6},
 				{"language", nullptr, nullptr, &N3ds::language, nullptr, -1, 11},
 				{"cpuClock", nullptr, nullptr, &N3ds::cpuClock, nullptr, 25, 400},
-				{"dsFilter", nullptr, nullptr, &N3ds::dsFilter, nullptr, 0, 4},
+				{"dsFilter", nullptr, nullptr, &N3ds::dsFilter, nullptr, 0, 5},
 				{"pictureSize", nullptr, nullptr, &N3ds::pictureSize, nullptr, 0, 2},
 				{"pictureShape", nullptr, nullptr, &N3ds::pictureShape, nullptr, 0, 3},
 				{"retroController", nullptr, nullptr, &N3ds::retroController, nullptr, 0, 4},

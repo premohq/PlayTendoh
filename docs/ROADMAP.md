@@ -1059,10 +1059,11 @@ has to be installed in the NAND with its ticket and title metadata (melonDS's `I
 melonDS emulates the DS's wireless, and Wiimmfi still runs Nintendo WFC for Pokémon's GTS and Mario
 Kart DS. The guide lists the DS's wireless as not there.
 
-<a id="d4"></a>**D4. The DS's LCD look** (S to M)
-The DS's screen filters are Sharp, Smooth and Square pixels. Add an LCD grid, the DS screen's own
-colours, and frame blending for games that flicker sprites to fake transparency, as RetroArch's handheld
-shaders do.
+<a id="d4"></a>**D4. The DS's LCD look** (S to M) · **The grid is written**, not yet tried on a console
+**LCD**, a screen filter for the DS and the libretro consoles: each pixel's red, green and blue side by side and
+a thin seam around it, where a pixel is at least a few of the TV's (`port/melonds/shaders/screens.frag`). Left:
+the DS screen's own colours, and frame blending for games that flicker sprites to fake transparency (the Game Boys'
+cores have theirs), as RetroArch's handheld shaders do.
 
 <a id="f1"></a>**F1. Lossless Scaling's frame generation on the other sides** (L, #99)
 The Switch side generates frames with the player's own `Lossless.dll` (#81), else MihawkGen; the 3DS,

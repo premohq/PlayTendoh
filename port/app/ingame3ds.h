@@ -70,11 +70,21 @@ namespace ps5ingame3ds
 		Retro, // a libretro core's (port/libretro): one screen, the DS's rows that apply to it, cheats where its core takes them
 	};
 	// tr: how the DS's screens are scaled to the TV: the filters' names
-	// the last two, a tube TV's, for the libretro consoles only (port/melonds/shaders/screens.frag)
+	// CRT and Curved CRT, a tube TV's, for the libretro consoles only (port/melonds/shaders/screens.frag)
 	constexpr const char* kScreenFilters[] = {ps5lang::TrMark("Sharp"), ps5lang::TrMark("Smooth"), ps5lang::TrMark("Square pixels"),
-		ps5lang::TrMark("CRT"), ps5lang::TrMark("Curved CRT")};
+		ps5lang::TrMark("CRT"), ps5lang::TrMark("Curved CRT"), ps5lang::TrMark("LCD")};
 	constexpr int kScreenFilterCount = (int)std::size(kScreenFilters);
-	constexpr int kDsScreenFilterCount = 3;
+	// tr: the LCD screen filter, after what the others do
+	constexpr const char* kLcdHelp = ps5lang::TrMark("LCD draws the fine grid of a handheld's own screen.");
+	// the DS's own, in its settings' and its menu's order: no tube TV's
+	constexpr int kDsScreenFilters[] = {0, 1, 2, 5};
+	constexpr int DsScreenFilter(int filter) // a filter's place there; 0 for one the DS does not have
+	{
+		for (int i = 0; i < (int)std::size(kDsScreenFilters); i++)
+			if (kDsScreenFilters[i] == filter)
+				return i;
+		return 0;
+	}
 	// tr: the DS's (and the 3DS's) two screens turned together, a quarter turn at a time, for the games held on their side:
 	// upright, a quarter turn clockwise, upside down, a quarter turn counterclockwise
 	constexpr const char* kRotations[] = {ps5lang::TrMark("Upright"), ps5lang::TrMark("90° right"), ps5lang::TrMark("Upside down"),

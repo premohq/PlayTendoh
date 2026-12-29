@@ -62,9 +62,10 @@ namespace ps5melonds::screens
 		kPixels, // the nearest DS pixel
 		kCrt,	 // a tube TV's lines and grille (a libretro side's picture)
 		kCrtCurved,
+		kLcd, // a handheld's own screen: its pixels' colours side by side, a seam around each
 		kFilterCount,
 	};
-	constexpr const char* kFilterNames[kFilterCount] = {"Sharp", "Smooth", "Square pixels", "CRT", "Curved CRT"};
+	constexpr const char* kFilterNames[kFilterCount] = {"Sharp", "Smooth", "Square pixels", "CRT", "Curved CRT", "LCD"};
 
 	struct Frame
 	{

@@ -9,6 +9,8 @@
 //  3 CRT: the picture as a tube TV drew it, each line a beam (wider where it is brighter) with dark between,
 //    through an aperture grille's red, green and blue stripes
 //  4 curved CRT: the same on a tube's rounded glass, darker toward its corners
+//  5 LCD: a handheld's own screen seen close: each pixel its red, green and blue side by side, a thin dark
+//    seam around it; both fade out where a pixel is too few of the TV's to show them
 //  9 flat white: a bar of the touch cursor, which its pipeline's blend inverts what is under
 
 layout(location = 0) in vec2 vUv;
@@ -73,11 +75,31 @@ vec3 Crt(vec2 uv, bool curved)
 	return pow(light * 1.3 * vignette, vec3(1.0 / 2.2));
 }
 
+vec3 Lcd(vec2 uv)
+{
+	vec2 texel = uv * pc.size;
+	vec2 width = max(fwidth(texel), vec2(1e-5));
+	vec2 cell = fract(texel);
+	vec3 light = pow(Pixel(floor(texel) + 0.5), vec3(2.2));
+	// how much of it a pixel is large enough for: none under 3 of the TV's, all from 5
+	float shown = clamp((1.0 / max(width.x, width.y) - 3.0) / 2.0, 0.0, 1.0);
+	vec2 seam = smoothstep(vec2(0.0), vec2(0.10) + width * 0.5, min(cell, 1.0 - cell));
+	light *= mix(1.0, 0.45 + 0.55 * seam.x * seam.y, shown);
+	light *= mix(vec3(1.0), 1.0 + 0.30 * cos(6.2831853 * (cell.x - vec3(1.0, 3.0, 5.0) / 6.0)), shown);
+	// as bright on the whole as the picture without them
+	return pow(min(light * mix(1.0, 1.20, shown), vec3(1.0)), vec3(1.0 / 2.2));
+}
+
 void main()
 {
 	if (pc.mode > 8.5)
 	{
 		outColour = vec4(1.0);
+		return;
+	}
+	if (pc.mode > 4.5)
+	{
+		outColour = vec4(Lcd(vUv), 1.0);
 		return;
 	}
 	if (pc.mode > 2.5)

@@ -700,7 +700,8 @@ namespace ps5ingame3ds
 			{
 				Row graphics{"graphics", Tr("Graphics"), Tr(filter), false, Tr("The screen filter and the performance overlay."), {
 					{"dsfilter", Tr("Screen filter"), Tr(filter), true,
-						Tr("Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too.")},
+						std::string(Tr("Sharp keeps pixels crisp and even. Smooth blends them. CRT draws the lines and colours of a tube TV, Curved CRT its rounded glass too.")) +
+							" " + Tr(kLcdHelp)},
 					{"performance", Tr("Performance overlay"), settings.performance ? on : off, true,
 						Tr("Shows frame rate and speed in the top-left corner.")},
 				}};
@@ -713,7 +714,8 @@ namespace ps5ingame3ds
 			else if (ds)
 				rows.push_back({"graphics", Tr("Graphics"), Tr(filter), false, Tr("The screen filter and the performance overlay."), {
 					{"dsfilter", Tr("Screen filter"), Tr(filter), true,
-						Tr("How the DS screens are scaled. Sharp keeps pixels crisp and even, Smooth blends them, Square pixels can look uneven.")},
+						std::string(Tr("How the DS screens are scaled. Sharp keeps pixels crisp and even, Smooth blends them, Square pixels can look uneven.")) + " " +
+							Tr(kLcdHelp)},
 					{"performance", Tr("Performance overlay"), settings.performance ? on : off, true,
 						Tr("Shows frame rate and speed in the top-left corner.")},
 				}});
@@ -1034,8 +1036,10 @@ namespace ps5ingame3ds
 			}
 			else if (id == "dsfilter")
 			{
-				const int count = s_console == Console::Retro ? kScreenFilterCount : kDsScreenFilterCount;
-				next.screenFilter = (std::clamp(settings.screenFilter, 0, count - 1) + change + count) % count;
+				const bool all = s_console == Console::Retro;
+				const int count = all ? kScreenFilterCount : (int)std::size(kDsScreenFilters);
+				const int now = all ? std::clamp(settings.screenFilter, 0, count - 1) : DsScreenFilter(settings.screenFilter);
+				next.screenFilter = all ? (now + change + count) % count : kDsScreenFilters[(now + change + count) % count];
 			}
 			else if (id == "rotation")
 				next.rotation = (std::clamp(settings.rotation, 0, kRotationCount - 1) + change + kRotationCount) % kRotationCount;

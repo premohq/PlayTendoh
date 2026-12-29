@@ -71,7 +71,7 @@ each.
 | Page | What's there |
 |---|---|
 | **Emulator** | Every one of the core's own options, for every game on the system |
-| **Picture and sound** | CRT filters and the rest of the picture, and the sound |
+| **Picture and sound** | CRT and LCD filters and the rest of the picture, and the sound |
 | **Game files** | The games folder, Look for games now, network shares |
 | **Online** | Box art, from libretro's thumbnails by the game file's name |
 
