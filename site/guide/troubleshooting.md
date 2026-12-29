@@ -140,6 +140,9 @@ next starts are quick. A Switch 2 game can sit on a black screen for a long time
 
 ### One game crashes or misbehaves {#one-game}
 
+After two crashes in a row the app offers to start a Wii U, 3DS, DS or classic game **without mods, cheats or
+changed settings**, once. If it plays that way, one of them is the cause: put them back one at a time.
+
 Look at the game's mark in the Library: **Issues** or **Not playable** is how it runs on other consoles too.
 Either way, report it with its logs ([Getting help](help.md)).
 

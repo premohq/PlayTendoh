@@ -340,6 +340,7 @@ namespace ps5paths
 	inline std::string RadvCache() { return Launcher() + "/cache/radv"; }
 	inline std::string Logs() { return Launcher() + "/logs"; }
 	inline std::string LauncherSettings() { return Launcher() + "/ps5cemu.json"; }
+	inline std::string SafeStarts() { return Launcher() + "/crashes.txt"; } // which games keep crashing (app/safe_start.h)
 	inline std::string Covers() { return Launcher() + "/covers"; }
 
 	// Whether path is folder or inside it. (No starts_with: melonDS's own build, whose frontend has this

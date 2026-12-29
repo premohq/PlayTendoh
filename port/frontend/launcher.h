@@ -85,6 +85,7 @@ namespace ps5launcher
 		std::string autoLaunch;
 		System autoLaunchSide = System::WiiU;
 		bool autoLaunchResume = false; // and it goes on from its last quit's state
+		std::optional<bool> autoLaunchSafe; // and the player has said whether it starts safely (Choice::safe)
 		bool autoLaunchFrontend = false; // and it is EmulationStation's: one that cannot start goes back to it (port/esde/esde.h)
 		// per side (Wii U, 3DS, DS, Switch): its list is its last look's, its games folder a network share's
 		// that this session has not looked through (Settings > Game files, #75)
@@ -109,5 +110,7 @@ namespace ps5launcher
 		// Resume where you left off: the 3DS or DS game's state from its last quit loaded as it starts
 		// (ps5saves::ResumeState)
 		bool resume = false;
+		// a game that kept crashing, started once with nothing extra (app/safe_start.h)
+		bool safe = false;
 	};
 }

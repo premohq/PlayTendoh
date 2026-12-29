@@ -221,6 +221,7 @@ namespace ps5azahar
 		// an eighth of a screen's height, as the DS side's screens::kGap
 		constexpr int kScreenGap = 30;
 		bool s_resume = false;				   // the game goes on from it as it starts (SetResume)
+		bool s_safe = false;				   // it starts with none of its mods, texture packs and cheats (SetSafe)
 		std::atomic<bool> s_quitAfterState{false}; // quit once the state saved for it is made
 		bool s_artic = false;					   // the game is Artic Base's, the 3DS's own: no state to resume from
 		std::atomic<uint64_t> s_stateAskedAt{0}; // sceKernelGetProcessTime
@@ -362,6 +363,23 @@ namespace ps5azahar
 			// a load makes the 3DS's input services over: the DualSense goes back to them
 			if (load && result == Status::Success)
 				ReloadControls();
+		}
+
+		// A safe start's game finds no mods, texture packs or cheats: Azahar looks for them in an empty folder
+		// meanwhile, so nothing of the player's is changed; the next game has them back where they were
+		void SetModsAside(bool aside)
+		{
+			using FileUtil::UserPath;
+			static const std::string mods = FileUtil::GetUserPath(UserPath::LoadDir), cheats = FileUtil::GetUserPath(UserPath::CheatsDir);
+			const std::string none = ps5paths::Cache() + "/none";
+			if (aside)
+			{
+				std::error_code ec;
+				std::filesystem::remove_all(none, ec);
+				std::filesystem::create_directories(none, ec);
+			}
+			FileUtil::UpdateUserPath(UserPath::LoadDir, aside ? none : mods);
+			FileUtil::UpdateUserPath(UserPath::CheatsDir, aside ? none : cheats);
 		}
 
 		// Azahar's paths and log, once, before anything of Azahar's runs (a CIA install from the
@@ -851,6 +869,7 @@ namespace ps5azahar
 	bool LaunchGame(const ps5emu::Game& game, const ps5settings::N3ds& settings, std::string& error)
 	{
 		SetUp();
+		SetModsAside(s_safe);
 		std::string path = game.path.string();
 		ps5log::Line("[azahar] launching {} ({:016x}) from {}", game.name, game.titleId, path);
 		std::string extension = game.path.extension().string();
@@ -997,6 +1016,11 @@ namespace ps5azahar
 	void SetResume(bool resume)
 	{
 		s_resume = resume;
+	}
+
+	void SetSafe(bool safe)
+	{
+		s_safe = safe;
 	}
 
 	void RunGame()

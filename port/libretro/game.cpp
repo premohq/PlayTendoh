@@ -178,6 +178,7 @@ namespace ps5libretro
 		}
 
 		bool s_resume = false;
+		bool s_safe = false; // it starts with none of its cheats (SetSafe)
 		std::thread s_emulation;
 		std::atomic_bool s_stop = false;
 		std::atomic_bool s_running = false;
@@ -1120,6 +1121,7 @@ namespace ps5libretro
 
 	bool CoreTouched() { return s_coreTouched; }
 	void SetResume(bool resume) { s_resume = resume; }
+	void SetSafe(bool safe) { s_safe = safe; }
 
 	bool LaunchGame(int side, const ps5emu::Game& game, const ps5settings::N3ds& settings, std::string& error)
 	{
@@ -1249,7 +1251,7 @@ namespace ps5libretro
 		ps5ingame3ds::SetAchievements(s_cheevos, {}, {});
 		// its cheats, those on given to the core before its first frame (and kept by a state it resumes from)
 		s_cheatGame = {side, game.titleId, game.path.string()};
-		s_cheats = TakesCheats() && ps5cheats::KindOf(side) == ps5cheats::Kind::Retro;
+		s_cheats = !s_safe && TakesCheats() && ps5cheats::KindOf(side) == ps5cheats::Kind::Retro;
 		ps5ingame3ds::SetCheatsShown(s_cheats);
 		// the e-Reader's cartridge on the GBA's side: the menu's e-Reader cards, the dumps in its folder
 		const bool ereader = std::string_view(system.key) == "gba" && core->ereaderQueueCard && EReaderCartridge(path);

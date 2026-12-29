@@ -23,6 +23,7 @@
 #include "../../app/prerelease.h"
 #include "../../app/paths.h"
 #include "../../app/quotes.h"
+#include "../../app/safe_start.h"
 #include "../../app/updates.h"
 #include "../../azahar/azahar.h"
 #include "../../azahar/library.h"
@@ -1464,9 +1465,17 @@ namespace ps5shell
 		SaveSettings();
 	}
 
-	void Shell::Launch(int index, bool resume)
+	bool Shell::SafeStarts() const
+	{
+		// those that play in the app; the programs (Eden's, Lichii's, Porpoise's) read their mods and cheats themselves
+		return IsWiiU() || Is3ds() || m_side == System::Nds ||
+			(IsRetro() && !IsPorpoise() && m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend == 0 && ps5libretro::Plays(SideIndex()));
+	}
+
+	void Shell::Launch(int index, bool resume, std::optional<bool> safe)
 	{
 		m_resumeNext = resume;
+		m_safeNext = safe.value_or(false);
 		if (index < 0 || index >= (int)m_games.size())
 			return;
 		if (!CoreReady() || !Notice().empty())
@@ -1476,6 +1485,17 @@ namespace ps5shell
 			return;
 		}
 		const ps5emu::Game& game = m_games[index].entry.game;
+		// a game that crashed the last times it was played: once with nothing extra, when the player likes
+		if (!safe && SafeStarts() && ps5safestart::Offered(ps5paths::SafeStarts(), ps5settings::GameKey(SideName(m_side), game.titleId)))
+		{
+			OpenPicker(game.name, Tr("This game crashed twice in a row"),
+				// tr: starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
+				{Tr("Start without mods, cheats or changed settings"), Tr("Start as usual")}, -1, [this, titleId = game.titleId, resume](int choice) {
+					if (const int again = FindGame(titleId); again >= 0)
+						Launch(again, resume && choice != 0, choice == 0);
+				});
+			return;
+		}
 		// a Switch game: Eden reads none without the keys of the player's own Switch (the console's own
 		// games, on a Switch 2, need none)
 		if (IsSwitch() && !ps5eden::KeysFound() && !ps5eden::ConsolePlays(game))
@@ -1565,7 +1585,8 @@ namespace ps5shell
 		session.titleId = game.titleId;
 		session.name = game.name;
 		session.started = std::time(nullptr);
-		const ps5settings::Launcher forGame = ps5settings::ForGame(m_settings, session.side, game.titleId);
+		const ps5settings::Launcher forGame = m_safeNext ? ps5settings::Plain(m_settings, session.side, game.titleId) :
+														   ps5settings::ForGame(m_settings, session.side, game.titleId);
 		for (const std::string& name : ps5settings::GameSettingNames(session.side))
 		{
 			if (name == "volume" || name == "cornerOpacity" || name == "language" || name == "nxLanguage" || name == "region" || name == "nxController" ||
@@ -1601,6 +1622,7 @@ namespace ps5shell
 		m_launch.game = index;
 		m_choice->launchPath = launchPath;
 		m_choice->resume = std::exchange(m_resumeNext, false);
+		m_choice->safe = std::exchange(m_safeNext, false);
 	}
 
 	void Shell::StartUnpacking(int index)
@@ -1826,7 +1848,7 @@ namespace ps5shell
 		{
 			m_status.autoLaunch.clear();
 			ps5log::Line("[launcher] starting the tile's game: {}", game->entry.game.name);
-			Launch((int)(game - m_games.data()), std::exchange(m_status.autoLaunchResume, false));
+			Launch((int)(game - m_games.data()), std::exchange(m_status.autoLaunchResume, false), std::exchange(m_status.autoLaunchSafe, std::nullopt));
 			return;
 		}
 		if (m_listed && !m_scanning && !SystemScanning())

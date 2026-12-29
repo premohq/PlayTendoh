@@ -36,6 +36,8 @@ rm -rf "$games" "$out/data"
 # Timeline's, a few on most consoles)
 mkdir -p "$games/Mario Kart 8" "$games/Splatoon" "$games/Super Mario 3D World [00050000101C9400]" "$out/data"
 [[ -n ${PREVIEW_CATALOG:-} ]] && cp "$PREVIEW_CATALOG" "$out/data/library.json"
+# PREVIEW_CRASHED: a game's key ("wiiu:000500001010ec00") that crashed the last two times (port/app/safe_start.h)
+[[ -n ${PREVIEW_CRASHED:-} ]] && echo "2 $PREVIEW_CRASHED" >"$out/data/crashes.txt"
 for title in "BotW Update v208" "BotW DLC"; do
     mkdir -p "$games/Installs/$title/code" "$games/Installs/$title/content" "$games/Installs/$title/meta"
     echo '<menu/>' >"$games/Installs/$title/meta/meta.xml"

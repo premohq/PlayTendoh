@@ -16,6 +16,7 @@
 #include "config/CemuConfig.h"
 
 #include <mutex>
+#include <utility>
 
 namespace ps5emu
 {
@@ -36,6 +37,10 @@ namespace ps5emu
 			return packs;
 		}
 
+		// a safe start's: off while its game runs, but saved as on (SetPacksAside)
+		std::vector<PackPtr> s_aside;
+		bool Aside(const PackPtr& pack) { return std::find(s_aside.begin(), s_aside.end(), pack) != s_aside.end(); }
+
 		// As GraphicPacksWindow2::SaveStateToConfig.
 		void SaveState()
 		{
@@ -44,7 +49,7 @@ namespace ps5emu
 			for (const auto& pack : GraphicPack2::GetGraphicPacks())
 			{
 				const auto filename = _utf8ToPath(pack->GetNormalizedPathString());
-				if (pack->IsEnabled())
+				if (pack->IsEnabled() || Aside(pack))
 				{
 					auto& entry = data.graphic_pack_entries[filename];
 					for (const auto& preset : pack->GetActivePresets())
@@ -184,6 +189,7 @@ namespace ps5emu
 			{
 				const bool on = !pack->IsEnabled();
 				pack->SetEnabled(on);
+				std::erase(s_aside, pack); // the player's word on it now
 				const bool restart = pack->RequiresRestart(true, false);
 				if (running)
 				{
@@ -210,6 +216,7 @@ namespace ps5emu
 			{
 				// a preset chosen turns the pack on, as in the launcher
 				pack->SetEnabled(true);
+				std::erase(s_aside, pack);
 				if (running)
 					GraphicPack2::ActivateGraphicPack(pack);
 			}
@@ -274,8 +281,24 @@ namespace ps5emu
 		s_running = std::move(running);
 	}
 
+	void SetPacksAside(uint64_t titleId)
+	{
+		for (const auto& pack : std::exchange(s_aside, {}))
+			pack->SetEnabled(true);
+		if (titleId == 0)
+			return;
+		for (const auto& pack : PacksOf(titleId))
+			if (pack->IsEnabled())
+			{
+				pack->SetEnabled(false);
+				s_aside.push_back(pack);
+				ps5log::Line("[packs] off for a safe start: {}", pack->GetVirtualPath());
+			}
+	}
+
 	void ReloadGraphicPacks()
 	{
+		s_aside.clear(); // the packs are read again, as saved
 		// as Cemu's Graphic Packs window does after its download
 		GraphicPack2::ClearGraphicPacks();
 		GraphicPack2::LoadAll();

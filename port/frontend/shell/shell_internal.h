@@ -376,9 +376,13 @@ namespace ps5shell
 		void RememberCount();
 		// a game of the side's chosen: a 3DS or Wii U game in an archive unpacked first (StartUnpacking),
 		// unless its copy is kept from before, and a Switch game on a network share copied (StartCopying)
-		void Launch(int index, bool resume = false); // resume: Resume where you left off (Choice::resume)
+		// resume: Resume where you left off (Choice::resume); safe: whether it starts safely, once the player has
+		// said (Choice::safe), who is asked when the game keeps crashing
+		void Launch(int index, bool resume = false, std::optional<bool> safe = {});
+		bool SafeStarts() const; // this side's emulator can start a game with nothing extra
 		void LaunchChosen(int index, const std::string& launchPath); // launchPath: its unpacked copy, or empty
 		bool m_resumeNext = false; // the launch on its way resumes (an archive unpacking first keeps it)
+		bool m_safeNext = false;   // and it is a safe start
 		void LaunchGame(const ps5emu::Game& game, const std::string& caption, const std::string& cover = {});
 		// the launch's picture (launch.cpp): the loading screen every side starts its games behind, its cover come
 		// from the shelf

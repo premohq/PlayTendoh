@@ -51,6 +51,7 @@ namespace ps5shell
 		m_status.autoLaunch = game.entry.game.path.string();
 		m_status.autoLaunchSide = side;
 		m_status.autoLaunchResume = false;
+		m_status.autoLaunchSafe.reset();
 		m_status.autoLaunchFrontend = false;
 		// its picture comes first, and its console opens behind it (PollAutoLaunch)
 		Game chosen = game;

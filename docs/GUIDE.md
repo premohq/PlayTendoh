@@ -843,6 +843,11 @@ It asks for your firmware, HEN, app version and logs, which almost every problem
 When a session ends in a crash, the next start says so once, with the crash report's first line,
 so its log can be copied before it is pushed out by the next few starts.
 
+A Wii U, 3DS, DS or classic game that crashed twice in a row is offered **Start without mods, cheats or changed
+settings** the next time you play it: once with no graphic packs, mods, texture packs or cheats, and that
+console's settings as they are at first. Your sound, languages, controls and screen layout stay, and nothing you
+set is changed. If it plays that way, one of them is the cause.
+
 The boot log also gets a `[memory]` line at a game's first frame (what is left for it) and, on the
 Wii U, once a minute, a `[perf]` (Wii U) or `[perf3ds]` (3DS) line
 every 10 seconds with the frame rate, and `[crash]` lines if an emulator crashes.

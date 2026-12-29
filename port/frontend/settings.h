@@ -465,6 +465,9 @@ namespace ps5settings
 	// The settings a game starts with: its side's, with the game's own over them (and hardware shaders
 	// off for the Pokemon games, PokemonByDefault, unless the game says otherwise)
 	Launcher ForGame(const Launcher& settings, const std::string& side, uint64_t titleId);
+	// The same for a safe start (app/safe_start.h): the side's settings as they are at first, with no emulator
+	// options, but the player's own (its sound's volume, languages, controls and how its screens are laid out)
+	Launcher Plain(const Launcher& settings, const std::string& side, uint64_t titleId);
 	// Whether a game has settings of its own (games, its gameButtons, or its gameCoreOptions)
 	bool HasOwn(const Launcher& settings, const std::string& side, uint64_t titleId);
 	// An in-game menu's For this game only, saved at once: on, the game keeps every setting it can have of

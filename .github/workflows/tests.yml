@@ -202,6 +202,9 @@ jobs:
       - name: Switch save transfers
         run: bash tools/tests/test-save-transfer.sh
 
+      - name: Safe start of a game that keeps crashing
+        run: bash tools/tests/test-safe-start.sh
+
       - name: DS Slot-2 input files
         run: bash tools/tests/test-slot2.sh
 

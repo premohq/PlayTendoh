@@ -92,6 +92,8 @@ New sides, each with its own settings, saves and in-game menu:
   its own.
 - **System folders:** each system's folder as a switch, all together in the data folder by default.
 - **The Setup check** puts first what needs you, and groups the rest.
+- **A safe start:** a game that crashed twice in a row can start once without mods, cheats or changed settings
+  (Wii U, 3DS, DS and the libretro sides).
 - **RetroAchievements** on the libretro sides.
 - **NES HD packs** (Mesen's texture packs) in `/data/PS5NES/system/HdPacks`, as a folder or a zip.
 

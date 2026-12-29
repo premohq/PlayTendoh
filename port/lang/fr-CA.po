@@ -18,7 +18,7 @@ msgid_plural "{0} seconds left, or nothing changes. Touchpad click can be chosen
 msgstr[0] "Encore {0} seconde; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 msgstr[1] "Encore {0} secondes; ensuite rien ne change. Le clic du pavé tactile compte aussi."
 
-#: port/app/emulator.cpp:572 port/frontend/shell/settings.cpp:3983 port/frontend/shell/shell.cpp:2943
+#: port/app/emulator.cpp:572 port/frontend/shell/settings.cpp:3983 port/frontend/shell/shell.cpp:2965
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux ne peut pas écrire dans {0}. Le HEN est-il chargé?"
 
@@ -140,14 +140,14 @@ msgid "{0} could not be written (is /data full?)"
 msgstr "{0} n’a pas pu être écrit (/data est-il plein?)"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/azahar/core.cpp:1256
+#: port/azahar/core.cpp:1280
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
 msgstr "Azahar s’est arrêté en cours de route; {0}/azahar/log/azahar_log.txt dit pourquoi"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:433 port/frontend/shell/shell.cpp:2790 port/frontend/shell/shell.cpp:2810 port/frontend/shell/shell.cpp:2836 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:433 port/frontend/shell/shell.cpp:2812 port/frontend/shell/shell.cpp:2832 port/frontend/shell/shell.cpp:2858 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "Collections"
 
@@ -306,35 +306,35 @@ msgid "Turn on file sharing for a folder on your computer or NAS, then add it he
 msgstr "Activez le partage de fichiers pour un dossier de votre ordinateur ou NAS, puis ajoutez-le ici. La PS5 y lit les jeux; elle n’y écrit jamais. Pour les jeux Wii U, un câble vaut mieux que le Wi-Fi."
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2820 port/frontend/shell/shell.cpp:2839
+#: port/frontend/shell/shell.cpp:2842 port/frontend/shell/shell.cpp:2861
 msgid "New collection"
 msgstr "Nouvelle collection"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2827
+#: port/frontend/shell/shell.cpp:2849
 msgid "Could not save the collection"
 msgstr "Impossible d’enregistrer la collection"
 
-#: port/frontend/shell/shell.cpp:3522
+#: port/frontend/shell/shell.cpp:3544
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Vous avez {0}. Télécharger et installer la nouvelle version maintenant? Vos jeux, sauvegardes et paramètres restent tels quels."
 
-#: port/main_ps5.cpp:841
+#: port/main_ps5.cpp:850
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "Cette session : Azahar (3DS); la Wii U émulée de Cemu n’est pas démarrée"
 
-#: port/main_ps5.cpp:866
+#: port/main_ps5.cpp:875
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "Cette session : melonDS (DS); la Wii U émulée de Cemu n’est pas démarrée"
 
-#: port/main_ps5.cpp:873
+#: port/main_ps5.cpp:882
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "Cette session : Cemu (Wii U); le cœur d’Azahar n’est pas démarré"
 
-#: port/main_ps5.cpp:883
+#: port/main_ps5.cpp:892
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "Pas de mémoire JIT : les jeux Wii U tournent sur l’interpréteur, bien plus lent. PPSA99360 est-il dans la liste de jailbreak d’applis de votre HEN?"
 
-#: port/melonds/core.cpp:1082
+#: port/melonds/core.cpp:1083
 msgid "The DS game in this archive could not be read. The archive may be damaged."
 msgstr "Le jeu DS de cette archive n’a pas pu être lu : l’archive est-elle complète?"

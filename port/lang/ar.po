@@ -494,7 +494,7 @@ msgstr ""
 msgid "the PS5 Vulkan driver did not start"
 msgstr "لم يبدأ برنامج تشغيل Vulkan على PS5"
 
-#: port/app/emulator.cpp:572 port/frontend/shell/settings.cpp:3983 port/frontend/shell/shell.cpp:2943
+#: port/app/emulator.cpp:572 port/frontend/shell/settings.cpp:3983 port/frontend/shell/shell.cpp:2965
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "لا يستطيع Playtendeux الكتابة في {0}. هل تم تحميل HEN؟"
 
@@ -511,7 +511,7 @@ msgstr "لم يتم العثور على الملفات الأساسية للعب
 msgid "The game could not be mounted. Check that its files are still in the game files folder."
 msgstr "تعذر تركيب اللعبة. تحقق من أن ملفاتها ما زالت في مجلد ملفات الألعاب."
 
-#: port/app/emulator.cpp:928 port/azahar/core.cpp:664 port/eden/eden_core.cpp:45 port/retro/launch.cpp:62 port/retro/porpoise_core.cpp:60
+#: port/app/emulator.cpp:928 port/azahar/core.cpp:682 port/eden/eden_core.cpp:45 port/retro/launch.cpp:62 port/retro/porpoise_core.cpp:60
 #, menu
 msgid "The game could not be started."
 msgstr "تعذر بدء اللعبة."
@@ -533,16 +533,16 @@ msgstr "ملف title.tik الخاص بها غير موجود."
 msgid "The executable could not be started."
 msgstr "تعذر بدء الملف التنفيذي."
 
-#: port/app/emulator.cpp:960 port/melonds/core.cpp:1257
+#: port/app/emulator.cpp:960 port/melonds/core.cpp:1261
 msgid "The Vulkan renderer did not start: {0}"
 msgstr "لم يبدأ عارض Vulkan: {0}"
 
 #. the PS5's notification as a Wii U game starts
-#: port/app/emulator.cpp:1015 port/libretro/game.cpp:1314
+#: port/app/emulator.cpp:1015 port/libretro/game.cpp:1316
 msgid "Touchpad click + Options opens the in-game menu"
 msgstr "نقرة على لوحة اللمس + زر خيارات: قائمة اللعبة (الشاشات، الصورة، الصوت، التحكم، المكتبة)"
 
-#: port/app/emulator.cpp:1254 port/main_ps5.cpp:979
+#: port/app/emulator.cpp:1254 port/main_ps5.cpp:990
 msgid "Playtendeux could not restart. Start it again from the home screen."
 msgstr "تعذر على Playtendeux أن يبدأ من جديد ليعرض المكتبة: شغّله مرة أخرى من الشاشة الرئيسية."
 
@@ -1445,7 +1445,7 @@ msgstr "جار قراءة الحزم…"
 msgid "There are no graphic packs for this game."
 msgstr "لا توجد حزم رسومات من المجتمع لهذه اللعبة."
 
-#: port/app/ingame.cpp:308 port/app/ingame.cpp:433 port/frontend/shell/hub.cpp:244 port/frontend/shell/pages.cpp:315 port/frontend/shell/shell.cpp:2777
+#: port/app/ingame.cpp:308 port/app/ingame.cpp:433 port/frontend/shell/hub.cpp:244 port/frontend/shell/pages.cpp:315 port/frontend/shell/shell.cpp:2799
 #, menu
 msgid "Graphic packs"
 msgstr "حزم الرسومات"
@@ -1787,7 +1787,7 @@ msgid "Scan"
 msgstr "مسح"
 
 #. {0} is an amiibo dump's file name
-#: port/app/ingame.cpp:536 port/azahar/core.cpp:296 port/eden/ingame.cpp:573 port/libretro/game.cpp:924
+#: port/app/ingame.cpp:536 port/azahar/core.cpp:297 port/eden/ingame.cpp:573 port/libretro/game.cpp:925
 #, menu
 msgid "Scanned {0}"
 msgstr "تم مسح {0}"
@@ -1804,12 +1804,12 @@ msgstr "لم يمسح (خطأ {0})"
 msgid "Running"
 msgstr "قيد التشغيل"
 
-#: port/app/ingame.cpp:778 port/app/ingame3ds.cpp:1193 port/eden/ingame.cpp:867 port/frontend/shell/firststart.cpp:447 port/frontend/shell/orbit.cpp:515 port/frontend/shell/settings_across.cpp:294 port/frontend/shell/settings_across.cpp:425 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:2254 port/frontend/shell/shell.cpp:2258 port/frontend/shell/shell.cpp:2308 port/frontend/shell/shell.cpp:2311 port/frontend/shell/shell.cpp:2322 port/frontend/shell/shell.cpp:2332 port/frontend/shell/shell.cpp:2350 port/frontend/shell/shell.cpp:2353 port/frontend/shell/shell.cpp:2386 port/frontend/shell/shell.cpp:2391 port/frontend/shell/shell.cpp:3586 port/frontend/shell/shell.cpp:3627
+#: port/app/ingame.cpp:778 port/app/ingame3ds.cpp:1193 port/eden/ingame.cpp:867 port/frontend/shell/firststart.cpp:447 port/frontend/shell/orbit.cpp:516 port/frontend/shell/settings_across.cpp:294 port/frontend/shell/settings_across.cpp:425 port/frontend/shell/shares.cpp:531 port/frontend/shell/shell.cpp:2276 port/frontend/shell/shell.cpp:2280 port/frontend/shell/shell.cpp:2330 port/frontend/shell/shell.cpp:2333 port/frontend/shell/shell.cpp:2344 port/frontend/shell/shell.cpp:2354 port/frontend/shell/shell.cpp:2372 port/frontend/shell/shell.cpp:2375 port/frontend/shell/shell.cpp:2408 port/frontend/shell/shell.cpp:2413 port/frontend/shell/shell.cpp:3608 port/frontend/shell/shell.cpp:3649
 #, menu
 msgid "Choose"
 msgstr "اختيار"
 
-#: port/app/ingame.cpp:778 port/app/ingame3ds.cpp:1193 port/eden/ingame.cpp:867 port/frontend/shell/settings_across.cpp:295 port/frontend/shell/settings_across.cpp:426 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2267 port/frontend/shell/shell.cpp:2350 port/frontend/shell/shell.cpp:2353 port/frontend/shell/shell.cpp:2364 port/frontend/shell/shell.cpp:2380 port/frontend/shell/shell.cpp:2393
+#: port/app/ingame.cpp:778 port/app/ingame3ds.cpp:1193 port/eden/ingame.cpp:867 port/frontend/shell/settings_across.cpp:295 port/frontend/shell/settings_across.cpp:426 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:530 port/frontend/shell/shell.cpp:2289 port/frontend/shell/shell.cpp:2372 port/frontend/shell/shell.cpp:2375 port/frontend/shell/shell.cpp:2386 port/frontend/shell/shell.cpp:2402 port/frontend/shell/shell.cpp:2415
 #, menu
 msgid "Change"
 msgstr "تغيير"
@@ -1820,7 +1820,7 @@ msgid "Back to the game"
 msgstr "العودة إلى اللعبة"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame.cpp:778 port/app/ingame3ds.cpp:1193 port/eden/ingame.cpp:867 port/frontend/shell/firststart.cpp:449 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:511 port/frontend/shell/settings_across.cpp:294 port/frontend/shell/settings_across.cpp:295 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/settings_across.cpp:310 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2286 port/frontend/shell/shell.cpp:2311 port/frontend/shell/shell.cpp:2323 port/frontend/shell/shell.cpp:2332 port/frontend/shell/shell.cpp:2342 port/frontend/shell/shell.cpp:2351 port/frontend/shell/shell.cpp:2353 port/frontend/shell/shell.cpp:2357 port/frontend/shell/shell.cpp:2361 port/frontend/shell/shell.cpp:2365 port/frontend/shell/shell.cpp:2397 port/frontend/shell/timeline.cpp:1518
+#: port/app/ingame.cpp:778 port/app/ingame3ds.cpp:1193 port/eden/ingame.cpp:867 port/frontend/shell/firststart.cpp:449 port/frontend/shell/installs.cpp:330 port/frontend/shell/orbit.cpp:512 port/frontend/shell/settings_across.cpp:294 port/frontend/shell/settings_across.cpp:295 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/settings_across.cpp:310 port/frontend/shell/shares.cpp:527 port/frontend/shell/shares.cpp:533 port/frontend/shell/shell.cpp:2308 port/frontend/shell/shell.cpp:2333 port/frontend/shell/shell.cpp:2345 port/frontend/shell/shell.cpp:2354 port/frontend/shell/shell.cpp:2364 port/frontend/shell/shell.cpp:2373 port/frontend/shell/shell.cpp:2375 port/frontend/shell/shell.cpp:2379 port/frontend/shell/shell.cpp:2383 port/frontend/shell/shell.cpp:2387 port/frontend/shell/shell.cpp:2419 port/frontend/shell/timeline.cpp:1518
 #, menu
 msgid "Back"
 msgstr "رجوع"
@@ -1890,7 +1890,7 @@ msgid "Pause"
 msgstr ""
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/app/ingame3ds.cpp:228 port/frontend/shell/firststart.cpp:437 port/frontend/shell/firststart.cpp:439 port/frontend/shell/shell.cpp:2260 port/frontend/shell/shell.cpp:2342
+#: port/app/ingame3ds.cpp:228 port/frontend/shell/firststart.cpp:437 port/frontend/shell/firststart.cpp:439 port/frontend/shell/shell.cpp:2282 port/frontend/shell/shell.cpp:2364
 #, menu
 msgid "Move"
 msgstr "تحريك"
@@ -2321,7 +2321,7 @@ msgstr "{0} من {1} قيد التشغيل"
 msgid "Achievements"
 msgstr "الإنجازات"
 
-#: port/app/ingame3ds.cpp:775 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:335 port/frontend/shell/pages.cpp:960 port/frontend/shell/pages.cpp:1369 port/frontend/shell/shell.cpp:3662
+#: port/app/ingame3ds.cpp:775 port/frontend/shell/installs.cpp:376 port/frontend/shell/pages.cpp:335 port/frontend/shell/pages.cpp:960 port/frontend/shell/pages.cpp:1369 port/frontend/shell/shell.cpp:3684
 #, menu
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
@@ -2382,7 +2382,7 @@ msgstr "إبعاد amiibo"
 msgid "Takes the amiibo off the reader."
 msgstr "يبعد amiibo عن القارئ، كما لو رفعته عنه."
 
-#: port/app/ingame3ds.cpp:803 port/main_ps5.cpp:634
+#: port/app/ingame3ds.cpp:803 port/main_ps5.cpp:638
 #, menu
 msgid "e-Reader cards"
 msgstr "بطاقات e-Reader"
@@ -2459,7 +2459,7 @@ msgstr "الغطاء"
 msgid "Closed"
 msgstr "مغلق"
 
-#: port/app/ingame3ds.cpp:837 port/frontend/shell/orbit.cpp:513 port/frontend/shell/settings_across.cpp:422 port/frontend/shell/shell.cpp:2260 port/frontend/shell/shell.cpp:2304 port/frontend/shell/shell.cpp:2315 port/frontend/shell/shell.cpp:2330 port/frontend/shell/shell.cpp:2337 port/frontend/shell/shell.cpp:2361 port/frontend/shell/shell.cpp:2382 port/frontend/shell/timeline.cpp:614 port/frontend/shell/timeline.cpp:1514
+#: port/app/ingame3ds.cpp:837 port/frontend/shell/orbit.cpp:514 port/frontend/shell/settings_across.cpp:422 port/frontend/shell/shell.cpp:2282 port/frontend/shell/shell.cpp:2326 port/frontend/shell/shell.cpp:2337 port/frontend/shell/shell.cpp:2352 port/frontend/shell/shell.cpp:2359 port/frontend/shell/shell.cpp:2383 port/frontend/shell/shell.cpp:2404 port/frontend/shell/timeline.cpp:614 port/frontend/shell/timeline.cpp:1514
 #, menu
 msgid "Open"
 msgstr "مفتوح"
@@ -2738,12 +2738,12 @@ msgstr "مجلد meta الخاص به لا يصف عنوانا لجهاز Wii U 
 msgid "It is already installed here."
 msgstr "هذا هو المكان المثبت فيه أصلا."
 
-#: port/app/install.cpp:562 port/app/install.cpp:628 port/azahar/core.cpp:1180
+#: port/app/install.cpp:562 port/app/install.cpp:628 port/azahar/core.cpp:1204
 #, menu
 msgid "An install is already running."
 msgstr "هناك تثبيت قيد التشغيل بالفعل."
 
-#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3558 port/frontend/shell/shell.cpp:3587 port/frontend/shell/shell.cpp:3610 port/frontend/shell/shell.cpp:3629
+#: port/app/keyboard_menu.h:61 port/frontend/shell/shell.cpp:3580 port/frontend/shell/shell.cpp:3609 port/frontend/shell/shell.cpp:3632 port/frontend/shell/shell.cpp:3651
 #, menu
 msgid "OK"
 msgstr "موافق"
@@ -2759,37 +2759,37 @@ msgstr "تطلب اللعبة"
 msgid "Some text"
 msgstr "بعض النص"
 
-#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3476
+#: port/app/keyboard_menu.h:96 port/frontend/shell/shell.cpp:3498
 #, menu
 msgid "L1 R1: {0}"
 msgstr "L1 R1: {0}"
 
 #. the in-game keyboard's keys
-#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3499
+#: port/app/keyboard_menu.h:153 port/frontend/shell/shell.cpp:3521
 #, menu
 msgid "Shift: on"
 msgstr "Shift: مفعل"
 
 #. the in-game keyboard's keys
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:2249 port/frontend/shell/shell.cpp:2252 port/frontend/shell/shell.cpp:3499
+#: port/app/keyboard_menu.h:153 port/app/keyboard_menu.h:173 port/frontend/shell/shell.cpp:2271 port/frontend/shell/shell.cpp:2274 port/frontend/shell/shell.cpp:3521
 #, menu
 msgid "Shift"
 msgstr "Shift"
 
-#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3499
+#: port/app/keyboard_menu.h:155 port/frontend/shell/shell.cpp:3521
 #, menu
 msgid "Space"
 msgstr "مسافة"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1676 port/frontend/shell/porpoise_rows.cpp:2165 port/frontend/shell/shell.cpp:2249 port/frontend/shell/shell.cpp:2252 port/frontend/shell/shell.cpp:3499
+#: port/app/keyboard_menu.h:157 port/app/keyboard_menu.h:173 port/frontend/shell/porpoise_rows.cpp:1676 port/frontend/shell/porpoise_rows.cpp:2165 port/frontend/shell/shell.cpp:2271 port/frontend/shell/shell.cpp:2274 port/frontend/shell/shell.cpp:3521
 #, menu
 msgid "Delete"
 msgstr "حذف"
 
 #. the in-game keyboard's hints: Cross types the focused key
-#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:303 port/frontend/shell/shell.cpp:2249 port/frontend/shell/shell.cpp:2252
+#: port/app/keyboard_menu.h:173 port/frontend/shell/shares.cpp:303 port/frontend/shell/shell.cpp:2271 port/frontend/shell/shell.cpp:2274
 #, menu
 msgid "Type"
 msgstr "كتابة"
@@ -3084,7 +3084,7 @@ msgid "Starting"
 msgstr "جارٍ البدء"
 
 #. Orbit's hints: L1 and R1 turn its dial
-#: port/app/menu_designs.h:212 port/frontend/shell/orbit.cpp:510
+#: port/app/menu_designs.h:212 port/frontend/shell/orbit.cpp:511
 #, menu
 msgid "Turn the dial"
 msgstr "أدر القرص"
@@ -3258,7 +3258,7 @@ msgstr "اختر لاعبا أولا، للعبة لها معرف عنوان."
 
 #. beside a row held to confirm: hold Cross
 #. a Settings hint: Cross held until the ring fills
-#: port/app/side_menu.h:522 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247 port/frontend/shell/shell.cpp:2388
+#: port/app/side_menu.h:522 port/frontend/shell/porpoise_rows.cpp:211 port/frontend/shell/porpoise_rows.cpp:223 port/frontend/shell/porpoise_rows.cpp:235 port/frontend/shell/porpoise_rows.cpp:247 port/frontend/shell/shell.cpp:2410
 #, menu
 msgid "Hold"
 msgstr "اضغط مطولا"
@@ -3525,195 +3525,195 @@ msgid "The game did not accept it."
 msgstr "لم تقبله اللعبة."
 
 #. a save state's slot whose date is unknown
-#: port/azahar/core.cpp:238
+#: port/azahar/core.cpp:239
 #, menu
 msgid "saved"
 msgstr "محفوظة"
 
 #. in place of a save state's date: it was made by another version of the app
-#: port/azahar/core.cpp:243
+#: port/azahar/core.cpp:244
 #, menu
 msgid "another version's"
 msgstr "من إصدار آخر"
 
-#: port/azahar/core.cpp:286
+#: port/azahar/core.cpp:287
 #, menu
 msgid "No amiibo reader"
 msgstr "لا يوجد قارئ amiibo"
 
 #. the amiibo was taken off the 3DS's reader
-#: port/azahar/core.cpp:291
+#: port/azahar/core.cpp:292
 #, menu
 msgid "Removed"
 msgstr "تم الإبعاد"
 
-#: port/azahar/core.cpp:297 port/eden/ingame.cpp:577
+#: port/azahar/core.cpp:298 port/eden/ingame.cpp:577
 #, menu
 msgid "Not an amiibo dump"
 msgstr "ليست نسخة amiibo"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:309 port/libretro/game.cpp:1407
+#: port/azahar/core.cpp:310 port/libretro/game.cpp:1409
 #, menu
 msgid "{0}: on"
 msgstr "{0}: تشغيل"
 
 #. a cheat ({0}) turned on or off
-#: port/azahar/core.cpp:309 port/libretro/game.cpp:1407
+#: port/azahar/core.cpp:310 port/libretro/game.cpp:1409
 #, menu
 msgid "{0}: off"
 msgstr "{0}: إيقاف"
 
 #. how a save state's save or load went
-#: port/azahar/core.cpp:345 port/libretro/game.cpp:876 port/melonds/core.cpp:748
+#: port/azahar/core.cpp:346 port/libretro/game.cpp:877 port/melonds/core.cpp:749
 #, menu
 msgid "Loaded slot {0}"
 msgstr "تم التحميل من الخانة {0}"
 
 #. how a save state's save or load went
-#: port/azahar/core.cpp:345 port/libretro/game.cpp:870 port/melonds/core.cpp:731
+#: port/azahar/core.cpp:346 port/libretro/game.cpp:871 port/melonds/core.cpp:732
 #, menu
 msgid "Saved slot {0}"
 msgstr "تم الحفظ في الخانة {0}"
 
-#: port/azahar/core.cpp:346 port/melonds/core.cpp:761
+#: port/azahar/core.cpp:347 port/melonds/core.cpp:762
 #, menu
 msgid "Made by another version"
 msgstr "أنشئت بإصدار آخر"
 
-#: port/azahar/core.cpp:347 port/libretro/game.cpp:860 port/libretro/game.cpp:870 port/libretro/game.cpp:875 port/libretro/game.cpp:924 port/melonds/core.cpp:718 port/melonds/core.cpp:732 port/melonds/core.cpp:740 port/melonds/core.cpp:742
+#: port/azahar/core.cpp:348 port/libretro/game.cpp:861 port/libretro/game.cpp:871 port/libretro/game.cpp:876 port/libretro/game.cpp:925 port/melonds/core.cpp:719 port/melonds/core.cpp:733 port/melonds/core.cpp:741 port/melonds/core.cpp:743
 #, menu
 msgid "It did not work"
 msgstr "لم ينجح ذلك"
 
 #. how undoing the last load went
-#: port/azahar/core.cpp:349 port/libretro/game.cpp:860 port/melonds/core.cpp:713
+#: port/azahar/core.cpp:350 port/libretro/game.cpp:861 port/melonds/core.cpp:714
 #, menu
 msgid "Load undone"
 msgstr "عاد إلى ما قبل التحميل"
 
-#: port/azahar/core.cpp:352 port/libretro/game.cpp:876 port/melonds/core.cpp:748
+#: port/azahar/core.cpp:353 port/libretro/game.cpp:877 port/melonds/core.cpp:749
 #, menu
 msgid "Back where you left off"
 msgstr "عدت إلى حيث توقفت"
 
 #. why a 3DS game did not start
-#: port/azahar/core.cpp:649
+#: port/azahar/core.cpp:667
 #, menu
 msgid "This is not a 3DS game Playtendeux can start."
 msgstr "هذه ليست لعبة 3DS يستطيع Azahar تشغيلها."
 
-#: port/azahar/core.cpp:650 port/melonds/core.cpp:1114
+#: port/azahar/core.cpp:668 port/melonds/core.cpp:1115
 #, menu
 msgid "The game could not be loaded."
 msgstr "تعذر تحميل اللعبة."
 
-#: port/azahar/core.cpp:654 port/frontend/shell/shell.cpp:1506
+#: port/azahar/core.cpp:672 port/frontend/shell/shell.cpp:1526
 #, menu
 msgid "This game is encrypted. Decrypt it on your 3DS with GodMode9 first."
 msgstr "اللعبة مشفرة، وAzahar لا يشغل إلا الألعاب المفكوكة التشفير، بمفاتيح أو دونها: فك تشفيرها على جهاز 3DS أولا (GodMode9)."
 
-#: port/azahar/core.cpp:655
+#: port/azahar/core.cpp:673
 #, menu
 msgid "The game's format is not supported."
 msgstr "صيغة اللعبة غير مدعومة."
 
-#: port/azahar/core.cpp:656
+#: port/azahar/core.cpp:674
 #, menu
 msgid "GBA Virtual Console games are not supported."
 msgstr "ألعاب GBA Virtual Console غير مدعومة."
 
-#: port/azahar/core.cpp:657
+#: port/azahar/core.cpp:675
 #, menu
 msgid "The game's system mode could not be found."
 msgstr "تعذر العثور على وضع النظام الخاص باللعبة."
 
-#: port/azahar/core.cpp:658
+#: port/azahar/core.cpp:676
 #, menu
 msgid "The game needs 3DS system files that are missing."
 msgstr "تحتاج اللعبة إلى ملفات نظام 3DS غير موجودة لدى Azahar."
 
-#: port/azahar/core.cpp:660
+#: port/azahar/core.cpp:678
 #, menu
 msgid "The game's patches could not be applied."
 msgstr "تعذر تطبيق تصحيحات اللعبة."
 
-#: port/azahar/core.cpp:661
+#: port/azahar/core.cpp:679
 #, menu
 msgid "The 3DS renderer or CPU did not start."
 msgstr "لم يبدأ عارض Azahar أو معالجه."
 
-#: port/azahar/core.cpp:663
+#: port/azahar/core.cpp:681
 #, menu
 msgid "Artic Base did not answer. Check the 3DS's address, that Artic Base is running, and that both are on the same network."
 msgstr "لم يرد خادم Artic Base: تحقق من عنوان 3DS، ومن أن Artic Base يعمل عليه، ومن أن 3DS وPS5 على الشبكة نفسها."
 
-#: port/azahar/core.cpp:779
+#: port/azahar/core.cpp:797
 #, menu
 msgid "The game is busy: try again"
 msgstr "اللعبة مشغولة: حاول مرة أخرى"
 
 #. the PS5's notification as an Artic Base game ends because the 3DS stopped answering
-#: port/azahar/core.cpp:811
+#: port/azahar/core.cpp:829
 #, menu
 msgid "The 3DS stopped responding, so the game stopped."
 msgstr "توقف 3DS عن الرد: توقفت لعبة Artic Base."
 
-#: port/azahar/core.cpp:813
+#: port/azahar/core.cpp:831
 #, menu
 msgid "The 3DS game stopped: {0}"
 msgstr "توقفت لعبة 3DS: {0}"
 
-#: port/azahar/core.cpp:864
+#: port/azahar/core.cpp:883
 #, menu
 msgid "Install CIA files first in Settings > Game files, then start the game."
 msgstr "ملف CIA يثبت ولا يلعب: ثبته من الإعدادات > ملفات الألعاب، ثم ابدأ اللعبة."
 
-#: port/azahar/core.cpp:915
+#: port/azahar/core.cpp:934
 #, menu
 msgid "Azahar did not start: {0}"
 msgstr "لم يبدأ Azahar: {0}"
 
-#: port/azahar/core.cpp:924
+#: port/azahar/core.cpp:943
 #, menu
 msgid "Artic Setup did not finish. Check the Artic Setup Tool on the 3DS for the reason, or check the 3DS's address and that both are on the same network."
 msgstr "لم يكتمل Artic Setup: يبيّن Artic Setup Tool على 3DS السبب. إن لم يبيّن شيئا، فتحقق من عنوان 3DS، ومن أن 3DS وPS5 على الشبكة نفسها."
 
 #. why an Artic Base game did not start, when the 3DS had answered; Y is the 3DS's button
-#: port/azahar/core.cpp:929
+#: port/azahar/core.cpp:948
 #, menu
 msgid "Artic Base stopped before the game started. On the 3DS, press Y in the Artic Base app to restart it, then connect again. If it keeps stopping, use Settings > Diagnostics > Copy logs to USB."
 msgstr "رد 3DS، ثم توقف Artic Base قبل أن تبدأ اللعبة. على 3DS، اضغط Y في تطبيق Artic Base لإعادة تشغيل خادمه، ثم اتصل مجددا. إن توقف مجددا، فإن الإعدادات > التشخيص > نسخ السجلات إلى USB ينسخ سجل Azahar الذي يبيّن ما الذي فشل."
 
 #. the PS5's notification as a 3DS game starts
-#: port/azahar/core.cpp:1005
+#: port/azahar/core.cpp:1029
 #, menu
 msgid "Touchpad click + Options opens the in-game menu. Touchpad click alone shows the bottom screen"
 msgstr "نقرة على لوحة اللمس + زر خيارات: قائمة اللعبة. نقرة على لوحة اللمس وحدها: الشاشة السفلية"
 
 #. why a CIA file could not be installed, after "It could not be installed:"
-#: port/azahar/core.cpp:1249
+#: port/azahar/core.cpp:1273
 #, menu
 msgid "it is encrypted. Decrypt it with GodMode9 on a 3DS, or use a decrypted .3ds or .cci file instead"
 msgstr "إنه مشفر، ملف CIA أو اللعبة داخله. لا يثبت Azahar إلا ملفات CIA مفكوكة التشفير بالكامل: فك تشفيره باستخدام GodMode9 على 3DS، أو العب ملف ‎.3ds أو ‎.cci المفكوك التشفير للعبة بدلا منه"
 
-#: port/azahar/core.cpp:1251
+#: port/azahar/core.cpp:1275
 #, menu
 msgid "it is not a CIA file, or it is damaged (check the file's size)"
 msgstr "ليس ملف CIA، أو أنه تالف (تحقق من حجم الملف)"
 
-#: port/azahar/core.cpp:1253
+#: port/azahar/core.cpp:1277
 #, menu
 msgid "the file could not be read"
 msgstr "تعذرت قراءة الملف"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/azahar/core.cpp:1256
+#: port/azahar/core.cpp:1280
 #, menu
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
 msgstr "توقف Azahar في منتصف العملية؛ يوضح {0}/azahar/log/azahar_log.txt السبب"
 
-#: port/azahar/core.cpp:1258
+#: port/azahar/core.cpp:1282
 #, menu
 msgid "it is not a CIA file Playtendeux can install"
 msgstr "ليس ملف CIA يستطيع Azahar تثبيته"
@@ -4070,12 +4070,12 @@ msgstr "التخزين الموسع {0}"
 msgid "Game"
 msgstr "لعبة"
 
-#: port/frontend/actions.cpp:528 port/frontend/actions.cpp:607 port/main_ps5.cpp:627
+#: port/frontend/actions.cpp:528 port/frontend/actions.cpp:607 port/main_ps5.cpp:631
 msgid "Update"
 msgstr "تحديث"
 
 #. an update found to install ({0}: its version, as 208)
-#: port/frontend/actions.cpp:529 port/frontend/actions.cpp:608 port/frontend/shell/hub.cpp:211 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1360 port/main_ps5.cpp:628
+#: port/frontend/actions.cpp:529 port/frontend/actions.cpp:608 port/frontend/shell/hub.cpp:211 port/frontend/shell/installs.cpp:42 port/frontend/shell/shell.cpp:1361 port/main_ps5.cpp:632
 msgid "DLC"
 msgstr "محتوى إضافي"
 
@@ -4133,7 +4133,7 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: port/frontend/shell/cheat_rows.cpp:85 port/frontend/shell/settings.cpp:1328 port/frontend/shell/shares.cpp:295 port/frontend/shell/shell.cpp:3662
+#: port/frontend/shell/cheat_rows.cpp:85 port/frontend/shell/settings.cpp:1328 port/frontend/shell/shares.cpp:295 port/frontend/shell/shell.cpp:3684
 msgid "Looking…"
 msgstr "جار البحث…"
 
@@ -4200,11 +4200,11 @@ msgstr ""
 msgid "The cheat could not be saved: {0}"
 msgstr ""
 
-#: port/frontend/shell/console_menus.cpp:244 port/frontend/shell/library.cpp:892 port/frontend/shell/shell.cpp:2313 port/frontend/shell/shell.cpp:3470
+#: port/frontend/shell/console_menus.cpp:244 port/frontend/shell/library.cpp:892 port/frontend/shell/shell.cpp:2335 port/frontend/shell/shell.cpp:3492
 msgid "Search"
 msgstr "بحث"
 
-#: port/frontend/shell/console_menus.cpp:244 port/frontend/shell/library.cpp:434 port/frontend/shell/orbit.cpp:526 port/frontend/shell/shell.cpp:2313
+#: port/frontend/shell/console_menus.cpp:244 port/frontend/shell/library.cpp:434 port/frontend/shell/orbit.cpp:527 port/frontend/shell/shell.cpp:2335
 msgid "Sort"
 msgstr "الترتيب"
 
@@ -4215,31 +4215,31 @@ msgstr "فاجئني"
 
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
-#: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:433 port/frontend/shell/shell.cpp:2790 port/frontend/shell/shell.cpp:2810 port/frontend/shell/shell.cpp:2836 port/frontend/shell/whatsnew.cpp:40
+#: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:433 port/frontend/shell/shell.cpp:2812 port/frontend/shell/shell.cpp:2832 port/frontend/shell/shell.cpp:2858 port/frontend/shell/whatsnew.cpp:40
 msgid "Collections"
 msgstr "المجموعات"
 
-#: port/frontend/shell/console_menus.cpp:248 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1390 port/frontend/shell/shell.cpp:2779
+#: port/frontend/shell/console_menus.cpp:248 port/frontend/shell/installs.cpp:362 port/frontend/shell/settings.cpp:1390 port/frontend/shell/shell.cpp:2801
 msgid "Updates and DLC"
 msgstr "التحديثات والمحتوى الإضافي"
 
 #. the Timeline's name in the console lists
 #. the view of every console's games on one shelf, a stop of its own in the console lists
-#: port/frontend/shell/console_menus.cpp:249 port/frontend/shell/shell.cpp:2179 port/frontend/shell/timeline.cpp:603 port/frontend/shell/timeline.cpp:1126
+#: port/frontend/shell/console_menus.cpp:249 port/frontend/shell/shell.cpp:2201 port/frontend/shell/timeline.cpp:603 port/frontend/shell/timeline.cpp:1126
 msgid "Timeline"
 msgstr "الخط الزمني"
 
 #. the launcher's tabs
-#: port/frontend/shell/console_menus.cpp:250 port/frontend/shell/shell.cpp:2097
+#: port/frontend/shell/console_menus.cpp:250 port/frontend/shell/shell.cpp:2119
 msgctxt "tab"
 msgid "Settings"
 msgstr "الإعدادات"
 
-#: port/frontend/shell/console_menus.cpp:705 port/frontend/shell/console_menus.cpp:720 port/frontend/shell/console_menus.cpp:945 port/frontend/shell/library.cpp:211 port/frontend/shell/library.cpp:231 port/frontend/shell/library.cpp:266 port/frontend/shell/library.cpp:1028 port/frontend/shell/orbit.cpp:470
+#: port/frontend/shell/console_menus.cpp:705 port/frontend/shell/console_menus.cpp:720 port/frontend/shell/console_menus.cpp:945 port/frontend/shell/library.cpp:211 port/frontend/shell/library.cpp:231 port/frontend/shell/library.cpp:266 port/frontend/shell/library.cpp:1028 port/frontend/shell/orbit.cpp:471
 msgid "Play from your 3DS"
 msgstr "العب من جهاز 3DS"
 
-#: port/frontend/shell/console_menus.cpp:900 port/frontend/shell/console_menus.cpp:1189 port/frontend/shell/hub.cpp:238 port/frontend/shell/library.cpp:705 port/frontend/shell/orbit.cpp:391 port/frontend/shell/orbit.cpp:524 port/frontend/shell/shell.cpp:2317 port/frontend/shell/shell.cpp:2752 port/frontend/shell/timeline.cpp:1424 port/frontend/shell/timeline.cpp:1505 port/frontend/shell/timeline.cpp:1516
+#: port/frontend/shell/console_menus.cpp:900 port/frontend/shell/console_menus.cpp:1189 port/frontend/shell/hub.cpp:238 port/frontend/shell/library.cpp:705 port/frontend/shell/orbit.cpp:392 port/frontend/shell/orbit.cpp:525 port/frontend/shell/shell.cpp:2339 port/frontend/shell/shell.cpp:2774 port/frontend/shell/timeline.cpp:1424 port/frontend/shell/timeline.cpp:1505 port/frontend/shell/timeline.cpp:1516
 msgid "Play"
 msgstr "العب"
 
@@ -4457,7 +4457,7 @@ msgstr ""
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
 #. Settings > Performance: a row that opens Eden's accuracy shortcuts (Fast GPU, Unsafe CPU, ...); its value: how many are changed
-#: port/frontend/shell/emulator_options.cpp:90 port/frontend/shell/emulator_options.cpp:254 port/frontend/shell/emulator_options.cpp:258 port/frontend/shell/emulator_options.cpp:295 port/frontend/shell/emulator_options.cpp:382 port/frontend/shell/porpoise_rows.cpp:187 port/frontend/shell/settings.cpp:1003 port/frontend/shell/settings.cpp:1226 port/frontend/shell/settings.cpp:1282 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2395 port/frontend/shell/switch_extras.cpp:99 port/frontend/shell/widgets.cpp:682
+#: port/frontend/shell/emulator_options.cpp:90 port/frontend/shell/emulator_options.cpp:254 port/frontend/shell/emulator_options.cpp:258 port/frontend/shell/emulator_options.cpp:295 port/frontend/shell/emulator_options.cpp:382 port/frontend/shell/porpoise_rows.cpp:187 port/frontend/shell/settings.cpp:1003 port/frontend/shell/settings.cpp:1226 port/frontend/shell/settings.cpp:1282 port/frontend/shell/settings_across.cpp:306 port/frontend/shell/settings_across.cpp:601 port/frontend/shell/shell.cpp:2417 port/frontend/shell/switch_extras.cpp:99 port/frontend/shell/widgets.cpp:682
 msgid "Default"
 msgstr "افتراضي"
 
@@ -5662,7 +5662,7 @@ msgid "Yes, send reports"
 msgstr ""
 
 #. the first start's files question: the two choices
-#: port/frontend/shell/firststart.cpp:696 port/frontend/shell/firststart.cpp:886 port/frontend/shell/shell.cpp:3609 port/frontend/shell/shell.cpp:3627
+#: port/frontend/shell/firststart.cpp:696 port/frontend/shell/firststart.cpp:886 port/frontend/shell/shell.cpp:3631 port/frontend/shell/shell.cpp:3649
 msgid "Not now"
 msgstr ""
 
@@ -5719,7 +5719,7 @@ msgstr "تقليل الحركة"
 msgid "Fades instead of movement, and a background that keeps still."
 msgstr ""
 
-#: port/frontend/shell/firststart.cpp:795 port/frontend/shell/orbit.cpp:313 port/frontend/shell/shell.cpp:2265
+#: port/frontend/shell/firststart.cpp:795 port/frontend/shell/orbit.cpp:314 port/frontend/shell/shell.cpp:2287
 msgid "Continue"
 msgstr "متابعة"
 
@@ -5846,7 +5846,7 @@ msgid "Put your games anywhere on a USB drive or in {0}, in any folders: each co
 msgstr ""
 
 #. how many games the Library has
-#: port/frontend/shell/firststart.cpp:974 port/frontend/shell/library.cpp:873 port/frontend/shell/orbit.cpp:334 port/frontend/shell/pages.cpp:1434 port/frontend/shell/settings.cpp:1907 port/frontend/shell/timeline.cpp:608 port/frontend/shell/timeline.cpp:1132 port/frontend/shell/timeline.cpp:1279 port/frontend/shell/timeline.cpp:1552
+#: port/frontend/shell/firststart.cpp:974 port/frontend/shell/library.cpp:873 port/frontend/shell/orbit.cpp:335 port/frontend/shell/pages.cpp:1434 port/frontend/shell/settings.cpp:1907 port/frontend/shell/timeline.cpp:608 port/frontend/shell/timeline.cpp:1132 port/frontend/shell/timeline.cpp:1279 port/frontend/shell/timeline.cpp:1552
 msgid "{0} game"
 msgid_plural "{0} games"
 msgstr[0] "{0} ألعاب"
@@ -5914,7 +5914,7 @@ msgstr[5] "{0} محتوى إضافي"
 msgid "Experimental"
 msgstr "تجريبي"
 
-#: port/frontend/shell/hub.cpp:231 port/frontend/shell/shell.cpp:2788
+#: port/frontend/shell/hub.cpp:231 port/frontend/shell/shell.cpp:2810
 msgid "Favourite"
 msgstr "المفضلة"
 
@@ -5932,7 +5932,7 @@ msgstr[5] "حزم الرسومات · {0} مفعلة"
 msgid "Game settings · custom"
 msgstr "إعدادات اللعبة · مخصصة"
 
-#: port/frontend/shell/hub.cpp:249 port/frontend/shell/shell.cpp:2771
+#: port/frontend/shell/hub.cpp:249 port/frontend/shell/shell.cpp:2793
 msgid "Game settings"
 msgstr "إعدادات اللعبة"
 
@@ -6067,7 +6067,7 @@ msgstr[5] "تم تثبيت {0}"
 msgid "Everything found is installed already"
 msgstr "كل ما تم العثور عليه مثبت بالفعل"
 
-#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3661
+#: port/frontend/shell/installs.cpp:319 port/frontend/shell/shell.cpp:3683
 msgid "Stopping…"
 msgstr "جار الإيقاف…"
 
@@ -6075,7 +6075,7 @@ msgstr "جار الإيقاف…"
 msgid "Stop"
 msgstr "إيقاف"
 
-#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1316 port/frontend/shell/shell.cpp:2361
+#: port/frontend/shell/installs.cpp:325 port/frontend/shell/pages.cpp:1316 port/frontend/shell/shell.cpp:2383
 msgid "Install"
 msgstr "تثبيت"
 
@@ -6112,7 +6112,7 @@ msgstr[5] "{0} عنصر جديد للتثبيت."
 msgid "Everything found is installed."
 msgstr "كل ما تم العثور عليه مثبت."
 
-#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:258 port/frontend/shell/settings.cpp:279 port/frontend/shell/settings.cpp:308 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3615
+#: port/frontend/shell/installs.cpp:361 port/frontend/shell/settings.cpp:258 port/frontend/shell/settings.cpp:279 port/frontend/shell/settings.cpp:308 port/frontend/shell/shares.cpp:542 port/frontend/shell/shell.cpp:3637
 msgid "Game files"
 msgstr "ملفات الألعاب"
 
@@ -6235,7 +6235,7 @@ msgstr "هناك ما يحتاج إلى نظرة"
 msgid "Setup check"
 msgstr "فحص الإعداد"
 
-#: port/frontend/shell/library.cpp:169 port/frontend/shell/orbit.cpp:57 port/frontend/shell/shell.cpp:258 port/frontend/shell/shell.cpp:1493 port/frontend/shell/shell.cpp:1513 port/frontend/shell/shell.cpp:1599 port/frontend/shell/shell.cpp:3648
+#: port/frontend/shell/library.cpp:169 port/frontend/shell/orbit.cpp:58 port/frontend/shell/shell.cpp:259 port/frontend/shell/shell.cpp:1513 port/frontend/shell/shell.cpp:1533 port/frontend/shell/shell.cpp:1620 port/frontend/shell/shell.cpp:3670
 msgid "Getting ready"
 msgstr "جار بدء Cemu"
 
@@ -6274,7 +6274,7 @@ msgid "You also need your Switch's keys in {0}/keys and firmware in {0}/firmware
 msgstr ""
 
 #. the empty Library's button: Playtendeux looks on the drives and in /data now
-#: port/frontend/shell/library.cpp:209 port/frontend/shell/library.cpp:261 port/frontend/shell/orbit.cpp:408 port/frontend/shell/orbit.cpp:520
+#: port/frontend/shell/library.cpp:209 port/frontend/shell/library.cpp:261 port/frontend/shell/orbit.cpp:409 port/frontend/shell/orbit.cpp:521
 msgid "Look for games"
 msgstr ""
 
@@ -6297,11 +6297,11 @@ msgstr "ضع ألعاب DS الخاصة بك (‎.nds، منفردة أو داخ
 msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
 msgstr "ضع مجلدات ألعاب Switch 2 في {0}؛ يحتاج كل مجلد إلى exefs/main وromfs/ (أو base/exefs/main وromfs/). اترك التحديثات مع مجلد اللعبة."
 
-#: port/frontend/shell/library.cpp:221 port/frontend/shell/setup.cpp:506 port/main_ps5.cpp:630
+#: port/frontend/shell/library.cpp:221 port/frontend/shell/setup.cpp:506 port/main_ps5.cpp:634
 msgid "Put your own prod.keys in {0}/keys. Playtendeux and Lichii do not include keys."
 msgstr "ضع ملف prod.keys الخاص بك في {0}/keys. لا يتضمن Playtendeux وLichii أي مفاتيح."
 
-#: port/frontend/shell/library.cpp:222 port/frontend/shell/setup.cpp:514 port/main_ps5.cpp:632
+#: port/frontend/shell/library.cpp:222 port/frontend/shell/setup.cpp:514 port/main_ps5.cpp:636
 msgid "Put your own Switch firmware files in {0}/firmware. Playtendeux and Lichii do not include firmware."
 msgstr "ضع ملفات البرنامج الثابت لجهاز Switch الخاصة بك في {0}/firmware. لا يأتي أي برنامج ثابت مع Playtendeux أو Lichii."
 
@@ -6319,12 +6319,12 @@ msgid "How about {0}?"
 msgstr "ما رأيك في {0}؟"
 
 #. the launcher's tabs
-#: port/frontend/shell/library.cpp:434 port/frontend/shell/library.cpp:868 port/frontend/shell/shell.cpp:2097 port/frontend/shell/shell.cpp:2810
+#: port/frontend/shell/library.cpp:434 port/frontend/shell/library.cpp:868 port/frontend/shell/shell.cpp:2119 port/frontend/shell/shell.cpp:2832
 msgctxt "tab"
 msgid "Library"
 msgstr "المكتبة"
 
-#: port/frontend/shell/library.cpp:706 port/frontend/shell/orbit.cpp:392 port/frontend/shell/orbit.cpp:527 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/shell.cpp:2317 port/frontend/shell/shell.cpp:2322
+#: port/frontend/shell/library.cpp:706 port/frontend/shell/orbit.cpp:393 port/frontend/shell/orbit.cpp:528 port/frontend/shell/porpoise_rows.cpp:429 port/frontend/shell/shell.cpp:2339 port/frontend/shell/shell.cpp:2344
 msgid "Options"
 msgstr "خيارات"
 
@@ -6361,7 +6361,7 @@ msgid "Sort: {0}"
 msgstr "الترتيب: {0}"
 
 #. the Library's filters, each with its count after it
-#: port/frontend/shell/library.cpp:915 port/frontend/shell/shell.cpp:2807
+#: port/frontend/shell/library.cpp:915 port/frontend/shell/shell.cpp:2829
 msgctxt "filter"
 msgid "All"
 msgstr "الكل"
@@ -6408,21 +6408,21 @@ msgid "Artic Base, over your network"
 msgstr "Artic Base، عبر شبكتك"
 
 #. Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
-#: port/frontend/shell/orbit.cpp:312 port/frontend/shell/orbit.cpp:511
+#: port/frontend/shell/orbit.cpp:313 port/frontend/shell/orbit.cpp:512
 msgid "Home"
 msgstr "الرئيسية"
 
 #. Orbit's dial: which console of those it shows is at its pointer ({0} of {1})
-#: port/frontend/shell/orbit.cpp:312
+#: port/frontend/shell/orbit.cpp:313
 msgid "Console {0} of {1}"
 msgstr "الجهاز {0} من {1}"
 
 #. under Orbit's Home: what its row shows
-#: port/frontend/shell/orbit.cpp:322
+#: port/frontend/shell/orbit.cpp:323
 msgid "Recently played on every console"
 msgstr "الألعاب التي لعبتها مؤخرا، على كل جهاز"
 
-#: port/frontend/shell/orbit.cpp:336 port/frontend/shell/shell.cpp:1378 port/frontend/shell/timeline.cpp:1492 port/frontend/shell/timeline.cpp:1549
+#: port/frontend/shell/orbit.cpp:337 port/frontend/shell/shell.cpp:1379 port/frontend/shell/timeline.cpp:1492 port/frontend/shell/timeline.cpp:1549
 msgid "{0} h played"
 msgid_plural "{0} h played"
 msgstr[0] "لعبت {0} ساعات"
@@ -6433,27 +6433,27 @@ msgstr[4] "لعبت {0} ساعة"
 msgstr[5] "لعبت {0} ساعة"
 
 #. a game's chip in Orbit: {0} is when, as "yesterday" or "3 days ago"
-#: port/frontend/shell/orbit.cpp:366 port/frontend/shell/timeline.cpp:1411 port/frontend/shell/timeline.cpp:1617
+#: port/frontend/shell/orbit.cpp:367 port/frontend/shell/timeline.cpp:1411 port/frontend/shell/timeline.cpp:1617
 msgid "Last played {0}"
 msgstr "آخر لعب: {0}"
 
 #. Orbit's Home before any game was played
-#: port/frontend/shell/orbit.cpp:396
+#: port/frontend/shell/orbit.cpp:397
 msgid "The games you play show up here."
 msgstr "ستظهر هنا الألعاب التي تلعبها."
 
 #. Orbit's Home with no games on any console; {0} is the drop folder, /data/playtendeux
-#: port/frontend/shell/orbit.cpp:404
+#: port/frontend/shell/orbit.cpp:405
 msgid "Put your games anywhere on a USB drive or in {0}, in any folders. Playtendeux finds them each time it starts and when you plug in a drive."
 msgstr ""
 
 #. Orbit's hints: L1 and R1 turn its dial
-#: port/frontend/shell/orbit.cpp:510
+#: port/frontend/shell/orbit.cpp:511
 msgid "Back to the dial"
 msgstr ""
 
 #. the hint for L2 and R2, which go to the Library and Settings tabs
-#: port/frontend/shell/orbit.cpp:529 port/frontend/shell/shell.cpp:2244
+#: port/frontend/shell/orbit.cpp:530 port/frontend/shell/shell.cpp:2266
 msgid "Library or Settings"
 msgstr "المكتبة أو الإعدادات"
 
@@ -6481,7 +6481,7 @@ msgstr "لا يوجد وصف لهذه الحزمة."
 msgid "No presets"
 msgstr "لا توجد إعدادات مسبقة"
 
-#: port/frontend/shell/pages.cpp:371 port/frontend/shell/shell.cpp:2351
+#: port/frontend/shell/pages.cpp:371 port/frontend/shell/shell.cpp:2373
 msgid "Presets"
 msgstr "الإعدادات المسبقة"
 
@@ -6955,7 +6955,7 @@ msgstr "غير موجود (BIOS المدمج في melonDS يشغل معظم ال
 msgid "Missing (only .wud/.wux need it)"
 msgstr "غير موجود (تحتاجه ملفات ‎.wud/.wux فقط)"
 
-#: port/frontend/shell/pages.cpp:1479 port/frontend/shell/shell.cpp:3355 port/frontend/shell/shell.cpp:3382
+#: port/frontend/shell/pages.cpp:1479 port/frontend/shell/shell.cpp:3377 port/frontend/shell/shell.cpp:3404
 msgid "In use"
 msgstr "قيد الاستخدام"
 
@@ -8271,7 +8271,7 @@ msgstr "الميكروفون"
 msgid "Use the DualSense mic as the GameCube Microphone and Wii Speak."
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:364 port/frontend/shell/shell.cpp:2763
+#: port/frontend/shell/porpoise_rows.cpp:364 port/frontend/shell/shell.cpp:2785
 msgid "Resume where you left off"
 msgstr "المتابعة من حيث توقفت"
 
@@ -8711,7 +8711,7 @@ msgstr ""
 msgid "D-pad right"
 msgstr ""
 
-#: port/frontend/shell/porpoise_rows.cpp:685 port/frontend/shell/shell.cpp:3586 port/frontend/shell/shell.cpp:3627
+#: port/frontend/shell/porpoise_rows.cpp:685 port/frontend/shell/shell.cpp:3608 port/frontend/shell/shell.cpp:3649
 msgid "Select"
 msgstr "اختيار"
 
@@ -9390,7 +9390,7 @@ msgstr ""
 msgid "Where this system's games are."
 msgstr ""
 
-#: port/frontend/shell/settings.cpp:259 port/frontend/shell/settings.cpp:375 port/frontend/shell/shell.cpp:2774
+#: port/frontend/shell/settings.cpp:259 port/frontend/shell/settings.cpp:375 port/frontend/shell/shell.cpp:2796
 msgid "Saves"
 msgstr "ملفات الحفظ"
 
@@ -9601,7 +9601,7 @@ msgstr "مثبت: {0}"
 msgid "{0}: Cross to install"
 msgstr "{0}: زر أكس للتثبيت"
 
-#: port/frontend/shell/settings.cpp:440 port/frontend/shell/settings.cpp:1642 port/frontend/shell/settings.cpp:1771 port/frontend/shell/shell.cpp:3527
+#: port/frontend/shell/settings.cpp:440 port/frontend/shell/settings.cpp:1642 port/frontend/shell/settings.cpp:1771 port/frontend/shell/shell.cpp:3549
 msgid "Downloading…"
 msgstr "جار التنزيل…"
 
@@ -10840,7 +10840,7 @@ msgstr "لألعاب DS التي تقرأ لعبة GBA في منفذها الث�
 msgid "Put the GBA game in {0}/slot2 named like the DS game, ending .gba, with its .sav if it has one. Its save is then kept in {0}/slot2-saves; your files are not changed. Applies to the next game."
 msgstr "ضع لعبة GBA في {0}/slot2 باسم ملف لعبة DS منتهيا بـ‎.gba، وملف ‎.sav الخاص بها بجانبها إن وجد. يُحفظ ملف حفظ الخرطوشة بعد ذلك في {0}/slot2-saves، ولا تتغير أبدا الملفات التي تضعها هناك. تبدأ لعبة DS التي لا خرطوشة لها هناك والمنفذ فارغ. يسري من اللعبة التالية."
 
-#: port/frontend/shell/settings.cpp:1318 port/frontend/shell/setup.cpp:289 port/main_ps5.cpp:624 port/main_ps5.cpp:627 port/main_ps5.cpp:628
+#: port/frontend/shell/settings.cpp:1318 port/frontend/shell/setup.cpp:289 port/main_ps5.cpp:628 port/main_ps5.cpp:631 port/main_ps5.cpp:632
 msgid "Switch 2 games"
 msgstr "ألعاب Switch 2"
 
@@ -10857,7 +10857,7 @@ msgstr "ألعاب Wii U الخاصة بك: ‎.wua أو ‎.wud أو ‎.wux، 
 msgid "3DS games: decrypted .3ds, .cci, .cxi, .3dsx or compressed dumps, or in .zip, .7z or .rar. Install CIA files with Install a CIA file. Encrypted games won't start: decrypt them on your 3DS with GodMode9."
 msgstr "ألعاب 3DS الخاصة بك: ‎.3ds أو ‎.cci أو ‎.cxi أو ‎.3dsx ونسخ Azahar المضغوطة، مفكوكة التشفير، منفردة أو داخل أرشيفات ‎.zip أو ‎.7z أو ‎.rar، هنا أو في المجلدات التي بداخله. ملفات CIA تثبت (تثبيت ملف CIA). النسخ المشفرة لا تبدأ، بمفاتيح أو دونها: فك تشفيرها على جهاز 3DS أولا (GodMode9)."
 
-#: port/frontend/shell/settings.cpp:1324 port/main_ps5.cpp:625
+#: port/frontend/shell/settings.cpp:1324 port/main_ps5.cpp:629
 msgid "Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them."
 msgstr "تحتاج مجلدات ألعاب Switch 2 إلى ExeFS وRomFS. ضع كل لعبة في مجلد مستقل، واترك التحديثات وDLC في المكان الذي يتوقعه Lichii."
 
@@ -11922,7 +11922,7 @@ msgstr "لكل فحص حالة، وما تعنيه، وما يجب فعله. ي�
 
 #. Settings > Diagnostics: a row that runs the first start again (the language, easier to see, layout, buttons, reports, your games)
 #. the Setup check's button hint: Square runs the first start's questions again
-#: port/frontend/shell/settings.cpp:1933 port/frontend/shell/shell.cpp:2285
+#: port/frontend/shell/settings.cpp:1933 port/frontend/shell/shell.cpp:2307
 msgid "First-time setup"
 msgstr ""
 
@@ -12529,7 +12529,7 @@ msgstr "المنفذ رقم من 1 إلى 65535."
 msgid "Password (leave empty if none)"
 msgstr "كلمة مرورها (فارغة: لا شيء)"
 
-#: port/frontend/shell/settings.cpp:3860 port/frontend/shell/shell.cpp:1597 port/frontend/shell/shell.cpp:3648
+#: port/frontend/shell/settings.cpp:3860 port/frontend/shell/shell.cpp:1618 port/frontend/shell/shell.cpp:3670
 msgid "Starting the 3DS"
 msgstr "جار بدء 3DS"
 
@@ -12593,7 +12593,7 @@ msgstr[5] "تم حذف {0} لعبة ({1})"
 msgid "Downloading in the background"
 msgstr "جار التنزيل في الخلفية"
 
-#: port/frontend/shell/settings.cpp:3990 port/frontend/shell/shell.cpp:593
+#: port/frontend/shell/settings.cpp:3990 port/frontend/shell/shell.cpp:594
 msgid "Close Playtendeux and start it again from the home screen to move the folders."
 msgstr "أغلق Playtendeux وشغّله مرة أخرى من الشاشة الرئيسية: تُنقل المجلدات عند بدء تشغيله."
 
@@ -12647,24 +12647,24 @@ msgstr "Playtendeux مجاني. إن أعاد إليك ألعابك، يمكنك
 msgid "{0} settings"
 msgstr "إعدادات {0}"
 
-#: port/frontend/shell/settings_across.cpp:295 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2252 port/frontend/shell/shell.cpp:2330 port/frontend/shell/shell.cpp:3499
+#: port/frontend/shell/settings_across.cpp:295 port/frontend/shell/settings_across.cpp:307 port/frontend/shell/shell.cpp:2272 port/frontend/shell/shell.cpp:2274 port/frontend/shell/shell.cpp:2352 port/frontend/shell/shell.cpp:3521
 msgid "Done"
 msgstr "تم"
 
-#: port/frontend/shell/settings_across.cpp:299 port/frontend/shell/shell.cpp:2330 port/frontend/shell/shell.cpp:2337
+#: port/frontend/shell/settings_across.cpp:299 port/frontend/shell/shell.cpp:2352 port/frontend/shell/shell.cpp:2359
 msgid "Pages"
 msgstr "الصفحات"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/frontend/shell/settings_across.cpp:302 port/frontend/shell/shell.cpp:2267 port/frontend/shell/shell.cpp:2332 port/frontend/shell/shell.cpp:2342 port/frontend/shell/shell.cpp:2353 port/frontend/shell/shell.cpp:2396
+#: port/frontend/shell/settings_across.cpp:302 port/frontend/shell/shell.cpp:2289 port/frontend/shell/shell.cpp:2354 port/frontend/shell/shell.cpp:2364 port/frontend/shell/shell.cpp:2375 port/frontend/shell/shell.cpp:2418
 msgid "More info"
 msgstr "المزيد عنه"
 
-#: port/frontend/shell/settings_across.cpp:310 port/frontend/shell/shell.cpp:2256 port/frontend/shell/shell.cpp:2258 port/frontend/shell/shell.cpp:2337
+#: port/frontend/shell/settings_across.cpp:310 port/frontend/shell/shell.cpp:2278 port/frontend/shell/shell.cpp:2280 port/frontend/shell/shell.cpp:2359
 msgid "Close"
 msgstr "إغلاق"
 
-#: port/frontend/shell/settings_across.cpp:424 port/frontend/shell/shell.cpp:2351
+#: port/frontend/shell/settings_across.cpp:424 port/frontend/shell/shell.cpp:2373
 msgid "On / off"
 msgstr "تشغيل / إيقاف"
 
@@ -12738,7 +12738,7 @@ msgstr "لا توجد ذاكرة JIT ولا ذاكرة قابلة للتنفيذ
 msgid "Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got."
 msgstr "تعذر إنشاء ذاكرة JIT من HEN الخاص بك أو ذاكرة قابلة للتنفيذ، لذا تعود ألعاب Wii U إلى مفسر Cemu. أضف PPSA99360 إلى قائمة كسر حماية التطبيقات في HEN الخاص بك، ثم ابدأ Playtendeux من جديد؛ والإعدادات > التشخيص تبين ما حصل عليه."
 
-#: port/frontend/shell/setup.cpp:259 port/frontend/shell/shell.cpp:1134 port/libretro/game.cpp:1130 port/main_ps5.cpp:834 port/retro/launch.cpp:38 port/retro/launch.cpp:55
+#: port/frontend/shell/setup.cpp:259 port/frontend/shell/shell.cpp:1135 port/libretro/game.cpp:1132 port/main_ps5.cpp:843 port/retro/launch.cpp:38 port/retro/launch.cpp:55
 msgid "This system's emulator is not in this copy of Playtendeux."
 msgstr "محاكي هذا الجانب غير موجود في هذه النسخة من Playtendeux."
 
@@ -12980,7 +12980,7 @@ msgstr "تم العثور على البرنامج الثابت: تبدأ الأ�
 msgid "Your Switch's firmware"
 msgstr "البرنامج الثابت لجهاز Switch الخاص بك"
 
-#: port/frontend/shell/setup.cpp:501 port/main_ps5.cpp:629
+#: port/frontend/shell/setup.cpp:501 port/main_ps5.cpp:633
 msgid "Switch 2 keys"
 msgstr "مفاتيح Switch 2"
 
@@ -12992,7 +12992,7 @@ msgstr "تم العثور على prod.keys لـ Lichii"
 msgid "Your Switch 2 keys"
 msgstr "مفاتيح محاكي Switch 2 لديك"
 
-#: port/frontend/shell/setup.cpp:509 port/main_ps5.cpp:631
+#: port/frontend/shell/setup.cpp:509 port/main_ps5.cpp:635
 msgid "Switch 2 firmware"
 msgstr "البرنامج الثابت لـ Switch 2"
 
@@ -13216,12 +13216,12 @@ msgstr[4] ""
 msgstr[5] ""
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:815 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/setup.cpp:815 port/frontend/shell/shell.cpp:2272 port/frontend/shell/shell.cpp:2302
 msgid "Hide"
 msgstr ""
 
 #. the Setup check's folded groups: what Cross does
-#: port/frontend/shell/setup.cpp:815 port/frontend/shell/shell.cpp:2250 port/frontend/shell/shell.cpp:2280
+#: port/frontend/shell/setup.cpp:815 port/frontend/shell/shell.cpp:2272 port/frontend/shell/shell.cpp:2302
 msgid "Show"
 msgstr ""
 
@@ -13472,85 +13472,85 @@ msgstr "فعل مشاركة الملفات لمجلد على حاسوبك أو N
 msgid "Nothing is ever written to it."
 msgstr "لا يكتب عليه شيء أبدا."
 
-#: port/frontend/shell/shell.cpp:262
+#: port/frontend/shell/shell.cpp:263
 msgid "Saved your place in the library"
 msgstr "تم حفظ موضعك في المكتبة"
 
-#: port/frontend/shell/shell.cpp:266 port/frontend/shell/shell.cpp:1484 port/frontend/shell/shell.cpp:1506 port/frontend/shell/shell.cpp:1686
+#: port/frontend/shell/shell.cpp:267 port/frontend/shell/shell.cpp:1504 port/frontend/shell/shell.cpp:1526 port/frontend/shell/shell.cpp:1708
 msgid "The game could not start"
 msgstr "تعذر بدء اللعبة"
 
-#: port/frontend/shell/shell.cpp:271
+#: port/frontend/shell/shell.cpp:272
 msgid "Your settings could not be read"
 msgstr "تعذّرت قراءة إعداداتك"
 
 #. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
-#: port/frontend/shell/shell.cpp:273
+#: port/frontend/shell/shell.cpp:274
 msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
 msgstr "في ملف إعدادات المشغل، ps5cemu.json، خطأ، لذا عادت كل الإعدادات إلى قيمها الافتراضية. حُفظ الملف كما كان باسم {0}: أصلحه على حاسوب وأعده باسم ps5cemu.json، أو اتركه."
 
-#: port/frontend/shell/shell.cpp:279
+#: port/frontend/shell/shell.cpp:280
 msgid "Playtendeux closed after a crash"
 msgstr "أُغلق Playtendeux بعد عطل"
 
 #. {0} is the crash report's first line in the log, as it is: "signal 11 at 0x7f3a..."
-#: port/frontend/shell/shell.cpp:281
+#: port/frontend/shell/shell.cpp:282
 msgid "Last time, Playtendeux crashed: {0}. To report it on GitHub, use Settings > Diagnostics > Copy logs to USB."
 msgstr "في المرة الأخيرة، توقف Playtendeux بسبب عطل: {0}. سجله محفوظ: الإعدادات > التشخيص > نسخ السجلات إلى USB ينسخه إلى وحدة تخزين، مع الجلسات التي سبقته، لإرفاقه ببلاغ على GitHub."
 
-#: port/frontend/shell/shell.cpp:294
+#: port/frontend/shell/shell.cpp:295
 msgid "Some files could not move"
 msgstr "تعذّر نقل بعض الملفات"
 
 #. {0} names the systems whose files did not move into folders of their own: "Wii U, Nintendo 3DS"
-#: port/frontend/shell/shell.cpp:296
+#: port/frontend/shell/shell.cpp:297
 msgid "{0}: their files were left in place and nothing was lost. See the logs with Settings > Diagnostics > Copy logs to USB."
 msgstr "{0}: بقيت ملفاتها حيث كانت، دون فقدان أي شيء. سجل الإقلاع يذكر السبب: الإعدادات > التشخيص > نسخ السجلات إلى USB."
 
-#: port/frontend/shell/shell.cpp:303
+#: port/frontend/shell/shell.cpp:304
 msgid "The folders have moved"
 msgstr "نُقلت المجلدات"
 
-#: port/frontend/shell/shell.cpp:310
+#: port/frontend/shell/shell.cpp:311
 msgid "The folders are back as they were"
 msgstr ""
 
 #. {0} is a file or folder already where one would be put back
-#: port/frontend/shell/shell.cpp:313
+#: port/frontend/shell/shell.cpp:314
 msgid "The folders could not go back"
 msgstr ""
 
 #. {0} is a file or folder already where one would be put back
-#: port/frontend/shell/shell.cpp:313
+#: port/frontend/shell/shell.cpp:314
 msgid "Nothing moved: {0} is in the way."
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:315
+#: port/frontend/shell/shell.cpp:316
 msgid "Everything else is in one folder"
 msgstr ""
 
 #. {0} is the data folder, /data/playtendeux
-#: port/frontend/shell/shell.cpp:317
+#: port/frontend/shell/shell.cpp:318
 msgid "Some files stayed where they were, and nothing was lost: Settings > Game files > One folder says which, and why. The rest is in {0}."
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:320
+#: port/frontend/shell/shell.cpp:321
 msgid "Everything is in one folder now"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:639
+#: port/frontend/shell/shell.cpp:640
 msgid "EmulationStation is in. It opens next time Playtendeux starts."
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:640
+#: port/frontend/shell/shell.cpp:641
 msgid "EmulationStation is in. Choose it in Settings > Launcher > Layout."
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:1193
+#: port/frontend/shell/shell.cpp:1194
 msgid "The Wii U emulator did not start: {0}"
 msgstr "لم يبدأ Cemu: {0}"
 
-#: port/frontend/shell/shell.cpp:1377 port/frontend/shell/timeline.cpp:1492 port/frontend/shell/timeline.cpp:1549
+#: port/frontend/shell/shell.cpp:1378 port/frontend/shell/timeline.cpp:1492 port/frontend/shell/timeline.cpp:1549
 msgid "{0} min played"
 msgid_plural "{0} min played"
 msgstr[0] "لعبت {0} دقائق"
@@ -13560,15 +13560,15 @@ msgstr[3] "لعبت {0} دقائق"
 msgstr[4] "لعبت {0} دقيقة"
 msgstr[5] "لعبت {0} دقيقة"
 
-#: port/frontend/shell/shell.cpp:1393
+#: port/frontend/shell/shell.cpp:1394
 msgid "today"
 msgstr "اليوم"
 
-#: port/frontend/shell/shell.cpp:1395
+#: port/frontend/shell/shell.cpp:1396
 msgid "yesterday"
 msgstr "أمس"
 
-#: port/frontend/shell/shell.cpp:1397
+#: port/frontend/shell/shell.cpp:1398
 msgid "{0} day ago"
 msgid_plural "{0} days ago"
 msgstr[0] "منذ {0} أيام"
@@ -13578,7 +13578,7 @@ msgstr[3] "منذ {0} أيام"
 msgstr[4] "منذ {0} يوما"
 msgstr[5] "منذ {0} يوم"
 
-#: port/frontend/shell/shell.cpp:1399
+#: port/frontend/shell/shell.cpp:1400
 msgid "{0} week ago"
 msgid_plural "{0} weeks ago"
 msgstr[0] "منذ {0} أسابيع"
@@ -13588,7 +13588,7 @@ msgstr[3] "منذ {0} أسابيع"
 msgstr[4] "منذ {0} أسبوعا"
 msgstr[5] "منذ {0} أسبوع"
 
-#: port/frontend/shell/shell.cpp:1400
+#: port/frontend/shell/shell.cpp:1401
 msgid "{0} month ago"
 msgid_plural "{0} months ago"
 msgstr[0] "منذ {0} أشهر"
@@ -13598,337 +13598,351 @@ msgstr[3] "منذ {0} أشهر"
 msgstr[4] "منذ {0} شهرا"
 msgstr[5] "منذ {0} شهر"
 
-#: port/frontend/shell/shell.cpp:1475
+#: port/frontend/shell/shell.cpp:1484
 msgid "Still starting"
 msgstr "ما زال Cemu يبدأ"
 
-#: port/frontend/shell/shell.cpp:1485
+#: port/frontend/shell/shell.cpp:1491
+msgid "This game crashed twice in a row"
+msgstr ""
+
+#. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
+#: port/frontend/shell/shell.cpp:1493
+msgid "Start without mods, cheats or changed settings"
+msgstr ""
+
+#. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
+#: port/frontend/shell/shell.cpp:1493
+msgid "Start as usual"
+msgstr ""
+
+#: port/frontend/shell/shell.cpp:1505
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
 msgstr "يحتاج Eden إلى مفاتيح جهاز Switch الخاص بك ليقرأ ألعابه: prod.keys (وtitle.keys) المستخرجة من جهاز Switch الخاص بك، في {0}/keys. يذكر فحص الإعداد ما ينقص أيضا."
 
-#: port/frontend/shell/shell.cpp:1596
+#: port/frontend/shell/shell.cpp:1617
 msgid "Starting emulator"
 msgstr "جار بدء المحاكي"
 
-#: port/frontend/shell/shell.cpp:1596
+#: port/frontend/shell/shell.cpp:1617
 msgid "Starting the DS"
 msgstr "جار بدء melonDS"
 
-#: port/frontend/shell/shell.cpp:1598
+#: port/frontend/shell/shell.cpp:1619
 msgid "Starting the Switch"
 msgstr "جار بدء Eden"
 
-#: port/frontend/shell/shell.cpp:1752
+#: port/frontend/shell/shell.cpp:1774
 msgid "Adding {0} to the home screen…"
 msgstr "جار إنشاء أيقونة الشاشة الرئيسية لـ {0}…"
 
-#: port/frontend/shell/shell.cpp:1759
+#: port/frontend/shell/shell.cpp:1781
 msgid "Removing {0} from the home screen…"
 msgstr "جار إزالة أيقونة {0} من الشاشة الرئيسية…"
 
-#: port/frontend/shell/shell.cpp:1771
+#: port/frontend/shell/shell.cpp:1793
 msgid "The tile could not be removed"
 msgstr "تعذرت إزالة الأيقونة"
 
-#: port/frontend/shell/shell.cpp:1771
+#: port/frontend/shell/shell.cpp:1793
 msgid "The tile could not be added"
 msgstr "تعذر إنشاء الأيقونة"
 
-#: port/frontend/shell/shell.cpp:1777
+#: port/frontend/shell/shell.cpp:1799
 msgid "Tile removed"
 msgstr "أزيلت الأيقونة"
 
-#: port/frontend/shell/shell.cpp:1778
+#: port/frontend/shell/shell.cpp:1800
 msgid "If it's still on the home screen, delete it there (Options, then Delete)."
 msgstr "لم يعد مجلدها في /data/homebrew. إن بقيت صورتها على الشاشة الرئيسية، فاحذفها من هناك (OPTIONS ثم حذف) أو أعد تشغيل ShadowMount Plus."
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1782
+#: port/frontend/shell/shell.cpp:1804
 msgid "Tile updated"
 msgstr "أعيد إنشاء الأيقونة"
 
 #. {0} is the tile's folder, /data/homebrew/PPSA99xxx
-#: port/frontend/shell/shell.cpp:1782
+#: port/frontend/shell/shell.cpp:1804
 msgid "Tile added"
 msgstr "تم إنشاء الأيقونة"
 
-#: port/frontend/shell/shell.cpp:1783
+#: port/frontend/shell/shell.cpp:1805
 msgid "Saved in {0}. It will appear on the home screen; if it doesn't, restart the console. The tile starts the game in Playtendeux."
 msgstr "إنها في {0}. يضعها ShadowMount Plus على الشاشة الرئيسية لـ PS5 كما يفعل مع أي تطبيق homebrew: إن لم تظهر، أعد تشغيل ShadowMount Plus أو الجهاز. تشغل الأيقونة اللعبة في Playtendeux، وإغلاق اللعبة يغلق التطبيق."
 
-#: port/frontend/shell/shell.cpp:1811
+#: port/frontend/shell/shell.cpp:1833
 msgid "The tile's game could not start"
 msgstr "تعذر تشغيل لعبة الأيقونة"
 
-#: port/frontend/shell/shell.cpp:1833
+#: port/frontend/shell/shell.cpp:1855
 msgid "Not in the library: {0}"
 msgstr "ليست في المكتبة: {0}"
 
-#: port/frontend/shell/shell.cpp:2254 port/frontend/shell/shell.cpp:2356 port/frontend/shell/shell.cpp:2360 port/frontend/shell/shell.cpp:3589 port/frontend/shell/shell.cpp:3666
+#: port/frontend/shell/shell.cpp:2276 port/frontend/shell/shell.cpp:2378 port/frontend/shell/shell.cpp:2382 port/frontend/shell/shell.cpp:3611 port/frontend/shell/shell.cpp:3688
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: port/frontend/shell/shell.cpp:2260
+#: port/frontend/shell/shell.cpp:2282
 msgid "Switch"
 msgstr "تبديل"
 
-#: port/frontend/shell/shell.cpp:2268 port/frontend/shell/shell.cpp:2286 port/frontend/shell/welcome.cpp:87
+#: port/frontend/shell/shell.cpp:2290 port/frontend/shell/shell.cpp:2308 port/frontend/shell/welcome.cpp:87
 msgid "Continue to the Library"
 msgstr "المتابعة إلى المكتبة"
 
-#: port/frontend/shell/shell.cpp:2282
+#: port/frontend/shell/shell.cpp:2304
 msgid "Check again"
 msgstr "الفحص مرة أخرى"
 
-#: port/frontend/shell/shell.cpp:2313
+#: port/frontend/shell/shell.cpp:2335
 msgid "Filters"
 msgstr "عوامل التصفية"
 
-#: port/frontend/shell/shell.cpp:2322
+#: port/frontend/shell/shell.cpp:2344
 msgid "Back to the buttons"
 msgstr "العودة إلى الأزرار"
 
-#: port/frontend/shell/shell.cpp:2323
+#: port/frontend/shell/shell.cpp:2345
 msgid "Scroll"
 msgstr "تمرير"
 
 #. the hints of Settings > Finding games > Where games were found
-#: port/frontend/shell/shell.cpp:2342
+#: port/frontend/shell/shell.cpp:2364
 msgid "Hold to stop using"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:2350
+#: port/frontend/shell/shell.cpp:2372
 msgid "Back to the packs"
 msgstr "العودة إلى الحزم"
 
-#: port/frontend/shell/shell.cpp:2357
+#: port/frontend/shell/shell.cpp:2379
 msgid "Assign"
 msgstr "تعيين"
 
-#: port/frontend/shell/shell.cpp:2357
+#: port/frontend/shell/shell.cpp:2379
 msgid "Clear"
 msgstr "مسح"
 
-#: port/frontend/shell/shell.cpp:2361
+#: port/frontend/shell/shell.cpp:2383
 msgid "Use this folder"
 msgstr "استخدام هذا المجلد"
 
-#: port/frontend/shell/shell.cpp:2364
+#: port/frontend/shell/shell.cpp:2386
 msgid "Number"
 msgstr "الرقم"
 
-#: port/frontend/shell/shell.cpp:2364
+#: port/frontend/shell/shell.cpp:2386
 msgid "Keep"
 msgstr "حفظ"
 
-#: port/frontend/shell/shell.cpp:2365
+#: port/frontend/shell/shell.cpp:2387
 msgid "Edit"
 msgstr "تحرير"
 
-#: port/frontend/shell/shell.cpp:2365
+#: port/frontend/shell/shell.cpp:2387
 msgid "Connect"
 msgstr "اتصال"
 
-#: port/frontend/shell/shell.cpp:2365
+#: port/frontend/shell/shell.cpp:2387
 msgid "Hold to set up"
 msgstr "اضغط مطولا للإعداد"
 
-#: port/frontend/shell/shell.cpp:2766
+#: port/frontend/shell/shell.cpp:2788
 msgid "Game hub"
 msgstr "صفحة اللعبة"
 
-#: port/frontend/shell/shell.cpp:2771
+#: port/frontend/shell/shell.cpp:2793
 msgid "Game settings: custom"
 msgstr "إعدادات اللعبة: مخصصة"
 
-#: port/frontend/shell/shell.cpp:2778
+#: port/frontend/shell/shell.cpp:2800
 msgid "Add mods from USB"
 msgstr "إضافة تعديلات من USB"
 
-#: port/frontend/shell/shell.cpp:2787 port/frontend/shell/shell.cpp:3255 port/frontend/shell/shell.cpp:3270
+#: port/frontend/shell/shell.cpp:2809 port/frontend/shell/shell.cpp:3277 port/frontend/shell/shell.cpp:3292
 msgid "Remove its update or DLC"
 msgstr "إزالة تحديثه أو محتواه الإضافي"
 
-#: port/frontend/shell/shell.cpp:2788
+#: port/frontend/shell/shell.cpp:2810
 msgid "Not a favourite"
 msgstr "إزالة من المفضلة"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2792 port/frontend/shell/shell.cpp:3307
+#: port/frontend/shell/shell.cpp:2814 port/frontend/shell/shell.cpp:3329
 msgid "Show in the Library"
 msgstr "عادت إلى المكتبة"
 
 #. the game menu: a game left out of the Library's list (for demos and clutter), or put back
-#: port/frontend/shell/shell.cpp:2792
+#: port/frontend/shell/shell.cpp:2814
 msgid "Hide from the Library"
 msgstr "إخفاء من المكتبة"
 
-#: port/frontend/shell/shell.cpp:2794
+#: port/frontend/shell/shell.cpp:2816
 msgid "Remove from home screen"
 msgstr "إزالة من الشاشة الرئيسية"
 
-#: port/frontend/shell/shell.cpp:2796
+#: port/frontend/shell/shell.cpp:2818
 msgid "Add to home screen"
 msgstr "إضافة إلى الشاشة الرئيسية"
 
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
-#: port/frontend/shell/shell.cpp:2820 port/frontend/shell/shell.cpp:2839
+#: port/frontend/shell/shell.cpp:2842 port/frontend/shell/shell.cpp:2861
 msgid "New collection"
 msgstr "مجموعة جديدة"
 
 #. a game's collection could not be written to the console's storage
-#: port/frontend/shell/shell.cpp:2827
+#: port/frontend/shell/shell.cpp:2849
 msgid "Could not save the collection"
 msgstr "تعذّر حفظ المجموعة"
 
-#: port/frontend/shell/shell.cpp:2939
+#: port/frontend/shell/shell.cpp:2961
 msgid "Your folders stay as they are"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:3241
+#: port/frontend/shell/shell.cpp:3263
 msgid "The update"
 msgstr "التحديث"
 
-#: port/frontend/shell/shell.cpp:3246
+#: port/frontend/shell/shell.cpp:3268
 msgid "The DLC"
 msgstr "المحتوى الإضافي"
 
-#: port/frontend/shell/shell.cpp:3251
+#: port/frontend/shell/shell.cpp:3273
 msgid "The update and the DLC"
 msgstr "التحديث والمحتوى الإضافي"
 
 #. after a Wii U game's update or DLC is removed: Updates and DLC (the game's Options) installs it again
-#: port/frontend/shell/shell.cpp:3262
+#: port/frontend/shell/shell.cpp:3284
 msgid "Removed. Reinstall it from Updates and DLC."
 msgstr "تمت الإزالة. التحديثات والمحتوى الإضافي يعيده."
 
-#: port/frontend/shell/shell.cpp:3264
+#: port/frontend/shell/shell.cpp:3286
 msgid "Removed. Reinstall it with Install a CIA file."
 msgstr "تمت الإزالة. تثبيت ملف CIA يعيده."
 
 #. {0} is the system's reason, as it gives it
-#: port/frontend/shell/shell.cpp:3269
+#: port/frontend/shell/shell.cpp:3291
 msgid "Some files could not be removed: {0}"
 msgstr "تعذّرت إزالة كل شيء: {0}"
 
-#: port/frontend/shell/shell.cpp:3296
+#: port/frontend/shell/shell.cpp:3318
 msgid "Added to Favourites"
 msgstr "أضيفت إلى المفضلة"
 
-#: port/frontend/shell/shell.cpp:3296
+#: port/frontend/shell/shell.cpp:3318
 msgid "Removed from Favourites"
 msgstr "أزيلت من المفضلة"
 
-#: port/frontend/shell/shell.cpp:3309
+#: port/frontend/shell/shell.cpp:3331
 msgid "Hidden. Find it with the Hidden filter or Search."
 msgstr "أُخفيت. يعرضها مرشح المخفية في المكتبة، ويجدها البحث."
 
 #. a game just hidden from the Library while its filters' row is off: Search still lists it
-#: port/frontend/shell/shell.cpp:3312
+#: port/frontend/shell/shell.cpp:3334
 msgid "Hidden. Find it with Search."
 msgstr "أُخفيت. يجدها البحث."
 
-#: port/frontend/shell/shell.cpp:3521
+#: port/frontend/shell/shell.cpp:3543
 msgid "Playtendeux {0} is out"
 msgstr "صدر Playtendeux {0}"
 
-#: port/frontend/shell/shell.cpp:3522
+#: port/frontend/shell/shell.cpp:3544
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "هذا هو {0}. هل تريد تنزيله وتثبيته الآن؟ تبقى ألعابك وملفات حفظك وإعداداتك كما هي."
 
-#: port/frontend/shell/shell.cpp:3523
+#: port/frontend/shell/shell.cpp:3545
 msgid "Update now"
 msgstr "التحديث الآن"
 
-#: port/frontend/shell/shell.cpp:3523 port/frontend/shell/shell.cpp:3547 port/frontend/shell/shell.cpp:3586
+#: port/frontend/shell/shell.cpp:3545 port/frontend/shell/shell.cpp:3569 port/frontend/shell/shell.cpp:3608
 msgid "Later"
 msgstr "لاحقا"
 
-#: port/frontend/shell/shell.cpp:3523
+#: port/frontend/shell/shell.cpp:3545
 msgid "Skip this version"
 msgstr "تخطي هذا الإصدار"
 
-#: port/frontend/shell/shell.cpp:3526 port/frontend/shell/shell.cpp:3531 port/frontend/shell/shell.cpp:3536
+#: port/frontend/shell/shell.cpp:3548 port/frontend/shell/shell.cpp:3553 port/frontend/shell/shell.cpp:3558
 msgid "Updating to {0}"
 msgstr "جار التحديث إلى {0}"
 
-#: port/frontend/shell/shell.cpp:3527
+#: port/frontend/shell/shell.cpp:3549
 msgid "Downloading: {0} of {1} MB"
 msgstr "جار التنزيل: {0} من {1} ميغابايت"
 
-#: port/frontend/shell/shell.cpp:3532
+#: port/frontend/shell/shell.cpp:3554
 msgid "Checking the download"
 msgstr "جار التحقق من الملف المنزل"
 
-#: port/frontend/shell/shell.cpp:3537
+#: port/frontend/shell/shell.cpp:3559
 msgid "Installing"
 msgstr "جار التثبيت"
 
-#: port/frontend/shell/shell.cpp:3541
+#: port/frontend/shell/shell.cpp:3563
 msgid "{0} is installed"
 msgstr "تم تثبيت {0}"
 
-#: port/frontend/shell/shell.cpp:3543 port/frontend/shell/shell.cpp:3600
+#: port/frontend/shell/shell.cpp:3565 port/frontend/shell/shell.cpp:3622
 msgid "Restarting Playtendeux…"
 msgstr "جار بدء Playtendeux من جديد…"
 
-#: port/frontend/shell/shell.cpp:3547 port/frontend/shell/shell.cpp:3552
+#: port/frontend/shell/shell.cpp:3569 port/frontend/shell/shell.cpp:3574
 msgid "Restart now"
 msgstr "إعادة التشغيل الآن"
 
-#: port/frontend/shell/shell.cpp:3551
+#: port/frontend/shell/shell.cpp:3573
 msgid "Playtendeux will restart to finish the update."
 msgstr "يبدأ Playtendeux من جديد لإنهاء التحديث."
 
-#: port/frontend/shell/shell.cpp:3556
+#: port/frontend/shell/shell.cpp:3578
 msgid "The update did not finish"
 msgstr "لم يكتمل التحديث"
 
-#: port/frontend/shell/shell.cpp:3557
+#: port/frontend/shell/shell.cpp:3579
 msgid "Playtendeux is still {0}."
 msgstr "ما زال Playtendeux بالإصدار {0}."
 
-#: port/frontend/shell/shell.cpp:3560
+#: port/frontend/shell/shell.cpp:3582
 msgid "Checking for updates"
 msgstr "جار التحقق من التحديثات"
 
-#: port/frontend/shell/shell.cpp:3566
+#: port/frontend/shell/shell.cpp:3588
 msgid "Playtendeux update"
 msgstr "تحديث Playtendeux"
 
-#: port/frontend/shell/shell.cpp:3587
+#: port/frontend/shell/shell.cpp:3609
 msgid "Restart"
 msgstr "إعادة التشغيل"
 
 #. {0} is the data folder (/data/playtendeux); {1} names the systems whose files move: "Wii U, Nintendo 3DS, Super Nintendo"
-#: port/frontend/shell/shell.cpp:3603
+#: port/frontend/shell/shell.cpp:3625
 msgid "Everything goes in {0}: your games in roms, saves in saves, mods in mods, BIOS and keys in system, a folder for each console, and each emulator's own files in cores. {1} move. Nothing is copied or deleted, games you keep elsewhere stay where they are, and so do folders other apps use. Playtendeux restarts to do it."
 msgstr ""
 
 #. the one folder's sheet, what moves when no system's files do: "Playtendeux's own files move."
-#: port/frontend/shell/shell.cpp:3606
+#: port/frontend/shell/shell.cpp:3628
 msgid "Playtendeux's own files"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:3609
+#: port/frontend/shell/shell.cpp:3631
 msgid "Move them"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:3609
+#: port/frontend/shell/shell.cpp:3631
 msgid "Keep as they are"
 msgstr ""
 
-#: port/frontend/shell/shell.cpp:3616
+#: port/frontend/shell/shell.cpp:3638
 msgid "Everything in one folder"
 msgstr ""
 
 #. under a Switch game's name while it is copied from a network share, the first time it starts
-#: port/frontend/shell/shell.cpp:3652
+#: port/frontend/shell/shell.cpp:3674
 msgid "Copying the game to the PS5. This only happens once."
 msgstr "جار نسخ اللعبة إلى PS5. يتم ذلك مرة واحدة فقط."
 
 #. under an archived game's name while it is unpacked, the first time it starts
-#: port/frontend/shell/shell.cpp:3654
+#: port/frontend/shell/shell.cpp:3676
 msgid "Unpacking the game. This only happens once."
 msgstr "جار فك ضغط اللعبة من أرشيفها. يتم ذلك مرة واحدة: تبقى النسخة لتشغيلها التالي."
 
@@ -14427,114 +14441,114 @@ msgid "The highlights. See the release notes on GitHub for everything."
 msgstr "أكبر تحديث حتى الآن، بنظرة سريعة. ملاحظات الإصدار على GitHub فيها كل شيء."
 
 #. a notification as a game on a libretro core stops because the PS5's GPU stopped drawing it
-#: port/libretro/game.cpp:1010
+#: port/libretro/game.cpp:1011
 msgid "The game's graphics stopped working."
 msgstr "توقفت صورة اللعبة (فُقد جهاز معالج الرسومات)."
 
 #. why a game in a .zip or .7z archive did not start: no file in it the system's emulator reads
-#: port/libretro/game.cpp:1080
+#: port/libretro/game.cpp:1081
 msgid "There is no game for this system in this archive, or the archive could not be read."
 msgstr "لا توجد لعبة لهذا النظام في هذا الأرشيف، أو تعذرت قراءة الأرشيف."
 
-#: port/main_ps5.cpp:188 port/switch2/main.cpp:84
+#: port/main_ps5.cpp:189 port/switch2/main.cpp:84
 msgid "Firmware {0}"
 msgstr "البرنامج الثابت {0}"
 
-#: port/main_ps5.cpp:190
+#: port/main_ps5.cpp:191
 msgid "Logs: {0}, {1}/log.txt"
 msgstr "السجلات: {0}، {1}/log.txt"
 
-#: port/main_ps5.cpp:191
+#: port/main_ps5.cpp:192
 msgid "Boot log not written (/data is unreachable)"
 msgstr "لم يكتب سجل الإقلاع (لا يمكن الوصول إلى /data)"
 
-#: port/main_ps5.cpp:634
+#: port/main_ps5.cpp:638
 msgid "Your e-Reader card dumps (.raw or .bin), for the GBA's e-Reader."
 msgstr "نسخ بطاقات e-Reader الخاصة بك (‎.raw أو ‎.bin)، لجهاز e-Reader على GBA."
 
-#: port/main_ps5.cpp:713
+#: port/main_ps5.cpp:722
 msgid "Playtendeux cannot reach /data. Load a HEN with PPSA99360 in its app jailbreak list, or elfldr, then restart Playtendeux."
 msgstr "لا يستطيع Playtendeux الوصول إلى /data. حمل HEN مع وجود PPSA99360 في قائمة كسر حماية التطبيقات فيه، أو elfldr، ثم أعد تشغيل Playtendeux."
 
-#: port/main_ps5.cpp:841
+#: port/main_ps5.cpp:850
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
 msgstr "هذه الجلسة: Azahar ‏(3DS)؛ لم يبدأ Wii U المحاكى في Cemu"
 
-#: port/main_ps5.cpp:866
+#: port/main_ps5.cpp:875
 msgid "This session: melonDS (DS); Cemu's emulated Wii U is not started"
 msgstr "هذه الجلسة: melonDS ‏(DS)؛ لم يبدأ Wii U المحاكى في Cemu"
 
-#: port/main_ps5.cpp:873
+#: port/main_ps5.cpp:882
 msgid "This session: Cemu (Wii U); Azahar's core is not started"
 msgstr "هذه الجلسة: Cemu ‏(Wii U)؛ لم تبدأ نواة Azahar"
 
-#: port/main_ps5.cpp:883
+#: port/main_ps5.cpp:892
 msgid "No JIT memory: Wii U games will run much slower. Is PPSA99360 in your HEN's app jailbreak list?"
 msgstr "لا توجد ذاكرة JIT: تعمل ألعاب Wii U على المفسر، وهو أبطأ بكثير. هل PPSA99360 في قائمة كسر حماية التطبيقات في HEN الخاص بك؟"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-#: port/main_ps5.cpp:950
+#: port/main_ps5.cpp:960
 msgid "The launcher could not start. See the boot log in {0}/logs."
 msgstr "تعذر بدء المشغل. سجل الإقلاع في {0}/logs يوضح السبب."
 
 #. {0} is why; {1} the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the app's drive
-#: port/main_ps5.cpp:952
+#: port/main_ps5.cpp:962
 msgid "The launcher could not start: {0}. The boot log in {1}/logs has more."
 msgstr "تعذر بدء المشغل: {0}. سجل الإقلاع في {1}/logs فيه المزيد."
 
 #. why a DSi game did not start: {0} is a folder, {1} the files missing from it ("dsi_bios7.bin, dsi_nand.bin")
-#: port/melonds/core.cpp:402
+#: port/melonds/core.cpp:403
 msgid "This DSi game needs files from your own DSi in {0}. Missing: {1}"
 msgstr ""
 
 #. why a DSi game did not start: {0} is one of the DSi's files (dsi_nand.bin), {1} the folder it is in
-#: port/melonds/core.cpp:409
+#: port/melonds/core.cpp:410
 msgid "This DSi game could not use {0} in {1}. Dump it from your DSi again."
 msgstr ""
 
 #. a notification as a DS game stops because the PS5's GPU stopped drawing its screens
-#: port/melonds/core.cpp:992
+#: port/melonds/core.cpp:993
 msgid "The DS game's graphics stopped working."
 msgstr "توقفت شاشات لعبة DS (فُقد جهاز معالج الرسومات)."
 
 #. why a DS game in a .zip, .7z or .rar archive did not start
-#: port/melonds/core.cpp:1076
+#: port/melonds/core.cpp:1077
 msgid "There is no DS game in this archive, or the archive could not be read."
 msgstr "لا توجد لعبة DS في هذا الأرشيف، أو تعذرت قراءة الأرشيف."
 
-#: port/melonds/core.cpp:1082
+#: port/melonds/core.cpp:1083
 msgid "The DS game in this archive could not be read. The archive may be damaged."
 msgstr "تعذرت قراءة لعبة DS في هذا الأرشيف: هل الأرشيف كامل؟"
 
 #. why a DS game did not start
-#: port/melonds/core.cpp:1094 port/melonds/core.cpp:1139
+#: port/melonds/core.cpp:1095 port/melonds/core.cpp:1140
 msgid "This is not a DS game Playtendeux can read."
 msgstr "هذه ليست لعبة DS يستطيع melonDS قراءتها."
 
 #. why a DSi game did not start: it is DSiWare, a download, where one from a cartridge plays
-#: port/melonds/core.cpp:1104
+#: port/melonds/core.cpp:1105
 msgid "This is DSiWare, a downloaded DSi game. Only DSi games from a cartridge play."
 msgstr ""
 
-#: port/melonds/core.cpp:1157
+#: port/melonds/core.cpp:1158
 msgid "The Slot-2 GBA cartridge could not be read, so the game starts without it."
 msgstr "تعذرت قراءة خرطوشة GBA للمنفذ 2: تبدأ اللعبة من دونها (سجل الإقلاع يوضح السبب)."
 
-#: port/melonds/core.cpp:1207
+#: port/melonds/core.cpp:1208
 msgid "The microphone recording could not be read, so noise is used instead."
 msgstr "تعذرت قراءة تسجيل الميكروفون: النفخ يصدر ضوضاء بدلا منه (سجل الإقلاع يوضح السبب)."
 
 #. the PS5's notification as a DS game starts
-#: port/melonds/core.cpp:1328
+#: port/melonds/core.cpp:1337
 msgid "Touchpad click + Options opens the in-game menu. Touchpad click alone touches the screen. R3 is the microphone"
 msgstr "نقرة على لوحة اللمس + زر خيارات: قائمة اللعبة. نقرة على لوحة اللمس وحدها: الشاشة اللمسية. R3: الميكروفون"
 
 #. notifications as melonDS stops a DS game
-#: port/melonds/core.cpp:1446
+#: port/melonds/core.cpp:1455
 msgid "This game needs GBA mode, which is not supported."
 msgstr "طلبت اللعبة وضع GBA في جهاز DS، وهو غير موجود في melonDS."
 
-#: port/melonds/core.cpp:1448
+#: port/melonds/core.cpp:1457
 msgid "The DS game crashed."
 msgstr "تعطلت لعبة DS."
 

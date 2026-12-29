@@ -29,6 +29,8 @@ namespace ps5libretro
 	// Before LaunchGame: whether the game goes on from the state its last quit saved (Resume where you
 	// left off). Either way, quitting to the library saves one.
 	void SetResume(bool resume);
+	// The next game starts with none of its cheats (app/safe_start.h)
+	void SetSafe(bool safe);
 	// Whether the last LaunchGame took VideoOut: after a failure from there on, only a fresh process
 	// can show the launcher again.
 	bool CoreTouched();

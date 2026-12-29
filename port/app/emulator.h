@@ -200,6 +200,9 @@ namespace ps5emu
 	int EnabledGraphicPackCount(uint64_t titleId);
 	// Turns a pack of the game (by its index in ListGraphicPacks) on or off; returns its new state.
 	bool ToggleGraphicPack(uint64_t titleId, size_t index);
+	// A safe start (app/safe_start.h): the game's packs and mods that are on are off while it runs, and still on in
+	// settings.xml; one turned on in its menu is on. 0: those of the last such game are on again.
+	void SetPacksAside(uint64_t titleId);
 	// Chooses one of a pack's presets in a category, as Cemu's window does, and turns the pack on.
 	// The presets other categories allow can change with it (their conditions).
 	void SetGraphicPackPreset(uint64_t titleId, size_t index, const std::string& category, const std::string& preset);

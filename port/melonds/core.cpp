@@ -137,6 +137,7 @@ namespace ps5melonds
 		// Resume where you left off: the state saved as the game is quit, in a slot the menu does not show
 		constexpr int kResumeSlot = ps5saves::kResumeSlot;
 		bool s_resume = false;				   // the game goes on from it as it starts (SetResume)
+		bool s_safe = false;				   // it starts with none of its cheats (SetSafe)
 		std::atomic<bool> s_quitAfterState{false}; // quit once the state saved for it is made
 		std::mutex s_cheatMutex;
 		std::vector<int> s_cheatToggles;
@@ -1246,8 +1247,11 @@ namespace ps5melonds
 		static_cast<melonDS::SoftRenderer&>(s_nds->GetRenderer3D()).SetThreaded(true, s_nds->GPU);
 		// the sound's interpolation, Settings > System's (none, as melonDS has it, to cubic)
 		s_nds->SPU.SetInterpolation((melonDS::AudioInterpolation)std::clamp(settings.dsInterpolation, 0, 3));
-		s_cheats = std::make_unique<melonDS::ARCodeFile>(CheatPath());
-		s_nds->AREngine.Cheats = s_cheats->GetCodes();
+		if (!s_safe) // (none, and none in its menu: a safe start)
+		{
+			s_cheats = std::make_unique<melonDS::ARCodeFile>(CheatPath());
+			s_nds->AREngine.Cheats = s_cheats->GetCodes();
+		}
 		s_nds->Start();
 
 		// the screens: VideoOut is the game's from here
@@ -1320,6 +1324,11 @@ namespace ps5melonds
 	void SetResume(bool resume)
 	{
 		s_resume = resume;
+	}
+
+	void SetSafe(bool safe)
+	{
+		s_safe = safe;
 	}
 
 	void RunGame()

@@ -889,10 +889,12 @@ and left out is at the end); the ones done since are taken out. Where an idea co
 
 ### Stability and fixes
 
-<a id="s3"></a>**S3. A safe start for a game that keeps crashing** (M)
-After two crashes in a row with the same game, offer to start it once with nothing extra: no graphic
-packs or mods, no cheats, the side's default settings and the experiments off. Several closed issues were
-this: #15 (Batman's 60 FPS pack), #20 (3DS cheats), #24 (a graphic pack with `content/`).
+<a id="s3"></a>**S3. A safe start for a game that keeps crashing** (M) · **Written**, not yet tried on a console
+After two crashes in a row with the same game, the launcher offers to start it once with nothing extra: no
+graphic packs or mods, no cheats, the side's default settings (`port/app/safe_start.h`,
+`ps5settings::Plain`). Several closed issues were this: #15 (Batman's 60 FPS pack), #20 (3DS cheats), #24 (a
+graphic pack with `content/`). Left: the Switch, the Switch 2, the GameCube and the Wii, whose programs read
+their mods and cheats themselves; Cemu's own Accurate barriers and Full sync, kept in its settings.xml.
 
 <a id="s4"></a>**S4. Close out the A/B experiments** (M)
 `port/frontend/settings.h` still has flags "on in 4.0.0's test builds, for the A/B that decides it"

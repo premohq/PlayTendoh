@@ -38,6 +38,8 @@ namespace ps5azahar
 	// Before LaunchGame: whether the game goes on from the state its last quit saved (Resume where you
 	// left off, ps5saves::ResumeState). Either way, quitting to the library saves one
 	void SetResume(bool resume);
+	// The next game starts with none of its mods, texture packs and cheats (app/safe_start.h)
+	void SetSafe(bool safe);
 	// Whether the last LaunchGame got as far as starting Azahar's core: after a failure from there
 	// on, only a fresh process is safe to start a game in.
 	bool CoreTouched();

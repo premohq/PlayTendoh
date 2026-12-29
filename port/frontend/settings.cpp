@@ -1248,6 +1248,21 @@ namespace ps5settings
 		return game;
 	}
 
+	Launcher Plain(const Launcher& settings, const std::string& side, uint64_t titleId)
+	{
+		static constexpr const char* kPlayers[] = {"volume", "cornerOpacity", "language", "nxLanguage", "region", "nxController", "nxDeadzone", "retroController",
+			"turbo", "touchpadClick", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus", "dsMicSource", "layout", "dsRotation", "screenGap", "hiddenTouch"};
+		static const Launcher first;
+		Launcher game = ForGame(settings, side, titleId);
+		for (const std::string& name : GameSettingNames(side))
+			if (int value = 0; std::find(std::begin(kPlayers), std::end(kPlayers), name) == std::end(kPlayers) && Value(first, side, name, value))
+				SetValue(game, side, name, value);
+		if (side == "3ds" && PokemonByDefault(titleId))
+			game.n3ds.hwShaders = false; // as ForGame
+		(side == "wiiu" ? game.cemuOptions : Handheld(game, side).coreOptions).clear();
+		return game;
+	}
+
 	bool HasOwn(const Launcher& settings, const std::string& side, uint64_t titleId)
 	{
 		const std::string key = GameKey(side, titleId);

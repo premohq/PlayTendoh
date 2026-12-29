@@ -25,6 +25,7 @@
 #include "app/netfs.h"
 #include "app/pack_updates.h"
 #include "app/paths.h"
+#include "app/safe_start.h"
 #include "app/folders.h"
 #include "app/reorganize.h"
 #include "app/updates.h"
@@ -237,6 +238,7 @@ namespace
 		std::string rom;
 		bool exitAfterGame = false;
 		bool resume = false;
+		std::optional<bool> safe; // --safe-start or --as-usual: the player has said which (app/safe_start.h)
 		// --frontend es-de: the game is EmulationStation's, which it goes back to (port/esde/esde.h);
 		// --own-launcher: EmulationStation was quit, for this launcher, whatever the frontend is
 		bool frontend = false;
@@ -256,6 +258,8 @@ namespace
 				tile.exitAfterGame = true;
 			else if (arg == "--resume")
 				tile.resume = true;
+			else if (arg == "--safe-start" || arg == "--as-usual")
+				tile.safe = arg == "--safe-start";
 			else if (arg == "--frontend" && i + 1 < argc && argv[i + 1])
 				tile.frontend = std::string(argv[++i]) == "es-de";
 			else if (arg == "--own-launcher")
@@ -648,9 +652,13 @@ int main(int argc, char* argv[])
 	status.lastCrash = LastCrash();
 	if (!status.lastCrash.empty())
 		ps5log::Line("[main] the last session ended in a crash: {}", status.lastCrash);
+	// the game it ended in, when nothing has said how (app/safe_start.h)
+	if (const int crashes = ps5safestart::Ended(ps5paths::SafeStarts(), !status.lastCrash.empty()); crashes > 0 && !status.lastCrash.empty())
+		ps5log::Line("[main] the game it was playing has crashed {} times in a row", crashes);
 	status.autoLaunch = tile.rom;
 	status.autoLaunchSide = tile.side;
 	status.autoLaunchResume = tile.resume;
+	status.autoLaunchSafe = tile.safe;
 	status.autoLaunchFrontend = tile.frontend && !tile.rom.empty();
 	status.reorganized = reorganized;
 	status.folders = folders;
@@ -664,6 +672,7 @@ int main(int argc, char* argv[])
 	auto countPlayTime = [](ps5catalog::System side, uint64_t titleId, const std::string& name, int64_t ended) {
 		const uint32_t minutes = ps5catalog::Ended(side, titleId, ended);
 		ps5reports::Ended(ended);
+		ps5safestart::Ended(ps5paths::SafeStarts(), false);
 		ps5catalog::Save();
 		ps5log::Line("[main] {} played for {} min", name, minutes);
 	};
@@ -912,6 +921,7 @@ int main(int argc, char* argv[])
 			if (ps5reports::Close(ended, std::time(nullptr)))
 				ps5log::Line("[reports] the last game's report is in the outbox");
 			reportsFirstLook = false;
+			ps5safestart::Ended(ps5paths::SafeStarts(), false); // a game that did not start is not one that crashed
 			ps5reports::StartSending();
 		}
 		// how games run (the launcher's badges): the site's newest, fetched once a launch while the launcher is up
@@ -972,6 +982,7 @@ int main(int argc, char* argv[])
 			std::vector<std::string> args = {"--rom", game.path.string()};
 			if (choice->resume)
 				args.push_back("--resume");
+			args.push_back(choice->safe ? "--safe-start" : "--as-usual"); // asked once
 			ps5emu::LoadExecApp("eboot.bin", args, false);
 			if (*gameRan == ps5launcher::System::WiiU && choice->system == ps5launcher::System::WiiU)
 			{
@@ -985,8 +996,12 @@ int main(int argc, char* argv[])
 		// a tile's game that closes the app after it: its in-game menu says so instead of the library (#48)
 		ps5emu::SetExitAfterGame(tile.exitAfterGame && IsTileGame(tile, game));
 		// the side's settings, and the game's own over them
-		const ps5settings::Launcher forGame = ps5settings::ForGame(settings, side, game.titleId);
-		if (ps5settings::HasOwn(settings, side, game.titleId))
+		const ps5settings::Launcher forGame = choice->safe ? ps5settings::Plain(settings, side, game.titleId) : ps5settings::ForGame(settings, side, game.titleId);
+		if (!game.path.empty())
+			ps5safestart::Begin(ps5paths::SafeStarts(), ps5settings::GameKey(side, game.titleId), choice->safe);
+		if (choice->safe)
+			ps5log::Line("[main] {} starts safely: no mods, packs or cheats, and its side's settings as they are at first", game.name);
+		else if (ps5settings::HasOwn(settings, side, game.titleId))
 			ps5log::Line("[main] {} starts with settings of its own", game.name);
 		// a handheld's touchpad is its touch screen, whatever a Wii U player's click was made earlier on
 		if (choice->system != ps5launcher::System::WiiU)
@@ -1010,6 +1025,7 @@ int main(int argc, char* argv[])
 			SetHighFrameRate(false);
 			ps5threads::EndIsolation();
 			ps5libretro::SetResume(choice->resume);
+			ps5libretro::SetSafe(choice->safe);
 			if (ps5libretro::LaunchGame(index, game, forGame.retro[ps5retro::Slot(index)], error))
 			{
 				ps5libretro::RunGame();
@@ -1139,6 +1155,7 @@ int main(int argc, char* argv[])
 			SetHighFrameRate(false);
 			ps5threads::EndIsolation();
 			ps5melonds::SetResume(choice->resume);
+			ps5melonds::SetSafe(choice->safe);
 			if (ps5melonds::LaunchGame(game, forGame.nds, error))
 			{
 				ps5melonds::RunGame();
@@ -1167,6 +1184,7 @@ int main(int argc, char* argv[])
 			SetHighFrameRate(false);
 			ps5threads::EndIsolation();
 			ps5azahar::SetResume(choice->resume);
+			ps5azahar::SetSafe(choice->safe);
 			if (ps5azahar::LaunchGame(launched, forGame.n3ds, error))
 			{
 				ps5azahar::RunGame();
@@ -1198,9 +1216,11 @@ int main(int argc, char* argv[])
 		if (forGame.reshade)
 			ps5log::Line("[reshade] on for this game: its preset is compiled at the first frame");
 		ps5window::Initialize(forGame.wiiuOutput);
+		ps5emu::SetPacksAside(choice->safe ? game.titleId : 0);
 		if (ps5emu::LaunchGame(launched, error))
 		{
 			const bool stopped = ps5emu::RunGame();
+			ps5emu::SetPacksAside(0); // the launcher shows them as they are
 			countPlayTime(ps5catalog::System::WiiU, game.titleId, game.name, std::time(nullptr));
 			if (!stopped)
 			{
