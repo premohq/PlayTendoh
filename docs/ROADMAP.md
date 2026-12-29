@@ -6,7 +6,8 @@ gives each emulator a folder of its own, and the longer list of ideas to pick fr
 2026; on 9 November 2026 brought up to 6.0, and what was done taken out; on 24 November 2026 the
 problems players still report added, and on 25 November all of them, with what 6.0 waits on
 ([Players' reports still open](#players-reports-still-open)); on 9 December the GitHub issues opened
-since ([On GitHub](#on-github)).
+since ([On GitHub](#on-github)); on 29 December the planned features checked against the code, and those that
+fitted 6.0 written.
 
 ## 6.0: Playtendeux
 
@@ -30,8 +31,9 @@ has run on a PS5 yet.
 2. **Players' reports** ([For 6.0](#for-60)): the fixes already written, on GitHub and checked on a
    console; then the rest of that list fixed or settled by a log: the Switch's rest mode, its games on
    USB, Mario Kart 8 Deluxe, firmware 23 and the lost `keys` folder first.
-3. **Translations:** the new strings in all 27 languages; 12 are done (`tools/lang.py check` lists the
-   rest).
+3. **Translations:** the new strings in all 27 languages (`tools/lang.py check` lists them): on 29 December 17
+   languages lack about 330 of the 3,195, and ten about 1,270. Paused by the owner; a string not translated
+   shows in English.
 4. **One full build**, every step of `.github/workflows/tests.yml`, and the PC preview.
 5. **On a console:** the launchers and the first start's question, the Buttons on each side, the
    GameCube and Wii pages, the reports' question, a Switch 2 game (a NUP one too), and the list under
@@ -43,8 +45,7 @@ has run on a PS5 yet.
 - **Builds for PC, Mac, Linux and Android** with this release, once a 6.0 build has been confirmed good
   on a console (the owner, 9 November): see *Later: Playtendeux beyond the PS5*.
 - **The systems and features still missing** (the owner, 9 November: "add support for any console or
-  feature named we don't support"): the Sufami Turbo, DSiWare ([D2](#d2)),
-  e-Reader cards, and a look at the Color TV-Game (dedicated consoles with no game files: only if an
+  feature named we don't support"): DSiWare ([D2](#d2)), and a look at the Color TV-Game (dedicated consoles with no game files: only if an
   emulator plays them). **Arcade is less of a concern** (the owner, same day): PlayChoice-10, Nintendo
   Super System, Aleck64, Triforce and Nintendo's own boards stay on this roadmap, after the rest.
 - **Lichii's AMD work:** the PS5's GPU is AMD's; what Lichii has merged comes with its newest core.
@@ -116,6 +117,10 @@ checked by reading and compiling. Before a release:
     for the console and then for one game alone, another game of that console staying as the console has it. The
     Switch's and Switch 2's need their programs built with `patches/eden` 0033 and 0034 and `patches/eglantine`
     0095 to 0097, a Wii U game's Cemu profile `patches/cemu` 0058.
+19. **Written in December, in the same build:** a DSi game with the player's own DSi files ([D2](#d2)); the Wii
+    U's **Output resolution** (#133, below); the safe start ([S3](#s3)): a game that crashes twice offers it, the
+    game's packs are off in it and on again after; a save state slot's picture ([G2](#g2)), and the **LCD**
+    filter ([D4](#d4)), on the DS and a Game Boy game.
 
 ### Stability
 
@@ -282,7 +287,8 @@ it, the link.
 - **Switch 2 dumps as `.nsp`, not only `.nup`** (1): **written**: a `.nsp` or `.xci` whose title ID (read with
   the keys, or in its name) is a Switch 2 one (`04...`) is the Switch 2 side's, not the Switch's. Check on a
   console that Lichii plays one.
-- **A European Wii U game in a language of the player's choosing** (1), as the Switch has.
+- **A European Wii U game in a language of the player's choosing** (1), as the Switch has: **written**
+  (**Settings > System > Wii U language**).
 - **The PS Move and PS Navigation controllers** (1): the owner will look.
 - **Breath of the Wild in split screen** (1): needs an example of how it is done elsewhere.
 - **The app closed when it stops answering** (1): the Switch and the Switch 2 have it (L1 and a touchpad
@@ -456,12 +462,12 @@ Porpoise), and not the four sides the app began with (Wii U, 3DS, DS, Switch).
 
 | System | Emulators |
 |---|---|
-| SNES / Super Famicom, with Satellaview and Sufami Turbo | bsnes (the most accurate), Mesen 2, Snes9x for speed; Sufami Turbo needs Mesen 2 (the pinned Mesen-S has none) or a core loaded with its BIOS and two carts (subsystems, which the frontend does not have yet) |
+| SNES / Super Famicom, with Satellaview and Sufami Turbo | bsnes (the most accurate), Mesen 2, Snes9x for speed; the Sufami Turbo's two carts play now |
 | Super Game Boy | bsnes; SameBoy's SGB mode (mGBA's plays it now) |
-| Nintendo 64DD | ares, Mupen64Plus-Next: an N64 core in the frontend first (ParaLLEl-RDP wants a Vulkan context, which the frontend does not give cores yet) |
+| Nintendo 64DD | ares, Mupen64Plus-Next (ParaLLEl-N64's core plays it now) |
 | Game & Watch | MAME's handhelds (gw-libretro's simulator plays them now) |
-| e-Reader | mGBA, with the GBA: its libretro core cannot be given cards to scan |
-| iQue Player | MAME, where it runs it, or the N64's core once the frontend has one |
+| e-Reader | mGBA, with the GBA (written: its core takes the cards in the data folder's `ereader`, from the in-game menu) |
+| iQue Player | MAME, where it runs it (the N64's core plays it now) |
 | Color TV-Game | none known: discrete logic with no game files; to check MAME before promising it |
 | Arcade: Donkey Kong, Donkey Kong Jr., Mario Bros., Popeye, Punch-Out!!, Radar Scope, Sheriff, Space Fever and the rest of Nintendo's own boards | MAME |
 | Arcade: VS. System and VS. UniSystem, PlayChoice-10, Nintendo Super System | Mesen and FCEUmm (VS.), MAME |
@@ -920,18 +926,14 @@ A known issue in the guide: a Wii U game runs on behind its in-game menu, and no
 Cemu has no pause, so its cores would have to be held at the scheduler. On the Switch side, find out first
 why ProsperoEden's port keeps `system.Pause()` out.
 
-<a id="s11"></a>**S11. A compatibility list for every side, kept fresh** (S to M)
-`port/app/compatibility.cpp` reads two tables, the Wii U's and the 3DS's; the DS and Switch have none.
-Fetch the list at start (as the box art is) so it changes without an app update, and after a game ends,
-offer a QR code for a "how it ran" report. RPCS3 shows its compatibility list in its game list the same
-way.
+<a id="s11"></a>**S11. A compatibility list for every side, kept fresh** (S to M) · **Done:** the marks on the games, from the
+reports players agree to send, fetched as the app starts (`port/app/compatibility.cpp`, `port/app/reports.h`)
 
 ### Quality of life: the launcher and library
 
-<a id="l1"></a>**L1. Your own collections** (M)
-The Library's filters are All, Recently added, Favourites and Graphic packs on. Add named collections
-("Couch co-op", "Finish next") and ones made from GameTDB's genre and players, which the app already has
-(`port/app/gameinfo.h`). ES-DE has custom collections and Daijishou has playlists.
+<a id="l1"></a>**L1. Your own collections** (M) · **Done** for named ones (a game's Options > Collections)
+Left: ones made by themselves from GameTDB's genre and players, which the app already has
+(`port/app/gameinfo.h`).
 
 <a id="l4"></a>**L4. More cover styles** (S to M)
 `port/app/boxart.cpp` fetches GameTDB's 2D `coverHQ` and `cover`, and for 3D box art each game's scanned box
@@ -965,7 +967,8 @@ a game (or in the in-game menu) where each player presses Cross to take their pl
 Themes are JSON files in `/data/playtendeux/themes`. A page that lists a community themes repository on
 GitHub and downloads one, as ES-DE's theme downloader does.
 
-<a id="l13"></a>**L13. Set up every emulator from a USB drive** (M to L) · asked for by the owner, 2026-11-04
+<a id="l13"></a>**L13. Set up every emulator from a USB drive** (M to L) · asked for by the owner, 2026-11-04 · **Written**
+(`port/frontend/shell/discover.cpp`, `port/app/discovery.h`), not yet tried on a console; what was asked for:
 The Setup check (`port/frontend/shell/setup.cpp`) says what each side is missing and where to put it,
 but the files still have to be copied by hand. Instead, a **Set up from USB** action there looks through
 every connected drive (`ConnectedDrives()`) for what each emulator needs and puts each where it goes:
@@ -1126,10 +1129,8 @@ With [G2](#g2), G3 (done) and [G8](#g8): the launcher's home row shows the last 
 how long ago, and its play time, and Cross resumes it, like the PS5's own activity cards. The library
 would look like your games, not their boxes.
 
-<a id="i6"></a>**I6. Cheats you can download** (M)
-3DS cheats need a hand-made `<title ID>.txt` and DS cheats a `.mch`. A **Get cheats** action could fetch
-them by title ID from a public cheat collection, or read an R4 `usrcheat.dat` for the DS. RetroArch has a
-cheat downloader and Apollo Save Tool has online patches.
+<a id="i6"></a>**I6. Cheats you can download** (M) · **Written** (`port/app/cheat_fetch.cpp`): for the whole library or one
+game, on every console that has them
 
 ### Checked and left out
 
