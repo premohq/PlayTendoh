@@ -109,13 +109,19 @@ checked by reading and compiling. Before a release:
     their first frame with no black in between (`patches/cemu` 0057 is the Wii U's part); a Switch game goes
     to black and comes out of it once. The same from Orbit's home, the Timeline and a home screen tile. At
     120 Hz the TV itself may still go dark for a moment as it changes mode.
+17. **A Wii U game quit** comes back to the library in the same process (`beba65ac`). Then another Wii U game,
+    and a 3DS one: each starts, the app starting over first, since Cemu cannot start twice in one process.
+18. **Settings > Emulator:** one setting that shows on each of the Wii U, 3DS, DS, Switch and Switch 2 (the Wii U's
+    downscaling, the 3DS's Custom layout, the DS's message, the overlay's corner on the Switch and the Switch 2),
+    for the console and then for one game alone, another game of that console staying as the console has it. The
+    Switch's and Switch 2's need their programs built with `patches/eden` 0033 and 0034 and `patches/eglantine`
+    0095 to 0097, a Wii U game's Cemu profile `patches/cemu` 0058.
 
 ### Stability
 
-- **The Wii U side still starts the app over** after a game: Cemu keeps VideoOut (its GPU thread owns
-  the swapchain until the process ends). Find whether `LatteThread_Exit` can hand VideoOut back, as
-  Azahar and melonDS do, so the Wii U side comes back in place too; until then the restart stays,
-  with its known ways of failing (#60, #68).
+- **The Wii U side still starts the app over** before the next game: quitting one comes back to the library
+  in place now (`beba65ac`, item 17 above, not run on a console yet), but Cemu cannot start a second game in
+  one process. Until it can, that restart stays, with its known ways of failing (#60, #68).
 - **Upstream Switch fixes** (open PRs on Swordpdf/ProsperoEden, none tested on a PS5 by its author):
   taken as `patches/eden/0012` to `0014` (`21b8d87`): #287 (several updates of one game: the newest's
   version and control data), #289 (a full audio ring drops its oldest sound instead of stopping the
@@ -329,8 +335,12 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above; the right stick as its
   touch, asked for there too, is written: `port/app/stylus_stick.h`), #72.
 - **Opened since:** #119 (A Link Between Worlds closes after a random time: above); #121 (a Wii U
-  library as a grid) and #124 (a picture gallery for the USB devices' figures), each a new screen, waiting
-  on the owner's yes (CONTRIBUTING.md); #123 (empty, a duplicate: to close). The report intake's:
+  library as a grid, and one for every console): the Console layout is one, in 6.0; #124 (a picture gallery
+  for the USB devices' figures), a new screen, waiting on the owner's yes (CONTRIBUTING.md); #133 (a way to
+  turn off the upscaling to 4K): the Switch's and Switch 2's row now names the size they send to the TV, 1080p
+  unless changed, and the Wii U, which always sends 4K, would need an output size of its own, which its driver
+  has (`port/ps5/vulkan_display.cpp`); #135 (Devil's Third, above); #117, #131 and #134 (the README's
+  6.0 download, not there until the release); #123 (empty, a duplicate: to close). The report intake's:
   #125 (anyone's reports on the table), #126 (the table read whole for a request) and #129 (a closed
   session counted as a failure by the intake alone) are fixed in `tools/log-intake`, live once it is
   deployed (its README's upgrade); #127 (no hourly site rebuild) wants the `PAGES_TOKEN` secret, and the
