@@ -45,8 +45,8 @@ last selected.
   Favourites...).
 - **Favourite** or **Hide from the Library**, in a game's Options menu. A hidden game still turns up in
   Search.
-- **How games run:** each game's badge (Playable, Issues, Not playable) from the
-  [compatibility list](../compatibility.html). **Settings > Launcher > How games run** hides them.
+- **How games run:** each game's badge (Playable, Issues, Not playable), from players' reports.
+  **Settings > Launcher > How games run** hides them.
 
 ## A game's own settings {#game-settings}
 

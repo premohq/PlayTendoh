@@ -113,6 +113,10 @@ const flood = Array.from({ length: 30 }, (_, i) => net((i % 16).toString(16), 'b
 const flooded = compatibility([net('1', '0a0a', 100), net('2', '0b0b', 200), ...flood], 3000).games[0];
 check(flooded.consoles === 3 && flooded.sessions === 2 + SESSIONS_A_NETWORK && flooded.failed === SESSIONS_A_NETWORK && flooded.status === 'mixed',
 	`thirty reports from one network: one console, its newest ${SESSIONS_A_NETWORK} sessions`);
+check(flooded.well === 2 && flooded.badly === 1, 'and one say in how the game runs');
+const mixed = compatibility([net('1', '0a0a', 100), net('1', '0a0a', 110, { result: 'crashed' }), net('2', '0b0b', 200, { result: 'crashed' }),
+	net('2', '0b0b', 210, { result: 'failed' }), net('2', '0b0b', 220), net('3', '0c0c', 300, { result: 'closed' })], 3000).games[0];
+check(mixed.well === 1 && mixed.badly === 1 && mixed.consoles === 3, "a console's say: well when half its sessions ended well, none when all were closed");
 check(flooded.name === 'Mario Kart 8', "and a name one network gave, however many install IDs it made up: not the game's");
 add('d', 'crashed', 600, { logs: [{ file: 'core.log', text: 'the emulator log' }] });
 const published = JSON.stringify(compatibility(rows, 1000));
@@ -221,12 +225,12 @@ if (sqlite) {
 	const one = { 'cf-connecting-ip': '203.0.113.50' };
 	const fromOne = [];
 	for (let i = 0; i < 8; i++)
-		fromOne.push((await post(JSON.stringify({ ...good, install: (i + 1).toString(16).repeat(32), log: null }), one)).status);
+		fromOne.push((await post(JSON.stringify({ ...good, install: (i + 1).toString(16).repeat(32) }), one)).status);
 	check(fromOne.slice(0, 6).every((s) => s === 201) && fromOne.slice(6).every((s) => s === 429),
 		'Worker: one network, however many install IDs: NETWORK_DAILY_REPORTS a day, then 429');
 	env.DAILY_LOG_BYTES = '200';
 	const logged = await post(JSON.stringify({ ...good, install: 'c'.repeat(32), log: 'y'.repeat(300) }));
-	check(logged.status === 201 && reports().at(-1).log === null, "Worker: past the day's log bytes: kept without its logs");
+	check(logged.status === 201 && reports().at(-1).log === '', "Worker: past the day's log bytes: kept, its logs emptied");
 	const rest = [];
 	for (let i = 0; i < 6; i++) rest.push((await post(JSON.stringify({ ...good, install: 'd'.repeat(32), log: null }))).status);
 	check(rest.includes(429) && reports().length === 12, "Worker: past the day's reports: 429, nothing more kept");
@@ -237,9 +241,12 @@ if (sqlite) {
 	check(first.games.length === (process.argv[2] ? 2 : 1) && !servedText.includes(saved.install) && !servedText.includes('number 1999') &&
 		!servedText.includes('<path>'), 'Worker: the table, with no install ID and no log');
 	const mk8 = first.games.find((g) => g.titleId === good.titleId);
-	const counts = db.prepare('SELECT COUNT(*) AS sessions, COUNT(DISTINCT net) AS networks, COUNT(DISTINCT install) AS installs FROM reports WHERE title_id = ?').get(good.titleId);
+	const counts = db.prepare('SELECT COUNT(*) AS sessions, COUNT(DISTINCT net) AS networks, COUNT(DISTINCT install) AS installs FROM reports WHERE log IS NOT NULL AND title_id = ?').get(good.titleId);
 	check(mk8 && mk8.consoles === counts.networks && counts.installs > counts.networks && mk8.sessions === counts.sessions - 1,
 		`Worker: consoles counted by network, its newest ${SESSIONS_A_NETWORK} sessions each (six install IDs from one: one, five)`);
+	const unlogged = reports().filter((r) => r.title_id === good.titleId && r.log === null).length;
+	check(unlogged > 0 && mk8.sessions + unlogged + 1 === reports().filter((r) => r.title_id === good.titleId).length,
+		'Worker: a report that came with no log, which the app never sends: kept, not counted');
 	await worker.scheduled({ cron: '41 * * * *' }, env, ctx);
 	statements.length = 0;
 	for (let i = 0; i < 5; i++) await worker.fetch(new Request(`https://intake.test/v1/compatibility.json?run=${i}`), env, ctx);

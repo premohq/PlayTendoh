@@ -310,6 +310,7 @@ static void EmulatorLogs(const std::string& root)
 	std::ofstream(data + "/debug/settings.ini") << "nickname=JO-Player\n";
 	std::ofstream(data + "/games/Zelda log.txt") << "a file outside the places the session named\n";
 	std::ofstream(folder + "/cemu.prev.txt") << "[cemu] the session's own Cemu log\n";
+	std::ofstream(folder + "/boot.prev.log") << kLog; // the boot log, which the launcher gives with every report
 	// the older session's log: an hour before this one
 	struct utimbuf old{(time_t)(now - 3600), (time_t)(now - 3600)};
 	utime((data + "/debug/app/app-20261101-0900.log").c_str(), &old);
@@ -320,7 +321,7 @@ static void EmulatorLogs(const std::string& root)
 	session.titleId = 0x6a1b2c3d4e5f6071; // as the libretro sides' library makes them (port/retro/library.cpp)
 	session.logs = {data + "/debug", folder + "/cemu.prev.txt", folder + "/not-there.log"};
 	Begin(session);
-	Check(Close({"SIGSEGV in Dolphin's JIT", "", ""}, now + 5), "a crashed game with logs of its emulator's own");
+	Check(Close({"SIGSEGV in Dolphin's JIT", "", folder + "/boot.prev.log"}, now + 5), "a crashed game with logs of its emulator's own");
 	const std::vector<std::string> pending = Pending(now + 5);
 	Check(pending.size() == 1, "its report in the outbox");
 	if (pending.size() != 1)

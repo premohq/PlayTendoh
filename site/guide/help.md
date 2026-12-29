@@ -30,8 +30,8 @@ once, so you know to copy them.
 - **On GitHub**, with the [bug report form](https://github.com/premohq/Playtendeux/issues/new/choose): it
   asks for the same things.
 
-Check the [compatibility list](../compatibility.html) first for a game that doesn't run: it shows how each
-game runs on other people's consoles.
+For a game that doesn't run, look at its mark in the Library first: **Issues** or **Not playable** is how it
+runs on other people's consoles too.
 
 ## Reports help too {#reports}
 

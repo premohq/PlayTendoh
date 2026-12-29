@@ -90,8 +90,8 @@ New sides, each with its own settings, saves and in-game menu:
 
 - Asked once: when a game ends, Playtendoh sends a short report (the game, how it ran, its settings, the
   emulator's own log lines, the PS5's firmware and model, nothing about you). Never while you play.
-- They fill the **compatibility list** on the website, rebuilt every day. **Settings > Online** turns
-  reports off.
+- They make the marks on your games: Playable, Issues or Not playable, made again every hour. Each console has
+  one say, and a bad mark takes three. The website no longer has a list. **Settings > Online** turns reports off.
 
 ## Wii U
 

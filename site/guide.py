@@ -360,7 +360,6 @@ def template(page, title, body, description):
     <nav class="guide-links" aria-label="Site">
       <a href="index.html"{' aria-current="page"' if page == "index" else ""}>Guide</a>
       <a href="troubleshooting.html">Troubleshooting</a>
-      <a href="../compatibility.html">Compatibility</a>
       <a href="../#release">Download</a>
       <a href="{DISCORD}">Discord</a>
     </nav>

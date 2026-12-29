@@ -2,7 +2,8 @@
 // Playtendeux: how a game runs in the app, for the launcher's badges and game pages: Playable, Issues or
 // Not playable. One feed for every system (tools/compat_feed.py): the owner's own statuses
 // (tools/compat-list.json) and what players' reports say, which the site makes every
-// hour (premohq.github.io/Playtendeux/status.json). The console fetches it a few seconds after the
+// hour (premohq.github.io/Playtendeux/status.json); no page lists it, so a player sees the marks of the
+// games in their own library and no others. The console fetches it a few seconds after the
 // launcher is up (compat_fetch.cpp), keeps it (cache/compatibility.json, with its ETag), and reads that
 // copy until a newer one comes; with none yet, the one the app came with (assets/compatibility.json, the
 // owner's statuses alone). A game is found by its side and title ID, else by its name, compared without case,

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS reports (
 	jit INTEGER NOT NULL,
 	hen INTEGER NOT NULL,
 	settings TEXT NOT NULL,      -- JSON: {"name": number}
-	log TEXT,                    -- the boot log's last lines
+	log TEXT,                    -- the boot log's last lines; none came: NULL, and the table leaves the report out
 	emulator_logs TEXT,          -- JSON: [{"file": "core.log", "text": its last lines}], the emulator's own
 	net TEXT                     -- four hex digits of the sender's network, which some 256 networks share (src/index.js)
 );
