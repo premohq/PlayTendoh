@@ -49,6 +49,58 @@ msgstr "A on Circle and B on Cross as on the 3DS, or swapped, with X and Y swapp
 msgid "Centre pad"
 msgstr "Center pad"
 
+#: port/frontend/shell/emulator_options.cpp:107
+msgid "Background colour"
+msgstr "Background color"
+
+#: port/frontend/shell/emulator_options.cpp:108
+msgid "Dark grey"
+msgstr "Dark gray"
+
+#: port/frontend/shell/emulator_options.cpp:108
+msgid "Grey"
+msgstr "Gray"
+
+#: port/frontend/shell/emulator_options.cpp:198
+msgid "Overlay text colour"
+msgstr "Overlay text color"
+
+#: port/frontend/shell/emulator_options.cpp:198
+msgid "The colour of the overlay's figures."
+msgstr "The color of the overlay's figures."
+
+#: port/frontend/shell/emulator_options.cpp:204
+msgid "Notice text colour"
+msgstr "Notice text color"
+
+#: port/frontend/shell/emulator_options.cpp:204
+msgid "The colour of Cemu's notices."
+msgstr "The color of Cemu's notices."
+
+#: port/frontend/shell/emulator_options.cpp:227
+msgid "Favourite colour"
+msgstr "Favorite color"
+
+#: port/frontend/shell/emulator_options.cpp:227
+msgid "The DS's colour, which its menus and some games are drawn in."
+msgstr "The DS's color, which its menus and some games are drawn in."
+
+#: port/frontend/shell/emulator_options.cpp:228
+msgid "Greyish blue"
+msgstr "Grayish blue"
+
+#: port/frontend/shell/emulator_options.cpp:330
+msgid "Colours"
+msgstr "Colors"
+
+#: port/frontend/shell/emulator_options.cpp:330
+msgid "Each figure in a colour of its own. Off: all in one."
+msgstr "Each figure in a color of its own. Off: all in one."
+
+#: port/frontend/shell/firststart.cpp:601
+msgid "Turn the dial to pick a console. The centre shows what you played lately on any console."
+msgstr "Turn the dial to pick a console. The center shows what you played lately on any console."
+
 #: port/frontend/shell/hub.cpp:232 port/frontend/shell/shell.cpp:2811
 msgid "Favourite"
 msgstr "Favorite"
@@ -78,6 +130,34 @@ msgstr "Canceled. The copied files and any earlier copy were removed. Install it
 msgid "Cancelled. The previous install is unchanged."
 msgstr "Canceled. The previous install is unchanged."
 
+#: port/frontend/shell/porpoise_rows.cpp:73
+msgid "Bloom, colour, texture filtering, resampling, lighting and fog."
+msgstr "Bloom, color, texture filtering, resampling, lighting and fog."
+
+#: port/frontend/shell/porpoise_rows.cpp:179
+msgid "How rich the colours are. 0 is as the game has them."
+msgstr "How rich the colors are. 0 is as the game has them."
+
+#: port/frontend/shell/porpoise_rows.cpp:265
+msgid "Gyro: point the controller at the screen, and hold R1 a moment to centre it. Touchpad: slide a finger on it. Right stick: push it."
+msgstr "Gyro: point the controller at the screen, and hold R1 a moment to center it. Touchpad: slide a finger on it. Right stick: push it."
+
+#: port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295
+msgid "The colour of this player's light bar."
+msgstr "The color of this player's light bar."
+
+#: port/frontend/shell/porpoise_rows.cpp:336
+msgid "Point with the Move: Move is A, T is B, Cross 1, Circle 2, Start +, Select -, PS Home. Hold Square a moment, still, to centre the pointer. The DualSense is the Nunchuk."
+msgstr "Point with the Move: Move is A, T is B, Cross 1, Circle 2, Start +, Select -, PS Home. Hold Square a moment, still, to center the pointer. The DualSense is the Nunchuk."
+
+#: port/frontend/shell/porpoise_rows.cpp:345
+msgid "Move ball colour"
+msgstr "Move ball color"
+
+#: port/frontend/shell/porpoise_rows.cpp:345
+msgid "The colour the Move's ball lights up in. Pick one your room doesn't have."
+msgstr "The color the Move's ball lights up in. Pick one your room doesn't have."
+
 #: port/frontend/shell/settings.cpp:174
 msgid "Frosted glass over each system's colours."
 msgstr "Frosted glass over each system's colors."
@@ -90,9 +170,21 @@ msgstr "Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nea
 msgid "Shows the 3DS's 3D for red and cyan glasses, with the 3D slider all the way up. Colours change with it. Applies to the next game."
 msgstr "Shows the 3DS's 3D for red and cyan glasses, with the 3D slider all the way up. Colors change with it. Applies to the next game."
 
+#: port/frontend/shell/settings.cpp:878
+msgid "Choose Bilinear, AMD FSR 1, Bicubic or Nearest neighbour. Applies when the next game starts."
+msgstr "Choose Bilinear, AMD FSR 1, Bicubic or Nearest neighbor. Applies when the next game starts."
+
+#: port/frontend/shell/settings.cpp:879
+msgid "Bilinear is soft, Bicubic sharper, Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
+msgstr "Bilinear is soft, Bicubic sharper, Nearest neighbor keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
+
 #: port/frontend/shell/settings.cpp:1742
 msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change."
 msgstr "The launcher's colors, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colors too; games don't change."
+
+#: port/frontend/shell/settings.cpp:1755
+msgid "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
+msgstr "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the center. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
 
 #: port/frontend/shell/settings.cpp:1814
 msgid "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."
@@ -106,6 +198,16 @@ msgstr "A row of filters above the list."
 msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
 msgstr "Filters above the list: All, Recently added (last 30 days), Favorites, and for Wii U, Graphic packs on. Off: just Sort and Search."
 
+#: port/frontend/shell/settings.cpp:2638
+msgid ""
+"Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n"
+"{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\n"
+"base: a theme to start from (light, link-jack, classic, midnight, eden). colours: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden."
+msgstr ""
+"Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n"
+"{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colors\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\n"
+"base: a theme to start from (light, link-jack, classic, midnight, eden). colors: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden."
+
 #: port/frontend/shell/shell.cpp:2811
 msgid "Not a favourite"
 msgstr "Not a favorite"
@@ -117,3 +219,15 @@ msgstr "Added to Favorites"
 #: port/frontend/shell/shell.cpp:3319
 msgid "Removed from Favourites"
 msgstr "Removed from Favorites"
+
+#: port/frontend/shell/timeline.cpp:119
+msgid "Game Boy games on the TV, with colours and borders."
+msgstr "Game Boy games on the TV, with colors and borders."
+
+#: port/frontend/shell/timeline.cpp:123
+msgid "The Game Boy in colour, and it still plays the old games."
+msgstr "The Game Boy in color, and it still plays the old games."
+
+#: port/frontend/shell/timeline.cpp:147
+msgid "More colours, richer sound, and Mode 7."
+msgstr "More colors, richer sound, and Mode 7."

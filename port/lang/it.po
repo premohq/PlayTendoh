@@ -544,7 +544,7 @@ msgstr "Impossibile scaricare EmulationStation. La PS5 è online?"
 
 #: port/app/esde_get.cpp:198
 msgid "Playtendeux runs from an image that can't be changed. Copy the es-de folder into it yourself."
-msgstr "Playtendeux parte da un’immagine che non si può modificare. Copia tu la cartella es-de dentro."
+msgstr "Playtendeux parte da un’immagine che non si può modificare. Copiaci tu la cartella es-de."
 
 #: port/app/esde_get.cpp:204
 msgid "EmulationStation needs {0} MB free on the drive Playtendeux is on"
@@ -580,7 +580,7 @@ msgstr "GitHub non trovato: la PS5 è online?"
 
 #: port/app/esde_get.cpp:350
 msgid "EmulationStation is downloading"
-msgstr "EmulationStation viene scaricato"
+msgstr "Download di EmulationStation in corso"
 
 #: port/app/esde_get.cpp:356
 msgid "Playtendeux runs from an image that can't be changed"
@@ -1720,7 +1720,7 @@ msgstr "Impostazioni solo per questo gioco"
 #: port/app/ingame.cpp:415 port/app/ingame3ds.cpp:927
 #, menu
 msgid "On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start."
-msgstr "Attivo: questo gioco mantiene le sue impostazioni, e quelle che cambi qui restano a lui. Disattivo: usa le impostazioni di sistema dal prossimo avvio."
+msgstr "Attivo: questo gioco mantiene le sue impostazioni, e quelle che cambi qui restano a lui. Disattivo: usa le impostazioni del suo sistema dal prossimo avvio."
 
 #: port/app/ingame.cpp:418 port/app/ingame3ds.cpp:901 port/eden/ingame.cpp:666
 #, menu
@@ -1901,19 +1901,19 @@ msgstr "Inclina"
 #: port/app/ingame3ds.cpp:238
 #, menu
 msgid "Touchpad, left stick or D-pad"
-msgstr "Touch pad, stick sinistro o D-pad"
+msgstr "Touchpad, stick sinistro o D-pad"
 
 #. the DualSense's inputs for a special controller
 #: port/app/ingame3ds.cpp:238
 #, menu
 msgid "Touchpad, motion or right stick"
-msgstr "Touch pad, movimento o stick destro"
+msgstr "Touchpad, movimento o stick destro"
 
 #. the DualSense's inputs for a special controller
 #: port/app/ingame3ds.cpp:238
 #, menu
 msgid "Touchpad or left stick"
-msgstr "Touch pad o stick sinistro"
+msgstr "Touchpad o stick sinistro"
 
 #: port/app/ingame3ds.cpp:239
 #, menu
@@ -2083,7 +2083,7 @@ msgstr "Forma"
 #: port/app/ingame3ds.cpp:684 port/frontend/shell/settings.cpp:707
 #, menu
 msgid "Original is the console's own. 4:3 is an old TV's. Square pixels shows them as the game draws them."
-msgstr "Forma originale è quella della console. 4:3 è quella di una vecchia TV. Pixel quadrati le mostra come le disegna il gioco."
+msgstr "Forma originale è quella della console. 4:3 è quella di una vecchia TV. Pixel quadrati mostra i pixel come li disegna il gioco."
 
 #. Settings' Emulator page on a side with an emulator of its own: {0} is the emulator (Azahar, Cemu)
 #: port/app/ingame3ds.cpp:694 port/frontend/shell/settings.cpp:267 port/frontend/shell/settings.cpp:306 port/frontend/shell/settings.cpp:354 port/frontend/shell/settings.cpp:372 port/frontend/shell/settings.cpp:573 port/frontend/shell/settings.cpp:2236
@@ -2102,7 +2102,7 @@ msgstr[1] "{0} opzioni"
 #: port/app/ingame3ds.cpp:695
 #, menu
 msgid "Every option of this console's emulator. Changes apply now and are kept for every game on it."
-msgstr "Ogni opzione dell’emulatore di questa console. Le modifiche si applicano subito e restano per ogni gioco su di essa."
+msgstr "Ogni opzione dell’emulatore di questa console. Le modifiche si applicano subito e restano per tutti i suoi giochi."
 
 #: port/app/ingame3ds.cpp:702 port/app/ingame3ds.cpp:716
 #, menu
@@ -2247,7 +2247,7 @@ msgstr "Trucchi"
 #: port/app/ingame3ds.cpp:763
 #, menu
 msgid "The game's cheats, from cheats/<game file>.cht in its system's folder (RetroArch's format)."
-msgstr "I trucchi del gioco, da cheats/<file del gioco>.cht nella sua cartella di sistema (formato RetroArch)."
+msgstr "I trucchi del gioco, da cheats/<file del gioco>.cht nella cartella del suo sistema (formato RetroArch)."
 
 #: port/app/ingame3ds.cpp:764
 #, menu
@@ -2284,7 +2284,7 @@ msgstr "Prendi i trucchi nelle impostazioni del gioco nella libreria, o mettili 
 #: port/app/ingame3ds.cpp:775
 #, menu
 msgid "Get cheats in the game's settings in the library, or put them in {0}/azahar/cheats/<title ID>.txt, then restart the game."
-msgstr "Prendi i trucchi nelle impostazioni del gioco nella libreria, o mettili in {0}/azahar/cheats/<title ID>.txt, poi riavvia il gioco."
+msgstr "Prendi i trucchi nelle impostazioni del gioco nella libreria, o mettili in {0}/azahar/cheats/<ID titolo>.txt, poi riavvia il gioco."
 
 #. how many of the game's cheats are on: {0} of {1}
 #: port/app/ingame3ds.cpp:778
@@ -2485,7 +2485,7 @@ msgstr "Il controller collegato alla console per questo gioco. Auto sceglie quel
 #: port/app/ingame3ds.cpp:891
 #, menu
 msgid "What the DualSense does for the controller plugged in."
-msgstr "Cosa fa il DualSense per il controller collegato."
+msgstr "Cosa fa il DualSense al posto del controller collegato."
 
 #. a row that takes how the DualSense is held now as level, for a game played by tilting it
 #: port/app/ingame3ds.cpp:894
@@ -2623,7 +2623,7 @@ msgstr "LCD"
 #: port/app/ingame3ds.h:79
 #, menu
 msgid "LCD draws the fine grid of a handheld's own screen."
-msgstr ""
+msgstr "LCD disegna la fine griglia dello schermo di una console portatile."
 
 #: port/app/ingame3ds.h:91 port/frontend/shell/settings.cpp:129
 #, menu
@@ -3152,7 +3152,7 @@ msgstr "Se fuori c’è davvero bel tempo, dovresti andare a giocare fuori."
 #: port/app/quotes.h:40
 #, menu
 msgid "My name is Reggie. I'm about kicking ass, I'm about taking names, and we're about making games."
-msgstr "Mi chiamo Reggie. Io sono qui per prendere a calci, sono qui per prendere nomi, e noi siamo qui per fare giochi."
+msgstr "Mi chiamo Reggie. Io prendo a calci, io prendo nomi, e noi facciamo giochi."
 
 #: port/app/quotes.h:42
 #, menu
@@ -3264,7 +3264,7 @@ msgstr "il download non contiene eboot.bin"
 
 #: port/app/update_files.cpp:94
 msgid "the download has no {0}"
-msgstr "il download non ha {0}"
+msgstr "nel download manca {0}"
 
 #: port/app/update_files.cpp:120
 msgid "{0} could not be written (is /data full?)"
@@ -3704,11 +3704,11 @@ msgstr "La PS5 non ha più memoria per questo gioco Wii U, quindi deve fermarsi.
 
 #: port/desktop/main.cpp:54
 msgid "This system's emulator is not in the desktop version of Playtendeux yet. Its games, settings and saves stay as they are."
-msgstr "L’emulatore di questo sistema non è ancora nella versione desktop di Playtendeux. I suoi giochi, impostazioni e salvataggi restano come sono."
+msgstr "L’emulatore di questo sistema non è ancora nella versione per PC di Playtendeux. I suoi giochi, impostazioni e salvataggi restano come sono."
 
 #: port/desktop/unported.cpp:194 port/desktop/unported.cpp:225 port/desktop/unported.cpp:230 port/desktop/unported.cpp:246 port/switch2/unported.cpp:194 port/switch2/unported.cpp:225 port/switch2/unported.cpp:230 port/switch2/unported.cpp:246
 msgid "The Wii U side is not in this copy of Playtendeux yet."
-msgstr "Il lato Wii U non è ancora in questa copia di Playtendeux."
+msgstr "La Wii U non è ancora in questa copia di Playtendeux."
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
@@ -3835,7 +3835,7 @@ msgstr "Ciò che il gioco vede nelle tue mani. Automatico è un Controller Pro; 
 #: port/eden/ingame.cpp:623
 #, menu
 msgid "DualSense rumble. Applies to every system, as in Settings > Controls."
-msgstr "La vibrazione del DualSense quando il gioco la chiede. Per tutti i lati, come in Impostazioni > Comandi."
+msgstr "Vibrazione del DualSense. Vale per tutti i sistemi, come in Impostazioni > Comandi."
 
 #: port/eden/ingame.cpp:625
 #, menu
@@ -4107,7 +4107,7 @@ msgstr "Nessuno trovato"
 
 #: port/frontend/shell/cheat_rows.cpp:88
 msgid "Not reached: is the PS5 online?"
-msgstr "Non raggiunto: la PS5 è online?"
+msgstr "Nessuna connessione: la PS5 è online?"
 
 #: port/frontend/shell/cheat_rows.cpp:89 port/frontend/shell/settings.cpp:425
 msgid "Cross to download"
@@ -4137,7 +4137,7 @@ msgstr "Tutti i trucchi sono elencati in Trucchi nel menu di gioco."
 
 #: port/frontend/shell/cheat_rows.cpp:129
 msgid "No cheats yet"
-msgstr "Nessun trucco"
+msgstr "Ancora nessun trucco"
 
 #: port/frontend/shell/cheat_rows.cpp:130
 msgid "Get cheats downloads them. Your own files work too."
@@ -4269,7 +4269,7 @@ msgstr "Trovato in {0}"
 #. {0} is the system's own games folder
 #: port/frontend/shell/discover.cpp:349
 msgid "Its own folder, {0}, and where Playtendeux found its games. Cross picks one folder of your own instead."
-msgstr "La sua cartella, {0}, e dove Playtendeux ha trovato i suoi giochi. Con Croce scegli una cartella tua invece."
+msgstr "La sua cartella, {0}, e dove Playtendeux ha trovato i suoi giochi. Con Croce scegli invece una cartella tua."
 
 #. a toast after the player asked Playtendeux to stop using a place: {0} is a console, {1} where
 #: port/frontend/shell/discover.cpp:381
@@ -4284,107 +4284,107 @@ msgstr "Sistema"
 #. Settings > Emulator on the 3DS: the › row of Azahar's Custom layout, the screens' places of your own
 #: port/frontend/shell/emulator_options.cpp:62 port/frontend/shell/emulator_options.cpp:111
 msgid "Custom layout"
-msgstr ""
+msgstr "Disposizione personalizzata"
 
 #: port/frontend/shell/emulator_options.cpp:68
 msgid "Texture sampling"
-msgstr ""
+msgstr "Campionamento delle texture"
 
 #: port/frontend/shell/emulator_options.cpp:68
 msgid "How textures are sampled: as the game asks, or always sharp or smooth."
-msgstr ""
+msgstr "Come vengono campionate le texture: come chiede il gioco, oppure sempre nitide o morbide."
 
 #: port/frontend/shell/emulator_options.cpp:69
 msgid "As the game asks"
-msgstr ""
+msgstr "Come chiede il gioco"
 
 #: port/frontend/shell/emulator_options.cpp:70
 msgid "Smooth screens"
-msgstr ""
+msgstr "Schermi morbidi"
 
 #: port/frontend/shell/emulator_options.cpp:70
 msgid "Smooths the screens as they are scaled to the TV. Off keeps sharp pixels."
-msgstr ""
+msgstr "Ammorbidisce gli schermi quando vengono scalati sulla TV. Disattivo mantiene i pixel nitidi."
 
 #: port/frontend/shell/emulator_options.cpp:72
 msgid "Integer scaling"
-msgstr ""
+msgstr "Scala intera"
 
 #: port/frontend/shell/emulator_options.cpp:72
 msgid "Scales the screens by whole numbers only, for even pixels."
-msgstr ""
+msgstr "Scala gli schermi solo per numeri interi, per pixel uniformi."
 
 #: port/frontend/shell/emulator_options.cpp:74
 msgid "Eye shown in 2D"
-msgstr ""
+msgstr "Occhio mostrato in 2D"
 
 #: port/frontend/shell/emulator_options.cpp:74
 msgid "Which eye's picture shows while 3D is off."
-msgstr ""
+msgstr "L’occhio la cui immagine si vede quando il 3D è disattivato."
 
 #: port/frontend/shell/emulator_options.cpp:75 port/frontend/shell/porpoise_rows.cpp:339 port/frontend/shell/porpoise_rows.cpp:431
 msgid "Left"
-msgstr ""
+msgstr "Sinistro"
 
 #: port/frontend/shell/emulator_options.cpp:75 port/frontend/shell/porpoise_rows.cpp:339 port/frontend/shell/porpoise_rows.cpp:431
 msgid "Right"
-msgstr ""
+msgstr "Destro"
 
 #: port/frontend/shell/emulator_options.cpp:76
 msgid "Swap the eyes"
-msgstr ""
+msgstr "Scambia gli occhi"
 
 #: port/frontend/shell/emulator_options.cpp:76
 msgid "With 3D on, swaps the left and the right eye's pictures."
-msgstr ""
+msgstr "Con il 3D attivo, scambia le immagini dell’occhio sinistro e di quello destro."
 
 #: port/frontend/shell/emulator_options.cpp:77
 msgid "Skip the right eye"
-msgstr ""
+msgstr "Salta l’occhio destro"
 
 #: port/frontend/shell/emulator_options.cpp:77
 msgid "Draws the left eye's picture only. Faster in some games; others may flicker."
-msgstr ""
+msgstr "Disegna solo l’immagine dell’occhio sinistro. Più veloce in alcuni giochi; altri possono sfarfallare."
 
 #: port/frontend/shell/emulator_options.cpp:79
 msgid "Dump textures"
-msgstr ""
+msgstr "Estrai le texture"
 
 #: port/frontend/shell/emulator_options.cpp:79
 msgid "Saves each texture to dump/textures, to make texture packs from."
-msgstr ""
+msgstr "Salva ogni texture in dump/textures, per farne pacchetti di texture."
 
 #: port/frontend/shell/emulator_options.cpp:81
 msgid "SPIR-V shaders"
-msgstr ""
+msgstr "Shader SPIR-V"
 
 #: port/frontend/shell/emulator_options.cpp:81
 msgid "Builds the 3DS's shaders as SPIR-V, which is quicker than GLSL."
-msgstr ""
+msgstr "Crea gli shader del 3DS in SPIR-V, più rapido di GLSL."
 
 #: port/frontend/shell/emulator_options.cpp:83
 msgid "Skip the SPIR-V optimiser"
-msgstr ""
+msgstr "Salta l’ottimizzatore SPIR-V"
 
 #: port/frontend/shell/emulator_options.cpp:83
 msgid "Much less stutter as shaders build, and barely slower games."
-msgstr ""
+msgstr "Molti meno scatti mentre si creano gli shader, e giochi appena più lenti."
 
 #: port/frontend/shell/emulator_options.cpp:85
 msgid "3DS GPU timings"
-msgstr ""
+msgstr "Tempi della GPU del 3DS"
 
 #: port/frontend/shell/emulator_options.cpp:85
 msgid "Its GPU takes as long as a 3DS's. Steadies games whose speed follows their frame rate."
-msgstr ""
+msgstr "La GPU impiega lo stesso tempo di quella di un 3DS. Stabilizza i giochi la cui velocità segue i fotogrammi."
 
 #: port/frontend/shell/emulator_options.cpp:87
 msgid "Drawing delay"
-msgstr ""
+msgstr "Ritardo del disegno"
 
 #: port/frontend/shell/emulator_options.cpp:87
 msgid "Waits each time the game sends its drawing to the GPU. Fixes a very few games."
-msgstr ""
+msgstr "Attende ogni volta che il gioco invia il disegno alla GPU. Corregge pochissimi giochi."
 
 #: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/porpoise_rows.cpp:147
 msgid "Aspect ratio"
@@ -4392,7 +4392,7 @@ msgstr "Proporzioni"
 
 #: port/frontend/shell/emulator_options.cpp:89
 msgid "The screen's shape on the TV with Top screen only."
-msgstr ""
+msgstr "La forma dello schermo sulla TV, con Solo schermo superiore."
 
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
@@ -4403,31 +4403,31 @@ msgstr "Predefinito"
 
 #: port/frontend/shell/emulator_options.cpp:91
 msgid "Stretch the top screen"
-msgstr ""
+msgstr "Allarga lo schermo superiore"
 
 #: port/frontend/shell/emulator_options.cpp:91 port/frontend/shell/emulator_options.cpp:92
 msgid "Fills its place on the TV, whatever its shape."
-msgstr ""
+msgstr "Riempie il suo spazio sulla TV, qualunque sia la sua forma."
 
 #: port/frontend/shell/emulator_options.cpp:92
 msgid "Stretch the bottom screen"
-msgstr ""
+msgstr "Allarga lo schermo inferiore"
 
 #: port/frontend/shell/emulator_options.cpp:93
 msgid "Large screen size"
-msgstr ""
+msgstr "Dimensione dello schermo grande"
 
 #: port/frontend/shell/emulator_options.cpp:93
 msgid "How many times larger than the small one, with Large top screen."
-msgstr ""
+msgstr "Quante volte è più grande di quello piccolo, con Schermo superiore grande."
 
 #: port/frontend/shell/emulator_options.cpp:95
 msgid "Small screen position"
-msgstr ""
+msgstr "Posizione dello schermo piccolo"
 
 #: port/frontend/shell/emulator_options.cpp:95
 msgid "Where the small screen sits, with Large top screen."
-msgstr ""
+msgstr "Dove si trova lo schermo piccolo, con Schermo superiore grande."
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4436,7 +4436,7 @@ msgstr "In alto a destra"
 
 #: port/frontend/shell/emulator_options.cpp:96
 msgid "Middle right"
-msgstr ""
+msgstr "Al centro a destra"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:329 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4450,7 +4450,7 @@ msgstr "In alto a sinistra"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Middle left"
-msgstr ""
+msgstr "Al centro a sinistra"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:97 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4459,63 +4459,63 @@ msgstr "In basso a sinistra"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Above"
-msgstr ""
+msgstr "Sopra"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Below"
-msgstr ""
+msgstr "Sotto"
 
 #: port/frontend/shell/emulator_options.cpp:99
 msgid "Top screen side margins"
-msgstr ""
+msgstr "Margini laterali dello schermo superiore"
 
 #: port/frontend/shell/emulator_options.cpp:99
 msgid "With the top screen stretched: the space at its sides, in pixels."
-msgstr ""
+msgstr "Con lo schermo superiore allargato: lo spazio ai suoi lati, in pixel."
 
 #: port/frontend/shell/emulator_options.cpp:101
 msgid "Top screen top and bottom margins"
-msgstr ""
+msgstr "Margini sopra e sotto dello schermo superiore"
 
 #: port/frontend/shell/emulator_options.cpp:102
 msgid "With the top screen stretched: the space above and below it, in pixels."
-msgstr ""
+msgstr "Con lo schermo superiore allargato: lo spazio sopra e sotto, in pixel."
 
 #: port/frontend/shell/emulator_options.cpp:103
 msgid "Bottom screen side margins"
-msgstr ""
+msgstr "Margini laterali dello schermo inferiore"
 
 #: port/frontend/shell/emulator_options.cpp:104
 msgid "With the bottom screen stretched: the space at its sides, in pixels."
-msgstr ""
+msgstr "Con lo schermo inferiore allargato: lo spazio ai suoi lati, in pixel."
 
 #: port/frontend/shell/emulator_options.cpp:105
 msgid "Bottom screen top and bottom margins"
-msgstr ""
+msgstr "Margini sopra e sotto dello schermo inferiore"
 
 #: port/frontend/shell/emulator_options.cpp:106
 msgid "With the bottom screen stretched: the space above and below it, in pixels."
-msgstr ""
+msgstr "Con lo schermo inferiore allargato: lo spazio sopra e sotto, in pixel."
 
 #: port/frontend/shell/emulator_options.cpp:107
 msgid "Background colour"
-msgstr ""
+msgstr "Colore dello sfondo"
 
 #: port/frontend/shell/emulator_options.cpp:107
 msgid "Behind the screens."
-msgstr ""
+msgstr "Dietro gli schermi."
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Black"
-msgstr ""
+msgstr "Nero"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Dark grey"
-msgstr ""
+msgstr "Grigio scuro"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Grey"
-msgstr ""
+msgstr "Grigio"
 
 #: port/frontend/shell/emulator_options.cpp:108 port/frontend/shell/emulator_options.cpp:164 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296
 msgid "White"
@@ -4523,204 +4523,204 @@ msgstr "Bianco"
 
 #: port/frontend/shell/emulator_options.cpp:111
 msgid "Each screen where the rows below put it, over Screen layout. The in-game menu's layout ends it."
-msgstr ""
+msgstr "Ogni schermo sta dove dicono le righe qui sotto, invece di Disposizione degli schermi. Scegliere una disposizione nel menu di gioco lo disattiva."
 
 #: port/frontend/shell/emulator_options.cpp:113
 msgid "Top screen from the left"
-msgstr ""
+msgstr "Schermo superiore da sinistra"
 
 #: port/frontend/shell/emulator_options.cpp:113
 msgid "How far from the TV's left edge the top screen starts, in pixels of 3840."
-msgstr ""
+msgstr "A che distanza dal bordo sinistro della TV inizia lo schermo superiore, in pixel su 3840."
 
 #: port/frontend/shell/emulator_options.cpp:115
 msgid "Top screen from the top"
-msgstr ""
+msgstr "Schermo superiore dall’alto"
 
 #: port/frontend/shell/emulator_options.cpp:115
 msgid "How far from the TV's top edge the top screen starts, in pixels of 2160."
-msgstr ""
+msgstr "A che distanza dal bordo alto della TV inizia lo schermo superiore, in pixel su 2160."
 
 #: port/frontend/shell/emulator_options.cpp:117
 msgid "Top screen width"
-msgstr ""
+msgstr "Larghezza dello schermo superiore"
 
 #: port/frontend/shell/emulator_options.cpp:117
 msgid "The top screen's width, in pixels. A 3DS's is 400 wide by 240 high."
-msgstr ""
+msgstr "La larghezza dello schermo superiore, in pixel. Quello di un 3DS è largo 400 e alto 240."
 
 #: port/frontend/shell/emulator_options.cpp:119
 msgid "Top screen height"
-msgstr ""
+msgstr "Altezza dello schermo superiore"
 
 #: port/frontend/shell/emulator_options.cpp:119
 msgid "The top screen's height, in pixels. A 3DS's is 400 wide by 240 high."
-msgstr ""
+msgstr "L’altezza dello schermo superiore, in pixel. Quello di un 3DS è largo 400 e alto 240."
 
 #: port/frontend/shell/emulator_options.cpp:121
 msgid "Bottom screen from the left"
-msgstr ""
+msgstr "Schermo inferiore da sinistra"
 
 #: port/frontend/shell/emulator_options.cpp:121
 msgid "How far from the TV's left edge the bottom screen starts, in pixels of 3840."
-msgstr ""
+msgstr "A che distanza dal bordo sinistro della TV inizia lo schermo inferiore, in pixel su 3840."
 
 #: port/frontend/shell/emulator_options.cpp:123
 msgid "Bottom screen from the top"
-msgstr ""
+msgstr "Schermo inferiore dall’alto"
 
 #: port/frontend/shell/emulator_options.cpp:123
 msgid "How far from the TV's top edge the bottom screen starts, in pixels of 2160."
-msgstr ""
+msgstr "A che distanza dal bordo alto della TV inizia lo schermo inferiore, in pixel su 2160."
 
 #: port/frontend/shell/emulator_options.cpp:125
 msgid "Bottom screen width"
-msgstr ""
+msgstr "Larghezza dello schermo inferiore"
 
 #: port/frontend/shell/emulator_options.cpp:125
 msgid "The bottom screen's width, in pixels. A 3DS's is 320 wide by 240 high."
-msgstr ""
+msgstr "La larghezza dello schermo inferiore, in pixel. Quello di un 3DS è largo 320 e alto 240."
 
 #: port/frontend/shell/emulator_options.cpp:127
 msgid "Bottom screen height"
-msgstr ""
+msgstr "Altezza dello schermo inferiore"
 
 #: port/frontend/shell/emulator_options.cpp:127
 msgid "The bottom screen's height, in pixels. A 3DS's is 320 wide by 240 high."
-msgstr ""
+msgstr "L’altezza dello schermo inferiore, in pixel. Quello di un 3DS è largo 320 e alto 240."
 
 #: port/frontend/shell/emulator_options.cpp:129
 msgid "Bottom screen opacity"
-msgstr ""
+msgstr "Opacità dello schermo inferiore"
 
 #: port/frontend/shell/emulator_options.cpp:129
 msgid "How solid the bottom screen is where it covers the top one."
-msgstr ""
+msgstr "Quanto è opaco lo schermo inferiore dove copre quello superiore."
 
 #: port/frontend/shell/emulator_options.cpp:131
 msgid "Real-time sound"
-msgstr ""
+msgstr "Audio in tempo reale"
 
 #: port/frontend/shell/emulator_options.cpp:131
 msgid "Keeps the sound at full speed when a game slows down. It may crackle."
-msgstr ""
+msgstr "Mantiene l’audio a piena velocità quando un gioco rallenta. Può gracchiare."
 
 #: port/frontend/shell/emulator_options.cpp:133
 msgid "Headphones plugged in"
-msgstr ""
+msgstr "Cuffie collegate"
 
 #: port/frontend/shell/emulator_options.cpp:133
 msgid "The 3DS takes headphones to be plugged in."
-msgstr ""
+msgstr "Il 3DS considera collegate le cuffie."
 
 #: port/frontend/shell/emulator_options.cpp:134
 msgid "Clock"
-msgstr ""
+msgstr "Orologio"
 
 #: port/frontend/shell/emulator_options.cpp:134
 msgid "The 3DS's clock: the PS5's time, or always 1 January 2000 as a game starts."
-msgstr ""
+msgstr "L’orologio del 3DS: l’ora della PS5, o sempre il 1° gennaio 2000 all’avvio di un gioco."
 
 #: port/frontend/shell/emulator_options.cpp:135
 msgid "The PS5's time"
-msgstr ""
+msgstr "L’ora della PS5"
 
 #: port/frontend/shell/emulator_options.cpp:135
 msgid "Fixed"
-msgstr ""
+msgstr "Fisso"
 
 #: port/frontend/shell/emulator_options.cpp:136
 msgid "Fixed date"
-msgstr ""
+msgstr "Data fissa"
 
 #: port/frontend/shell/emulator_options.cpp:136
 msgid "With Clock on Fixed: the date and time the 3DS starts at, typed as 2000-01-01 00:00."
-msgstr ""
+msgstr "Con Orologio su Fisso: la data e l’ora con cui parte il 3DS, scritte come 2000-01-01 00:00."
 
 #: port/frontend/shell/emulator_options.cpp:138
 msgid "Clock offset, in days"
-msgstr ""
+msgstr "Scarto dell’orologio, in giorni"
 
 #: port/frontend/shell/emulator_options.cpp:138
 msgid "With Clock on the PS5's time: days added to it, or taken away. For games that change with the date."
-msgstr ""
+msgstr "Con Orologio su L’ora della PS5: giorni aggiunti o tolti. Per i giochi che cambiano con la data."
 
 #: port/frontend/shell/emulator_options.cpp:141
 msgid "Pedometer steps an hour"
-msgstr ""
+msgstr "Passi del contapassi all’ora"
 
 #: port/frontend/shell/emulator_options.cpp:141
 msgid "The steps the 3DS's pedometer counts each hour."
-msgstr ""
+msgstr "I passi che il contapassi del 3DS conta ogni ora."
 
 #: port/frontend/shell/emulator_options.cpp:143
 msgid "The 3DS's own applets"
-msgstr ""
+msgstr "Le applet del 3DS"
 
 #: port/frontend/shell/emulator_options.cpp:143
 msgid "Its own keyboard, Mii Maker and other applets, where they are installed."
-msgstr ""
+msgstr "La sua tastiera, Mii Maker e altre applet, dove sono installate."
 
 #: port/frontend/shell/emulator_options.cpp:145
 msgid "Region free"
-msgstr ""
+msgstr "Senza blocco regionale"
 
 #: port/frontend/shell/emulator_options.cpp:145
 msgid "Games from any region start, whatever the 3DS's region."
-msgstr ""
+msgstr "I giochi di qualsiasi regione si avviano, qualunque sia la regione del 3DS."
 
 #: port/frontend/shell/emulator_options.cpp:146
 msgid "3GX plugins"
-msgstr ""
+msgstr "Plugin 3GX"
 
 #: port/frontend/shell/emulator_options.cpp:146
 msgid "Loads 3GX plugins from the 3DS's SD card."
-msgstr ""
+msgstr "Carica i plugin 3GX dalla scheda SD del 3DS."
 
 #: port/frontend/shell/emulator_options.cpp:147
 msgid "Games may load plugins"
-msgstr ""
+msgstr "I giochi possono caricare plugin"
 
 #: port/frontend/shell/emulator_options.cpp:147
 msgid "A game can turn the plugin loader on itself."
-msgstr ""
+msgstr "Un gioco può attivare da solo il caricatore di plugin."
 
 #: port/frontend/shell/emulator_options.cpp:148
 msgid "Compress installs"
-msgstr ""
+msgstr "Comprimi le installazioni"
 
 #: port/frontend/shell/emulator_options.cpp:148
 msgid "What a CIA installs to the 3DS's SD card takes less room."
-msgstr ""
+msgstr "Ciò che un CIA installa sulla scheda SD del 3DS occupa meno spazio."
 
 #: port/frontend/shell/emulator_options.cpp:149
 msgid "Files read in the background"
-msgstr ""
+msgstr "File letti in background"
 
 #: port/frontend/shell/emulator_options.cpp:149
 msgid "Much less stutter as a game reads files; loading can take a little longer."
-msgstr ""
+msgstr "Molti meno scatti quando un gioco legge file; il caricamento può richiedere un po’ di più."
 
 #: port/frontend/shell/emulator_options.cpp:151
 msgid "Online modules"
-msgstr ""
+msgstr "Moduli online"
 
 #: port/frontend/shell/emulator_options.cpp:151
 msgid "Starts the 3DS's own modules that online play needs. Needs its system files."
-msgstr ""
+msgstr "Avvia i moduli del 3DS che servono al gioco online. Richiede i suoi file di sistema."
 
 #: port/frontend/shell/emulator_options.cpp:153
 msgid "3DS as the controller"
-msgstr ""
+msgstr "Il 3DS come controller"
 
 #: port/frontend/shell/emulator_options.cpp:153
 msgid "With Artic Base, the 3DS's own buttons play the game."
-msgstr ""
+msgstr "Con Artic Base, si gioca con i pulsanti del 3DS."
 
 #. Settings > Emulator on the Wii U: the › row of Cemu's notices over a game
 #: port/frontend/shell/emulator_options.cpp:160
 msgid "Notices"
-msgstr ""
+msgstr "Avvisi"
 
 #: port/frontend/shell/emulator_options.cpp:164 port/frontend/shell/emulator_options.cpp:229 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Yellow"
@@ -4736,175 +4736,175 @@ msgstr "Ciano"
 
 #: port/frontend/shell/emulator_options.cpp:181
 msgid "Downscaling"
-msgstr ""
+msgstr "Riduzione dell’immagine"
 
 #: port/frontend/shell/emulator_options.cpp:181
 msgid "How the picture is scaled down when the game draws it larger than the TV."
-msgstr ""
+msgstr "Come viene ridotta l’immagine quando il gioco la disegna più grande della TV."
 
 #: port/frontend/shell/emulator_options.cpp:183
 msgid "Target gamma"
-msgstr ""
+msgstr "Gamma di riferimento"
 
 #: port/frontend/shell/emulator_options.cpp:183
 msgid "The gamma Cemu reproduces. Leave it at 2.2 unless you know your TV's."
-msgstr ""
+msgstr "Il gamma che Cemu riproduce. Lascialo a 2.2 se non conosci quello della tua TV."
 
 #: port/frontend/shell/emulator_options.cpp:185
 msgid "TV gamma"
-msgstr ""
+msgstr "Gamma della TV"
 
 #: port/frontend/shell/emulator_options.cpp:185
 msgid "The TV's own gamma, which Cemu makes up for. sRGB for a TV that shows sRGB, as some do in HDR."
-msgstr ""
+msgstr "Il gamma della TV, che Cemu compensa. sRGB per una TV che mostra sRGB, come fanno alcune in HDR."
 
 #: port/frontend/shell/emulator_options.cpp:187
 msgid "Ignore the game's gamma"
-msgstr ""
+msgstr "Ignora il gamma del gioco"
 
 #: port/frontend/shell/emulator_options.cpp:187
 msgid "Target gamma, whatever gamma the game asks for."
-msgstr ""
+msgstr "Il gamma di riferimento, qualunque gamma chieda il gioco."
 
 #: port/frontend/shell/emulator_options.cpp:188
 msgid "Sound delay"
-msgstr ""
+msgstr "Ritardo dell’audio"
 
 #: port/frontend/shell/emulator_options.cpp:188
 msgid "More sound is kept ready: later, but steadier when a game slows down. From the next game."
-msgstr ""
+msgstr "Più audio viene tenuto pronto: arriva dopo, ma è più regolare quando un gioco rallenta. Dal prossimo gioco."
 
 #: port/frontend/shell/emulator_options.cpp:191
 msgid "Portal volume"
-msgstr ""
+msgstr "Volume del portale"
 
 #: port/frontend/shell/emulator_options.cpp:191
 msgid "The sound of a Skylanders portal's speaker, on the TV."
-msgstr ""
+msgstr "Il suono dell’altoparlante di un portale Skylanders, sulla TV."
 
 #: port/frontend/shell/emulator_options.cpp:194
 msgid "Intro sound"
-msgstr ""
+msgstr "Audio dell’intro"
 
 #: port/frontend/shell/emulator_options.cpp:194
 msgid "Plays the game's intro sound while its shaders build."
-msgstr ""
+msgstr "Riproduce l’audio dell’intro del gioco mentre si creano i suoi shader."
 
 #: port/frontend/shell/emulator_options.cpp:195
 msgid "CPU use per core"
-msgstr ""
+msgstr "Uso della CPU per core"
 
 #: port/frontend/shell/emulator_options.cpp:195
 msgid "Each of the Wii U's CPU cores, under the CPU's use."
-msgstr ""
+msgstr "Ogni core della CPU della Wii U, sotto l’uso della CPU."
 
 #: port/frontend/shell/emulator_options.cpp:196
 msgid "Graphics memory"
-msgstr ""
+msgstr "Memoria grafica"
 
 #: port/frontend/shell/emulator_options.cpp:196
 msgid "How much graphics memory the game uses."
-msgstr ""
+msgstr "Quanta memoria grafica usa il gioco."
 
 #: port/frontend/shell/emulator_options.cpp:197
 msgid "Debug details"
-msgstr ""
+msgstr "Dettagli di debug"
 
 #: port/frontend/shell/emulator_options.cpp:197
 msgid "Cemu's own figures, for finding faults."
-msgstr ""
+msgstr "I dati di Cemu, per trovare i problemi."
 
 #: port/frontend/shell/emulator_options.cpp:198
 msgid "Overlay text colour"
-msgstr ""
+msgstr "Colore del testo dell’overlay"
 
 #: port/frontend/shell/emulator_options.cpp:198
 msgid "The colour of the overlay's figures."
-msgstr ""
+msgstr "Il colore dei numeri dell’overlay."
 
 #: port/frontend/shell/emulator_options.cpp:199
 msgid "Overlay text size"
-msgstr ""
+msgstr "Dimensione del testo dell’overlay"
 
 #: port/frontend/shell/emulator_options.cpp:199
 msgid "The size of the overlay's figures."
-msgstr ""
+msgstr "La dimensione dei numeri dell’overlay."
 
 #: port/frontend/shell/emulator_options.cpp:200
 msgid "Controller profile notices"
-msgstr ""
+msgstr "Avvisi dei profili del controller"
 
 #: port/frontend/shell/emulator_options.cpp:200
 msgid "A notice as each controller profile loads."
-msgstr ""
+msgstr "Un avviso quando si carica un profilo del controller."
 
 #: port/frontend/shell/emulator_options.cpp:202
 msgid "Low battery notices"
-msgstr ""
+msgstr "Avvisi di batteria scarica"
 
 #: port/frontend/shell/emulator_options.cpp:202
 msgid "A notice when a controller's battery runs low."
-msgstr ""
+msgstr "Un avviso quando la batteria di un controller si sta scaricando."
 
 #: port/frontend/shell/emulator_options.cpp:203
 msgid "Friend notices"
-msgstr ""
+msgstr "Avvisi degli amici"
 
 #: port/frontend/shell/emulator_options.cpp:203
 msgid "A notice as friends come online, with Wii U online play."
-msgstr ""
+msgstr "Un avviso quando gli amici vanno online, con il gioco online della Wii U."
 
 #: port/frontend/shell/emulator_options.cpp:204
 msgid "Notice text colour"
-msgstr ""
+msgstr "Colore del testo degli avvisi"
 
 #: port/frontend/shell/emulator_options.cpp:204
 msgid "The colour of Cemu's notices."
-msgstr ""
+msgstr "Il colore degli avvisi di Cemu."
 
 #: port/frontend/shell/emulator_options.cpp:205
 msgid "Notice text size"
-msgstr ""
+msgstr "Dimensione del testo degli avvisi"
 
 #: port/frontend/shell/emulator_options.cpp:205
 msgid "The size of Cemu's notices."
-msgstr ""
+msgstr "La dimensione degli avvisi di Cemu."
 
 #: port/frontend/shell/emulator_options.cpp:206
 msgid "Proxy server"
-msgstr ""
+msgstr "Server proxy"
 
 #: port/frontend/shell/emulator_options.cpp:206
 msgid "A proxy for Wii U online play, as host:port. Not set: none."
-msgstr ""
+msgstr "Un proxy per il gioco online della Wii U, come host:port. Non impostato: nessuno."
 
 #: port/frontend/shell/emulator_options.cpp:216
 msgid "Birthday month"
-msgstr ""
+msgstr "Mese del compleanno"
 
 #: port/frontend/shell/emulator_options.cpp:216 port/frontend/shell/emulator_options.cpp:222
 msgid "The DS owner's birthday, as games see it."
-msgstr ""
+msgstr "Il compleanno del proprietario del DS, come lo vedono i giochi."
 
 #: port/frontend/shell/emulator_options.cpp:222
 msgid "Birthday day"
-msgstr ""
+msgstr "Giorno del compleanno"
 
 #: port/frontend/shell/emulator_options.cpp:227
 msgid "Favourite colour"
-msgstr ""
+msgstr "Colore preferito"
 
 #: port/frontend/shell/emulator_options.cpp:227
 msgid "The DS's colour, which its menus and some games are drawn in."
-msgstr ""
+msgstr "Il colore del DS, usato dai suoi menu e da alcuni giochi."
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Greyish blue"
-msgstr ""
+msgstr "Blu grigiastro"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Brown"
-msgstr ""
+msgstr "Marrone"
 
 #: port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Red"
@@ -4912,7 +4912,7 @@ msgstr "Rosso"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Light pink"
-msgstr ""
+msgstr "Rosa chiaro"
 
 #: port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Orange"
@@ -4920,23 +4920,23 @@ msgstr "Arancione"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Lime"
-msgstr ""
+msgstr "Lime"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Light green"
-msgstr ""
+msgstr "Verde chiaro"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Dark green"
-msgstr ""
+msgstr "Verde scuro"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Turquoise"
-msgstr ""
+msgstr "Turchese"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Light blue"
-msgstr ""
+msgstr "Azzurro"
 
 #: port/frontend/shell/emulator_options.cpp:230 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Blue"
@@ -4944,27 +4944,27 @@ msgstr "Blu"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Dark blue"
-msgstr ""
+msgstr "Blu scuro"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Dark purple"
-msgstr ""
+msgstr "Viola scuro"
 
 #: port/frontend/shell/emulator_options.cpp:231
 msgid "Light purple"
-msgstr ""
+msgstr "Viola chiaro"
 
 #: port/frontend/shell/emulator_options.cpp:231
 msgid "Dark pink"
-msgstr ""
+msgstr "Rosa scuro"
 
 #: port/frontend/shell/emulator_options.cpp:232
 msgid "Battery"
-msgstr ""
+msgstr "Batteria"
 
 #: port/frontend/shell/emulator_options.cpp:232
 msgid "How full the DS's battery is, as games see it. A few warn when it is low."
-msgstr ""
+msgstr "Quanto è carica la batteria del DS, come la vedono i giochi. Alcuni avvisano quando è scarica."
 
 #. Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
 #: port/frontend/shell/emulator_options.cpp:233 port/frontend/shell/settings.cpp:806
@@ -4977,11 +4977,11 @@ msgstr "Bassa"
 
 #: port/frontend/shell/emulator_options.cpp:234
 msgid "DSi sound processor"
-msgstr ""
+msgstr "Processore audio del DSi"
 
 #: port/frontend/shell/emulator_options.cpp:234
 msgid "For DSi games. Accurate runs its own program: slower, with the music Fast leaves silent in some games."
-msgstr ""
+msgstr "Per i giochi DSi. Accurato esegue il suo vero programma: più lento, ma con la musica che Veloce lascia muta in alcuni giochi."
 
 #: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/porpoise_rows.cpp:162
 msgid "Fast"
@@ -4989,23 +4989,23 @@ msgstr "Veloce"
 
 #: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/emulator_options.cpp:258
 msgid "Accurate"
-msgstr ""
+msgstr "Accurato"
 
 #: port/frontend/shell/emulator_options.cpp:236
 msgid "Message"
-msgstr ""
+msgstr "Messaggio"
 
 #: port/frontend/shell/emulator_options.cpp:236
 msgid "The DS owner's message, up to 26 letters, as games see it."
-msgstr ""
+msgstr "Il messaggio del proprietario del DS, fino a 26 lettere, come lo vedono i giochi."
 
 #: port/frontend/shell/emulator_options.cpp:241
 msgid "CPU"
-msgstr ""
+msgstr "CPU"
 
 #: port/frontend/shell/emulator_options.cpp:251
 msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
-msgstr ""
+msgstr "La forma dell’immagine. Quasi tutti i giochi disegnano solo in 16:9 e serve una mod per un’altra."
 
 #: port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/porpoise_rows.cpp:175
 msgid "Anisotropic filtering"
@@ -5013,127 +5013,127 @@ msgstr "Filtro anisotropico"
 
 #: port/frontend/shell/emulator_options.cpp:253
 msgid "Sharper textures seen at an angle."
-msgstr ""
+msgstr "Texture più nitide se viste di taglio."
 
 #: port/frontend/shell/emulator_options.cpp:255
 msgid "The frame rate frames are paced for, to stutter less."
-msgstr ""
+msgstr "La frequenza su cui vengono cadenzati i fotogrammi, per avere meno scatti."
 
 #: port/frontend/shell/emulator_options.cpp:257
 msgid "GPU fences"
-msgstr ""
+msgstr "Fence della GPU"
 
 #: port/frontend/shell/emulator_options.cpp:257
 msgid "Immediate is fastest. Balanced and Accurate fix some games, a little slower."
-msgstr ""
+msgstr "Immediata è la più veloce. Bilanciata e Accurata correggono alcuni giochi, un po’ più lente."
 
 #: port/frontend/shell/emulator_options.cpp:258
 msgid "Immediate"
-msgstr ""
+msgstr "Immediata"
 
 #: port/frontend/shell/emulator_options.cpp:258
 msgid "Balanced"
-msgstr ""
+msgstr "Bilanciata"
 
 #: port/frontend/shell/emulator_options.cpp:259
 msgid "Sync memory operations"
-msgstr ""
+msgstr "Sincronizza le operazioni di memoria"
 
 #: port/frontend/shell/emulator_options.cpp:259
 msgid "Fixes some games, Unreal Engine 4 ones often, a little slower."
-msgstr ""
+msgstr "Corregge alcuni giochi, spesso quelli in Unreal Engine 4, un po’ più lento."
 
 #: port/frontend/shell/emulator_options.cpp:261
 msgid "Barrier feedback loops"
-msgstr ""
+msgstr "Cicli di feedback delle barriere"
 
 #: port/frontend/shell/emulator_options.cpp:261
 msgid "Better transparency effects in some games."
-msgstr ""
+msgstr "Effetti di trasparenza migliori in alcuni giochi."
 
 #: port/frontend/shell/emulator_options.cpp:262
 msgid "Buffer history"
-msgstr ""
+msgstr "Cronologia dei buffer"
 
 #: port/frontend/shell/emulator_options.cpp:262
 msgid "Earlier frames kept for the game: better pictures and steadier speed in some games."
-msgstr ""
+msgstr "Fotogrammi precedenti conservati per il gioco: immagini migliori e velocità più stabile in alcuni giochi."
 
 #: port/frontend/shell/emulator_options.cpp:264
 msgid "Fix bloom"
-msgstr ""
+msgstr "Correggi il bloom"
 
 #: port/frontend/shell/emulator_options.cpp:264
 msgid "Removes the bloom in Burnout."
-msgstr ""
+msgstr "Toglie il bloom in Burnout."
 
 #: port/frontend/shell/emulator_options.cpp:265
 msgid "Videos at their own frame rate"
-msgstr ""
+msgstr "Video alla loro frequenza"
 
 #: port/frontend/shell/emulator_options.cpp:265
 msgid "A game's videos play at their own frame rate, not the game's."
-msgstr ""
+msgstr "I video di un gioco vanno alla loro frequenza dei fotogrammi, non a quella del gioco."
 
 #: port/frontend/shell/emulator_options.cpp:267
 msgid "Force maximum clocks"
-msgstr ""
+msgstr "Forza le frequenze massime"
 
 #: port/frontend/shell/emulator_options.cpp:267
 msgid "Keeps the GPU busy so its clock stays high. Steadier, and warmer."
-msgstr ""
+msgstr "Tiene occupata la GPU perché la sua frequenza resti alta. Più stabile, e più calda."
 
 #: port/frontend/shell/emulator_options.cpp:269
 msgid "Sample shading"
-msgstr ""
+msgstr "Sample shading"
 
 #: port/frontend/shell/emulator_options.cpp:269
 msgid "Shades each sample of an anti-aliased edge: smoother, and slower."
-msgstr ""
+msgstr "Calcola ogni campione di un bordo con antialiasing: più morbido, e più lento."
 
 #: port/frontend/shell/emulator_options.cpp:271
 msgid "GPU unswizzle"
-msgstr ""
+msgstr "Unswizzle sulla GPU"
 
 #: port/frontend/shell/emulator_options.cpp:271
 msgid "3D textures decoded on the GPU, faster. Off if a game crashes or glitches."
-msgstr ""
+msgstr "Texture 3D decodificate sulla GPU, più veloce. Disattivalo se un gioco si blocca o ha difetti."
 
 #: port/frontend/shell/emulator_options.cpp:273
 msgid "GPU unswizzle texture size"
-msgstr ""
+msgstr "Dimensione delle texture per l’unswizzle"
 
 #: port/frontend/shell/emulator_options.cpp:273
 msgid "The largest texture decoded on the GPU; smaller ones the CPU decodes."
-msgstr ""
+msgstr "La texture più grande decodificata sulla GPU; quelle più piccole le decodifica la CPU."
 
 #: port/frontend/shell/emulator_options.cpp:275
 msgid "GPU unswizzle per frame"
-msgstr ""
+msgstr "Unswizzle per fotogramma"
 
 #: port/frontend/shell/emulator_options.cpp:275
 msgid "Texture data decoded each frame: more stutters less as textures load."
-msgstr ""
+msgstr "Dati delle texture decodificati a ogni fotogramma: con più dati, meno scatti mentre si caricano le texture."
 
 #: port/frontend/shell/emulator_options.cpp:277
 msgid "GPU unswizzle slices"
-msgstr ""
+msgstr "Sezioni dell’unswizzle"
 
 #: port/frontend/shell/emulator_options.cpp:277
 msgid "A 3D texture's slices decoded at once."
-msgstr ""
+msgstr "Le sezioni di una texture 3D decodificate insieme."
 
 #: port/frontend/shell/emulator_options.cpp:279
 msgid "Mute sound"
-msgstr ""
+msgstr "Disattiva l’audio"
 
 #: port/frontend/shell/emulator_options.cpp:279
 msgid "No game sound."
-msgstr ""
+msgstr "Nessun audio di gioco."
 
 #: port/frontend/shell/emulator_options.cpp:280
 msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
-msgstr ""
+msgstr "La frequenza che la CPU della Switch dichiara ai giochi. Più alta toglie alcuni limiti di fotogrammi."
 
 #: port/frontend/shell/emulator_options.cpp:281 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:358
 msgid "Normal"
@@ -5141,99 +5141,99 @@ msgstr "Normale"
 
 #: port/frontend/shell/emulator_options.cpp:281
 msgid "Boost"
-msgstr ""
+msgstr "Boost"
 
 #: port/frontend/shell/emulator_options.cpp:281
 msgid "Overclock"
-msgstr ""
+msgstr "Overclock"
 
 #: port/frontend/shell/emulator_options.cpp:282
 msgid "Custom CPU ticks"
-msgstr ""
+msgstr "Tick della CPU personalizzati"
 
 #: port/frontend/shell/emulator_options.cpp:282
 msgid "CPU ticks of your own, below."
-msgstr ""
+msgstr "I tuoi tick della CPU, qui sotto."
 
 #: port/frontend/shell/emulator_options.cpp:283
 msgid "CPU ticks"
-msgstr ""
+msgstr "Tick della CPU"
 
 #: port/frontend/shell/emulator_options.cpp:283
 msgid "With Custom CPU ticks on. Higher can be faster, and can hang a game."
-msgstr ""
+msgstr "Con Tick della CPU personalizzati attivo. Più alto può essere più veloce, ma può bloccare un gioco."
 
 #: port/frontend/shell/emulator_options.cpp:285
 msgid "Sync core speed"
-msgstr ""
+msgstr "Sincronizza la velocità dei core"
 
 #: port/frontend/shell/emulator_options.cpp:285
 msgid "The CPU keeps pace with the frame rate: a higher one, at the game's own speed."
-msgstr ""
+msgstr "La CPU segue la frequenza dei fotogrammi: più alta, ma alla velocità normale del gioco."
 
 #: port/frontend/shell/emulator_options.cpp:287
 msgid "Unfuse FMA"
-msgstr ""
+msgstr "Separa le FMA"
 
 #: port/frontend/shell/emulator_options.cpp:287
 msgid "With Unsafe CPU on: faster multiply-adds, a little less exact."
-msgstr ""
+msgstr "Con CPU non sicura attivo: moltiplicazioni e somme più veloci, un po’ meno esatte."
 
 #: port/frontend/shell/emulator_options.cpp:288
 msgid "Faster reciprocals"
-msgstr ""
+msgstr "Reciproci più veloci"
 
 #: port/frontend/shell/emulator_options.cpp:288
 msgid "With Unsafe CPU on: faster estimates, a little less exact."
-msgstr ""
+msgstr "Con CPU non sicura attivo: stime più veloci, un po’ meno esatte."
 
 #: port/frontend/shell/emulator_options.cpp:289
 msgid "Faster 32-bit vectors"
-msgstr ""
+msgstr "Vettori a 32 bit più veloci"
 
 #: port/frontend/shell/emulator_options.cpp:289
 msgid "With Unsafe CPU on: 32-bit games' vector maths, in the wrong rounding."
-msgstr ""
+msgstr "Con CPU non sicura attivo: i calcoli vettoriali dei giochi a 32 bit, con l’arrotondamento sbagliato."
 
 #: port/frontend/shell/emulator_options.cpp:291
 msgid "Inaccurate NaN"
-msgstr ""
+msgstr "NaN impreciso"
 
 #: port/frontend/shell/emulator_options.cpp:291
 msgid "With Unsafe CPU on: no NaN checks, faster and less exact."
-msgstr ""
+msgstr "Con CPU non sicura attivo: nessun controllo dei NaN, più veloce e meno esatto."
 
 #: port/frontend/shell/emulator_options.cpp:292
 msgid "Ignore the global monitor"
-msgstr ""
+msgstr "Ignora il monitor globale"
 
 #: port/frontend/shell/emulator_options.cpp:292
 msgid "With Unsafe CPU on: faster exclusive memory access. Some games hang."
-msgstr ""
+msgstr "Con CPU non sicura attivo: accesso esclusivo alla memoria più veloce. Alcuni giochi si bloccano."
 
 #: port/frontend/shell/emulator_options.cpp:294
 msgid "Time zone"
-msgstr ""
+msgstr "Fuso orario"
 
 #: port/frontend/shell/emulator_options.cpp:294
 msgid "The Switch's time zone."
-msgstr ""
+msgstr "Il fuso orario della Switch."
 
 #: port/frontend/shell/emulator_options.cpp:302
 msgid "Clock's date"
-msgstr ""
+msgstr "Data dell’orologio"
 
 #: port/frontend/shell/emulator_options.cpp:302
 msgid "The date and time the Switch's clock starts at, typed as 2025-01-31 18:00. Not set: the PS5's time."
-msgstr ""
+msgstr "La data e l’ora con cui parte l’orologio della Switch, scritte come 2025-01-31 18:00. Non impostato: l’ora della PS5."
 
 #: port/frontend/shell/emulator_options.cpp:304
 msgid "Console name"
-msgstr ""
+msgstr "Nome della console"
 
 #: port/frontend/shell/emulator_options.cpp:304
 msgid "The Switch's name, as games and local play see it."
-msgstr ""
+msgstr "Il nome della Switch, come lo vedono i giochi e il gioco locale."
 
 #: port/frontend/shell/emulator_options.cpp:311 port/frontend/shell/library.cpp:163 port/frontend/shell/library.cpp:272 port/frontend/shell/settings.cpp:229
 msgid "Diagnostics"
@@ -5241,27 +5241,27 @@ msgstr "Diagnostica"
 
 #: port/frontend/shell/emulator_options.cpp:318
 msgid "Shown on the overlay."
-msgstr ""
+msgstr "Mostrato nell’overlay."
 
 #: port/frontend/shell/emulator_options.cpp:320
 msgid "Target frame rate"
-msgstr ""
+msgstr "Frequenza da raggiungere"
 
 #: port/frontend/shell/emulator_options.cpp:320
 msgid "With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."
-msgstr ""
+msgstr "Con Generazione di fotogrammi attivo: la frequenza fino a cui crea fotogrammi. Automatica: quella della TV."
 
 #: port/frontend/shell/emulator_options.cpp:323
 msgid "Multiplier"
-msgstr ""
+msgstr "Moltiplicatore"
 
 #: port/frontend/shell/emulator_options.cpp:323
 msgid "With Frame generation on: how many frames each of the game's becomes."
-msgstr ""
+msgstr "Con Generazione di fotogrammi attivo: quanti fotogrammi diventa ognuno di quelli del gioco."
 
 #: port/frontend/shell/emulator_options.cpp:325
 msgid "How large the overlay is drawn."
-msgstr ""
+msgstr "Quanto è grande l’overlay."
 
 #: port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:178 port/frontend/shell/porpoise_rows.cpp:278 port/frontend/shell/porpoise_rows.cpp:317
 msgid "Medium"
@@ -5277,19 +5277,19 @@ msgstr "Angolo"
 
 #: port/frontend/shell/emulator_options.cpp:327 port/frontend/shell/settings.cpp:779
 msgid "Where on the screen it shows."
-msgstr "Dove sullo schermo si mostra."
+msgstr "In che punto dello schermo appare."
 
 #: port/frontend/shell/emulator_options.cpp:330
 msgid "Colours"
-msgstr ""
+msgstr "Colori"
 
 #: port/frontend/shell/emulator_options.cpp:330
 msgid "Each figure in a colour of its own. Off: all in one."
-msgstr ""
+msgstr "Ogni valore in un colore suo. Disattivo: tutti in uno solo."
 
 #: port/frontend/shell/emulator_options.cpp:331
 msgid "Renderer"
-msgstr ""
+msgstr "Renderer"
 
 #. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
 #. the performance overlay's lines: what it shows
@@ -5304,7 +5304,7 @@ msgstr "I frame mostrati ogni secondo."
 
 #: port/frontend/shell/emulator_options.cpp:333
 msgid "Frame time"
-msgstr ""
+msgstr "Tempo del fotogramma"
 
 #: port/frontend/shell/emulator_options.cpp:335 port/frontend/shell/settings.cpp:786
 msgid "CPU use"
@@ -5312,15 +5312,15 @@ msgstr "Uso della CPU"
 
 #: port/frontend/shell/emulator_options.cpp:336
 msgid "Busiest CPU core only"
-msgstr ""
+msgstr "Solo il core della CPU più occupato"
 
 #: port/frontend/shell/emulator_options.cpp:336
 msgid "CPU use as its busiest core's, the one holding a game back. Off: each core's."
-msgstr ""
+msgstr "L’uso della CPU è quello del core più occupato, quello che frena un gioco. Disattivo: quello di ogni core."
 
 #: port/frontend/shell/emulator_options.cpp:338
 msgid "GPU use"
-msgstr ""
+msgstr "Uso della GPU"
 
 #: port/frontend/shell/emulator_options.cpp:339 port/frontend/shell/settings.cpp:788
 msgid "Memory use"
@@ -5328,19 +5328,19 @@ msgstr "Uso della memoria"
 
 #: port/frontend/shell/emulator_options.cpp:340
 msgid "Room ping"
-msgstr ""
+msgstr "Ping della stanza"
 
 #: port/frontend/shell/emulator_options.cpp:341
 msgid "Game's resolution"
-msgstr ""
+msgstr "Risoluzione del gioco"
 
 #: port/frontend/shell/emulator_options.cpp:342
 msgid "Vibration strength"
-msgstr ""
+msgstr "Forza della vibrazione"
 
 #: port/frontend/shell/emulator_options.cpp:342
 msgid "How strongly controllers vibrate, of what a game asks for."
-msgstr ""
+msgstr "Quanto forte vibrano i controller, rispetto a ciò che chiede un gioco."
 
 #: port/frontend/shell/emulator_options.cpp:344 port/frontend/shell/porpoise_rows.cpp:412
 msgid "Debug logs"
@@ -5352,75 +5352,75 @@ msgstr "Conserva i log dettagliati di Porpoise nella sua cartella di debug, per 
 
 #: port/frontend/shell/emulator_options.cpp:346
 msgid "Logs written at once"
-msgstr ""
+msgstr "Log scritti subito"
 
 #: port/frontend/shell/emulator_options.cpp:346
 msgid "Each log line written as it comes, to find a crash. Games stutter while it is on."
-msgstr ""
+msgstr "Ogni riga di log viene scritta appena arriva, per trovare un blocco. I giochi vanno a scatti finché è attivo."
 
 #: port/frontend/shell/emulator_options.cpp:352
 msgid "Method"
-msgstr ""
+msgstr "Metodo"
 
 #: port/frontend/shell/emulator_options.cpp:352
 msgid "How frames are made. Lossless Scaling needs your own Lossless.dll."
-msgstr ""
+msgstr "Come si creano i fotogrammi. Lossless Scaling richiede il tuo Lossless.dll."
 
 #: port/frontend/shell/emulator_options.cpp:366
 msgid "A ReShade look over the game, one of Eden's own. Applies to the next game."
-msgstr ""
+msgstr "Un effetto ReShade sul gioco, uno di quelli di Eden. Dal prossimo gioco."
 
 #: port/frontend/shell/emulator_options.cpp:384
 msgid "CPU mode"
-msgstr ""
+msgstr "Modalità CPU"
 
 #: port/frontend/shell/emulator_options.cpp:384
 msgid "How the Wii U's CPU is emulated. Automatic is the multi-core recompiler where it can be."
-msgstr ""
+msgstr "Come viene emulata la CPU della Wii U. Automatica usa il ricompilatore multi-core dove può."
 
 #: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core interpreter"
-msgstr ""
+msgstr "Interprete single-core"
 
 #: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core recompiler"
-msgstr ""
+msgstr "Ricompilatore single-core"
 
 #: port/frontend/shell/emulator_options.cpp:386
 msgid "Multi-core recompiler"
-msgstr ""
+msgstr "Ricompilatore multi-core"
 
 #: port/frontend/shell/emulator_options.cpp:387
 msgid "Thread quantum"
-msgstr ""
+msgstr "Quanto dei thread"
 
 #: port/frontend/shell/emulator_options.cpp:387
 msgid "How long each Wii U thread runs before the next, in cycles. For a game that needs another."
-msgstr ""
+msgstr "Quanto gira ogni thread della Wii U prima del successivo, in cicli. Per un gioco che ha bisogno di un altro valore."
 
 #: port/frontend/shell/emulator_options.cpp:389
 msgid "Accurate shader multiplication"
-msgstr ""
+msgstr "Moltiplicazione accurata negli shader"
 
 #: port/frontend/shell/emulator_options.cpp:389
 msgid "Shaders multiply as the Wii U does. Off is faster, and draws some games wrong."
-msgstr ""
+msgstr "Gli shader moltiplicano come la Wii U. Disattivo è più veloce, ma disegna male alcuni giochi."
 
 #: port/frontend/shell/emulator_options.cpp:391
 msgid "Shared libraries"
-msgstr ""
+msgstr "Librerie condivise"
 
 #: port/frontend/shell/emulator_options.cpp:391
 msgid "Loads the Wii U libraries you put in cores/cemu/cafeLibs."
-msgstr ""
+msgstr "Carica le librerie della Wii U che metti in cores/cemu/cafeLibs."
 
 #: port/frontend/shell/emulator_options.cpp:393
 msgid "GamePad's screen first"
-msgstr ""
+msgstr "Prima lo schermo del GamePad"
 
 #: port/frontend/shell/emulator_options.cpp:393
 msgid "The game starts with the GamePad's screen as the main one."
-msgstr ""
+msgstr "Il gioco inizia con lo schermo del GamePad come principale."
 
 #. the first start's steps, as the bar at the top right names them
 #: port/frontend/shell/firststart.cpp:35 port/frontend/shell/settings.cpp:218 port/frontend/shell/settings.cpp:723 port/frontend/shell/settings.cpp:1131 port/frontend/shell/settings.cpp:1176 port/frontend/shell/settings.cpp:1301 port/frontend/shell/settings.cpp:2722
@@ -5637,7 +5637,7 @@ msgstr "Vuoi rendere Playtendeux più facile da vedere?"
 
 #: port/frontend/shell/firststart.cpp:737
 msgid "Turn on whatever helps, or go on. Triangle makes the text larger on any of these screens."
-msgstr "Attiva quello che ti aiuta, o continua. Il Triangolo rende il testo più grande su tutte queste schermate."
+msgstr "Attiva quello che ti aiuta, o continua. Triangolo rende il testo più grande su tutte queste schermate."
 
 #: port/frontend/shell/firststart.cpp:748 port/frontend/shell/settings.cpp:1848
 msgid "Every word a size larger, in every menu."
@@ -5775,7 +5775,7 @@ msgstr "Nessun gioco trovato"
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/firststart.cpp:961
 msgid "Put your games anywhere on a USB drive or in {0}, in any folders: each console's in one, or all together. Playtendeux finds them each time it starts, and when you plug in a drive."
-msgstr "Metti i tuoi giochi ovunque su un’unità USB o in {0}, in qualsiasi cartella: uno per console, oppure tutti insieme. Playtendeux li trova a ogni avvio e quando colleghi un’unità."
+msgstr "Metti i tuoi giochi ovunque su un’unità USB o in {0}, in qualsiasi cartella: una per console, oppure tutti insieme. Playtendeux li trova a ogni avvio e quando colleghi un’unità."
 
 #. how many games the Library has
 #: port/frontend/shell/firststart.cpp:975 port/frontend/shell/library.cpp:874 port/frontend/shell/orbit.cpp:336 port/frontend/shell/pages.cpp:1435 port/frontend/shell/settings.cpp:1911 port/frontend/shell/timeline.cpp:609 port/frontend/shell/timeline.cpp:1133 port/frontend/shell/timeline.cpp:1280 port/frontend/shell/timeline.cpp:1553
@@ -5802,7 +5802,7 @@ msgstr "Prima di giocare"
 
 #: port/frontend/shell/firststart.cpp:996
 msgid "Storage and game speed are fine"
-msgstr "Spazio e velocità di gioco vanno bene"
+msgstr "Archiviazione e velocità di gioco vanno bene"
 
 #. the first start's summary, while the files found are copied into place: {0} is how far, "40%"
 #: port/frontend/shell/firststart.cpp:1022 port/frontend/shell/settings.cpp:1879 port/frontend/shell/setup.cpp:608 port/frontend/shell/setup.cpp:847
@@ -5815,7 +5815,7 @@ msgstr "EmulationStation si scarica quando inizi (circa 850 MB). Si apre al pros
 
 #: port/frontend/shell/firststart.cpp:1045
 msgid "Scan it for how, on your phone."
-msgstr "Scansionalo dal telefono per le istruzioni."
+msgstr "Scansiona il codice con il telefono per sapere come."
 
 #: port/frontend/shell/firststart.cpp:1052
 msgid "Settings > Setup check has the details any time."
@@ -5912,21 +5912,21 @@ msgstr "Manuale"
 #. in the Game hub, beside a QR code to a game's manual on Nintendo's site
 #: port/frontend/shell/hub.cpp:320
 msgid "Scan it with your phone to read the manual on Nintendo's site."
-msgstr "Scansionalo con il telefono per leggere il manuale sul sito di Nintendo."
+msgstr "Scansiona il codice con il telefono per leggere il manuale sul sito di Nintendo."
 
 #: port/frontend/shell/hub.cpp:332
 msgid "Runs well on PS5"
 msgstr "Funziona bene su PS5"
 
 #. a game's page, how it runs, from players' automatic reports ({0}: consoles; {1} of {2}: play sessions)
-#: port/frontend/shell/hub.cpp:341
+#: port/frontend/shell/hub.cpp:342
 msgid "From reports on {0} console: {1} of {2} sessions went well."
 msgid_plural "From reports on {0} consoles: {1} of {2} sessions went well."
 msgstr[0] "Dai resoconti di {0} console: {1} sessioni su {2} sono andate bene."
 msgstr[1] "Dai resoconti di {0} console: {1} sessioni su {2} sono andate bene."
 
 #. {0} is a status from the compatibility list, such as Playable
-#: port/frontend/shell/hub.cpp:345
+#: port/frontend/shell/hub.cpp:346
 msgid "The compatibility list has it as “{0}”."
 msgstr "La lista di compatibilità lo indica come «{0}»."
 
@@ -6171,7 +6171,7 @@ msgstr "Metti i giochi di questo sistema ovunque su un’unità USB o in {0}, in
 
 #: port/frontend/shell/library.cpp:208
 msgid "You also need your Switch's keys in {0}/keys and firmware in {0}/firmware."
-msgstr "Ti servono anche le chiavi dello Switch in {0}/keys e il firmware in {0}/firmware."
+msgstr "Ti servono anche le chiavi della tua Switch in {0}/keys e il firmware in {0}/firmware."
 
 #. the empty Library's button: Playtendeux looks on the drives and in /data now
 #: port/frontend/shell/library.cpp:210 port/frontend/shell/library.cpp:262 port/frontend/shell/orbit.cpp:410 port/frontend/shell/orbit.cpp:522
@@ -6623,7 +6623,7 @@ msgid ""
 "Cross chooses what this controller button does. If another button already did that, the two swap.\n"
 "Square makes it do nothing."
 msgstr ""
-"Croce assegna a questo pulsante del controller ciò che fa. Se un altro pulsante lo aveva già, i due si scambiano.\n"
+"Croce sceglie cosa fa questo pulsante del controller. Se un altro pulsante lo faceva già, i due si scambiano.\n"
 "Quadrato lo lascia senza funzione."
 
 #. a Switch button's mapping: each is on a DualSense button (the touchpad's click too), never on none
@@ -6641,7 +6641,7 @@ msgid ""
 "Press Cross, then a controller button or touchpad click to use for this. If another button had it, the two swap.\n"
 "Square restores the default."
 msgstr ""
-"Premi Croce, poi un pulsante del controller o un click sul touchpad da usare per questa azione. Se un altro pulsante ce l’aveva, i due si scambiano.\n"
+"Premi Croce, poi un pulsante del controller o un clic del touchpad da usare per questa azione. Se un altro pulsante ce l’aveva, i due si scambiano.\n"
 "Quadrato ripristina l’impostazione predefinita."
 
 #: port/frontend/shell/pages.cpp:1010
@@ -6686,7 +6686,7 @@ msgstr "Salvato. Playtendeux sta cercando giochi lì."
 
 #: port/frontend/shell/pages.cpp:1244
 msgid "Saved. Games will be found there when this system opens."
-msgstr "Salvato. Quel lato cercherà giochi lì quando si apre."
+msgstr "Salvato. I giochi verranno trovati lì quando si apre questo sistema."
 
 #: port/frontend/shell/pages.cpp:1247
 msgid "Looking for games in {0}"
@@ -7153,35 +7153,35 @@ msgstr "Con la generazione di fotogrammi attiva, i fotogrammi del gioco sono mos
 
 #: port/frontend/shell/porpoise_rows.cpp:127
 msgid "Frame generation multiplier"
-msgstr ""
+msgstr "Moltiplicatore della generazione di fotogrammi"
 
 #: port/frontend/shell/porpoise_rows.cpp:127
 msgid "How many frames it shows for each the game draws."
-msgstr ""
+msgstr "Quanti fotogrammi mostra per ognuno disegnato dal gioco."
 
 #: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Frame generation pacing"
-msgstr ""
+msgstr "Cadenza della generazione di fotogrammi"
 
 #: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Only while the game holds a steady frame rate, or whenever there is room."
-msgstr ""
+msgstr "Solo quando il gioco tiene una frequenza stabile, o ogni volta che c’è margine."
 
 #: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Steady frame rates only"
-msgstr ""
+msgstr "Solo con fotogrammi stabili"
 
 #: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Whenever there is room"
-msgstr ""
+msgstr "Ogni volta che c’è margine"
 
 #: port/frontend/shell/porpoise_rows.cpp:131
 msgid "Frame generation safety"
-msgstr ""
+msgstr "Protezione della generazione di fotogrammi"
 
 #: port/frontend/shell/porpoise_rows.cpp:131
 msgid "Stops it for a while when it costs the game its speed."
-msgstr ""
+msgstr "La ferma per un po’ quando rallenta il gioco."
 
 #: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Color filter"
@@ -7225,11 +7225,11 @@ msgstr "La frequenza dei fotogrammi in un angolo mentre giochi."
 
 #: port/frontend/shell/porpoise_rows.cpp:138
 msgid "Frame times in the counter"
-msgstr ""
+msgstr "Tempi dei fotogrammi nel contatore"
 
 #: port/frontend/shell/porpoise_rows.cpp:138
 msgid "Adds each frame's time and frame generation's state to the frame rate counter."
-msgstr ""
+msgstr "Aggiunge al contatore il tempo di ogni fotogramma e lo stato della generazione di fotogrammi."
 
 #: port/frontend/shell/porpoise_rows.cpp:140 port/frontend/shell/settings.cpp:731 port/frontend/shell/settings.cpp:922
 msgid "Output resolution"
@@ -7249,23 +7249,23 @@ msgstr "Come la PS5"
 
 #: port/frontend/shell/porpoise_rows.cpp:144
 msgid "Refresh rate"
-msgstr ""
+msgstr "Frequenza di aggiornamento"
 
 #: port/frontend/shell/porpoise_rows.cpp:144
 msgid "A fixed 120 Hz, or VRR on a TV that has it. Applies the next time a game starts."
-msgstr ""
+msgstr "120 Hz fissi, o VRR su una TV che ce l’ha. Vale dal prossimo avvio di un gioco."
 
 #: port/frontend/shell/porpoise_rows.cpp:145
 msgid "Fixed 120 Hz: at 1440p or 4K on a 120 Hz TV, games run at 120 Hz and frame generation shows a 60 fps game at 120. VRR (beta): each frame shows the moment it is ready, with no judder when a game slows down; turn on VRR and Apply to Unsupported Games in the PS5's Screen and Video settings."
-msgstr ""
+msgstr "120 Hz fissi: a 1440p o 4K su una TV a 120 Hz, i giochi vanno a 120 Hz e la generazione di fotogrammi mostra un gioco a 60 fps a 120. VRR (beta): ogni fotogramma appare appena è pronto, senza scatti quando un gioco rallenta; attiva il VRR, anche per i giochi non supportati, nelle impostazioni Schermo e video della PS5."
 
 #: port/frontend/shell/porpoise_rows.cpp:146
 msgid "Fixed 120 Hz"
-msgstr ""
+msgstr "120 Hz fissi"
 
 #: port/frontend/shell/porpoise_rows.cpp:146
 msgid "VRR (beta)"
-msgstr ""
+msgstr "VRR (beta)"
 
 #: port/frontend/shell/porpoise_rows.cpp:147
 msgid "The picture's shape. Automatic follows the game."
@@ -7993,99 +7993,99 @@ msgstr "Mostra la configurazione del telecomando Wii all'avvio di un gioco."
 
 #: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Pointer smoothing"
-msgstr ""
+msgstr "Stabilizzazione del puntatore"
 
 #: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Steadies a shaky pointer. Stronger is steadier but a little slower to follow."
-msgstr ""
+msgstr "Stabilizza un puntatore che trema. Più forte è più stabile, ma segue un po’ più lentamente."
 
 #: port/frontend/shell/porpoise_rows.cpp:317
 msgid "Strong"
-msgstr ""
+msgstr "Forte"
 
 #: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "How a Wii game sees this player's DualSense."
-msgstr ""
+msgstr "Come un gioco Wii vede il DualSense di questo giocatore."
 
 #: port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
 msgid "Same as player 1"
-msgstr ""
+msgstr "Come il giocatore 1"
 
 #: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "Holds"
-msgstr ""
+msgstr "In mano"
 
 #: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "What this player plays with: a DualSense, or a PlayStation Move."
-msgstr ""
+msgstr "Con cosa gioca questo giocatore: un DualSense o un PlayStation Move."
 
 #: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
 msgid "Move and Navigation controller"
-msgstr ""
+msgstr "Move e controller Navigation"
 
 #: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
 msgid "Move and DualSense"
-msgstr ""
+msgstr "Move e DualSense"
 
 #: port/frontend/shell/porpoise_rows.cpp:333
 msgid "Real Wii Remote speakers"
-msgstr ""
+msgstr "Altoparlanti dei veri telecomandi Wii"
 
 #: port/frontend/shell/porpoise_rows.cpp:333
 msgid "Sound from the speakers of real Wii Remotes. Off: none is sent to them."
-msgstr ""
+msgstr "Il suono dagli altoparlanti dei veri telecomandi Wii. Disattivo: non viene inviato nulla."
 
 #: port/frontend/shell/porpoise_rows.cpp:335
 msgid "Your PlayStation Move is player 1's Wii Remote, and the DualSense its Nunchuk."
-msgstr ""
+msgstr "Il tuo PlayStation Move è il telecomando Wii del giocatore 1, e il DualSense è il suo Nunchuk."
 
 #: port/frontend/shell/porpoise_rows.cpp:336
 msgid "Point with the Move: Move is A, T is B, Cross 1, Circle 2, Start +, Select -, PS Home. Hold Square a moment, still, to centre the pointer. The DualSense is the Nunchuk."
-msgstr ""
+msgstr "Punta con il Move: Move è A, T è B, Croce 1, Cerchio 2, Start +, Select -, PS è HOME. Tieni premuto Quadrato un momento, senza muoverti, per centrare il puntatore. Il DualSense è il Nunchuk."
 
 #: port/frontend/shell/porpoise_rows.cpp:338
 msgid "Nunchuk hand"
-msgstr ""
+msgstr "Mano del Nunchuk"
 
 #: port/frontend/shell/porpoise_rows.cpp:338
 msgid "With the Move: the hand that holds the DualSense, the Nunchuk."
-msgstr ""
+msgstr "Con il Move: la mano che tiene il DualSense, cioè il Nunchuk."
 
 #: port/frontend/shell/porpoise_rows.cpp:340
 msgid "Navigation controller as the Nunchuk"
-msgstr ""
+msgstr "Controller Navigation come Nunchuk"
 
 #: port/frontend/shell/porpoise_rows.cpp:340
 msgid "With the Move: a Navigation controller is the Nunchuk (alpha)."
-msgstr ""
+msgstr "Con il Move: un controller Navigation è il Nunchuk (alfa)."
 
 #: port/frontend/shell/porpoise_rows.cpp:342
 msgid "PS3 Eye camera"
-msgstr ""
+msgstr "Telecamera PS3 Eye"
 
 #: port/frontend/shell/porpoise_rows.cpp:342
 msgid "Looks for a PS3 Eye on the PS5's USB ports, for the Move's pointer."
-msgstr ""
+msgstr "Cerca una PS3 Eye sulle porte USB della PS5, per il puntatore del Move."
 
 #: port/frontend/shell/porpoise_rows.cpp:343
 msgid "Looks for a PS3 Eye on the PS5's own USB ports every few seconds, so you can plug it in or out at any time. It needs your jailbreak's ELF loader."
-msgstr ""
+msgstr "Cerca una PS3 Eye sulle porte USB della PS5 ogni pochi secondi, così puoi collegarla o scollegarla quando vuoi. Richiede il caricatore ELF del tuo jailbreak."
 
 #: port/frontend/shell/porpoise_rows.cpp:345
 msgid "Move ball colour"
-msgstr ""
+msgstr "Colore della sfera del Move"
 
 #: port/frontend/shell/porpoise_rows.cpp:345
 msgid "The colour the Move's ball lights up in. Pick one your room doesn't have."
-msgstr ""
+msgstr "Il colore con cui si illumina la sfera del Move. Scegline uno che non c’è nella tua stanza."
 
 #: port/frontend/shell/porpoise_rows.cpp:346
 msgid "Magenta"
-msgstr ""
+msgstr "Magenta"
 
 #: port/frontend/shell/porpoise_rows.cpp:346
 msgid "Violet"
-msgstr ""
+msgstr "Viola"
 
 #: port/frontend/shell/porpoise_rows.cpp:348 port/frontend/shell/settings.cpp:712
 msgid "The game's sound."
@@ -8161,11 +8161,11 @@ msgstr "Quando un gioco rallenta, il suo audio rallenta con lui, invece di gracc
 
 #: port/frontend/shell/porpoise_rows.cpp:361
 msgid "Pulled sound"
-msgstr ""
+msgstr "Audio su richiesta"
 
 #: port/frontend/shell/porpoise_rows.cpp:361
 msgid "The sound is taken as the TV needs it, which fills the gaps when a game runs slow. Off is Classic."
-msgstr ""
+msgstr "L’audio viene preso quando serve alla TV, e questo riempie i vuoti quando un gioco va piano. Disattivo è Classica."
 
 #: port/frontend/shell/porpoise_rows.cpp:363 port/frontend/shell/settings.cpp:1310
 msgid "Microphone"
@@ -8305,35 +8305,35 @@ msgstr "Meteo, Notizie, Check Mii Out e altro tramite WiiLink. Richiede la conso
 
 #: port/frontend/shell/porpoise_rows.cpp:390
 msgid "DNS server"
-msgstr ""
+msgstr "Server DNS"
 
 #: port/frontend/shell/porpoise_rows.cpp:390
 msgid "For a custom server: the DNS address its instructions give, as on a Wii. Automatic: the PS5's own."
-msgstr ""
+msgstr "Per un server personalizzato: l’indirizzo DNS dato dalle sue istruzioni, come su una Wii. Automatica: quello della PS5."
 
 #: port/frontend/shell/porpoise_rows.cpp:392
 msgid "Custom server"
-msgstr ""
+msgstr "Server personalizzato"
 
 #: port/frontend/shell/porpoise_rows.cpp:392
 msgid "Wii games go online through the server the DNS server sends them to. Needs a DNS server."
-msgstr ""
+msgstr "I giochi Wii vanno online tramite il server a cui li manda il server DNS. Richiede un server DNS."
 
 #: port/frontend/shell/porpoise_rows.cpp:393
 msgid "Wii games go online through a community's server: the DNS server above sends them there, and Porpoise adds the fix such servers need to every Wii game. Off: each game goes online its own way (a game patched for Wiimmfi, or a WiiLink WFC code)."
-msgstr ""
+msgstr "I giochi Wii vanno online tramite il server di una comunità: il server DNS qui sopra li manda lì, e Porpoise aggiunge a ogni gioco Wii la correzione che serve a questi server. Disattivo: ogni gioco va online a modo suo (un gioco con la patch per Wiimmfi, o un codice WiiLink WFC)."
 
 #: port/frontend/shell/porpoise_rows.cpp:395
 msgid "Secure connection fix"
-msgstr ""
+msgstr "Correzione della connessione sicura"
 
 #: port/frontend/shell/porpoise_rows.cpp:395
 msgid "With a custom server: Wii games' secure connections made plain ones, which community servers take."
-msgstr ""
+msgstr "Con un server personalizzato: le connessioni sicure dei giochi Wii diventano semplici, come le accettano i server delle comunità."
 
 #: port/frontend/shell/porpoise_rows.cpp:396
 msgid "Wii games ask for a secure connection that only Nintendo's servers could make. The fix turns it into a plain one, which community servers take. Leave it on unless your server's instructions say otherwise."
-msgstr ""
+msgstr "I giochi Wii chiedono una connessione sicura che solo i server di Nintendo potevano fare. La correzione la rende semplice, come la accettano i server delle comunità. Lasciala attiva, a meno che le istruzioni del tuo server dicano altro."
 
 #: port/frontend/shell/porpoise_rows.cpp:398
 msgid "Overclocking can smooth a game that slows down. 100% is the real console."
@@ -8349,23 +8349,23 @@ msgstr "I nuovi giochi partono con le impostazioni che li fanno girare meglio su
 
 #: port/frontend/shell/porpoise_rows.cpp:403
 msgid "Porpoise's Picks"
-msgstr ""
+msgstr "Scelte di Porpoise"
 
 #: port/frontend/shell/porpoise_rows.cpp:403
 msgid "A game with settings tested on PS5 gets them the first time you play it, unless you changed them."
-msgstr ""
+msgstr "Un gioco con impostazioni provate su PS5 le riceve la prima volta che ci giochi, se non le hai cambiate tu."
 
 #: port/frontend/shell/porpoise_rows.cpp:405
 msgid "Start Wii discs in the Wii Menu"
-msgstr ""
+msgstr "Avvia i dischi Wii nel menu Wii"
 
 #: port/frontend/shell/porpoise_rows.cpp:405
 msgid "As on a Wii. Needs your own Wii Menu."
-msgstr ""
+msgstr "Come su una Wii. Richiede il tuo menu Wii."
 
 #: port/frontend/shell/porpoise_rows.cpp:406
 msgid "Wii discs start from the Wii Menu, as on a Wii. Needs your own Wii Menu (Wii System Data, or its WAD in your games). A disc of another region than your Wii's starts directly."
-msgstr ""
+msgstr "I dischi Wii partono dal menu Wii, come su una Wii. Richiede il tuo menu Wii (i dati di sistema della Wii, o il suo WAD tra i tuoi giochi). Un disco di una regione diversa da quella della tua Wii parte direttamente."
 
 #: port/frontend/shell/porpoise_rows.cpp:408 port/frontend/shell/porpoise_rows.cpp:1880
 msgid "Riptide Boost"
@@ -8429,39 +8429,39 @@ msgstr "Il set di Porpoise o uno dei tuoi due."
 
 #: port/frontend/shell/porpoise_rows.cpp:426
 msgid "GBA buttons on the controller"
-msgstr ""
+msgstr "Il GBA sul controller"
 
 #: port/frontend/shell/porpoise_rows.cpp:426
 msgid "Hold the GBA button and player 1's controller plays the GBA."
-msgstr ""
+msgstr "Tieni premuto il pulsante GBA e il controller del giocatore 1 comanda il GBA."
 
 #: port/frontend/shell/porpoise_rows.cpp:427
 msgid "With a GBA on a port, hold the GBA button and player 1's controller plays the GBA; let go and it is the GameCube's again. Nothing reaches the GameCube game while it is held."
-msgstr ""
+msgstr "Con un GBA su una porta, tieni premuto il pulsante GBA e il controller del giocatore 1 comanda il GBA; lascialo e torna al GameCube. Nulla arriva al gioco GameCube mentre lo tieni premuto."
 
 #: port/frontend/shell/porpoise_rows.cpp:429
 msgid "The GBA button"
-msgstr ""
+msgstr "Il pulsante GBA"
 
 #: port/frontend/shell/porpoise_rows.cpp:429
 msgid "The button you hold to play the GBA."
-msgstr ""
+msgstr "Il pulsante da tenere premuto per comandare il GBA."
 
 #: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Up"
-msgstr ""
+msgstr "Su"
 
 #: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Down"
-msgstr ""
+msgstr "Giù"
 
 #: port/frontend/shell/porpoise_rows.cpp:432
 msgid "Left stick as the GBA's D-pad"
-msgstr ""
+msgstr "Levetta sinistra come croce direzionale del GBA"
 
 #: port/frontend/shell/porpoise_rows.cpp:432
 msgid "While you play the GBA, the left stick is its D-pad too."
-msgstr ""
+msgstr "Mentre comandi il GBA, anche la levetta sinistra è la sua croce direzionale."
 
 #: port/frontend/shell/porpoise_rows.cpp:434
 msgid "GBA web page"
@@ -8753,7 +8753,7 @@ msgstr "Quale disposizione e cosa fa ogni tasto del DualSense."
 #. the DNS server typed for Wii games online was not an address
 #: port/frontend/shell/porpoise_rows.cpp:1519
 msgid "That isn't an address. Type one like 192.168.1.2, or delete it all for Automatic."
-msgstr ""
+msgstr "Non è un indirizzo. Scrivine uno come 192.168.1.2, o cancella tutto per Automatica."
 
 #: port/frontend/shell/porpoise_rows.cpp:1640
 msgid "No saves on a USB drive."
@@ -8835,7 +8835,7 @@ msgstr "Scarica di nuovo tutte le copertine"
 
 #: port/frontend/shell/porpoise_rows.cpp:1749 port/frontend/shell/settings.cpp:1613
 msgid "Downloads every cover for this system again."
-msgstr "Sostituisce ogni copertina di questo lato con un nuovo download."
+msgstr "Scarica di nuovo tutte le copertine di questo sistema."
 
 #. a saved set of Graphics settings: {0} is its number
 #: port/frontend/shell/porpoise_rows.cpp:1797
@@ -9007,7 +9007,7 @@ msgstr "{0} KB"
 
 #: port/frontend/shell/porpoise_rows.cpp:2098
 msgid "This card is a single image file, so saves can't be copied one by one. Use Copy the whole card to USB instead."
-msgstr "Questa scheda è un unico file immagine, quindi i suoi salvataggi non si possono copiare uno a uno. Copia su USB conserva l'intera scheda."
+msgstr "Questa scheda è un unico file immagine, quindi i suoi salvataggi non si possono copiare uno a uno. Usa invece Copia l'intera scheda su USB."
 
 #: port/frontend/shell/porpoise_rows.cpp:2109
 msgid "Copy the whole card to USB"
@@ -9126,7 +9126,7 @@ msgstr "Eden"
 
 #: port/frontend/shell/settings.cpp:174
 msgid "Frosted glass over each system's colours."
-msgstr "Vetro smerigliato sui colori di ogni lato."
+msgstr "Vetro smerigliato sui colori di ogni sistema."
 
 #: port/frontend/shell/settings.cpp:175
 msgid "Deep blue panels, flatter and a little squarer."
@@ -9138,7 +9138,7 @@ msgstr "Nero puro dietro a tutto e niente che si muove: per schermi OLED."
 
 #: port/frontend/shell/settings.cpp:177
 msgid "Dark frosted glass, rounder corners and drifting light."
-msgstr "Vetro smerigliato scuro e angoli più arrotondati, la luce del lato che fluttua e granelli di luce che salgono."
+msgstr "Vetro smerigliato scuro, angoli più tondi e luce che si muove."
 
 #: port/frontend/shell/settings.cpp:178
 msgid "A light background with dark text."
@@ -9194,7 +9194,7 @@ msgstr "Backup"
 
 #: port/frontend/shell/settings.cpp:227
 msgid "Every system's saves, to a USB drive and back."
-msgstr "I salvataggi di ogni sistema, su un’unità USB e da essa."
+msgstr "I salvataggi di ogni sistema, su un’unità USB e ritorno."
 
 #: port/frontend/shell/settings.cpp:228
 msgid "Play time"
@@ -9202,7 +9202,7 @@ msgstr "Tempo di gioco"
 
 #: port/frontend/shell/settings.cpp:228
 msgid "Time played per system, and your most played games."
-msgstr "Quanto hai giocato, ogni lato e i giochi più giocati."
+msgstr "Il tempo di gioco per sistema e i giochi a cui giochi di più."
 
 #: port/frontend/shell/settings.cpp:229
 msgid "Setup check, first-time setup, logs and caches."
@@ -9369,7 +9369,7 @@ msgstr "Velocità contro precisione, e la memoria della Switch emulata."
 #. Settings' Emulator page on a side with an emulator of its own: {0} is the emulator (Azahar, Cemu)
 #: port/frontend/shell/settings.cpp:306
 msgid "{0}'s other options, for every game on this system."
-msgstr ""
+msgstr "Le altre opzioni di {0}, per tutti i giochi di questo sistema."
 
 #: port/frontend/shell/settings.cpp:307
 msgid "Where your Wii U games are, and installs into the Wii U's storage."
@@ -9430,7 +9430,7 @@ msgstr "Copertine e stanze multigiocatore."
 
 #: port/frontend/shell/settings.cpp:333
 msgid "For {0} only. Other settings follow the system's."
-msgstr "Solo per {0}. Le sue altre impostazioni seguono quelle del suo lato."
+msgstr "Solo per {0}. Le altre impostazioni seguono quelle del sistema."
 
 #: port/frontend/shell/settings.cpp:345
 msgid "Setups"
@@ -9446,7 +9446,7 @@ msgstr "Scarica i trucchi di questo gioco e attivali o disattivali uno per uno."
 
 #: port/frontend/shell/settings.cpp:374
 msgid "{0}'s saves only. Settings has every system's."
-msgstr "Solo i salvataggi di {0}. Quelli di tutti i lati sono nelle Impostazioni."
+msgstr "Solo i salvataggi di {0}. In Impostazioni ci sono quelli di tutti i sistemi."
 
 #: port/frontend/shell/settings.cpp:379
 msgid "Mods"
@@ -9580,7 +9580,7 @@ msgstr "Tutte le impostazioni tornano a quelle originali di Porpoise. Giochi, ca
 
 #: port/frontend/shell/settings.cpp:578 port/frontend/shell/settings.cpp:2239
 msgid "Which emulator plays this system's games, from the next game. Each keeps its own settings and saves."
-msgstr "Quale emulatore fa girare i giochi di questo lato, dal prossimo avviato. Ognuno ha le proprie impostazioni e i propri salvataggi."
+msgstr "Quale emulatore avvia i giochi di questo sistema, dal prossimo gioco. Ognuno ha le sue impostazioni e i suoi salvataggi."
 
 #: port/frontend/shell/settings.cpp:582
 msgid "Games folder"
@@ -9588,7 +9588,7 @@ msgstr "Cartella dei giochi"
 
 #: port/frontend/shell/settings.cpp:582
 msgid "Where this system's games are. Changing it doesn't move any games or saves."
-msgstr "La cartella in cui si trovano i giochi di questo lato. Sceglierne un’altra non sposta nulla: giochi e salvataggi restano dove sono."
+msgstr "Dove sono i giochi di questo sistema. Cambiarlo non sposta né giochi né salvataggi."
 
 #: port/frontend/shell/settings.cpp:585 port/frontend/shell/settings.cpp:1332
 msgid "Look for games now"
@@ -9604,7 +9604,7 @@ msgstr "Disattivo: i giochi dell’ultima volta, subito."
 
 #: port/frontend/shell/settings.cpp:592 port/frontend/shell/settings.cpp:1338
 msgid "Searching a network share each time can be slow with a large library. Off shows the games found last time right away; use Look for games now after adding some. Folders on the PS5 or USB are always searched."
-msgstr "Una cartella di giochi su una condivisione di rete viene controllata ogni volta che si apre il suo lato, e l’app si riavvia dopo ogni gioco: con una libreria grande l’attesa è lunga. Disattivo, il lato mostra subito i giochi che ha trovato lì l’ultima volta, e Cerca giochi ora cerca di nuovo quando ne hai aggiunti. Le cartelle sulla PS5 o su un’unità USB vengono controllate ogni volta comunque."
+msgstr "Cercare ogni volta in una condivisione di rete può essere lento con una libreria grande. Disattivo mostra subito i giochi trovati l’ultima volta; usa Cerca giochi ora dopo averne aggiunti. Le cartelle sulla PS5 o su USB vengono sempre controllate."
 
 #: port/frontend/shell/settings.cpp:596 port/frontend/shell/settings.cpp:1378 port/frontend/shell/shares.cpp:544
 msgid "Network shares"
@@ -9630,7 +9630,7 @@ msgstr "Apri impostazioni e salvataggi dell’emulatore"
 
 #: port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:2249
 msgid "Opens this emulator's own menus for its settings, controls and saves. Quit them to come back here."
-msgstr "L’emulatore di questo lato ha le proprie impostazioni, i propri comandi e salvataggi: questo apre i suoi menu per cambiarli, e uscendone si torna qui. Ciò che aveva già resta dov’è."
+msgstr "Apre i menu di questo emulatore per le sue impostazioni, i comandi e i salvataggi. Esci per tornare qui."
 
 #: port/frontend/shell/settings.cpp:608
 msgid "Porpoise's other settings, your button layouts and Wii Remote setup. Circle at the top comes back here."
@@ -9642,7 +9642,7 @@ msgstr "Backup su USB"
 
 #: port/frontend/shell/settings.cpp:611
 msgid "Every system's saves. A save state only loads in the emulator that made it."
-msgstr "I salvataggi di ogni lato, quelli di ogni emulatore. Uno stato salvato si carica solo nell’emulatore che l’ha creato."
+msgstr "I salvataggi di tutti i sistemi. Uno stato salvato si carica solo nell’emulatore che l’ha creato."
 
 #: port/frontend/shell/settings.cpp:612 port/frontend/shell/settings.cpp:3674
 msgid "Emulator diagnostics"
@@ -9757,7 +9757,7 @@ msgstr "Frequenza, CPU e memoria in un angolo."
 
 #: port/frontend/shell/settings.cpp:773
 msgid "Whether the overlay shows, in which corner, and what it shows. Press Triangle on each for more."
-msgstr "Se l’overlay si mostra, in quale angolo e cosa mostra. Premi Triangolo su ciascuno per altri dettagli."
+msgstr "Se l’overlay appare, in quale angolo e cosa mostra. Premi Triangolo su ogni riga per saperne di più."
 
 #: port/frontend/shell/settings.cpp:775
 msgid "Shows the frame rate, CPU and memory use in a corner of the screen. Also in the in-game menu."
@@ -9789,7 +9789,7 @@ msgstr "Quanto l’emulatore tiene occupata la CPU."
 
 #: port/frontend/shell/settings.cpp:787
 msgid "How much of the PS5's CPU time Cemu uses. Near 100% the game may slow down."
-msgstr "Quanto del tempo di CPU della PS5 usa Cemu. Vicino al 100% il gioco può rallentare."
+msgstr "Quanto tempo di CPU della PS5 usa Cemu. Vicino al 100% il gioco può rallentare."
 
 #: port/frontend/shell/settings.cpp:788
 msgid "How much memory Cemu uses."
@@ -9797,7 +9797,7 @@ msgstr "Quanta memoria usa Cemu."
 
 #: port/frontend/shell/settings.cpp:789
 msgid "How much of the PS5's memory Cemu uses."
-msgstr "Di quanta memoria della PS5 si serve Cemu."
+msgstr "Quanta memoria della PS5 usa Cemu."
 
 #. Settings > Graphics: a row that opens the shaders' settings
 #. Settings > Graphics' Shaders row, its value: where the 3DS's vertex shaders run, on the GPU (Hardware) or on the CPU (Software)
@@ -9853,7 +9853,7 @@ msgstr "Due impostazioni che scambiano la precisione di Cemu con la velocità. C
 
 #: port/frontend/shell/settings.cpp:808
 msgid "Off can be faster; some games flicker."
-msgstr "Disattivato può essere più veloce; alcuni giochi sfarfallano."
+msgstr "Disattivo può essere più veloce; alcuni giochi sfarfallano."
 
 #: port/frontend/shell/settings.cpp:809
 msgid "On, the GPU finishes each step before the next uses it, as the game expects. Off can raise the frame rate, but some games may flicker or show wrong shadows. Also in the in-game menu."
@@ -9971,7 +9971,7 @@ msgstr "Moltiplicazione precisa"
 
 #: port/frontend/shell/settings.cpp:848
 msgid "Off can be faster; some games draw wrong."
-msgstr "Disattivo può essere più veloce; alcuni giochi disegnano male."
+msgstr "Disattivo può essere più veloce; alcuni giochi si vedono male."
 
 #: port/frontend/shell/settings.cpp:849
 msgid "Multiplies in the GPU's shaders exactly as the 3DS does. Off can raise the frame rate, but some games show wrong lighting or missing details. Applies to the next game."
@@ -10220,7 +10220,7 @@ msgstr "Vibrazione del controller, nei giochi e nel launcher."
 
 #: port/frontend/shell/settings.cpp:1020
 msgid "Off: no rumble in games or the launcher. Applies to every system."
-msgstr "Disattivo, il DualSense non vibra mai, né nei giochi né nel launcher. Uguale su tutti i lati."
+msgstr "Disattivo: nessuna vibrazione nei giochi né nel launcher. Vale per tutti i sistemi."
 
 #: port/frontend/shell/settings.cpp:1023 port/frontend/shell/settings.cpp:1080
 msgid "How far a stick moves before it counts."
@@ -10236,7 +10236,7 @@ msgstr "Tienilo premuto e si preme da solo più e più volte."
 
 #: port/frontend/shell/settings.cpp:1033
 msgid "Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."
-msgstr "Scegli un tasto del DualSense: finché lo tieni premuto in un gioco, si preme e si rilascia da solo circa quindici volte al secondo, per i giochi in cui bisogna premere a raffica. Il tasto mantiene la sua assegnazione. Nessuno lo disattiva. Ce l’hanno tutti i giocatori di questo lato."
+msgstr "Tenendo premuto questo pulsante viene premuto circa 15 volte al secondo, per i giochi in cui bisogna martellarlo. Nessuno lo disattiva. Vale per tutti i giocatori."
 
 #. Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
 #: port/frontend/shell/settings.cpp:1042
@@ -10735,11 +10735,11 @@ msgstr "I tuoi giochi DS: file .nds, da soli o in archivi .zip, .7z o .rar, qui 
 
 #: port/frontend/shell/settings.cpp:1332
 msgid "Search this system's folder again."
-msgstr "La cartella di questo lato, di nuovo."
+msgstr "Cerca di nuovo nella cartella di questo sistema."
 
 #: port/frontend/shell/settings.cpp:1333
 msgid "Searches this system's folder again for added or removed games."
-msgstr "Ricontrolla la cartella di questo lato: i giochi aggiunti da allora compaiono, quelli rimossi spariscono."
+msgstr "Cerca di nuovo nella cartella di questo sistema i giochi aggiunti o tolti."
 
 #. Settings > Game files' Keys and firmware row, its value when the firmware is missing and the keys are there
 #: port/frontend/shell/settings.cpp:1344 port/frontend/shell/settings.cpp:1359
@@ -11064,7 +11064,7 @@ msgstr "Ultimo: {0} · {1}"
 
 #: port/frontend/shell/settings.cpp:1563
 msgid "Every system's saves, save states and Wii U accounts."
-msgstr "Salvataggi, stati salvati e account Wii U di tutti i lati."
+msgstr "I salvataggi, gli stati salvati e gli account Wii U di tutti i sistemi."
 
 #: port/frontend/shell/settings.cpp:1564
 msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
@@ -11106,7 +11106,7 @@ msgstr "Copertine per la libreria, da GameTDB."
 
 #: port/frontend/shell/settings.cpp:1602
 msgid "Download covers from GameTDB, or download missing or all covers again. For Switch, choose box art or game icons."
-msgstr "Se le copertine vengono scaricate da GameTDB (art.gametdb.com), e riscaricare quelle mancanti o tutte. Sul lato Switch, anche se un gioco mostra la copertina o la sua icona."
+msgstr "Scarica le copertine da GameTDB, o scarica di nuovo quelle mancanti o tutte. Per Switch, scegli copertine o icone dei giochi."
 
 #: port/frontend/shell/settings.cpp:1605
 msgid "Downloads each new game's cover from GameTDB. Off: no covers are downloaded."
@@ -11130,11 +11130,11 @@ msgstr "Le copertine vengono da GameTDB, trovate dal nome di ciascun gioco. Le i
 
 #: port/frontend/shell/settings.cpp:1611
 msgid "Tries again for every game on this system without a cover. Covers download in the background."
-msgstr "Chiede di nuovo a GameTDB la copertina di ogni gioco di questo lato che non ce l’ha, anche dei giochi per cui prima non ne aveva. Le copertine vengono scaricate in background mentre usi il launcher."
+msgstr "Riprova per ogni gioco di questo sistema senza copertina. Le copertine si scaricano in background."
 
 #: port/frontend/shell/settings.cpp:1614
 msgid "Downloads every cover on this system again. Useful if a cover is wrong or broken."
-msgstr "Scarica di nuovo la copertina di ogni gioco di questo lato, sostituendo quelle che hai. Utile quando una copertina è sbagliata o sembra danneggiata."
+msgstr "Scarica di nuovo tutte le copertine di questo sistema. Utile se una è sbagliata o rovinata."
 
 #: port/frontend/shell/settings.cpp:1621
 msgid "Play from your 3DS, or copy its system files."
@@ -11251,7 +11251,7 @@ msgstr "Croce cerca quelli più recenti su GitHub."
 
 #: port/frontend/shell/settings.cpp:1674
 msgid "Community graphic packs for Wii U games, downloaded from GitHub. They download in the background the first time the Wii U opens."
-msgstr "I pacchetti grafici della community di Cemu, dall’ultima release su GitHub quando è più recente di quelli installati. Non sono nell’app: la prima volta che il lato Wii U si avvia senza, vengono scaricati in background."
+msgstr "Pacchetti grafici della comunità per i giochi Wii U, scaricati da GitHub. Si scaricano in background la prima volta che si apre la Wii U."
 
 #: port/frontend/shell/settings.cpp:1681
 msgid "Earn achievements in DS, GameCube, Wii, N64, SNES, NES, Game Boy, Virtual Boy and Pokémon mini games. Only a sign-in token is kept on the PS5, never your password. Save states, cheats and speed still work."
@@ -11372,7 +11372,7 @@ msgstr "Come è disposta la Libreria."
 
 #: port/frontend/shell/settings.cpp:1755
 msgid "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
-msgstr "Classica mostra una console alla volta, con Giocati di recente in cima. Orbit è una rotella per scegliere una console, con i giochi recenti al centro. EmulationStation (ES-DE) è un launcher a parte: scaricalo dalla riga qui sotto per sceglierlo qui. I tuoi giochi, impostazioni e salvataggi restano gli stessi."
+msgstr "Classica mostra una console alla volta, con Giocati di recente in cima. Orbit è una ghiera per scegliere una console, con i giochi recenti al centro. EmulationStation (ES-DE) è un launcher a parte: scaricalo dalla riga qui sotto per sceglierlo qui. I tuoi giochi, impostazioni e salvataggi restano gli stessi."
 
 #. Settings > Launcher > Layout's help, after the other layouts': the Console layout
 #: port/frontend/shell/settings.cpp:1758
@@ -11418,7 +11418,7 @@ msgstr "Tieni premuto Croce per riprovare"
 
 #: port/frontend/shell/settings.cpp:1786
 msgid "Installed. Choose it as the Layout above."
-msgstr "Installato. Selezionarlo come Disposizione sopra."
+msgstr "Installato. Sceglilo come Disposizione qui sopra."
 
 #: port/frontend/shell/settings.cpp:1786
 msgid "A separate launcher, as a download."
@@ -11427,7 +11427,7 @@ msgstr "Un launcher a parte, da scaricare."
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1794
 msgid "Systems"
-msgstr "Lati"
+msgstr "Sistemi"
 
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1794
@@ -11436,7 +11436,7 @@ msgstr "Quali sistemi mostra la barra."
 
 #: port/frontend/shell/settings.cpp:1795
 msgid "Choose which systems the bar shows. Hidden systems keep their games and settings. At least one stays on."
-msgstr "I lati che la barra offre, qualsiasi combinazione dei quattro. Un lato nascosto conserva giochi e impostazioni, che tornano quando lo riattivi. Almeno un lato resta attivo."
+msgstr "Scegli quali sistemi mostra la barra. I sistemi nascosti conservano giochi e impostazioni. Almeno uno resta attivo."
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "This system's games, in the bar."
@@ -11444,11 +11444,11 @@ msgstr "I giochi di questo sistema, nella barra."
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "Show this system in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Se la barra mostra questo lato. Se è nascosto, i suoi giochi e le sue impostazioni restano e tornano quando lo riattivi. Almeno un lato resta attivo."
+msgstr "Mostra questo sistema nella barra. I sistemi nascosti conservano giochi e impostazioni. Almeno uno resta attivo."
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Wii U"
-msgstr "Lato Wii U"
+msgstr "Wii U"
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Wii U games, in the bar."
@@ -11456,7 +11456,7 @@ msgstr "I giochi di Cemu, nella barra."
 
 #: port/frontend/shell/settings.cpp:1802
 msgid "Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Se la barra mostra il lato Wii U (Cemu). Se è nascosto, i suoi giochi e le sue impostazioni restano e tornano quando lo riattivi. Almeno un lato resta attivo."
+msgstr "Mostra la Wii U nella barra. I sistemi nascosti conservano giochi e impostazioni. Almeno uno resta attivo."
 
 #: port/frontend/shell/settings.cpp:1804
 msgid "Switch games, in the bar."
@@ -11464,11 +11464,11 @@ msgstr "I giochi di Eden, nella barra."
 
 #: port/frontend/shell/settings.cpp:1805
 msgid "Show the Switch in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Se la barra mostra il lato Switch (Eden). Se è nascosto, i suoi giochi e le sue impostazioni restano e tornano quando lo riattivi. Almeno un lato resta attivo."
+msgstr "Mostra la Switch nella barra. I sistemi nascosti conservano giochi e impostazioni. Almeno uno resta attivo."
 
 #: port/frontend/shell/settings.cpp:1806
 msgid "DS"
-msgstr "Lato DS"
+msgstr "DS"
 
 #: port/frontend/shell/settings.cpp:1806
 msgid "DS games, in the bar."
@@ -11476,11 +11476,11 @@ msgstr "I giochi di melonDS, nella barra."
 
 #: port/frontend/shell/settings.cpp:1807
 msgid "Show the DS in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Se la barra mostra il lato DS (melonDS). Se è nascosto, i suoi giochi e le sue impostazioni restano e tornano quando lo riattivi. Almeno un lato resta attivo."
+msgstr "Mostra il DS nella barra. I sistemi nascosti conservano giochi e impostazioni. Almeno uno resta attivo."
 
 #: port/frontend/shell/settings.cpp:1808
 msgid "3DS"
-msgstr "Lato 3DS"
+msgstr "3DS"
 
 #: port/frontend/shell/settings.cpp:1808
 msgid "3DS games, in the bar."
@@ -11488,7 +11488,7 @@ msgstr "I giochi di Azahar, nella barra."
 
 #: port/frontend/shell/settings.cpp:1809
 msgid "Show the 3DS in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Se la barra mostra il lato 3DS (Azahar). Se è nascosto, i suoi giochi e le sue impostazioni restano e tornano quando lo riattivi. Almeno un lato resta attivo."
+msgstr "Mostra il 3DS nella barra. I sistemi nascosti conservano giochi e impostazioni. Almeno uno resta attivo."
 
 #: port/frontend/shell/settings.cpp:1811
 msgid "3D box art"
@@ -11537,7 +11537,7 @@ msgstr "Tutti, Aggiunti di recente, Preferiti: una riga sopra l’elenco."
 
 #: port/frontend/shell/settings.cpp:1820
 msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
-msgstr "Una riga di filtri sopra l’elenco della libreria: Tutti, Aggiunti di recente (gli ultimi 30 giorni), Preferiti e, sul lato Wii U, Pacchetti grafici attivi, ognuno con il suo numero. Disattivo: l’elenco ha tutti i giochi, e Ordina e Cerca bastano."
+msgstr "Filtri sopra l’elenco: Tutti, Aggiunti di recente (ultimi 30 giorni), Preferiti e, per la Wii U, Pacchetti grafici attivi. Disattivo: solo Ordina e Cerca."
 
 #. Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 #: port/frontend/shell/settings.cpp:1822
@@ -11551,7 +11551,7 @@ msgstr "Giocabile, Problemi o Non giocabile per ogni gioco."
 
 #: port/frontend/shell/settings.cpp:1823
 msgid "A badge on each game that has been reported: Playable, Issues or Not playable, from the compatibility list and players' reports, updated when the app starts. Off: no badges."
-msgstr "Un badge su ogni gioco segnalato: Giocabile, Problemi o Non giocabile, dalla lista di compatibilità e dalle segnalazioni dei giocatori, aggiornato all’avvio dell’app. Disattivo: nessun badge."
+msgstr "Un badge su ogni gioco di cui ci sono resoconti: Giocabile, Problemi o Non giocabile, dall’elenco di compatibilità e dai resoconti dei giocatori, aggiornato all’avvio dell’app. Disattivo: nessun badge."
 
 #. Settings > Launcher: Settings laid out as before, its pages in a list down the left
 #: port/frontend/shell/settings.cpp:1825
@@ -11579,7 +11579,7 @@ msgstr "La musica e i suoni dei menu."
 
 #: port/frontend/shell/settings.cpp:1835
 msgid "Menu music, its volume, and menu sounds. The same for every system."
-msgstr "La musica che suona nei menu, il suo volume e i suoni quando ti sposti e scegli. Tutti i lati hanno gli stessi."
+msgstr "La musica del menu, il suo volume e i suoni del menu. Uguali per tutti i sistemi."
 
 #: port/frontend/shell/settings.cpp:1836
 msgid "Launcher music"
@@ -11591,7 +11591,7 @@ msgstr "La musica dei menu."
 
 #: port/frontend/shell/settings.cpp:1837
 msgid "Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}."
-msgstr "La musica del launcher, una delle tue o nessuna. Per usare la tua, metti file MP3 o WAV in {0}; compaiono qui. Tutti i lati suonano la stessa."
+msgstr "Musica integrata, la tua, o nessuna. Per la tua, metti file MP3 o WAV in {0}."
 
 #: port/frontend/shell/settings.cpp:1839
 msgid "Music volume"
@@ -11659,7 +11659,7 @@ msgstr "Nelle tue unità e in questo sistema, a ogni avvio e quando si collega u
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:1868
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now."
-msgstr "Playtendeux cerca nelle tue unità USB e nella memoria estesa, in /data/homebrew e in {0}, in qualsiasi cartella, i giochi, i file BIOS, le chiavi Switch e il firmware di ogni sistema, e le chiavi dei dischi Wii U. I giochi si avviano da dove sono, e ogni sistema con giochi si mostra nella barra, se non l’hai nascosto. I file BIOS e le chiavi vengono copiati al loro posto solo se lo dici tu. Una cartella scelta in File di gioco si usa così com’è. Disattivo: solo quando premi Cerca ora."
+msgstr "Playtendeux cerca nelle tue unità USB e nella memoria estesa, in /data/homebrew e in {0}, in qualsiasi cartella, i giochi di ogni sistema, i file BIOS, le chiavi e il firmware Switch e le chiavi dei dischi Wii U. I giochi si avviano da dove sono, e ogni sistema con giochi si mostra nella barra, se non l’hai nascosto. I file BIOS e le chiavi vengono copiati al loro posto solo se lo dici tu. Una cartella scelta in File di gioco si usa così com’è. Disattivo: solo quando premi Cerca ora."
 
 #. Settings > Finding games: what the last look found
 #: port/frontend/shell/settings.cpp:1874
@@ -11682,7 +11682,7 @@ msgstr "Nelle tue unità e nella memoria di questo sistema."
 
 #: port/frontend/shell/settings.cpp:1876
 msgid "Looks on your USB drives, the extended storage and /data for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are."
-msgstr "Cerca nelle tue unità USB, nella memoria estesa e in /data i giochi, i file BIOS, le chiavi Switch e il firmware di ogni sistema, e le chiavi dei dischi Wii U. I giochi si avviano da dove sono."
+msgstr "Cerca nelle tue unità USB, nella memoria estesa e in /data i giochi di ogni sistema, i file BIOS, le chiavi e il firmware Switch e le chiavi dei dischi Wii U. I giochi si avviano da dove sono."
 
 #: port/frontend/shell/settings.cpp:1878
 msgid "Copy found files"
@@ -11718,7 +11718,7 @@ msgstr "I giochi di ogni sistema e le cartelle in cui si trovano."
 
 #: port/frontend/shell/settings.cpp:1895
 msgid "The folders each system's library looks in besides its own. Hold Cross on one to stop using it: its games leave the library and Playtendeux won't add it again. A system whose games folder you chose in its Settings > Game files uses that folder only."
-msgstr "Le cartelle che la libreria di ogni sistema consulta oltre alla sua. Tieni premuto Croce su una per smettere di usarla: i suoi giochi escono dalla libreria e Playtendeux non la aggiungerà di nuovo. Un sistema la cui cartella di gioco hai scelto in Impostazioni > File di gioco usa solo quella cartella."
+msgstr "Le cartelle in cui la libreria di ogni sistema cerca oltre alla sua. Tieni premuto Croce su una per smettere di usarla: i suoi giochi escono dalla libreria e Playtendeux non la aggiungerà di nuovo. Un sistema la cui cartella dei giochi hai scelto in Impostazioni > File di gioco usa solo quella cartella."
 
 #. Settings > Finding games > Where games were found: what holding Cross on a place does
 #: port/frontend/shell/settings.cpp:1913
@@ -11827,7 +11827,7 @@ msgstr "Volume dei giochi DS"
 
 #: port/frontend/shell/settings.cpp:1967
 msgid "Game volume for this system."
-msgstr "L’audio dei giochi di questo lato."
+msgstr "Volume dei giochi di questo sistema."
 
 #: port/frontend/shell/settings.cpp:1971
 msgid "Sound stretching"
@@ -11843,11 +11843,11 @@ msgstr "Allunga l’audio mentre un gioco va sotto la velocità piena, così ral
 
 #: port/frontend/shell/settings.cpp:1974
 msgid "Fixes a few games' sound. Much slower."
-msgstr "Risolve l’audio di alcuni giochi. Molto più lento."
+msgstr "Corregge l’audio di alcuni giochi. Molto più lento."
 
 #: port/frontend/shell/settings.cpp:1975
 msgid "Runs the 3DS's own sound chip instead of imitating it. That fixes missing or wrong sound in a few games, but takes much more of the CPU, so most games slow down. Applies to the next game."
-msgstr "Usa il chip audio del 3DS invece di imitarlo. Risolve gli audio mancanti o sbagliati in alcuni giochi, ma usa molto più CPU, quindi la maggior parte dei giochi rallenta. Vale dal prossimo gioco."
+msgstr "Usa il chip audio del 3DS invece di imitarlo. Corregge gli audio mancanti o sbagliati in alcuni giochi, ma usa molta più CPU, quindi la maggior parte dei giochi rallenta. Vale dal prossimo gioco."
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
 #: port/frontend/shell/settings.cpp:1980
@@ -11948,9 +11948,9 @@ msgid ""
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
 "Applies to every system, and is also in the in-game menu."
 msgstr ""
-"{0} in qualsiasi browser sulla rete della PS5, di uno smartphone, un tablet o un computer, senza installare nulla, con i tocchi inviati al gioco. Inquadra il codice mostrato qui o apri l’indirizzo. Il DualSense resta i tasti e l’audio resta sulla PS5.\n"
-"Mentre un browser lo mostra, la PS5 copia quello schermo fino a 30 volte al secondo, quindi un gioco può andare un po' più lento; senza browser, non costa nulla. Qualsiasi dispositivo della tua rete può aprire la pagina, quindi disattivalo su una rete condivisa.\n"
-"Un solo interruttore per tutti i lati (lo schermo del GamePad è quello del giocatore 1), anche nel menu di un gioco (clic sul touch pad + OPTIONS). Dall’idea e dal prototipo di dolphin78 (#38)."
+"Mostra {0} in un browser su un telefono, un tablet o un computer della tua rete, con il tocco. Scansiona il codice o apri l’indirizzo. Pulsanti e audio restano sulla PS5.\n"
+"Mentre un browser è aperto, i giochi possono andare un po’ più lenti. Chiunque sulla tua rete può aprirlo, quindi disattivalo sulle reti condivise.\n"
+"Vale per tutti i sistemi, ed è anche nel menu di gioco."
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
 #: port/frontend/shell/settings.cpp:2042 port/frontend/shell/settings.cpp:2044
@@ -11976,11 +11976,11 @@ msgstr "Torna ai predefiniti"
 
 #: port/frontend/shell/settings.cpp:2154
 msgid "This game goes back to the system's settings."
-msgstr "Questo gioco torna alle impostazioni del suo lato."
+msgstr "Questo gioco torna alle impostazioni del sistema."
 
 #: port/frontend/shell/settings.cpp:2155
 msgid "Clears this game's own settings so it uses the system's settings again."
-msgstr "Cancella le impostazioni proprie di questo gioco, così torna a usare quelle del suo lato, come ogni altro gioco."
+msgstr "Cancella le impostazioni di questo gioco, che torna a usare quelle del sistema."
 
 #. Settings > Picture and sound on a classic console: rows that open the emulator's own picture options, and its sound options
 #: port/frontend/shell/settings.cpp:2309
@@ -12052,7 +12052,7 @@ msgstr "I salvataggi di questo gioco, sulla prima unità USB."
 
 #: port/frontend/shell/settings.cpp:2521
 msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
-msgstr "Copia i salvataggi di questo gioco (quelli di tutti gli account, su Wii U) e i suoi stati salvati in Playtendeux-saves sulla prima unità USB collegata, in una cartella con data e ora, come per il backup dei salvataggi di tutti i lati."
+msgstr "Copia i salvataggi e gli stati salvati di questo gioco in Playtendeux-saves sulla prima unità USB, in una cartella con la data."
 
 #: port/frontend/shell/settings.cpp:2537
 msgid "No backup with this game's saves was found."
@@ -12147,12 +12147,12 @@ msgstr "Salvataggi: {0}/user/nand/user/save. Aggiornamenti e DLC: accanto a un g
 #. the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
 #: port/frontend/shell/settings.cpp:2652
 msgid "Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DS wireless is not supported."
-msgstr ""
+msgstr "Salvataggi: {0} (la prima volta si usa un .sav accanto al gioco). Stati salvati: {1}. Trucchi: {2}/<file del gioco>.mch. Giochi GBA dello slot 2: {3}/<file del gioco>.gba. Il wireless del DS non è supportato."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2656
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DS wireless is not supported."
-msgstr ""
+msgstr "Salvataggi: {0}/melonds/saves (la prima volta si usa un .sav accanto al gioco). Stati salvati: melonds/states. Trucchi: melonds/cheats/<file del gioco>.mch. Giochi GBA dello slot 2: melonds/slot2/<file del gioco>.gba. Il wireless del DS non è supportato."
 
 #: port/frontend/shell/settings.cpp:2659
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
@@ -12256,7 +12256,7 @@ msgstr "Lingua: {0}"
 
 #: port/frontend/shell/settings.cpp:2914
 msgid "At least one system must stay on"
-msgstr "Almeno un lato resta attivo"
+msgstr "Almeno un sistema deve restare attivo"
 
 #. the Wii U account games start on now ({0}: its name)
 #: port/frontend/shell/settings.cpp:3106 port/frontend/shell/settings.cpp:3532 port/frontend/shell/settings.cpp:3634
@@ -12270,7 +12270,7 @@ msgstr "Questo gioco non ha un ID con cui salvare le impostazioni"
 #. a date typed in Settings > Emulator was not one; the example is the form it takes
 #: port/frontend/shell/settings.cpp:3407
 msgid "Type a date as 2025-01-31 18:00."
-msgstr ""
+msgstr "Scrivi una data come 2025-01-31 18:00."
 
 #: port/frontend/shell/settings.cpp:3555
 msgid "Backing up {0}'s saves…"
@@ -12302,7 +12302,7 @@ msgstr "Backup dei salvataggi di tutti i lati…"
 
 #: port/frontend/shell/settings.cpp:3669
 msgid "EmulationStation's download stopped"
-msgstr "Lo scaricamento di EmulationStation è stato interrotto"
+msgstr "Il download di EmulationStation si è interrotto"
 
 #. the loading screen's name for a retro side's own emulator menus: {0} is the side (Nintendo 64)
 #: port/frontend/shell/settings.cpp:3678
@@ -12408,7 +12408,7 @@ msgstr "Cerco di nuovo in ogni posto"
 
 #: port/frontend/shell/settings.cpp:3925
 msgid "Downloading EmulationStation. Choose it as the Layout once it's in."
-msgstr "Scaricamento di EmulationStation in corso. Sceglilo come Disposizione quando è installato."
+msgstr "Download di EmulationStation in corso. Sceglilo come Disposizione quando è installato."
 
 #: port/frontend/shell/settings.cpp:3936
 msgid "EmulationStation removed. Its scraped data is kept."
@@ -12465,7 +12465,7 @@ msgstr "{0}: spostato in saves-before"
 
 #: port/frontend/shell/settings.cpp:4111
 msgid "Done. Using the system's settings again"
-msgstr "Fatto: di nuovo le impostazioni del suo lato"
+msgstr "Fatto. Si usano di nuovo le impostazioni del sistema"
 
 #: port/frontend/shell/settings.cpp:4344
 msgid "Scan it, or open"
@@ -12581,7 +12581,7 @@ msgstr "Non è stato possibile ottenere né la memoria JIT del tuo HEN né memor
 
 #: port/frontend/shell/setup.cpp:260 port/frontend/shell/shell.cpp:1136 port/libretro/game.cpp:1134 port/main_ps5.cpp:844 port/retro/launch.cpp:39 port/retro/launch.cpp:56
 msgid "This system's emulator is not in this copy of Playtendeux."
-msgstr "L’emulatore di questo lato non è in questa copia di Playtendeux."
+msgstr "L’emulatore di questo sistema non è in questa copia di Playtendeux."
 
 #. {1} is a folder
 #: port/frontend/shell/setup.cpp:261 port/frontend/shell/setup.cpp:302
@@ -12635,7 +12635,7 @@ msgstr "Dove vanno i tuoi giochi Wii U"
 
 #: port/frontend/shell/setup.cpp:309
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too. Install CIA files from Settings > Game files."
-msgstr "Mettili in {0}, oppure scegli una cartella qualsiasi che la PS5 può leggere, come una su un’unità USB. Vengono cercate anche le sottocartelle. I file CIA si installano da Impostazioni > File di gioco, sul lato 3DS."
+msgstr "Mettili in {0}, o scegli una cartella qualsiasi, per esempio su un’unità USB. Vengono controllate anche le sottocartelle. Installa i file CIA da Impostazioni > File di gioco."
 
 #: port/frontend/shell/setup.cpp:311 port/frontend/shell/setup.cpp:327
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too."
@@ -12738,30 +12738,30 @@ msgstr "melonDS fa girare i giochi DS con il proprio BIOS (FreeBIOS) e il propri
 #. the Setup check's row for a DSi's own BIOS, firmware and NAND
 #: port/frontend/shell/setup.cpp:396
 msgid "DSi files"
-msgstr ""
+msgstr "File del DSi"
 
 #: port/frontend/shell/setup.cpp:399
 msgid "Your DSi's files were found: DSi games can start"
-msgstr ""
+msgstr "I file del tuo DSi sono stati trovati: i giochi DSi possono partire"
 
 #. the Setup check's DSi files, none of them there
 #: port/frontend/shell/setup.cpp:402
 msgid "Optional: only DSi games need them"
-msgstr ""
+msgstr "Facoltativi: servono solo ai giochi DSi"
 
 #. the Setup check's DSi files, some of them there: {0} those still missing ("dsi_nand.bin")
 #: port/frontend/shell/setup.cpp:405
 msgid "Still missing: {0}"
-msgstr ""
+msgstr "Manca ancora: {0}"
 
 #: port/frontend/shell/setup.cpp:407
 msgid "Your DSi's own files"
-msgstr ""
+msgstr "I file del tuo DSi"
 
 #. {0} is the folder, {1} the DSi's files' names ("dsi_bios9.bin, dsi_bios7.bin, dsi_firmware.bin, dsi_nand.bin")
 #: port/frontend/shell/setup.cpp:409
 msgid "Games made for the DSi alone play as a DSi, which needs your own DSi's files: put {1} in {0}. DS games don't need them. Playtendeux does not include them."
-msgstr ""
+msgstr "I giochi fatti solo per il DSi si giocano come su un DSi, e servono i file del tuo DSi: metti {1} in {0}. Ai giochi DS non servono. Playtendeux non li include."
 
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
 #: port/frontend/shell/setup.cpp:453
@@ -12774,12 +12774,12 @@ msgstr "{0} manca: serve per i giochi {1}"
 
 #: port/frontend/shell/setup.cpp:455
 msgid "Using the built-in BIOS. {0} is optional"
-msgstr "Uso il BIOS integrato. {0} è facoltativo"
+msgstr "BIOS integrato in uso. {0} è facoltativo"
 
 #. the Setup check's panel for a console's BIOS file
 #: port/frontend/shell/setup.cpp:458
 msgid "The console's own BIOS"
-msgstr "Il BIOS della tua console"
+msgstr "Il BIOS originale della console"
 
 #: port/frontend/shell/setup.cpp:461
 msgid "{0} games need the console's BIOS: put {1} from your own console in {2}. Playtendeux does not include a BIOS."
@@ -12787,7 +12787,7 @@ msgstr "I giochi {0} richiedono il BIOS della console: metti {1} della tua conso
 
 #: port/frontend/shell/setup.cpp:462
 msgid "{0} games run on a built-in BIOS, which most games are fine with. To use the console's own, put {1} in {2}. Playtendeux does not include a BIOS."
-msgstr "I giochi {0} funzionano con un BIOS integrato, che va bene per la maggior parte dei titoli. Per usare quello della tua console, metti {1} in {2}. Playtendeux non include un BIOS."
+msgstr "I giochi {0} funzionano con un BIOS integrato, che va bene per la maggior parte dei titoli. Per usare quello della console, metti {1} in {2}. Playtendeux non include un BIOS."
 
 #: port/frontend/shell/setup.cpp:478
 msgid "prod.keys found"
@@ -12884,11 +12884,11 @@ msgstr "Un’altra copia di Playtendeux"
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
 #: port/frontend/shell/setup.cpp:570
 msgid "In {0}: the home screen may start it instead"
-msgstr "In {0}: la schermata iniziale potrebbe avviare quella copia"
+msgstr "In {0}: la schermata iniziale potrebbe avviare quella copia invece di questa"
 
 #: port/frontend/shell/setup.cpp:571
 msgid "{0} in {1}: the home screen may start it instead"
-msgstr "{0} in {1}: la schermata iniziale potrebbe avviare quella copia"
+msgstr "{0} in {1}: la schermata iniziale potrebbe avviare quella copia invece di questa"
 
 #: port/frontend/shell/setup.cpp:572
 msgid "Why an old version comes back"
@@ -12930,7 +12930,7 @@ msgstr "Metti i tuoi giochi dove vuoi"
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/setup.cpp:596
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is."
-msgstr "Playtendeux cerca nelle tue unità USB e nella memoria estesa, in /data/homebrew e in {0}, in qualsiasi cartella, i giochi di ogni sistema, i file BIOS, le chiavi Switch, il firmware e le chiavi dei dischi Wii U. I giochi si avviano da dove sono. Una cartella scelta in Impostazioni > File di gioco viene usata così com’è."
+msgstr "Playtendeux cerca nelle tue unità USB e nella memoria estesa, in /data/homebrew e in {0}, in qualsiasi cartella, i giochi di ogni sistema, i file BIOS, le chiavi e il firmware Switch e le chiavi dei dischi Wii U. I giochi si avviano da dove sono. Una cartella scelta in Impostazioni > File di gioco viene usata così com’è."
 
 #. what the QR code opens: "Scan it for the Setup check page"
 #: port/frontend/shell/setup.cpp:600 port/frontend/shell/setup.cpp:621
@@ -12999,7 +12999,7 @@ msgstr "I tuoi giochi si possono avviare."
 #. the Setup check: above what needs the player; {0} how many
 #: port/frontend/shell/setup.cpp:796
 msgid "Needs you · {0}"
-msgstr "Serve il tuo intervento · {0}"
+msgstr "Da sistemare · {0}"
 
 #. the Setup check's folded groups: optional checks and ready ones
 #: port/frontend/shell/setup.cpp:811 port/frontend/shell/setup.cpp:873
@@ -13319,7 +13319,7 @@ msgstr "Le cartelle sono tornate come prima"
 #. {0} is a file or folder already where one would be put back
 #: port/frontend/shell/shell.cpp:315
 msgid "The folders could not go back"
-msgstr "Impossibile ripristinare le cartelle"
+msgstr "Impossibile rimettere a posto le cartelle"
 
 #. {0} is a file or folder already where one would be put back
 #: port/frontend/shell/shell.cpp:315
@@ -13328,7 +13328,7 @@ msgstr "Niente è stato spostato: {0} è d’intralcio."
 
 #: port/frontend/shell/shell.cpp:317
 msgid "Everything else is in one folder"
-msgstr "Tutto il resto sta in un’unica cartella"
+msgstr "Tutto il resto è in un’unica cartella"
 
 #. {0} is the data folder, /data/playtendeux
 #: port/frontend/shell/shell.cpp:319
@@ -13389,17 +13389,17 @@ msgstr "Cemu si sta ancora avviando"
 
 #: port/frontend/shell/shell.cpp:1492
 msgid "This game crashed twice in a row"
-msgstr ""
+msgstr "Questo gioco si è bloccato due volte di seguito"
 
 #. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 #: port/frontend/shell/shell.cpp:1494
 msgid "Start without mods, cheats or changed settings"
-msgstr ""
+msgstr "Avvia senza mod, trucchi o impostazioni modificate"
 
 #. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 #: port/frontend/shell/shell.cpp:1494
 msgid "Start as usual"
-msgstr ""
+msgstr "Avvia come al solito"
 
 #: port/frontend/shell/shell.cpp:1506
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
@@ -13789,7 +13789,7 @@ msgstr "Un look ReShade sopra l’immagine del gioco, uno di Eden o uno tuo. Val
 
 #: port/frontend/shell/switch_extras.cpp:106
 msgid "Default uses the system's look; Off uses none. Put your own .fxp looks in the game's reshade folder or in user/post_presets."
-msgstr "Predefinito è il look del lato, Disattivo nessuno, per questo gioco. I tuoi look sono file .fxp nella cartella reshade del gioco o in user/post_presets di Eden."
+msgstr "Predefinito usa l’aspetto del sistema; Disattivo non ne usa. Metti i tuoi aspetti .fxp nella cartella reshade del gioco o in user/post_presets."
 
 #: port/frontend/shell/switch_extras.cpp:111
 msgid "No players yet"
@@ -13909,7 +13909,7 @@ msgstr "Quattro tonalità di verde a pile AA, e Tetris in due via cavo."
 
 #: port/frontend/shell/timeline.cpp:118
 msgid "Mode 7, and chips in the cartridges that drew in 3D."
-msgstr "Il Mode 7, e le chip nelle cartucce che disegnavano in 3D."
+msgstr "Il Mode 7, e i chip nelle cartucce che disegnavano in 3D."
 
 #: port/frontend/shell/timeline.cpp:119
 msgid "Game Boy games on the TV, with colours and borders."
@@ -13949,7 +13949,7 @@ msgstr "Le cartucce più piccole, con vibrazione e sensore di scuotimento."
 
 #: port/frontend/shell/timeline.cpp:128
 msgid "The N64 inside a controller, for China, its games on a card."
-msgstr "Il N64 dentro un controller, per la Cina, i giochi su scheda."
+msgstr "L’N64 dentro un controller, per la Cina, i giochi su scheda."
 
 #: port/frontend/shell/timeline.cpp:129
 msgid "Two screens, the lower one touched with a stylus."
@@ -14003,11 +14003,11 @@ msgstr "Mondi in poligoni, la levetta analogica e la vibrazione."
 
 #: port/frontend/shell/timeline.cpp:149
 msgid "Discs and pockets"
-msgstr "Dischi e tasche"
+msgstr "Dischi e portatili"
 
 #: port/frontend/shell/timeline.cpp:149
 msgid "Small discs at home, a 32-bit Game Boy on the go."
-msgstr "Piccoli dischi a casa, un Game Boy a 32 bit in giro."
+msgstr "Piccoli dischi a casa, un Game Boy a 32 bit sempre con te."
 
 #: port/frontend/shell/timeline.cpp:150
 msgid "Games played by pointing, swinging and touching."
@@ -14042,7 +14042,7 @@ msgstr[1] "{0} console"
 
 #: port/frontend/shell/timeline.cpp:613
 msgid "Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."
-msgstr "I giochi di ogni console su un ripiano, dal più vecchio al più recente, ognuno come il disco, la scheda o la cartuccia su cui è uscito."
+msgstr "I giochi di tutte le console su un unico ripiano, dal più vecchio al più recente, ognuno con il disco, la scheda o la cartuccia su cui è uscito."
 
 #: port/frontend/shell/timeline.cpp:1139
 msgid "{0} of your games"
@@ -14090,11 +14090,11 @@ msgstr "Anni o dettagli"
 
 #: port/frontend/shell/welcome.cpp:63
 msgid "For every system: A on Circle as on Nintendo consoles, or on Cross."
-msgstr "Su ogni lato: A su Cerchio, come sulle console Nintendo, o su Croce."
+msgstr "Per tutti i sistemi: A su Cerchio come sulle console Nintendo, o su Croce."
 
 #: port/frontend/shell/welcome.cpp:64
 msgid "A on Circle and B on Cross as on Nintendo consoles, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. You can change it later in each system's Controls."
-msgstr "A su Cerchio e B su Croce, dove li hanno la Wii U, il 3DS e il DS, oppure A su Croce e B su Cerchio, come confermano i giochi PlayStation. X e Y si scambiano di conseguenza. I Comandi di ogni lato, e ogni giocatore Wii U, possono cambiarlo dopo."
+msgstr "A su Cerchio e B su Croce come sulle console Nintendo, o A su Croce e B su Cerchio come su PlayStation. X e Y si scambiano di conseguenza. Puoi cambiarlo dopo nei Comandi di ogni sistema."
 
 #: port/frontend/shell/welcome.cpp:78
 msgid "For Wii U player 1: touch the GamePad screen, or press a button."
@@ -14102,7 +14102,7 @@ msgstr "Del giocatore 1 Wii U: un tocco dello schermo del GamePad o un tasto."
 
 #: port/frontend/shell/welcome.cpp:79
 msgid "What a touchpad click does for Wii U player 1: touch the GamePad screen, or press the button set for Touchpad click (- (Select) if none). Automatic: a touch with the GamePad, a button with other controllers. Other players: Settings > Controls for the Wii U."
-msgstr "Cosa fa un clic sul touch pad per il giocatore 1 Wii U: un tocco dello schermo del GamePad, o il tasto assegnato a Clic sul touch pad in Tasti (- (Select) se non ce n’è uno). Automatica: un tocco con il GamePad, un tasto con gli altri controller. Per ogni giocatore: Impostazioni > Comandi sul lato Wii U."
+msgstr "Cosa fa un clic sul touch pad per il giocatore 1 della Wii U: toccare lo schermo del GamePad, o premere il pulsante scelto per Clic sul touch pad (- (Select) se non ce n’è uno). Automatica: un tocco con il GamePad, un pulsante con altri controller. Altri giocatori: Impostazioni > Comandi della Wii U."
 
 #: port/frontend/shell/welcome.cpp:89
 msgid "Everything here is in Settings too."
@@ -14110,7 +14110,7 @@ msgstr "Tutto questo è anche nelle impostazioni."
 
 #: port/frontend/shell/welcome.cpp:90
 msgid "Continue. You don't have to choose now: everything here is also in Settings."
-msgstr "Continua. Qui non serve scegliere nulla ora: ogni riga di questa pagina è anche nelle impostazioni, sul suo lato."
+msgstr "Continua. Non devi scegliere adesso: tutto ciò che è qui si trova anche in Impostazioni."
 
 #: port/frontend/shell/welcome.cpp:178 port/frontend/shell/whatsnew.cpp:96
 msgid "Playtendeux {0}"
@@ -14136,7 +14136,7 @@ msgstr "Orbit e la Linea del tempo"
 #. What's new in 6.0: the Library's two new ways to browse
 #: port/frontend/shell/whatsnew.cpp:29
 msgid "Turn a dial to pick a console, or see every console's games on one shelf."
-msgstr "Gira una ghiera per scegliere una console, o vedi i giochi di tutte le console su un ripiano."
+msgstr "Gira una ghiera per scegliere una console, o vedi i giochi di tutte le console su un unico ripiano."
 
 #. What's new in 6.0: how many consoles the app plays now
 #: port/frontend/shell/whatsnew.cpp:31
@@ -14191,7 +14191,7 @@ msgstr "Raggruppa i giochi a modo tuo, e trovali dai filtri della Libreria."
 #. What's new in 6.0: the menu over a game, redesigned, with button mapping in every emulator
 #: port/frontend/shell/whatsnew.cpp:43
 msgid "A new in-game menu"
-msgstr "Un nuovo menu in gioco"
+msgstr "Un nuovo menu di gioco"
 
 #. What's new in 6.0: the menu over a game, redesigned, with button mapping in every emulator
 #: port/frontend/shell/whatsnew.cpp:43
@@ -14206,7 +14206,7 @@ msgstr "Suoni più calmi"
 #. What's new in 6.0: the launcher's music and sounds, quieter
 #: port/frontend/shell/whatsnew.cpp:45
 msgid "New, quieter music and soft menu sounds."
-msgstr "Musiche nuove e più silenziose, e suoni dei menu delicati."
+msgstr "Musiche nuove e più tranquille, e suoni dei menu delicati."
 
 #. the heading of the screen a new version opens on, once: what it brings
 #: port/frontend/shell/whatsnew.cpp:101
@@ -14276,12 +14276,12 @@ msgstr "Il launcher non si è avviato: {0}. Il log di avvio in {1}/logs ha più 
 #. why a DSi game did not start: {0} is a folder, {1} the files missing from it ("dsi_bios7.bin, dsi_nand.bin")
 #: port/melonds/core.cpp:404
 msgid "This DSi game needs files from your own DSi in {0}. Missing: {1}"
-msgstr ""
+msgstr "Questo gioco DSi ha bisogno di file del tuo DSi in {0}. Manca: {1}"
 
 #. why a DSi game did not start: {0} is one of the DSi's files (dsi_nand.bin), {1} the folder it is in
 #: port/melonds/core.cpp:411
 msgid "This DSi game could not use {0} in {1}. Dump it from your DSi again."
-msgstr ""
+msgstr "Questo gioco DSi non ha potuto usare {0} in {1}. Estrailo di nuovo dal tuo DSi."
 
 #. a notification as a DS game stops because the PS5's GPU stopped drawing its screens
 #: port/melonds/core.cpp:995
@@ -14305,7 +14305,7 @@ msgstr "Non è un gioco DS che melonDS può leggere."
 #. why a DSi game did not start: it is DSiWare, a download, where one from a cartridge plays
 #: port/melonds/core.cpp:1107
 msgid "This is DSiWare, a downloaded DSi game. Only DSi games from a cartridge play."
-msgstr ""
+msgstr "Questo è DSiWare, un gioco DSi scaricato. Funzionano solo i giochi DSi su cartuccia."
 
 #: port/melonds/core.cpp:1160
 msgid "The Slot-2 GBA cartridge could not be read, so the game starts without it."
@@ -14362,7 +14362,7 @@ msgstr "Impossibile avviare l’emulatore."
 
 #: port/retro/launch.cpp:50
 msgid "This game has moved, or this system can't start it."
-msgstr "Questo gioco non è più dov’era, o non è uno che questo lato può avviare."
+msgstr "Questo gioco è stato spostato, o questo sistema non può avviarlo."
 
 #: port/retro/launch.cpp:60 port/retro/porpoise_core.cpp:50
 msgid "This game's folder or name can't be used. Move or rename it."
@@ -14370,7 +14370,7 @@ msgstr "La cartella o il nome di questo gioco non possono essere passati al suo 
 
 #: port/retro/library.cpp:318
 msgid "This system can't start this game."
-msgstr "Questo non è un gioco che questo lato può avviare."
+msgstr "Questo sistema non può avviare questo gioco."
 
 #: port/retro/library.cpp:324
 msgid "This disc is not a {0} game, or it cannot be read."
@@ -14382,7 +14382,7 @@ msgstr "Il file di questo gioco è danneggiato o incompleto: la sua intestazione
 
 #: port/retro/library.cpp:328
 msgid "This game is too large for this system's emulator."
-msgstr "Questo gioco è più grande di quanto l’emulatore di questo lato possa caricare."
+msgstr "Questo gioco è troppo grande per l’emulatore di questo sistema."
 
 #: port/retro/library.cpp:341 port/retro/library.cpp:374 port/retro/library.cpp:379
 msgid "This {0} archive is damaged or too large."
@@ -14395,7 +14395,7 @@ msgstr "I giochi 64DD richiedono il suo BIOS, 64DD_IPL.bin, in {0}."
 
 #: port/retro/library.cpp:368
 msgid "This emulator can't read this kind of file. Choose the other emulator in this system's Settings."
-msgstr "Il primo emulatore di questo lato non legge questo tipo di file: l’altro, scelto nelle sue impostazioni, sì."
+msgstr "Questo emulatore non può leggere questo tipo di file. Scegli l’altro emulatore nelle Impostazioni di questo sistema."
 
 #: port/retro/library.cpp:397
 msgid "Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}."

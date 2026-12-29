@@ -11,6 +11,18 @@ msgstr ""
 msgid "RetroAchievements did not answer. Is the PS5 online?"
 msgstr "RetroAchievements no responde. ¿La PS5 está conectada a internet?"
 
+#. the row that shows what the controller sends: the button held now, or a dash
+#: port/app/buttons_menu.h:156 port/frontend/shell/porpoise_rows.cpp:940 port/frontend/shell/porpoise_rows.cpp:1019
+#, menu
+msgid "Controller test"
+msgstr "Prueba del control"
+
+#. the Controller test row's help: Cross starts the test, during which the D-pad and sticks no longer move through the menu
+#: port/app/buttons_menu.h:159
+#, menu
+msgid "Press any button, trigger or stick direction to see it here and on the controller. The test ends 3 seconds after the last one."
+msgstr "Pulsa cualquier botón, gatillo o dirección del stick para verlo aquí y en el control. La prueba termina 3 segundos después del último pulsado."
+
 #. why a game on a network share could not be copied to the PS5 to start
 #: port/app/game_archives.cpp:1176
 msgid "The game could not be read from the network share. Check that the computer or NAS is on, then try again."
@@ -112,6 +124,22 @@ msgstr "Un control remoto Wii real tiene sus propios botones, puntero, movimient
 msgid "Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm."
 msgstr "Los botones, la vibración, el movimiento y las zonas muertas por defecto de este control. Se mantiene para confirmar."
 
+#. the Buttons page's row that plugs a special controller in, for this game: Auto, Standard, the Zapper...
+#: port/app/ingame3ds.cpp:886 port/frontend/shell/porpoise_rows.cpp:353
+#, menu
+msgid "Controller"
+msgstr "Control"
+
+#: port/app/ingame3ds.cpp:887
+#, menu
+msgid "The controller plugged into the console for this game. Auto picks the one the game was made for, such as the Zapper for Duck Hunt."
+msgstr "El control conectado a la consola para este juego. Automático elige aquel para el que se hizo el juego, como el Zapper en Duck Hunt."
+
+#: port/app/ingame3ds.cpp:891
+#, menu
+msgid "What the DualSense does for the controller plugged in."
+msgstr "Lo que hace el DualSense en lugar del control conectado."
+
 #. the decimal separator, as in 0.4 (a comma in many languages)
 #: port/app/lang.cpp:441
 #, menu
@@ -130,6 +158,38 @@ msgstr "{0} en el navegador de un celular o una tableta, con control táctil: es
 msgid "A phone or tablet on the PS5's network. Sound stays on the PS5."
 msgstr "Un celular o una tableta en la red de la PS5. El sonido se queda en la PS5."
 
+#: port/app/side_menu.h:882
+#, menu
+msgid "Your controller"
+msgstr "Tu control"
+
+#. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
+#. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
+#: port/eden/ingame.cpp:103 port/frontend/shell/settings.cpp:138
+#, menu
+msgid "Pro Controller"
+msgstr "Control Pro"
+
+#: port/eden/ingame.cpp:617
+#, menu
+msgid "Docked or handheld, controller type, vibration and stick deadzone."
+msgstr "En la base o portátil, el control que ve el juego, la vibración y la zona muerta de los joysticks."
+
+#: port/eden/ingame.cpp:620 port/frontend/shell/settings.cpp:1161
+#, menu
+msgid "Controller type"
+msgstr "Tipo de control"
+
+#: port/eden/ingame.cpp:621
+#, menu
+msgid "The controller the game sees. Automatic is a Pro Controller. Handheld needs Handheld mode and is player 1 only. With a Left or Right Joy-Con, player 2 gets the other one. Some games ask you to press a button to confirm."
+msgstr "Lo que el juego ve en tus manos. Automático es un Control Pro; Portátil necesita el modo portátil y es solo del jugador 1. Algunos juegos te piden pulsar un botón para aceptar el nuevo. Con el Joy-Con izquierdo o derecho, el jugador 2 recibe el otro."
+
+#: port/eden/ingame.cpp:634
+#, menu
+msgid "Left and Right choose an amiibo. Cross scans it when the game asks; press again to remove it."
+msgstr "Izquierda y Derecha eligen un volcado de amiibo; Cruz lo acerca al control cuando el juego pide uno, y otra vez lo retira."
+
 #. a Switch game did not start because the keys could not decrypt it; {0} is Eden's game files folder, which has keys/ in it
 #: port/eden/launch.cpp:403
 msgid "Your keys can't decrypt this game. Dump prod.keys again from your Switch into {0}/keys, and check that the game file isn't damaged."
@@ -140,6 +200,47 @@ msgstr "Tus claves no pudieron descifrar este juego: a prod.keys en {0}/keys le 
 #: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:434 port/frontend/shell/shell.cpp:2813 port/frontend/shell/shell.cpp:2833 port/frontend/shell/shell.cpp:2859 port/frontend/shell/whatsnew.cpp:41
 msgid "Collections"
 msgstr "Colecciones"
+
+#: port/frontend/shell/emulator_options.cpp:153
+msgid "3DS as the controller"
+msgstr "La 3DS como control"
+
+#: port/frontend/shell/emulator_options.cpp:200
+msgid "Controller profile notices"
+msgstr "Avisos de perfiles de control"
+
+#: port/frontend/shell/emulator_options.cpp:200
+msgid "A notice as each controller profile loads."
+msgstr "Un aviso al cargar cada perfil de control."
+
+#: port/frontend/shell/emulator_options.cpp:202
+msgid "A notice when a controller's battery runs low."
+msgstr "Un aviso cuando le queda poca batería a un control."
+
+#: port/frontend/shell/emulator_options.cpp:265
+msgid "Videos at their own frame rate"
+msgstr "Videos a su propia velocidad de fotogramas"
+
+#: port/frontend/shell/emulator_options.cpp:265
+msgid "A game's videos play at their own frame rate, not the game's."
+msgstr "Los videos de un juego se reproducen a su propia velocidad de fotogramas, no a la del juego."
+
+#: port/frontend/shell/emulator_options.cpp:342
+msgid "How strongly controllers vibrate, of what a game asks for."
+msgstr "Con qué fuerza vibran los controles, respecto a lo que pide el juego."
+
+#: port/frontend/shell/firststart.cpp:676
+msgid "Where A is on a Nintendo controller: on the right."
+msgstr "Donde está la A en un control de Nintendo: a la derecha."
+
+#: port/frontend/shell/firststart.cpp:1045
+msgid "Scan it for how, on your phone."
+msgstr "Escanea el código con tu celular para ver cómo."
+
+#. in the Game hub, beside a QR code to a game's manual on Nintendo's site
+#: port/frontend/shell/hub.cpp:320
+msgid "Scan it with your phone to read the manual on Nintendo's site."
+msgstr "Escanea el código con tu celular para leer el manual en la web de Nintendo."
 
 #: port/frontend/shell/library.cpp:171
 msgid "Loading settings, graphic packs and controllers, then looking for your games."
@@ -217,6 +318,10 @@ msgstr "{0}: aún no se ha encontrado ninguno. Conecta una DolphinBar en el modo
 msgid "Use DualSense motion."
 msgstr "El movimiento del DualSense como el del control."
 
+#: port/frontend/shell/pages.cpp:622 port/frontend/shell/settings.cpp:1077
+msgid "Use the controller's motion."
+msgstr "Usa el movimiento del control."
+
 #: port/frontend/shell/pages.cpp:624
 msgid "The {0} has no motion sensors. For motion, choose the GamePad or a Wii Remote."
 msgstr "El {0} no tiene sensores de movimiento. Para el movimiento, elige el GamePad o un Control remoto Wii."
@@ -224,6 +329,273 @@ msgstr "El {0} no tiene sensores de movimiento. Para el movimiento, elige el Gam
 #: port/frontend/shell/pages.cpp:641
 msgid "The Wii Remote's buttons are under Buttons."
 msgstr "Los botones del Control remoto Wii están en Botones."
+
+#. Settings > Controls > Buttons: the row that opens the list of every button and the DualSense button on it
+#: port/frontend/shell/pages.cpp:657 port/frontend/shell/settings.cpp:1045 port/frontend/shell/settings.cpp:1098 port/frontend/shell/settings.cpp:1099
+msgid "Choose the controller button for each button."
+msgstr "Elige el botón del control para cada botón."
+
+#: port/frontend/shell/pages.cpp:866
+msgid "Cleared. No controller button is set for it."
+msgstr "Borrado. No hay ningún botón del control asignado a esa función."
+
+#: port/frontend/shell/pages.cpp:951
+msgid "The controller button for each {0} button"
+msgstr "El botón del control para cada botón de {0}"
+
+#. {0} is a button of the Wii U's or the 3DS's controller
+#: port/frontend/shell/pages.cpp:993
+msgid "Press the controller button, trigger or stick direction for {0} now."
+msgstr "Pulsa ahora el botón, el gatillo o la dirección del stick del control para {0}."
+
+#: port/frontend/shell/pages.cpp:994
+msgid "Press the controller button or trigger for {0} now."
+msgstr "Pulsa ahora el botón o el gatillo del control para {0}."
+
+#: port/frontend/shell/pages.cpp:1005 port/frontend/shell/pages.cpp:1006
+msgid ""
+"Cross chooses what this controller button does. If another button already did that, the two swap.\n"
+"Square makes it do nothing."
+msgstr ""
+"Cruz elige qué hace este botón del control. Si otro botón ya lo hacía, los dos se intercambian.\n"
+"Cuadrado hace que no haga nada."
+
+#. a Switch button's mapping: each is on a DualSense button (the touchpad's click too), never on none
+#: port/frontend/shell/pages.cpp:1009
+msgid ""
+"Press Cross, then a controller button or touchpad click to use for this. If another button had it, the two swap.\n"
+"Square restores the default."
+msgstr ""
+"Pulsa Cruz y después un botón del control o una pulsación del panel táctil para asignárselo. Si otro botón lo tenía, los dos se intercambian.\n"
+"Cuadrado restaura el predeterminado."
+
+#: port/frontend/shell/pages.cpp:1010
+msgid ""
+"Press Cross, then a controller button, trigger or stick direction to use for this. If another button had it, the two swap.\n"
+"Square clears it."
+msgstr ""
+"Pulsa Cruz y después un botón del control, un gatillo o la dirección del stick para asignárselo. Si otro botón lo tenía, los dos se intercambian.\n"
+"Cuadrado lo borra."
+
+#: port/frontend/shell/porpoise_rows.cpp:83 port/frontend/shell/porpoise_rows.cpp:1184
+msgid "GBA video"
+msgstr "Video de GBA"
+
+#: port/frontend/shell/porpoise_rows.cpp:93
+msgid "The pointer's reach, your grip, motion and real Wii Remotes."
+msgstr "El alcance del puntero, tu agarre, el movimiento y los controles remotos Wii reales."
+
+#: port/frontend/shell/porpoise_rows.cpp:145
+msgid "Fixed 120 Hz: at 1440p or 4K on a 120 Hz TV, games run at 120 Hz and frame generation shows a 60 fps game at 120. VRR (beta): each frame shows the moment it is ready, with no judder when a game slows down; turn on VRR and Apply to Unsupported Games in the PS5's Screen and Video settings."
+msgstr "120 Hz fijos: a 1440p o 4K en una TV de 120 Hz, los juegos van a 120 Hz y la generación de fotogramas muestra un juego de 60 fotogramas por segundo a 120. VRR (beta): cada fotograma se muestra en cuanto está listo, sin tirones cuando un juego va lento; activa VRR, también para los juegos no compatibles, en los ajustes de Pantalla y video de la PS5."
+
+#: port/frontend/shell/porpoise_rows.cpp:159
+msgid "Records drawing on a separate thread. Can speed up demanding games. Turn it off if a game crashes or looks wrong. Applies next time a game starts."
+msgstr "El driver gráfico graba las órdenes de dibujo de Dolphin en un hilo propio, así que el hilo de video de Dolphin pasa menos tiempo en el driver. Puede acelerar juegos exigentes. Desactívalo si un juego se cuelga o se ve mal. Se aplica la próxima vez que se inicie un juego."
+
+#: port/frontend/shell/porpoise_rows.cpp:203 port/frontend/shell/porpoise_rows.cpp:215 port/frontend/shell/porpoise_rows.cpp:227 port/frontend/shell/porpoise_rows.cpp:239
+msgid "What's plugged into this controller port."
+msgstr "Qué hay en este puerto de control de GameCube."
+
+#: port/frontend/shell/porpoise_rows.cpp:204 port/frontend/shell/porpoise_rows.cpp:216 port/frontend/shell/porpoise_rows.cpp:228 port/frontend/shell/porpoise_rows.cpp:240
+msgid "What's plugged into this controller port. GBA (Integrated) is a Game Boy Advance on the link cable, for games like Four Swords Adventures. It needs the GBA BIOS at /data/porpoise/saves/User/GBA/gba_bios.bin. Best set per game."
+msgstr "Qué hay en este puerto de control de GameCube. GBA (integrada) es una Game Boy Advance en el cable Link, para el Tingle Tuner de Wind Waker y Four Swords Adventures. Necesita la BIOS de GBA como /data/porpoise/saves/User/GBA/gba_bios.bin. Mejor ajustarlo para un solo juego."
+
+#: port/frontend/shell/porpoise_rows.cpp:205 port/frontend/shell/porpoise_rows.cpp:217 port/frontend/shell/porpoise_rows.cpp:229 port/frontend/shell/porpoise_rows.cpp:241 port/frontend/shell/porpoise_rows.cpp:1232
+msgid "GameCube Controller"
+msgstr "Control de GameCube"
+
+#: port/frontend/shell/porpoise_rows.cpp:207 port/frontend/shell/porpoise_rows.cpp:219 port/frontend/shell/porpoise_rows.cpp:231 port/frontend/shell/porpoise_rows.cpp:243
+msgid "A player: they play it while holding their GBA button, with its sound on their controller. Its own controller: the controller in this port is the GBA, no button needed. Nobody: only from the web page."
+msgstr "Un jugador la usa mientras mantiene su botón de GBA, con su sonido en su control y su pantalla a su disposición. Su propio control: el control de este puerto es la GBA, sin mantener ningún botón (Four Swords Adventures). Nadie: solo la página en un navegador."
+
+#: port/frontend/shell/porpoise_rows.cpp:208 port/frontend/shell/porpoise_rows.cpp:220 port/frontend/shell/porpoise_rows.cpp:232 port/frontend/shell/porpoise_rows.cpp:244 port/frontend/shell/porpoise_rows.cpp:1223
+msgid "Its own controller"
+msgstr "Su propio control"
+
+#: port/frontend/shell/porpoise_rows.cpp:209 port/frontend/shell/porpoise_rows.cpp:221 port/frontend/shell/porpoise_rows.cpp:233 port/frontend/shell/porpoise_rows.cpp:245
+msgid "Whose controller is in this port."
+msgstr "De quién es el control de este puerto."
+
+#: port/frontend/shell/porpoise_rows.cpp:255
+msgid "PlayStation: Cross is A and Circle is B. GameCube: Circle is A and Cross is B. My layouts are the ones you make on the Buttons page. For GameCube games and Wii games played with a GameCube controller."
+msgstr "PlayStation: Cruz es A y Círculo es B. GameCube: Círculo es A y Cruz es B. Mis distribuciones son las tuyas, hechas en la página Botones. Para juegos de GameCube y juegos de Wii jugados con el control de GameCube."
+
+#: port/frontend/shell/porpoise_rows.cpp:257
+msgid "Controller rumble."
+msgstr "La vibración del control, como la pide el juego."
+
+#: port/frontend/shell/porpoise_rows.cpp:259 port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
+msgid "Wii controller"
+msgstr "Control remoto Wii"
+
+#: port/frontend/shell/porpoise_rows.cpp:260
+msgid "Remote and Nunchuk: Nunchuk on the left stick, L1 and L2. Remote: point at the TV, with motion. Held sideways: like an NES pad, tilt to steer. Two DualSenses (alpha): the second is the Nunchuk. GameCube controller: for Wii games that support one. Each other DualSense is another player's Wii Remote."
+msgstr "Control y Nunchuk: el Nunchuk en el joystick izquierdo, L1 y L2. Control: sujeto apuntando al televisor, con su movimiento. En horizontal: como un control de NES, inclinado para girar. Dos DualSense (alfa): el segundo es el Nunchuk. Control de GameCube: para los juegos de Wii que lo admiten. Cada DualSense más es el propio control remoto Wii de otro jugador."
+
+#: port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
+msgid "Remote and Nunchuk"
+msgstr "Control y Nunchuk"
+
+#: port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
+msgid "Remote"
+msgstr "Control"
+
+#: port/frontend/shell/porpoise_rows.cpp:261 port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
+msgid "Remote held sideways"
+msgstr "Control en horizontal"
+
+#: port/frontend/shell/porpoise_rows.cpp:262 port/frontend/shell/porpoise_rows.cpp:320 port/frontend/shell/porpoise_rows.cpp:325 port/frontend/shell/porpoise_rows.cpp:330
+msgid "GameCube controller"
+msgstr "Control de GameCube"
+
+#: port/frontend/shell/porpoise_rows.cpp:264
+msgid "What moves the Wii Remote's pointer."
+msgstr "Qué mueve el puntero del control remoto Wii."
+
+#: port/frontend/shell/porpoise_rows.cpp:265
+msgid "Gyro: point the controller at the screen, and hold R1 a moment to centre it. Touchpad: slide a finger on it. Right stick: push it."
+msgstr "Giroscopio: apunta el control a la pantalla y mantén R1 un momento para centrarlo. Panel táctil: desliza un dedo por él. Joystick derecho: empújalo."
+
+#: port/frontend/shell/porpoise_rows.cpp:268
+msgid "The GameCube port your controller is in, for the few games that want another."
+msgstr "El puerto de GameCube donde está tu control, para los pocos juegos que piden otro."
+
+#: port/frontend/shell/porpoise_rows.cpp:269
+msgid "The GameCube port your controller is in. A few games briefly need it in another port."
+msgstr "El puerto de control de GameCube donde está tu control. Para los pocos juegos que lo quieren en otro puerto por un momento (Metal Gear Solid: The Twin Snakes)."
+
+#: port/frontend/shell/porpoise_rows.cpp:289 port/frontend/shell/porpoise_rows.cpp:291 port/frontend/shell/porpoise_rows.cpp:293 port/frontend/shell/porpoise_rows.cpp:295
+msgid "The colour of this player's light bar."
+msgstr "El color de la barra de luz de este jugador, para que todos sepan cuál es su control."
+
+#: port/frontend/shell/porpoise_rows.cpp:297
+msgid "Wii Remotes"
+msgstr "Controles remotos Wii"
+
+#: port/frontend/shell/porpoise_rows.cpp:297
+msgid "Use your DualSense, or real Remotes through a Mayflash DolphinBar."
+msgstr "Tu DualSense como control remoto Wii, o controles reales mediante una Mayflash DolphinBar."
+
+#: port/frontend/shell/porpoise_rows.cpp:298
+msgid "DualSense: your controller is the Wii Remote. Real Wii Remotes: up to four through a Mayflash DolphinBar (mode 4) in a USB port, with their own attachments, pointer and motion. Applies when the game starts."
+msgstr "DualSense: tu control hace de control remoto Wii. Controles remotos Wii reales: hasta cuatro mediante una Mayflash DolphinBar (modo 4) en un puerto USB, con sus propios accesorios, puntero y movimiento. Se aplica cuando empieza el juego o cuando esto cambia."
+
+#: port/frontend/shell/porpoise_rows.cpp:299
+msgid "Real Wii Remotes (DolphinBar)"
+msgstr "Controles remotos Wii reales (DolphinBar)"
+
+#: port/frontend/shell/porpoise_rows.cpp:300
+msgid "Which buttons the Wii controllers use."
+msgstr "Qué botones usan los controles remotos Wii."
+
+#: port/frontend/shell/porpoise_rows.cpp:302
+msgid "How far you turn the controller to reach the screen's edge."
+msgstr "Cuánto giras el control para llegar al borde de la pantalla."
+
+#: port/frontend/shell/porpoise_rows.cpp:308
+msgid "Tilt, swing and point with the DualSense."
+msgstr "El movimiento del DualSense es el del control remoto Wii: inclinar, balancear y apuntar."
+
+#: port/frontend/shell/porpoise_rows.cpp:310
+msgid "A quick flick of the controller shakes the Remote."
+msgstr "Un movimiento rápido del control agita el control remoto Wii."
+
+#: port/frontend/shell/porpoise_rows.cpp:312
+msgid "Adds MotionPlus using the gyroscope. Automatic: for games that need it."
+msgstr "Un MotionPlus en el control, manejado por el giroscopio. Automático: para los juegos que lo necesitan."
+
+#: port/frontend/shell/porpoise_rows.cpp:314
+msgid "Shows the Wii Remote's setup when a game starts."
+msgstr "Muestra la configuración del control remoto Wii cuando empieza un juego."
+
+#: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
+msgid "Move and Navigation controller"
+msgstr "Move y control de navegación"
+
+#: port/frontend/shell/porpoise_rows.cpp:333
+msgid "Real Wii Remote speakers"
+msgstr "Altavoces de Controles remotos Wii reales"
+
+#: port/frontend/shell/porpoise_rows.cpp:333
+msgid "Sound from the speakers of real Wii Remotes. Off: none is sent to them."
+msgstr "Sonido por los altavoces de Controles remotos Wii reales. Desactivado: no se les envía ninguno."
+
+#: port/frontend/shell/porpoise_rows.cpp:335
+msgid "Your PlayStation Move is player 1's Wii Remote, and the DualSense its Nunchuk."
+msgstr "Tu PlayStation Move es el Control remoto Wii del jugador 1, y el DualSense su Nunchuk."
+
+#: port/frontend/shell/porpoise_rows.cpp:340
+msgid "Navigation controller as the Nunchuk"
+msgstr "Control de navegación como Nunchuk"
+
+#: port/frontend/shell/porpoise_rows.cpp:340
+msgid "With the Move: a Navigation controller is the Nunchuk (alpha)."
+msgstr "Con el Move: un control de navegación es el Nunchuk (alfa)."
+
+#: port/frontend/shell/porpoise_rows.cpp:352
+msgid "Wii Remote speaker"
+msgstr "Altavoz del control remoto Wii"
+
+#: port/frontend/shell/porpoise_rows.cpp:352
+msgid "The Remote's sounds: from the TV, or from each player's controller."
+msgstr "Los sonidos propios del control: en el sonido del televisor o desde el control de cada jugador."
+
+#: port/frontend/shell/porpoise_rows.cpp:426
+msgid "GBA buttons on the controller"
+msgstr "La GBA en el control"
+
+#: port/frontend/shell/porpoise_rows.cpp:426
+msgid "Hold the GBA button and player 1's controller plays the GBA."
+msgstr "Mantén pulsado el botón de GBA y el control del jugador 1 controla la GBA."
+
+#: port/frontend/shell/porpoise_rows.cpp:427
+msgid "With a GBA on a port, hold the GBA button and player 1's controller plays the GBA; let go and it is the GameCube's again. Nothing reaches the GameCube game while it is held."
+msgstr "Con una GBA en un puerto, mantén pulsado el botón de GBA y el control del jugador 1 controla la GBA; suéltalo y vuelve a ser el de la GameCube. Nada llega al juego de GameCube mientras lo mantienes."
+
+#: port/frontend/shell/porpoise_rows.cpp:484 port/frontend/shell/porpoise_rows.cpp:488 port/frontend/shell/porpoise_rows.cpp:492 port/frontend/shell/porpoise_rows.cpp:496
+msgid "Its sound, on the TV or its player's controller."
+msgstr "Su sonido, en el televisor o en el control de su jugador."
+
+#: port/frontend/shell/porpoise_rows.cpp:486 port/frontend/shell/porpoise_rows.cpp:490 port/frontend/shell/porpoise_rows.cpp:494 port/frontend/shell/porpoise_rows.cpp:498
+msgid "Sound on the controller"
+msgstr "Sonido en el control"
+
+#: port/frontend/shell/porpoise_rows.cpp:486 port/frontend/shell/porpoise_rows.cpp:490 port/frontend/shell/porpoise_rows.cpp:494 port/frontend/shell/porpoise_rows.cpp:498
+msgid "From its player's controller speaker instead of the TV."
+msgstr "Desde el altavoz del control de su jugador en vez del televisor."
+
+#: port/frontend/shell/porpoise_rows.cpp:1203
+msgid "What's plugged into each controller port, and who plays it."
+msgstr "Qué hay en cada puerto de control de GameCube y quién lo juega."
+
+#: port/frontend/shell/settings.cpp:252
+msgid "The DualSense as the Wii Remote, or as the GameCube controller."
+msgstr "El DualSense como control remoto Wii, o como control de GameCube."
+
+#: port/frontend/shell/settings.cpp:252
+msgid "Your controller as the Wii Remote, or as the GameCube controller."
+msgstr "Tu control como Wii Remote o como control de GameCube."
+
+#: port/frontend/shell/settings.cpp:252
+msgid "The DualSense as the GameCube controller."
+msgstr "El DualSense como control de GameCube."
+
+#: port/frontend/shell/settings.cpp:252
+msgid "Your controller as the GameCube controller."
+msgstr "Tu control como control de GameCube."
+
+#: port/frontend/shell/settings.cpp:288
+msgid "Your controller as the 3DS, and the remote touch screen."
+msgstr "Tu control como 3DS, y la pantalla táctil remota."
+
+#: port/frontend/shell/settings.cpp:289
+msgid "Your controller as the Switch."
+msgstr "Tu control como Switch."
+
+#: port/frontend/shell/settings.cpp:290
+msgid "Your controller as the DS, and the remote touch screen."
+msgstr "Tu control como DS, y la pantalla táctil remota."
 
 #: port/frontend/shell/settings.cpp:597 port/frontend/shell/settings.cpp:1381
 msgid "Games on a computer or a NAS, over SMB or NFS."
@@ -233,23 +605,71 @@ msgstr "Juegos en una computadora o un NAS, por SMB o NFS."
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
 msgstr "Una carpeta compartida por una computadora con Windows, macOS o Linux o por un NAS, leída donde está: agrégala aquí y elige después una carpeta de juegos en ella con el explorador de carpetas, donde cada recurso compartido es una pestaña. Nunca se escribe nada en ella; las partidas guardadas y las instalaciones se quedan en la PS5. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
+#: port/frontend/shell/settings.cpp:608
+msgid "Porpoise's other settings, your button layouts and Wii Remote setup. Circle at the top comes back here."
+msgstr "Los demás ajustes de Porpoise, tus distribuciones de botones y la configuración del control remoto Wii, en sus propios menús. Círculo en lo alto de ellos vuelve aquí."
+
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:836
 msgid "Texture packs in {0}/azahar/load/textures/<title ID>."
 msgstr "Paquetes de texturas en {0}/azahar/load/textures/<ID del título>, como los carga Azahar para computadora."
 
+#: port/frontend/shell/settings.cpp:999
+msgid "Adjusts where touchpad touches land, for games where they're off. 0% and 100% leave it unchanged. Doesn't affect the remote touch screen. Applies to the next game."
+msgstr "Mueve y escala dónde cae el cursor del panel táctil en las pantallas de la DS, para un juego en el que se desvía: 0% y 100% lo dejan como está. La pantalla táctil en el celular no cambia. Se aplica al siguiente juego."
+
+#: port/frontend/shell/settings.cpp:1019
+msgid "Controller rumble, in games and the launcher."
+msgstr "Vibración del control, en juegos y en el lanzador."
+
 #: port/frontend/shell/settings.cpp:1033
 msgid "Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."
-msgstr "Elige un botón del DualSense: mientras lo mantengas pulsado en un juego, se pulsa y se suelta solo unas quince veces por segundo, para los juegos en los que hay que presionar un botón muy rápido. El botón conserva su asignación. Ninguno lo desactiva. Lo tienen todos los jugadores de este lado."
+msgstr "Al mantener pulsado este botón, se pulsa unas 15 veces por segundo, para juegos en los que hay que machacarlo. Ninguno lo desactiva. Se aplica a todos los jugadores."
+
+#: port/frontend/shell/settings.cpp:1043
+msgid "Choose the controller button for each Switch button, or reset to default."
+msgstr "Elige el botón del control para cada botón de Switch, o restablece los valores por defecto."
+
+#: port/frontend/shell/settings.cpp:1046
+msgid "Choose the controller button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click."
+msgstr "Elige el botón del control para cada botón de Switch. Por defecto, A es Círculo y B es Cruz, como en la Switch; + es OPTIONS y - es el clic del panel táctil."
 
 #: port/frontend/shell/settings.cpp:1059
 msgid "Cross sets this player's controller, motion and buttons."
 msgstr "Cruz: el control, el movimiento y los botones de este jugador."
 
+#: port/frontend/shell/settings.cpp:1060
+msgid "Set to a real Wii Remote, but none found. Cross to change it."
+msgstr "Configurado como control remoto Wii real, aún no se ha encontrado ninguno. Cruz para cambiarlo."
+
+#: port/frontend/shell/settings.cpp:1078
+msgid "Use the controller's motion for games that aim or steer by tilting the 3DS."
+msgstr "Usa el movimiento del control en los juegos en los que se apunta o se conduce inclinando la 3DS."
+
+#: port/frontend/shell/settings.cpp:1097
+msgid "Choose the controller button for each button, set a turbo button, or reset to default."
+msgstr "Elige el botón del control para cada botón, define un botón turbo o restablece los valores por defecto."
+
+#: port/frontend/shell/settings.cpp:1100
+msgid "Choose the controller button for each 3DS button. By default A is on Circle and B on Cross as on the 3DS. The circle pad is the left stick, the C-stick the right stick, and the touchpad the touch screen."
+msgstr "Elige el botón del control para cada botón de 3DS. Por defecto, A es Círculo y B es Cruz, como en la 3DS. El botón deslizante es el stick izquierdo, la palanca C el stick derecho y el panel táctil la pantalla táctil."
+
+#: port/frontend/shell/settings.cpp:1101
+msgid "Choose the controller button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."
+msgstr "Elige el botón del control para cada botón de DS. Por defecto, A es Círculo y B es Cruz, como en la DS. El stick izquierdo es una segunda cruceta, el panel táctil es la pantalla táctil y mantener R3 sopla en el micrófono."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "Automatic gives each game the controller it expects, usually a Pro Controller. If a game doesn't work with it, try a Joy-Con pair. Handheld is player 1 only. Also in the in-game menu. With a Left or Right Joy-Con, player 2 gets the other one."
+msgstr "Automático da a cada juego el control que acepta: un Control Pro para la mayoría. Un juego que no funcione con él puede hacerlo con un par de Joy-Con; Portátil es solo del jugador 1, para juegos jugados en la pantalla de la propia consola. También en el menú del juego. Con el Joy-Con izquierdo o derecho, el jugador 2 recibe el otro."
+
 #. Settings > Game files > Network shares, on the Switch side: its emulator cannot read a share itself
 #: port/frontend/shell/settings.cpp:1380
 msgid "Games on a computer or a NAS. Each is copied to the PS5 the first time it starts."
 msgstr "Juegos en una computadora o un NAS. Cada uno se copia a la PS5 la primera vez que se inicia."
+
+#: port/frontend/shell/settings.cpp:1564
+msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
+msgstr "Copia las partidas guardadas de la Wii U (las de todas las cuentas, junto con las cuentas), las partidas guardadas, los datos extra y los estados guardados de la 3DS, las partidas guardadas y los estados guardados de la DS, y las partidas guardadas de Switch con sus perfiles de usuario en Playtendeux-saves, en la primera unidad USB conectada, dentro de una carpeta con la fecha y la hora. Nunca los juegos, así que la copia ocupa poco. Los ajustes van con ellas: los del lanzador, los propios de cada juego y los de los controles."
 
 #: port/frontend/shell/settings.cpp:2039
 msgid ""
@@ -257,9 +677,9 @@ msgid ""
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
 "Applies to every system, and is also in the in-game menu."
 msgstr ""
-"{0} en cualquier navegador de la red de la PS5, ya sea de un celular, una tableta o una computadora, sin instalar nada, y sus toques se envían al juego. Escanea el código que aparece aquí o abre la dirección. Los botones siguen en el DualSense y el sonido se queda en la PS5.\n"
-"Mientras un navegador la muestra, la PS5 copia esa pantalla hasta 30 veces por segundo, así que un juego puede ir algo más lento; sin navegador, no cuesta nada. Cualquier dispositivo de tu red puede abrir la página, así que desactívala en una red compartida.\n"
-"Un solo interruptor para todos los lados (la pantalla del GamePad es la del jugador 1), también en el menú de cada juego (clic en el panel táctil + OPTIONS). A partir de la idea y el prototipo de dolphin78 (#38)."
+"Muestra {0} en un navegador de un celular, tablet o computadora de tu red, con pantalla táctil. Escanea el código o abre la dirección. Los botones y el sonido se quedan en la PS5.\n"
+"Mientras el navegador esté abierto, los juegos pueden ir algo más lentos. Cualquiera en tu red puede abrirlo, así que desactívalo en redes compartidas.\n"
+"Se aplica a todos los sistemas, y también está en el menú del juego."
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
 #: port/frontend/shell/settings.cpp:2042 port/frontend/shell/settings.cpp:2044
@@ -348,6 +768,11 @@ msgstr "Agregar un recurso compartido"
 msgid "Turn on file sharing for a folder on your computer or NAS, then add it here. The PS5 only reads from it. Wired is better than Wi-Fi for Wii U games."
 msgstr "Activa el uso compartido de archivos para una carpeta de tu computadora o NAS y agrégala aquí. La PS5 lee los juegos de ella; nunca escribe en ella. Para los juegos de Wii U, un cable funciona mejor que el wifi."
 
+#. {0} is where the unreadable settings file is kept: /data/playtendeux/ps5cemu.json.broken
+#: port/frontend/shell/shell.cpp:275
+msgid "The settings file ps5cemu.json is damaged, so settings were reset. The old file is kept as {0}; fix it on a computer and put it back as ps5cemu.json if you like."
+msgstr "El archivo de ajustes del lanzador, ps5cemu.json, tiene un error, así que todos los ajustes han vuelto a su valor por defecto. El archivo tal como estaba se guarda como {0}: corrígelo en una computadora y vuelve a ponerlo como ps5cemu.json, o déjalo."
+
 #. the first choice of a game's Collections: a collection named with the keyboard, the game put in it
 #: port/frontend/shell/shell.cpp:2843 port/frontend/shell/shell.cpp:2862
 msgid "New collection"
@@ -358,6 +783,26 @@ msgstr "Nueva colección"
 msgid "Could not save the collection"
 msgstr "No se pudo guardar la colección"
 
+#: port/frontend/shell/timeline.cpp:122
+msgid "The analog stick, the Rumble Pak and four controller ports."
+msgstr "El stick analógico, el Rumble Pak y cuatro puertos de control."
+
+#: port/frontend/shell/timeline.cpp:128
+msgid "The N64 inside a controller, for China, its games on a card."
+msgstr "La N64 dentro de un control, para China, con sus juegos en tarjeta."
+
+#: port/frontend/shell/timeline.cpp:130
+msgid "A remote to point and swing, in every hand."
+msgstr "Un control para apuntar y agitar, en cada mano."
+
+#: port/frontend/shell/timeline.cpp:132
+msgid "A second screen in the controller."
+msgstr "Una segunda pantalla en el control."
+
+#: port/frontend/shell/timeline.cpp:151
+msgid "High definition, and a screen in the controller."
+msgstr "Alta definición, y una pantalla en el control."
+
 #: port/frontend/shell/welcome.cpp:79
 msgid "What a touchpad click does for Wii U player 1: touch the GamePad screen, or press the button set for Touchpad click (- (Select) if none). Automatic: a touch with the GamePad, a button with other controllers. Other players: Settings > Controls for the Wii U."
-msgstr "Qué hace un clic en el panel táctil para el jugador 1 de Wii U: un toque en la pantalla del GamePad, o el botón asignado a Clic en el panel táctil en Botones (- (Select) si no hay ninguno). Automática: un toque con el GamePad y un botón con los demás controles. Para cada jugador: Ajustes > Controles en el lado de Wii U."
+msgstr "Lo que hace un clic en el panel táctil para el jugador 1 de Wii U: tocar la pantalla del GamePad, o pulsar el botón asignado a Clic en el panel táctil (- (Select) si no hay ninguno). Automática: un toque con el GamePad, un botón con otros controles. Otros jugadores: Ajustes > Controles de Wii U."

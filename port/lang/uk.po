@@ -1725,7 +1725,7 @@ msgstr "Налаштування лише для цієї гри"
 #: port/app/ingame.cpp:415 port/app/ingame3ds.cpp:927
 #, menu
 msgid "On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start."
-msgstr "Увімк.: гра має власні налаштування, і зміни тут стосуються лише її. Вимк.: з наступного запуску вона бере налаштування системи."
+msgstr "Увімк.: гра має власні налаштування, і зміни тут стосуються лише її. Вимк.: з наступного запуску вона бере налаштування своєї системи."
 
 #: port/app/ingame.cpp:418 port/app/ingame3ds.cpp:901 port/eden/ingame.cpp:666
 #, menu
@@ -1928,12 +1928,12 @@ msgstr "Хрестик або R2"
 #: port/app/ingame3ds.cpp:239
 #, menu
 msgid "Circle or L2"
-msgstr "Кружок або L2"
+msgstr "Коло або L2"
 
 #: port/app/ingame3ds.cpp:239
 #, menu
 msgid "Tilt or turn the DualSense"
-msgstr "Нахиліть або поверніть DualSense"
+msgstr "Нахилити або повернути DualSense"
 
 #. the 3DS's screen layouts
 #: port/app/ingame3ds.cpp:285 port/frontend/shell/settings.cpp:72
@@ -2492,7 +2492,7 @@ msgstr "Контролер, під’єднаний до консолі для �
 #: port/app/ingame3ds.cpp:891
 #, menu
 msgid "What the DualSense does for the controller plugged in."
-msgstr "Що робить DualSense у ролі під’єднаного контролера."
+msgstr "Що робить DualSense замість під’єднаного контролера."
 
 #. a row that takes how the DualSense is held now as level, for a game played by tilting it
 #: port/app/ingame3ds.cpp:894
@@ -2630,7 +2630,7 @@ msgstr "LCD"
 #: port/app/ingame3ds.h:79
 #, menu
 msgid "LCD draws the fine grid of a handheld's own screen."
-msgstr ""
+msgstr "LCD малює дрібну сітку екрана портативної консолі."
 
 #: port/app/ingame3ds.h:91 port/frontend/shell/settings.cpp:129
 #, menu
@@ -3715,7 +3715,7 @@ msgstr "Емулятора цієї системи ще немає у версі
 
 #: port/desktop/unported.cpp:194 port/desktop/unported.cpp:225 port/desktop/unported.cpp:230 port/desktop/unported.cpp:246 port/switch2/unported.cpp:194 port/switch2/unported.cpp:225 port/switch2/unported.cpp:230 port/switch2/unported.cpp:246
 msgid "The Wii U side is not in this copy of Playtendeux yet."
-msgstr "Сторони Wii U ще немає в цій копії Playtendeux."
+msgstr "Wii U ще немає в цій копії Playtendeux."
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
@@ -3842,7 +3842,7 @@ msgstr "Що гра бачить у ваших руках. Автоматичн�
 #: port/eden/ingame.cpp:623
 #, menu
 msgid "DualSense rumble. Applies to every system, as in Settings > Controls."
-msgstr "Вібрація DualSense, коли гра її просить. Для всіх сторін, як у Налаштування > Керування."
+msgstr "Вібрація DualSense. Діє для всіх систем, як у «Налаштування > Керування»."
 
 #: port/eden/ingame.cpp:625
 #, menu
@@ -4301,107 +4301,107 @@ msgstr "Система"
 #. Settings > Emulator on the 3DS: the › row of Azahar's Custom layout, the screens' places of your own
 #: port/frontend/shell/emulator_options.cpp:62 port/frontend/shell/emulator_options.cpp:111
 msgid "Custom layout"
-msgstr ""
+msgstr "Власне розташування"
 
 #: port/frontend/shell/emulator_options.cpp:68
 msgid "Texture sampling"
-msgstr ""
+msgstr "Вибірка текстур"
 
 #: port/frontend/shell/emulator_options.cpp:68
 msgid "How textures are sampled: as the game asks, or always sharp or smooth."
-msgstr ""
+msgstr "Як беруться текстури: як просить гра або завжди чітко чи м’яко."
 
 #: port/frontend/shell/emulator_options.cpp:69
 msgid "As the game asks"
-msgstr ""
+msgstr "Як просить гра"
 
 #: port/frontend/shell/emulator_options.cpp:70
 msgid "Smooth screens"
-msgstr ""
+msgstr "Згладжені екрани"
 
 #: port/frontend/shell/emulator_options.cpp:70
 msgid "Smooths the screens as they are scaled to the TV. Off keeps sharp pixels."
-msgstr ""
+msgstr "Згладжує екрани під час масштабування до телевізора. Вимк. залишає чіткі пікселі."
 
 #: port/frontend/shell/emulator_options.cpp:72
 msgid "Integer scaling"
-msgstr ""
+msgstr "Цілочисельний масштаб"
 
 #: port/frontend/shell/emulator_options.cpp:72
 msgid "Scales the screens by whole numbers only, for even pixels."
-msgstr ""
+msgstr "Збільшує екрани лише в ціле число разів, щоб пікселі були рівними."
 
 #: port/frontend/shell/emulator_options.cpp:74
 msgid "Eye shown in 2D"
-msgstr ""
+msgstr "Око в режимі 2D"
 
 #: port/frontend/shell/emulator_options.cpp:74
 msgid "Which eye's picture shows while 3D is off."
-msgstr ""
+msgstr "Зображення якого ока видно, коли 3D вимкнено."
 
 #: port/frontend/shell/emulator_options.cpp:75 port/frontend/shell/porpoise_rows.cpp:339 port/frontend/shell/porpoise_rows.cpp:431
 msgid "Left"
-msgstr ""
+msgstr "Ліве"
 
 #: port/frontend/shell/emulator_options.cpp:75 port/frontend/shell/porpoise_rows.cpp:339 port/frontend/shell/porpoise_rows.cpp:431
 msgid "Right"
-msgstr ""
+msgstr "Праве"
 
 #: port/frontend/shell/emulator_options.cpp:76
 msgid "Swap the eyes"
-msgstr ""
+msgstr "Поміняти очі місцями"
 
 #: port/frontend/shell/emulator_options.cpp:76
 msgid "With 3D on, swaps the left and the right eye's pictures."
-msgstr ""
+msgstr "Коли 3D увімкнено, міняє місцями зображення лівого й правого ока."
 
 #: port/frontend/shell/emulator_options.cpp:77
 msgid "Skip the right eye"
-msgstr ""
+msgstr "Пропускати праве око"
 
 #: port/frontend/shell/emulator_options.cpp:77
 msgid "Draws the left eye's picture only. Faster in some games; others may flicker."
-msgstr ""
+msgstr "Малює лише зображення лівого ока. У деяких іграх швидше; інші можуть мерехтіти."
 
 #: port/frontend/shell/emulator_options.cpp:79
 msgid "Dump textures"
-msgstr ""
+msgstr "Зберігати текстури"
 
 #: port/frontend/shell/emulator_options.cpp:79
 msgid "Saves each texture to dump/textures, to make texture packs from."
-msgstr ""
+msgstr "Зберігає кожну текстуру в dump/textures, щоб робити з них набори текстур."
 
 #: port/frontend/shell/emulator_options.cpp:81
 msgid "SPIR-V shaders"
-msgstr ""
+msgstr "Шейдери SPIR-V"
 
 #: port/frontend/shell/emulator_options.cpp:81
 msgid "Builds the 3DS's shaders as SPIR-V, which is quicker than GLSL."
-msgstr ""
+msgstr "Збирає шейдери 3DS у SPIR-V, це швидше, ніж GLSL."
 
 #: port/frontend/shell/emulator_options.cpp:83
 msgid "Skip the SPIR-V optimiser"
-msgstr ""
+msgstr "Без оптимізатора SPIR-V"
 
 #: port/frontend/shell/emulator_options.cpp:83
 msgid "Much less stutter as shaders build, and barely slower games."
-msgstr ""
+msgstr "Набагато менше пригальмовувань під час збирання шейдерів, а ігри майже не повільніші."
 
 #: port/frontend/shell/emulator_options.cpp:85
 msgid "3DS GPU timings"
-msgstr ""
+msgstr "Таймінги GPU 3DS"
 
 #: port/frontend/shell/emulator_options.cpp:85
 msgid "Its GPU takes as long as a 3DS's. Steadies games whose speed follows their frame rate."
-msgstr ""
+msgstr "GPU працює стільки ж часу, скільки в 3DS. Вирівнює ігри, чия швидкість залежить від частоти кадрів."
 
 #: port/frontend/shell/emulator_options.cpp:87
 msgid "Drawing delay"
-msgstr ""
+msgstr "Затримка малювання"
 
 #: port/frontend/shell/emulator_options.cpp:87
 msgid "Waits each time the game sends its drawing to the GPU. Fixes a very few games."
-msgstr ""
+msgstr "Чекає щоразу, коли гра надсилає щось малювати на GPU. Виправляє зовсім небагато ігор."
 
 #: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/porpoise_rows.cpp:147
 msgid "Aspect ratio"
@@ -4409,7 +4409,7 @@ msgstr "Співвідношення сторін"
 
 #: port/frontend/shell/emulator_options.cpp:89
 msgid "The screen's shape on the TV with Top screen only."
-msgstr ""
+msgstr "Форма екрана на телевізорі з розташуванням «Лише верхній екран»."
 
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
@@ -4420,31 +4420,31 @@ msgstr "Типово"
 
 #: port/frontend/shell/emulator_options.cpp:91
 msgid "Stretch the top screen"
-msgstr ""
+msgstr "Розтягнути верхній екран"
 
 #: port/frontend/shell/emulator_options.cpp:91 port/frontend/shell/emulator_options.cpp:92
 msgid "Fills its place on the TV, whatever its shape."
-msgstr ""
+msgstr "Заповнює своє місце на телевізорі, хоч якої воно форми."
 
 #: port/frontend/shell/emulator_options.cpp:92
 msgid "Stretch the bottom screen"
-msgstr ""
+msgstr "Розтягнути нижній екран"
 
 #: port/frontend/shell/emulator_options.cpp:93
 msgid "Large screen size"
-msgstr ""
+msgstr "Розмір великого екрана"
 
 #: port/frontend/shell/emulator_options.cpp:93
 msgid "How many times larger than the small one, with Large top screen."
-msgstr ""
+msgstr "У скільки разів він більший за малий з розташуванням «Великий верхній екран»."
 
 #: port/frontend/shell/emulator_options.cpp:95
 msgid "Small screen position"
-msgstr ""
+msgstr "Місце малого екрана"
 
 #: port/frontend/shell/emulator_options.cpp:95
 msgid "Where the small screen sits, with Large top screen."
-msgstr ""
+msgstr "Де розташований малий екран з розташуванням «Великий верхній екран»."
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4453,7 +4453,7 @@ msgstr "Правий верхній кут"
 
 #: port/frontend/shell/emulator_options.cpp:96
 msgid "Middle right"
-msgstr ""
+msgstr "Праворуч посередині"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:329 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4467,7 +4467,7 @@ msgstr "Лівий верхній кут"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Middle left"
-msgstr ""
+msgstr "Ліворуч посередині"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:97 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4476,63 +4476,63 @@ msgstr "Лівий нижній кут"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Above"
-msgstr ""
+msgstr "Зверху"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Below"
-msgstr ""
+msgstr "Знизу"
 
 #: port/frontend/shell/emulator_options.cpp:99
 msgid "Top screen side margins"
-msgstr ""
+msgstr "Бічні поля верхнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:99
 msgid "With the top screen stretched: the space at its sides, in pixels."
-msgstr ""
+msgstr "Коли верхній екран розтягнуто: місце з боків, у пікселях."
 
 #: port/frontend/shell/emulator_options.cpp:101
 msgid "Top screen top and bottom margins"
-msgstr ""
+msgstr "Поля верхнього екрана зверху та знизу"
 
 #: port/frontend/shell/emulator_options.cpp:102
 msgid "With the top screen stretched: the space above and below it, in pixels."
-msgstr ""
+msgstr "Коли верхній екран розтягнуто: місце над ним і під ним, у пікселях."
 
 #: port/frontend/shell/emulator_options.cpp:103
 msgid "Bottom screen side margins"
-msgstr ""
+msgstr "Бічні поля нижнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:104
 msgid "With the bottom screen stretched: the space at its sides, in pixels."
-msgstr ""
+msgstr "Коли нижній екран розтягнуто: місце з боків, у пікселях."
 
 #: port/frontend/shell/emulator_options.cpp:105
 msgid "Bottom screen top and bottom margins"
-msgstr ""
+msgstr "Поля нижнього екрана зверху та знизу"
 
 #: port/frontend/shell/emulator_options.cpp:106
 msgid "With the bottom screen stretched: the space above and below it, in pixels."
-msgstr ""
+msgstr "Коли нижній екран розтягнуто: місце над ним і під ним, у пікселях."
 
 #: port/frontend/shell/emulator_options.cpp:107
 msgid "Background colour"
-msgstr ""
+msgstr "Колір тла"
 
 #: port/frontend/shell/emulator_options.cpp:107
 msgid "Behind the screens."
-msgstr ""
+msgstr "За екранами."
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Black"
-msgstr ""
+msgstr "Чорний"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Dark grey"
-msgstr ""
+msgstr "Темно-сірий"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Grey"
-msgstr ""
+msgstr "Сірий"
 
 #: port/frontend/shell/emulator_options.cpp:108 port/frontend/shell/emulator_options.cpp:164 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296
 msgid "White"
@@ -4540,204 +4540,204 @@ msgstr "Білий"
 
 #: port/frontend/shell/emulator_options.cpp:111
 msgid "Each screen where the rows below put it, over Screen layout. The in-game menu's layout ends it."
-msgstr ""
+msgstr "Кожен екран стоїть там, де вказано в рядках нижче, а не за налаштуванням «Розташування екранів». Вибір розташування в ігровому меню скасовує це."
 
 #: port/frontend/shell/emulator_options.cpp:113
 msgid "Top screen from the left"
-msgstr ""
+msgstr "Верхній екран: відступ зліва"
 
 #: port/frontend/shell/emulator_options.cpp:113
 msgid "How far from the TV's left edge the top screen starts, in pixels of 3840."
-msgstr ""
+msgstr "Як далеко від лівого краю телевізора починається верхній екран, у пікселях із 3840."
 
 #: port/frontend/shell/emulator_options.cpp:115
 msgid "Top screen from the top"
-msgstr ""
+msgstr "Верхній екран: відступ згори"
 
 #: port/frontend/shell/emulator_options.cpp:115
 msgid "How far from the TV's top edge the top screen starts, in pixels of 2160."
-msgstr ""
+msgstr "Як далеко від верхнього краю телевізора починається верхній екран, у пікселях із 2160."
 
 #: port/frontend/shell/emulator_options.cpp:117
 msgid "Top screen width"
-msgstr ""
+msgstr "Ширина верхнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:117
 msgid "The top screen's width, in pixels. A 3DS's is 400 wide by 240 high."
-msgstr ""
+msgstr "Ширина верхнього екрана в пікселях. У 3DS він 400 завширшки та 240 заввишки."
 
 #: port/frontend/shell/emulator_options.cpp:119
 msgid "Top screen height"
-msgstr ""
+msgstr "Висота верхнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:119
 msgid "The top screen's height, in pixels. A 3DS's is 400 wide by 240 high."
-msgstr ""
+msgstr "Висота верхнього екрана в пікселях. У 3DS він 400 завширшки та 240 заввишки."
 
 #: port/frontend/shell/emulator_options.cpp:121
 msgid "Bottom screen from the left"
-msgstr ""
+msgstr "Нижній екран: відступ зліва"
 
 #: port/frontend/shell/emulator_options.cpp:121
 msgid "How far from the TV's left edge the bottom screen starts, in pixels of 3840."
-msgstr ""
+msgstr "Як далеко від лівого краю телевізора починається нижній екран, у пікселях із 3840."
 
 #: port/frontend/shell/emulator_options.cpp:123
 msgid "Bottom screen from the top"
-msgstr ""
+msgstr "Нижній екран: відступ згори"
 
 #: port/frontend/shell/emulator_options.cpp:123
 msgid "How far from the TV's top edge the bottom screen starts, in pixels of 2160."
-msgstr ""
+msgstr "Як далеко від верхнього краю телевізора починається нижній екран, у пікселях із 2160."
 
 #: port/frontend/shell/emulator_options.cpp:125
 msgid "Bottom screen width"
-msgstr ""
+msgstr "Ширина нижнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:125
 msgid "The bottom screen's width, in pixels. A 3DS's is 320 wide by 240 high."
-msgstr ""
+msgstr "Ширина нижнього екрана в пікселях. У 3DS він 320 завширшки та 240 заввишки."
 
 #: port/frontend/shell/emulator_options.cpp:127
 msgid "Bottom screen height"
-msgstr ""
+msgstr "Висота нижнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:127
 msgid "The bottom screen's height, in pixels. A 3DS's is 320 wide by 240 high."
-msgstr ""
+msgstr "Висота нижнього екрана в пікселях. У 3DS він 320 завширшки та 240 заввишки."
 
 #: port/frontend/shell/emulator_options.cpp:129
 msgid "Bottom screen opacity"
-msgstr ""
+msgstr "Непрозорість нижнього екрана"
 
 #: port/frontend/shell/emulator_options.cpp:129
 msgid "How solid the bottom screen is where it covers the top one."
-msgstr ""
+msgstr "Наскільки щільний нижній екран там, де він закриває верхній."
 
 #: port/frontend/shell/emulator_options.cpp:131
 msgid "Real-time sound"
-msgstr ""
+msgstr "Звук у реальному часі"
 
 #: port/frontend/shell/emulator_options.cpp:131
 msgid "Keeps the sound at full speed when a game slows down. It may crackle."
-msgstr ""
+msgstr "Звук іде на повній швидкості, навіть коли гра сповільнюється. Може потріскувати."
 
 #: port/frontend/shell/emulator_options.cpp:133
 msgid "Headphones plugged in"
-msgstr ""
+msgstr "Навушники підключено"
 
 #: port/frontend/shell/emulator_options.cpp:133
 msgid "The 3DS takes headphones to be plugged in."
-msgstr ""
+msgstr "3DS вважає, що навушники підключено."
 
 #: port/frontend/shell/emulator_options.cpp:134
 msgid "Clock"
-msgstr ""
+msgstr "Годинник"
 
 #: port/frontend/shell/emulator_options.cpp:134
 msgid "The 3DS's clock: the PS5's time, or always 1 January 2000 as a game starts."
-msgstr ""
+msgstr "Годинник 3DS: час PS5 або завжди 1 січня 2000 року під час запуску гри."
 
 #: port/frontend/shell/emulator_options.cpp:135
 msgid "The PS5's time"
-msgstr ""
+msgstr "Час PS5"
 
 #: port/frontend/shell/emulator_options.cpp:135
 msgid "Fixed"
-msgstr ""
+msgstr "Заданий"
 
 #: port/frontend/shell/emulator_options.cpp:136
 msgid "Fixed date"
-msgstr ""
+msgstr "Задана дата"
 
 #: port/frontend/shell/emulator_options.cpp:136
 msgid "With Clock on Fixed: the date and time the 3DS starts at, typed as 2000-01-01 00:00."
-msgstr ""
+msgstr "Коли «Годинник» — «Заданий»: дата й час, з яких стартує 3DS, у вигляді 2000-01-01 00:00."
 
 #: port/frontend/shell/emulator_options.cpp:138
 msgid "Clock offset, in days"
-msgstr ""
+msgstr "Зсув годинника, у днях"
 
 #: port/frontend/shell/emulator_options.cpp:138
 msgid "With Clock on the PS5's time: days added to it, or taken away. For games that change with the date."
-msgstr ""
+msgstr "Коли «Годинник» — «Час PS5»: скільки днів додати або відняти. Для ігор, які змінюються з датою."
 
 #: port/frontend/shell/emulator_options.cpp:141
 msgid "Pedometer steps an hour"
-msgstr ""
+msgstr "Кроків крокоміра на годину"
 
 #: port/frontend/shell/emulator_options.cpp:141
 msgid "The steps the 3DS's pedometer counts each hour."
-msgstr ""
+msgstr "Скільки кроків щогодини налічує крокомір 3DS."
 
 #: port/frontend/shell/emulator_options.cpp:143
 msgid "The 3DS's own applets"
-msgstr ""
+msgstr "Власні аплети 3DS"
 
 #: port/frontend/shell/emulator_options.cpp:143
 msgid "Its own keyboard, Mii Maker and other applets, where they are installed."
-msgstr ""
+msgstr "Її клавіатура, Mii Maker та інші аплети, якщо їх установлено."
 
 #: port/frontend/shell/emulator_options.cpp:145
 msgid "Region free"
-msgstr ""
+msgstr "Без регіонального блокування"
 
 #: port/frontend/shell/emulator_options.cpp:145
 msgid "Games from any region start, whatever the 3DS's region."
-msgstr ""
+msgstr "Ігри будь-якого регіону запускаються, хоч який регіон 3DS."
 
 #: port/frontend/shell/emulator_options.cpp:146
 msgid "3GX plugins"
-msgstr ""
+msgstr "Плагіни 3GX"
 
 #: port/frontend/shell/emulator_options.cpp:146
 msgid "Loads 3GX plugins from the 3DS's SD card."
-msgstr ""
+msgstr "Завантажує плагіни 3GX із SD-картки 3DS."
 
 #: port/frontend/shell/emulator_options.cpp:147
 msgid "Games may load plugins"
-msgstr ""
+msgstr "Ігри можуть завантажувати плагіни"
 
 #: port/frontend/shell/emulator_options.cpp:147
 msgid "A game can turn the plugin loader on itself."
-msgstr ""
+msgstr "Гра може сама ввімкнути завантажувач плагінів."
 
 #: port/frontend/shell/emulator_options.cpp:148
 msgid "Compress installs"
-msgstr ""
+msgstr "Стискати встановлене"
 
 #: port/frontend/shell/emulator_options.cpp:148
 msgid "What a CIA installs to the 3DS's SD card takes less room."
-msgstr ""
+msgstr "Те, що CIA встановлює на SD-картку 3DS, займає менше місця."
 
 #: port/frontend/shell/emulator_options.cpp:149
 msgid "Files read in the background"
-msgstr ""
+msgstr "Читання файлів у фоні"
 
 #: port/frontend/shell/emulator_options.cpp:149
 msgid "Much less stutter as a game reads files; loading can take a little longer."
-msgstr ""
+msgstr "Набагато менше пригальмовувань, коли гра читає файли; завантаження може бути трохи довшим."
 
 #: port/frontend/shell/emulator_options.cpp:151
 msgid "Online modules"
-msgstr ""
+msgstr "Мережеві модулі"
 
 #: port/frontend/shell/emulator_options.cpp:151
 msgid "Starts the 3DS's own modules that online play needs. Needs its system files."
-msgstr ""
+msgstr "Запускає модулі 3DS, потрібні для гри онлайн. Потрібні її системні файли."
 
 #: port/frontend/shell/emulator_options.cpp:153
 msgid "3DS as the controller"
-msgstr ""
+msgstr "3DS як контролер"
 
 #: port/frontend/shell/emulator_options.cpp:153
 msgid "With Artic Base, the 3DS's own buttons play the game."
-msgstr ""
+msgstr "З Artic Base грою керують кнопки самої 3DS."
 
 #. Settings > Emulator on the Wii U: the › row of Cemu's notices over a game
 #: port/frontend/shell/emulator_options.cpp:160
 msgid "Notices"
-msgstr ""
+msgstr "Сповіщення"
 
 #: port/frontend/shell/emulator_options.cpp:164 port/frontend/shell/emulator_options.cpp:229 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Yellow"
@@ -4753,175 +4753,175 @@ msgstr "Бірюзовий"
 
 #: port/frontend/shell/emulator_options.cpp:181
 msgid "Downscaling"
-msgstr ""
+msgstr "Зменшення зображення"
 
 #: port/frontend/shell/emulator_options.cpp:181
 msgid "How the picture is scaled down when the game draws it larger than the TV."
-msgstr ""
+msgstr "Як зменшується зображення, коли гра малює його більшим, ніж телевізор."
 
 #: port/frontend/shell/emulator_options.cpp:183
 msgid "Target gamma"
-msgstr ""
+msgstr "Цільова гама"
 
 #: port/frontend/shell/emulator_options.cpp:183
 msgid "The gamma Cemu reproduces. Leave it at 2.2 unless you know your TV's."
-msgstr ""
+msgstr "Гама, яку відтворює Cemu. Залиште 2.2, якщо не знаєте гаму свого телевізора."
 
 #: port/frontend/shell/emulator_options.cpp:185
 msgid "TV gamma"
-msgstr ""
+msgstr "Гама телевізора"
 
 #: port/frontend/shell/emulator_options.cpp:185
 msgid "The TV's own gamma, which Cemu makes up for. sRGB for a TV that shows sRGB, as some do in HDR."
-msgstr ""
+msgstr "Власна гама телевізора, яку враховує Cemu. sRGB — для телевізора, що показує sRGB, як деякі в HDR."
 
 #: port/frontend/shell/emulator_options.cpp:187
 msgid "Ignore the game's gamma"
-msgstr ""
+msgstr "Не враховувати гаму гри"
 
 #: port/frontend/shell/emulator_options.cpp:187
 msgid "Target gamma, whatever gamma the game asks for."
-msgstr ""
+msgstr "Цільова гама, хоч яку просить гра."
 
 #: port/frontend/shell/emulator_options.cpp:188
 msgid "Sound delay"
-msgstr ""
+msgstr "Затримка звуку"
 
 #: port/frontend/shell/emulator_options.cpp:188
 msgid "More sound is kept ready: later, but steadier when a game slows down. From the next game."
-msgstr ""
+msgstr "Більше звуку тримається напоготові: він пізніший, але рівніший, коли гра сповільнюється. З наступної гри."
 
 #: port/frontend/shell/emulator_options.cpp:191
 msgid "Portal volume"
-msgstr ""
+msgstr "Гучність порталу"
 
 #: port/frontend/shell/emulator_options.cpp:191
 msgid "The sound of a Skylanders portal's speaker, on the TV."
-msgstr ""
+msgstr "Звук динаміка порталу Skylanders на телевізорі."
 
 #: port/frontend/shell/emulator_options.cpp:194
 msgid "Intro sound"
-msgstr ""
+msgstr "Звук заставки"
 
 #: port/frontend/shell/emulator_options.cpp:194
 msgid "Plays the game's intro sound while its shaders build."
-msgstr ""
+msgstr "Відтворює звук заставки гри, поки збираються її шейдери."
 
 #: port/frontend/shell/emulator_options.cpp:195
 msgid "CPU use per core"
-msgstr ""
+msgstr "Використання CPU за ядрами"
 
 #: port/frontend/shell/emulator_options.cpp:195
 msgid "Each of the Wii U's CPU cores, under the CPU's use."
-msgstr ""
+msgstr "Кожне ядро CPU консолі Wii U, під використанням CPU."
 
 #: port/frontend/shell/emulator_options.cpp:196
 msgid "Graphics memory"
-msgstr ""
+msgstr "Відеопам’ять"
 
 #: port/frontend/shell/emulator_options.cpp:196
 msgid "How much graphics memory the game uses."
-msgstr ""
+msgstr "Скільки відеопам’яті використовує гра."
 
 #: port/frontend/shell/emulator_options.cpp:197
 msgid "Debug details"
-msgstr ""
+msgstr "Дані для налагодження"
 
 #: port/frontend/shell/emulator_options.cpp:197
 msgid "Cemu's own figures, for finding faults."
-msgstr ""
+msgstr "Власні показники Cemu, щоб шукати помилки."
 
 #: port/frontend/shell/emulator_options.cpp:198
 msgid "Overlay text colour"
-msgstr ""
+msgstr "Колір тексту оверлея"
 
 #: port/frontend/shell/emulator_options.cpp:198
 msgid "The colour of the overlay's figures."
-msgstr ""
+msgstr "Колір чисел в оверлеї."
 
 #: port/frontend/shell/emulator_options.cpp:199
 msgid "Overlay text size"
-msgstr ""
+msgstr "Розмір тексту оверлея"
 
 #: port/frontend/shell/emulator_options.cpp:199
 msgid "The size of the overlay's figures."
-msgstr ""
+msgstr "Розмір чисел в оверлеї."
 
 #: port/frontend/shell/emulator_options.cpp:200
 msgid "Controller profile notices"
-msgstr ""
+msgstr "Сповіщення про профілі контролерів"
 
 #: port/frontend/shell/emulator_options.cpp:200
 msgid "A notice as each controller profile loads."
-msgstr ""
+msgstr "Сповіщення, коли завантажується профіль контролера."
 
 #: port/frontend/shell/emulator_options.cpp:202
 msgid "Low battery notices"
-msgstr ""
+msgstr "Сповіщення про низький заряд"
 
 #: port/frontend/shell/emulator_options.cpp:202
 msgid "A notice when a controller's battery runs low."
-msgstr ""
+msgstr "Сповіщення, коли в контролера сідає батарея."
 
 #: port/frontend/shell/emulator_options.cpp:203
 msgid "Friend notices"
-msgstr ""
+msgstr "Сповіщення про друзів"
 
 #: port/frontend/shell/emulator_options.cpp:203
 msgid "A notice as friends come online, with Wii U online play."
-msgstr ""
+msgstr "Сповіщення, коли друзі з’являються онлайн, під час гри онлайн на Wii U."
 
 #: port/frontend/shell/emulator_options.cpp:204
 msgid "Notice text colour"
-msgstr ""
+msgstr "Колір тексту сповіщень"
 
 #: port/frontend/shell/emulator_options.cpp:204
 msgid "The colour of Cemu's notices."
-msgstr ""
+msgstr "Колір сповіщень Cemu."
 
 #: port/frontend/shell/emulator_options.cpp:205
 msgid "Notice text size"
-msgstr ""
+msgstr "Розмір тексту сповіщень"
 
 #: port/frontend/shell/emulator_options.cpp:205
 msgid "The size of Cemu's notices."
-msgstr ""
+msgstr "Розмір сповіщень Cemu."
 
 #: port/frontend/shell/emulator_options.cpp:206
 msgid "Proxy server"
-msgstr ""
+msgstr "Проксі-сервер"
 
 #: port/frontend/shell/emulator_options.cpp:206
 msgid "A proxy for Wii U online play, as host:port. Not set: none."
-msgstr ""
+msgstr "Проксі для гри онлайн на Wii U, у вигляді host:port. Не задано: немає."
 
 #: port/frontend/shell/emulator_options.cpp:216
 msgid "Birthday month"
-msgstr ""
+msgstr "Місяць народження"
 
 #: port/frontend/shell/emulator_options.cpp:216 port/frontend/shell/emulator_options.cpp:222
 msgid "The DS owner's birthday, as games see it."
-msgstr ""
+msgstr "День народження власника DS, яким його бачать ігри."
 
 #: port/frontend/shell/emulator_options.cpp:222
 msgid "Birthday day"
-msgstr ""
+msgstr "День народження"
 
 #: port/frontend/shell/emulator_options.cpp:227
 msgid "Favourite colour"
-msgstr ""
+msgstr "Улюблений колір"
 
 #: port/frontend/shell/emulator_options.cpp:227
 msgid "The DS's colour, which its menus and some games are drawn in."
-msgstr ""
+msgstr "Колір DS, який використовують її меню та деякі ігри."
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Greyish blue"
-msgstr ""
+msgstr "Сіро-блакитний"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Brown"
-msgstr ""
+msgstr "Коричневий"
 
 #: port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Red"
@@ -4929,7 +4929,7 @@ msgstr "Червоний"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Light pink"
-msgstr ""
+msgstr "Світло-рожевий"
 
 #: port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Orange"
@@ -4937,23 +4937,23 @@ msgstr "Помаранчевий"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Lime"
-msgstr ""
+msgstr "Лаймовий"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Light green"
-msgstr ""
+msgstr "Світло-зелений"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Dark green"
-msgstr ""
+msgstr "Темно-зелений"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Turquoise"
-msgstr ""
+msgstr "Бірюзовий"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Light blue"
-msgstr ""
+msgstr "Блакитний"
 
 #: port/frontend/shell/emulator_options.cpp:230 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Blue"
@@ -4961,27 +4961,27 @@ msgstr "Синій"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Dark blue"
-msgstr ""
+msgstr "Темно-синій"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Dark purple"
-msgstr ""
+msgstr "Темно-фіолетовий"
 
 #: port/frontend/shell/emulator_options.cpp:231
 msgid "Light purple"
-msgstr ""
+msgstr "Світло-фіолетовий"
 
 #: port/frontend/shell/emulator_options.cpp:231
 msgid "Dark pink"
-msgstr ""
+msgstr "Темно-рожевий"
 
 #: port/frontend/shell/emulator_options.cpp:232
 msgid "Battery"
-msgstr ""
+msgstr "Батарея"
 
 #: port/frontend/shell/emulator_options.cpp:232
 msgid "How full the DS's battery is, as games see it. A few warn when it is low."
-msgstr ""
+msgstr "Наскільки заряджена батарея DS, якою її бачать ігри. Деякі попереджають, коли заряд низький."
 
 #. Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
 #: port/frontend/shell/emulator_options.cpp:233 port/frontend/shell/settings.cpp:806
@@ -4994,11 +4994,11 @@ msgstr "Низька"
 
 #: port/frontend/shell/emulator_options.cpp:234
 msgid "DSi sound processor"
-msgstr ""
+msgstr "Звуковий процесор DSi"
 
 #: port/frontend/shell/emulator_options.cpp:234
 msgid "For DSi games. Accurate runs its own program: slower, with the music Fast leaves silent in some games."
-msgstr ""
+msgstr "Для ігор DSi. «Точно» запускає його власну програму: повільніше, зате з музикою, яку «Швидко» в деяких іграх не відтворює."
 
 #: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/porpoise_rows.cpp:162
 msgid "Fast"
@@ -5006,23 +5006,23 @@ msgstr "Швидко"
 
 #: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/emulator_options.cpp:258
 msgid "Accurate"
-msgstr ""
+msgstr "Точно"
 
 #: port/frontend/shell/emulator_options.cpp:236
 msgid "Message"
-msgstr ""
+msgstr "Повідомлення"
 
 #: port/frontend/shell/emulator_options.cpp:236
 msgid "The DS owner's message, up to 26 letters, as games see it."
-msgstr ""
+msgstr "Повідомлення власника DS, до 26 літер, яким його бачать ігри."
 
 #: port/frontend/shell/emulator_options.cpp:241
 msgid "CPU"
-msgstr ""
+msgstr "CPU"
 
 #: port/frontend/shell/emulator_options.cpp:251
 msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
-msgstr ""
+msgstr "Форма зображення. Більшість ігор малюють лише 16:9, для іншої потрібен мод."
 
 #: port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/porpoise_rows.cpp:175
 msgid "Anisotropic filtering"
@@ -5030,127 +5030,127 @@ msgstr "Анізотропна фільтрація"
 
 #: port/frontend/shell/emulator_options.cpp:253
 msgid "Sharper textures seen at an angle."
-msgstr ""
+msgstr "Чіткіші текстури під кутом."
 
 #: port/frontend/shell/emulator_options.cpp:255
 msgid "The frame rate frames are paced for, to stutter less."
-msgstr ""
+msgstr "Частота, за якою розподіляються кадри, щоб менше пригальмовувало."
 
 #: port/frontend/shell/emulator_options.cpp:257
 msgid "GPU fences"
-msgstr ""
+msgstr "Бар’єри GPU (fence)"
 
 #: port/frontend/shell/emulator_options.cpp:257
 msgid "Immediate is fastest. Balanced and Accurate fix some games, a little slower."
-msgstr ""
+msgstr "«Негайно» найшвидше. «Збалансовано» й «Точно» виправляють деякі ігри, але трохи повільніші."
 
 #: port/frontend/shell/emulator_options.cpp:258
 msgid "Immediate"
-msgstr ""
+msgstr "Негайно"
 
 #: port/frontend/shell/emulator_options.cpp:258
 msgid "Balanced"
-msgstr ""
+msgstr "Збалансовано"
 
 #: port/frontend/shell/emulator_options.cpp:259
 msgid "Sync memory operations"
-msgstr ""
+msgstr "Синхронізувати операції з пам’яттю"
 
 #: port/frontend/shell/emulator_options.cpp:259
 msgid "Fixes some games, Unreal Engine 4 ones often, a little slower."
-msgstr ""
+msgstr "Виправляє деякі ігри, часто на Unreal Engine 4, але трохи повільніше."
 
 #: port/frontend/shell/emulator_options.cpp:261
 msgid "Barrier feedback loops"
-msgstr ""
+msgstr "Цикли зворотного зв’язку з бар’єрами"
 
 #: port/frontend/shell/emulator_options.cpp:261
 msgid "Better transparency effects in some games."
-msgstr ""
+msgstr "Кращі ефекти прозорості в деяких іграх."
 
 #: port/frontend/shell/emulator_options.cpp:262
 msgid "Buffer history"
-msgstr ""
+msgstr "Історія буферів"
 
 #: port/frontend/shell/emulator_options.cpp:262
 msgid "Earlier frames kept for the game: better pictures and steadier speed in some games."
-msgstr ""
+msgstr "Попередні кадри зберігаються для гри: краще зображення й рівніша швидкість у деяких іграх."
 
 #: port/frontend/shell/emulator_options.cpp:264
 msgid "Fix bloom"
-msgstr ""
+msgstr "Виправити bloom"
 
 #: port/frontend/shell/emulator_options.cpp:264
 msgid "Removes the bloom in Burnout."
-msgstr ""
+msgstr "Прибирає bloom у Burnout."
 
 #: port/frontend/shell/emulator_options.cpp:265
 msgid "Videos at their own frame rate"
-msgstr ""
+msgstr "Відео зі своєю частотою кадрів"
 
 #: port/frontend/shell/emulator_options.cpp:265
 msgid "A game's videos play at their own frame rate, not the game's."
-msgstr ""
+msgstr "Відео в грі йдуть зі своєю частотою кадрів, а не з частотою гри."
 
 #: port/frontend/shell/emulator_options.cpp:267
 msgid "Force maximum clocks"
-msgstr ""
+msgstr "Тримати максимальні частоти"
 
 #: port/frontend/shell/emulator_options.cpp:267
 msgid "Keeps the GPU busy so its clock stays high. Steadier, and warmer."
-msgstr ""
+msgstr "Займає GPU, щоб його частота лишалася високою. Стабільніше, але гарячіше."
 
 #: port/frontend/shell/emulator_options.cpp:269
 msgid "Sample shading"
-msgstr ""
+msgstr "Затінення за семплами"
 
 #: port/frontend/shell/emulator_options.cpp:269
 msgid "Shades each sample of an anti-aliased edge: smoother, and slower."
-msgstr ""
+msgstr "Обчислює кожен семпл згладженого краю: м’якше, але повільніше."
 
 #: port/frontend/shell/emulator_options.cpp:271
 msgid "GPU unswizzle"
-msgstr ""
+msgstr "Unswizzle на GPU"
 
 #: port/frontend/shell/emulator_options.cpp:271
 msgid "3D textures decoded on the GPU, faster. Off if a game crashes or glitches."
-msgstr ""
+msgstr "3D-текстури декодуються на GPU, це швидше. Вимкніть, якщо гра вилітає або малюється з помилками."
 
 #: port/frontend/shell/emulator_options.cpp:273
 msgid "GPU unswizzle texture size"
-msgstr ""
+msgstr "Розмір текстур для unswizzle на GPU"
 
 #: port/frontend/shell/emulator_options.cpp:273
 msgid "The largest texture decoded on the GPU; smaller ones the CPU decodes."
-msgstr ""
+msgstr "Найбільша текстура, яку декодує GPU; менші декодує CPU."
 
 #: port/frontend/shell/emulator_options.cpp:275
 msgid "GPU unswizzle per frame"
-msgstr ""
+msgstr "Unswizzle на GPU за кадр"
 
 #: port/frontend/shell/emulator_options.cpp:275
 msgid "Texture data decoded each frame: more stutters less as textures load."
-msgstr ""
+msgstr "Скільки даних текстур декодується за кадр: що більше, то менше пригальмовувань під час завантаження текстур."
 
 #: port/frontend/shell/emulator_options.cpp:277
 msgid "GPU unswizzle slices"
-msgstr ""
+msgstr "Шари unswizzle на GPU"
 
 #: port/frontend/shell/emulator_options.cpp:277
 msgid "A 3D texture's slices decoded at once."
-msgstr ""
+msgstr "Скільки шарів 3D-текстури декодується за раз."
 
 #: port/frontend/shell/emulator_options.cpp:279
 msgid "Mute sound"
-msgstr ""
+msgstr "Без звуку"
 
 #: port/frontend/shell/emulator_options.cpp:279
 msgid "No game sound."
-msgstr ""
+msgstr "Звуку гри немає."
 
 #: port/frontend/shell/emulator_options.cpp:280
 msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
-msgstr ""
+msgstr "Частота, про яку CPU Switch повідомляє іграм. Вища знімає деякі обмеження частоти кадрів."
 
 #: port/frontend/shell/emulator_options.cpp:281 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:358
 msgid "Normal"
@@ -5158,99 +5158,99 @@ msgstr "Звичайна"
 
 #: port/frontend/shell/emulator_options.cpp:281
 msgid "Boost"
-msgstr ""
+msgstr "Прискорена"
 
 #: port/frontend/shell/emulator_options.cpp:281
 msgid "Overclock"
-msgstr ""
+msgstr "Розгін"
 
 #: port/frontend/shell/emulator_options.cpp:282
 msgid "Custom CPU ticks"
-msgstr ""
+msgstr "Власні такти CPU"
 
 #: port/frontend/shell/emulator_options.cpp:282
 msgid "CPU ticks of your own, below."
-msgstr ""
+msgstr "Ваша кількість тактів CPU, нижче."
 
 #: port/frontend/shell/emulator_options.cpp:283
 msgid "CPU ticks"
-msgstr ""
+msgstr "Такти CPU"
 
 #: port/frontend/shell/emulator_options.cpp:283
 msgid "With Custom CPU ticks on. Higher can be faster, and can hang a game."
-msgstr ""
+msgstr "Коли ввімкнено «Власні такти CPU». Більше може бути швидше, але гра може зависнути."
 
 #: port/frontend/shell/emulator_options.cpp:285
 msgid "Sync core speed"
-msgstr ""
+msgstr "Синхронізувати швидкість ядер"
 
 #: port/frontend/shell/emulator_options.cpp:285
 msgid "The CPU keeps pace with the frame rate: a higher one, at the game's own speed."
-msgstr ""
+msgstr "CPU встигає за частотою кадрів: вищою, але зі звичайною швидкістю гри."
 
 #: port/frontend/shell/emulator_options.cpp:287
 msgid "Unfuse FMA"
-msgstr ""
+msgstr "Розділяти FMA"
 
 #: port/frontend/shell/emulator_options.cpp:287
 msgid "With Unsafe CPU on: faster multiply-adds, a little less exact."
-msgstr ""
+msgstr "Коли ввімкнено «Небезпечний CPU»: множення з додаванням швидше, але трохи менш точне."
 
 #: port/frontend/shell/emulator_options.cpp:288
 msgid "Faster reciprocals"
-msgstr ""
+msgstr "Швидкі обернені величини"
 
 #: port/frontend/shell/emulator_options.cpp:288
 msgid "With Unsafe CPU on: faster estimates, a little less exact."
-msgstr ""
+msgstr "Коли ввімкнено «Небезпечний CPU»: оцінки швидші, але трохи менш точні."
 
 #: port/frontend/shell/emulator_options.cpp:289
 msgid "Faster 32-bit vectors"
-msgstr ""
+msgstr "Швидкі 32-бітні вектори"
 
 #: port/frontend/shell/emulator_options.cpp:289
 msgid "With Unsafe CPU on: 32-bit games' vector maths, in the wrong rounding."
-msgstr ""
+msgstr "Коли ввімкнено «Небезпечний CPU»: векторні обчислення 32-бітних ігор, з неправильним округленням."
 
 #: port/frontend/shell/emulator_options.cpp:291
 msgid "Inaccurate NaN"
-msgstr ""
+msgstr "Неточні NaN"
 
 #: port/frontend/shell/emulator_options.cpp:291
 msgid "With Unsafe CPU on: no NaN checks, faster and less exact."
-msgstr ""
+msgstr "Коли ввімкнено «Небезпечний CPU»: без перевірок NaN, швидше й менш точно."
 
 #: port/frontend/shell/emulator_options.cpp:292
 msgid "Ignore the global monitor"
-msgstr ""
+msgstr "Ігнорувати глобальний монітор"
 
 #: port/frontend/shell/emulator_options.cpp:292
 msgid "With Unsafe CPU on: faster exclusive memory access. Some games hang."
-msgstr ""
+msgstr "Коли ввімкнено «Небезпечний CPU»: монопольний доступ до пам’яті швидший. Деякі ігри зависають."
 
 #: port/frontend/shell/emulator_options.cpp:294
 msgid "Time zone"
-msgstr ""
+msgstr "Часовий пояс"
 
 #: port/frontend/shell/emulator_options.cpp:294
 msgid "The Switch's time zone."
-msgstr ""
+msgstr "Часовий пояс Switch."
 
 #: port/frontend/shell/emulator_options.cpp:302
 msgid "Clock's date"
-msgstr ""
+msgstr "Дата годинника"
 
 #: port/frontend/shell/emulator_options.cpp:302
 msgid "The date and time the Switch's clock starts at, typed as 2025-01-31 18:00. Not set: the PS5's time."
-msgstr ""
+msgstr "Дата й час, з яких стартує годинник Switch, у вигляді 2025-01-31 18:00. Не задано: час PS5."
 
 #: port/frontend/shell/emulator_options.cpp:304
 msgid "Console name"
-msgstr ""
+msgstr "Ім’я консолі"
 
 #: port/frontend/shell/emulator_options.cpp:304
 msgid "The Switch's name, as games and local play see it."
-msgstr ""
+msgstr "Ім’я Switch, яким його бачать ігри та локальна гра."
 
 #: port/frontend/shell/emulator_options.cpp:311 port/frontend/shell/library.cpp:163 port/frontend/shell/library.cpp:272 port/frontend/shell/settings.cpp:229
 msgid "Diagnostics"
@@ -5258,27 +5258,27 @@ msgstr "Діагностика"
 
 #: port/frontend/shell/emulator_options.cpp:318
 msgid "Shown on the overlay."
-msgstr ""
+msgstr "Показується в оверлеї."
 
 #: port/frontend/shell/emulator_options.cpp:320
 msgid "Target frame rate"
-msgstr ""
+msgstr "Цільова частота кадрів"
 
 #: port/frontend/shell/emulator_options.cpp:320
 msgid "With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."
-msgstr ""
+msgstr "Коли ввімкнено «Генерація кадрів»: до якої частоти вона створює кадри. Автоматично: до частоти телевізора."
 
 #: port/frontend/shell/emulator_options.cpp:323
 msgid "Multiplier"
-msgstr ""
+msgstr "Множник"
 
 #: port/frontend/shell/emulator_options.cpp:323
 msgid "With Frame generation on: how many frames each of the game's becomes."
-msgstr ""
+msgstr "Коли ввімкнено «Генерація кадрів»: на скільки кадрів перетворюється кожен кадр гри."
 
 #: port/frontend/shell/emulator_options.cpp:325
 msgid "How large the overlay is drawn."
-msgstr ""
+msgstr "Наскільки великий оверлей."
 
 #: port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:178 port/frontend/shell/porpoise_rows.cpp:278 port/frontend/shell/porpoise_rows.cpp:317
 msgid "Medium"
@@ -5298,15 +5298,15 @@ msgstr "Де на екрані це показувати."
 
 #: port/frontend/shell/emulator_options.cpp:330
 msgid "Colours"
-msgstr ""
+msgstr "Кольори"
 
 #: port/frontend/shell/emulator_options.cpp:330
 msgid "Each figure in a colour of its own. Off: all in one."
-msgstr ""
+msgstr "Кожне число своїм кольором. Вимк.: усі одним."
 
 #: port/frontend/shell/emulator_options.cpp:331
 msgid "Renderer"
-msgstr ""
+msgstr "Рендерер"
 
 #. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
 #. the performance overlay's lines: what it shows
@@ -5321,7 +5321,7 @@ msgstr "Кадрів на секунду."
 
 #: port/frontend/shell/emulator_options.cpp:333
 msgid "Frame time"
-msgstr ""
+msgstr "Час кадру"
 
 #: port/frontend/shell/emulator_options.cpp:335 port/frontend/shell/settings.cpp:786
 msgid "CPU use"
@@ -5329,15 +5329,15 @@ msgstr "Використання CPU"
 
 #: port/frontend/shell/emulator_options.cpp:336
 msgid "Busiest CPU core only"
-msgstr ""
+msgstr "Лише найзавантаженіше ядро CPU"
 
 #: port/frontend/shell/emulator_options.cpp:336
 msgid "CPU use as its busiest core's, the one holding a game back. Off: each core's."
-msgstr ""
+msgstr "Використання CPU — це використання найзавантаженішого ядра, яке стримує гру. Вимк.: кожного ядра."
 
 #: port/frontend/shell/emulator_options.cpp:338
 msgid "GPU use"
-msgstr ""
+msgstr "Використання GPU"
 
 #: port/frontend/shell/emulator_options.cpp:339 port/frontend/shell/settings.cpp:788
 msgid "Memory use"
@@ -5345,19 +5345,19 @@ msgstr "Використання пам’яті"
 
 #: port/frontend/shell/emulator_options.cpp:340
 msgid "Room ping"
-msgstr ""
+msgstr "Пінг кімнати"
 
 #: port/frontend/shell/emulator_options.cpp:341
 msgid "Game's resolution"
-msgstr ""
+msgstr "Роздільна здатність гри"
 
 #: port/frontend/shell/emulator_options.cpp:342
 msgid "Vibration strength"
-msgstr ""
+msgstr "Сила вібрації"
 
 #: port/frontend/shell/emulator_options.cpp:342
 msgid "How strongly controllers vibrate, of what a game asks for."
-msgstr ""
+msgstr "Наскільки сильно вібрують контролери відносно того, що просить гра."
 
 #: port/frontend/shell/emulator_options.cpp:344 port/frontend/shell/porpoise_rows.cpp:412
 msgid "Debug logs"
@@ -5369,75 +5369,75 @@ msgstr "Зберігає докладні журнали для звітів п�
 
 #: port/frontend/shell/emulator_options.cpp:346
 msgid "Logs written at once"
-msgstr ""
+msgstr "Одразу записувати журнал"
 
 #: port/frontend/shell/emulator_options.cpp:346
 msgid "Each log line written as it comes, to find a crash. Games stutter while it is on."
-msgstr ""
+msgstr "Кожен рядок журналу записується одразу, щоб знайти причину вильоту. Поки ввімкнено, ігри пригальмовують."
 
 #: port/frontend/shell/emulator_options.cpp:352
 msgid "Method"
-msgstr ""
+msgstr "Метод"
 
 #: port/frontend/shell/emulator_options.cpp:352
 msgid "How frames are made. Lossless Scaling needs your own Lossless.dll."
-msgstr ""
+msgstr "Як створюються кадри. Для Lossless Scaling потрібен ваш власний Lossless.dll."
 
 #: port/frontend/shell/emulator_options.cpp:366
 msgid "A ReShade look over the game, one of Eden's own. Applies to the next game."
-msgstr ""
+msgstr "Ефект ReShade поверх гри, один із власних в Eden. З наступної гри."
 
 #: port/frontend/shell/emulator_options.cpp:384
 msgid "CPU mode"
-msgstr ""
+msgstr "Режим CPU"
 
 #: port/frontend/shell/emulator_options.cpp:384
 msgid "How the Wii U's CPU is emulated. Automatic is the multi-core recompiler where it can be."
-msgstr ""
+msgstr "Як емулюється CPU консолі Wii U. «Автоматично» — багатоядерний рекомпілятор, де можливо."
 
 #: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core interpreter"
-msgstr ""
+msgstr "Одноядерний інтерпретатор"
 
 #: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core recompiler"
-msgstr ""
+msgstr "Одноядерний рекомпілятор"
 
 #: port/frontend/shell/emulator_options.cpp:386
 msgid "Multi-core recompiler"
-msgstr ""
+msgstr "Багатоядерний рекомпілятор"
 
 #: port/frontend/shell/emulator_options.cpp:387
 msgid "Thread quantum"
-msgstr ""
+msgstr "Квант потоку"
 
 #: port/frontend/shell/emulator_options.cpp:387
 msgid "How long each Wii U thread runs before the next, in cycles. For a game that needs another."
-msgstr ""
+msgstr "Скільки працює кожен потік Wii U до наступного, у тактах. Для гри, якій потрібне інше значення."
 
 #: port/frontend/shell/emulator_options.cpp:389
 msgid "Accurate shader multiplication"
-msgstr ""
+msgstr "Точне множення в шейдерах"
 
 #: port/frontend/shell/emulator_options.cpp:389
 msgid "Shaders multiply as the Wii U does. Off is faster, and draws some games wrong."
-msgstr ""
+msgstr "Шейдери множать так само, як Wii U. Вимк. швидше, але деякі ігри малюються неправильно."
 
 #: port/frontend/shell/emulator_options.cpp:391
 msgid "Shared libraries"
-msgstr ""
+msgstr "Спільні бібліотеки"
 
 #: port/frontend/shell/emulator_options.cpp:391
 msgid "Loads the Wii U libraries you put in cores/cemu/cafeLibs."
-msgstr ""
+msgstr "Завантажує бібліотеки Wii U, які ви покладете в cores/cemu/cafeLibs."
 
 #: port/frontend/shell/emulator_options.cpp:393
 msgid "GamePad's screen first"
-msgstr ""
+msgstr "Спочатку екран GamePad"
 
 #: port/frontend/shell/emulator_options.cpp:393
 msgid "The game starts with the GamePad's screen as the main one."
-msgstr ""
+msgstr "Гра починається з екраном GamePad як основним."
 
 #. the first start's steps, as the bar at the top right names them
 #: port/frontend/shell/firststart.cpp:35 port/frontend/shell/settings.cpp:218 port/frontend/shell/settings.cpp:723 port/frontend/shell/settings.cpp:1131 port/frontend/shell/settings.cpp:1176 port/frontend/shell/settings.cpp:1301 port/frontend/shell/settings.cpp:2722
@@ -5835,7 +5835,7 @@ msgstr "EmulationStation завантажиться, коли ви почнет�
 
 #: port/frontend/shell/firststart.cpp:1045
 msgid "Scan it for how, on your phone."
-msgstr "Відскануйте його телефоном, щоб дізнатися як."
+msgstr "Відскануйте код телефоном, щоб дізнатися як."
 
 #: port/frontend/shell/firststart.cpp:1052
 msgid "Settings > Setup check has the details any time."
@@ -5934,14 +5934,14 @@ msgstr "Посібник"
 #. in the Game hub, beside a QR code to a game's manual on Nintendo's site
 #: port/frontend/shell/hub.cpp:320
 msgid "Scan it with your phone to read the manual on Nintendo's site."
-msgstr "Відскануйте його телефоном, щоб прочитати посібник на сайті Nintendo."
+msgstr "Відскануйте код телефоном, щоб прочитати посібник на сайті Nintendo."
 
 #: port/frontend/shell/hub.cpp:332
 msgid "Runs well on PS5"
 msgstr "Добре йде на PS5"
 
 #. a game's page, how it runs, from players' automatic reports ({0}: consoles; {1} of {2}: play sessions)
-#: port/frontend/shell/hub.cpp:341
+#: port/frontend/shell/hub.cpp:342
 msgid "From reports on {0} console: {1} of {2} sessions went well."
 msgid_plural "From reports on {0} consoles: {1} of {2} sessions went well."
 msgstr[0] "За звітами з {0} консолі: {1} з {2} сеансів пройшли добре."
@@ -5949,7 +5949,7 @@ msgstr[1] "За звітами з {0} консолей: {1} з {2} сеансі�
 msgstr[2] "За звітами з {0} консолей: {1} з {2} сеансів пройшли добре."
 
 #. {0} is a status from the compatibility list, such as Playable
-#: port/frontend/shell/hub.cpp:345
+#: port/frontend/shell/hub.cpp:346
 msgid "The compatibility list has it as “{0}”."
 msgstr "У списку сумісності: «{0}»."
 
@@ -6525,7 +6525,7 @@ msgstr "Рух DualSense замість датчиків 3DS."
 
 #: port/frontend/shell/pages.cpp:622 port/frontend/shell/settings.cpp:1077
 msgid "Use the controller's motion."
-msgstr "Використовувати рух контролера."
+msgstr "Використовує рух контролера."
 
 #: port/frontend/shell/pages.cpp:624
 msgid "The {0} has no motion sensors. For motion, choose the GamePad or a Wii Remote."
@@ -6623,7 +6623,7 @@ msgstr "Ця кнопка"
 #. {0} is a button of the Wii U's or the 3DS's controller
 #: port/frontend/shell/pages.cpp:993
 msgid "Press the controller button, trigger or stick direction for {0} now."
-msgstr "Натисніть кнопку контролера, курок чи напрямок стіка для {0}."
+msgstr "Зараз натисніть кнопку контролера, курок чи напрямок стіка для {0}."
 
 #: port/frontend/shell/pages.cpp:994
 msgid "Press the DualSense button or trigger for {0} now."
@@ -6631,7 +6631,7 @@ msgstr "Натисніть кнопку або курок DualSense для {0}."
 
 #: port/frontend/shell/pages.cpp:994
 msgid "Press the controller button or trigger for {0} now."
-msgstr "Натисніть кнопку контролера або курок для {0}."
+msgstr "Зараз натисніть кнопку контролера або курок для {0}."
 
 #. a GameCube or GBA button's mapping: a DualSense button, never a stick's direction or the touchpad
 #: port/frontend/shell/pages.cpp:1004
@@ -6714,7 +6714,7 @@ msgstr "Збережено. Playtendeux шукає там ігри."
 
 #: port/frontend/shell/pages.cpp:1244
 msgid "Saved. Games will be found there when this system opens."
-msgstr "Збережено. Ця сторона шукатиме там ігри під час відкриття."
+msgstr "Збережено. Ігри знайдуться там, коли відкриється ця система."
 
 #: port/frontend/shell/pages.cpp:1247
 msgid "Looking for games in {0}"
@@ -7181,35 +7181,35 @@ msgstr "З увімкненою генерацією кадрів власні �
 
 #: port/frontend/shell/porpoise_rows.cpp:127
 msgid "Frame generation multiplier"
-msgstr ""
+msgstr "Множник генерації кадрів"
 
 #: port/frontend/shell/porpoise_rows.cpp:127
 msgid "How many frames it shows for each the game draws."
-msgstr ""
+msgstr "Скільки кадрів вона показує на кожен кадр гри."
 
 #: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Frame generation pacing"
-msgstr ""
+msgstr "Ритм генерації кадрів"
 
 #: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Only while the game holds a steady frame rate, or whenever there is room."
-msgstr ""
+msgstr "Лише поки гра тримає рівну частоту кадрів або завжди, коли є запас."
 
 #: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Steady frame rates only"
-msgstr ""
+msgstr "Лише за рівної частоти кадрів"
 
 #: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Whenever there is room"
-msgstr ""
+msgstr "Завжди, коли є запас"
 
 #: port/frontend/shell/porpoise_rows.cpp:131
 msgid "Frame generation safety"
-msgstr ""
+msgstr "Захист генерації кадрів"
 
 #: port/frontend/shell/porpoise_rows.cpp:131
 msgid "Stops it for a while when it costs the game its speed."
-msgstr ""
+msgstr "Зупиняє її на певний час, коли вона сповільнює гру."
 
 #: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Color filter"
@@ -7253,11 +7253,11 @@ msgstr "Частота кадрів у куті під час гри."
 
 #: port/frontend/shell/porpoise_rows.cpp:138
 msgid "Frame times in the counter"
-msgstr ""
+msgstr "Час кадрів у лічильнику"
 
 #: port/frontend/shell/porpoise_rows.cpp:138
 msgid "Adds each frame's time and frame generation's state to the frame rate counter."
-msgstr ""
+msgstr "Додає до лічильника час кожного кадру та стан генерації кадрів."
 
 #: port/frontend/shell/porpoise_rows.cpp:140 port/frontend/shell/settings.cpp:731 port/frontend/shell/settings.cpp:922
 msgid "Output resolution"
@@ -7277,23 +7277,23 @@ msgstr "Як у PS5"
 
 #: port/frontend/shell/porpoise_rows.cpp:144
 msgid "Refresh rate"
-msgstr ""
+msgstr "Частота оновлення"
 
 #: port/frontend/shell/porpoise_rows.cpp:144
 msgid "A fixed 120 Hz, or VRR on a TV that has it. Applies the next time a game starts."
-msgstr ""
+msgstr "Постійні 120 Гц або VRR на телевізорі, де він є. З наступного запуску гри."
 
 #: port/frontend/shell/porpoise_rows.cpp:145
 msgid "Fixed 120 Hz: at 1440p or 4K on a 120 Hz TV, games run at 120 Hz and frame generation shows a 60 fps game at 120. VRR (beta): each frame shows the moment it is ready, with no judder when a game slows down; turn on VRR and Apply to Unsupported Games in the PS5's Screen and Video settings."
-msgstr ""
+msgstr "Постійні 120 Гц: у 1440p або 4K на телевізорі 120 Гц ігри йдуть у 120 Гц, а генерація кадрів показує гру з 60 fps у 120. VRR (бета): кожен кадр з’являється, щойно готовий, без ривків, коли гра сповільнюється; увімкніть VRR, зокрема для непідтримуваних ігор, у налаштуваннях екрана й відео PS5."
 
 #: port/frontend/shell/porpoise_rows.cpp:146
 msgid "Fixed 120 Hz"
-msgstr ""
+msgstr "Постійні 120 Гц"
 
 #: port/frontend/shell/porpoise_rows.cpp:146
 msgid "VRR (beta)"
-msgstr ""
+msgstr "VRR (бета)"
 
 #: port/frontend/shell/porpoise_rows.cpp:147
 msgid "The picture's shape. Automatic follows the game."
@@ -8021,99 +8021,99 @@ msgstr "Показує підготовку Wii Remote, коли гра запу
 
 #: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Pointer smoothing"
-msgstr ""
+msgstr "Згладжування вказівника"
 
 #: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Steadies a shaky pointer. Stronger is steadier but a little slower to follow."
-msgstr ""
+msgstr "Заспокоює тремтливий вказівник. Що сильніше, то він стійкіший, але трохи повільніше йде за рукою."
 
 #: port/frontend/shell/porpoise_rows.cpp:317
 msgid "Strong"
-msgstr ""
+msgstr "Сильне"
 
 #: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "How a Wii game sees this player's DualSense."
-msgstr ""
+msgstr "Яким гра Wii бачить DualSense цього гравця."
 
 #: port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
 msgid "Same as player 1"
-msgstr ""
+msgstr "Як у гравця 1"
 
 #: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "Holds"
-msgstr ""
+msgstr "У руці"
 
 #: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "What this player plays with: a DualSense, or a PlayStation Move."
-msgstr ""
+msgstr "Чим грає цей гравець: DualSense чи PlayStation Move."
 
 #: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
 msgid "Move and Navigation controller"
-msgstr ""
+msgstr "Move і контролер Navigation"
 
 #: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
 msgid "Move and DualSense"
-msgstr ""
+msgstr "Move і DualSense"
 
 #: port/frontend/shell/porpoise_rows.cpp:333
 msgid "Real Wii Remote speakers"
-msgstr ""
+msgstr "Динаміки справжніх Wii Remote"
 
 #: port/frontend/shell/porpoise_rows.cpp:333
 msgid "Sound from the speakers of real Wii Remotes. Off: none is sent to them."
-msgstr ""
+msgstr "Звук із динаміків справжніх Wii Remote. Вимк.: на них нічого не надсилається."
 
 #: port/frontend/shell/porpoise_rows.cpp:335
 msgid "Your PlayStation Move is player 1's Wii Remote, and the DualSense its Nunchuk."
-msgstr ""
+msgstr "Ваш PlayStation Move — це пульт Wii Remote гравця 1, а DualSense — його Nunchuk."
 
 #: port/frontend/shell/porpoise_rows.cpp:336
 msgid "Point with the Move: Move is A, T is B, Cross 1, Circle 2, Start +, Select -, PS Home. Hold Square a moment, still, to centre the pointer. The DualSense is the Nunchuk."
-msgstr ""
+msgstr "Наводьте за допомогою Move: Move — це A, T — B, Хрестик — 1, Коло — 2, Start +, Select -, PS — HOME. Утримуйте Квадрат нерухомо якусь мить, щоб відцентрувати вказівник. DualSense — це Nunchuk."
 
 #: port/frontend/shell/porpoise_rows.cpp:338
 msgid "Nunchuk hand"
-msgstr ""
+msgstr "Рука з Nunchuk"
 
 #: port/frontend/shell/porpoise_rows.cpp:338
 msgid "With the Move: the hand that holds the DualSense, the Nunchuk."
-msgstr ""
+msgstr "З Move: рука, яка тримає DualSense, тобто Nunchuk."
 
 #: port/frontend/shell/porpoise_rows.cpp:340
 msgid "Navigation controller as the Nunchuk"
-msgstr ""
+msgstr "Контролер Navigation як Nunchuk"
 
 #: port/frontend/shell/porpoise_rows.cpp:340
 msgid "With the Move: a Navigation controller is the Nunchuk (alpha)."
-msgstr ""
+msgstr "З Move: контролер Navigation працює як Nunchuk (альфа)."
 
 #: port/frontend/shell/porpoise_rows.cpp:342
 msgid "PS3 Eye camera"
-msgstr ""
+msgstr "Камера PS3 Eye"
 
 #: port/frontend/shell/porpoise_rows.cpp:342
 msgid "Looks for a PS3 Eye on the PS5's USB ports, for the Move's pointer."
-msgstr ""
+msgstr "Шукає PS3 Eye на USB-портах PS5, для вказівника Move."
 
 #: port/frontend/shell/porpoise_rows.cpp:343
 msgid "Looks for a PS3 Eye on the PS5's own USB ports every few seconds, so you can plug it in or out at any time. It needs your jailbreak's ELF loader."
-msgstr ""
+msgstr "Шукає PS3 Eye на USB-портах PS5 кожні кілька секунд, тож її можна підключити або відключити будь-коли. Потрібен ELF-завантажувач вашого джейлбрейка."
 
 #: port/frontend/shell/porpoise_rows.cpp:345
 msgid "Move ball colour"
-msgstr ""
+msgstr "Колір кулі Move"
 
 #: port/frontend/shell/porpoise_rows.cpp:345
 msgid "The colour the Move's ball lights up in. Pick one your room doesn't have."
-msgstr ""
+msgstr "Колір, яким світиться куля Move. Виберіть той, якого немає у вашій кімнаті."
 
 #: port/frontend/shell/porpoise_rows.cpp:346
 msgid "Magenta"
-msgstr ""
+msgstr "Пурпуровий"
 
 #: port/frontend/shell/porpoise_rows.cpp:346
 msgid "Violet"
-msgstr ""
+msgstr "Фіолетовий"
 
 #: port/frontend/shell/porpoise_rows.cpp:348 port/frontend/shell/settings.cpp:712
 msgid "The game's sound."
@@ -8189,11 +8189,11 @@ msgstr "Коли гра сповільнюється, її звук сповіл
 
 #: port/frontend/shell/porpoise_rows.cpp:361
 msgid "Pulled sound"
-msgstr ""
+msgstr "Звук на вимогу"
 
 #: port/frontend/shell/porpoise_rows.cpp:361
 msgid "The sound is taken as the TV needs it, which fills the gaps when a game runs slow. Off is Classic."
-msgstr ""
+msgstr "Звук береться, коли він потрібен телевізору, і це заповнює паузи, коли гра йде повільно. Вимк. — це «Класичний»."
 
 #: port/frontend/shell/porpoise_rows.cpp:363 port/frontend/shell/settings.cpp:1310
 msgid "Microphone"
@@ -8333,35 +8333,35 @@ msgstr "Прогноз, новини, Check Mii Out та інше через Wii
 
 #: port/frontend/shell/porpoise_rows.cpp:390
 msgid "DNS server"
-msgstr ""
+msgstr "DNS-сервер"
 
 #: port/frontend/shell/porpoise_rows.cpp:390
 msgid "For a custom server: the DNS address its instructions give, as on a Wii. Automatic: the PS5's own."
-msgstr ""
+msgstr "Для власного сервера: адреса DNS з його інструкцій, як на Wii. Автоматично: адреса PS5."
 
 #: port/frontend/shell/porpoise_rows.cpp:392
 msgid "Custom server"
-msgstr ""
+msgstr "Власний сервер"
 
 #: port/frontend/shell/porpoise_rows.cpp:392
 msgid "Wii games go online through the server the DNS server sends them to. Needs a DNS server."
-msgstr ""
+msgstr "Ігри Wii виходять онлайн через сервер, на який їх спрямовує DNS-сервер. Потрібен DNS-сервер."
 
 #: port/frontend/shell/porpoise_rows.cpp:393
 msgid "Wii games go online through a community's server: the DNS server above sends them there, and Porpoise adds the fix such servers need to every Wii game. Off: each game goes online its own way (a game patched for Wiimmfi, or a WiiLink WFC code)."
-msgstr ""
+msgstr "Ігри Wii виходять онлайн через сервер спільноти: їх туди спрямовує DNS-сервер вище, а Porpoise додає кожній грі Wii виправлення, потрібне таким серверам. Вимк.: кожна гра виходить онлайн по-своєму (гра з патчем для Wiimmfi або код WiiLink WFC)."
 
 #: port/frontend/shell/porpoise_rows.cpp:395
 msgid "Secure connection fix"
-msgstr ""
+msgstr "Виправлення захищеного з’єднання"
 
 #: port/frontend/shell/porpoise_rows.cpp:395
 msgid "With a custom server: Wii games' secure connections made plain ones, which community servers take."
-msgstr ""
+msgstr "З власним сервером: захищені з’єднання ігор Wii стають звичайними, їх приймають сервери спільноти."
 
 #: port/frontend/shell/porpoise_rows.cpp:396
 msgid "Wii games ask for a secure connection that only Nintendo's servers could make. The fix turns it into a plain one, which community servers take. Leave it on unless your server's instructions say otherwise."
-msgstr ""
+msgstr "Ігри Wii просять захищене з’єднання, яке могли встановити лише сервери Nintendo. Виправлення робить його звичайним, таке приймають сервери спільноти. Не вимикайте, якщо в інструкціях вашого сервера не сказано інакше."
 
 #: port/frontend/shell/porpoise_rows.cpp:398
 msgid "Overclocking can smooth a game that slows down. 100% is the real console."
@@ -8377,23 +8377,23 @@ msgstr "Нові ігри запускаються з налаштуванням
 
 #: port/frontend/shell/porpoise_rows.cpp:403
 msgid "Porpoise's Picks"
-msgstr ""
+msgstr "Вибір Porpoise"
 
 #: port/frontend/shell/porpoise_rows.cpp:403
 msgid "A game with settings tested on PS5 gets them the first time you play it, unless you changed them."
-msgstr ""
+msgstr "Гра з налаштуваннями, перевіреними на PS5, отримує їх під час першого запуску, якщо ви їх не змінювали."
 
 #: port/frontend/shell/porpoise_rows.cpp:405
 msgid "Start Wii discs in the Wii Menu"
-msgstr ""
+msgstr "Запускати диски Wii в меню Wii"
 
 #: port/frontend/shell/porpoise_rows.cpp:405
 msgid "As on a Wii. Needs your own Wii Menu."
-msgstr ""
+msgstr "Як на Wii. Потрібне ваше власне меню Wii."
 
 #: port/frontend/shell/porpoise_rows.cpp:406
 msgid "Wii discs start from the Wii Menu, as on a Wii. Needs your own Wii Menu (Wii System Data, or its WAD in your games). A disc of another region than your Wii's starts directly."
-msgstr ""
+msgstr "Диски Wii запускаються з меню Wii, як на Wii. Потрібне ваше власне меню Wii (системні дані Wii або його WAD серед ваших ігор). Диск іншого регіону, ніж ваша Wii, запускається одразу."
 
 #: port/frontend/shell/porpoise_rows.cpp:408 port/frontend/shell/porpoise_rows.cpp:1880
 msgid "Riptide Boost"
@@ -8457,39 +8457,39 @@ msgstr "Типовий набір або один із ваших."
 
 #: port/frontend/shell/porpoise_rows.cpp:426
 msgid "GBA buttons on the controller"
-msgstr ""
+msgstr "GBA на контролері"
 
 #: port/frontend/shell/porpoise_rows.cpp:426
 msgid "Hold the GBA button and player 1's controller plays the GBA."
-msgstr ""
+msgstr "Утримуйте кнопку GBA, і контролер гравця 1 керує GBA."
 
 #: port/frontend/shell/porpoise_rows.cpp:427
 msgid "With a GBA on a port, hold the GBA button and player 1's controller plays the GBA; let go and it is the GameCube's again. Nothing reaches the GameCube game while it is held."
-msgstr ""
+msgstr "Коли в порту GBA, утримуйте кнопку GBA, і контролер гравця 1 керує GBA; відпустіть — і він знову в GameCube. Поки кнопка утримується, до гри GameCube нічого не доходить."
 
 #: port/frontend/shell/porpoise_rows.cpp:429
 msgid "The GBA button"
-msgstr ""
+msgstr "Кнопка GBA"
 
 #: port/frontend/shell/porpoise_rows.cpp:429
 msgid "The button you hold to play the GBA."
-msgstr ""
+msgstr "Кнопка, яку ви утримуєте, щоб керувати GBA."
 
 #: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Up"
-msgstr ""
+msgstr "Вгору"
 
 #: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Down"
-msgstr ""
+msgstr "Вниз"
 
 #: port/frontend/shell/porpoise_rows.cpp:432
 msgid "Left stick as the GBA's D-pad"
-msgstr ""
+msgstr "Лівий стік як хрестовина GBA"
 
 #: port/frontend/shell/porpoise_rows.cpp:432
 msgid "While you play the GBA, the left stick is its D-pad too."
-msgstr ""
+msgstr "Поки ви керуєте GBA, лівий стік теж працює як її хрестовина."
 
 #: port/frontend/shell/porpoise_rows.cpp:434
 msgid "GBA web page"
@@ -8781,7 +8781,7 @@ msgstr "Яка розкладка і що робить кожна кнопка D
 #. the DNS server typed for Wii games online was not an address
 #: port/frontend/shell/porpoise_rows.cpp:1519
 msgid "That isn't an address. Type one like 192.168.1.2, or delete it all for Automatic."
-msgstr ""
+msgstr "Це не адреса. Введіть таку, як 192.168.1.2, або зітріть усе, щоб було «Автоматично»."
 
 #: port/frontend/shell/porpoise_rows.cpp:1640
 msgid "No saves on a USB drive."
@@ -8865,7 +8865,7 @@ msgstr "Завантажити всі обкладинки знову"
 
 #: port/frontend/shell/porpoise_rows.cpp:1749 port/frontend/shell/settings.cpp:1613
 msgid "Downloads every cover for this system again."
-msgstr "Замінює кожну обкладинку цієї сторони новим завантаженням."
+msgstr "Завантажує всі обкладинки цієї системи знову."
 
 #. a saved set of Graphics settings: {0} is its number
 #: port/frontend/shell/porpoise_rows.cpp:1797
@@ -9158,7 +9158,7 @@ msgstr "Eden"
 
 #: port/frontend/shell/settings.cpp:174
 msgid "Frosted glass over each system's colours."
-msgstr "Матове скло поверх кольорів кожної сторони."
+msgstr "Матове скло поверх кольорів кожної системи."
 
 #: port/frontend/shell/settings.cpp:175
 msgid "Deep blue panels, flatter and a little squarer."
@@ -9170,7 +9170,7 @@ msgstr "Чистий чорний фон і жодного руху: для OLED
 
 #: port/frontend/shell/settings.cpp:177
 msgid "Dark frosted glass, rounder corners and drifting light."
-msgstr "Темне матове скло й округліші кути, світло сторони пливе, і здіймаються частинки світла."
+msgstr "Темне матове скло, округліші кути й плинне світло."
 
 #: port/frontend/shell/settings.cpp:178
 msgid "A light background with dark text."
@@ -9234,11 +9234,11 @@ msgstr "Час в іграх"
 
 #: port/frontend/shell/settings.cpp:228
 msgid "Time played per system, and your most played games."
-msgstr "Скільки ви грали: за кожною стороною і в які ігри найбільше."
+msgstr "Час гри за системами та ігри, у які ви граєте найчастіше."
 
 #: port/frontend/shell/settings.cpp:229
 msgid "Setup check, first-time setup, logs and caches."
-msgstr "Перевірка налаштування, початкове налаштування, журнали та кеші."
+msgstr "Перевірка налаштування, перше налаштування, журнали та кеші."
 
 #: port/frontend/shell/settings.cpp:231
 msgctxt "app"
@@ -9401,7 +9401,7 @@ msgstr "Швидкість проти точності та пам’ять ем
 #. Settings' Emulator page on a side with an emulator of its own: {0} is the emulator (Azahar, Cemu)
 #: port/frontend/shell/settings.cpp:306
 msgid "{0}'s other options, for every game on this system."
-msgstr ""
+msgstr "Решта параметрів {0}, для всіх ігор цієї системи."
 
 #: port/frontend/shell/settings.cpp:307
 msgid "Where your Wii U games are, and installs into the Wii U's storage."
@@ -9462,7 +9462,7 @@ msgstr "Обкладинки та кімнати багатокористува�
 
 #: port/frontend/shell/settings.cpp:333
 msgid "For {0} only. Other settings follow the system's."
-msgstr "Лише для {0}. Решта її налаштувань — як у її сторони."
+msgstr "Лише для {0}. Решта налаштувань як у системи."
 
 #: port/frontend/shell/settings.cpp:345
 msgid "Setups"
@@ -9478,7 +9478,7 @@ msgstr "Отримайте чити для цієї гри й увімкніть
 
 #: port/frontend/shell/settings.cpp:374
 msgid "{0}'s saves only. Settings has every system's."
-msgstr "Лише збереження {0}. Збереження всіх сторін — у налаштуваннях."
+msgstr "Лише збереження {0}. У «Налаштуваннях» — збереження всіх систем."
 
 #: port/frontend/shell/settings.cpp:379
 msgid "Mods"
@@ -9616,7 +9616,7 @@ msgstr "Повертає кожне налаштування до типовог
 
 #: port/frontend/shell/settings.cpp:578 port/frontend/shell/settings.cpp:2239
 msgid "Which emulator plays this system's games, from the next game. Each keeps its own settings and saves."
-msgstr "Який емулятор запускає ігри цієї сторони, починаючи з наступної. Кожен має власні налаштування й збереження."
+msgstr "Який емулятор запускає ігри цієї системи, починаючи з наступної. У кожного свої налаштування та збереження."
 
 #: port/frontend/shell/settings.cpp:582
 msgid "Games folder"
@@ -9624,7 +9624,7 @@ msgstr "Тека з іграми"
 
 #: port/frontend/shell/settings.cpp:582
 msgid "Where this system's games are. Changing it doesn't move any games or saves."
-msgstr "Тека, де лежать ігри цієї сторони. Вибір іншої нічого не переміщує: ігри та збереження лишаються на місці."
+msgstr "Де лежать ігри цієї системи. Зміна теки не переносить ні ігор, ні збережень."
 
 #: port/frontend/shell/settings.cpp:585 port/frontend/shell/settings.cpp:1332
 msgid "Look for games now"
@@ -9640,7 +9640,7 @@ msgstr "Вимк.: ігри, знайдені минулого разу, одр�
 
 #: port/frontend/shell/settings.cpp:592 port/frontend/shell/settings.cpp:1338
 msgid "Searching a network share each time can be slow with a large library. Off shows the games found last time right away; use Look for games now after adding some. Folders on the PS5 or USB are always searched."
-msgstr "Тека з іграми в мережевій теці переглядається під час кожного відкриття її сторони, а застосунок перезапускається після кожної гри: з великою бібліотекою це довге очікування. Коли вимкнено, сторона одразу показує ігри, які знайшла там минулого разу, а Шукати ігри зараз шукає знову, коли ви щось додали. Теки на PS5 чи USB-накопичувачі переглядаються щоразу в будь-якому разі."
+msgstr "Щоразу шукати в мережевій теці може бути довго, якщо бібліотека велика. Вимк. одразу показує ігри, знайдені минулого разу; натисніть «Шукати ігри зараз», коли додасте нові. Теки на PS5 та USB переглядаються завжди."
 
 #: port/frontend/shell/settings.cpp:596 port/frontend/shell/settings.cpp:1378 port/frontend/shell/shares.cpp:544
 msgid "Network shares"
@@ -9667,7 +9667,7 @@ msgstr "Відкрити налаштування й збереження ему
 
 #: port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:2249
 msgid "Opens this emulator's own menus for its settings, controls and saves. Quit them to come back here."
-msgstr "Емулятор цієї сторони має власні налаштування, керування й збереження: тут відкриваються його меню, щоб їх змінити, а вихід із них повертає сюди. Те, що в нього вже було, лишається на місці."
+msgstr "Відкриває власні меню цього емулятора з його налаштуваннями, керуванням і збереженнями. Вийдіть із них, щоб повернутися сюди."
 
 #: port/frontend/shell/settings.cpp:608
 msgid "Porpoise's other settings, your button layouts and Wii Remote setup. Circle at the top comes back here."
@@ -9679,7 +9679,7 @@ msgstr "Резервна копія на USB"
 
 #: port/frontend/shell/settings.cpp:611
 msgid "Every system's saves. A save state only loads in the emulator that made it."
-msgstr "Збереження всіх сторін, кожного емулятора. Збереження стану завантажується лише в тому емуляторі, що його створив."
+msgstr "Збереження всіх систем. Збереження стану завантажується лише в тому емуляторі, який його створив."
 
 #: port/frontend/shell/settings.cpp:612 port/frontend/shell/settings.cpp:3674
 msgid "Emulator diagnostics"
@@ -9794,7 +9794,7 @@ msgstr "Частота кадрів, ЦП і пам’ять у куті."
 
 #: port/frontend/shell/settings.cpp:773
 msgid "Whether the overlay shows, in which corner, and what it shows. Press Triangle on each for more."
-msgstr "Чи показувати оверлей, у якому кутку і що в ньому. Трикутник на кожному розповість більше."
+msgstr "Чи показувати оверлей, у якому кутку і що в ньому. Трикутник на рядку розповість більше."
 
 #: port/frontend/shell/settings.cpp:775
 msgid "Shows the frame rate, CPU and memory use in a corner of the screen. Also in the in-game menu."
@@ -9886,7 +9886,7 @@ msgstr "Точне малювання або трохи більше швидк�
 
 #: port/frontend/shell/settings.cpp:807
 msgid "Two settings that trade Cemu's accuracy for speed. Both on draws every game right. Press Triangle on each for more."
-msgstr "Два налаштування, що міняють точність Cemu на швидкість. Коли ввімкнено обидва, кожна гра малюється правильно. Трикутник на кожному розповість більше."
+msgstr "Два налаштування, що міняють точність Cemu на швидкість. Коли ввімкнено обидва, кожна гра малюється правильно. Трикутник на рядку розповість більше."
 
 #: port/frontend/shell/settings.cpp:808
 msgid "Off can be faster; some games flicker."
@@ -10257,7 +10257,7 @@ msgstr "Вібрація контролера, в іграх і в лаунче�
 
 #: port/frontend/shell/settings.cpp:1020
 msgid "Off: no rumble in games or the launcher. Applies to every system."
-msgstr "«Вимк.» — DualSense ніколи не вібрує, ні в іграх, ні в лаунчері. Однаково для всіх сторін."
+msgstr "Вимк.: немає вібрації ні в іграх, ні в лаунчері. Діє для всіх систем."
 
 #: port/frontend/shell/settings.cpp:1023 port/frontend/shell/settings.cpp:1080
 msgid "How far a stick moves before it counts."
@@ -10273,7 +10273,7 @@ msgstr "Утримуйте її, і вона натискатиметься са
 
 #: port/frontend/shell/settings.cpp:1033
 msgid "Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."
-msgstr "Виберіть кнопку DualSense: поки ви утримуєте її в грі, вона сама натискається й відпускається приблизно п’ятнадцять разів на секунду, для ігор, де треба часто тиснути. Призначення кнопки не змінюється. «Немає» вимикає це. Діє для всіх гравців на цій стороні."
+msgstr "Поки ви тримаєте цю кнопку, вона натискається приблизно 15 разів на секунду — для ігор, де треба швидко натискати. «Немає» вимикає це. Діє для всіх гравців."
 
 #. Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
 #: port/frontend/shell/settings.cpp:1042
@@ -10773,11 +10773,11 @@ msgstr "Ваші ігри DS: файли .nds, окремо або в архів
 
 #: port/frontend/shell/settings.cpp:1332
 msgid "Search this system's folder again."
-msgstr "Тека цієї сторони, ще раз."
+msgstr "Знову переглядає теку цієї системи."
 
 #: port/frontend/shell/settings.cpp:1333
 msgid "Searches this system's folder again for added or removed games."
-msgstr "Заново переглядає теку цієї сторони: додані відтоді ігри з’являються, а прибрані зникають."
+msgstr "Знову переглядає теку цієї системи: які ігри додано або прибрано."
 
 #. Settings > Game files' Keys and firmware row, its value when the firmware is missing and the keys are there
 #: port/frontend/shell/settings.cpp:1344 port/frontend/shell/settings.cpp:1359
@@ -11103,7 +11103,7 @@ msgstr "Остання: {0} · {1}"
 
 #: port/frontend/shell/settings.cpp:1563
 msgid "Every system's saves, save states and Wii U accounts."
-msgstr "Збереження, збереження стану й облікові записи Wii U всіх сторін."
+msgstr "Збереження, збереження стану та облікові записи Wii U всіх систем."
 
 #: port/frontend/shell/settings.cpp:1564
 msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
@@ -11145,7 +11145,7 @@ msgstr "Обкладинки для бібліотеки з GameTDB."
 
 #: port/frontend/shell/settings.cpp:1602
 msgid "Download covers from GameTDB, or download missing or all covers again. For Switch, choose box art or game icons."
-msgstr "Чи завантажувати обкладинки з GameTDB (art.gametdb.com), і повторне завантаження відсутніх або всіх. На стороні Switch також, чи показує гра обкладинку або свій значок."
+msgstr "Завантажте обкладинки з GameTDB або завантажте знову ті, яких бракує, чи всі. Для Switch виберіть обкладинки або значки ігор."
 
 #: port/frontend/shell/settings.cpp:1605
 msgid "Downloads each new game's cover from GameTDB. Off: no covers are downloaded."
@@ -11169,11 +11169,11 @@ msgstr "Обкладинки беруться з GameTDB, їх знаходят�
 
 #: port/frontend/shell/settings.cpp:1611
 msgid "Tries again for every game on this system without a cover. Covers download in the background."
-msgstr "Знову запитує в GameTDB обкладинку для кожної гри цієї сторони, яка її не має, зокрема для ігор, для яких раніше обкладинки не було. Обкладинки завантажуються у фоні, поки ви користуєтеся лаунчером."
+msgstr "Пробує ще раз для кожної гри цієї системи без обкладинки. Обкладинки завантажуються у фоні."
 
 #: port/frontend/shell/settings.cpp:1614
 msgid "Downloads every cover on this system again. Useful if a cover is wrong or broken."
-msgstr "Знову завантажує обкладинку кожної гри цієї сторони, замінюючи наявні. Знадобиться, якщо обкладинка неправильна чи виглядає пошкодженою."
+msgstr "Завантажує всі обкладинки цієї системи знову. Знадобиться, якщо якась неправильна або пошкоджена."
 
 #: port/frontend/shell/settings.cpp:1621
 msgid "Play from your 3DS, or copy its system files."
@@ -11291,7 +11291,7 @@ msgstr "Хрестик шукає новіші на GitHub."
 
 #: port/frontend/shell/settings.cpp:1674
 msgid "Community graphic packs for Wii U games, downloaded from GitHub. They download in the background the first time the Wii U opens."
-msgstr "Графічні пакети спільноти для Cemu з останнього релізу на GitHub, якщо він новіший за встановлені. Їх немає в застосунку: коли сторона Wii U вперше запускається без них, вони завантажуються у фоні."
+msgstr "Графічні пакети спільноти для ігор Wii U, з GitHub. Завантажуються у фоні, коли Wii U відкривається вперше."
 
 #: port/frontend/shell/settings.cpp:1681
 msgid "Earn achievements in DS, GameCube, Wii, N64, SNES, NES, Game Boy, Virtual Boy and Pokémon mini games. Only a sign-in token is kept on the PS5, never your password. Save states, cheats and speed still work."
@@ -11468,7 +11468,7 @@ msgstr "Окремий лаунчер, який треба завантажит�
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1794
 msgid "Systems"
-msgstr "Сторони"
+msgstr "Системи"
 
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1794
@@ -11477,7 +11477,7 @@ msgstr "Які системи показує панель."
 
 #: port/frontend/shell/settings.cpp:1795
 msgid "Choose which systems the bar shows. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Сторони, які пропонує панель, у будь-якому поєднанні з чотирьох. Прихована сторона зберігає ігри та налаштування, і вони повернуться, коли її знову ввімкнуть. Хоча б одна сторона лишається ввімкненою."
+msgstr "Виберіть, які системи видно на панелі. Приховані системи зберігають свої ігри та налаштування. Хоча б одна лишається ввімкненою."
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "This system's games, in the bar."
@@ -11485,11 +11485,11 @@ msgstr "Ігри цієї системи на панелі."
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "Show this system in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Чи показує панель цю сторону. Якщо її приховано, її ігри й налаштування зберігаються й повернуться, коли її знову ввімкнуть. Принаймні одна сторона лишається ввімкненою."
+msgstr "Показувати цю систему на панелі. Приховані системи зберігають свої ігри та налаштування. Хоча б одна лишається ввімкненою."
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Wii U"
-msgstr "Сторона Wii U"
+msgstr "Wii U"
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Wii U games, in the bar."
@@ -11497,7 +11497,7 @@ msgstr "Ігри Cemu на панелі."
 
 #: port/frontend/shell/settings.cpp:1802
 msgid "Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Чи показує панель сторону Wii U (Cemu). Якщо її приховано, її ігри й налаштування зберігаються й повернуться, коли її знову ввімкнуть. Принаймні одна сторона лишається ввімкненою."
+msgstr "Показувати Wii U на панелі. Приховані системи зберігають свої ігри та налаштування. Хоча б одна лишається ввімкненою."
 
 #: port/frontend/shell/settings.cpp:1804
 msgid "Switch games, in the bar."
@@ -11505,11 +11505,11 @@ msgstr "Ігри Eden на панелі."
 
 #: port/frontend/shell/settings.cpp:1805
 msgid "Show the Switch in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Чи показує панель сторону Switch (Eden). Якщо її приховано, її ігри й налаштування зберігаються й повернуться, коли її знову ввімкнуть. Принаймні одна сторона лишається ввімкненою."
+msgstr "Показувати Switch на панелі. Приховані системи зберігають свої ігри та налаштування. Хоча б одна лишається ввімкненою."
 
 #: port/frontend/shell/settings.cpp:1806
 msgid "DS"
-msgstr "Сторона DS"
+msgstr "DS"
 
 #: port/frontend/shell/settings.cpp:1806
 msgid "DS games, in the bar."
@@ -11517,11 +11517,11 @@ msgstr "Ігри melonDS на панелі."
 
 #: port/frontend/shell/settings.cpp:1807
 msgid "Show the DS in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Чи показує панель сторону DS (melonDS). Якщо її приховано, її ігри й налаштування зберігаються й повернуться, коли її знову ввімкнуть. Принаймні одна сторона лишається ввімкненою."
+msgstr "Показувати DS на панелі. Приховані системи зберігають свої ігри та налаштування. Хоча б одна лишається ввімкненою."
 
 #: port/frontend/shell/settings.cpp:1808
 msgid "3DS"
-msgstr "Сторона 3DS"
+msgstr "3DS"
 
 #: port/frontend/shell/settings.cpp:1808
 msgid "3DS games, in the bar."
@@ -11529,7 +11529,7 @@ msgstr "Ігри Azahar на панелі."
 
 #: port/frontend/shell/settings.cpp:1809
 msgid "Show the 3DS in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "Чи показує панель сторону 3DS (Azahar). Якщо її приховано, її ігри й налаштування зберігаються й повернуться, коли її знову ввімкнуть. Принаймні одна сторона лишається ввімкненою."
+msgstr "Показувати 3DS на панелі. Приховані системи зберігають свої ігри та налаштування. Хоча б одна лишається ввімкненою."
 
 #: port/frontend/shell/settings.cpp:1811
 msgid "3D box art"
@@ -11578,7 +11578,7 @@ msgstr "Усі, Нещодавно додані, Обране: ряд над с�
 
 #: port/frontend/shell/settings.cpp:1820
 msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
-msgstr "Ряд фільтрів над списком бібліотеки: Усі, Нещодавно додані (останні 30 днів), Обране і на стороні Wii U З графічними пакетами, кожен зі своїм числом. Вимк.: у списку всі ігри, і йому досить Сортування й Пошуку."
+msgstr "Фільтри над списком: «Усі», «Нещодавно додані» (за останні 30 днів), «Обране», а для Wii U — «З графічними пакетами». Вимк.: лише «Сортування» та «Пошук»."
 
 #. Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 #: port/frontend/shell/settings.cpp:1822
@@ -11620,7 +11620,7 @@ msgstr "Музика і звуки меню."
 
 #: port/frontend/shell/settings.cpp:1835
 msgid "Menu music, its volume, and menu sounds. The same for every system."
-msgstr "Музика в меню, її гучність і звуки переміщення та вибору. На всіх сторонах однакові."
+msgstr "Музика меню, її гучність і звуки меню. Однакові для всіх систем."
 
 #: port/frontend/shell/settings.cpp:1836
 msgid "Launcher music"
@@ -11632,7 +11632,7 @@ msgstr "Музика в меню."
 
 #: port/frontend/shell/settings.cpp:1837
 msgid "Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}."
-msgstr "Власна музика лаунчера, одна з ваших або жодної. Щоб використати свою, покладіть файли MP3 або WAV у {0}; вони з’являться тут. На всіх сторонах грає однакова."
+msgstr "Вбудована музика, ваша або жодної. Свою покладіть у {0} файлами MP3 або WAV."
 
 #: port/frontend/shell/settings.cpp:1839
 msgid "Music volume"
@@ -11870,7 +11870,7 @@ msgstr "Гучність ігор DS"
 
 #: port/frontend/shell/settings.cpp:1967
 msgid "Game volume for this system."
-msgstr "Звук ігор на цій стороні."
+msgstr "Гучність ігор цієї системи."
 
 #: port/frontend/shell/settings.cpp:1971
 msgid "Sound stretching"
@@ -11991,9 +11991,9 @@ msgid ""
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
 "Applies to every system, and is also in the in-game menu."
 msgstr ""
-"{0} у будь-якому браузері в мережі PS5 — на телефоні, планшеті чи комп’ютері, без установлення, а дотики передаються назад у гру. Відскануйте показаний тут код або відкрийте адресу. Кнопки лишаються на DualSense, а звук — на PS5.\n"
-"Поки браузер показує екран, PS5 копіює його до 30 разів на секунду, тож гра може працювати трохи повільніше; без браузера це нічого не коштує. Сторінку може відкрити будь-який пристрій у вашій мережі, тож у спільній мережі вимкніть цю функцію.\n"
-"Один перемикач для всіх сторін (екран GamePad — це екран гравця 1), також у меню гри (натискання сенсорної панелі + OPTIONS). За ідеєю та прототипом dolphin78 (#38)."
+"Показує {0} у браузері на телефоні, планшеті чи комп’ютері у вашій мережі, з дотиками. Відскануйте код або відкрийте адресу. Кнопки та звук лишаються на PS5.\n"
+"Поки браузер відкрито, ігри можуть іти трохи повільніше. Відкрити це може будь-хто у вашій мережі, тож вимикайте в спільних мережах.\n"
+"Діє для всіх систем і є також в ігровому меню."
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
 #: port/frontend/shell/settings.cpp:2042 port/frontend/shell/settings.cpp:2044
@@ -12019,11 +12019,11 @@ msgstr "Повернути типові"
 
 #: port/frontend/shell/settings.cpp:2154
 msgid "This game goes back to the system's settings."
-msgstr "Ця гра знову використовує налаштування своєї сторони."
+msgstr "Ця гра повертається до налаштувань системи."
 
 #: port/frontend/shell/settings.cpp:2155
 msgid "Clears this game's own settings so it uses the system's settings again."
-msgstr "Видаляє власні налаштування цієї гри, щоб вона знову використовувала налаштування своєї сторони, як будь-яка інша гра."
+msgstr "Стирає власні налаштування цієї гри, і вона знову бере налаштування системи."
 
 #. Settings > Picture and sound on a classic console: rows that open the emulator's own picture options, and its sound options
 #: port/frontend/shell/settings.cpp:2309
@@ -12096,7 +12096,7 @@ msgstr "Збереження цієї гри на перший USB-накопи�
 
 #: port/frontend/shell/settings.cpp:2521
 msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
-msgstr "Копіює збереження цієї гри (на Wii U — усіх облікових записів) і її збереження стану в Playtendeux-saves на першому під’єднаному USB-накопичувачі, у теку з датою й часом, так само як резервну копію збережень усіх сторін."
+msgstr "Копіює збереження та збереження стану цієї гри в Playtendeux-saves на першому USB-накопичувачі, у теку з датою."
 
 #: port/frontend/shell/settings.cpp:2537
 msgid "No backup with this game's saves was found."
@@ -12192,12 +12192,12 @@ msgstr "Збереження: {0}/user/nand/user/save. Оновлення й DLC
 #. the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
 #: port/frontend/shell/settings.cpp:2652
 msgid "Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DS wireless is not supported."
-msgstr ""
+msgstr "Збереження: {0} (першого разу береться файл .sav поруч із грою). Збереження стану: {1}. Чити: {2}/<файл гри>.mch. Ігри GBA для слота 2: {3}/<файл гри>.gba. Бездротова гра DS не підтримується."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2656
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DS wireless is not supported."
-msgstr ""
+msgstr "Збереження: {0}/melonds/saves (першого разу береться файл .sav поруч із грою). Збереження стану: melonds/states. Чити: melonds/cheats/<файл гри>.mch. Ігри GBA для слота 2: melonds/slot2/<файл гри>.gba. Бездротова гра DS не підтримується."
 
 #: port/frontend/shell/settings.cpp:2659
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
@@ -12301,7 +12301,7 @@ msgstr "Мова: {0}"
 
 #: port/frontend/shell/settings.cpp:2914
 msgid "At least one system must stay on"
-msgstr "Принаймні одна сторона лишається ввімкненою"
+msgstr "Хоча б одна система має лишитися ввімкненою"
 
 #. the Wii U account games start on now ({0}: its name)
 #: port/frontend/shell/settings.cpp:3106 port/frontend/shell/settings.cpp:3532 port/frontend/shell/settings.cpp:3634
@@ -12315,7 +12315,7 @@ msgstr "У цієї гри немає ID, щоб зберегти налашту
 #. a date typed in Settings > Emulator was not one; the example is the form it takes
 #: port/frontend/shell/settings.cpp:3407
 msgid "Type a date as 2025-01-31 18:00."
-msgstr ""
+msgstr "Введіть дату у вигляді 2025-01-31 18:00."
 
 #: port/frontend/shell/settings.cpp:3555
 msgid "Backing up {0}'s saves…"
@@ -12462,7 +12462,7 @@ msgstr "EmulationStation видалено. Зібрані дані збереж�
 
 #: port/frontend/shell/settings.cpp:3946
 msgid "{0} reset to defaults"
-msgstr "{0} скинуто до типових значень"
+msgstr "{0}: повернено типові значення"
 
 #: port/frontend/shell/settings.cpp:3957
 msgid "Player removed: their saves and settings are kept"
@@ -12512,7 +12512,7 @@ msgstr "{0}: перенесено в saves-before"
 
 #: port/frontend/shell/settings.cpp:4111
 msgid "Done. Using the system's settings again"
-msgstr "Готово: знову налаштування своєї сторони"
+msgstr "Готово. Знову діють налаштування системи"
 
 #: port/frontend/shell/settings.cpp:4344
 msgid "Scan it, or open"
@@ -12628,7 +12628,7 @@ msgstr "Не вдалося отримати ні JIT-пам’ять вашог
 
 #: port/frontend/shell/setup.cpp:260 port/frontend/shell/shell.cpp:1136 port/libretro/game.cpp:1134 port/main_ps5.cpp:844 port/retro/launch.cpp:39 port/retro/launch.cpp:56
 msgid "This system's emulator is not in this copy of Playtendeux."
-msgstr "Емулятора цієї сторони немає в цій копії Playtendeux."
+msgstr "Емулятора цієї системи немає в цій копії Playtendeux."
 
 #. {1} is a folder
 #: port/frontend/shell/setup.cpp:261 port/frontend/shell/setup.cpp:302
@@ -12683,7 +12683,7 @@ msgstr "Куди класти ігри для Wii U"
 
 #: port/frontend/shell/setup.cpp:309
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too. Install CIA files from Settings > Game files."
-msgstr "Покладіть їх у {0} або виберіть будь-яку теку, яку може прочитати PS5, наприклад на USB-накопичувачі. Вкладені теки теж переглядаються. CIA-файли встановлюються в Налаштування > Файли ігор на стороні 3DS."
+msgstr "Покладіть їх у {0} або виберіть будь-яку теку, наприклад на USB-накопичувачі. Вкладені теки теж переглядаються. Файли CIA встановлюйте в «Налаштування > Файли ігор»."
 
 #: port/frontend/shell/setup.cpp:311 port/frontend/shell/setup.cpp:327
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too."
@@ -12787,30 +12787,30 @@ msgstr "melonDS запускає ігри DS на власному BIOS (FreeBIO
 #. the Setup check's row for a DSi's own BIOS, firmware and NAND
 #: port/frontend/shell/setup.cpp:396
 msgid "DSi files"
-msgstr ""
+msgstr "Файли DSi"
 
 #: port/frontend/shell/setup.cpp:399
 msgid "Your DSi's files were found: DSi games can start"
-msgstr ""
+msgstr "Файли вашої DSi знайдено: ігри DSi можна запускати"
 
 #. the Setup check's DSi files, none of them there
 #: port/frontend/shell/setup.cpp:402
 msgid "Optional: only DSi games need them"
-msgstr ""
+msgstr "Необов’язково: вони потрібні лише іграм DSi"
 
 #. the Setup check's DSi files, some of them there: {0} those still missing ("dsi_nand.bin")
 #: port/frontend/shell/setup.cpp:405
 msgid "Still missing: {0}"
-msgstr ""
+msgstr "Ще бракує: {0}"
 
 #: port/frontend/shell/setup.cpp:407
 msgid "Your DSi's own files"
-msgstr ""
+msgstr "Файли вашої власної DSi"
 
 #. {0} is the folder, {1} the DSi's files' names ("dsi_bios9.bin, dsi_bios7.bin, dsi_firmware.bin, dsi_nand.bin")
 #: port/frontend/shell/setup.cpp:409
 msgid "Games made for the DSi alone play as a DSi, which needs your own DSi's files: put {1} in {0}. DS games don't need them. Playtendeux does not include them."
-msgstr ""
+msgstr "Ігри, зроблені лише для DSi, йдуть як на DSi, а для цього потрібні файли вашої власної DSi: покладіть {1} у {0}. Іграм DS вони не потрібні. У Playtendeux їх немає."
 
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
 #: port/frontend/shell/setup.cpp:453
@@ -12935,11 +12935,11 @@ msgstr "Ще одна копія Playtendeux"
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
 #: port/frontend/shell/setup.cpp:570
 msgid "In {0}: the home screen may start it instead"
-msgstr "У {0}: головний екран може запускати саме її"
+msgstr "У {0}: головний екран може запускати ту копію замість цієї"
 
 #: port/frontend/shell/setup.cpp:571
 msgid "{0} in {1}: the home screen may start it instead"
-msgstr "{0} у {1}: головний екран може запускати саме її"
+msgstr "{0} у {1}: головний екран може запускати ту копію замість цієї"
 
 #: port/frontend/shell/setup.cpp:572
 msgid "Why an old version comes back"
@@ -13385,7 +13385,7 @@ msgstr "Нічого не переміщено: заважає {0}."
 
 #: port/frontend/shell/shell.cpp:317
 msgid "Everything else is in one folder"
-msgstr "Усе інше — в одній теці"
+msgstr "Усе інше в одній теці"
 
 #. {0} is the data folder, /data/playtendeux
 #: port/frontend/shell/shell.cpp:319
@@ -13450,17 +13450,17 @@ msgstr "Cemu ще запускається"
 
 #: port/frontend/shell/shell.cpp:1492
 msgid "This game crashed twice in a row"
-msgstr ""
+msgstr "Ця гра вилетіла двічі поспіль"
 
 #. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 #: port/frontend/shell/shell.cpp:1494
 msgid "Start without mods, cheats or changed settings"
-msgstr ""
+msgstr "Запустити без модів, читів і змінених налаштувань"
 
 #. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 #: port/frontend/shell/shell.cpp:1494
 msgid "Start as usual"
-msgstr ""
+msgstr "Запустити як зазвичай"
 
 #: port/frontend/shell/shell.cpp:1506
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
@@ -13850,7 +13850,7 @@ msgstr "Стиль ReShade поверх зображення гри, від Eden
 
 #: port/frontend/shell/switch_extras.cpp:106
 msgid "Default uses the system's look; Off uses none. Put your own .fxp looks in the game's reshade folder or in user/post_presets."
-msgstr "Типово — стиль сторони, Вимк. — жодного, для цієї гри. Ваші власні стилі — це файли .fxp у теці reshade гри або в user/post_presets у Eden."
+msgstr "«Типово» бере вигляд системи, «Вимк.» — жодного. Свої файли .fxp кладіть у теку reshade гри або в user/post_presets."
 
 #: port/frontend/shell/switch_extras.cpp:111
 msgid "No players yet"
@@ -14064,7 +14064,7 @@ msgstr "Світи з полігонів, аналоговий стік і ві�
 
 #: port/frontend/shell/timeline.cpp:149
 msgid "Discs and pockets"
-msgstr "Диски й кишені"
+msgstr "Диски й портативні консолі"
 
 #: port/frontend/shell/timeline.cpp:149
 msgid "Small discs at home, a 32-bit Game Boy on the go."
@@ -14104,7 +14104,7 @@ msgstr[2] "{0} консолей"
 
 #: port/frontend/shell/timeline.cpp:613
 msgid "Every console's games on one shelf, oldest to newest, each as the disc, card or cartridge it came on."
-msgstr "Ігри всіх консолей на одній полиці, від найстаріших до найновіших, кожна у вигляді диска, картки чи картриджа, на якому вийшла."
+msgstr "Ігри всіх консолей на одній полиці, від найстаріших до найновіших, кожна на диску, картці чи картриджі, на якому вийшла."
 
 #: port/frontend/shell/timeline.cpp:1139
 msgid "{0} of your games"
@@ -14153,11 +14153,11 @@ msgstr "Роки або подробиці"
 
 #: port/frontend/shell/welcome.cpp:63
 msgid "For every system: A on Circle as on Nintendo consoles, or on Cross."
-msgstr "На всіх сторонах: A на Колі, як на консолях Nintendo, або на Хрестику."
+msgstr "Для всіх систем: A на Колі, як на консолях Nintendo, або на Хрестику."
 
 #: port/frontend/shell/welcome.cpp:64
 msgid "A on Circle and B on Cross as on Nintendo consoles, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. You can change it later in each system's Controls."
-msgstr "A на Колі й B на Хрестику, де вони у Wii U, 3DS і DS, або A на Хрестику й B на Колі, як підтверджують в іграх PlayStation. X і Y міняються місцями відповідно. Пізніше це можна змінити в керуванні кожної сторони й у кожного гравця Wii U."
+msgstr "A на Колі та B на Хрестику, як на консолях Nintendo, або A на Хрестику та B на Колі, як на PlayStation. X і Y міняються так само. Пізніше це можна змінити в розділі «Керування» кожної системи."
 
 #: port/frontend/shell/welcome.cpp:78
 msgid "For Wii U player 1: touch the GamePad screen, or press a button."
@@ -14165,7 +14165,7 @@ msgstr "Гравець 1 Wii U: дотик до екрана GamePad або кн
 
 #: port/frontend/shell/welcome.cpp:79
 msgid "What a touchpad click does for Wii U player 1: touch the GamePad screen, or press the button set for Touchpad click (- (Select) if none). Automatic: a touch with the GamePad, a button with other controllers. Other players: Settings > Controls for the Wii U."
-msgstr "Що робить натискання сенсорної панелі для гравця 1 Wii U: дотик до екрана GamePad або кнопка, призначена на «Натискання сенсорної панелі» в розділі «Кнопки» (- (Select), якщо такої немає). Автоматично: дотик із GamePad, кнопка з іншими контролерами. Для кожного гравця окремо: Налаштування > Керування на стороні Wii U."
+msgstr "Що робить натискання сенсорної панелі в гравця 1 на Wii U: торкається екрана GamePad або натискає кнопку, вибрану для «Натискання сенсорної панелі» (- (Select), якщо не вибрано). Автоматично: дотик із GamePad, кнопка з іншими контролерами. Інші гравці: «Налаштування > Керування» для Wii U."
 
 #: port/frontend/shell/welcome.cpp:89
 msgid "Everything here is in Settings too."
@@ -14173,7 +14173,7 @@ msgstr "Усе це є й у налаштуваннях."
 
 #: port/frontend/shell/welcome.cpp:90
 msgid "Continue. You don't have to choose now: everything here is also in Settings."
-msgstr "Далі. Тут нічого не треба вибирати зараз: кожен рядок цієї сторінки є й у налаштуваннях, на своїй стороні."
+msgstr "Продовжити. Зараз нічого вибирати не треба: усе це є і в «Налаштуваннях»."
 
 #: port/frontend/shell/welcome.cpp:178 port/frontend/shell/whatsnew.cpp:96
 msgid "Playtendeux {0}"
@@ -14244,12 +14244,12 @@ msgstr "Налаштування > Емулятор містить кожну о
 #. What's new in 6.0: EmulationStation (ES-DE) as a launcher, downloaded when chosen
 #: port/frontend/shell/whatsnew.cpp:39
 msgid "Choose ES-DE as your launcher: it downloads when you pick it."
-msgstr "Вибрати ES-DE як лаунчер: він завантажується, коли ви його оберете."
+msgstr "Виберіть ES-DE як лаунчер: він завантажиться, щойно ви його виберете."
 
 #. What's new in 6.0: collections, groups of games the player makes
 #: port/frontend/shell/whatsnew.cpp:41
 msgid "Group your games your way, and find them from the Library's filters."
-msgstr "Групуйте ігри, як вам зручно, і знаходьте їх через фільтри бібліотеки."
+msgstr "Групуйте ігри, як вам зручно, і знаходьте їх через фільтри Бібліотеки."
 
 #. What's new in 6.0: the menu over a game, redesigned, with button mapping in every emulator
 #: port/frontend/shell/whatsnew.cpp:43
@@ -14269,7 +14269,7 @@ msgstr "Спокійніший звук"
 #. What's new in 6.0: the launcher's music and sounds, quieter
 #: port/frontend/shell/whatsnew.cpp:45
 msgid "New, quieter music and soft menu sounds."
-msgstr "Нова, тихіша музика та м’які звуки меню."
+msgstr "Нова, спокійніша музика та м’які звуки меню."
 
 #. the heading of the screen a new version opens on, once: what it brings
 #: port/frontend/shell/whatsnew.cpp:101
@@ -14339,12 +14339,12 @@ msgstr "Не вдалося запустити лаунчер: {0}. Подроб
 #. why a DSi game did not start: {0} is a folder, {1} the files missing from it ("dsi_bios7.bin, dsi_nand.bin")
 #: port/melonds/core.cpp:404
 msgid "This DSi game needs files from your own DSi in {0}. Missing: {1}"
-msgstr ""
+msgstr "Цій грі DSi потрібні файли вашої власної DSi в {0}. Бракує: {1}"
 
 #. why a DSi game did not start: {0} is one of the DSi's files (dsi_nand.bin), {1} the folder it is in
 #: port/melonds/core.cpp:411
 msgid "This DSi game could not use {0} in {1}. Dump it from your DSi again."
-msgstr ""
+msgstr "Ця гра DSi не змогла використати {0} у {1}. Зніміть файл зі своєї DSi ще раз."
 
 #. a notification as a DS game stops because the PS5's GPU stopped drawing its screens
 #: port/melonds/core.cpp:995
@@ -14368,7 +14368,7 @@ msgstr "Це не гра DS, яку може прочитати melonDS."
 #. why a DSi game did not start: it is DSiWare, a download, where one from a cartridge plays
 #: port/melonds/core.cpp:1107
 msgid "This is DSiWare, a downloaded DSi game. Only DSi games from a cartridge play."
-msgstr ""
+msgstr "Це DSiWare, завантажена гра DSi. Запускаються лише ігри DSi з картриджа."
 
 #: port/melonds/core.cpp:1160
 msgid "The Slot-2 GBA cartridge could not be read, so the game starts without it."
@@ -14425,7 +14425,7 @@ msgstr "Не вдалося запустити емулятор."
 
 #: port/retro/launch.cpp:50
 msgid "This game has moved, or this system can't start it."
-msgstr "Цієї гри більше немає там, де вона була, або ця сторона не може її запустити."
+msgstr "Цю гру переміщено, або ця система не може її запустити."
 
 #: port/retro/launch.cpp:60 port/retro/porpoise_core.cpp:50
 msgid "This game's folder or name can't be used. Move or rename it."
@@ -14433,7 +14433,7 @@ msgstr "Теку або назву цієї гри не можна переда�
 
 #: port/retro/library.cpp:318
 msgid "This system can't start this game."
-msgstr "Цю гру ця сторона запустити не може."
+msgstr "Ця система не може запустити цю гру."
 
 #: port/retro/library.cpp:324
 msgid "This disc is not a {0} game, or it cannot be read."
@@ -14445,7 +14445,7 @@ msgstr "Файл цієї гри пошкоджений або неповний:
 
 #: port/retro/library.cpp:328
 msgid "This game is too large for this system's emulator."
-msgstr "Ця гра більша, ніж може завантажити емулятор цієї сторони."
+msgstr "Ця гра завелика для емулятора цієї системи."
 
 #: port/retro/library.cpp:341 port/retro/library.cpp:374 port/retro/library.cpp:379
 msgid "This {0} archive is damaged or too large."
@@ -14458,7 +14458,7 @@ msgstr "Іграм 64DD потрібен його BIOS, 64DD_IPL.bin, у {0}."
 
 #: port/retro/library.cpp:368
 msgid "This emulator can't read this kind of file. Choose the other emulator in this system's Settings."
-msgstr "Перший емулятор цієї сторони не читає такі файли: другий, вибраний у її налаштуваннях, читає."
+msgstr "Цей емулятор не читає таких файлів. Виберіть інший емулятор у «Налаштуваннях» цієї системи."
 
 #: port/retro/library.cpp:397
 msgid "Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}."
@@ -14484,4 +14484,4 @@ msgstr "Не вдалося прочитати все в {0}: {1}"
 
 #: port/switch2/main.cpp:38
 msgid "This system's emulator is not in the Switch 2 version of Playtendeux yet. Its games, settings and saves stay as they are."
-msgstr "Емулятор цієї системи ще не входить до версії Playtendeux для Switch 2. Її ігри, налаштування та збереження залишаються як є."
+msgstr "Емулятора цієї системи ще немає у версії Playtendeux для Switch 2. Її ігри, налаштування та збереження залишаються як є."

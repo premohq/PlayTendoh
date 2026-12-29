@@ -1373,7 +1373,7 @@ msgstr "性能显示"
 #: port/app/ingame.cpp:275
 #, menu
 msgid "Shows the frame rate, CPU and memory use in a corner. Settings > Graphics chooses which corner and what it shows."
-msgstr "在角落显示帧率、CPU和内存占用情况。在\"设置 > 图形\"中选择显示位置和显示内容。"
+msgstr "在角落显示帧率、CPU和内存占用情况。在“设置 > 图形”中选择显示位置和显示内容。"
 
 #: port/app/ingame.cpp:276 port/frontend/shell/settings.cpp:798
 #, menu
@@ -1715,7 +1715,7 @@ msgstr "仅适用于此游戏的设置"
 #: port/app/ingame.cpp:415 port/app/ingame3ds.cpp:927
 #, menu
 msgid "On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start."
-msgstr "开：此游戏保留自己的设置，在此更改的内容仅对其生效。关：下次启动时使用系统设置。"
+msgstr "开：此游戏保留自己的设置，在此更改的内容仅对其生效。关：从下次启动起，使用它所属系统的设置。"
 
 #: port/app/ingame.cpp:418 port/app/ingame3ds.cpp:901 port/eden/ingame.cpp:666
 #, menu
@@ -1884,7 +1884,7 @@ msgstr "右按钮"
 #: port/app/ingame3ds.cpp:236 port/app/ingame3ds.cpp:243
 #, menu
 msgid "Mat {0}"
-msgstr "垫子{0}"
+msgstr "踏垫{0}"
 
 #. {0} is a number on the Power Pad's mat
 #: port/app/ingame3ds.cpp:236
@@ -2096,7 +2096,7 @@ msgstr[0] "{0}个选项"
 #: port/app/ingame3ds.cpp:695
 #, menu
 msgid "Every option of this console's emulator. Changes apply now and are kept for every game on it."
-msgstr "此主机模拟器的所有选项。更改立即生效，并应用于该模拟器上的每个游戏。"
+msgstr "此主机模拟器的所有选项。更改立即生效，并应用于此主机的每个游戏。"
 
 #: port/app/ingame3ds.cpp:702 port/app/ingame3ds.cpp:716
 #, menu
@@ -2473,12 +2473,12 @@ msgstr "手柄"
 #: port/app/ingame3ds.cpp:887
 #, menu
 msgid "The controller plugged into the console for this game. Auto picks the one the game was made for, such as the Zapper for Duck Hunt."
-msgstr "为这个游戏插入主机的手柄。“自动”选择游戏原本配套的手柄，如Duck Hunt的Zapper。"
+msgstr "这个游戏中插在主机上的手柄。“自动”选择游戏原本配套的手柄，如Duck Hunt的Zapper。"
 
 #: port/app/ingame3ds.cpp:891
 #, menu
 msgid "What the DualSense does for the controller plugged in."
-msgstr "DualSense为已插入手柄实现的功能。"
+msgstr "DualSense代替所插手柄时的作用。"
 
 #. a row that takes how the DualSense is held now as level, for a game played by tilting it
 #: port/app/ingame3ds.cpp:894
@@ -2616,7 +2616,7 @@ msgstr "LCD"
 #: port/app/ingame3ds.h:79
 #, menu
 msgid "LCD draws the fine grid of a handheld's own screen."
-msgstr ""
+msgstr "LCD会画出掌机屏幕的细密网格。"
 
 #: port/app/ingame3ds.h:91 port/frontend/shell/settings.cpp:129
 #, menu
@@ -3257,7 +3257,7 @@ msgstr "下载内容中没有eboot.bin"
 
 #: port/app/update_files.cpp:94
 msgid "the download has no {0}"
-msgstr "下载内容没有{0}"
+msgstr "下载内容中缺少{0}"
 
 #: port/app/update_files.cpp:120
 msgid "{0} could not be written (is /data full?)"
@@ -3697,11 +3697,11 @@ msgstr "PS5没有足够内存运行此Wii U游戏，游戏只能停止。详情�
 
 #: port/desktop/main.cpp:54
 msgid "This system's emulator is not in the desktop version of Playtendeux yet. Its games, settings and saves stay as they are."
-msgstr "此系统的模拟器尚未加入桌面版Playtendeux。游戏、设置和存档均保持不变。"
+msgstr "此系统的模拟器尚未加入Playtendeux的PC版。它的游戏、设置和存档均保持不变。"
 
 #: port/desktop/unported.cpp:194 port/desktop/unported.cpp:225 port/desktop/unported.cpp:230 port/desktop/unported.cpp:246 port/switch2/unported.cpp:194 port/switch2/unported.cpp:225 port/switch2/unported.cpp:230 port/switch2/unported.cpp:246
 msgid "The Wii U side is not in this copy of Playtendeux yet."
-msgstr "Wii U平台尚未加入此版本的Playtendeux。"
+msgstr "Wii U尚未加入此版本的Playtendeux。"
 
 #. the Switch's controller types, as the game sees the DualSense (Automatic: a Pro Controller)
 #. the Switch's controller types, as a game sees the DualSense (Automatic: what the game takes)
@@ -3828,7 +3828,7 @@ msgstr "游戏看到你手中的手柄。自动为Pro手柄；掌机模式需要
 #: port/eden/ingame.cpp:623
 #, menu
 msgid "DualSense rumble. Applies to every system, as in Settings > Controls."
-msgstr "游戏要求时DualSense的振动。适用于所有平台，与设置 > 操作相同。"
+msgstr "DualSense振动。适用于所有系统，与“设置 > 操作”中的相同。"
 
 #: port/eden/ingame.cpp:625
 #, menu
@@ -4075,7 +4075,7 @@ msgstr "为库中的每个游戏下载金手指，默认关闭，需要时再开
 
 #: port/frontend/shell/cheat_rows.cpp:42
 msgid "Downloads cheats for every game on the systems that have them: NES, SNES, the Game Boys, N64, DS, 3DS, Switch, GameCube and Wii. Each cheat is off until you turn it on in the game's settings or the in-game menu. Cheats can crash a game or spoil a save: save first."
-msgstr "为有金手指的各平台（NES、SNES、Game Boy、N64、DS、3DS、Switch、GameCube和Wii）的每个游戏下载金手指。每条金手指默认关闭，需在游戏的设置或游戏内菜单中手动开启。金手指可能导致游戏崩溃或损坏存档：请先保存。"
+msgstr "为有金手指的各系统（NES、SNES、Game Boy、N64、DS、3DS、Switch、GameCube和Wii）的每个游戏下载金手指。每条金手指默认关闭，需在游戏的设置或游戏内菜单中手动开启。金手指可能导致游戏崩溃或损坏存档：请先保存。"
 
 #: port/frontend/shell/cheat_rows.cpp:84
 msgid "Get cheats"
@@ -4092,7 +4092,7 @@ msgstr "正在查找…"
 
 #: port/frontend/shell/cheat_rows.cpp:87
 msgid "None found"
-msgstr "未找到任何金手指"
+msgstr "未找到"
 
 #: port/frontend/shell/cheat_rows.cpp:88
 msgid "Not reached: is the PS5 online?"
@@ -4267,107 +4267,107 @@ msgstr "系统"
 #. Settings > Emulator on the 3DS: the › row of Azahar's Custom layout, the screens' places of your own
 #: port/frontend/shell/emulator_options.cpp:62 port/frontend/shell/emulator_options.cpp:111
 msgid "Custom layout"
-msgstr ""
+msgstr "自定义布局"
 
 #: port/frontend/shell/emulator_options.cpp:68
 msgid "Texture sampling"
-msgstr ""
+msgstr "纹理采样"
 
 #: port/frontend/shell/emulator_options.cpp:68
 msgid "How textures are sampled: as the game asks, or always sharp or smooth."
-msgstr ""
+msgstr "纹理的采样方式：按游戏的要求，或始终锐利或平滑。"
 
 #: port/frontend/shell/emulator_options.cpp:69
 msgid "As the game asks"
-msgstr ""
+msgstr "按游戏的要求"
 
 #: port/frontend/shell/emulator_options.cpp:70
 msgid "Smooth screens"
-msgstr ""
+msgstr "平滑屏幕"
 
 #: port/frontend/shell/emulator_options.cpp:70
 msgid "Smooths the screens as they are scaled to the TV. Off keeps sharp pixels."
-msgstr ""
+msgstr "放大到电视时让屏幕更平滑。关则保持像素锐利。"
 
 #: port/frontend/shell/emulator_options.cpp:72
 msgid "Integer scaling"
-msgstr ""
+msgstr "整数倍缩放"
 
 #: port/frontend/shell/emulator_options.cpp:72
 msgid "Scales the screens by whole numbers only, for even pixels."
-msgstr ""
+msgstr "只按整数倍放大屏幕，让每个像素大小一致。"
 
 #: port/frontend/shell/emulator_options.cpp:74
 msgid "Eye shown in 2D"
-msgstr ""
+msgstr "2D时显示的眼睛"
 
 #: port/frontend/shell/emulator_options.cpp:74
 msgid "Which eye's picture shows while 3D is off."
-msgstr ""
+msgstr "3D关闭时，显示哪只眼睛的画面。"
 
 #: port/frontend/shell/emulator_options.cpp:75 port/frontend/shell/porpoise_rows.cpp:339 port/frontend/shell/porpoise_rows.cpp:431
 msgid "Left"
-msgstr ""
+msgstr "左"
 
 #: port/frontend/shell/emulator_options.cpp:75 port/frontend/shell/porpoise_rows.cpp:339 port/frontend/shell/porpoise_rows.cpp:431
 msgid "Right"
-msgstr ""
+msgstr "右"
 
 #: port/frontend/shell/emulator_options.cpp:76
 msgid "Swap the eyes"
-msgstr ""
+msgstr "交换左右眼"
 
 #: port/frontend/shell/emulator_options.cpp:76
 msgid "With 3D on, swaps the left and the right eye's pictures."
-msgstr ""
+msgstr "3D开启时，交换左眼和右眼的画面。"
 
 #: port/frontend/shell/emulator_options.cpp:77
 msgid "Skip the right eye"
-msgstr ""
+msgstr "跳过右眼"
 
 #: port/frontend/shell/emulator_options.cpp:77
 msgid "Draws the left eye's picture only. Faster in some games; others may flicker."
-msgstr ""
+msgstr "只绘制左眼的画面。有些游戏会更快；有些可能会闪烁。"
 
 #: port/frontend/shell/emulator_options.cpp:79
 msgid "Dump textures"
-msgstr ""
+msgstr "导出纹理"
 
 #: port/frontend/shell/emulator_options.cpp:79
 msgid "Saves each texture to dump/textures, to make texture packs from."
-msgstr ""
+msgstr "把每张纹理保存到dump/textures，用来制作纹理包。"
 
 #: port/frontend/shell/emulator_options.cpp:81
 msgid "SPIR-V shaders"
-msgstr ""
+msgstr "SPIR-V着色器"
 
 #: port/frontend/shell/emulator_options.cpp:81
 msgid "Builds the 3DS's shaders as SPIR-V, which is quicker than GLSL."
-msgstr ""
+msgstr "用SPIR-V编译3DS的着色器，比GLSL更快。"
 
 #: port/frontend/shell/emulator_options.cpp:83
 msgid "Skip the SPIR-V optimiser"
-msgstr ""
+msgstr "跳过SPIR-V优化"
 
 #: port/frontend/shell/emulator_options.cpp:83
 msgid "Much less stutter as shaders build, and barely slower games."
-msgstr ""
+msgstr "编译着色器时的卡顿会少很多，游戏几乎不会变慢。"
 
 #: port/frontend/shell/emulator_options.cpp:85
 msgid "3DS GPU timings"
-msgstr ""
+msgstr "3DS GPU时序"
 
 #: port/frontend/shell/emulator_options.cpp:85
 msgid "Its GPU takes as long as a 3DS's. Steadies games whose speed follows their frame rate."
-msgstr ""
+msgstr "GPU花的时间与真正的3DS一样。能让速度随帧率变化的游戏更稳定。"
 
 #: port/frontend/shell/emulator_options.cpp:87
 msgid "Drawing delay"
-msgstr ""
+msgstr "绘制延迟"
 
 #: port/frontend/shell/emulator_options.cpp:87
 msgid "Waits each time the game sends its drawing to the GPU. Fixes a very few games."
-msgstr ""
+msgstr "游戏每次向GPU提交绘制时都等一下。只能修复极少数游戏。"
 
 #: port/frontend/shell/emulator_options.cpp:89 port/frontend/shell/emulator_options.cpp:251 port/frontend/shell/porpoise_rows.cpp:147
 msgid "Aspect ratio"
@@ -4375,7 +4375,7 @@ msgstr "画面比例"
 
 #: port/frontend/shell/emulator_options.cpp:89
 msgid "The screen's shape on the TV with Top screen only."
-msgstr ""
+msgstr "使用“仅上屏”时，屏幕在电视上的形状。"
 
 #. Settings > Screens: a row that opens the touch screen's settings (where the touchpad's cursor lands, the right stick as the stylus)
 #. Settings > Performance on the Switch 2 side: a row that opens how Lichii makes room when memory runs short; its value: how many are changed
@@ -4386,31 +4386,31 @@ msgstr "默认"
 
 #: port/frontend/shell/emulator_options.cpp:91
 msgid "Stretch the top screen"
-msgstr ""
+msgstr "拉伸上屏"
 
 #: port/frontend/shell/emulator_options.cpp:91 port/frontend/shell/emulator_options.cpp:92
 msgid "Fills its place on the TV, whatever its shape."
-msgstr ""
+msgstr "无论形状如何，都填满它在电视上的位置。"
 
 #: port/frontend/shell/emulator_options.cpp:92
 msgid "Stretch the bottom screen"
-msgstr ""
+msgstr "拉伸下屏"
 
 #: port/frontend/shell/emulator_options.cpp:93
 msgid "Large screen size"
-msgstr ""
+msgstr "大屏的大小"
 
 #: port/frontend/shell/emulator_options.cpp:93
 msgid "How many times larger than the small one, with Large top screen."
-msgstr ""
+msgstr "使用“大上屏”时，大屏是小屏的几倍。"
 
 #: port/frontend/shell/emulator_options.cpp:95
 msgid "Small screen position"
-msgstr ""
+msgstr "小屏的位置"
 
 #: port/frontend/shell/emulator_options.cpp:95
 msgid "Where the small screen sits, with Large top screen."
-msgstr ""
+msgstr "使用“大上屏”时，小屏放在哪里。"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4419,7 +4419,7 @@ msgstr "右上"
 
 #: port/frontend/shell/emulator_options.cpp:96
 msgid "Middle right"
-msgstr ""
+msgstr "右侧居中"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:96 port/frontend/shell/emulator_options.cpp:329 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4433,7 +4433,7 @@ msgstr "左上"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Middle left"
-msgstr ""
+msgstr "左侧居中"
 
 #. the corners of the screen the Wii U's performance overlay can show in
 #: port/frontend/shell/emulator_options.cpp:97 port/frontend/shell/emulator_options.cpp:328 port/frontend/shell/porpoise_rows.cpp:437 port/frontend/shell/porpoise_rows.cpp:449 port/frontend/shell/porpoise_rows.cpp:461 port/frontend/shell/porpoise_rows.cpp:473 port/frontend/shell/settings.cpp:68
@@ -4442,63 +4442,63 @@ msgstr "左下"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Above"
-msgstr ""
+msgstr "上方"
 
 #: port/frontend/shell/emulator_options.cpp:97
 msgid "Below"
-msgstr ""
+msgstr "下方"
 
 #: port/frontend/shell/emulator_options.cpp:99
 msgid "Top screen side margins"
-msgstr ""
+msgstr "上屏左右边距"
 
 #: port/frontend/shell/emulator_options.cpp:99
 msgid "With the top screen stretched: the space at its sides, in pixels."
-msgstr ""
+msgstr "拉伸上屏时，两侧留出的空间，以像素为单位。"
 
 #: port/frontend/shell/emulator_options.cpp:101
 msgid "Top screen top and bottom margins"
-msgstr ""
+msgstr "上屏上下边距"
 
 #: port/frontend/shell/emulator_options.cpp:102
 msgid "With the top screen stretched: the space above and below it, in pixels."
-msgstr ""
+msgstr "拉伸上屏时，上方和下方留出的空间，以像素为单位。"
 
 #: port/frontend/shell/emulator_options.cpp:103
 msgid "Bottom screen side margins"
-msgstr ""
+msgstr "下屏左右边距"
 
 #: port/frontend/shell/emulator_options.cpp:104
 msgid "With the bottom screen stretched: the space at its sides, in pixels."
-msgstr ""
+msgstr "拉伸下屏时，两侧留出的空间，以像素为单位。"
 
 #: port/frontend/shell/emulator_options.cpp:105
 msgid "Bottom screen top and bottom margins"
-msgstr ""
+msgstr "下屏上下边距"
 
 #: port/frontend/shell/emulator_options.cpp:106
 msgid "With the bottom screen stretched: the space above and below it, in pixels."
-msgstr ""
+msgstr "拉伸下屏时，上方和下方留出的空间，以像素为单位。"
 
 #: port/frontend/shell/emulator_options.cpp:107
 msgid "Background colour"
-msgstr ""
+msgstr "背景颜色"
 
 #: port/frontend/shell/emulator_options.cpp:107
 msgid "Behind the screens."
-msgstr ""
+msgstr "屏幕后面的颜色。"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Black"
-msgstr ""
+msgstr "黑色"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Dark grey"
-msgstr ""
+msgstr "深灰色"
 
 #: port/frontend/shell/emulator_options.cpp:108
 msgid "Grey"
-msgstr ""
+msgstr "灰色"
 
 #: port/frontend/shell/emulator_options.cpp:108 port/frontend/shell/emulator_options.cpp:164 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296
 msgid "White"
@@ -4506,204 +4506,204 @@ msgstr "白色"
 
 #: port/frontend/shell/emulator_options.cpp:111
 msgid "Each screen where the rows below put it, over Screen layout. The in-game menu's layout ends it."
-msgstr ""
+msgstr "每个屏幕按下面各行的设置摆放，而不是按“屏幕布局”。在游戏内菜单中选择布局后，此设置就不再生效。"
 
 #: port/frontend/shell/emulator_options.cpp:113
 msgid "Top screen from the left"
-msgstr ""
+msgstr "上屏距左边"
 
 #: port/frontend/shell/emulator_options.cpp:113
 msgid "How far from the TV's left edge the top screen starts, in pixels of 3840."
-msgstr ""
+msgstr "上屏从电视左边缘起多远开始，以像素为单位，总宽3840。"
 
 #: port/frontend/shell/emulator_options.cpp:115
 msgid "Top screen from the top"
-msgstr ""
+msgstr "上屏距顶部"
 
 #: port/frontend/shell/emulator_options.cpp:115
 msgid "How far from the TV's top edge the top screen starts, in pixels of 2160."
-msgstr ""
+msgstr "上屏从电视上边缘起多远开始，以像素为单位，总高2160。"
 
 #: port/frontend/shell/emulator_options.cpp:117
 msgid "Top screen width"
-msgstr ""
+msgstr "上屏宽度"
 
 #: port/frontend/shell/emulator_options.cpp:117
 msgid "The top screen's width, in pixels. A 3DS's is 400 wide by 240 high."
-msgstr ""
+msgstr "上屏的宽度，以像素为单位。3DS的上屏宽400、高240。"
 
 #: port/frontend/shell/emulator_options.cpp:119
 msgid "Top screen height"
-msgstr ""
+msgstr "上屏高度"
 
 #: port/frontend/shell/emulator_options.cpp:119
 msgid "The top screen's height, in pixels. A 3DS's is 400 wide by 240 high."
-msgstr ""
+msgstr "上屏的高度，以像素为单位。3DS的上屏宽400、高240。"
 
 #: port/frontend/shell/emulator_options.cpp:121
 msgid "Bottom screen from the left"
-msgstr ""
+msgstr "下屏距左边"
 
 #: port/frontend/shell/emulator_options.cpp:121
 msgid "How far from the TV's left edge the bottom screen starts, in pixels of 3840."
-msgstr ""
+msgstr "下屏从电视左边缘起多远开始，以像素为单位，总宽3840。"
 
 #: port/frontend/shell/emulator_options.cpp:123
 msgid "Bottom screen from the top"
-msgstr ""
+msgstr "下屏距顶部"
 
 #: port/frontend/shell/emulator_options.cpp:123
 msgid "How far from the TV's top edge the bottom screen starts, in pixels of 2160."
-msgstr ""
+msgstr "下屏从电视上边缘起多远开始，以像素为单位，总高2160。"
 
 #: port/frontend/shell/emulator_options.cpp:125
 msgid "Bottom screen width"
-msgstr ""
+msgstr "下屏宽度"
 
 #: port/frontend/shell/emulator_options.cpp:125
 msgid "The bottom screen's width, in pixels. A 3DS's is 320 wide by 240 high."
-msgstr ""
+msgstr "下屏的宽度，以像素为单位。3DS的下屏宽320、高240。"
 
 #: port/frontend/shell/emulator_options.cpp:127
 msgid "Bottom screen height"
-msgstr ""
+msgstr "下屏高度"
 
 #: port/frontend/shell/emulator_options.cpp:127
 msgid "The bottom screen's height, in pixels. A 3DS's is 320 wide by 240 high."
-msgstr ""
+msgstr "下屏的高度，以像素为单位。3DS的下屏宽320、高240。"
 
 #: port/frontend/shell/emulator_options.cpp:129
 msgid "Bottom screen opacity"
-msgstr ""
+msgstr "下屏不透明度"
 
 #: port/frontend/shell/emulator_options.cpp:129
 msgid "How solid the bottom screen is where it covers the top one."
-msgstr ""
+msgstr "下屏盖住上屏的地方有多不透明。"
 
 #: port/frontend/shell/emulator_options.cpp:131
 msgid "Real-time sound"
-msgstr ""
+msgstr "实时声音"
 
 #: port/frontend/shell/emulator_options.cpp:131
 msgid "Keeps the sound at full speed when a game slows down. It may crackle."
-msgstr ""
+msgstr "游戏变慢时声音仍保持全速。可能会有杂音。"
 
 #: port/frontend/shell/emulator_options.cpp:133
 msgid "Headphones plugged in"
-msgstr ""
+msgstr "已插入耳机"
 
 #: port/frontend/shell/emulator_options.cpp:133
 msgid "The 3DS takes headphones to be plugged in."
-msgstr ""
+msgstr "让3DS认为已插入耳机。"
 
 #: port/frontend/shell/emulator_options.cpp:134
 msgid "Clock"
-msgstr ""
+msgstr "时钟"
 
 #: port/frontend/shell/emulator_options.cpp:134
 msgid "The 3DS's clock: the PS5's time, or always 1 January 2000 as a game starts."
-msgstr ""
+msgstr "3DS的时钟：使用PS5的时间，或每次启动游戏时都从2000年1月1日开始。"
 
 #: port/frontend/shell/emulator_options.cpp:135
 msgid "The PS5's time"
-msgstr ""
+msgstr "PS5的时间"
 
 #: port/frontend/shell/emulator_options.cpp:135
 msgid "Fixed"
-msgstr ""
+msgstr "固定"
 
 #: port/frontend/shell/emulator_options.cpp:136
 msgid "Fixed date"
-msgstr ""
+msgstr "固定日期"
 
 #: port/frontend/shell/emulator_options.cpp:136
 msgid "With Clock on Fixed: the date and time the 3DS starts at, typed as 2000-01-01 00:00."
-msgstr ""
+msgstr "“时钟”设为“固定”时，3DS启动时的日期和时间，按2000-01-01 00:00的格式输入。"
 
 #: port/frontend/shell/emulator_options.cpp:138
 msgid "Clock offset, in days"
-msgstr ""
+msgstr "时钟偏移（天）"
 
 #: port/frontend/shell/emulator_options.cpp:138
 msgid "With Clock on the PS5's time: days added to it, or taken away. For games that change with the date."
-msgstr ""
+msgstr "“时钟”设为“PS5的时间”时，要加上或减去的天数。适合随日期变化的游戏。"
 
 #: port/frontend/shell/emulator_options.cpp:141
 msgid "Pedometer steps an hour"
-msgstr ""
+msgstr "计步器每小时步数"
 
 #: port/frontend/shell/emulator_options.cpp:141
 msgid "The steps the 3DS's pedometer counts each hour."
-msgstr ""
+msgstr "3DS的计步器每小时计的步数。"
 
 #: port/frontend/shell/emulator_options.cpp:143
 msgid "The 3DS's own applets"
-msgstr ""
+msgstr "3DS自带的小程序"
 
 #: port/frontend/shell/emulator_options.cpp:143
 msgid "Its own keyboard, Mii Maker and other applets, where they are installed."
-msgstr ""
+msgstr "如果已安装，就使用3DS自带的键盘、Mii Maker和其他小程序。"
 
 #: port/frontend/shell/emulator_options.cpp:145
 msgid "Region free"
-msgstr ""
+msgstr "不限区域"
 
 #: port/frontend/shell/emulator_options.cpp:145
 msgid "Games from any region start, whatever the 3DS's region."
-msgstr ""
+msgstr "无论3DS是哪个区域，所有区域的游戏都能启动。"
 
 #: port/frontend/shell/emulator_options.cpp:146
 msgid "3GX plugins"
-msgstr ""
+msgstr "3GX插件"
 
 #: port/frontend/shell/emulator_options.cpp:146
 msgid "Loads 3GX plugins from the 3DS's SD card."
-msgstr ""
+msgstr "从3DS的SD卡加载3GX插件。"
 
 #: port/frontend/shell/emulator_options.cpp:147
 msgid "Games may load plugins"
-msgstr ""
+msgstr "允许游戏加载插件"
 
 #: port/frontend/shell/emulator_options.cpp:147
 msgid "A game can turn the plugin loader on itself."
-msgstr ""
+msgstr "游戏可以自行开启插件加载器。"
 
 #: port/frontend/shell/emulator_options.cpp:148
 msgid "Compress installs"
-msgstr ""
+msgstr "压缩安装内容"
 
 #: port/frontend/shell/emulator_options.cpp:148
 msgid "What a CIA installs to the 3DS's SD card takes less room."
-msgstr ""
+msgstr "CIA安装到3DS的SD卡上的内容占用更少空间。"
 
 #: port/frontend/shell/emulator_options.cpp:149
 msgid "Files read in the background"
-msgstr ""
+msgstr "在后台读取文件"
 
 #: port/frontend/shell/emulator_options.cpp:149
 msgid "Much less stutter as a game reads files; loading can take a little longer."
-msgstr ""
+msgstr "游戏读取文件时的卡顿会少很多；加载可能稍慢一些。"
 
 #: port/frontend/shell/emulator_options.cpp:151
 msgid "Online modules"
-msgstr ""
+msgstr "联网模块"
 
 #: port/frontend/shell/emulator_options.cpp:151
 msgid "Starts the 3DS's own modules that online play needs. Needs its system files."
-msgstr ""
+msgstr "启动3DS自带的联网所需模块。需要它的系统文件。"
 
 #: port/frontend/shell/emulator_options.cpp:153
 msgid "3DS as the controller"
-msgstr ""
+msgstr "把3DS当作手柄"
 
 #: port/frontend/shell/emulator_options.cpp:153
 msgid "With Artic Base, the 3DS's own buttons play the game."
-msgstr ""
+msgstr "使用Artic Base时，用3DS本身的按键玩游戏。"
 
 #. Settings > Emulator on the Wii U: the › row of Cemu's notices over a game
 #: port/frontend/shell/emulator_options.cpp:160
 msgid "Notices"
-msgstr ""
+msgstr "通知"
 
 #: port/frontend/shell/emulator_options.cpp:164 port/frontend/shell/emulator_options.cpp:229 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Yellow"
@@ -4719,175 +4719,175 @@ msgstr "青色"
 
 #: port/frontend/shell/emulator_options.cpp:181
 msgid "Downscaling"
-msgstr ""
+msgstr "缩小方式"
 
 #: port/frontend/shell/emulator_options.cpp:181
 msgid "How the picture is scaled down when the game draws it larger than the TV."
-msgstr ""
+msgstr "游戏绘制的画面比电视大时，如何缩小。"
 
 #: port/frontend/shell/emulator_options.cpp:183
 msgid "Target gamma"
-msgstr ""
+msgstr "目标伽马"
 
 #: port/frontend/shell/emulator_options.cpp:183
 msgid "The gamma Cemu reproduces. Leave it at 2.2 unless you know your TV's."
-msgstr ""
+msgstr "Cemu要还原的伽马。如果不清楚电视的伽马，请保持2.2。"
 
 #: port/frontend/shell/emulator_options.cpp:185
 msgid "TV gamma"
-msgstr ""
+msgstr "电视的伽马"
 
 #: port/frontend/shell/emulator_options.cpp:185
 msgid "The TV's own gamma, which Cemu makes up for. sRGB for a TV that shows sRGB, as some do in HDR."
-msgstr ""
+msgstr "电视本身的伽马，Cemu会据此补偿。如果电视按sRGB显示（有些电视在HDR下如此），请选sRGB。"
 
 #: port/frontend/shell/emulator_options.cpp:187
 msgid "Ignore the game's gamma"
-msgstr ""
+msgstr "忽略游戏的伽马"
 
 #: port/frontend/shell/emulator_options.cpp:187
 msgid "Target gamma, whatever gamma the game asks for."
-msgstr ""
+msgstr "无论游戏要求什么伽马，都使用目标伽马。"
 
 #: port/frontend/shell/emulator_options.cpp:188
 msgid "Sound delay"
-msgstr ""
+msgstr "声音延迟"
 
 #: port/frontend/shell/emulator_options.cpp:188
 msgid "More sound is kept ready: later, but steadier when a game slows down. From the next game."
-msgstr ""
+msgstr "预备更多声音：听到的会晚一些，但游戏变慢时更连贯。从下一个游戏开始生效。"
 
 #: port/frontend/shell/emulator_options.cpp:191
 msgid "Portal volume"
-msgstr ""
+msgstr "传送门音量"
 
 #: port/frontend/shell/emulator_options.cpp:191
 msgid "The sound of a Skylanders portal's speaker, on the TV."
-msgstr ""
+msgstr "从电视播放Skylanders传送门扬声器的声音。"
 
 #: port/frontend/shell/emulator_options.cpp:194
 msgid "Intro sound"
-msgstr ""
+msgstr "开场声音"
 
 #: port/frontend/shell/emulator_options.cpp:194
 msgid "Plays the game's intro sound while its shaders build."
-msgstr ""
+msgstr "编译着色器时播放游戏的开场声音。"
 
 #: port/frontend/shell/emulator_options.cpp:195
 msgid "CPU use per core"
-msgstr ""
+msgstr "每个核心的CPU占用"
 
 #: port/frontend/shell/emulator_options.cpp:195
 msgid "Each of the Wii U's CPU cores, under the CPU's use."
-msgstr ""
+msgstr "在CPU占用下方显示Wii U每个CPU核心的占用。"
 
 #: port/frontend/shell/emulator_options.cpp:196
 msgid "Graphics memory"
-msgstr ""
+msgstr "显存"
 
 #: port/frontend/shell/emulator_options.cpp:196
 msgid "How much graphics memory the game uses."
-msgstr ""
+msgstr "游戏使用了多少显存。"
 
 #: port/frontend/shell/emulator_options.cpp:197
 msgid "Debug details"
-msgstr ""
+msgstr "调试信息"
 
 #: port/frontend/shell/emulator_options.cpp:197
 msgid "Cemu's own figures, for finding faults."
-msgstr ""
+msgstr "Cemu自己的数据，用来查找问题。"
 
 #: port/frontend/shell/emulator_options.cpp:198
 msgid "Overlay text colour"
-msgstr ""
+msgstr "叠加层文字颜色"
 
 #: port/frontend/shell/emulator_options.cpp:198
 msgid "The colour of the overlay's figures."
-msgstr ""
+msgstr "叠加层中数字的颜色。"
 
 #: port/frontend/shell/emulator_options.cpp:199
 msgid "Overlay text size"
-msgstr ""
+msgstr "叠加层文字大小"
 
 #: port/frontend/shell/emulator_options.cpp:199
 msgid "The size of the overlay's figures."
-msgstr ""
+msgstr "叠加层中数字的大小。"
 
 #: port/frontend/shell/emulator_options.cpp:200
 msgid "Controller profile notices"
-msgstr ""
+msgstr "手柄配置通知"
 
 #: port/frontend/shell/emulator_options.cpp:200
 msgid "A notice as each controller profile loads."
-msgstr ""
+msgstr "每次加载手柄配置时显示通知。"
 
 #: port/frontend/shell/emulator_options.cpp:202
 msgid "Low battery notices"
-msgstr ""
+msgstr "低电量通知"
 
 #: port/frontend/shell/emulator_options.cpp:202
 msgid "A notice when a controller's battery runs low."
-msgstr ""
+msgstr "手柄电量不足时显示通知。"
 
 #: port/frontend/shell/emulator_options.cpp:203
 msgid "Friend notices"
-msgstr ""
+msgstr "好友通知"
 
 #: port/frontend/shell/emulator_options.cpp:203
 msgid "A notice as friends come online, with Wii U online play."
-msgstr ""
+msgstr "使用Wii U联网时，好友上线会显示通知。"
 
 #: port/frontend/shell/emulator_options.cpp:204
 msgid "Notice text colour"
-msgstr ""
+msgstr "通知文字颜色"
 
 #: port/frontend/shell/emulator_options.cpp:204
 msgid "The colour of Cemu's notices."
-msgstr ""
+msgstr "Cemu通知的颜色。"
 
 #: port/frontend/shell/emulator_options.cpp:205
 msgid "Notice text size"
-msgstr ""
+msgstr "通知文字大小"
 
 #: port/frontend/shell/emulator_options.cpp:205
 msgid "The size of Cemu's notices."
-msgstr ""
+msgstr "Cemu通知的大小。"
 
 #: port/frontend/shell/emulator_options.cpp:206
 msgid "Proxy server"
-msgstr ""
+msgstr "代理服务器"
 
 #: port/frontend/shell/emulator_options.cpp:206
 msgid "A proxy for Wii U online play, as host:port. Not set: none."
-msgstr ""
+msgstr "Wii U联网使用的代理，格式为host:port。未设置则不使用。"
 
 #: port/frontend/shell/emulator_options.cpp:216
 msgid "Birthday month"
-msgstr ""
+msgstr "出生月份"
 
 #: port/frontend/shell/emulator_options.cpp:216 port/frontend/shell/emulator_options.cpp:222
 msgid "The DS owner's birthday, as games see it."
-msgstr ""
+msgstr "游戏看到的DS主人的生日。"
 
 #: port/frontend/shell/emulator_options.cpp:222
 msgid "Birthday day"
-msgstr ""
+msgstr "出生日"
 
 #: port/frontend/shell/emulator_options.cpp:227
 msgid "Favourite colour"
-msgstr ""
+msgstr "喜欢的颜色"
 
 #: port/frontend/shell/emulator_options.cpp:227
 msgid "The DS's colour, which its menus and some games are drawn in."
-msgstr ""
+msgstr "DS的颜色，它的菜单和一些游戏会用到。"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Greyish blue"
-msgstr ""
+msgstr "灰蓝色"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Brown"
-msgstr ""
+msgstr "棕色"
 
 #: port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Red"
@@ -4895,7 +4895,7 @@ msgstr "红色"
 
 #: port/frontend/shell/emulator_options.cpp:228
 msgid "Light pink"
-msgstr ""
+msgstr "浅粉色"
 
 #: port/frontend/shell/emulator_options.cpp:228 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Orange"
@@ -4903,23 +4903,23 @@ msgstr "橙色"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Lime"
-msgstr ""
+msgstr "青柠色"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Light green"
-msgstr ""
+msgstr "浅绿色"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Dark green"
-msgstr ""
+msgstr "深绿色"
 
 #: port/frontend/shell/emulator_options.cpp:229
 msgid "Turquoise"
-msgstr ""
+msgstr "青绿色"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Light blue"
-msgstr ""
+msgstr "浅蓝色"
 
 #: port/frontend/shell/emulator_options.cpp:230 port/frontend/shell/porpoise_rows.cpp:290 port/frontend/shell/porpoise_rows.cpp:292 port/frontend/shell/porpoise_rows.cpp:294 port/frontend/shell/porpoise_rows.cpp:296 port/frontend/shell/porpoise_rows.cpp:346
 msgid "Blue"
@@ -4927,27 +4927,27 @@ msgstr "蓝色"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Dark blue"
-msgstr ""
+msgstr "深蓝色"
 
 #: port/frontend/shell/emulator_options.cpp:230
 msgid "Dark purple"
-msgstr ""
+msgstr "深紫色"
 
 #: port/frontend/shell/emulator_options.cpp:231
 msgid "Light purple"
-msgstr ""
+msgstr "浅紫色"
 
 #: port/frontend/shell/emulator_options.cpp:231
 msgid "Dark pink"
-msgstr ""
+msgstr "深粉色"
 
 #: port/frontend/shell/emulator_options.cpp:232
 msgid "Battery"
-msgstr ""
+msgstr "电池"
 
 #: port/frontend/shell/emulator_options.cpp:232
 msgid "How full the DS's battery is, as games see it. A few warn when it is low."
-msgstr ""
+msgstr "游戏看到的DS电池电量。少数游戏会在电量低时发出警告。"
 
 #. Settings > Graphics on the Wii U side: a row that opens the accuracy settings; its value: Full (both on) or Faster
 #: port/frontend/shell/emulator_options.cpp:233 port/frontend/shell/settings.cpp:806
@@ -4960,11 +4960,11 @@ msgstr "低"
 
 #: port/frontend/shell/emulator_options.cpp:234
 msgid "DSi sound processor"
-msgstr ""
+msgstr "DSi声音处理器"
 
 #: port/frontend/shell/emulator_options.cpp:234
 msgid "For DSi games. Accurate runs its own program: slower, with the music Fast leaves silent in some games."
-msgstr ""
+msgstr "用于DSi游戏。“精确”会运行它自己的程序：较慢，但能播放“快速”在一些游戏里放不出的音乐。"
 
 #: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/porpoise_rows.cpp:162
 msgid "Fast"
@@ -4972,23 +4972,23 @@ msgstr "快速"
 
 #: port/frontend/shell/emulator_options.cpp:235 port/frontend/shell/emulator_options.cpp:258
 msgid "Accurate"
-msgstr ""
+msgstr "精确"
 
 #: port/frontend/shell/emulator_options.cpp:236
 msgid "Message"
-msgstr ""
+msgstr "留言"
 
 #: port/frontend/shell/emulator_options.cpp:236
 msgid "The DS owner's message, up to 26 letters, as games see it."
-msgstr ""
+msgstr "游戏看到的DS主人的留言，最多26个字符。"
 
 #: port/frontend/shell/emulator_options.cpp:241
 msgid "CPU"
-msgstr ""
+msgstr "CPU"
 
 #: port/frontend/shell/emulator_options.cpp:251
 msgid "The picture's shape. Most games draw 16:9 only, and need a mod for another."
-msgstr ""
+msgstr "画面的形状。大多数游戏只绘制16:9，其他形状需要模组。"
 
 #: port/frontend/shell/emulator_options.cpp:253 port/frontend/shell/porpoise_rows.cpp:175
 msgid "Anisotropic filtering"
@@ -4996,127 +4996,127 @@ msgstr "各向异性过滤"
 
 #: port/frontend/shell/emulator_options.cpp:253
 msgid "Sharper textures seen at an angle."
-msgstr ""
+msgstr "斜着看时纹理更清晰。"
 
 #: port/frontend/shell/emulator_options.cpp:255
 msgid "The frame rate frames are paced for, to stutter less."
-msgstr ""
+msgstr "按这个帧率均匀安排每一帧，减少卡顿。"
 
 #: port/frontend/shell/emulator_options.cpp:257
 msgid "GPU fences"
-msgstr ""
+msgstr "GPU栅栏"
 
 #: port/frontend/shell/emulator_options.cpp:257
 msgid "Immediate is fastest. Balanced and Accurate fix some games, a little slower."
-msgstr ""
+msgstr "“立即”最快。“平衡”和“精确”能修复一些游戏，但会稍慢。"
 
 #: port/frontend/shell/emulator_options.cpp:258
 msgid "Immediate"
-msgstr ""
+msgstr "立即"
 
 #: port/frontend/shell/emulator_options.cpp:258
 msgid "Balanced"
-msgstr ""
+msgstr "平衡"
 
 #: port/frontend/shell/emulator_options.cpp:259
 msgid "Sync memory operations"
-msgstr ""
+msgstr "同步内存操作"
 
 #: port/frontend/shell/emulator_options.cpp:259
 msgid "Fixes some games, Unreal Engine 4 ones often, a little slower."
-msgstr ""
+msgstr "能修复一些游戏，多为Unreal Engine 4游戏，但会稍慢。"
 
 #: port/frontend/shell/emulator_options.cpp:261
 msgid "Barrier feedback loops"
-msgstr ""
+msgstr "带屏障的反馈循环"
 
 #: port/frontend/shell/emulator_options.cpp:261
 msgid "Better transparency effects in some games."
-msgstr ""
+msgstr "改善一些游戏的透明效果。"
 
 #: port/frontend/shell/emulator_options.cpp:262
 msgid "Buffer history"
-msgstr ""
+msgstr "缓冲历史"
 
 #: port/frontend/shell/emulator_options.cpp:262
 msgid "Earlier frames kept for the game: better pictures and steadier speed in some games."
-msgstr ""
+msgstr "为游戏保留之前的帧：一些游戏的画面更好、速度更稳。"
 
 #: port/frontend/shell/emulator_options.cpp:264
 msgid "Fix bloom"
-msgstr ""
+msgstr "修复泛光"
 
 #: port/frontend/shell/emulator_options.cpp:264
 msgid "Removes the bloom in Burnout."
-msgstr ""
+msgstr "去掉Burnout中的泛光。"
 
 #: port/frontend/shell/emulator_options.cpp:265
 msgid "Videos at their own frame rate"
-msgstr ""
+msgstr "视频使用自己的帧率"
 
 #: port/frontend/shell/emulator_options.cpp:265
 msgid "A game's videos play at their own frame rate, not the game's."
-msgstr ""
+msgstr "游戏里的视频按自己的帧率播放，而不是游戏的帧率。"
 
 #: port/frontend/shell/emulator_options.cpp:267
 msgid "Force maximum clocks"
-msgstr ""
+msgstr "强制最高频率"
 
 #: port/frontend/shell/emulator_options.cpp:267
 msgid "Keeps the GPU busy so its clock stays high. Steadier, and warmer."
-msgstr ""
+msgstr "让GPU一直有事可做，保持高频率。更稳定，也更热。"
 
 #: port/frontend/shell/emulator_options.cpp:269
 msgid "Sample shading"
-msgstr ""
+msgstr "逐样本着色"
 
 #: port/frontend/shell/emulator_options.cpp:269
 msgid "Shades each sample of an anti-aliased edge: smoother, and slower."
-msgstr ""
+msgstr "计算抗锯齿边缘的每个样本：更平滑，但更慢。"
 
 #: port/frontend/shell/emulator_options.cpp:271
 msgid "GPU unswizzle"
-msgstr ""
+msgstr "在GPU上解交错"
 
 #: port/frontend/shell/emulator_options.cpp:271
 msgid "3D textures decoded on the GPU, faster. Off if a game crashes or glitches."
-msgstr ""
+msgstr "在GPU上解码3D纹理，速度更快。如果游戏崩溃或画面出错，请关闭。"
 
 #: port/frontend/shell/emulator_options.cpp:273
 msgid "GPU unswizzle texture size"
-msgstr ""
+msgstr "GPU解交错的纹理大小"
 
 #: port/frontend/shell/emulator_options.cpp:273
 msgid "The largest texture decoded on the GPU; smaller ones the CPU decodes."
-msgstr ""
+msgstr "在GPU上解码的最大纹理；更小的由CPU解码。"
 
 #: port/frontend/shell/emulator_options.cpp:275
 msgid "GPU unswizzle per frame"
-msgstr ""
+msgstr "每帧GPU解交错量"
 
 #: port/frontend/shell/emulator_options.cpp:275
 msgid "Texture data decoded each frame: more stutters less as textures load."
-msgstr ""
+msgstr "每帧解码的纹理数据量：越多，加载纹理时的卡顿越少。"
 
 #: port/frontend/shell/emulator_options.cpp:277
 msgid "GPU unswizzle slices"
-msgstr ""
+msgstr "GPU解交错切片数"
 
 #: port/frontend/shell/emulator_options.cpp:277
 msgid "A 3D texture's slices decoded at once."
-msgstr ""
+msgstr "一次解码3D纹理的多少个切片。"
 
 #: port/frontend/shell/emulator_options.cpp:279
 msgid "Mute sound"
-msgstr ""
+msgstr "静音"
 
 #: port/frontend/shell/emulator_options.cpp:279
 msgid "No game sound."
-msgstr ""
+msgstr "不播放游戏声音。"
 
 #: port/frontend/shell/emulator_options.cpp:280
 msgid "The clock the Switch's CPU says it runs at. Higher lifts some frame rate limits."
-msgstr ""
+msgstr "Switch的CPU向游戏报告的频率。调高可以解除一些帧率限制。"
 
 #: port/frontend/shell/emulator_options.cpp:281 port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:276 port/frontend/shell/porpoise_rows.cpp:358
 msgid "Normal"
@@ -5124,99 +5124,99 @@ msgstr "标准"
 
 #: port/frontend/shell/emulator_options.cpp:281
 msgid "Boost"
-msgstr ""
+msgstr "加速"
 
 #: port/frontend/shell/emulator_options.cpp:281
 msgid "Overclock"
-msgstr ""
+msgstr "超频"
 
 #: port/frontend/shell/emulator_options.cpp:282
 msgid "Custom CPU ticks"
-msgstr ""
+msgstr "自定义CPU计时"
 
 #: port/frontend/shell/emulator_options.cpp:282
 msgid "CPU ticks of your own, below."
-msgstr ""
+msgstr "使用你在下面设置的CPU计时值。"
 
 #: port/frontend/shell/emulator_options.cpp:283
 msgid "CPU ticks"
-msgstr ""
+msgstr "CPU计时值"
 
 #: port/frontend/shell/emulator_options.cpp:283
 msgid "With Custom CPU ticks on. Higher can be faster, and can hang a game."
-msgstr ""
+msgstr "“自定义CPU计时”开启时使用。调高可能更快，但也可能让游戏卡死。"
 
 #: port/frontend/shell/emulator_options.cpp:285
 msgid "Sync core speed"
-msgstr ""
+msgstr "同步核心速度"
 
 #: port/frontend/shell/emulator_options.cpp:285
 msgid "The CPU keeps pace with the frame rate: a higher one, at the game's own speed."
-msgstr ""
+msgstr "CPU跟随帧率：帧率更高时，游戏仍以正常速度运行。"
 
 #: port/frontend/shell/emulator_options.cpp:287
 msgid "Unfuse FMA"
-msgstr ""
+msgstr "拆分FMA"
 
 #: port/frontend/shell/emulator_options.cpp:287
 msgid "With Unsafe CPU on: faster multiply-adds, a little less exact."
-msgstr ""
+msgstr "“不安全CPU”开启时：乘加运算更快，精度略低。"
 
 #: port/frontend/shell/emulator_options.cpp:288
 msgid "Faster reciprocals"
-msgstr ""
+msgstr "更快的倒数运算"
 
 #: port/frontend/shell/emulator_options.cpp:288
 msgid "With Unsafe CPU on: faster estimates, a little less exact."
-msgstr ""
+msgstr "“不安全CPU”开启时：估算更快，精度略低。"
 
 #: port/frontend/shell/emulator_options.cpp:289
 msgid "Faster 32-bit vectors"
-msgstr ""
+msgstr "更快的32位向量"
 
 #: port/frontend/shell/emulator_options.cpp:289
 msgid "With Unsafe CPU on: 32-bit games' vector maths, in the wrong rounding."
-msgstr ""
+msgstr "“不安全CPU”开启时：更快地进行32位游戏的向量运算，但舍入不正确。"
 
 #: port/frontend/shell/emulator_options.cpp:291
 msgid "Inaccurate NaN"
-msgstr ""
+msgstr "不精确的NaN"
 
 #: port/frontend/shell/emulator_options.cpp:291
 msgid "With Unsafe CPU on: no NaN checks, faster and less exact."
-msgstr ""
+msgstr "“不安全CPU”开启时：不检查NaN，更快但精度更低。"
 
 #: port/frontend/shell/emulator_options.cpp:292
 msgid "Ignore the global monitor"
-msgstr ""
+msgstr "忽略全局监视器"
 
 #: port/frontend/shell/emulator_options.cpp:292
 msgid "With Unsafe CPU on: faster exclusive memory access. Some games hang."
-msgstr ""
+msgstr "“不安全CPU”开启时：独占内存访问更快。有些游戏会卡死。"
 
 #: port/frontend/shell/emulator_options.cpp:294
 msgid "Time zone"
-msgstr ""
+msgstr "时区"
 
 #: port/frontend/shell/emulator_options.cpp:294
 msgid "The Switch's time zone."
-msgstr ""
+msgstr "Switch的时区。"
 
 #: port/frontend/shell/emulator_options.cpp:302
 msgid "Clock's date"
-msgstr ""
+msgstr "时钟日期"
 
 #: port/frontend/shell/emulator_options.cpp:302
 msgid "The date and time the Switch's clock starts at, typed as 2025-01-31 18:00. Not set: the PS5's time."
-msgstr ""
+msgstr "Switch时钟启动时的日期和时间，按2025-01-31 18:00的格式输入。未设置则使用PS5的时间。"
 
 #: port/frontend/shell/emulator_options.cpp:304
 msgid "Console name"
-msgstr ""
+msgstr "主机名称"
 
 #: port/frontend/shell/emulator_options.cpp:304
 msgid "The Switch's name, as games and local play see it."
-msgstr ""
+msgstr "游戏和本地联机看到的Switch名称。"
 
 #: port/frontend/shell/emulator_options.cpp:311 port/frontend/shell/library.cpp:163 port/frontend/shell/library.cpp:272 port/frontend/shell/settings.cpp:229
 msgid "Diagnostics"
@@ -5224,27 +5224,27 @@ msgstr "诊断"
 
 #: port/frontend/shell/emulator_options.cpp:318
 msgid "Shown on the overlay."
-msgstr ""
+msgstr "显示在叠加层中。"
 
 #: port/frontend/shell/emulator_options.cpp:320
 msgid "Target frame rate"
-msgstr ""
+msgstr "目标帧率"
 
 #: port/frontend/shell/emulator_options.cpp:320
 msgid "With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."
-msgstr ""
+msgstr "“帧生成”开启时，把帧率补到多少。自动：与电视相同。"
 
 #: port/frontend/shell/emulator_options.cpp:323
 msgid "Multiplier"
-msgstr ""
+msgstr "倍数"
 
 #: port/frontend/shell/emulator_options.cpp:323
 msgid "With Frame generation on: how many frames each of the game's becomes."
-msgstr ""
+msgstr "“帧生成”开启时，游戏的每一帧变成多少帧。"
 
 #: port/frontend/shell/emulator_options.cpp:325
 msgid "How large the overlay is drawn."
-msgstr ""
+msgstr "叠加层显示得有多大。"
 
 #: port/frontend/shell/emulator_options.cpp:326 port/frontend/shell/porpoise_rows.cpp:178 port/frontend/shell/porpoise_rows.cpp:278 port/frontend/shell/porpoise_rows.cpp:317
 msgid "Medium"
@@ -5256,7 +5256,7 @@ msgstr "大"
 
 #: port/frontend/shell/emulator_options.cpp:327 port/frontend/shell/settings.cpp:779
 msgid "Corner"
-msgstr "位置"
+msgstr "角落"
 
 #: port/frontend/shell/emulator_options.cpp:327 port/frontend/shell/settings.cpp:779
 msgid "Where on the screen it shows."
@@ -5264,15 +5264,15 @@ msgstr "叠加层显示在画面的哪个位置。"
 
 #: port/frontend/shell/emulator_options.cpp:330
 msgid "Colours"
-msgstr ""
+msgstr "分色显示"
 
 #: port/frontend/shell/emulator_options.cpp:330
 msgid "Each figure in a colour of its own. Off: all in one."
-msgstr ""
+msgstr "每个数字用不同的颜色。关：全部用一种颜色。"
 
 #: port/frontend/shell/emulator_options.cpp:331
 msgid "Renderer"
-msgstr ""
+msgstr "渲染器"
 
 #. Settings > Graphics: a row that opens the frame rate's settings (120 Hz output, frame pacing, frame generation)
 #. the performance overlay's lines: what it shows
@@ -5287,7 +5287,7 @@ msgstr "每秒显示的帧数。"
 
 #: port/frontend/shell/emulator_options.cpp:333
 msgid "Frame time"
-msgstr ""
+msgstr "帧时间"
 
 #: port/frontend/shell/emulator_options.cpp:335 port/frontend/shell/settings.cpp:786
 msgid "CPU use"
@@ -5295,15 +5295,15 @@ msgstr "CPU占用"
 
 #: port/frontend/shell/emulator_options.cpp:336
 msgid "Busiest CPU core only"
-msgstr ""
+msgstr "仅最忙的CPU核心"
 
 #: port/frontend/shell/emulator_options.cpp:336
 msgid "CPU use as its busiest core's, the one holding a game back. Off: each core's."
-msgstr ""
+msgstr "CPU占用显示最忙核心的数值，也就是拖慢游戏的那个。关：显示每个核心的数值。"
 
 #: port/frontend/shell/emulator_options.cpp:338
 msgid "GPU use"
-msgstr ""
+msgstr "GPU占用"
 
 #: port/frontend/shell/emulator_options.cpp:339 port/frontend/shell/settings.cpp:788
 msgid "Memory use"
@@ -5311,19 +5311,19 @@ msgstr "内存占用"
 
 #: port/frontend/shell/emulator_options.cpp:340
 msgid "Room ping"
-msgstr ""
+msgstr "房间延迟"
 
 #: port/frontend/shell/emulator_options.cpp:341
 msgid "Game's resolution"
-msgstr ""
+msgstr "游戏的分辨率"
 
 #: port/frontend/shell/emulator_options.cpp:342
 msgid "Vibration strength"
-msgstr ""
+msgstr "振动强度"
 
 #: port/frontend/shell/emulator_options.cpp:342
 msgid "How strongly controllers vibrate, of what a game asks for."
-msgstr ""
+msgstr "手柄振动相对于游戏要求的强度。"
 
 #: port/frontend/shell/emulator_options.cpp:344 port/frontend/shell/porpoise_rows.cpp:412
 msgid "Debug logs"
@@ -5335,75 +5335,75 @@ msgstr "把 Porpoise 的详细日志保存在它的调试文件夹中，用于�
 
 #: port/frontend/shell/emulator_options.cpp:346
 msgid "Logs written at once"
-msgstr ""
+msgstr "立即写入日志"
 
 #: port/frontend/shell/emulator_options.cpp:346
 msgid "Each log line written as it comes, to find a crash. Games stutter while it is on."
-msgstr ""
+msgstr "每条日志都立即写入，用来查找崩溃原因。开启时游戏会卡顿。"
 
 #: port/frontend/shell/emulator_options.cpp:352
 msgid "Method"
-msgstr ""
+msgstr "方法"
 
 #: port/frontend/shell/emulator_options.cpp:352
 msgid "How frames are made. Lossless Scaling needs your own Lossless.dll."
-msgstr ""
+msgstr "帧的生成方式。Lossless Scaling需要你自己的Lossless.dll。"
 
 #: port/frontend/shell/emulator_options.cpp:366
 msgid "A ReShade look over the game, one of Eden's own. Applies to the next game."
-msgstr ""
+msgstr "叠加在游戏上的ReShade效果，从Eden自带的效果中选择。从下一个游戏开始生效。"
 
 #: port/frontend/shell/emulator_options.cpp:384
 msgid "CPU mode"
-msgstr ""
+msgstr "CPU模式"
 
 #: port/frontend/shell/emulator_options.cpp:384
 msgid "How the Wii U's CPU is emulated. Automatic is the multi-core recompiler where it can be."
-msgstr ""
+msgstr "模拟Wii U CPU的方式。自动：在可以的情况下使用多核重编译器。"
 
 #: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core interpreter"
-msgstr ""
+msgstr "单核解释器"
 
 #: port/frontend/shell/emulator_options.cpp:385
 msgid "Single-core recompiler"
-msgstr ""
+msgstr "单核重编译器"
 
 #: port/frontend/shell/emulator_options.cpp:386
 msgid "Multi-core recompiler"
-msgstr ""
+msgstr "多核重编译器"
 
 #: port/frontend/shell/emulator_options.cpp:387
 msgid "Thread quantum"
-msgstr ""
+msgstr "线程时间片"
 
 #: port/frontend/shell/emulator_options.cpp:387
 msgid "How long each Wii U thread runs before the next, in cycles. For a game that needs another."
-msgstr ""
+msgstr "Wii U的每个线程在切换到下一个之前运行多久，以周期为单位。适合需要其他数值的游戏。"
 
 #: port/frontend/shell/emulator_options.cpp:389
 msgid "Accurate shader multiplication"
-msgstr ""
+msgstr "着色器精确乘法"
 
 #: port/frontend/shell/emulator_options.cpp:389
 msgid "Shaders multiply as the Wii U does. Off is faster, and draws some games wrong."
-msgstr ""
+msgstr "着色器按Wii U的方式做乘法。关闭更快，但会让一些游戏画面出错。"
 
 #: port/frontend/shell/emulator_options.cpp:391
 msgid "Shared libraries"
-msgstr ""
+msgstr "共享库"
 
 #: port/frontend/shell/emulator_options.cpp:391
 msgid "Loads the Wii U libraries you put in cores/cemu/cafeLibs."
-msgstr ""
+msgstr "加载你放在cores/cemu/cafeLibs里的Wii U库。"
 
 #: port/frontend/shell/emulator_options.cpp:393
 msgid "GamePad's screen first"
-msgstr ""
+msgstr "先显示GamePad画面"
 
 #: port/frontend/shell/emulator_options.cpp:393
 msgid "The game starts with the GamePad's screen as the main one."
-msgstr ""
+msgstr "游戏启动时以GamePad画面作为主画面。"
 
 #. the first start's steps, as the bar at the top right names them
 #: port/frontend/shell/firststart.cpp:35 port/frontend/shell/settings.cpp:218 port/frontend/shell/settings.cpp:723 port/frontend/shell/settings.cpp:1131 port/frontend/shell/settings.cpp:1176 port/frontend/shell/settings.cpp:1301 port/frontend/shell/settings.cpp:2722
@@ -5591,7 +5591,7 @@ msgstr "以后再说"
 
 #: port/frontend/shell/firststart.cpp:699
 msgid "The game, how it ran and its settings, to fix problems and grow the list of working games."
-msgstr "游戏、运行情况和设置，用于修复问题并扩充可正常运行的游戏列表。"
+msgstr "游戏、它的运行情况和设置，用于修复问题并扩充可正常运行的游戏列表。"
 
 #: port/frontend/shell/firststart.cpp:700
 msgid "Nothing is sent. You can turn it on any time."
@@ -5661,7 +5661,7 @@ msgstr "在你的USB存储设备和PS5的存储空间上，任意文件夹均可
 
 #: port/frontend/shell/firststart.cpp:808
 msgid "On your drives and this system's storage, in any folder. It takes a moment the first time."
-msgstr "在你的存储设备和此系统的存储空间上，任意文件夹均可。首次需要一些时间。"
+msgstr "在你的存储设备和此设备的存储空间上，任意文件夹均可。首次需要一些时间。"
 
 #. the first start's look: the PS5's own storage, as a row of where it looks
 #: port/frontend/shell/firststart.cpp:831
@@ -5671,7 +5671,7 @@ msgstr "PS5的存储空间（/data）"
 #. the first start's look: the PS5's own storage, as a row of where it looks
 #: port/frontend/shell/firststart.cpp:831
 msgid "This system's storage"
-msgstr "此系统的存储空间"
+msgstr "此设备的存储空间"
 
 #: port/frontend/shell/firststart.cpp:858
 msgid "So far"
@@ -5739,7 +5739,7 @@ msgstr[0] "找到{0}款游戏。有游戏的平台都在栏中。"
 
 #: port/frontend/shell/firststart.cpp:945
 msgid "Everything else Playtendeux needs is here."
-msgstr "Playtendeux所需的一切均已就绪。"
+msgstr "Playtendeux所需的其他一切均已就绪。"
 
 #: port/frontend/shell/firststart.cpp:951
 msgid "Your games"
@@ -5795,7 +5795,7 @@ msgstr "EmulationStation会在你开始时下载（约850 MB），并在下次�
 
 #: port/frontend/shell/firststart.cpp:1045
 msgid "Scan it for how, on your phone."
-msgstr "用手机扫描查看方法。"
+msgstr "用手机扫描二维码查看方法。"
 
 #: port/frontend/shell/firststart.cpp:1052
 msgid "Settings > Setup check has the details any time."
@@ -5890,20 +5890,20 @@ msgstr "手动"
 #. in the Game hub, beside a QR code to a game's manual on Nintendo's site
 #: port/frontend/shell/hub.cpp:320
 msgid "Scan it with your phone to read the manual on Nintendo's site."
-msgstr "用手机扫描，在Nintendo网站上阅读说明书。"
+msgstr "用手机扫描二维码，在Nintendo网站上阅读说明书。"
 
 #: port/frontend/shell/hub.cpp:332
 msgid "Runs well on PS5"
 msgstr "在PS5上运行良好"
 
 #. a game's page, how it runs, from players' automatic reports ({0}: consoles; {1} of {2}: play sessions)
-#: port/frontend/shell/hub.cpp:341
+#: port/frontend/shell/hub.cpp:342
 msgid "From reports on {0} console: {1} of {2} sessions went well."
 msgid_plural "From reports on {0} consoles: {1} of {2} sessions went well."
 msgstr[0] "来自{0}台主机的报告：{2}次游玩中有{1}次运行良好。"
 
 #. {0} is a status from the compatibility list, such as Playable
-#: port/frontend/shell/hub.cpp:345
+#: port/frontend/shell/hub.cpp:346
 msgid "The compatibility list has it as “{0}”."
 msgstr "兼容性列表中的状态为“{0}”。"
 
@@ -6140,7 +6140,7 @@ msgstr "此处显示此设备上已安装的游戏，启动方式与从主屏幕
 #. the Library of a system with no games yet; {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/library.cpp:205
 msgid "Put this system's games anywhere on a USB drive or in {0}, in any folder. Playtendeux finds them each time it starts and when you plug in a drive. Or choose a folder of your own."
-msgstr "将此设备的游戏放在USB存储设备或{0}中的任意位置、任意文件夹里。Playtendeux每次启动以及插入存储设备时都会找到它们。也可选择自己的文件夹。"
+msgstr "将此系统的游戏放在USB存储设备或{0}中的任意位置、任意文件夹里。Playtendeux每次启动以及插入存储设备时都会找到它们。也可选择自己的文件夹。"
 
 #: port/frontend/shell/library.cpp:208
 msgid "You also need your Switch's keys in {0}/keys and firmware in {0}/firmware."
@@ -6658,7 +6658,7 @@ msgstr "已保存。Playtendeux正在该处查找游戏。"
 
 #: port/frontend/shell/pages.cpp:1244
 msgid "Saved. Games will be found there when this system opens."
-msgstr "已保存。该平台打开时会在该处查找游戏。"
+msgstr "已保存。打开此系统时会在那里查找游戏。"
 
 #: port/frontend/shell/pages.cpp:1247
 msgid "Looking for games in {0}"
@@ -7125,35 +7125,35 @@ msgstr "开启帧生成时，游戏自身的帧以每秒均匀的30帧显示，�
 
 #: port/frontend/shell/porpoise_rows.cpp:127
 msgid "Frame generation multiplier"
-msgstr ""
+msgstr "帧生成倍数"
 
 #: port/frontend/shell/porpoise_rows.cpp:127
 msgid "How many frames it shows for each the game draws."
-msgstr ""
+msgstr "游戏每绘制一帧，显示多少帧。"
 
 #: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Frame generation pacing"
-msgstr ""
+msgstr "帧生成时机"
 
 #: port/frontend/shell/porpoise_rows.cpp:129
 msgid "Only while the game holds a steady frame rate, or whenever there is room."
-msgstr ""
+msgstr "只在游戏帧率稳定时，或只要有余力就生成。"
 
 #: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Steady frame rates only"
-msgstr ""
+msgstr "仅在帧率稳定时"
 
 #: port/frontend/shell/porpoise_rows.cpp:130
 msgid "Whenever there is room"
-msgstr ""
+msgstr "只要有余力就生成"
 
 #: port/frontend/shell/porpoise_rows.cpp:131
 msgid "Frame generation safety"
-msgstr ""
+msgstr "帧生成保护"
 
 #: port/frontend/shell/porpoise_rows.cpp:131
 msgid "Stops it for a while when it costs the game its speed."
-msgstr ""
+msgstr "帧生成拖慢游戏时，暂停一段时间。"
 
 #: port/frontend/shell/porpoise_rows.cpp:133
 msgid "Color filter"
@@ -7197,11 +7197,11 @@ msgstr "游戏时在角落显示帧率。"
 
 #: port/frontend/shell/porpoise_rows.cpp:138
 msgid "Frame times in the counter"
-msgstr ""
+msgstr "计数器显示帧时间"
 
 #: port/frontend/shell/porpoise_rows.cpp:138
 msgid "Adds each frame's time and frame generation's state to the frame rate counter."
-msgstr ""
+msgstr "在帧率计数器中加上每帧的时间和帧生成的状态。"
 
 #: port/frontend/shell/porpoise_rows.cpp:140 port/frontend/shell/settings.cpp:731 port/frontend/shell/settings.cpp:922
 msgid "Output resolution"
@@ -7221,23 +7221,23 @@ msgstr "与PS5一致"
 
 #: port/frontend/shell/porpoise_rows.cpp:144
 msgid "Refresh rate"
-msgstr ""
+msgstr "刷新率"
 
 #: port/frontend/shell/porpoise_rows.cpp:144
 msgid "A fixed 120 Hz, or VRR on a TV that has it. Applies the next time a game starts."
-msgstr ""
+msgstr "固定120 Hz，或在支持的电视上使用VRR。下次启动游戏时生效。"
 
 #: port/frontend/shell/porpoise_rows.cpp:145
 msgid "Fixed 120 Hz: at 1440p or 4K on a 120 Hz TV, games run at 120 Hz and frame generation shows a 60 fps game at 120. VRR (beta): each frame shows the moment it is ready, with no judder when a game slows down; turn on VRR and Apply to Unsupported Games in the PS5's Screen and Video settings."
-msgstr ""
+msgstr "固定120 Hz：在120 Hz电视上以1440p或4K运行时，游戏以120 Hz运行，帧生成会把60 fps的游戏显示为120。VRR（测试版）：每一帧准备好就立即显示，游戏变慢时不会抖动；请在PS5设置的“屏幕和视频”中开启VRR，并包括不支持的游戏。"
 
 #: port/frontend/shell/porpoise_rows.cpp:146
 msgid "Fixed 120 Hz"
-msgstr ""
+msgstr "固定120 Hz"
 
 #: port/frontend/shell/porpoise_rows.cpp:146
 msgid "VRR (beta)"
-msgstr ""
+msgstr "VRR（测试版）"
 
 #: port/frontend/shell/porpoise_rows.cpp:147
 msgid "The picture's shape. Automatic follows the game."
@@ -7965,99 +7965,99 @@ msgstr "游戏启动时显示 Wii 遥控器的设置。"
 
 #: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Pointer smoothing"
-msgstr ""
+msgstr "指针防抖"
 
 #: port/frontend/shell/porpoise_rows.cpp:316
 msgid "Steadies a shaky pointer. Stronger is steadier but a little slower to follow."
-msgstr ""
+msgstr "让抖动的指针稳定下来。越强越稳，但跟随会稍慢。"
 
 #: port/frontend/shell/porpoise_rows.cpp:317
 msgid "Strong"
-msgstr ""
+msgstr "强"
 
 #: port/frontend/shell/porpoise_rows.cpp:318 port/frontend/shell/porpoise_rows.cpp:323 port/frontend/shell/porpoise_rows.cpp:328
 msgid "How a Wii game sees this player's DualSense."
-msgstr ""
+msgstr "Wii游戏如何看待这位玩家的DualSense。"
 
 #: port/frontend/shell/porpoise_rows.cpp:319 port/frontend/shell/porpoise_rows.cpp:324 port/frontend/shell/porpoise_rows.cpp:329
 msgid "Same as player 1"
-msgstr ""
+msgstr "与玩家1相同"
 
 #: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "Holds"
-msgstr ""
+msgstr "手中的手柄"
 
 #: port/frontend/shell/porpoise_rows.cpp:321 port/frontend/shell/porpoise_rows.cpp:326 port/frontend/shell/porpoise_rows.cpp:331
 msgid "What this player plays with: a DualSense, or a PlayStation Move."
-msgstr ""
+msgstr "这位玩家用什么玩：DualSense或PlayStation Move。"
 
 #: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
 msgid "Move and Navigation controller"
-msgstr ""
+msgstr "Move和Navigation手柄"
 
 #: port/frontend/shell/porpoise_rows.cpp:322 port/frontend/shell/porpoise_rows.cpp:327 port/frontend/shell/porpoise_rows.cpp:332
 msgid "Move and DualSense"
-msgstr ""
+msgstr "Move和DualSense"
 
 #: port/frontend/shell/porpoise_rows.cpp:333
 msgid "Real Wii Remote speakers"
-msgstr ""
+msgstr "真正Wii遥控器的扬声器"
 
 #: port/frontend/shell/porpoise_rows.cpp:333
 msgid "Sound from the speakers of real Wii Remotes. Off: none is sent to them."
-msgstr ""
+msgstr "从真正Wii遥控器的扬声器播放声音。关：不向它们发送声音。"
 
 #: port/frontend/shell/porpoise_rows.cpp:335
 msgid "Your PlayStation Move is player 1's Wii Remote, and the DualSense its Nunchuk."
-msgstr ""
+msgstr "你的PlayStation Move是玩家1的Wii遥控器，DualSense是它的双节棍。"
 
 #: port/frontend/shell/porpoise_rows.cpp:336
 msgid "Point with the Move: Move is A, T is B, Cross 1, Circle 2, Start +, Select -, PS Home. Hold Square a moment, still, to centre the pointer. The DualSense is the Nunchuk."
-msgstr ""
+msgstr "用Move指向屏幕：Move键是A，T是B，交叉键是1，圆圈键是2，Start是+，Select是-，PS是HOME。保持不动并按住正方键一会儿，指针就会回到中央。DualSense是双节棍。"
 
 #: port/frontend/shell/porpoise_rows.cpp:338
 msgid "Nunchuk hand"
-msgstr ""
+msgstr "拿双节棍的手"
 
 #: port/frontend/shell/porpoise_rows.cpp:338
 msgid "With the Move: the hand that holds the DualSense, the Nunchuk."
-msgstr ""
+msgstr "使用Move时：拿着DualSense（也就是双节棍）的那只手。"
 
 #: port/frontend/shell/porpoise_rows.cpp:340
 msgid "Navigation controller as the Nunchuk"
-msgstr ""
+msgstr "用Navigation手柄作双节棍"
 
 #: port/frontend/shell/porpoise_rows.cpp:340
 msgid "With the Move: a Navigation controller is the Nunchuk (alpha)."
-msgstr ""
+msgstr "使用Move时：Navigation手柄就是双节棍（早期测试版）。"
 
 #: port/frontend/shell/porpoise_rows.cpp:342
 msgid "PS3 Eye camera"
-msgstr ""
+msgstr "PS3 Eye摄像头"
 
 #: port/frontend/shell/porpoise_rows.cpp:342
 msgid "Looks for a PS3 Eye on the PS5's USB ports, for the Move's pointer."
-msgstr ""
+msgstr "在PS5的USB接口上寻找PS3 Eye，用于Move的指针。"
 
 #: port/frontend/shell/porpoise_rows.cpp:343
 msgid "Looks for a PS3 Eye on the PS5's own USB ports every few seconds, so you can plug it in or out at any time. It needs your jailbreak's ELF loader."
-msgstr ""
+msgstr "每隔几秒在PS5的USB接口上寻找PS3 Eye，所以随时可以插上或拔下。需要你的越狱环境中的ELF加载器。"
 
 #: port/frontend/shell/porpoise_rows.cpp:345
 msgid "Move ball colour"
-msgstr ""
+msgstr "Move光球颜色"
 
 #: port/frontend/shell/porpoise_rows.cpp:345
 msgid "The colour the Move's ball lights up in. Pick one your room doesn't have."
-msgstr ""
+msgstr "Move光球发出的颜色。请选择房间里没有的颜色。"
 
 #: port/frontend/shell/porpoise_rows.cpp:346
 msgid "Magenta"
-msgstr ""
+msgstr "洋红色"
 
 #: port/frontend/shell/porpoise_rows.cpp:346
 msgid "Violet"
-msgstr ""
+msgstr "紫罗兰色"
 
 #: port/frontend/shell/porpoise_rows.cpp:348 port/frontend/shell/settings.cpp:712
 msgid "The game's sound."
@@ -8133,11 +8133,11 @@ msgstr "游戏变慢时，声音也随之变慢，而不是发出爆音。"
 
 #: port/frontend/shell/porpoise_rows.cpp:361
 msgid "Pulled sound"
-msgstr ""
+msgstr "按需获取声音"
 
 #: port/frontend/shell/porpoise_rows.cpp:361
 msgid "The sound is taken as the TV needs it, which fills the gaps when a game runs slow. Off is Classic."
-msgstr ""
+msgstr "电视需要时才取声音，能在游戏变慢时填补空隙。关则为“经典”。"
 
 #: port/frontend/shell/porpoise_rows.cpp:363 port/frontend/shell/settings.cpp:1310
 msgid "Microphone"
@@ -8277,35 +8277,35 @@ msgstr "通过 WiiLink 使用天气预报、新闻、Mii 竞赛频道等。需�
 
 #: port/frontend/shell/porpoise_rows.cpp:390
 msgid "DNS server"
-msgstr ""
+msgstr "DNS服务器"
 
 #: port/frontend/shell/porpoise_rows.cpp:390
 msgid "For a custom server: the DNS address its instructions give, as on a Wii. Automatic: the PS5's own."
-msgstr ""
+msgstr "用于自定义服务器：像在Wii上一样，输入服务器说明中的DNS地址。自动：使用PS5的。"
 
 #: port/frontend/shell/porpoise_rows.cpp:392
 msgid "Custom server"
-msgstr ""
+msgstr "自定义服务器"
 
 #: port/frontend/shell/porpoise_rows.cpp:392
 msgid "Wii games go online through the server the DNS server sends them to. Needs a DNS server."
-msgstr ""
+msgstr "Wii游戏通过DNS服务器指向的服务器联网。需要DNS服务器。"
 
 #: port/frontend/shell/porpoise_rows.cpp:393
 msgid "Wii games go online through a community's server: the DNS server above sends them there, and Porpoise adds the fix such servers need to every Wii game. Off: each game goes online its own way (a game patched for Wiimmfi, or a WiiLink WFC code)."
-msgstr ""
+msgstr "Wii游戏通过社区服务器联网：上面的DNS服务器会把它们指向那里，Porpoise会给每个Wii游戏加上这类服务器需要的修复。关：每个游戏按自己的方式联网（为Wiimmfi打过补丁的游戏，或WiiLink WFC代码）。"
 
 #: port/frontend/shell/porpoise_rows.cpp:395
 msgid "Secure connection fix"
-msgstr ""
+msgstr "安全连接修复"
 
 #: port/frontend/shell/porpoise_rows.cpp:395
 msgid "With a custom server: Wii games' secure connections made plain ones, which community servers take."
-msgstr ""
+msgstr "使用自定义服务器时：把Wii游戏的安全连接改成社区服务器接受的普通连接。"
 
 #: port/frontend/shell/porpoise_rows.cpp:396
 msgid "Wii games ask for a secure connection that only Nintendo's servers could make. The fix turns it into a plain one, which community servers take. Leave it on unless your server's instructions say otherwise."
-msgstr ""
+msgstr "Wii游戏要求只有任天堂服务器才能建立的安全连接。此修复会把它改成社区服务器接受的普通连接。除非服务器说明另有要求，否则请保持开启。"
 
 #: port/frontend/shell/porpoise_rows.cpp:398
 msgid "Overclocking can smooth a game that slows down. 100% is the real console."
@@ -8321,23 +8321,23 @@ msgstr "新游戏会以在 PS5 上运行最佳的已测试设置启动。游戏�
 
 #: port/frontend/shell/porpoise_rows.cpp:403
 msgid "Porpoise's Picks"
-msgstr ""
+msgstr "Porpoise推荐设置"
 
 #: port/frontend/shell/porpoise_rows.cpp:403
 msgid "A game with settings tested on PS5 gets them the first time you play it, unless you changed them."
-msgstr ""
+msgstr "有些游戏带有在PS5上测试过的设置，第一次玩时会自动使用，除非你已改过。"
 
 #: port/frontend/shell/porpoise_rows.cpp:405
 msgid "Start Wii discs in the Wii Menu"
-msgstr ""
+msgstr "从Wii菜单启动Wii光盘"
 
 #: port/frontend/shell/porpoise_rows.cpp:405
 msgid "As on a Wii. Needs your own Wii Menu."
-msgstr ""
+msgstr "和在Wii上一样。需要你自己的Wii菜单。"
 
 #: port/frontend/shell/porpoise_rows.cpp:406
 msgid "Wii discs start from the Wii Menu, as on a Wii. Needs your own Wii Menu (Wii System Data, or its WAD in your games). A disc of another region than your Wii's starts directly."
-msgstr ""
+msgstr "Wii光盘会像在Wii上一样从Wii菜单启动。需要你自己的Wii菜单（Wii系统数据，或放在游戏中的它的WAD）。与你的Wii区域不同的光盘会直接启动。"
 
 #: port/frontend/shell/porpoise_rows.cpp:408 port/frontend/shell/porpoise_rows.cpp:1880
 msgid "Riptide Boost"
@@ -8401,39 +8401,39 @@ msgstr "Porpoise 的方案，或你自己的两套之一。"
 
 #: port/frontend/shell/porpoise_rows.cpp:426
 msgid "GBA buttons on the controller"
-msgstr ""
+msgstr "用手柄控制GBA"
 
 #: port/frontend/shell/porpoise_rows.cpp:426
 msgid "Hold the GBA button and player 1's controller plays the GBA."
-msgstr ""
+msgstr "按住GBA键，玩家1的手柄就会控制GBA。"
 
 #: port/frontend/shell/porpoise_rows.cpp:427
 msgid "With a GBA on a port, hold the GBA button and player 1's controller plays the GBA; let go and it is the GameCube's again. Nothing reaches the GameCube game while it is held."
-msgstr ""
+msgstr "接口上有GBA时：按住GBA键，玩家1的手柄就会控制GBA；松开后又回到GameCube。按住期间，GameCube游戏收不到任何操作。"
 
 #: port/frontend/shell/porpoise_rows.cpp:429
 msgid "The GBA button"
-msgstr ""
+msgstr "GBA键"
 
 #: port/frontend/shell/porpoise_rows.cpp:429
 msgid "The button you hold to play the GBA."
-msgstr ""
+msgstr "控制GBA时要按住的键。"
 
 #: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Up"
-msgstr ""
+msgstr "上"
 
 #: port/frontend/shell/porpoise_rows.cpp:431
 msgid "Down"
-msgstr ""
+msgstr "下"
 
 #: port/frontend/shell/porpoise_rows.cpp:432
 msgid "Left stick as the GBA's D-pad"
-msgstr ""
+msgstr "左摇杆作为GBA方向键"
 
 #: port/frontend/shell/porpoise_rows.cpp:432
 msgid "While you play the GBA, the left stick is its D-pad too."
-msgstr ""
+msgstr "控制GBA时，左摇杆也可以当方向键用。"
 
 #: port/frontend/shell/porpoise_rows.cpp:434
 msgid "GBA web page"
@@ -8725,7 +8725,7 @@ msgstr "使用哪个布局，以及每个 DualSense 按键的功能。"
 #. the DNS server typed for Wii games online was not an address
 #: port/frontend/shell/porpoise_rows.cpp:1519
 msgid "That isn't an address. Type one like 192.168.1.2, or delete it all for Automatic."
-msgstr ""
+msgstr "这不是地址。请输入类似192.168.1.2的地址，或全部删除以使用自动。"
 
 #: port/frontend/shell/porpoise_rows.cpp:1640
 msgid "No saves on a USB drive."
@@ -8805,7 +8805,7 @@ msgstr "重新下载所有封面"
 
 #: port/frontend/shell/porpoise_rows.cpp:1749 port/frontend/shell/settings.cpp:1613
 msgid "Downloads every cover for this system again."
-msgstr "用新下载的封面替换此平台上的所有封面。"
+msgstr "重新下载此系统的所有封面。"
 
 #. a saved set of Graphics settings: {0} is its number
 #: port/frontend/shell/porpoise_rows.cpp:1797
@@ -8975,7 +8975,7 @@ msgstr "{0} KB"
 
 #: port/frontend/shell/porpoise_rows.cpp:2098
 msgid "This card is a single image file, so saves can't be copied one by one. Use Copy the whole card to USB instead."
-msgstr "这张记忆卡是单个镜像文件，所以无法逐个复制其中的存档。复制到 U 盘会保存整张卡。"
+msgstr "这张记忆卡是单个镜像文件，所以无法逐个复制其中的存档。请改用“把整张记忆卡复制到 U 盘”。"
 
 #: port/frontend/shell/porpoise_rows.cpp:2109
 msgid "Copy the whole card to USB"
@@ -9094,7 +9094,7 @@ msgstr "Eden"
 
 #: port/frontend/shell/settings.cpp:174
 msgid "Frosted glass over each system's colours."
-msgstr "各平台色彩之上的磨砂玻璃。"
+msgstr "在每个系统的颜色上覆盖磨砂玻璃。"
 
 #: port/frontend/shell/settings.cpp:175
 msgid "Deep blue panels, flatter and a little squarer."
@@ -9106,7 +9106,7 @@ msgstr "纯黑背景，没有任何动态：适合OLED屏幕。"
 
 #: port/frontend/shell/settings.cpp:177
 msgid "Dark frosted glass, rounder corners and drifting light."
-msgstr "深色磨砂玻璃与更圆润的边角，平台的光芒缓缓飘动，光点徐徐升起。"
+msgstr "深色磨砂玻璃、更圆的边角和流动的光。"
 
 #: port/frontend/shell/settings.cpp:178
 msgid "A light background with dark text."
@@ -9146,7 +9146,7 @@ msgstr "存储设备或PS5上任意位置的游戏、BIOS和密钥。"
 #. Settings: the page of the look for games, BIOS and keys on the drives and the PS5 (discover.cpp)
 #: port/frontend/shell/settings.cpp:223
 msgid "Games, BIOS and keys put anywhere on your drives or this system."
-msgstr "存储设备或此系统上任意位置的游戏、BIOS和密钥。"
+msgstr "存储设备或此设备上任意位置的游戏、BIOS和密钥。"
 
 #: port/frontend/shell/settings.cpp:226
 msgid "Accounts and updates"
@@ -9154,7 +9154,7 @@ msgstr "账户和更新"
 
 #: port/frontend/shell/settings.cpp:226
 msgid "RetroAchievements, reports and Playtendeux's updates."
-msgstr "RetroAchievements、问题报告和Playtendeux的更新。"
+msgstr "RetroAchievements、报告和Playtendeux的更新。"
 
 #: port/frontend/shell/settings.cpp:227
 msgid "Backups"
@@ -9162,7 +9162,7 @@ msgstr "备份"
 
 #: port/frontend/shell/settings.cpp:227
 msgid "Every system's saves, to a USB drive and back."
-msgstr "每个系统的存档，复制到USB存储设备及恢复。"
+msgstr "每个系统的存档，可备份到USB存储设备，也可恢复。"
 
 #: port/frontend/shell/settings.cpp:228
 msgid "Play time"
@@ -9170,7 +9170,7 @@ msgstr "游戏时间"
 
 #: port/frontend/shell/settings.cpp:228
 msgid "Time played per system, and your most played games."
-msgstr "你玩了多久：各平台的合计和玩得最多的游戏。"
+msgstr "每个系统的游玩时间，以及你玩得最多的游戏。"
 
 #: port/frontend/shell/settings.cpp:229
 msgid "Setup check, first-time setup, logs and caches."
@@ -9244,7 +9244,7 @@ msgstr "被模拟的主机及其运行方式。"
 
 #: port/frontend/shell/settings.cpp:257 port/frontend/shell/settings.cpp:278
 msgid "Where this system's games are."
-msgstr "此平台的游戏所在位置。"
+msgstr "此系统的游戏所在位置。"
 
 #: port/frontend/shell/settings.cpp:258 port/frontend/shell/settings.cpp:374 port/frontend/shell/shell.cpp:2797
 msgid "Saves"
@@ -9272,11 +9272,11 @@ msgstr "游戏库的封面图。"
 
 #: port/frontend/shell/settings.cpp:268
 msgid "All of {0}'s options, for every game on this system."
-msgstr "{0}的所有选项，适用于该平台上的每个游戏。"
+msgstr "{0}的所有选项，适用于该系统上的每个游戏。"
 
 #: port/frontend/shell/settings.cpp:269
 msgid "Which emulator plays this system's games."
-msgstr "运行该平台游戏的模拟器。"
+msgstr "运行该系统游戏的模拟器。"
 
 #: port/frontend/shell/settings.cpp:275 port/frontend/shell/settings.cpp:357
 msgid "Picture and sound"
@@ -9337,7 +9337,7 @@ msgstr "速度与准确度的取舍，以及模拟的Switch的内存。"
 #. Settings' Emulator page on a side with an emulator of its own: {0} is the emulator (Azahar, Cemu)
 #: port/frontend/shell/settings.cpp:306
 msgid "{0}'s other options, for every game on this system."
-msgstr ""
+msgstr "{0}的其他选项，适用于此系统的所有游戏。"
 
 #: port/frontend/shell/settings.cpp:307
 msgid "Where your Wii U games are, and installs into the Wii U's storage."
@@ -9398,7 +9398,7 @@ msgstr "封面和联机房间。"
 
 #: port/frontend/shell/settings.cpp:333
 msgid "For {0} only. Other settings follow the system's."
-msgstr "仅适用于{0}。其他设置沿用其平台的设置。"
+msgstr "仅用于{0}。其他设置沿用系统的设置。"
 
 #: port/frontend/shell/settings.cpp:345
 msgid "Setups"
@@ -9414,7 +9414,7 @@ msgstr "获取此游戏的金手指，可逐个开关。"
 
 #: port/frontend/shell/settings.cpp:374
 msgid "{0}'s saves only. Settings has every system's."
-msgstr "仅{0}的存档。所有平台的存档在设置中。"
+msgstr "仅{0}的存档。所有系统的存档都在“设置”中。"
 
 #: port/frontend/shell/settings.cpp:379
 msgid "Mods"
@@ -9544,7 +9544,7 @@ msgstr "将所有设置恢复为Porpoise的初始状态。游戏、文件夹和�
 
 #: port/frontend/shell/settings.cpp:578 port/frontend/shell/settings.cpp:2239
 msgid "Which emulator plays this system's games, from the next game. Each keeps its own settings and saves."
-msgstr "由哪个模拟器运行此平台的游戏，从下一次启动的游戏起生效。每个模拟器各有自己的设置和存档。"
+msgstr "用哪个模拟器运行此系统的游戏，从下一个游戏开始生效。每个模拟器都有自己的设置和存档。"
 
 #: port/frontend/shell/settings.cpp:582
 msgid "Games folder"
@@ -9552,7 +9552,7 @@ msgstr "游戏文件夹"
 
 #: port/frontend/shell/settings.cpp:582
 msgid "Where this system's games are. Changing it doesn't move any games or saves."
-msgstr "此平台游戏所在的文件夹。选择其他文件夹不会移动任何内容：游戏和存档保持原位。"
+msgstr "此系统的游戏所在的位置。更改它不会移动任何游戏或存档。"
 
 #: port/frontend/shell/settings.cpp:585 port/frontend/shell/settings.cpp:1332
 msgid "Look for games now"
@@ -9568,7 +9568,7 @@ msgstr "关闭：立即显示上次找到的游戏。"
 
 #: port/frontend/shell/settings.cpp:592 port/frontend/shell/settings.cpp:1338
 msgid "Searching a network share each time can be slow with a large library. Off shows the games found last time right away; use Look for games now after adding some. Folders on the PS5 or USB are always searched."
-msgstr "网络共享上的游戏文件夹会在每次打开其平台时被查找一遍，而应用在每个游戏结束后都会重新启动：游戏库很大时需要等待很久。关闭后，该平台会立即显示上次在那里找到的游戏；添加了游戏后，用“立即查找游戏”再次查找。PS5或USB驱动器上的文件夹无论如何每次都会查找。"
+msgstr "游戏很多时，每次都搜索网络共享可能很慢。关闭后会立即显示上次找到的游戏；添加游戏后请使用“立即查找游戏”。PS5和USB上的文件夹始终会搜索。"
 
 #: port/frontend/shell/settings.cpp:596 port/frontend/shell/settings.cpp:1378 port/frontend/shell/shares.cpp:544
 msgid "Network shares"
@@ -9593,7 +9593,7 @@ msgstr "打开模拟器设置和存档"
 
 #: port/frontend/shell/settings.cpp:605 port/frontend/shell/settings.cpp:2249
 msgid "Opens this emulator's own menus for its settings, controls and saves. Quit them to come back here."
-msgstr "此平台的模拟器有自己的设置、操作和存档：这里会打开它的菜单供你修改，退出后回到这里。它原有的数据保持原位。"
+msgstr "打开这个模拟器自己的菜单，查看它的设置、操作和存档。退出后会回到这里。"
 
 #: port/frontend/shell/settings.cpp:608
 msgid "Porpoise's other settings, your button layouts and Wii Remote setup. Circle at the top comes back here."
@@ -9605,7 +9605,7 @@ msgstr "备份到USB"
 
 #: port/frontend/shell/settings.cpp:611
 msgid "Every system's saves. A save state only loads in the emulator that made it."
-msgstr "所有平台的存档，每个模拟器的都包括在内。即时存档只能在创建它的模拟器中读取。"
+msgstr "所有系统的存档。即时存档只能在创建它的模拟器中读取。"
 
 #: port/frontend/shell/settings.cpp:612 port/frontend/shell/settings.cpp:3674
 msgid "Emulator diagnostics"
@@ -9720,7 +9720,7 @@ msgstr "在角落显示帧率、CPU和内存。"
 
 #: port/frontend/shell/settings.cpp:773
 msgid "Whether the overlay shows, in which corner, and what it shows. Press Triangle on each for more."
-msgstr "是否显示叠加层、显示在哪个角以及显示什么内容。按三角键查看各项详情。"
+msgstr "是否显示叠加层、显示在哪个角落以及显示什么内容。在每一行按三角键查看更多。"
 
 #: port/frontend/shell/settings.cpp:775
 msgid "Shows the frame rate, CPU and memory use in a corner of the screen. Also in the in-game menu."
@@ -9868,7 +9868,7 @@ msgstr "放大游戏纹理时使其平滑；“无”则保持3DS绘制的原样
 
 #: port/frontend/shell/settings.cpp:832
 msgid "Texture packs from mods/3ds/textures."
-msgstr "来自mods/3ds/textures的材质包。"
+msgstr "来自mods/3ds/textures的纹理包。"
 
 #: port/frontend/shell/settings.cpp:832
 msgid "Texture packs from azahar/load/textures."
@@ -10183,7 +10183,7 @@ msgstr "手柄振动，包括游戏和启动器。"
 
 #: port/frontend/shell/settings.cpp:1020
 msgid "Off: no rumble in games or the launcher. Applies to every system."
-msgstr "关闭后，DualSense在游戏和启动器中都不会振动。所有平台相同。"
+msgstr "关：游戏和启动器中都不振动。适用于所有系统。"
 
 #: port/frontend/shell/settings.cpp:1023 port/frontend/shell/settings.cpp:1080
 msgid "How far a stick moves before it counts."
@@ -10199,7 +10199,7 @@ msgstr "按住即自动反复按下。"
 
 #: port/frontend/shell/settings.cpp:1033
 msgid "Holding this button presses it about 15 times a second, for games that make you mash. None turns it off. Applies to every player."
-msgstr "选择一个DualSense按键：在游戏中按住时，它会以每秒约15次的频率自动按下和松开，适用于需要连打的游戏。该按键保留其原有映射。选择“无”可关闭。此平台的所有玩家都可使用。"
+msgstr "按住这个键时，每秒会连按约15次，适合需要快速连按的游戏。“无”表示关闭。适用于所有玩家。"
 
 #. Settings > Controls: a row that opens the buttons' settings (each button, the defaults)
 #: port/frontend/shell/settings.cpp:1042
@@ -10697,11 +10697,11 @@ msgstr "DS游戏：.nds文件，单独存放或放在.zip、.7z、.rar压缩包�
 
 #: port/frontend/shell/settings.cpp:1332
 msgid "Search this system's folder again."
-msgstr "再次查找此平台的文件夹。"
+msgstr "重新搜索此系统的文件夹。"
 
 #: port/frontend/shell/settings.cpp:1333
 msgid "Searches this system's folder again for added or removed games."
-msgstr "再次查找此平台的文件夹：之后添加的游戏会出现，移走的游戏会消失。"
+msgstr "重新搜索此系统的文件夹，查找新增或删除的游戏。"
 
 #. Settings > Game files' Keys and firmware row, its value when the firmware is missing and the keys are there
 #: port/frontend/shell/settings.cpp:1344 port/frontend/shell/settings.cpp:1359
@@ -10832,7 +10832,7 @@ msgstr "下次启动时生效"
 #. Settings > Game files > One folder's value: an install from before that has not chosen yet
 #: port/frontend/shell/settings.cpp:1424
 msgid "Not yet"
-msgstr "暂不"
+msgstr "尚未"
 
 #. Settings > Game files > One folder's value: Keep as they are was chosen
 #: port/frontend/shell/settings.cpp:1426
@@ -10845,7 +10845,7 @@ msgstr "单一文件夹"
 
 #: port/frontend/shell/settings.cpp:1427
 msgid "Where every system's saves are, and everything in one folder."
-msgstr "所有平台的存档位置，以及把一切放进同一个文件夹。"
+msgstr "所有系统的存档位置，以及把一切放进同一个文件夹。"
 
 #. {0} is the data folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:1429
@@ -10855,7 +10855,7 @@ msgstr "所有内容都放入{0}：游戏在roms、存档在saves、模组在mod
 #. Settings > Game files > One folder: a system's row, its value where its saves are
 #: port/frontend/shell/settings.cpp:1434
 msgid "Where its saves are."
-msgstr "其存档的存放位置。"
+msgstr "此系统的存档所在位置。"
 
 #. Settings > Game files > One folder: {0} names the systems whose files move: "Wii U, Nintendo 3DS"
 #: port/frontend/shell/settings.cpp:1439
@@ -11025,7 +11025,7 @@ msgstr "最近：{0} · {1}"
 
 #: port/frontend/shell/settings.cpp:1563
 msgid "Every system's saves, save states and Wii U accounts."
-msgstr "所有平台的存档、即时存档和Wii U账户。"
+msgstr "所有系统的存档、即时存档和Wii U账户。"
 
 #: port/frontend/shell/settings.cpp:1564
 msgid "Copies every system's saves, save states and Wii U accounts, plus your settings, to Playtendeux-saves on the first USB drive, in a dated folder. Games are not copied, so backups stay small."
@@ -11067,7 +11067,7 @@ msgstr "来自GameTDB的游戏库封面。"
 
 #: port/frontend/shell/settings.cpp:1602
 msgid "Download covers from GameTDB, or download missing or all covers again. For Switch, choose box art or game icons."
-msgstr "是否从GameTDB（art.gametdb.com）下载封面，以及重新下载缺失的或全部封面。在Switch平台上，还可选择游戏显示封面还是自身图标。"
+msgstr "从GameTDB下载封面，或重新下载缺少的或全部封面。Switch可以选择封面或游戏图标。"
 
 #: port/frontend/shell/settings.cpp:1605
 msgid "Downloads each new game's cover from GameTDB. Off: no covers are downloaded."
@@ -11091,11 +11091,11 @@ msgstr "封面来自GameTDB，按每个游戏的名称查找。游戏图标是�
 
 #: port/frontend/shell/settings.cpp:1611
 msgid "Tries again for every game on this system without a cover. Covers download in the background."
-msgstr "为此平台上所有没有封面的游戏重新向GameTDB请求封面，包括之前没有封面的游戏。使用启动器时，封面会在后台下载。"
+msgstr "为此系统中所有没有封面的游戏重试。封面会在后台下载。"
 
 #: port/frontend/shell/settings.cpp:1614
 msgid "Downloads every cover on this system again. Useful if a cover is wrong or broken."
-msgstr "重新下载此平台上所有游戏的封面，替换现有封面。适用于封面错误或显示异常的情况。"
+msgstr "重新下载此系统的所有封面。封面错误或损坏时可以使用。"
 
 #: port/frontend/shell/settings.cpp:1621
 msgid "Play from your 3DS, or copy its system files."
@@ -11211,7 +11211,7 @@ msgstr "按交叉键在GitHub上检查更新的版本。"
 
 #: port/frontend/shell/settings.cpp:1674
 msgid "Community graphic packs for Wii U games, downloaded from GitHub. They download in the background the first time the Wii U opens."
-msgstr "Cemu的社区图形包，当GitHub的最新发布版本比已安装的新时从中获取。图形包不随应用提供：Wii U平台首次在没有图形包的情况下启动时，会在后台下载。"
+msgstr "来自GitHub的Wii U游戏社区图形包。第一次打开Wii U时会在后台下载。"
 
 #: port/frontend/shell/settings.cpp:1681
 msgid "Earn achievements in DS, GameCube, Wii, N64, SNES, NES, Game Boy, Virtual Boy and Pokémon mini games. Only a sign-in token is kept on the PS5, never your password. Save states, cheats and speed still work."
@@ -11381,12 +11381,12 @@ msgstr "已安装。在上方将其选为布局。"
 
 #: port/frontend/shell/settings.cpp:1786
 msgid "A separate launcher, as a download."
-msgstr "作为下载的独立启动器。"
+msgstr "需单独下载的独立启动器。"
 
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1794
 msgid "Systems"
-msgstr "平台"
+msgstr "系统"
 
 #. Settings > Launcher: a row that opens which sides the bar shows (Wii U, Switch, DS, 3DS)
 #: port/frontend/shell/settings.cpp:1794
@@ -11395,7 +11395,7 @@ msgstr "栏中显示的系统。"
 
 #: port/frontend/shell/settings.cpp:1795
 msgid "Choose which systems the bar shows. Hidden systems keep their games and settings. At least one stays on."
-msgstr "栏中提供的平台，四个可任意组合。隐藏的平台会保留其游戏和设置，再次开启时恢复。至少保留一个平台开启。"
+msgstr "选择栏中显示哪些系统。隐藏的系统会保留游戏和设置。至少要保留一个开启。"
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "This system's games, in the bar."
@@ -11403,11 +11403,11 @@ msgstr "此系统的游戏，显示在栏中。"
 
 #: port/frontend/shell/settings.cpp:1799
 msgid "Show this system in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "栏中是否显示此平台。隐藏时其游戏和设置会保留，重新开启后恢复。至少保留一个平台开启。"
+msgstr "在栏中显示此系统。隐藏的系统会保留游戏和设置。至少要保留一个开启。"
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Wii U"
-msgstr "Wii U平台"
+msgstr "Wii U"
 
 #: port/frontend/shell/settings.cpp:1801
 msgid "Wii U games, in the bar."
@@ -11415,7 +11415,7 @@ msgstr "Cemu的游戏，显示在栏中。"
 
 #: port/frontend/shell/settings.cpp:1802
 msgid "Show the Wii U in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "栏中是否显示Wii U平台（Cemu）。隐藏时其游戏和设置会保留，重新开启后恢复。至少保留一个平台开启。"
+msgstr "在栏中显示Wii U。隐藏的系统会保留游戏和设置。至少要保留一个开启。"
 
 #: port/frontend/shell/settings.cpp:1804
 msgid "Switch games, in the bar."
@@ -11423,11 +11423,11 @@ msgstr "Eden的游戏，显示在栏中。"
 
 #: port/frontend/shell/settings.cpp:1805
 msgid "Show the Switch in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "栏中是否显示Switch平台（Eden）。隐藏时其游戏和设置会保留，重新开启后恢复。至少保留一个平台开启。"
+msgstr "在栏中显示Switch。隐藏的系统会保留游戏和设置。至少要保留一个开启。"
 
 #: port/frontend/shell/settings.cpp:1806
 msgid "DS"
-msgstr "DS平台"
+msgstr "DS"
 
 #: port/frontend/shell/settings.cpp:1806
 msgid "DS games, in the bar."
@@ -11435,11 +11435,11 @@ msgstr "melonDS的游戏，显示在栏中。"
 
 #: port/frontend/shell/settings.cpp:1807
 msgid "Show the DS in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "栏中是否显示DS平台（melonDS）。隐藏时其游戏和设置会保留，重新开启后恢复。至少保留一个平台开启。"
+msgstr "在栏中显示DS。隐藏的系统会保留游戏和设置。至少要保留一个开启。"
 
 #: port/frontend/shell/settings.cpp:1808
 msgid "3DS"
-msgstr "3DS平台"
+msgstr "3DS"
 
 #: port/frontend/shell/settings.cpp:1808
 msgid "3DS games, in the bar."
@@ -11447,7 +11447,7 @@ msgstr "Azahar的游戏，显示在栏中。"
 
 #: port/frontend/shell/settings.cpp:1809
 msgid "Show the 3DS in the bar. Hidden systems keep their games and settings. At least one stays on."
-msgstr "栏中是否显示3DS平台（Azahar）。隐藏时其游戏和设置会保留，重新开启后恢复。至少保留一个平台开启。"
+msgstr "在栏中显示3DS。隐藏的系统会保留游戏和设置。至少要保留一个开启。"
 
 #: port/frontend/shell/settings.cpp:1811
 msgid "3D box art"
@@ -11496,7 +11496,7 @@ msgstr "全部、最近添加、收藏：列表上方的一行。"
 
 #: port/frontend/shell/settings.cpp:1820
 msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
-msgstr "游戏库列表上方的一行筛选：全部、最近添加（最近30天）、收藏，以及Wii U平台上的已开启图形包，各自附带数量。关闭：列表包含所有游戏，排序和搜索就已足够。"
+msgstr "列表上方的筛选：全部、最近添加（最近30天）、收藏，Wii U还有已开启图形包。关：只有排序和搜索。"
 
 #. Settings > Launcher: a game's badge, Playable, Issues or Not playable, from players' reports
 #: port/frontend/shell/settings.cpp:1822
@@ -11510,7 +11510,7 @@ msgstr "每款游戏标为可游玩、有问题或不可游玩。"
 
 #: port/frontend/shell/settings.cpp:1823
 msgid "A badge on each game that has been reported: Playable, Issues or Not playable, from the compatibility list and players' reports, updated when the app starts. Off: no badges."
-msgstr "在每款已有反馈的游戏上显示标记：可游玩、有问题或不可游玩，来自兼容性列表和玩家反馈，应用启动时更新。关闭：不显示标记。"
+msgstr "在每款已有报告的游戏上显示标记：可游玩、有问题或不可游玩，来自兼容性列表和玩家的报告，应用启动时更新。关闭：不显示标记。"
 
 #. Settings > Launcher: Settings laid out as before, its pages in a list down the left
 #: port/frontend/shell/settings.cpp:1825
@@ -11538,7 +11538,7 @@ msgstr "菜单的音乐和音效。"
 
 #: port/frontend/shell/settings.cpp:1835
 msgid "Menu music, its volume, and menu sounds. The same for every system."
-msgstr "菜单中播放的音乐、它的音量，以及移动和选择时的音效。所有平台都相同。"
+msgstr "菜单音乐、它的音量和菜单音效。所有系统都相同。"
 
 #: port/frontend/shell/settings.cpp:1836
 msgid "Launcher music"
@@ -11550,7 +11550,7 @@ msgstr "菜单中播放的音乐。"
 
 #: port/frontend/shell/settings.cpp:1837
 msgid "Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}."
-msgstr "启动器自带的音乐、自己的音乐或无。要使用自己的音乐，将MP3或WAV文件放入{0}，它们就会出现在这里。所有平台播放相同的音乐。"
+msgstr "内置音乐、你自己的音乐，或不播放。要用自己的音乐，请把MP3或WAV文件放进{0}。"
 
 #: port/frontend/shell/settings.cpp:1839
 msgid "Music volume"
@@ -11613,12 +11613,12 @@ msgstr "在每次启动和插入存储设备时，在你的存储设备和PS5上
 #. Settings > Finding games: Playtendeux looks for games, BIOS and keys on the drives and in /data by itself
 #: port/frontend/shell/settings.cpp:1866
 msgid "On your drives and this system, at each start and when a drive is plugged in."
-msgstr "在每次启动和插入存储设备时，在你的存储设备和此系统上查找。"
+msgstr "在每次启动和插入存储设备时，在你的存储设备和此设备上查找。"
 
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:1868
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are, and each system with games is shown in the bar unless you hid it. BIOS files and keys are copied into place only when you say so. A folder you chose in Game files is used as it is. Off: only when you press Look now."
-msgstr "Playtendeux会在你的USB存储设备、扩展存储、/data/homebrew和{0}的所有文件夹中，查找各平台的游戏、BIOS文件、Switch密钥和固件以及Wii U光盘密钥。游戏在所在位置直接运行，找到游戏的平台会显示在栏中，除非你已将其隐藏。BIOS文件和密钥只在你确认时才会复制到相应位置。在“游戏文件”中选择的文件夹将按原样使用。关闭：仅在按“立即查找”时查找。"
+msgstr "Playtendeux会在你的USB存储设备、扩展存储、/data/homebrew和{0}的所有文件夹中，查找各系统的游戏、BIOS文件、Switch密钥和固件以及Wii U光盘密钥。游戏在所在位置直接运行，找到游戏的系统会显示在栏中，除非你已将其隐藏。BIOS文件和密钥只在你确认时才会复制到相应位置。在“游戏文件”中选择的文件夹将按原样使用。关闭：仅在按“立即查找”时查找。"
 
 #. Settings > Finding games: what the last look found
 #: port/frontend/shell/settings.cpp:1874
@@ -11636,11 +11636,11 @@ msgstr "在你的USB存储设备和PS5的存储上。"
 
 #: port/frontend/shell/settings.cpp:1875
 msgid "On your drives and this system's storage."
-msgstr "在你的存储设备和此系统的存储上。"
+msgstr "在你的存储设备和此设备的存储空间上。"
 
 #: port/frontend/shell/settings.cpp:1876
 msgid "Looks on your USB drives, the extended storage and /data for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are."
-msgstr "在你的USB存储设备、扩展存储和/data中查找各平台的游戏、BIOS文件、Switch密钥和固件以及Wii U光盘密钥。游戏在所在位置直接运行。"
+msgstr "在你的USB存储设备、扩展存储和/data中查找各系统的游戏、BIOS文件、Switch密钥和固件以及Wii U光盘密钥。游戏在所在位置直接运行。"
 
 #: port/frontend/shell/settings.cpp:1878
 msgid "Copy found files"
@@ -11671,16 +11671,16 @@ msgstr[0] "{0}处"
 
 #: port/frontend/shell/settings.cpp:1894
 msgid "Each system's games, and the folders they are in."
-msgstr "各平台的游戏及其所在文件夹。"
+msgstr "各系统的游戏及其所在文件夹。"
 
 #: port/frontend/shell/settings.cpp:1895
 msgid "The folders each system's library looks in besides its own. Hold Cross on one to stop using it: its games leave the library and Playtendeux won't add it again. A system whose games folder you chose in its Settings > Game files uses that folder only."
-msgstr "除自己的文件夹外，各平台的游戏库还会查找的文件夹。在某个文件夹上按住交叉键即可停止使用：其中的游戏会从游戏库中移除，Playtendeux也不会再次添加。在“设置 > 游戏文件”中选择了游戏文件夹的平台只使用该文件夹。"
+msgstr "除自己的文件夹外，各系统的游戏库还会查找的文件夹。在某个文件夹上按住交叉键即可停止使用：其中的游戏会从游戏库中移除，Playtendeux也不会再次添加。在“设置 > 游戏文件”中选择了游戏文件夹的系统只使用该文件夹。"
 
 #. Settings > Finding games > Where games were found: what holding Cross on a place does
 #: port/frontend/shell/settings.cpp:1913
 msgid "Not used: you chose this system's folder in its Game files."
-msgstr "未使用：你已在该平台的“游戏文件”中选择了文件夹。"
+msgstr "未使用：你已在该系统的“游戏文件”中选择了文件夹。"
 
 #. Settings > Finding games > Where games were found: what holding Cross on a place does
 #: port/frontend/shell/settings.cpp:1913
@@ -11711,7 +11711,7 @@ msgstr "将游戏、BIOS和密钥放在这里，可用任意文件夹分类。"
 
 #: port/frontend/shell/settings.cpp:1930
 msgid "A folder Playtendeux makes for you: copy anything into it with FTP or a file manager, in any folders, each console's or all together. It is looked through as Playtendeux starts. USB drives are looked through too, whatever their folders are called."
-msgstr "Playtendeux为你创建的文件夹：可通过FTP或文件管理器向其中复制任何内容，可用任意文件夹分类，可按平台分开或全部放在一起。启动Playtendeux时会扫描此文件夹。USB存储设备也会被扫描，无论其文件夹如何命名。"
+msgstr "Playtendeux为你创建的文件夹：可通过FTP或文件管理器向其中复制任何内容，可用任意文件夹分类，可按主机分开或全部放在一起。启动Playtendeux时会扫描此文件夹。USB存储设备也会被扫描，无论其文件夹如何命名。"
 
 #: port/frontend/shell/settings.cpp:1934
 msgid "Checks storage, performance, games, keys and box art."
@@ -11784,7 +11784,7 @@ msgstr "DS游戏音量"
 
 #: port/frontend/shell/settings.cpp:1967
 msgid "Game volume for this system."
-msgstr "此平台游戏的声音。"
+msgstr "此系统的游戏音量。"
 
 #: port/frontend/shell/settings.cpp:1971
 msgid "Sound stretching"
@@ -11804,7 +11804,7 @@ msgstr "修复少数游戏的声音。速度会慢很多。"
 
 #: port/frontend/shell/settings.cpp:1975
 msgid "Runs the 3DS's own sound chip instead of imitating it. That fixes missing or wrong sound in a few games, but takes much more of the CPU, so most games slow down. Applies to the next game."
-msgstr "使用3DS自带的声音芯片而非模拟它。可修复少数游戏缺失或异常的声音，但会占用更多CPU，因此多数游戏会变慢。从下一个游戏起生效。"
+msgstr "直接运行3DS自身的声音芯片，而不是模仿它。可修复少数游戏缺失或异常的声音，但会占用多得多的CPU，因此多数游戏会变慢。从下一个游戏起生效。"
 
 #. Settings > System on the DS side: how the DS's sound is smoothed between its samples
 #: port/frontend/shell/settings.cpp:1980
@@ -11905,9 +11905,9 @@ msgid ""
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
 "Applies to every system, and is also in the in-game menu."
 msgstr ""
-"在PS5所在网络中的任何浏览器（手机、平板电脑或电脑）上显示{0}，无需安装任何东西，触控操作会发送回游戏。扫描此处显示的二维码，或打开该地址。DualSense仍用作按键，声音仍从PS5输出。\n"
-"浏览器显示时，PS5每秒最多复制该屏幕30次，因此游戏可能会稍慢；没有浏览器时不会产生任何开销。网络中的任何设备都能打开该页面，因此在共享网络中应将其关闭。\n"
-"所有平台共用一个开关（GamePad的屏幕属于玩家1），也可在游戏菜单中设置（按下触摸板键+选项键）。源自dolphin78的创意和原型（#38）。"
+"在同一网络中的手机、平板或电脑浏览器里显示{0}，并支持触控。扫描二维码或打开网址即可。按键和声音仍在PS5上。\n"
+"浏览器打开时，游戏可能会稍慢。你网络中的任何人都能打开它，所以在共用网络上请关闭。\n"
+"适用于所有系统，在游戏内菜单中也能找到。"
 
 #. a row that opens the remote touch screen's page: the game's second screen in a phone's browser, and its code to scan
 #: port/frontend/shell/settings.cpp:2042 port/frontend/shell/settings.cpp:2044
@@ -11933,11 +11933,11 @@ msgstr "恢复默认"
 
 #: port/frontend/shell/settings.cpp:2154
 msgid "This game goes back to the system's settings."
-msgstr "此游戏恢复使用其平台的设置。"
+msgstr "这个游戏会改回系统的设置。"
 
 #: port/frontend/shell/settings.cpp:2155
 msgid "Clears this game's own settings so it uses the system's settings again."
-msgstr "清除此游戏的专属设置，使其像其他游戏一样再次使用其平台的设置。"
+msgstr "清除这个游戏自己的设置，让它重新使用系统的设置。"
 
 #. Settings > Picture and sound on a classic console: rows that open the emulator's own picture options, and its sound options
 #: port/frontend/shell/settings.cpp:2309
@@ -12008,7 +12008,7 @@ msgstr "将此游戏的存档备份到第一个USB存储设备。"
 
 #: port/frontend/shell/settings.cpp:2521
 msgid "Copies this game's saves and save states to Playtendeux-saves on the first USB drive, in a dated folder."
-msgstr "将此游戏的存档（Wii U为所有账户的存档）和即时存档复制到第一个插入的USB存储设备上的Playtendeux-saves中，放在以日期和时间命名的文件夹里，方式与备份所有平台的存档相同。"
+msgstr "把这个游戏的存档和即时存档复制到第一个USB存储设备的Playtendeux-saves中，放在带日期的文件夹里。"
 
 #: port/frontend/shell/settings.cpp:2537
 msgid "No backup with this game's saves was found."
@@ -12077,7 +12077,7 @@ msgstr "玩得最多"
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/settings.cpp:2635
 msgid "Where Playtendeux looks: every USB drive and the extended storage, {0}, /data/homebrew and the rest of /data, in any folders, and never inside another app's folder. What it finds: every system's games by their file types (a .zip by the file in it), BIOS files by their names and sizes, prod.keys, title.keys, a folder of firmware .nca files, and keys.txt with Wii U disc keys. It looks at each start, once the Library is up, and when a drive is plugged in, and stops whenever a game starts."
-msgstr "Playtendeux的查找位置：所有USB存储设备和扩展存储、{0}、/data/homebrew以及/data的其余部分，任意文件夹，但绝不进入其他应用的文件夹。查找内容：各平台的游戏（按文件类型，.zip按其中的文件判断）、BIOS文件（按名称和大小）、prod.keys、title.keys、固件.nca文件夹，以及含Wii U光盘密钥的keys.txt。每次启动时在游戏库显示后查找，接上存储设备时也会查找；游戏一启动即停止。"
+msgstr "Playtendeux的查找位置：所有USB存储设备和扩展存储、{0}、/data/homebrew以及/data的其余部分，任意文件夹，但绝不进入其他应用的文件夹。查找内容：各系统的游戏（按文件类型，.zip按其中的文件判断）、BIOS文件（按名称和大小）、prod.keys、title.keys、固件.nca文件夹，以及含Wii U光盘密钥的keys.txt。每次启动时在游戏库显示后查找，接上存储设备时也会查找；游戏一启动即停止。"
 
 #: port/frontend/shell/settings.cpp:2638
 msgid ""
@@ -12087,7 +12087,7 @@ msgid ""
 msgstr ""
 "自己的主题：在{0}/themes中放入sunset.json之类的文件，应用启动时读取，然后以其名称列在“主题”下：\n"
 "{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\n"
-"base：作为起点的主题（light、link-jack、classic、midnight、eden）。colours：ink-0至ink-2（背景）、text、wiiu、n3ds, nds和nx（各平台的颜色）、glass、line、good、warn、bad和focus，格式为#rrggbb。corners：0为方角，1.5为圆角。motif：side、none或eden。"
+"base：作为起点的主题（light、link-jack、classic、midnight、eden）。colours：ink-0至ink-2（背景）、text、wiiu、n3ds, nds和nx（各系统的颜色）、glass、line、good、warn、bad和focus，格式为#rrggbb。corners：0为方角，1.5为圆角。motif：side、none或eden。"
 
 #. the one folder's places: {0} the Switch's saves folder, {1} its updates and DLC folder, {2} its mods folder, {3} Eden's own folder
 #: port/frontend/shell/settings.cpp:2642
@@ -12102,12 +12102,12 @@ msgstr "存档：{0}/user/nand/user/save。更新和DLC：放在游戏旁边（�
 #. the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
 #: port/frontend/shell/settings.cpp:2652
 msgid "Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DS wireless is not supported."
-msgstr ""
+msgstr "存档：{0}（第一次会使用游戏旁边的.sav）。即时存档：{1}。金手指：{2}/<游戏文件名>.mch。卡槽2的GBA游戏：{3}/<游戏文件名>.gba。不支持DS无线联机。"
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/frontend/shell/settings.cpp:2656
 msgid "Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DS wireless is not supported."
-msgstr ""
+msgstr "存档：{0}/melonds/saves（第一次会使用游戏旁边的.sav）。即时存档：melonds/states。金手指：melonds/cheats/<游戏文件名>.mch。卡槽2的GBA游戏：melonds/slot2/<游戏文件名>.gba。不支持DS无线联机。"
 
 #: port/frontend/shell/settings.cpp:2659
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
@@ -12211,7 +12211,7 @@ msgstr "语言：{0}"
 
 #: port/frontend/shell/settings.cpp:2914
 msgid "At least one system must stay on"
-msgstr "至少保留一个平台开启"
+msgstr "至少要有一个系统保持开启"
 
 #. the Wii U account games start on now ({0}: its name)
 #: port/frontend/shell/settings.cpp:3106 port/frontend/shell/settings.cpp:3532 port/frontend/shell/settings.cpp:3634
@@ -12225,7 +12225,7 @@ msgstr "此游戏没有可用于保存设置的ID"
 #. a date typed in Settings > Emulator was not one; the example is the form it takes
 #: port/frontend/shell/settings.cpp:3407
 msgid "Type a date as 2025-01-31 18:00."
-msgstr ""
+msgstr "请按2025-01-31 18:00的格式输入日期。"
 
 #: port/frontend/shell/settings.cpp:3555
 msgid "Backing up {0}'s saves…"
@@ -12253,7 +12253,7 @@ msgstr "已重命名{0}"
 
 #: port/frontend/shell/settings.cpp:3657
 msgid "Backing up every side's saves…"
-msgstr "正在备份所有平台的存档…"
+msgstr "正在备份所有系统的存档…"
 
 #: port/frontend/shell/settings.cpp:3669
 msgid "EmulationStation's download stopped"
@@ -12418,7 +12418,7 @@ msgstr "{0}：已移到saves-before"
 
 #: port/frontend/shell/settings.cpp:4111
 msgid "Done. Using the system's settings again"
-msgstr "完成：已恢复使用其平台的设置"
+msgstr "完成。已重新使用系统的设置"
 
 #: port/frontend/shell/settings.cpp:4344
 msgid "Scan it, or open"
@@ -12534,7 +12534,7 @@ msgstr "既无法获得HEN的JIT内存，也无法创建可执行内存，因此
 
 #: port/frontend/shell/setup.cpp:260 port/frontend/shell/shell.cpp:1136 port/libretro/game.cpp:1134 port/main_ps5.cpp:844 port/retro/launch.cpp:39 port/retro/launch.cpp:56
 msgid "This system's emulator is not in this copy of Playtendeux."
-msgstr "此Playtendeux中没有此平台的模拟器。"
+msgstr "这份Playtendeux中没有此系统的模拟器。"
 
 #. {1} is a folder
 #: port/frontend/shell/setup.cpp:261 port/frontend/shell/setup.cpp:302
@@ -12552,7 +12552,7 @@ msgstr "无法读取{0}"
 
 #: port/frontend/shell/setup.cpp:267
 msgid "This system's games are in {0}, the folder you chose. Subfolders are searched too."
-msgstr "此平台的游戏在{0}中，即你选择的文件夹。也会搜索其中的子文件夹。"
+msgstr "此系统的游戏在{0}中，即你选择的文件夹。也会搜索其中的子文件夹。"
 
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/setup.cpp:269
@@ -12587,7 +12587,7 @@ msgstr "Wii U游戏的存放位置"
 
 #: port/frontend/shell/setup.cpp:309
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too. Install CIA files from Settings > Game files."
-msgstr "将游戏放入{0}，或选择PS5可读取的任意文件夹，例如USB存储设备上的文件夹。其中的子文件夹也会被查找。CIA文件需要在3DS平台的设置 > 游戏文件中安装。"
+msgstr "把它们放进{0}，或选择任意文件夹，例如USB存储设备上的文件夹。子文件夹也会搜索。CIA文件请从“设置 > 游戏文件”安装。"
 
 #: port/frontend/shell/setup.cpp:311 port/frontend/shell/setup.cpp:327
 msgid "Put them in {0}, or choose any folder, such as one on a USB drive. Subfolders are searched too."
@@ -12689,30 +12689,30 @@ msgstr "melonDS使用自带的BIOS（FreeBIOS）和固件运行DS游戏，大多
 #. the Setup check's row for a DSi's own BIOS, firmware and NAND
 #: port/frontend/shell/setup.cpp:396
 msgid "DSi files"
-msgstr ""
+msgstr "DSi文件"
 
 #: port/frontend/shell/setup.cpp:399
 msgid "Your DSi's files were found: DSi games can start"
-msgstr ""
+msgstr "已找到你的DSi文件：DSi游戏可以启动了"
 
 #. the Setup check's DSi files, none of them there
 #: port/frontend/shell/setup.cpp:402
 msgid "Optional: only DSi games need them"
-msgstr ""
+msgstr "可选：只有DSi游戏需要"
 
 #. the Setup check's DSi files, some of them there: {0} those still missing ("dsi_nand.bin")
 #: port/frontend/shell/setup.cpp:405
 msgid "Still missing: {0}"
-msgstr ""
+msgstr "仍缺少：{0}"
 
 #: port/frontend/shell/setup.cpp:407
 msgid "Your DSi's own files"
-msgstr ""
+msgstr "你自己DSi的文件"
 
 #. {0} is the folder, {1} the DSi's files' names ("dsi_bios9.bin, dsi_bios7.bin, dsi_firmware.bin, dsi_nand.bin")
 #: port/frontend/shell/setup.cpp:409
 msgid "Games made for the DSi alone play as a DSi, which needs your own DSi's files: put {1} in {0}. DS games don't need them. Playtendeux does not include them."
-msgstr ""
+msgstr "只为DSi制作的游戏会像在DSi上一样运行，因此需要你自己DSi的文件：把{1}放进{0}。DS游戏不需要这些文件。Playtendeux不包含它们。"
 
 #. the Setup check, a console's BIOS file: {0} is the file's name, {1} the console
 #: port/frontend/shell/setup.cpp:453
@@ -12833,11 +12833,11 @@ msgstr "另一份Playtendeux"
 #. the Setup check, another copy of the app: {0} is its version, {1} where it is
 #: port/frontend/shell/setup.cpp:570
 msgid "In {0}: the home screen may start it instead"
-msgstr "在{0}中：主屏幕可能会启动另一份"
+msgstr "在{0}中：主屏幕可能会启动那一份，而不是这一份"
 
 #: port/frontend/shell/setup.cpp:571
 msgid "{0} in {1}: the home screen may start it instead"
-msgstr "{1}中的{0}：主屏幕可能会启动另一份"
+msgstr "{1}中的{0}：主屏幕可能会启动那一份，而不是这一份"
 
 #: port/frontend/shell/setup.cpp:572
 msgid "Why an old version comes back"
@@ -12877,7 +12877,7 @@ msgstr "游戏可放在任意位置"
 #. {0} is the drop folder, /data/playtendeux
 #: port/frontend/shell/setup.cpp:596
 msgid "Playtendeux looks on your USB drives and extended storage, in /data/homebrew and in {0}, in any folders, for every system's games, BIOS files, Switch keys and firmware, and Wii U disc keys. Games are played where they are. A folder you chose in Settings > Game files is used as it is."
-msgstr "Playtendeux会在你的USB存储设备、扩展存储、/data/homebrew和{0}的所有文件夹中查找各平台的游戏、BIOS文件、Switch密钥和固件，以及Wii U光盘密钥。游戏在原位置运行。在“设置 > 游戏文件”中选定的文件夹将按原样使用。"
+msgstr "Playtendeux会在你的USB存储设备、扩展存储、/data/homebrew和{0}的所有文件夹中查找各系统的游戏、BIOS文件、Switch密钥和固件，以及Wii U光盘密钥。游戏在原位置运行。在“设置 > 游戏文件”中选定的文件夹将按原样使用。"
 
 #. what the QR code opens: "Scan it for the Setup check page"
 #: port/frontend/shell/setup.cpp:600 port/frontend/shell/setup.cpp:621
@@ -13271,7 +13271,7 @@ msgstr "未移动任何内容：{0}挡住了。"
 
 #: port/frontend/shell/shell.cpp:317
 msgid "Everything else is in one folder"
-msgstr "其余全部放入一个文件夹"
+msgstr "其余内容都在同一个文件夹里"
 
 #. {0} is the data folder, /data/playtendeux
 #: port/frontend/shell/shell.cpp:319
@@ -13328,17 +13328,17 @@ msgstr "Cemu仍在启动"
 
 #: port/frontend/shell/shell.cpp:1492
 msgid "This game crashed twice in a row"
-msgstr ""
+msgstr "这个游戏连续崩溃了两次"
 
 #. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 #: port/frontend/shell/shell.cpp:1494
 msgid "Start without mods, cheats or changed settings"
-msgstr ""
+msgstr "不带模组、金手指和改过的设置启动"
 
 #. starting a game that keeps crashing: once with none of the player's mods, cheats and settings, or as always
 #: port/frontend/shell/shell.cpp:1494
 msgid "Start as usual"
-msgstr ""
+msgstr "照常启动"
 
 #: port/frontend/shell/shell.cpp:1506
 msgid "Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing."
@@ -13728,7 +13728,7 @@ msgstr "叠加在游戏画面上的ReShade风格，Eden自带的或你自己的�
 
 #: port/frontend/shell/switch_extras.cpp:106
 msgid "Default uses the system's look; Off uses none. Put your own .fxp looks in the game's reshade folder or in user/post_presets."
-msgstr "对此游戏而言，默认是该平台的风格，关表示无。你自己的风格是游戏reshade文件夹或Eden的user/post_presets中的.fxp文件。"
+msgstr "“默认”使用系统的效果，“关”则不使用。请把你自己的.fxp效果放进游戏的reshade文件夹或user/post_presets。"
 
 #: port/frontend/shell/switch_extras.cpp:111
 msgid "No players yet"
@@ -13896,7 +13896,7 @@ msgstr "双屏，下屏用手写笔触控。"
 
 #: port/frontend/shell/timeline.cpp:130
 msgid "A remote to point and swing, in every hand."
-msgstr "可以指、可以挥的遥控器，人手一个。"
+msgstr "可以指、可以挥的遥控器，双手各一个。"
 
 #: port/frontend/shell/timeline.cpp:131
 msgid "3D without glasses, and a camera that sees in 3D too."
@@ -13942,7 +13942,7 @@ msgstr "多边形世界，摇杆与振动。"
 
 #: port/frontend/shell/timeline.cpp:149
 msgid "Discs and pockets"
-msgstr "光盘与口袋"
+msgstr "光盘与掌机"
 
 #: port/frontend/shell/timeline.cpp:149
 msgid "Small discs at home, a 32-bit Game Boy on the go."
@@ -14010,7 +14010,7 @@ msgstr "请把游戏放到 {0},可放在 PS5 或 USB 驱动器上。"
 
 #: port/frontend/shell/timeline.cpp:1460 port/frontend/shell/timeline.cpp:1555
 msgid "Put its games in {0}, on this system or a drive."
-msgstr "把它的游戏放在{0}中，本系统或存储设备上均可。"
+msgstr "把它的游戏放在{0}中，此设备或存储设备上均可。"
 
 #: port/frontend/shell/timeline.cpp:1510
 msgid "Previous or next console"
@@ -14027,11 +14027,11 @@ msgstr "年份或详细信息"
 
 #: port/frontend/shell/welcome.cpp:63
 msgid "For every system: A on Circle as on Nintendo consoles, or on Cross."
-msgstr "所有平台通用：A在圆圈键（与任天堂主机相同）或交叉键。"
+msgstr "适用于所有系统：像任天堂主机那样把A放在圆圈键上，或放在交叉键上。"
 
 #: port/frontend/shell/welcome.cpp:64
 msgid "A on Circle and B on Cross as on Nintendo consoles, or A on Cross and B on Circle as on PlayStation. X and Y swap to match. You can change it later in each system's Controls."
-msgstr "圆圈键为A、交叉键为B（与Wii U、3DS和DS的位置相同），或交叉键为A、圆圈键为B（与PlayStation游戏的确认方式一致）。X和Y随之互换。之后可在各平台的操作中以及为每位Wii U玩家更改。"
+msgstr "像任天堂主机那样A在圆圈键、B在交叉键，或像PlayStation那样A在交叉键、B在圆圈键。X和Y也会相应互换。以后可以在每个系统的“操作”中更改。"
 
 #: port/frontend/shell/welcome.cpp:78
 msgid "For Wii U player 1: touch the GamePad screen, or press a button."
@@ -14039,7 +14039,7 @@ msgstr "Wii U玩家1的触摸板键：触控GamePad的屏幕，或作为按键�
 
 #: port/frontend/shell/welcome.cpp:79
 msgid "What a touchpad click does for Wii U player 1: touch the GamePad screen, or press the button set for Touchpad click (- (Select) if none). Automatic: a touch with the GamePad, a button with other controllers. Other players: Settings > Controls for the Wii U."
-msgstr "Wii U玩家1按下触摸板键的作用：触控GamePad的屏幕，或按下在“按键”中分配给触摸板键的按键（未分配时为-键（SELECT））。自动：使用GamePad时为触控，使用其他手柄时为按键。每位玩家自己的设置：Wii U平台的设置 > 操作。"
+msgstr "Wii U玩家1按下触摸板时的作用：触摸GamePad画面，或按下为“触摸板键”选择的键（未选则为- (Select)）。自动：使用GamePad时为触摸，使用其他手柄时为按键。其他玩家：在Wii U的“设置 > 操作”中更改。"
 
 #: port/frontend/shell/welcome.cpp:89
 msgid "Everything here is in Settings too."
@@ -14047,7 +14047,7 @@ msgstr "此处所有内容在设置中也有。"
 
 #: port/frontend/shell/welcome.cpp:90
 msgid "Continue. You don't have to choose now: everything here is also in Settings."
-msgstr "继续。此处无需现在做出任何选择：此页面的每一项在设置中各自的平台下也有。"
+msgstr "继续。现在不必选择：这里的一切在“设置”中都有。"
 
 #: port/frontend/shell/welcome.cpp:178 port/frontend/shell/whatsnew.cpp:96
 msgid "Playtendeux {0}"
@@ -14138,12 +14138,12 @@ msgstr "所有游戏共用一个菜单，每个模拟器都能自定义按键布
 #. What's new in 6.0: the launcher's music and sounds, quieter
 #: port/frontend/shell/whatsnew.cpp:45
 msgid "Calmer sound"
-msgstr "更安静的音效"
+msgstr "更舒缓的声音"
 
 #. What's new in 6.0: the launcher's music and sounds, quieter
 #: port/frontend/shell/whatsnew.cpp:45
 msgid "New, quieter music and soft menu sounds."
-msgstr "全新的音乐更安静，菜单音效也更柔和。"
+msgstr "全新的音乐更舒缓，菜单音效也更柔和。"
 
 #. the heading of the screen a new version opens on, once: what it brings
 #: port/frontend/shell/whatsnew.cpp:101
@@ -14213,12 +14213,12 @@ msgstr "启动器未能启动：{0}。{1}/logs中的启动日志有更多信息�
 #. why a DSi game did not start: {0} is a folder, {1} the files missing from it ("dsi_bios7.bin, dsi_nand.bin")
 #: port/melonds/core.cpp:404
 msgid "This DSi game needs files from your own DSi in {0}. Missing: {1}"
-msgstr ""
+msgstr "这个DSi游戏需要{0}里有你自己DSi的文件。缺少：{1}"
 
 #. why a DSi game did not start: {0} is one of the DSi's files (dsi_nand.bin), {1} the folder it is in
 #: port/melonds/core.cpp:411
 msgid "This DSi game could not use {0} in {1}. Dump it from your DSi again."
-msgstr ""
+msgstr "这个DSi游戏无法使用{1}里的{0}。请从你的DSi重新导出。"
 
 #. a notification as a DS game stops because the PS5's GPU stopped drawing its screens
 #: port/melonds/core.cpp:995
@@ -14242,7 +14242,7 @@ msgstr "这不是melonDS可以读取的DS游戏。"
 #. why a DSi game did not start: it is DSiWare, a download, where one from a cartridge plays
 #: port/melonds/core.cpp:1107
 msgid "This is DSiWare, a downloaded DSi game. Only DSi games from a cartridge play."
-msgstr ""
+msgstr "这是DSiWare，即下载版DSi游戏。只能玩卡带版的DSi游戏。"
 
 #: port/melonds/core.cpp:1160
 msgid "The Slot-2 GBA cartridge could not be read, so the game starts without it."
@@ -14299,7 +14299,7 @@ msgstr "无法启动模拟器。"
 
 #: port/retro/launch.cpp:50
 msgid "This game has moved, or this system can't start it."
-msgstr "此游戏已不在原来的位置，或者不是此平台能启动的游戏。"
+msgstr "这个游戏已被移动，或此系统无法启动它。"
 
 #: port/retro/launch.cpp:60 port/retro/porpoise_core.cpp:50
 msgid "This game's folder or name can't be used. Move or rename it."
@@ -14307,7 +14307,7 @@ msgstr "无法将此游戏的文件夹或名称传给其模拟器：请移动它
 
 #: port/retro/library.cpp:318
 msgid "This system can't start this game."
-msgstr "这不是此平台能启动的游戏。"
+msgstr "此系统无法启动这个游戏。"
 
 #: port/retro/library.cpp:324
 msgid "This disc is not a {0} game, or it cannot be read."
@@ -14319,7 +14319,7 @@ msgstr "此游戏的文件已损坏或不完整：其文件头不是卡带的文
 
 #: port/retro/library.cpp:328
 msgid "This game is too large for this system's emulator."
-msgstr "此游戏超出了此平台模拟器能载入的大小。"
+msgstr "这个游戏对此系统的模拟器来说太大了。"
 
 #: port/retro/library.cpp:341 port/retro/library.cpp:374 port/retro/library.cpp:379
 msgid "This {0} archive is damaged or too large."
@@ -14332,7 +14332,7 @@ msgstr "64DD游戏需要它的BIOS（64DD_IPL.bin），放在{0}。"
 
 #: port/retro/library.cpp:368
 msgid "This emulator can't read this kind of file. Choose the other emulator in this system's Settings."
-msgstr "此平台的第一个模拟器无法读取这类文件：在其设置中选择的另一个模拟器可以读取。"
+msgstr "这个模拟器无法读取这种文件。请在此系统的“设置”中选择另一个模拟器。"
 
 #: port/retro/library.cpp:397
 msgid "Famicom Disk System games need its BIOS, disksys.rom (8192 bytes), in {0}."
@@ -14358,4 +14358,4 @@ msgstr "无法完整读取{0}：{1}"
 
 #: port/switch2/main.cpp:38
 msgid "This system's emulator is not in the Switch 2 version of Playtendeux yet. Its games, settings and saves stay as they are."
-msgstr "此平台的模拟器尚未加入Playtendeux的Switch 2版本。它的游戏、设置和存档都保持原样。"
+msgstr "此系统的模拟器尚未加入Playtendeux的Switch 2版本。它的游戏、设置和存档都保持原样。"

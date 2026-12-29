@@ -22,6 +22,10 @@ msgstr[1] "Encore {0} secondes; ensuite rien ne change. Le clic du pavé tactile
 msgid "Playtendeux cannot write to {0}. Is the HEN loaded?"
 msgstr "Playtendeux ne peut pas écrire dans {0}. Le HEN est-il chargé?"
 
+#: port/app/esde_get.cpp:192
+msgid "EmulationStation could not be downloaded. Is the PS5 online?"
+msgstr "EmulationStation n’a pas pu être téléchargé. La PS5 est-elle en ligne?"
+
 #: port/app/esde_get.cpp:240 port/app/updates.cpp:525
 msgid "The download did not finish: is the PS5 online?"
 msgstr "Le téléchargement n’a pas abouti : la PS5 est-elle en ligne?"
@@ -130,14 +134,28 @@ msgstr "Croix, Gauche ou Droite l’active ou le désactive aussitôt; c’est c
 msgid "Left and Right choose an amiibo. Cross scans it."
 msgstr "Gauche et Droite choisissent un dump d’amiibo; Croix le présente au lecteur."
 
+#: port/app/ingame3ds.cpp:818
+#, menu
+msgid "Left and Right choose a card. Cross scans it."
+msgstr "Gauche et Droite choisissent une carte; Croix la scanne."
+
 #: port/app/ingame3ds.cpp:848
 #, menu
 msgid "Closes the DS lid for games that ask you to. Choose it again to open it."
 msgstr "Ferme le couvercle de la DS, pour les jeux qui vous le demandent; la DS se met en veille jusqu’à ce qu’on l’ouvre. Choisissez-le à nouveau pour l’ouvrir."
 
+#: port/app/mods.cpp:238
+msgid "{0} could not be copied: is the PS5's storage full?"
+msgstr "{0} n’a pas pu être copié : le stockage de la PS5 est-il plein?"
+
 #: port/app/update_files.cpp:120
 msgid "{0} could not be written (is /data full?)"
 msgstr "{0} n’a pas pu être écrit (/data est-il plein?)"
+
+#. at a start after an update: {0} the release installed, {1} the folder, {2} this release
+#: port/app/updates.cpp:323
+msgid "{0} was installed in {1}, but {2} started again. Close Playtendeux and start it from the home screen. If it is still {2}, copy the release's PPSA99360 folder over yourself."
+msgstr "{0} a été installé dans {1}, mais la PS5 a relancé {2}. Fermez Playtendeux et relancez-le depuis l’écran d’accueil; s’il s’agit toujours de {2}, copiez à la main le dossier PPSA99360 de la publication par-dessus."
 
 #. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
 #: port/azahar/core.cpp:1281
@@ -145,11 +163,105 @@ msgstr "{0} n’a pas pu être écrit (/data est-il plein?)"
 msgid "The install stopped part-way. See {0}/azahar/log/azahar_log.txt"
 msgstr "Azahar s’est arrêté en cours de route; {0}/azahar/log/azahar_log.txt dit pourquoi"
 
+#: port/eden/ingame.cpp:619
+#, menu
+msgid "Docked looks sharpest. Handheld draws at a lower resolution and runs lighter. It switches at once."
+msgstr "Sur la station d’accueil, le jeu dessine pour un téléviseur, au plus net; en portable, pour l’écran de la console, ce qui demande moins au GPU. Le jeu est prévenu tout de suite, comme quand une Switch quitte sa station."
+
+#: port/eden/ingame.cpp:621
+#, menu
+msgid "The controller the game sees. Automatic is a Pro Controller. Handheld needs Handheld mode and is player 1 only. With a Left or Right Joy-Con, player 2 gets the other one. Some games ask you to press a button to confirm."
+msgstr "Ce que le jeu voit dans vos mains. Automatique est une Manette Pro; Portable exige le mode portable et n’est qu’au joueur 1. Certains jeux vous demandent d’appuyer sur une touche pour prendre la nouvelle. Avec un Joy-Con gauche ou droit, le joueur 2 reçoit l’autre."
+
+#: port/eden/ingame.cpp:634
+#, menu
+msgid "Left and Right choose an amiibo. Cross scans it when the game asks; press again to remove it."
+msgstr "Gauche et Droite choisissent un dump d’amiibo; Croix le pose sur la manette quand le jeu en demande un, puis le retire à nouveau."
+
+#: port/eden/launch.cpp:386
+msgid "Lichii could not find the game's file. Is the drive with it plugged in?"
+msgstr "Lichii n’a pas trouvé le fichier du jeu. Le disque qui le contient est-il branché?"
+
+#: port/eden/launch.cpp:387
+msgid "Eden could not find the game's file. Is the drive with it plugged in?"
+msgstr "Eden n’a pas trouvé le fichier du jeu. Le disque qui le contient est-il branché?"
+
+#: port/eden/rooms.cpp:174
+msgid "Could not download the public rooms. Is the PS5 online? Cross tries again."
+msgstr "Impossible de télécharger les salons publics. La PS5 est-elle en ligne? Croix réessaie."
+
+#: port/frontend/shell/cheat_rows.cpp:88
+msgid "Not reached: is the PS5 online?"
+msgstr "Pas de connexion : la PS5 est-elle en ligne?"
+
 #. the game menu: named groups of games the player makes (Couch co-op, say), shown on the Library's filter row
 #. What's new in 6.0: collections, groups of games the player makes
 #: port/frontend/shell/console_menus.cpp:247 port/frontend/shell/library.cpp:434 port/frontend/shell/shell.cpp:2813 port/frontend/shell/shell.cpp:2833 port/frontend/shell/shell.cpp:2859 port/frontend/shell/whatsnew.cpp:41
 msgid "Collections"
 msgstr "Collections"
+
+#: port/frontend/shell/emulator_options.cpp:77
+msgid "Draws the left eye's picture only. Faster in some games; others may flicker."
+msgstr "N’affiche que l’image de l’œil gauche. Plus rapide dans certains jeux; d’autres peuvent scintiller."
+
+#: port/frontend/shell/emulator_options.cpp:149
+msgid "Much less stutter as a game reads files; loading can take a little longer."
+msgstr "Bien moins de saccades quand un jeu lit des fichiers; le chargement peut être un peu plus long."
+
+#: port/frontend/shell/emulator_options.cpp:273
+msgid "The largest texture decoded on the GPU; smaller ones the CPU decodes."
+msgstr "La plus grande texture décodée sur le GPU; les plus petites le sont par le CPU."
+
+#. the first start's first question
+#: port/frontend/shell/firststart.cpp:549
+msgid "Which language?"
+msgstr "Quelle langue?"
+
+#. the first start's question: the Library's layouts (Classic, Orbit, Console) or EmulationStation
+#: port/frontend/shell/firststart.cpp:593
+msgid "How do you want to browse your games?"
+msgstr "Comment voulez-vous parcourir vos jeux?"
+
+#: port/frontend/shell/firststart.cpp:600
+msgid "One console at a time. L1 and R1 switch consoles. Recently played on top, all games below."
+msgstr "Une console à la fois, depuis le carrousel; L1 et R1 le font tourner. Joués récemment en haut, tous les jeux en liste en dessous."
+
+#: port/frontend/shell/firststart.cpp:601
+msgid "Turn the dial to pick a console. The centre shows what you played lately on any console."
+msgstr "Tournez le cadran pour choisir une console; en son centre, vos dernières parties sur toutes les consoles. Le jeu sélectionné remplit le fond."
+
+#. the first start's layouts: EmulationStation, downloaded when the setup is done
+#: port/frontend/shell/firststart.cpp:605
+msgid "ES-DE's menus and themes. Downloaded when you finish (about 850 MB); games still play here."
+msgstr "Les menus et thèmes d’ES-DE. Téléchargés à la fin (environ 850 Mo); les jeux se lancent quand même ici."
+
+#. the first start's question: which of the PS5's buttons is a Nintendo controller's A
+#: port/frontend/shell/firststart.cpp:640
+msgid "Which button is A?"
+msgstr "Quel bouton est A?"
+
+#: port/frontend/shell/firststart.cpp:685
+msgid "Help Playtendeux get better?"
+msgstr "Aider Playtendeux à s'améliorer?"
+
+#. the first start's question: larger text, high contrast, less motion
+#: port/frontend/shell/firststart.cpp:736
+msgid "Make Playtendeux easier to see?"
+msgstr "Playtendeux plus lisible?"
+
+#. the first start's question: the BIOS files, keys and firmware found, copied where their emulators read them
+#: port/frontend/shell/firststart.cpp:873
+msgid "Copy your keys and BIOS into place?"
+msgstr "Copier vos clés et votre BIOS en place?"
+
+#: port/frontend/shell/library.cpp:221
+msgid "Put Switch 2 game folders in {0}. Each needs exefs/main and romfs/ (or base/exefs/main and romfs/). Keep updates in the game's folder."
+msgstr "Placez les dossiers de jeux Switch 2 dans {0}; chacun doit contenir exefs/main et romfs/ (ou base/exefs/main et romfs/). Gardez les mises à jour dans le dossier du jeu."
+
+#. Surprise me's answer: {0} is the game it picked, now in focus in the Library
+#: port/frontend/shell/library.cpp:421
+msgid "How about {0}?"
+msgstr "Pourquoi pas {0}?"
 
 #: port/frontend/shell/pages.cpp:317
 msgid "Cross turns a pack on or off. Right shows its presets. Changes apply next time the game starts."
@@ -177,9 +289,33 @@ msgstr ""
 "Automatique : un toucher avec le GamePad, une touche avec les autres manettes, qui n’ont pas d’écran.\n"
 "Dans tous les cas, clic du pavé tactile + OPTIONS, L1 ou R1 restent les raccourcis."
 
+#: port/frontend/shell/porpoise_rows.cpp:142
+msgid "The resolution sent to the TV. Match the PS5 uses the console's setting, so the TV doesn't switch modes. 1080p is fastest; 1440p and 4K are sharper on a 4K TV."
+msgstr "L’image que Porpoise envoie au téléviseur. Comme la PS5 garde la sortie de la console, pour que le téléviseur ne change pas de mode. 1080p est la plus rapide; 1440p et 4K sont plus nettes sur un téléviseur 4K avec une résolution interne élevée."
+
+#: port/frontend/shell/porpoise_rows.cpp:145
+msgid "Fixed 120 Hz: at 1440p or 4K on a 120 Hz TV, games run at 120 Hz and frame generation shows a 60 fps game at 120. VRR (beta): each frame shows the moment it is ready, with no judder when a game slows down; turn on VRR and Apply to Unsupported Games in the PS5's Screen and Video settings."
+msgstr "120 Hz fixes : en 1440p ou en 4K sur une TV 120 Hz, les jeux tournent à 120 Hz et la génération d’images affiche un jeu à 60 fps en 120. VRR (bêta) : chaque image s’affiche dès qu’elle est prête, sans à-coups quand un jeu ralentit; activez le VRR et son application aux jeux non pris en charge dans les paramètres Écran et vidéo de la PS5."
+
+#: port/frontend/shell/porpoise_rows.cpp:161
+msgid "Safe fixes some games' text and effects; Fast is quickest."
+msgstr "Sûr corrige le texte et les effets de certains jeux; Rapide est le plus vif."
+
+#: port/frontend/shell/porpoise_rows.cpp:279
+msgid "Touchpad + R1 steps fast forward; touchpad + R2 fast-forwards while held."
+msgstr "Pavé tactile + R1 change l'avance rapide; pavé tactile + R2 avance vite tant qu'il est maintenu."
+
+#: port/frontend/shell/porpoise_rows.cpp:427
+msgid "With a GBA on a port, hold the GBA button and player 1's controller plays the GBA; let go and it is the GameCube's again. Nothing reaches the GameCube game while it is held."
+msgstr "Avec une GBA sur un port, maintenez la touche GBA et la manette du joueur 1 contrôle la GBA; relâchez-la et elle revient à la GameCube. Rien n’atteint le jeu GameCube tant qu’elle est maintenue."
+
 #: port/frontend/shell/porpoise_rows.cpp:1722 port/frontend/shell/settings.cpp:1594
 msgid "GameTDB did not answer: is the PS5 online?"
 msgstr "GameTDB n’a pas répondu : la PS5 est-elle en ligne?"
+
+#: port/frontend/shell/settings.cpp:592 port/frontend/shell/settings.cpp:1338
+msgid "Searching a network share each time can be slow with a large library. Off shows the games found last time right away; use Look for games now after adding some. Folders on the PS5 or USB are always searched."
+msgstr "Chercher à chaque fois sur un partage réseau peut être lent avec une grande bibliothèque. Désactivé affiche tout de suite les jeux trouvés la dernière fois; utilisez Chercher des jeux maintenant après en avoir ajouté. Les dossiers de la PS5 ou d’une clé USB sont toujours parcourus."
 
 #: port/frontend/shell/settings.cpp:598 port/frontend/shell/settings.cpp:1382
 msgid "Add a folder shared by a computer or NAS, then choose a games folder on it in the folder browser. Nothing is written to it; saves and installs stay on the PS5. Wired is better than Wi-Fi."
@@ -193,21 +329,86 @@ msgstr "Playtendeux parle la langue de la PS5, sauf si vous en choisissez une au
 msgid "Bicubic is sharp, Bicubic Hermite a little softer, Bilinear softest. Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 msgstr "Bicubique est net, Bicubique Hermite un peu plus doux, Bilinéaire plus doux encore; Plus proche voisin garde les pixels carrés. AMD FSR 1 garde des bords nets pour un jeu rendu sous la 4K, pour un peu plus de travail du GPU que Bicubique."
 
+#: port/frontend/shell/settings.cpp:740
+msgid "Original keeps the game's proportions, with bars at the sides where the screen is wider. Stretched fills the screen. Also in the in-game menu."
+msgstr "Les proportions d’origine gardent celles de l’image, avec des bandes sur les côtés quand l’écran est plus large; Étirée remplit l’écran. Aussi dans le menu en jeu."
+
 #: port/frontend/shell/settings.cpp:758
 msgid "Keeps each frame on screen for the same time, so a game that can't hold full speed runs evenly: 60 or 40 fps with 120 Hz output, 30 or 20 without. Also in the in-game menu."
 msgstr "Chaque image reste affichée au moins deux ou trois rafraîchissements, pour qu’un jeu qui ne tient pas la fréquence de l’écran tourne à un rythme régulier : 60 ou 40 i/s avec la sortie 120 Hz, 30 ou 20 sans. 60 i/s avec la sortie 120 Hz convient à un jeu en 4K qui passe parfois sous 60; 30 i/s à 60 Hz, à un jeu en 8K. Aussi dans le menu en jeu."
+
+#: port/frontend/shell/settings.cpp:767
+msgid "Runs a ReShade preset made on a PC over the game. Put ReShadePreset.ini (or presets/<title ID>.ini for one game) and its Shaders and Textures folders in {0}. Also in the in-game menu."
+msgstr "Applique un preset ReShade créé sur PC à l’image du jeu, avant l’écran du GamePad et les menus. Placez ReShadePreset.ini (ou presets/<ID du titre>.ini pour un seul jeu) avec les dossiers Shaders et Textures qu’il utilise dans {0}. Compilé au démarrage du jeu; le journal de démarrage indique ce qui tourne. Aussi dans le menu en jeu."
 
 #: port/frontend/shell/settings.cpp:799
 msgid "A notice in the corner while a game builds shaders. Off hides it; shaders are built either way. Also in the in-game menu."
 msgstr "Les notes que Cemu affiche dans un coin pendant qu’un jeu compile ses shaders et ses pipelines (« Loaded 1200 shaders »). Désactivé les masque; les shaders sont compilés dans tous les cas. Aussi dans le menu en jeu."
 
+#: port/frontend/shell/settings.cpp:808
+msgid "Off can be faster; some games flicker."
+msgstr "Désactivé peut être plus rapide; certains jeux scintillent."
+
+#. Cemu's "Full sync at GX2DrawDone": waiting for the GPU wherever a game asks it to finish
+#: port/frontend/shell/settings.cpp:811
+msgid "Off can be faster; some games glitch."
+msgstr "Désactivé peut être plus rapide; certains jeux ont des bugs."
+
 #: port/frontend/shell/settings.cpp:829
 msgid "Smooths textures as they are scaled up. None keeps them as the 3DS draws them. At high resolutions this is the heaviest setting: if a game stutters, try None first."
 msgstr "Lisse les textures du jeu quand elles sont agrandies; Aucun les garde telles que la 3DS les dessine. Un filtre redessine chaque texture à la résolution interne : aux hautes résolutions, c’est le réglage le plus coûteux. Si un jeu saccade, essayez d’abord Aucun."
 
+#: port/frontend/shell/settings.cpp:846
+msgid "Fixes moving black dots on outlined 3D models with hardware shaders on. For the Pokémon games, turn Hardware shaders off instead. Applies to the next game."
+msgstr "Calcule chaque position 3D deux fois de la même façon, comme Azahar le fait sur les GPU d’Apple. Pour un jeu qui montre des points noirs mouvants sur ses modèles à contour avec les shaders matériels activés; les jeux Pokémon s’affichent correctement avec les shaders matériels désactivés. S’applique au prochain jeu."
+
+#: port/frontend/shell/settings.cpp:848
+msgid "Off can be faster; some games draw wrong."
+msgstr "Désactivé peut être plus rapide; certains jeux affichent des erreurs."
+
+#: port/frontend/shell/settings.cpp:870
+msgid "How large games are drawn before scaling to the TV. 1x is 1080p docked and 720p handheld. Higher is sharper but needs more power and graphics memory. Applies to the next game."
+msgstr "La taille à laquelle Eden dessine un jeu avant de le mettre à l’échelle de la TV, par rapport à l’image du jeu : 1x correspond à 1080p sur la station d’accueil et à 720p en mode portable. Plus haut est plus net et demande plus au GPU; 3x et 4x ont besoin de la mémoire graphique pour cela. S’applique au prochain jeu."
+
+#: port/frontend/shell/settings.cpp:879
+msgid "Bilinear is soft, Bicubic sharper, Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
+msgstr "Bilinéaire est doux, Bicubique plus net; Plus proche voisin garde les pixels carrés. AMD FSR 1 garde les contours nets pour un jeu dessiné sous la 4K, pour un peu plus de travail du GPU."
+
+#: port/frontend/shell/settings.cpp:888
+msgid "FSR sharpening, anti-aliasing and ReShade looks (built-in or your own). Press Triangle on each for more."
+msgstr "La netteté FSR, quand AMD FSR 1 met l’image à l’échelle; l’anticrénelage d’Eden; et un look ReShade par-dessus l’image, celui d’Eden ou l’un des vôtres. Triangle sur chaque ligne en dit plus."
+
+#: port/frontend/shell/settings.cpp:908
+msgid "Compressed saves graphics memory; full quality looks best."
+msgstr "Compressées économise la mémoire graphique; la qualité maximale est la plus belle."
+
+#: port/frontend/shell/settings.cpp:909
+msgid "Many Switch games use ASTC textures, which must be converted for the PS5. Compressed saves memory; Full quality uses four times as much, for games whose textures look blocky. Applies to the next game."
+msgstr "Beaucoup de jeux Switch gardent leurs textures en ASTC, que le GPU de la PS5 ne sait pas lire : Eden les convertit. Compressées les garde petites, en BC3; la qualité maximale les garde telles quelles, avec quatre fois plus de mémoire graphique, pour un jeu dont les textures paraissent pixelisées. S’applique au prochain jeu."
+
+#: port/frontend/shell/settings.cpp:920
+msgid "Output size, refresh rate and frame generation. Each applies to the next game."
+msgstr "Taille de sortie, fréquence de rafraîchissement et génération d’images d’Lichii; chaque option s’applique au prochain jeu."
+
 #: port/frontend/shell/settings.cpp:948
 msgid "Sharp keeps pixels crisp and even at any size. Smooth blends them. Square pixels can look uneven at some sizes. Also in the in-game menu."
 msgstr "Comment les écrans 256 x 192 de la DS sont mis à l’échelle sur la TV. Net garde chaque pixel carré et régulier à toute taille; Lissé les fond entre eux; Pixels carrés prend le plus proche, irrégulier quand la taille n’est pas un nombre entier. Le menu en jeu le change aussi."
+
+#: port/frontend/shell/settings.cpp:973
+msgid "Adds a gap between the two screens in any layout. Can be set per game, and in the in-game menu."
+msgstr "Un écart entre les deux écrans partout où les deux s’affichent : l’un au-dessus de l’autre, côte à côte ou tournés comme un livre. Un jeu peut avoir le sien; les actions rapides du menu en jeu le changent aussi."
+
+#: port/frontend/shell/settings.cpp:978
+msgid "With only the top screen shown, the touchpad still touches the bottom screen, with a cursor on the top one. For games that ask for a touch now and then. Can be set per game, and in the in-game menu."
+msgstr "Avec l’écran du haut seul sur la TV, le pavé tactile touche quand même l’écran du bas : son curseur se déplace sur l’écran du haut comme si celui du bas était là, pour les jeux qui demandent un toucher de temps en temps (Star Fox 64 3D). Désactivé, le pavé tactile ne touche qu’un écran du bas affiché. Un jeu peut avoir le sien; le menu en jeu le change aussi."
+
+#: port/frontend/shell/settings.cpp:1024
+msgid "How far each stick moves before the game sees it. Raise it if there is drift; lower it for finer control. Also in the in-game menu."
+msgstr "La distance que parcourt un joystick avant que le jeu ne la voie, pour les deux joysticks. Augmentez-la si un personnage ou la caméra dérive quand vous lâchez le joystick; baissez-la pour un contrôle plus fin. Aussi dans le menu en jeu."
+
+#: port/frontend/shell/settings.cpp:1046
+msgid "Choose the DualSense button for each Switch button. By default A is on Circle and B on Cross as on the Switch, + is Options and - is touchpad click."
+msgstr "Quelle touche de la DualSense presse chaque touche de la Switch. Par défaut A est sur Rond et B sur Croix, là où la Switch les a; + est Options et - le clic du pavé tactile. La croix directionnelle et les joysticks restent ceux de la Switch."
 
 #: port/frontend/shell/settings.cpp:1061
 msgid "This player's controller, motion, vibration, deadzones and buttons. Player 1 is the user who started Playtendeux; other signed-in users are players 2 to 4."
@@ -225,13 +426,37 @@ msgstr "Quelle touche de la DualSense appuie sur chaque touche de la 3DS. Par d�
 msgid "Choose the DualSense button for each DS button. By default A is on Circle and B on Cross as on the DS. The left stick is a second D-pad, the touchpad is the touch screen, and holding R3 blows into the mic."
 msgstr "Quelle touche de la DualSense appuie sur chaque touche de la DS. Par défaut, A est sur Rond et B sur Croix, là où la DS les a; le joystick gauche est une seconde croix directionnelle, le pavé tactile l’écran tactile, et maintenir R3 souffle dans le micro."
 
+#: port/frontend/shell/settings.cpp:1120
+msgid "The language games show their text and speech in, where they have it; others keep their own. Applies to the next game."
+msgstr "La langue dans laquelle les jeux affichent leur texte et leur voix, s’ils la proposent; les autres gardent la leur. S’applique au prochain jeu."
+
 #: port/frontend/shell/settings.cpp:1138
 msgid "Higher can smooth a game that slows down, but needs more power. Lower can speed up some games. 100% is a real 3DS. Also in the in-game menu."
 msgstr "La vitesse du CPU émulé, par rapport à celui d’une 3DS : plus haut peut stabiliser un jeu qui ralentit là où une 3DS ne ralentirait pas, et demande plus à la PS5; plus bas peut accélérer un jeu freiné par son propre rythme. 100 % correspond à une 3DS. Aussi dans le menu en jeu."
 
+#: port/frontend/shell/settings.cpp:1155
+msgid "Docked draws for a TV (1080p for most games). Handheld draws for the console's screen (720p) and runs lighter. A few games differ between them. Applies to the next game."
+msgstr "Sur la station d’accueil, les jeux dessinent pour une TV, au plus net (1080p pour la plupart); en mode portable, pour l’écran de la console (720p), ce qui demande moins au GPU. Quelques jeux s’affichent ou se jouent différemment dans chaque mode. S’applique au prochain jeu."
+
+#: port/frontend/shell/settings.cpp:1162
+msgid "Automatic gives each game the controller it expects, usually a Pro Controller. If a game doesn't work with it, try a Joy-Con pair. Handheld is player 1 only. Also in the in-game menu. With a Left or Right Joy-Con, player 2 gets the other one."
+msgstr "Automatique donne à chaque jeu la manette qu’il accepte : une Manette Pro pour la plupart. Un jeu qui ne fonctionne pas avec elle peut fonctionner avec une paire de Joy-Con; Portable n’est qu’au joueur 1, pour les jeux joués sur l’écran de la console. Aussi dans le menu en jeu. Avec un Joy-Con gauche ou droit, le joueur 2 reçoit l’autre."
+
+#: port/frontend/shell/settings.cpp:1203
+msgid "Faster, less exact maths. A few games misbehave."
+msgstr "Calculs en virgule flottante plus rapides et inexacts. Plus rapide; quelques jeux se comportent mal."
+
+#: port/frontend/shell/settings.cpp:1207
+msgid "Keeps some effects correct. Off is faster, but some effects break."
+msgstr "Garde justes les effets qui relisent le travail du GPU. Désactivé est plus rapide; certains se cassent."
+
 #: port/frontend/shell/settings.cpp:1302
 msgid "The DS's language, used by many games. Japanese, English, French, German, Italian, Spanish and Chinese; others use English. Applies to the next game."
 msgstr "La langue propre à la DS, que suivent beaucoup de jeux. La DS propose le japonais, l’anglais, le français, l’allemand, l’italien, l’espagnol et le chinois; toute autre langue donne l’anglais. S’applique au jeu suivant."
+
+#: port/frontend/shell/settings.cpp:1328 port/main_ps5.cpp:630
+msgid "Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them."
+msgstr "Les dossiers de jeux Switch 2 doivent contenir ExeFS et RomFS. Placez chaque jeu dans son propre dossier; gardez les mises à jour et DLC à l’emplacement attendu par Lichii."
 
 #: port/frontend/shell/settings.cpp:1395
 msgid "Searches USB drives, extended storage, the games folder and /data for updates, DLC and games (folders with code, content and meta), listed by game. Cross installs one, Square installs all new ones. Triangle chooses another folder."
@@ -245,13 +470,26 @@ msgstr "Chaque compte Wii U a ses propres sauvegardes pour chaque jeu, comme sur
 msgid "Removes the account. Its saves stay in the Wii U's storage and backups. You can't delete the account games start on."
 msgstr "Le compte est supprimé; ses sauvegardes restent dans le stockage de la Wii U (et dans toute copie), donc rien n’est perdu. Le compte sur lequel les jeux démarrent ne peut pas être supprimé : choisissez-en d’abord un autre."
 
+#. {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+#: port/frontend/shell/settings.cpp:1576
+msgid "Restores the chosen backup's saves and settings. Current saves are moved to {0}/saves-before first, so nothing is lost. Playtendeux then restarts."
+msgstr "Remet les sauvegardes de la copie choisie là d’où elles viennent. Les sauvegardes présentes sont d’abord déplacées dans {0}/saves-before, donc rien n’est perdu; les sauvegardes absentes de la copie restent telles quelles. Ses paramètres reviennent aussi, et Playtendeux redémarre pour les utiliser."
+
 #: port/frontend/shell/settings.cpp:1622
 msgid "Artic Base plays a game from your 3DS over the network; saves stay on the 3DS. Artic Setup copies your 3DS's system files, for the Home Menu and games that need them."
 msgstr "Artic Base joue à un jeu depuis une 3DS de votre réseau, ses sauvegardes restant sur la 3DS; Artic Setup copie les fichiers système d’une 3DS dans Azahar, pour le menu HOME et les jeux qui en ont besoin."
 
+#: port/frontend/shell/settings.cpp:1716
+msgid "Hold Cross to go back to the version before the last update. Playtendeux restarts. Your games, saves and settings are kept."
+msgstr "La dernière mise à jour a conservé la version qu’elle a remplacée. Maintenir Croix remet ses fichiers à la place de ceux-ci, et Playtendeux redémarre dans cette version. Vos jeux, sauvegardes et paramètres restent tels quels. La version plus récente n’est plus proposée au démarrage; cette page la trouve toujours."
+
+#: port/frontend/shell/settings.cpp:1742
+msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change."
+msgstr "L’apparence du lanceur : ses couleurs, ses angles et ce qui bouge derrière les menus. Tous les thèmes ont les mêmes écrans et les mêmes boutons. Créez le vôtre sous forme de fichier JSON dans {0}/themes, à partir de n’importe lequel de ceux-ci : le texte sous cette page explique comment. Les menus en jeu prennent aussi ses couleurs; les jeux restent tels quels."
+
 #: port/frontend/shell/settings.cpp:1837
 msgid "Built-in music, your own, or none. For your own, put MP3 or WAV files in {0}."
-msgstr "La musique du lanceur, l’une des vôtres ou aucune. Pour la vôtre, placez des fichiers MP3 ou WAV dans {0}; ils apparaissent ici. Tous les côtés jouent la même."
+msgstr "Musique intégrée, la vôtre, ou aucune. Pour la vôtre, mettez des fichiers MP3 ou WAV dans {0}."
 
 #: port/frontend/shell/settings.cpp:1853
 msgid "Animations become short fades, and the background stays still."
@@ -263,13 +501,65 @@ msgid ""
 "While a browser is open, games may run a little slower. Anyone on your network can open it, so turn it off on shared networks.\n"
 "Applies to every system, and is also in the in-game menu."
 msgstr ""
-"{0} dans n’importe quel navigateur du réseau de la PS5, celui d’un téléphone, d’une tablette ou d’un ordinateur, sans rien installer, ses touchers étant renvoyés au jeu. Scannez le code affiché ici, ou ouvrez l’adresse. La DualSense garde les touches, et le son reste sur la PS5.\n"
-"Tant qu’un navigateur l’affiche, la PS5 copie cet écran jusqu’à 30 fois par seconde, ce qui peut ralentir un peu un jeu; sans navigateur, cela ne coûte rien. Tout appareil de votre réseau peut ouvrir la page : désactivez-le sur un réseau partagé.\n"
-"Un seul interrupteur pour tous les côtés (l’écran du GamePad est celui du joueur 1), aussi dans le menu d’un jeu (clic du pavé tactile + OPTIONS). D’après l’idée et le prototype de dolphin78 (#38)."
+"Affiche {0} dans un navigateur, sur un téléphone, une tablette ou un ordinateur de votre réseau, avec le tactile. Scannez le code ou ouvrez l’adresse. Les touches et le son restent sur la PS5.\n"
+"Tant qu’un navigateur est ouvert, les jeux peuvent tourner un peu plus lentement. Toute personne de votre réseau peut l’ouvrir : désactivez-le sur les réseaux partagés.\n"
+"S’applique à tous les systèmes, et se trouve aussi dans le menu en jeu."
+
+#: port/frontend/shell/settings.cpp:2102 port/frontend/shell/switch_extras.cpp:118
+msgid "Remembered for this PS5 user. Each player has their own saves."
+msgstr "Retenu pour cet utilisateur PS5. Chaque joueur a ses propres sauvegardes; aucune n’est déplacée ni supprimée."
 
 #: port/frontend/shell/settings.cpp:2659
 msgid "On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network."
 msgstr "Activé, un QR code ici ouvre le second écran du jeu dans le navigateur d’un téléphone. Rien à installer; le téléphone doit être sur le réseau de la PS5."
+
+#. About's credits (the one folder's About; its places follow)
+#: port/frontend/shell/settings.cpp:2671
+msgid ""
+"Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the community graphic packs' authors.\n"
+"Azahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; Mihawk-99's PS5 port of it and dynarmic.\n"
+"melonDS, the DS emulator, by Arisotura and the melonDS team.\n"
+"Eden, the Switch emulator, by the Eden team; ProsperoEden, its PS5 port and launcher, by Sword, BlackBearReloaded, bawsdeep, Rockiu0 and its contributors.\n"
+"Box art and game information: GameTDB. The font: Lexend. The remote touch screen: dolphin78's idea and prototype.\n"
+"An unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony."
+msgstr ""
+"Cemu, l’émulateur Wii U, par l’équipe Cemu et ses contributeurs; RADV sur PS5 par Mihawk-99 et mpereiraesaa; les auteurs des packs graphiques de la communauté.\n"
+"Azahar, l’émulateur 3DS, par l’équipe Azahar et les contributeurs de Citra avant elle; le portage PS5 d’Azahar et de dynarmic, par Mihawk-99.\n"
+"melonDS, l’émulateur DS, par Arisotura et l’équipe melonDS.\n"
+"Eden, l’émulateur Switch, par l’équipe Eden; ProsperoEden, son portage PS5 et son lanceur, par Sword, BlackBearReloaded, bawsdeep, Rockiu0 et ses contributeurs.\n"
+"Jaquettes et informations sur les jeux : GameTDB. La police : Lexend. L’écran tactile à distance : idée et prototype de dolphin78.\n"
+"Un portage non officiel, sans lien avec les équipes Cemu, Azahar, melonDS ou Eden, Nintendo ni Sony."
+
+#. {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
+#: port/frontend/shell/settings.cpp:2689
+msgid ""
+"Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the community graphic packs' authors.\n"
+"Azahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; Mihawk-99's PS5 port of it and dynarmic.\n"
+"melonDS, the DS emulator, by Arisotura and the melonDS team.\n"
+"Eden, the Switch emulator, by the Eden team; ProsperoEden, its PS5 port and launcher, by Sword, BlackBearReloaded, bawsdeep, Rockiu0 and its contributors.\n"
+"Box art and game information: GameTDB. The font: Lexend. The remote touch screen: dolphin78's idea and prototype.\n"
+"An unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony.\n"
+"\n"
+"Wii U games: {4}, storage and saves: {3}/mlc01, keys: {3}/keys.txt\n"
+"3DS games: {5}/games, storage: {5}/sdmc\n"
+"DS games: {6}/games, saves: {6}/saves\n"
+"Switch games: {2}/roms, keys: {2}/keys, firmware: {2}/firmware\n"
+"\n"
+"Version {0}"
+msgstr ""
+"Cemu, l’émulateur Wii U, par l’équipe de Cemu et ses contributeurs; RADV sur PS5 par Mihawk-99 et mpereiraesaa; les auteurs des packs graphiques de la communauté.\n"
+"Azahar, l’émulateur 3DS, par l’équipe d’Azahar et les contributeurs de Citra avant elle; son portage PS5 et celui de dynarmic par Mihawk-99.\n"
+"melonDS, l’émulateur DS, par Arisotura et l’équipe de melonDS.\n"
+"Eden, l’émulateur Switch, par l’équipe d’Eden; ProsperoEden, son portage PS5 et son lanceur, par Sword, BlackBearReloaded, bawsdeep, Rockiu0 et ses contributeurs.\n"
+"Jaquettes et informations sur les jeux : GameTDB. La police : Lexend. L’écran tactile à distance : l’idée et le prototype de dolphin78.\n"
+"Un portage non officiel, sans lien avec les équipes de Cemu, Azahar, melonDS ou Eden, ni avec Nintendo ou Sony.\n"
+"\n"
+"Jeux Wii U : {4}, stockage et sauvegardes : {3}/mlc01, clés : {3}/keys.txt\n"
+"Jeux 3DS : {5}/games, stockage : {5}/sdmc\n"
+"Jeux DS : {6}/games, sauvegardes : {6}/saves\n"
+"Jeux Switch : {2}/roms, clés : {2}/keys, firmware : {2}/firmware\n"
+"\n"
+"Version {0}"
 
 #: port/frontend/shell/settings.cpp:4036
 msgid "{0} deleted. Its saves are kept."
@@ -318,6 +608,10 @@ msgstr "Impossible d’enregistrer la collection"
 #: port/frontend/shell/shell.cpp:3545
 msgid "You have {0}. Download and install it now? Your games, saves and settings are kept."
 msgstr "Vous avez {0}. Télécharger et installer la nouvelle version maintenant? Vos jeux, sauvegardes et paramètres restent tels quels."
+
+#: port/frontend/shell/switch_extras.cpp:106
+msgid "Default uses the system's look; Off uses none. Put your own .fxp looks in the game's reshade folder or in user/post_presets."
+msgstr "Par défaut prend l’effet du système; Désactivé n’en met aucun. Placez vos propres effets .fxp dans le dossier reshade du jeu ou dans user/post_presets."
 
 #: port/main_ps5.cpp:851
 msgid "This session: Azahar (3DS); Cemu's emulated Wii U is not started"
