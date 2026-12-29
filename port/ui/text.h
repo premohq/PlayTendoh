@@ -172,6 +172,11 @@ namespace ui
 	bool CutsAnywhere(char32_t c);
 	// A mark drawn over or under the character before it, never the first of a line
 	bool IsCombiningMark(char32_t c);
+	// Between the two, in ems
+	inline constexpr float kToneGap = 0.02f;
+	// The vowel over the same letter that the Thai tone mark at a place in a line must stand clear of
+	// (the one before it, or the ring of the am after it); 0: none, or not a tone mark
+	char32_t VowelUnderTone(std::u32string_view line, size_t at);
 	// Text in lines a width wide, as the launcher breaks them: at spaces and zero-width spaces (Thai's
 	// break chances), between CJK characters (not before a closing mark nor after an opening one;
 	// Korean at its spaces), a word longer than a line where it must be, never between a letter and

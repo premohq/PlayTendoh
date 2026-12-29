@@ -468,6 +468,16 @@ namespace ui
 		return IsMark(c);
 	}
 
+	char32_t VowelUnderTone(std::u32string_view line, size_t at)
+	{
+		if (at >= line.size() || line[at] < 0x0e48 || line[at] > 0x0e4c)
+			return 0;
+		const char32_t before = at > 0 ? line[at - 1] : 0;
+		if (before == 0x0e31 || (before >= 0x0e34 && before <= 0x0e37) || before == 0x0e47 || before == 0x0e4d)
+			return before;
+		return at + 1 < line.size() && line[at + 1] == 0x0e33 ? 0x0e33 : 0;
+	}
+
 	std::vector<std::u32string> BreakLines(std::u32string_view text, float maxWidth, const std::function<float(char32_t)>& advanceOf)
 	{
 		std::vector<std::u32string> lines;
@@ -1014,8 +1024,9 @@ namespace ui
 			float pen = 0;
 			// Arabic, and the Latin words and numbers in it, in the order they are drawn
 			const std::u32string drawn = rtl || HasRightToLeft(lines[index]) ? VisualOrder(lines[index], rtl) : lines[index];
-			for (char32_t c : drawn)
+			for (size_t at = 0; at < drawn.size(); at++)
 			{
+				const char32_t c = drawn[at];
 				const Glyph& glyph = Find(c, style.weight);
 				const bool digit = style.tabular && c >= '0' && c <= '9';
 				const float advance = Advance(c, style);
@@ -1025,6 +1036,11 @@ namespace ui
 					PlacedGlyph placed;
 					placed.x = pen + centre + glyph.left * scale;
 					placed.y = baseline - glyph.top * scale;
+					// a font's tone mark sits right over its letter: raised off a vowel that is there too
+					// (both bitmaps have the distance field's spread around their ink)
+					if (const char32_t vowel = VowelUnderTone(drawn, at))
+						if (const Glyph under = Find(vowel, style.weight); under.width > 0)
+							placed.y -= std::max(0.0f, (float)(under.top - (glyph.top - glyph.height)) - 2.0f * m_spread + m_size * kToneGap) * scale;
 					placed.width = glyph.width * scale;
 					placed.height = glyph.height * scale;
 					placed.u0 = glyph.x;

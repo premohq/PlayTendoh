@@ -278,12 +278,17 @@ namespace ps5menu
 		// What ImGui is given to draw. Arabic joined, with each form the font lacks as its plain letters,
 		// and in the order it is drawn, a line at a time (the launcher's ShapeArabic and VisualOrder,
 		// port/ui/text.h); zero-width spaces (Thai's break chances, which no font draws) left out. Text
-		// with neither, every menu's but an Arabic or a Thai one, goes to ImGui as it is.
+		// with neither, nor a Thai tone mark, every menu's but an Arabic or a Thai one, goes to ImGui as
+		// it is.
 		static bool Plain(const std::string& text)
 		{
 			for (size_t i = 0; i < text.size(); i++)
 			{
 				const unsigned char b = (unsigned char)text[i];
+				// a Thai tone mark, which may have to be raised (DrawLine)
+				if (b == 0xe0 && i + 2 < text.size() && (unsigned char)text[i + 1] == 0xb9 && (unsigned char)text[i + 2] >= 0x88 &&
+					(unsigned char)text[i + 2] <= 0x8c)
+					return false;
 				if ((b >= 0xd8 && b <= 0xdb) ||
 					(b == 0xe2 && i + 2 < text.size() && (unsigned char)text[i + 1] == 0x80 && (unsigned char)text[i + 2] == 0x8b))
 					return false;
@@ -388,12 +393,36 @@ namespace ps5menu
 				t.pop_back();
 		}
 
+		// A line, its Thai tone marks raised off the vowels under them (ImGui draws each where the font
+		// has it, right over the letter), as the launcher's are (Fonts::Layout)
+		void DrawLine(ImFont* font, float size, float x, float y, ImU32 colour, const std::string& drawn) const
+		{
+			const std::u32string line = Plain(drawn) ? std::u32string() : ui::Decode(drawn);
+			const float unit = Grown(size) / font->FontSize;
+			std::u32string rest;
+			for (size_t i = 0; i < line.size(); i++)
+			{
+				const char32_t vowel = ui::VowelUnderTone(line, i);
+				const ImFontGlyph* tone = vowel ? font->FindGlyphNoFallback((ImWchar)line[i]) : nullptr;
+				const ImFontGlyph* under = tone ? font->FindGlyphNoFallback((ImWchar)vowel) : nullptr;
+				const float up = under && tone->AdvanceX == 0 ? tone->Y1 - under->Y0 + font->FontSize * ui::kToneGap : 0.0f;
+				if (up <= 0)
+				{
+					rest.push_back(line[i]);
+					continue;
+				}
+				draw->AddText(font, Grown(size) * scale, At(x + Measure(font, size, ui::Encode(rest)), y - up * unit), colour,
+					ui::Encode(line.substr(i, 1)).c_str());
+			}
+			draw->AddText(font, Grown(size) * scale, At(x, y), colour, line.empty() ? drawn.c_str() : ui::Encode(rest).c_str());
+		}
+
 		void DrawLines(ImFont* font, float size, float x, float y, ImU32 colour, const std::vector<std::string>& drawn, bool rtl, float wrap) const
 		{
 			for (size_t i = 0; i < drawn.size(); i++)
 			{
 				const float at = rtl && wrap > 0 ? x + wrap - Measure(font, size, drawn[i]) : x;
-				draw->AddText(font, Grown(size) * scale, At(at, y + Grown(size) * (float)i), colour, drawn[i].c_str());
+				DrawLine(font, size, at, y + Grown(size) * (float)i, colour, drawn[i]);
 			}
 		}
 
