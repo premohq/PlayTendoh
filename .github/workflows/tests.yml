@@ -190,9 +190,10 @@ jobs:
 
       - name: Switch standalone features
         run: |
-          # the launcher's copies of Eden's readers are Eden's, patches/eden applied (port/eden/standalone)
+          # the launcher's copies of Eden's readers are Eden's, patches/eden applied (port/eden/standalone),
+          # but for the line that points to NOTICE.md
           for f in mods cheats patch_library native_directory ryujinx_saves; do
-            cmp port/eden/standalone/$f.h .deps/ProsperoEdenX/headless/$f.h
+            diff <(grep -v '^// Additional terms' port/eden/standalone/$f.h) <(grep -v '^// Additional terms' .deps/ProsperoEdenX/headless/$f.h)
           done
           bash tools/tests/test-eden-extras.sh
 

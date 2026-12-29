@@ -7,7 +7,8 @@ if [[ ! -f "$eden/headless/ecam_layout.h" ]]; then
     echo 'Fetch prosperoedenx and apply tools/eden-patches.sh first (or set EDEN_SOURCE).' >&2
     exit 1
 fi
-cmp "$root/port/app/system_layout.h" "$eden/headless/ecam_layout.h"
+# Eden's copy, but for the line that points to NOTICE.md
+diff <(grep -v '^// Additional terms' "$root/port/app/system_layout.h") <(grep -v '^// Additional terms' "$eden/headless/ecam_layout.h")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -I"$root/port" -I"$eden/headless" \
