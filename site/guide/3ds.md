@@ -55,6 +55,7 @@ Artic Base on the 3DS and enter the address it shows.
 | **Screens** | Layouts (large top, top only, side by side, stacked), borders, rotation for book-style games, the gap between the screens, touch without the bottom screen, **the right stick as the stylus** |
 | **Controls** | The DualSense as the 3DS, every button remapped, and the **remote touch screen** |
 | **System** | Region, language, CPU clock, the **3DS model** (New 3DS by default, or the original), and sound: volume, **Sound stretching** through slowdowns, and **Accurate sound**, which fixes a few games' sound but slows most |
+| **Emulator** | The rest of Azahar's own settings: a **Custom layout** with each screen where you put it, margins and the background, the 3DS's clock (a date of your own, or days added), the pedometer, plugins and more |
 | **Game files** | The games folder, Look for games now, network shares, Install a CIA file |
 | **Online** | Box art and **Artic Base** |
 

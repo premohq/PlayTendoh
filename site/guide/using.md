@@ -26,6 +26,8 @@ last selected.
 - **Classic:** one system at a time, chosen from a carousel. Recently played on top, every game below.
 - **Orbit:** the logo is a dial L1 and R1 turn; its middle is what you played last on every system, and
   the game you're on fills the background.
+- **Console:** each system drawn after its own menu, such as the Wii U's icons or the Switch's row of tiles, with
+  a shelf of games for a system that never had a menu.
 - **EmulationStation (ES-DE):** its own menus, themes and scraper, downloaded only if you pick it. Its
   games still play in Playtendeux, with the same emulators, settings and saves. Hold **L1** as Playtendeux
   starts to get its own launcher instead.
@@ -125,11 +127,12 @@ own menu.
 
 ## Where Settings are {#settings}
 
-**R2** opens Settings. Down the left are the system's own pages first (Graphics, Controls, System, Game
-files, Online, and what that system has besides), then **Playtendeux's settings**, the same on every
-system:
+**R2** opens Settings. Its pages run across the screen: the system's own first (Graphics, Controls, System,
+Emulator, Game files, Online, and what that system has besides), then **Playtendeux's settings**, the same on
+every system. **Left** and **Right** change the page, **Up** and **Down** go through its rows. **Settings >
+Launcher > Classic Settings** has the pages down the left instead:
 
-![Settings on the Wii U side: its own pages first, then Playtendeux's settings below the line.](img/settings.jpg)
+![Classic Settings on the Wii U side: its own pages first, then Playtendeux's settings below the line.](img/settings.jpg)
 
 | Page | What's there |
 |---|---|

@@ -62,7 +62,8 @@ Its **Performance** page also has **Memory**, for the big games that run short o
 | **When memory runs short** | How much is given back at once, from a little at a time to all at once |
 | **Keep loaded shaders** | Off by default; on keeps them, using more memory |
 
-A game's own **Performance** page has **Clear shader cache**.
+Its **Emulator** page also has a **ReShade** look and which **frame generation** is used. A game's own
+**Performance** page has **Clear shader cache**.
 
 ## In a game {#in-game}
 

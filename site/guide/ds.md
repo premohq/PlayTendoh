@@ -41,6 +41,7 @@ they're found. Playtendeux includes no BIOS.
 | **Screens** | Layouts and borders, rotation for book-style games (Hotel Dusk), the gap between the screens, touch without the bottom screen, and **Touch**: calibration and the right stick as the stylus |
 | **Controls** | The DualSense as the DS, every button remapped, and the **remote touch screen** |
 | **System** | Language, BIOS, the **microphone**, **Slot-2** and sound: volume and **Sound interpolation** (none, as on a DS, to cubic, the smoothest) |
+| **Emulator** | The rest of melonDS's own settings, among them the DS's owner: birthday, favourite colour and message, and how full its battery is |
 | **Game files** | The games folder, Look for games now, network shares |
 | **Online** | Box art |
 

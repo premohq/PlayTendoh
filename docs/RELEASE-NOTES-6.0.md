@@ -18,18 +18,22 @@ Everything since 5.1.0 (28 October 2026).
 - **Calmer sound:** a new, quieter launcher piece ("Drift") and soft, dry menu sounds at about half their
   old level. The end of a list no longer buzzes.
 - Soft haptic ticks as you move through the launcher.
+- **Christmas mode:** snow, lights and a hat on the logo, from 1 December to 6 January or when you say
+  (Settings > Launcher).
 - **What's new** shows once after an update.
 
-## Three ways to browse
+## Ways to browse
 
 - **Classic:** one console at a time, from a carousel of five controller tiles that L1 and R1 turn. The
   game in focus sits beside Recently played.
 - **Orbit:** the logo is a dial L1 and R1 turn, and its middle is what you played last on every console.
   The game you are on fills the background: a picture of your last save state, else a screenshot
   (libretro's thumbnails, or the eShop's for Switch and Switch 2 games).
+- **Console:** each console drawn after its own menu: the Wii U's and the 3DS's icons, the Switch's row of
+  tiles, the Wii's channels, and a shelf of cartridges or discs for the consoles that never had a menu.
 - **The Timeline** (touchpad click): every console's games on one shelf, oldest to newest, each as its
   cartridge, card, disc or case.
-- **EmulationStation (ES-DE)** as a third launcher. It downloads when you pick it, and its games play in
+- **EmulationStation (ES-DE)** as another launcher. It downloads when you pick it, and its games play in
   Playtendeux. Hold L1 as the app starts to get Playtendeux's own launcher back.
 - The first start asks which one you want; **Settings > Launcher > Layout** changes it.
 
@@ -61,8 +65,9 @@ New sides, each with its own settings, saves and in-game menu:
 
 ## In-game menu
 
-- **A sleeker sheet for every emulator:** the Wii U, 3DS, DS, Switch, Switch 2 and every libretro side
-  share one full-height glass sheet.
+- **One menu for every emulator, in three designs:** Classic's full-height glass sheet, Orbit's dial, or
+  Console's, after the console's own menu. It matches your layout, or keeps the one you choose
+  (Settings > Launcher > In-game menu), in your theme's colours.
 - **Buttons, without leaving the game:** give each of the console's buttons its DualSense button, with a
   live controller test and a drawing of the DualSense beside the list (Zacksly's PS5 Button Icons).
 - **Reset** for the DS and the libretro sides.
@@ -79,8 +84,12 @@ New sides, each with its own settings, saves and in-game menu:
 
 ## Settings and setup
 
-- **Settings** is full screen, with a page rail and every page's rows on one sheet.
-- **Settings > Emulator** lists every option of each libretro side's core.
+- **Settings** has its pages across the screen, with a page's rows in a column crossing them.
+  **Settings > Launcher > Classic Settings** has the page rail back.
+- **Controls for the classics:** their buttons, stick and turbo button in Settings, and for one game.
+- **Settings > Emulator**, on every console but the GameCube and Wii, has every setting of its emulator that
+  no other page has: Cemu's, Azahar's, melonDS's, Eden's, Lichii's and each libretro core's. A game can have
+  its own.
 - **System folders:** each system's folder as a switch, all together in the data folder by default.
 - **The Setup check** puts first what needs you, and groups the rest.
 - **RetroAchievements** on the libretro sides.
@@ -102,6 +111,7 @@ New sides, each with its own settings, saves and in-game menu:
 - The touchpad's shortcuts work with a Pro Controller, in games that read only the GamePad (#93).
 - Frame generation leaves the second screen, the menus and the notifications as they are (#94).
 - 120 Hz output is kept while the display settles into it, on the Wii U and the 3DS (#103).
+- Each game builds its shaders again the first time it starts after this update.
 
 ## Switch
 

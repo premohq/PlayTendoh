@@ -99,6 +99,7 @@ has more.
 | **Graphics** | **Upscaling to 4K** (Bicubic by default, or **FSR 1** for sharper), **Picture** (the game's shape, or stretched), **Frame rate** (an even 60 at 120 Hz or 30 at 60 Hz, and **frame generation**, which shows a 30 fps game at 60), ReShade, the **performance overlay** (its corner, and whether it shows the frame rate, draw calls, CPU and memory), shaders, and **Accuracy**: Cemu's Accurate barriers and Full GPU sync, both on by default; off can be faster, but some games flicker or glitch |
 | **Controls** | Each of up to four players' controller, vibration, a turbo button, and every button remapped |
 | **System** | The **Wii U language** games use, the sound (and the **GamePad speaker**'s volume), **USB devices** (Skylanders, Disney Infinity and LEGO Dimensions portals) and the **remote touch screen** |
+| **Emulator** | The rest of Cemu's own settings: gamma and downscaling, the sound's delay, the overlay's extra figures, Cemu's notices, a proxy for online play. In a game's own **Game settings** it has that game's Cemu profile: CPU mode, thread quantum, accurate shader multiplication, shared libraries and starting on the GamePad's screen |
 | **Game files** | The games folder, Look for games now, network shares, disc keys, updates, DLC and mods |
 | **Wii U accounts** | Up to twelve accounts, each with its own saves, or **One account for each PS5 user** |
 | **Online** | Box art, and the **Community graphic packs** |

@@ -81,10 +81,11 @@ them. Choices apply from the game's next start; the files are never moved.
 
 | Page | What's there |
 |---|---|
-| **Graphics** | Resolution (0.5x to 4x of the game's own), upscaling to 4K (FSR 1 among them), ASTC textures, **anti-aliasing**, **frame generation**, **picture effects** (Eden's ReShade looks), the performance overlay |
+| **Graphics** | Resolution (0.5x to 4x of the game's own), upscaling to the size sent to the TV (FSR 1 among them), ASTC textures, **anti-aliasing**, **frame generation**, **picture effects** (Eden's ReShade looks), the performance overlay |
 | **Controls** | The DualSense as the Switch, the sticks' deadzone, vibration |
 | **System** | **Docked or handheld**, the **controller type** (automatic, Pro Controller, handheld, Joy-Con pair or one), the **speed limit**, language and sound |
 | **Performance** | Speed, accuracy and memory |
+| **Emulator** | The rest of Eden's own settings: the picture's shape, anisotropic filtering, GPU and CPU options, the time zone and clock, the console's name, what the performance overlay shows and where, frame generation's target, and logs |
 | **Game files** | The games folder, Look for games now, **Keys and firmware**, network shares |
 | **Players** | Eden's players, each with their own saves |
 | **Online** | Box art, **Switch covers** (GameTDB's or each game's icon), **Multiplayer** |
