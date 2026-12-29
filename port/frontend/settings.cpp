@@ -1225,10 +1225,9 @@ namespace ps5settings
 		if (found != settings.games.end())
 			for (const auto& [name, value] : found->second)
 				SetValue(game, side, name, value);
-		// a libretro game's own core options over its side's, and a Wii U game's own of Cemu's game profile with
-		// the side's Cemu options (empty: the core's own value, the profile's)
-		if (const auto options = settings.gameCoreOptions.find(GameKey(side, titleId));
-			options != settings.gameCoreOptions.end() && (ps5retro::Find(side) || side == "wiiu"))
+		// a game's own emulator options over its side's, a libretro core's or the side's own emulator's, and a Wii U
+		// game's own of Cemu's game profile with the side's Cemu options (empty: the emulator's own value, the profile's)
+		if (const auto options = settings.gameCoreOptions.find(GameKey(side, titleId)); options != settings.gameCoreOptions.end())
 			for (const auto& [key, value] : options->second)
 			{
 				auto& chosen = side == "wiiu" ? game.cemuOptions : Handheld(game, side).coreOptions;
@@ -1268,8 +1267,9 @@ namespace ps5settings
 			for (const std::string& name : GameSettingNames(side))
 				if (int value = 0; Value(current, side, name, value))
 					values[name] = value;
-			// a libretro game's core options as they are now, those not the core's own
-			if (ps5retro::Find(side))
+			// its emulator options as they are now, those not the emulator's own (a Wii U game's are its Cemu
+			// profile's, none of them its side's)
+			if (side != "wiiu")
 				for (const auto& [option, value] : Handheld(current, side).coreOptions)
 					all.gameCoreOptions[key][option] = value;
 			// and its buttons (not a Wii U game's, Cemu's)

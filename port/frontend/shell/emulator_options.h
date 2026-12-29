@@ -16,8 +16,8 @@ namespace ps5shell
 {
 	// The side's emulator's options, in the player's language; empty for a side without them
 	std::vector<ps5libretro::CoreOption> EmulatorOptions(ps5launcher::System side);
-	// Those a game can have of its own (the Wii U's, Cemu's game profile), on its own settings' Emulator page and
-	// kept in Launcher::gameCoreOptions; empty for a side without them
+	// Those a game can have of its own, on its own settings' Emulator page and kept in Launcher::gameCoreOptions:
+	// its side's, or on the Wii U Cemu's game profile's; empty for a side without them
 	std::vector<ps5libretro::CoreOption> GameOptions(ps5launcher::System side);
 	// The emulator's name, as Settings > About credits it
 	const char* EmulatorTitle(ps5launcher::System side);

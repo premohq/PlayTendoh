@@ -27,6 +27,7 @@ namespace ps5shell
 			const char* fallback; // the emulator's own value
 			const char* context = nullptr; // the values' names' (TrC), where they need one
 			int typed = 0; // typed in, no values: its most letters, or ps5libretro::kTypedDate
+			bool everyGame = false; // never a game's own: about installs or Artic Base, not a game
 		};
 
 		const char* const kOff = TrMark("Off");
@@ -144,12 +145,12 @@ namespace ps5shell
 				{"apply_region_free_patch", TrMark("Region free"), TrMark("Games from any region start, whatever the 3DS's region."), kSystem, OnOff(), "1"},
 				{"plugin_loader_enabled", TrMark("3GX plugins"), TrMark("Loads 3GX plugins from the 3DS's SD card."), kSystem, OnOff(), "0"},
 				{"allow_plugin_loader", TrMark("Games may load plugins"), TrMark("A game can turn the plugin loader on itself."), kSystem, OnOff(), "1"},
-				{"compress_cia_installs", TrMark("Compress installs"), TrMark("What a CIA installs to the 3DS's SD card takes less room."), kSystem, OnOff(), "0"},
+				{"compress_cia_installs", TrMark("Compress installs"), TrMark("What a CIA installs to the 3DS's SD card takes less room."), kSystem, OnOff(), "0", nullptr, 0, true},
 				{"async_fs_operations", TrMark("Files read in the background"), TrMark("Much less stutter as a game reads files; loading can take a little longer."),
 					kSystem, OnOff(), "1"},
 				{"enable_required_online_lle_modules", TrMark("Online modules"), TrMark("Starts the 3DS's own modules that online play needs. Needs its system files."),
 					kSystem, OnOff(), "0"},
-				{"use_artic_base_controller", TrMark("3DS as the controller"), TrMark("With Artic Base, the 3DS's own buttons play the game."), kSystem, OnOff(), "0"},
+				{"use_artic_base_controller", TrMark("3DS as the controller"), TrMark("With Artic Base, the 3DS's own buttons play the game."), kSystem, OnOff(), "0", nullptr, 0, true},
 			};
 			return options;
 		}
@@ -406,13 +407,15 @@ namespace ps5shell
 			}
 		}
 
-		// a table's options in the player's language
-		std::vector<ps5libretro::CoreOption> Shown(const std::vector<Option>* table)
+		// a table's options in the player's language, those a game can have of its own alone for a game's
+		std::vector<ps5libretro::CoreOption> Shown(const std::vector<Option>* table, bool forGame = false)
 		{
 			std::vector<ps5libretro::CoreOption> options;
 			if (table)
 				for (const Option& option : *table)
 				{
+					if (forGame && option.everyGame)
+						continue;
 					ps5libretro::CoreOption shown;
 					shown.key = option.key;
 					shown.label = Tr(option.label);
@@ -435,7 +438,7 @@ namespace ps5shell
 
 	std::vector<ps5libretro::CoreOption> GameOptions(ps5launcher::System side)
 	{
-		return Shown(side == ps5launcher::System::WiiU ? &CemuGame() : nullptr);
+		return Shown(side == ps5launcher::System::WiiU ? &CemuGame() : Of(side), true);
 	}
 
 	const char* EmulatorTitle(ps5launcher::System side)

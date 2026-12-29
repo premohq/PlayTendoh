@@ -3383,7 +3383,7 @@ namespace ps5shell
 		for (const auto& option : OptionsHere())
 			if (option.key == key && option.typed != 0)
 			{
-				const auto& chosen = OptionValues(m_settings);
+				const auto& chosen = OptionValues(InGameSettings() ? m_gameView : m_settings);
 				const auto found = chosen.find(key);
 				const std::string value = found != chosen.end() ? found->second : option.defaultValue;
 				const bool date = option.typed == ps5libretro::kTypedDate;
@@ -3396,11 +3396,22 @@ namespace ps5shell
 							Toast(Tr("Type a date as 2025-01-31 18:00."));
 							return;
 						}
-						auto& chosen = OptionValues(m_settings);
-						if (value.empty() || value == fallback || (date && typed == DateText(fallback)))
-							chosen.erase(key);
-						else
-							chosen[key] = value;
+						const bool own = value.empty() || value == fallback || (date && typed == DateText(fallback));
+						const auto keep = [&](std::map<std::string, std::string>& chosen) {
+							if (own)
+								chosen.erase(key);
+							else
+								chosen[key] = value;
+						};
+						if (InGameSettings())
+						{
+							// this game's own, as its other rows are kept
+							ps5settings::Launcher view = m_gameView;
+							keep(OptionValues(view));
+							KeepGameSetting("core:" + key, view);
+							return;
+						}
+						keep(OptionValues(m_settings));
 						SaveSettings();
 					});
 				return;
