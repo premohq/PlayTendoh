@@ -72,8 +72,8 @@ New sides, each with its own settings, saves and in-game menu:
   live controller test and a drawing of the DualSense beside the list (Zacksly's PS5 Button Icons).
 - **Reset** for the DS and the libretro sides.
 - **Save states** show the game as each slot was saved, on the DS and the libretro sides.
-- **CRT and Curved CRT** screen filters for the libretro consoles (Graphics), and **LCD**, a handheld screen's
-  fine grid, for them and the DS.
+- **CRT and Curved CRT** screen filters for the libretro consoles (Picture and sound), and **LCD**, a
+  handheld screen's fine grid, for them and the DS.
 - The libretro sides show the game's box art, and a picture size and shape.
 
 ## GameCube and Wii (Phononenom's beta, #114)
