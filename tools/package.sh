@@ -10,6 +10,7 @@
 #     sce_module/libc.prx             the boilerplate's clean-room runtime
 #     sandbox-elevator.elf            the boilerplate's /data helper, built for PPSA99360
 #     tile-installer.elf              moves the home screen tiles the app made into /data/homebrew
+#     LICENSE, NOTICE.md              Playtendeux's licence and its additional terms
 #     assets/ui/                      the launcher's font (fonts/lexend.sdf), the in-game menus'
 #                                     (fonts/Lexend-*.ttf), sounds and the two sides' tiles
 #     assets/compatibility.json       how games run, the list's alone, until the site's is fetched
@@ -98,6 +99,7 @@ rm -rf "$app"
 mkdir -p "$app/sce_sys" "$app/sce_module" "$app/assets"
 "$tool" self --sign --in "$work/eboot.elf" --out "$app/eboot.bin" --magic 0x1D3D154F
 cp "$boilerplate/runtime/libc.prx" "$app/sce_module/libc.prx"
+cp "$PS5CEMU_ROOT/LICENSE" "$PS5CEMU_ROOT/NOTICE.md" "$app/" # the parts' own are in their folders
 python3 -B "$PS5CEMU_ROOT/tools/render-icons.py" "$work/icons"
 cp "$PS5CEMU_ROOT/sce_sys/icon0.png" "$app/sce_sys/" # tools/render-presentation.py's, committed
 # param.json with the Makefile's VERSION, the one place the release's version is set: 2.1.3d is
