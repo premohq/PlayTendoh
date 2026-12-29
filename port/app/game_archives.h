@@ -184,11 +184,15 @@ namespace ps5archive
 		std::string file;	   // its path there
 		std::string folder;	   // the folder it is in to copy whole (a game as an ExeFS and a RomFS); empty: the file alone
 		bool optional = false; // a game's update or DLC: one no longer there is done without
+		// a folder beside the game, its mods say, rather than a file: file is its path, its name in any case, and
+		// it is copied whole to this name in the game's folder, where the game's program looks for it
+		std::string beside;
 	};
 
 	// Copies a game's files from a network share into the cache, the game's own first when it is there too,
 	// each in a folder of its own in the game's (game: its path, what that folder is named by); a file copied
-	// before, with the size and time it has now, is not copied again, and one the game has no more is removed.
+	// before, with the size and time it has now, is not copied again, and one the game has no more is removed;
+	// a folder beside the game is copied again when a file in it is another.
 	// Where each is then, in copies, in their order (empty: an optional one that is not there). While the
 	// computer does not answer, what was copied before is what there is. progress, the room made and the
 	// failures as Unpack's; run on a thread of the caller's, every time: only it asks the share

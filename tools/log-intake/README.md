@@ -12,10 +12,12 @@ D1 database:
 - `GET /v1/compatibility.json`: one row a game, no install ID, no log. Made every hour by the cron and kept, never
   for a request, so no request makes the intake read every report. It counts networks, not install IDs (which
   the sender makes up): a game's consoles are networks, each counts its newest five sessions of the game, a game's
-  name is the one the most networks gave it, and its common error one two networks or more gave.
-- GitHub Pages bakes the table in every hour (`.github/workflows/pages.yml`), each game named as the owner's list or
+  name is the one the most networks gave it, and its common error one two networks or more gave. A report that came
+  with no log does not count: the app sends its log with every one.
+- GitHub Pages reads the table every hour (`.github/workflows/pages.yml`), each game named as the owner's list or
   the app's databases name it (a Switch 2 game: as the eShop's list does, its title ID and name together)
-  and the others left out (`tools/compat_feed.py`'s `named`). `compatibility.html` reads only that copy.
+  and the others left out (`tools/compat_feed.py`'s `named`), as `status.json`: the app's marks on the player's own
+  games. No page shows it. `well` and `badly`, the networks a game went well on and did not, are what a mark goes by.
 - `GET /v1/reports`: the reports themselves, logs and all, for the owner's and the project's maintainers' triage
   (`tools/triage/fetch_reports.py`), only with the `READ_TOKEN` secret (none set: 404, as if it were not there). Never
   cached. No install ID: each report has a `console`, a hash of it keyed by the token, the same for one console, to
@@ -24,7 +26,7 @@ D1 database:
   most) and `logs=0`.
 - Once a day, reports older than 180 days are deleted.
 - Every hour, the table is made again and the site built from it (the Pages workflow started on `Playtendeux`, the main
-  branch), so the console's `status.json` and the site's table are never more than an hour old. GitHub's own hourly
+  branch), so the console's `status.json` is never more than an hour old. GitHub's own hourly
   schedule in `pages.yml` stays, but GitHub runs it only every few hours.
 
 The app holds no secret: only the intake's address, given at build time. The Worker holds two, if you

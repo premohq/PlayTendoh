@@ -140,8 +140,8 @@ next starts are quick. A Switch 2 game can sit on a black screen for a long time
 
 ### One game crashes or misbehaves {#one-game}
 
-Look the game up on the [compatibility list](../compatibility.html): someone may have found the setting
-that fixes it. If not, report it with its logs ([Getting help](help.md)).
+Look at the game's mark in the Library: **Issues** or **Not playable** is how it runs on other consoles too.
+Either way, report it with its logs ([Getting help](help.md)).
 
 ### Games on a USB drive "cannot be read" {#usb-cannot-be-read}
 

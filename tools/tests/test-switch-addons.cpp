@@ -78,6 +78,16 @@ int main()
 	Check(FilesOf(zelda, placed, 45) == std::vector<std::string>{"/mnt/usb0/Switch/Updates/Zelda v1.2.0.nsp"}, "as many as fit the length");
 	Check(FilesOf(0, placed, 1000).empty() && FilesOf(0x0100777700002000, placed, 1000).empty(), "none for a game with none");
 
+	// a game's own folder: the first one under the folder it is listed from
+	const std::vector<std::string> roots{"/data/playtendeux/roms/switch", "/mnt/usb0/Switch/", "/net/NAS/Games"};
+	Check(RootOf("/mnt/usb0/Switch/Zelda/Zelda.nsp", roots) == "/mnt/usb0/Switch" && RootOf("/mnt/usb0/Switch 2/Zelda.nsp", roots).empty() &&
+			  RootOf("/mnt/usb0/Switch/Zelda/Zelda.nsp", {"/mnt/usb0", "/mnt/usb0/Switch"}) == "/mnt/usb0/Switch",
+		"the folder a game is listed from, a found one too: the closest to it");
+	Check(OwnFolder("/net/NAS/Games/Zelda/Zelda.nsp", roots) == "/net/NAS/Games/Zelda" &&
+			  OwnFolder("/net/NAS/Games/Kart/exefs/main", roots) == "/net/NAS/Games/Kart" && OwnFolder("/net/NAS/Games/Zelda.nsp", roots).empty() &&
+			  OwnFolder("/mnt/usb1/Zelda/Zelda.nsp", roots).empty(),
+		"its own folder there, a dumped folder's too; none for a game directly in it, or in none of them");
+
 	std::cout << (failures ? "FAILED\n" : "OK\n");
 	return failures ? 1 : 0;
 }

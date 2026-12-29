@@ -11,10 +11,11 @@ repos/OWNER/REPO/releases/latest); it goes into index.html, so the page shows th
 at once and still has them when the API turns a reader away. The page asks the API for the latest
 release as it opens (app.js).
 
-With --compat, the report intake's table goes beside compatibility.html (compatibility.json), each game in it
-under a name the list or the databases the app carries have for it and the others left out (tools/compat_feed.py's
-named: a report's name is its sender's to write), and with the owner's statuses (tools/compat-list.json) it makes
-status.json: how each game runs, which the console fetches as the app starts (port/app/compatibility.h).
+The owner's statuses (tools/compat-list.json) and, with --compat, the report intake's table make status.json:
+how each game runs, which the console fetches as the app starts (port/app/compatibility.h) for its marks on the
+player's own games. Each game in it has a name the list or the databases the app carries have for it, and the
+others are left out (tools/compat_feed.py's named: a report's name is its sender's to write). No page shows it,
+and the intake's table itself is not put on the site.
 """
 
 import argparse
@@ -101,15 +102,13 @@ def baked(release):
     return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
-COMPAT_FIELDS = {"side": str, "titleId": str, "name": str, "status": str, "consoles": int, "sessions": int, "ended": int, "failed": int,
-                 "crashed": int, "closed": int, "medianMinutes": (int, type(None)), "firmware": list, "models": list, "apps": list,
-                 "commonError": (str, type(None)), "lastSeen": str}
+COMPAT_FIELDS = {"side": str, "titleId": str, "name": str, "consoles": int, "ended": int, "failed": int, "crashed": int}
 
 
 def compat_table(path, listed):
-    """The intake's table, kept to the fields compatibility.html shows and to the games compat_feed.named can name
-    (listed: tools/compat-list.json's text), and how many were left out: empty when there is none yet."""
-    table = {"schema": 1, "generated": None, "games": []}
+    """The intake's table, kept to the rows that read and to the games compat_feed.named can name (listed:
+    tools/compat-list.json's text), and how many were left out: empty when there is none yet."""
+    table = {"schema": 1, "games": []}
     if not path:
         return table, 0
     try:
@@ -121,8 +120,7 @@ def compat_table(path, listed):
     if not isinstance(given, dict) or given.get("schema") != 1 or not isinstance(given.get("games"), list):
         print("build.py: the compatibility table is not schema 1: left out", file=sys.stderr)
         return table, 0
-    table["generated"] = given.get("generated") if isinstance(given.get("generated"), str) else None
-    games = [{k: game[k] for k in COMPAT_FIELDS} for game in given["games"]
+    games = [{k: game[k] for k in (*COMPAT_FIELDS, "well", "badly") if k in game} for game in given["games"]
              if isinstance(game, dict) and all(isinstance(game.get(k), t) for k, t in COMPAT_FIELDS.items())]
     table["games"], left = compat_feed.named(games, listed)
     return table, left
@@ -132,7 +130,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--release", help="the latest release, as JSON from GitHub's API")
     parser.add_argument("--out", default=os.path.join(REPO_ROOT, "_site"))
-    parser.add_argument("--compat", help="the report intake's table (GET /v1/compatibility.json), for compatibility.html")
+    parser.add_argument("--compat", help="the report intake's table (GET /v1/compatibility.json), for status.json")
     args = parser.parse_args()
 
     release = {}
@@ -176,13 +174,8 @@ def main():
     with open(compat_feed.LIST, encoding="utf-8") as f:
         listed = f.read()
     games, unnamed = compat_table(args.compat, listed)
-    with open(os.path.join(args.out, "compatibility.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(games, f, ensure_ascii=False, separators=(",", ":"))
     # the console's: every game's status, the list's and the reports' (tools/compat_feed.py)
     status = compat_feed.feed(listed, games)
-    # compatibility.html's: the owner's games, whose status wins over the reports' (tools/compat-list.json)
-    with open(os.path.join(args.out, "list.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"schema": 1, "games": compat_feed.from_list(listed)}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(args.out, "status.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(status, f, ensure_ascii=False, separators=(",", ":"))
     print(f"build.py: {args.out}, with {release.get('tag_name') or 'no release'} baked in, {len(games['games'])} games reported "

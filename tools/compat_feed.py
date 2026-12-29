@@ -7,8 +7,8 @@
 From the owner's statuses (tools/compat-list.json: a game the owner played, and how it runs) and, when given, the report
 intake's table (GET /v1/compatibility.json: what players' consoles reported, site/build.py has it). The
 site puts it at premohq.github.io/Playtendeux/status.json every hour; tools/package.sh bundles the list's
-own (no reports) as assets/compatibility.json for a console that never got the site's. The site
-(compatibility.html) is where players see how games run.
+own (no reports) as assets/compatibility.json for a console that never got the site's. Players see it as the
+marks on their own games in the launcher and nowhere else: no page lists it, so a made-up game shows to nobody.
 
     {"schema": 1, "generated": "2026-11-11T05:00:00Z", "games": [
       {"side": "wiiu", "titleId": "00050000101c9500", "name": "...", "status": "playable",
@@ -19,15 +19,17 @@ titleId (16 hex digits), region and the counts only when there are any. The cons
 by side and title ID, else by side and name, compared without case, spaces or punctuation.
 
 A game the owner gave a status keeps it; the reports give it their counts. A game only the
-reports have gets a status from them once two of its sessions said something: one that ended from the
-game's menu went well, one that did not start or crashed did not (closed under it says nothing). Four in
-five went well: playable; none did: broken; else issues.
+reports have gets a status by what consoles say of it (mark), each having one say however many sessions it
+sent: a session that ended from the game's menu went well, one that did not start or crashed did not (closed
+under it says nothing). Playable once it went well on two, and on two for each it did not. Issues, or broken
+when it went well on none, once it went badly on three: a bad mark on a game that runs is what somebody
+making reports up is after, and takes more than one of them.
 
 A report's name is whatever its sender wrote, so a reported game is named only as the project can stand behind
 (named): the list's name for it, else GameTDB's for its side, else, on the libretro sides, its file's name when the
 LaunchBox Games Database has that game (port/app/gametdb, the databases the app carries); on the Switch 2, which GameTDB
 has few of, as the eShop's list (switch-shots) has it: a game's own title ID only when the list has that title, under
-its name. A game none of them knows is left out, here and on the site; its reports stay in the intake's private database.
+its name. A game none of them knows is left out; its reports stay in the intake's private database.
 """
 
 import argparse
@@ -238,6 +240,19 @@ def from_list(text):
     return games
 
 
+def mark(row):
+    """How a game only the reports have runs, by its row in the intake's table, or None while too few consoles have said."""
+    ended = int(row.get("ended") or 0)
+    told = ended + int(row.get("failed") or 0) + int(row.get("crashed") or 0)
+    well, badly = row.get("well"), row.get("badly")
+    if type(well) is int and type(badly) is int:
+        if well >= 2 and well >= badly * 2:
+            return "playable"
+        return None if badly < 3 else "issues" if well else "broken"
+    # a table from an intake that does not say yet, whose consoles may be install IDs one sender made up: no bad mark
+    return "playable" if int(row.get("consoles") or 0) >= 2 and told and ended >= told * 0.8 else None
+
+
 def from_reports(table):
     """The intake's games (site/build.py's compat_table), as the feed has them: a status only when they say enough."""
     games = []
@@ -245,13 +260,10 @@ def from_reports(table):
         if not isinstance(row, dict) or not isinstance(row.get("side"), str) or not isinstance(row.get("titleId"), str):
             continue
         ended = int(row.get("ended") or 0)
-        bad = int(row.get("failed") or 0) + int(row.get("crashed") or 0)
-        told = ended + bad
-        game = {"side": row["side"], "name": str(row.get("name") or ""), "status": None}
+        told = ended + int(row.get("failed") or 0) + int(row.get("crashed") or 0)
+        game = {"side": row["side"], "name": str(row.get("name") or ""), "status": mark(row)}
         if TITLE_ID.fullmatch(row["titleId"]) and row["titleId"] != "0" * 16:
             game["titleId"] = row["titleId"]
-        if told >= 2:
-            game["status"] = "playable" if ended >= told * 0.8 else "broken" if ended == 0 else "issues"
         game.update(consoles=int(row.get("consoles") or 0), sessions=told, ended=ended)
         games.append(game)
     return games
@@ -272,7 +284,8 @@ def merge(listed, reported):
                 mine[field] = mine.get(field, 0) + report[field]
         elif report["status"] and (report.get("titleId") or key(report["name"])):
             out.append(report)
-    out.sort(key=lambda g: (g["side"], key(g["name"])))
+    # of a name's several title IDs, the one most consoles reported first: the console takes the first by a name
+    out.sort(key=lambda g: (g["side"], key(g["name"]), -g.get("consoles", 0)))
     return out
 
 

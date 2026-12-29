@@ -2,6 +2,8 @@
 # compatibility feed gives, from the list and the preview's made-up reports (compat-reports.json). Run
 # it again with PREVIEW_LAYOUT=1 (Orbit), PREVIEW_BOXART3D=1 and PREVIEW_SIDE=switch.
 wait 90
+press circle                  # Everything in one folder: not now
+wait 30
 shot compat-library           # Recently played: a badge on each cover reported, its chip in the panel
 press down down               # the list: its chip at each row's end
 wait 30

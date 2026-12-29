@@ -90,7 +90,8 @@ export function validate(report) {
 			jit: report.jit === true ? 1 : 0,
 			hen: report.hen === true ? 1 : 0,
 			settings: JSON.stringify(settings),
-			log: report.log ? scrub(text(report.log, 16 * 1024)) : null,
+			// empty: the app could not read its log; null: no log came, which the app never sends (index.js's publish)
+			log: typeof report.log === 'string' ? scrub(text(report.log, 16 * 1024) || '') : null,
 			emulator_logs: emulatorLogs(report.logs),
 		},
 	};
@@ -106,11 +107,13 @@ function median(values) {
 export const SESSIONS_A_NETWORK = 5;
 
 // What works: one row a game, from the reports' rows (as the database gives them). It names no install
-// ID and holds no log: it is what GitHub Pages shows (site/compatibility.html), which names a game only as the
-// databases the app carries do (tools/compat_feed.py's named). Install IDs are the sender's to make up, so the table
+// ID and holds no log: the site makes the app's marks from it (status.json: tools/compat_feed.py), for the games the
+// databases the app carries name. Install IDs are the sender's to make up, so the table
 // counts networks (a report's net, index.js's networkTag; a report from before there were any: its install): consoles
 // are networks, each counts its newest SESSIONS_A_NETWORK sessions of a game, a game's name is the one the most
-// networks gave it (the first given of as many), and its common error one two networks or more gave.
+// networks gave it (the first given of as many), and its common error one two networks or more gave. well and badly are
+// how many networks it went well on (half its sessions there or more ended from its menu) and how many it did not: a
+// game's mark goes by those, so one network has one say however much it sends.
 export function compatibility(rows, now) {
 	const games = new Map();
 	for (const row of [...rows].sort((a, b) => b.received - a.received)) {
@@ -120,7 +123,7 @@ export function compatibility(rows, now) {
 		let game = games.get(key);
 		if (!game) {
 			game = { side: row.side, titleId: row.title_id, names: new Map(), networks: new Map(), sessions: 0, ended: 0, failed: 0, crashed: 0, closed: 0,
-				minutes: [], firmware: new Set(), models: new Set(), errors: new Map(), apps: new Set(), lastSeen: 0 };
+				says: new Map(), minutes: [], firmware: new Set(), models: new Set(), errors: new Map(), apps: new Set(), lastSeen: 0 };
 			games.set(key, game);
 		}
 		const told = game.networks.get(network) || 0;
@@ -134,6 +137,12 @@ export function compatibility(rows, now) {
 		if (told >= SESSIONS_A_NETWORK) continue;
 		game.sessions++;
 		game[row.result]++;
+		if (row.result !== 'closed') {
+			const says = game.says.get(network) || { ended: 0, told: 0 };
+			says.told++;
+			if (row.result === 'ended') says.ended++;
+			game.says.set(network, says);
+		}
 		if (row.result === 'ended' && row.seconds != null) game.minutes.push(Math.round(row.seconds / 60));
 		if (row.firmware !== 'unknown') game.firmware.add(row.firmware);
 		if (row.model !== 'unknown') game.models.add(row.model);
@@ -144,16 +153,16 @@ export function compatibility(rows, now) {
 	const most = (map) => [...map.entries()].sort((a, b) => b[1].networks.size - a[1].networks.size || a[1].first - b[1].first)[0];
 	const list = [...games.values()].map((g) => {
 		const named = most(g.names);
-		// as status.json and the site count (tools/compat_feed.py): a session closed under it says nothing of the game,
-		// so of those that ended, failed or crashed, four in five ended or more: works, on however many consoles (the table
-		// says how many); none ended: fails; none said anything: few, as the site says (site/build.py keeps a row only
-		// with a status)
+		// a session closed under it says nothing of the game, so of those that ended, failed or crashed, four in five
+		// ended or more: works, on however many consoles (the table says how many); none ended: fails; none said
+		// anything: few. The app's marks ask for more (tools/compat_feed.py's mark)
 		const told = g.ended + g.failed + g.crashed;
 		const status = told === 0 ? 'few' : g.ended === 0 ? 'fails' : g.ended >= told * 0.8 ? 'works' : 'mixed';
+		const well = [...g.says.values()].filter((says) => says.ended * 2 >= says.told).length;
 		const error = [...g.errors.entries()].sort((a, b) => b[1].size - a[1].size)[0];
 		return {
 			side: g.side, titleId: g.titleId, name: named ? named[0] : '', status, consoles: g.networks.size, sessions: g.sessions,
-			ended: g.ended, failed: g.failed, crashed: g.crashed, closed: g.closed, medianMinutes: median(g.minutes),
+			well, badly: g.says.size - well, ended: g.ended, failed: g.failed, crashed: g.crashed, closed: g.closed, medianMinutes: median(g.minutes),
 			firmware: [...g.firmware].sort(), models: [...g.models].sort(), apps: [...g.apps].sort(),
 			commonError: error && error[1].size >= 2 ? error[0] : null, lastSeen: new Date(g.lastSeen * 1000).toISOString().slice(0, 10),
 		};

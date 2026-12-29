@@ -57,7 +57,7 @@ always chooses. Each system's **Settings > Controls** changes it later.
 When a game ends, Playtendeux can send a short report on how it ran: the game, how it ended and its
 settings, with the PS5's firmware and model. **Nothing is sent while you play**, and a report never has
 your PSN name or ID, your console's serial or addresses, your accounts, folders, saves or game list.
-The reports make the [compatibility list](../compatibility.html) and help fix what fails.
+The reports make the marks on your games (Playable, Issues, Not playable) and help fix what fails.
 **Settings > Accounts and updates > Send reports** turns it on or off later.
 
 ## 6. Finding your games {#finding-games}

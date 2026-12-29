@@ -99,8 +99,8 @@ New sides, each with its own settings, saves and in-game menu:
 
 - Asked once: when a game ends, Playtendeux sends a short report (the game, how it ran, its settings, the
   emulator's own log lines, the PS5's firmware and model, nothing about you). Never while you play.
-- They fill the **compatibility list** on the website, rebuilt every day. **Settings > Online** turns
-  reports off.
+- They make the marks on your games: Playable, Issues or Not playable, made again every hour. Each console has
+  one say, and a bad mark takes three. The website no longer has a list. **Settings > Online** turns reports off.
 
 ## Wii U
 
@@ -120,8 +120,9 @@ New sides, each with its own settings, saves and in-game menu:
 - Leaving a game no longer cuts off its shader cache's write (#105).
 - A save taken from standalone ProsperoEden on the same PS5 (#104).
 - A game that needs newer keys says so, not "Loader status 28" (#108).
-- A game on a network share plays: it is copied to the PS5 the first time it starts, with its update and
-  DLC (#101).
+- A game on a network share plays: it is copied to the PS5 the first time it starts, with its update, DLC,
+  mods and cheats (#101).
+- Mods in a game's own folder apply in every games folder, the ones Playtendeux found by itself too.
 - eShop pictures load even when the console's DNS cannot find the eShop's server.
 
 ## Switch 2

@@ -17,7 +17,7 @@ const json = (body, status = 200, headers = {}) =>
 	new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 
 // How much the intake takes (wrangler.toml's vars, else these): reports from one network a day, and from everyone
-// a day, and bytes of logs a day. Past a day's logs a report is kept without its logs; past a day's reports, or a
+// a day, and bytes of logs a day. Past a day's logs a report is kept with its logs emptied; past a day's reports, or a
 // network's, the app keeps it and sends it another day.
 function limits(env) {
 	return {
@@ -98,7 +98,10 @@ async function take(request, env) {
 		.bind(Math.floor(now / 86400), (row.log || '').length + (row.emulator_logs || '').length)
 		.first();
 	if (day && day.reports > most.reports) return json({ error: 'later' }, 429);
-	if (day && day.bytes > most.logs) row.log = row.emulator_logs = null;
+	if (day && day.bytes > most.logs) {
+		row.log = row.log ? '' : null; // it came with one: it still counts (publish)
+		row.emulator_logs = null;
+	}
 	row.net = net;
 	const columns = Object.keys(row);
 	await env.DB.prepare(`INSERT INTO reports (received, ${columns.join(', ')}) VALUES (?, ${columns.map(() => '?').join(', ')})`)
@@ -110,10 +113,11 @@ async function take(request, env) {
 // characters of the table a row of `published` holds: D1 keeps 2 MB a row at most, and a character is 4 bytes at most
 const PART = 480000;
 
-// The table made from every report and kept (the hourly cron's, and the first request's before there is one)
+// The table made from the reports and kept (the hourly cron's, and the first request's before there is one). The app
+// sends its log with every report, so one that came with none is not the app's and does not count
 export async function publish(env, now = Math.floor(Date.now() / 1000)) {
 	const { results } = await env.DB.prepare(
-		'SELECT received, install, net, app, side, title_id, name, result, error, seconds, firmware, model FROM reports'
+		'SELECT received, install, net, app, side, title_id, name, result, error, seconds, firmware, model FROM reports WHERE log IS NOT NULL'
 	).all();
 	const body = JSON.stringify(compatibility(results, now));
 	const parts = [];

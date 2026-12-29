@@ -32,7 +32,6 @@
   <a href="#install">Install</a> ·
   <a href="#desktop-versions-preview">Desktop (preview)</a> ·
   <a href="docs/GUIDE.md">Guide</a> ·
-  <a href="https://premohq.github.io/Playtendeux/compatibility.html">Compatibility</a> ·
   <a href="#credits">Credits</a> ·
   <a href="#support">Support</a>
 </p>
@@ -95,8 +94,8 @@
   and Super Scope, and tilt for the Game Boy games that read it, each plugged in for the games that use it.
 - **Cheats on every console that has them**, downloaded for one game or the whole library; **Fetch cheats
   automatically** keeps them coming.
-- **How games run, on every game:** a badge from the [compatibility list](https://premohq.github.io/Playtendeux/compatibility.html), fetched as
-  the app starts and made every hour from the list and the players' reports.
+- **How games run, on your games:** a badge (Playable, Issues or Not playable), fetched as the app starts and
+  made every hour from games played through and players' reports.
 - **Reports, if you say yes:** asked once, Playtendeux sends a short report when a game ends (the game, how it
   ran, the settings and the PS5's firmware and model, nothing about you), so what fails gets fixed. Never
   while you play; **Settings > Accounts and updates** turns it off ([what a report holds](docs/REPORTS.md)).
@@ -272,7 +271,7 @@ where it stands.
 
 - [Setup guide](https://premohq.github.io/Playtendeux/guide/): step by step, from a PS5 to playing, with troubleshooting ([its pages](site/guide))
 - [Guide](docs/GUIDE.md): the launcher, each system, controls, saves, mods, the remote touch screen and where files are kept
-- [Firmware and setup](docs/HEN-SETUP.md) · [Mods](docs/GUIDE.md#mods) · [Compatibility](https://premohq.github.io/Playtendeux/compatibility.html)
+- [Firmware and setup](docs/HEN-SETUP.md) · [Mods](docs/GUIDE.md#mods)
 - [Desktop versions](docs/DESKTOP.md): Playtendeux on Linux, Windows and macOS, the plan and where it stands
 - [Switch 2 version](docs/SWITCH2.md): Playtendeux as Switch 2 homebrew, the plan and where it stands
 - [Building from source](docs/BUILDING.md) · [Driver performance](docs/DRIVER-PERFORMANCE.md) · [Roadmap](docs/ROADMAP.md) · [Reports](docs/REPORTS.md)
