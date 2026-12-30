@@ -6,6 +6,7 @@ import argparse
 import ast
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -62,6 +63,10 @@ def check(sources=None, systems=None):
             assert 'ecam_bridge::Init' in main
             if kind == 'porpoise':
                 assert main.index('const char* ecam_destination') < main.index('ps5::memory::finish()')
+                # the game's title, pictures, quotes and look: read by the very name the app writes them by
+                written = re.findall(r'"/([\w-]+-session\.txt)"', (ROOT / 'port/retro/porpoise_settings.cpp').read_text(encoding='utf-8'))
+                read = re.findall(r'"/([\w-]+-session\.txt)"', main)
+                assert len(written) == 1 and read and set(read) == set(written), f'session file: the app writes {written}, Porpoise opens {read}'
             elif kind in ('mupen64plus', 'fceumm'):
                 assert 'sceSystemServiceLoadExec(ecam_bridge::ReturnProgram(), nullptr)' in main
                 assert 'if (!again || (ecam_bridge::request.valid && !ecam_bridge::request.library))' in main
