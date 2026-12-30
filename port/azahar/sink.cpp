@@ -2,7 +2,7 @@
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: Azahar's sound on the PS5's AudioOut (AudioCore::CreatePS5Sink, which the PS5's
 // entry in Azahar's sink list names). As Cemu's PS5AudioAPI: a thread feeds AudioOut 256-frame
-// stereo grains at 48 kHz, and sceAudioOutOutput, blocking until the previous grain plays, paces
+// stereo grains at 48 kHz (platform::audio), each Output blocking until the previous grain plays, paces
 // it.
 //
 // Azahar's sound is the 3DS's rate, 32728 Hz (AudioCore::native_sample_rate), as every sink of
@@ -13,6 +13,7 @@
 
 #include "audio_core/audio_types.h"
 #include "audio_core/sink.h"
+#include "../platform/platform.h"
 #include "../ps5/log.h"
 
 #include <algorithm>
@@ -25,29 +26,12 @@
 #include <thread>
 #include <vector>
 
-extern "C"
-{
-	int sceAudioOutInit(void);
-	int sceAudioOutOpen(int userId, int type, int index, uint32_t length, uint32_t frequency, uint32_t format);
-	int sceAudioOutClose(int handle);
-	int sceAudioOutOutput(int handle, const void* samples);
-	int sceAudioOutSetVolume(int handle, int flags, const int* volumes);
-	void* scePthreadSelf();
-	int scePthreadGetprio(void* thread, int* priority);
-	int scePthreadSetprio(void* thread, int priority);
-}
-
 namespace AudioCore
 {
 	namespace
 	{
-		constexpr int kUserSystem = 0xff; // the port belongs to the system, not to one user
-		constexpr int kPortMain = 0;
-		constexpr uint32_t kGrain = 256; // frames per sceAudioOutOutput
+		constexpr uint32_t kGrain = 256; // frames per platform::audio::Output
 		constexpr uint32_t kRate = 48000;
-		constexpr uint32_t kFormatStereoS16 = 1;
-		constexpr int kVolumeFlagsLeftRight = 3;
-		constexpr int kVolume0dB = 32768;
 		// 3DS frames per AudioOut frame
 		constexpr double kStep = (double)native_sample_rate / kRate;
 		// The output thread's priority (the console's: 256 is the highest, 767 the lowest, threads
@@ -60,15 +44,13 @@ namespace AudioCore
 		public:
 			PS5Sink()
 			{
-				sceAudioOutInit(); // an error when the launcher or Cemu has already: the port says
-				m_port = sceAudioOutOpen(kUserSystem, kPortMain, 0, kGrain, kRate, kFormatStereoS16);
+				m_port = platform::audio::Open(kGrain, kRate);
 				if (m_port < 0)
 				{
 					ps5log::Line("[azahar] AudioOut did not open ({:#x}): no sound", (uint32_t)m_port);
 					return;
 				}
-				const std::array<int, 8> volumes{kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB};
-				sceAudioOutSetVolume(m_port, kVolumeFlagsLeftRight, volumes.data());
+				platform::audio::SetVolume(m_port, 100);
 				m_thread = std::thread(&PS5Sink::Output, this);
 			}
 
@@ -79,8 +61,8 @@ namespace AudioCore
 					m_thread.join();
 				if (m_port >= 0)
 				{
-					sceAudioOutOutput(m_port, nullptr); // wait for the last grain
-					sceAudioOutClose(m_port);
+					platform::audio::Output(m_port, nullptr); // wait for the last grain
+					platform::audio::Close(m_port);
 				}
 			}
 
@@ -98,12 +80,10 @@ namespace AudioCore
 		private:
 			static void RaisePriority()
 			{
-				void* self = scePthreadSelf();
 				int was = 0;
-				scePthreadGetprio(self, &was);
+				const int result = platform::RaiseThread(kAudioPriority, &was);
 				if (was > 0 && was <= kAudioPriority)
 					return;
-				const int result = scePthreadSetprio(self, kAudioPriority);
 				ps5log::Line("[azahar] sound thread priority {} -> {}{}", was, kAudioPriority,
 					result == 0 ? std::string() : fmt::format(" refused ({:#x}): it stays", (uint32_t)result));
 			}
@@ -158,7 +138,7 @@ namespace AudioCore
 				while (!m_quit)
 				{
 					Resample(grain);
-					if (sceAudioOutOutput(m_port, grain.data()) < 0)
+					if (platform::audio::Output(m_port, grain.data()) < 0)
 					{
 						ps5log::Line("[azahar] AudioOut output failed: the sound stops");
 						return;

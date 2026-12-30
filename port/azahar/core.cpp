@@ -26,7 +26,7 @@
 #include "../app/lang.h"
 #include "../app/paths.h"
 #include "../ps5/display.h"
-#include "../ps5/kernel.h"
+#include "../platform/platform.h"
 #include "../ps5/log.h"
 #include "../ps5/notify.h"
 #include "../ps5/pad.h"
@@ -82,13 +82,18 @@
 #include <stdexcept>
 #include <thread>
 
-extern "C" int sceKernelUsleep(unsigned int microseconds);
-
 // What Azahar's vk_platform.cpp asks the PS5 frontend for (patches/azahar).
 PFN_vkGetInstanceProcAddr AzaharPS5_GetInstanceProcAddr()
 {
 	return ps5vk::GetInstanceProcAddr();
 }
+
+#ifdef PLAYTENDEUX_DESKTOP
+std::vector<const char*> AzaharPS5_SurfaceExtensions()
+{
+	return ps5vk::SurfaceExtensions();
+}
+#endif
 
 VkSurfaceKHR AzaharPS5_CreateSurface(VkInstance instance)
 {
@@ -117,7 +122,26 @@ namespace ps5azahar
 
 			void UpdateLayout()
 			{
-				UpdateCurrentFramebufferLayout(ps5display::kWidth, ps5display::kHeight);
+				uint32_t width = 0, height = 0;
+				platform::WindowSize(width, height);
+				if (!width || !height)
+					return; // a window that is minimized: as it was
+				UpdateCurrentFramebufferLayout(width, height);
+				m_width = width;
+				m_height = height;
+				const auto& layout = GetFramebufferLayout();
+				const auto& screen = layout.bottom_screen;
+				platform::TouchScreenAt(screen.left, screen.top, layout.bottom_screen_enabled ? screen.GetWidth() : 0, screen.GetHeight(),
+					layout.is_rotated ? (layout.is_flipped ? 2 : 0) : (layout.is_flipped ? 1 : 3)); // as EmuWindow::TouchPressed turns a point back
+			}
+
+			// A window that has another size since: the screens laid out in it again
+			void FollowSize()
+			{
+				uint32_t width = 0, height = 0;
+				platform::WindowSize(width, height);
+				if (width && height && (width != m_width || height != m_height))
+					UpdateLayout();
 			}
 
 			void PollEvents() override {}
@@ -142,6 +166,9 @@ namespace ps5azahar
 				cursor.projected_y = y * screen.GetHeight();
 				return cursor;
 			}
+
+		private:
+			uint32_t m_width = 0, m_height = 0; // what the layout was made for
 		};
 
 		// A game asking for text (a name, a password): the port's keyboard (app/ingame3ds.h), where
@@ -225,7 +252,7 @@ namespace ps5azahar
 		bool s_safe = false;				   // it starts with none of its mods, texture packs and cheats (SetSafe)
 		std::atomic<bool> s_quitAfterState{false}; // quit once the state saved for it is made
 		bool s_artic = false;					   // the game is Artic Base's, the 3DS's own: no state to resume from
-		std::atomic<uint64_t> s_stateAskedAt{0}; // sceKernelGetProcessTime
+		std::atomic<uint64_t> s_stateAskedAt{0}; // platform::Microseconds
 
 		// The menu's save state slots: when each was saved, as Azahar lists them
 		void ShowStateSlots()
@@ -458,8 +485,10 @@ namespace ps5azahar
 			// off by default, as desktop Azahar: on, a draw waits for no shader, and one whose shader is
 			// not built yet is skipped (Settings > Graphics)
 			values.async_shader_compilation = settings.asyncShaders;
+#ifndef PLAYTENDEUX_DESKTOP
 			// the statistics' and frame limiter's clock, read for every SVC (Azahar patch 0023)
 			Core::g_ps5TscClock = settings.tscClock;
+#endif
 			values.async_presentation = true;
 			values.use_vsync = true;
 			// frame generation (port/cemu/FrameGenPS5.h): the side's setting, or the game's own
@@ -699,7 +728,7 @@ namespace ps5azahar
 				*closed = true;
 			}).detach();
 			for (int waited = 0; waited < 150 && !*closed; waited++)
-				sceKernelUsleep(100000);
+				platform::Sleep(100000);
 			const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
 			if (*closed)
 				ps5log::Line("[azahar] closed after the failed load in {} ms", ms);
@@ -722,13 +751,14 @@ namespace ps5azahar
 		// starts; the cache's own workers make shaders and pipelines, never a frame.
 		void LoadShaders(Core::System& system)
 		{
-			const uint64_t from = sceKernelGetProcessTime();
+			const uint64_t from = platform::Microseconds();
 			uint64_t presented = 0;
 			auto present = [&](bool always) {
-				const uint64_t now = sceKernelGetProcessTime();
+				const uint64_t now = platform::Microseconds();
 				if (!always && now - presented < 33000)
 					return;
 				presented = now;
+				platform::Turn();
 				system.GPU().Renderer().SwapBuffers();
 			};
 			using Step = ps5ingame3ds::LoadingStep;
@@ -747,7 +777,7 @@ namespace ps5azahar
 			ps5ingame3ds::SetLoading(Step::Starting);
 			present(true);
 			ps5ingame3ds::EndLoading();
-			ps5log::Line("[azahar] the shader cache loaded in {:.1f} s", (sceKernelGetProcessTime() - from) / 1e6);
+			ps5log::Line("[azahar] the shader cache loaded in {:.1f} s", (platform::Microseconds() - from) / 1e6);
 		}
 
 		void Emulate()
@@ -767,7 +797,7 @@ namespace ps5azahar
 				if (!request && ps5ingame3ds::MenuOpen())
 				{
 					system.GPU().Renderer().SwapBuffers();
-					sceKernelUsleep(16000);
+					platform::Sleep(16000);
 					continue;
 				}
 				bool stateNow = false, undoNow = false;
@@ -788,7 +818,7 @@ namespace ps5azahar
 						stateNow = true;
 					}
 				}
-				else if (request && sceKernelGetProcessTime() - s_stateAskedAt > 5000000)
+				else if (request && platform::Microseconds() - s_stateAskedAt > 5000000)
 				{
 					s_stateRequest = 0;
 					s_undoSaved = false;
@@ -1034,15 +1064,17 @@ namespace ps5azahar
 		{
 			// the state its last quit saved, loaded as soon as the game's first steps let it
 			ps5log::Line("[azahar] resuming where it was left");
-			s_stateAskedAt = sceKernelGetProcessTime();
+			s_stateAskedAt = platform::Microseconds();
 			s_stateRequest = -kResumeSlot;
 		}
 		Core::System& system = Core::System::GetInstance();
-		uint64_t polls = 0, quitAskedAt = 0; // quitAskedAt: when the quit asked for its state (sceKernelGetProcessTime)
+		uint64_t polls = 0, quitAskedAt = 0; // quitAskedAt: when the quit asked for its state (platform::Microseconds)
+		bool closed = false;
 		ps5emu::LogMemory();
 		while (s_running && !s_stop)
 		{
-			sceKernelUsleep(4000);
+			const bool closing = !platform::Wait(4000) && !std::exchange(closed, true); // a window that is closed ends the game
+			s_window->FollowSize();
 			input::Update(*s_window, ps5ingame3ds::MenuOpen() || ps5ingame3ds::KeyboardOpen()); // the game sees no buttons while either is up
 			PublishScreens(); // the layout may have changed (the menu, a shortcut)
 			if (++polls % 500 == 0)
@@ -1121,21 +1153,21 @@ namespace ps5azahar
 			int slot = 0;
 			if (ps5ingame3ds::TakeStateRequest(load, slot))
 			{
-				s_stateAskedAt = sceKernelGetProcessTime();
+				s_stateAskedAt = platform::Microseconds();
 				s_stateRequest = load ? -slot : slot;
 			}
 			else if (ps5ingame3ds::TakeUndoRequest())
 			{
-				s_stateAskedAt = sceKernelGetProcessTime();
+				s_stateAskedAt = platform::Microseconds();
 				s_stateRequest = kUndoRequest;
 			}
 			// a state for the quit that does not come (the emulation stuck): the quit without it
-			if (quitAskedAt && sceKernelGetProcessTime() - quitAskedAt > 8000000 && !s_stop)
+			if (quitAskedAt && platform::Microseconds() - quitAskedAt > 8000000 && !s_stop)
 			{
 				ps5log::Line("[azahar] no state for the quit after 8 s: quitting without it");
 				s_stop = true;
 			}
-			if (ps5ingame3ds::TakeLibraryRequest())
+			if (closing || ps5ingame3ds::TakeLibraryRequest())
 			{
 				// a state to go on from first (Resume where you left off), then the quit; not for Artic Base,
 				// whose game is the 3DS's
@@ -1143,8 +1175,8 @@ namespace ps5azahar
 				if (!s_artic && !s_quitAfterState)
 				{
 					s_quitAfterState = true;
-					quitAskedAt = sceKernelGetProcessTime();
-					s_stateAskedAt = sceKernelGetProcessTime();
+					quitAskedAt = platform::Microseconds();
+					s_stateAskedAt = platform::Microseconds();
 					s_stateRequest = kResumeSlot;
 				}
 				else
@@ -1166,7 +1198,7 @@ namespace ps5azahar
 		std::thread([] {
 			for (int waited = 0; waited < 150 && !s_shutDown; waited++)
 			{
-				sceKernelUsleep(100000);
+				platform::Sleep(100000);
 				if (waited == 49 && !s_shutDown)
 					ps5log::Line("[azahar] still shutting down after 5 s");
 			}

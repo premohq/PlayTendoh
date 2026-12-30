@@ -1,0 +1,447 @@
+PlayTendeux for PC: what its build of azahar needs beside the PS5's patches, and of its own.
+Written by tools/pc-emulators.py export azahar; under the licence of the files it changes.
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4e5bec9ca6d15ae1960c501c15eb83533e8c5ff5..16cc26d015ba1f09a979a37d8830e2ba9f6c9673 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -3,6 +3,11 @@ include_directories(.)
+ 
+ include(GenerateSettingKeys)
+ 
++# PlayTendeux for PC takes what its PS5 app changes of the renderer's, the sound's and the window's
++if (AZAHAR_EXTERNAL_FRONTEND AND NOT CMAKE_CXX_COMPILER_TARGET MATCHES "ps5")
++    add_definitions(-DAZAHAR_PLAYTENDEUX)
++endif()
++
+ # CMake seems to only define _DEBUG on Windows
+ set_property(DIRECTORY APPEND PROPERTY
+     COMPILE_DEFINITIONS $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
+diff --git a/src/audio_core/sink_details.cpp b/src/audio_core/sink_details.cpp
+index a86477cebe0e075f62d9c4e7fee32ced182be622..f5d6714f0b12760b4fd6a10d524586cee3cc29f8 100644
+--- a/src/audio_core/sink_details.cpp
++++ b/src/audio_core/sink_details.cpp
+@@ -23,7 +23,7 @@
+ #include "common/logging/log.h"
+ 
+ namespace AudioCore {
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ // The PS5's AudioOut, from the PS5 frontend (PS5CEMU-HAR's port/azahar).
+ std::unique_ptr<Sink> CreatePS5Sink(std::string_view device_id);
+ #endif
+@@ -31,7 +31,7 @@ std::unique_ptr<Sink> CreatePS5Sink(std::string_view device_id);
+ namespace {
+ // sink_details is ordered in terms of desirability, with the best choice at the top.
+ constexpr std::array sink_details = {
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     SinkDetails{SinkType::PS5, "AudioOut", &CreatePS5Sink,
+                 [] { return std::vector<std::string>{"AudioOut"}; }},
+ #endif
+diff --git a/src/audio_core/sink_details.h b/src/audio_core/sink_details.h
+index bb473c6dfa946b9627998e38cd287376f901b303..8c65d0c8c8835ffdc46251da7f10796685e9129a 100644
+--- a/src/audio_core/sink_details.h
++++ b/src/audio_core/sink_details.h
+@@ -23,7 +23,7 @@ enum class SinkType : u32 {
+ #ifdef HAVE_LIBRETRO
+     LibRetro = 5,
+ #endif
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     PS5 = 6,
+ #endif
+ };
+diff --git a/src/core/frontend/emu_window.cpp b/src/core/frontend/emu_window.cpp
+index bef7715e0081fff56f4cea754acb46a6d83e68dc..9f85384f1ccc2dddc1bb39b72cbf3d81c84e06de 100644
+--- a/src/core/frontend/emu_window.cpp
++++ b/src/core/frontend/emu_window.cpp
+@@ -159,7 +159,7 @@ bool EmuWindow::TouchPressed(unsigned framebuffer_x, unsigned framebuffer_y) {
+     return true;
+ }
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ void EmuWindow::TouchNormalized(float x, float y) {
+     std::scoped_lock guard{touch_state->mutex};
+     touch_state->touch_x = std::clamp(x, 0.0f, 1.0f);
+diff --git a/src/core/frontend/emu_window.h b/src/core/frontend/emu_window.h
+index d7ffc6ec7000b779aa8e688a7b9a643867a7ed71..9d9a22d83d95b9665722cf0ba3f79189a6c3e149 100644
+--- a/src/core/frontend/emu_window.h
++++ b/src/core/frontend/emu_window.h
+@@ -203,7 +203,7 @@ public:
+     /// Signal that a touch released event has occurred (e.g. mouse click released)
+     void TouchReleased();
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     /// Touch the native bottom screen independently of the TV layout.
+     void TouchNormalized(float x, float y);
+ #endif
+diff --git a/src/core/hle/service/http/http_c.cpp b/src/core/hle/service/http/http_c.cpp
+index 56e26512c457ac857c2fd13dfda07a07f78598f1..4bdeb8d899c6945863521bd56c41cffbebaabe62 100644
+--- a/src/core/hle/service/http/http_c.cpp
++++ b/src/core/hle/service/http/http_c.cpp
+@@ -583,7 +583,7 @@ void Context::MakeRequestSSL(httplib::Request& request, const Common::URLInfo& u
+     }
+ 
+     std::unique_ptr<httplib::SSLClient> client;
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     // The port links OpenSSL 3 (USE_SYSTEM_OPENSSL), not the LibreSSL Azahar bundles: its default
+     // security level can refuse an older client certificate, which leaves the client with no
+     // context and every request failing before it connects. The certificate is set after the
+diff --git a/src/core/savestate.cpp b/src/core/savestate.cpp
+index f7ab1f888658f39adf033c24acb7d4787acd8016..c01e0b46fea24b0f5e274299a6d7c63c256f9d06 100644
+--- a/src/core/savestate.cpp
++++ b/src/core/savestate.cpp
+@@ -38,7 +38,7 @@ static_assert(sizeof(CSTHeader) == 256, "CSTHeader should be 256 bytes");
+ 
+ constexpr std::array<u8, 4> header_magic_bytes{{'C', 'S', 'T', 0x1B}};
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ /// PS5CEMU-HAR: every build of the port is untagged (version "0") with a revision of its own, and a
+ /// state saved to a slot left build_version empty, so the check below refused every state made by an
+ /// earlier build. What a state holds is Azahar's own (the same tree under every build so far); the
+@@ -98,7 +98,7 @@ static bool ValidateSaveState(const CSTHeader& header, SaveStateInfo& info, u64
+         info.build_name = build_name;
+         info.build_version = build_version;
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+         info.status = Ps5StateFormat(revision, build_name, build_version) == ps5_state_format
+                           ? SaveStateInfo::ValidationStatus::RevisionMismatch
+                           : SaveStateInfo::ValidationStatus::BuildMismatch;
+@@ -216,7 +216,7 @@ void System::SaveState(u32 slot) const {
+     std::memset(header.build_name.data(), 0, sizeof(header.build_name));
+     std::memcpy(header.build_name.data(), build_fullname.c_str(),
+                 std::min(build_fullname.length(), sizeof(header.build_name) - 1));
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     std::memcpy(header.build_version.data(), ps5_state_format, sizeof(ps5_state_format));
+ #endif
+ 
+diff --git a/src/network/artic_base/artic_base_client.cpp b/src/network/artic_base/artic_base_client.cpp
+index 502fe455a6a567f2b1dc20bf3a9601f6cfdb587d..ddf4e915f2442ecea9ffc022b764ff03f21e7643 100644
+--- a/src/network/artic_base/artic_base_client.cpp
++++ b/src/network/artic_base/artic_base_client.cpp
+@@ -48,7 +48,7 @@ namespace Network::ArticBase {
+ 
+ using namespace std::chrono_literals;
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ std::atomic<bool> Client::last_server_answered{false};
+ #endif
+ 
+@@ -301,7 +301,7 @@ bool Client::Connect() {
+ 
+     auto version = SendSimpleRequest("VERSION");
+     if (version.has_value()) {
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+         last_server_answered = true;
+ #endif
+         int version_value = str_to_int(*version);
+diff --git a/src/network/artic_base/artic_base_client.h b/src/network/artic_base/artic_base_client.h
+index 9618f2d13e58a01c8e5cde5520a5ecca46daa2ed..53c1aa4bc7d362ef395c352bb463b6226475ffec 100644
+--- a/src/network/artic_base/artic_base_client.h
++++ b/src/network/artic_base/artic_base_client.h
+@@ -117,7 +117,7 @@ public:
+ 
+     Client(const std::string& _address, u16 _port) : address(_address), port(_port) {
+         SocketManager::EnableSockets();
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+         last_server_answered = false;
+ #endif
+     }
+@@ -126,7 +126,7 @@ public:
+     bool Connect();
+     bool connected = false;
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     // PS5: whether the last client made has had an answer from its server (the server's version),
+     // for the frontend to tell a 3DS that never answered from one that stopped part-way
+     static bool LastServerAnswered() {
+@@ -180,7 +180,7 @@ public:
+ 
+ private:
+     static constexpr const int SERVER_VERSION = 2;
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     static std::atomic<bool> last_server_answered;
+ #endif
+ 
+diff --git a/src/video_core/renderer_vulkan/renderer_vulkan.cpp b/src/video_core/renderer_vulkan/renderer_vulkan.cpp
+index 7608da7107766a32d3560436456d8496ed1217f4..d11dd7d5bf44915dbf6cd704500552e3cf9591d7 100644
+--- a/src/video_core/renderer_vulkan/renderer_vulkan.cpp
++++ b/src/video_core/renderer_vulkan/renderer_vulkan.cpp
+@@ -35,7 +35,7 @@
+ 
+ MICROPROFILE_DEFINE(Vulkan_RenderFrame, "Vulkan", "Render Frame", MP_RGB(128, 128, 64));
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ // The remote touch screen (PS5CEMU-HAR's port/stream): whether a browser wants the bottom screen now,
+ // and the picture, as RGB rows
+ bool AzaharPS5_StreamWantFrame();
+@@ -137,7 +137,7 @@ RendererVulkan::RendererVulkan(Core::System& system, Pica::PicaCore& pica_,
+                                          update_queue,
+                                          main_present_window.ImageCount()},
+       present_heap{instance, scheduler.GetMasterSemaphore(), PRESENT_BINDINGS, 32} {
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     static std::atomic<u64> generations{0};
+     overlay_generation = ++generations;
+ #endif
+@@ -200,7 +200,7 @@ void RendererVulkan::PrepareRendertarget() {
+     }
+ }
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ namespace {
+ std::atomic<FrontendOverlay> frontend_overlay{nullptr};
+ } // Anonymous namespace
+@@ -244,7 +244,7 @@ void RendererVulkan::PrepareDraw(Frame* frame, const Layout::FramebufferLayout&
+     scheduler.Record([this, layout, frame, present_set,
+                       renderpass = main_present_window.Renderpass(),
+                       index = current_pipeline
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+                       , capture = stream_capture
+ #endif
+                       ](vk::CommandBuffer cmdbuf) {
+@@ -279,7 +279,7 @@ void RendererVulkan::PrepareDraw(Frame* frame, const Layout::FramebufferLayout&
+             .pClearValues = &clear,
+         };
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+         if (!capture)
+             DrawFrontendOverlay(cmdbuf, renderpass, frame->width, frame->height, false);
+ #endif
+@@ -291,7 +291,7 @@ void RendererVulkan::PrepareDraw(Frame* frame, const Layout::FramebufferLayout&
+ 
+ void RendererVulkan::RenderToWindow(PresentWindow& window, const Layout::FramebufferLayout& layout,
+                                     bool flipped) {
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     // PS5: fast forward, or a speed limit over 100%, on a display whose only present mode is FIFO
+     // (where Azahar takes mailbox, vk_swapchain.cpp): a frame for the TV that would wait for one the
+     // display has not let go of yet is not drawn, so the game runs past the refresh rate, not at it
+@@ -1110,7 +1110,7 @@ void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout&
+         clear_color.float32[2] = Settings::values.bg_blue.GetValue();
+     }
+     if (
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+         !stream_capture &&
+ #endif
+         settings.shader_update_requested.exchange(false)) {
+@@ -1153,12 +1153,12 @@ void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout&
+         }
+     }
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     if (!stream_capture)
+ #endif
+         DrawCursor(layout);
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     scheduler.Record([this, renderpass = main_present_window.Renderpass(), width = frame->width,
+                       height = frame->height, capture = stream_capture](vk::CommandBuffer cmdbuf) {
+         if (!capture)
+@@ -1253,7 +1253,7 @@ void RendererVulkan::SwapBuffers() {
+     const Layout::FramebufferLayout& layout = render_window.GetFramebufferLayout();
+     PrepareRendertarget();
+     RenderScreenshot();
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     // the remote touch screen: the bottom screen at its own size, whether or not the TV shows it, at
+     // most 30 times a second while a browser shows it (while none does, a call that reads a flag)
+     if (AzaharPS5_StreamWantFrame()) {
+@@ -1320,7 +1320,7 @@ void RendererVulkan::RenderScreenshotWithStagingCopy(bool stream) {
+     const vk::Device device = instance.GetDevice();
+ 
+     Layout::FramebufferLayout layout{settings.screenshot_framebuffer_layout};
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     if (stream) {
+         // the bottom screen alone, at its own 320 x 240, whether or not the TV's layout shows it
+         layout = {};
+@@ -1448,7 +1448,7 @@ void RendererVulkan::RenderScreenshotWithStagingCopy(bool stream) {
+ 
+     // Make non-coherent host memory visible after the GPU has finished writing.
+     vmaInvalidateAllocation(instance.GetAllocator(), allocation, 0, VK_WHOLE_SIZE);
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     if (stream) {
+         const auto* pixels = static_cast<const u8*>(alloc_info.pMappedData);
+         const bool rgba = main_present_window.GetSurfaceFormat() == vk::Format::eR8G8B8A8Unorm;
+diff --git a/src/video_core/renderer_vulkan/renderer_vulkan.h b/src/video_core/renderer_vulkan/renderer_vulkan.h
+index de7060bd8f2f4263e71e362aa0dd81cb7ad68436..20e91eb0879eaa50f40eeb080bfa10b21c791a4d 100644
+--- a/src/video_core/renderer_vulkan/renderer_vulkan.h
++++ b/src/video_core/renderer_vulkan/renderer_vulkan.h
+@@ -101,7 +101,7 @@ private:
+                         bool flipped);
+ 
+     void DrawScreens(Frame* frame, const Layout::FramebufferLayout& layout, bool flipped);
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     void DrawFrontendOverlay(vk::CommandBuffer cmdbuf, vk::RenderPass renderpass, u32 width,
+                              u32 height, bool inside_render_pass);
+     /// This renderer's number among those the process made (FrontendOverlayTarget::generation)
+@@ -160,7 +160,7 @@ private:
+     bool isSecondaryWindow;
+     bool secondaryWindowEnabled;
+     bool screenRendered;
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     bool stream_capture = false;
+ #endif
+ };
+diff --git a/src/video_core/renderer_vulkan/vk_frontend_overlay.h b/src/video_core/renderer_vulkan/vk_frontend_overlay.h
+index eca692a933e7404fb5164cadaa525dea4b25fc5c..7233a99e2f4bc970d75f3018e4f7970b14db641e 100644
+--- a/src/video_core/renderer_vulkan/vk_frontend_overlay.h
++++ b/src/video_core/renderer_vulkan/vk_frontend_overlay.h
+@@ -4,7 +4,7 @@
+ 
+ #pragma once
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ 
+ #include "common/common_types.h"
+ #include "video_core/renderer_vulkan/vk_common.h"
+diff --git a/src/video_core/renderer_vulkan/vk_platform.cpp b/src/video_core/renderer_vulkan/vk_platform.cpp
+index 0998a943638f0b9777810f4f593d0f9a8f20e21d..56ecc96f0e0c7503347f70649719dbc86a4bdaa1 100644
+--- a/src/video_core/renderer_vulkan/vk_platform.cpp
++++ b/src/video_core/renderer_vulkan/vk_platform.cpp
+@@ -27,11 +27,15 @@
+ #include "core/frontend/emu_window.h"
+ #include "video_core/renderer_vulkan/vk_platform.h"
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ // The PS5 frontend's: the driver (RADV) is linked into the title, so its vkGetInstanceProcAddr
+ // stands in for a loader, and the screen is a VK_KHR_display surface on VideoOut.
+ PFN_vkGetInstanceProcAddr AzaharPS5_GetInstanceProcAddr();
+ VkSurfaceKHR AzaharPS5_CreateSurface(VkInstance instance);
++#ifndef __PROSPERO__
++// PlayTendeux for PC: its window's, which its window library made
++std::vector<const char*> AzaharPS5_SurfaceExtensions();
++#endif
+ #endif
+ 
+ namespace Vulkan {
+@@ -114,8 +118,8 @@ std::shared_ptr<Common::DynamicLibrary> OpenLibrary(
+     }
+ #endif
+     auto library = std::make_shared<Common::DynamicLibrary>();
+-#if defined(__PROSPERO__)
+-    // nothing to load: CreateInstance takes the linked driver's entry point
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
++    // nothing to load: CreateInstance takes the frontend's entry point
+ #elif defined(__APPLE__)
+     const std::string filename = Common::DynamicLibrary::GetLibraryName("vulkan");
+     if (!library->Load(filename)) {
+@@ -207,7 +211,7 @@ vk::SurfaceKHR CreateSurface(vk::Instance instance, const Frontend::EmuWindow& e
+         }
+     }
+ #endif
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     if (window_info.type == Frontend::WindowSystemType::PS5) {
+         surface = vk::SurfaceKHR{AzaharPS5_CreateSurface(static_cast<VkInstance>(instance))};
+     }
+@@ -242,6 +246,14 @@ std::vector<const char*> GetInstanceExtensions(Frontend::WindowSystemType window
+     switch (window_type) {
+     case Frontend::WindowSystemType::Headless:
+         break;
++#ifdef AZAHAR_PLAYTENDEUX
++    case Frontend::WindowSystemType::PS5:
++        extensions = AzaharPS5_SurfaceExtensions();
++        std::erase_if(extensions, [](const char* extension) {
++            return std::strcmp(extension, VK_KHR_SURFACE_EXTENSION_NAME) == 0; // below
++        });
++        break;
++#endif
+ #if defined(VK_USE_PLATFORM_WIN32_KHR)
+     case Frontend::WindowSystemType::Windows:
+         extensions.push_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
+@@ -308,7 +320,7 @@ vk::InstanceCreateFlags GetInstanceFlags() {
+ vk::UniqueInstance CreateInstance(const Common::DynamicLibrary& library,
+                                   Frontend::WindowSystemType window_type, bool enable_validation,
+                                   bool dump_command_buffers) {
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     const auto vkGetInstanceProcAddr = AzaharPS5_GetInstanceProcAddr();
+ #else
+     if (!library.IsLoaded()) {
+diff --git a/src/video_core/renderer_vulkan/vk_present_window.cpp b/src/video_core/renderer_vulkan/vk_present_window.cpp
+index c63735f25b1642c63fc24ed3c107e4cb12f53ec1..ec82f6a417e4557e167698f0ccb5615bdba13602 100644
+--- a/src/video_core/renderer_vulkan/vk_present_window.cpp
++++ b/src/video_core/renderer_vulkan/vk_present_window.cpp
+@@ -252,7 +252,7 @@ void PresentWindow::RecreateFrame(Frame* frame, u32 width, u32 height) {
+     frame->height = height;
+ }
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ bool PresentWindow::FrameFree() {
+     std::scoped_lock lock{free_mutex};
+     return !free_queue.empty();
+diff --git a/src/video_core/renderer_vulkan/vk_present_window.h b/src/video_core/renderer_vulkan/vk_present_window.h
+index 310c6052534f6e9e8302eea51afabf16fbcde791..37fa2b2069105b7a08b253d3dc70f7e39c746b33 100644
+--- a/src/video_core/renderer_vulkan/vk_present_window.h
++++ b/src/video_core/renderer_vulkan/vk_present_window.h
+@@ -49,7 +49,7 @@ public:
+     /// Returns the last used render frame.
+     Frame* GetRenderFrame();
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+     /// PS5: whether a frame is free to draw into now, without waiting for the display
+     bool FrameFree();
+ #endif
+diff --git a/src/video_core/shader/generator/glsl_shader_gen.cpp b/src/video_core/shader/generator/glsl_shader_gen.cpp
+index 3df6db06ac7624bc46719b25e743cad90d98384d..cc255eada44ef4d9b4e9f29388ea917ac74eb82e 100644
+--- a/src/video_core/shader/generator/glsl_shader_gen.cpp
++++ b/src/video_core/shader/generator/glsl_shader_gen.cpp
+@@ -14,7 +14,7 @@ using VSOutputAttributes = Pica::RasterizerRegs::VSOutputAttributes;
+ 
+ namespace Pica::Shader::Generator::GLSL {
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ bool g_ps5InvariantPosition = false;
+ #endif
+ 
+@@ -81,7 +81,7 @@ static std::string GetVertexInterfaceDeclaration(bool is_output, bool use_clip_p
+         // too much variance and cause visual artifacting in games like Pokemon.
+ #ifdef __APPLE__
+         out += "    invariant vec4 gl_Position;\n";
+-#elif defined(__PROSPERO__)
++#elif defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+         // PS5: when the port asks. Pokemon X shows moving black stipples on its outlined models
+         // on the console's RADV, the artifact this fixes on Apple: where two passes compute the
+         // same position slightly differently, parts of a face fail the depth test
+diff --git a/src/video_core/shader/generator/glsl_shader_gen.h b/src/video_core/shader/generator/glsl_shader_gen.h
+index 1d73a7e25b4fe742852c09a1e38934189c851852..3608acd32dec2140ce9c6f98a94333396ba00f37 100644
+--- a/src/video_core/shader/generator/glsl_shader_gen.h
++++ b/src/video_core/shader/generator/glsl_shader_gen.h
+@@ -34,7 +34,7 @@ struct ExtraFixedGSConfig;
+ 
+ namespace Pica::Shader::Generator::GLSL {
+ 
+-#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(AZAHAR_PLAYTENDEUX)
+ /// PS5: gl_Position invariant in every vertex and geometry shader, as on Apple GPUs. Set by the
+ /// port before the renderer starts; off by default, as on other platforms.
+ extern bool g_ps5InvariantPosition;
