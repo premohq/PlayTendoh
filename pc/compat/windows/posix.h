@@ -73,11 +73,13 @@ namespace pcposix
 {
 	int Rename(const char* from, const char* to); // over a file that is there, as POSIX's
 	int Sync(int file);						  // written out to the disk
+	long long Read(int file, void* data, size_t size, long long at); // where the file is read next left alone
 }
 
 inline int mkdir(const char* path, int) { return ::_mkdir(path); }
 inline int lstat(const char* path, struct ::stat* info) { return ::stat(path, info); }
 inline int fsync(int file) { return pcposix::Sync(file); }
+inline long long pread(int file, void* data, size_t size, long long at) { return pcposix::Read(file, data, size, at); }
 inline void sync() {}
 inline int setenv(const char* name, const char* value, int replace)
 {

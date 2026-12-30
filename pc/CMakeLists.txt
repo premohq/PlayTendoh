@@ -64,6 +64,35 @@ else()
 	add_library(turbojpeg ALIAS PkgConfig::TURBOJPEG)
 endif()
 
+# downloads and RetroAchievements; games in archives; box art's pictures
+find_package(CURL REQUIRED)
+find_package(LibArchive REQUIRED)
+find_package(PNG REQUIRED)
+# libzip as pinned and no more of it than the app reads: .zip files, neither encrypted nor packed another way
+foreach(part COMMONCRYPTO GNUTLS MBEDTLS OPENSSL WINDOWS_CRYPTO BZIP2 LZMA ZSTD FDOPEN)
+	set(ENABLE_${part} OFF CACHE BOOL "" FORCE)
+endforeach()
+foreach(part BUILD_TOOLS BUILD_REGRESS BUILD_OSSFUZZ BUILD_EXAMPLES BUILD_DOC LIBZIP_DO_INSTALL BUILD_SHARED_LIBS)
+	set(${part} OFF CACHE BOOL "" FORCE)
+endforeach()
+add_subdirectory(${PLAYTENDEUX_DEPS}/libzip-1.11.4 libzip EXCLUDE_FROM_ALL)
+
+# RetroAchievements' client, as the console's app builds it (port/CMakeLists.txt)
+set(RCHEEVOS ${PLAYTENDEUX_DEPS}/rcheevos)
+file(GLOB rcheevos_sources ${RCHEEVOS}/src/rcheevos/*.c ${RCHEEVOS}/src/rapi/*.c)
+add_library(rcheevos STATIC EXCLUDE_FROM_ALL ${rcheevos_sources} ${RCHEEVOS}/src/rc_client.c ${RCHEEVOS}/src/rc_compat.c ${RCHEEVOS}/src/rc_util.c
+	${RCHEEVOS}/src/rc_version.c ${RCHEEVOS}/src/rc_libretro.c ${RCHEEVOS}/src/rhash/hash.c ${RCHEEVOS}/src/rhash/hash_rom.c ${RCHEEVOS}/src/rhash/md5.c)
+target_include_directories(rcheevos SYSTEM PUBLIC ${RCHEEVOS}/include ${RCHEEVOS}/src)
+target_include_directories(rcheevos PRIVATE ${PLAYTENDEUX_DEPS}/libretro/libretro-common/include)
+target_compile_definitions(rcheevos PUBLIC RC_CLIENT_SUPPORTS_HASH PRIVATE RC_DISABLE_LUA RC_HASH_NO_DISC RC_HASH_NO_ENCRYPTED RC_HASH_NO_ZIP)
+target_compile_options(rcheevos PRIVATE -w)
+
+# Dear ImGui, the in-game menu's drawing (its Vulkan backend: src/menu_vulkan.cpp)
+set(IMGUI ${PLAYTENDEUX_DEPS}/imgui)
+add_library(imgui STATIC EXCLUDE_FROM_ALL ${IMGUI}/imgui.cpp ${IMGUI}/imgui_draw.cpp ${IMGUI}/imgui_tables.cpp ${IMGUI}/imgui_widgets.cpp)
+target_include_directories(imgui SYSTEM PUBLIC ${IMGUI})
+target_compile_definitions(imgui PUBLIC IMGUI_USE_WCHAR32) # the controllers' buttons in its fonts (pc/ui/prompts.ttf)
+
 find_package(fmt 11 CONFIG QUIET)
 if(NOT fmt_FOUND)
 	file(GLOB pacbrew_fmt ${PLAYTENDEUX_DEPS}/pacbrew-*/opt/ps5-payload-sdk/target/user/homebrew/include/fmt)
@@ -77,14 +106,9 @@ if(NOT fmt_FOUND)
 endif()
 
 if(WIN32)
-	# std::filesystem with UTF-8 paths and '/', as everywhere else (pc/compat/windows/filesystem)
-	file(READ ${PLAYTENDEUX_DEPS}/filesystem/filesystem.hpp ghc)
-	string(REPLACE "preferred_separator = '\\\\';" "preferred_separator = '/';" ghc_slashes "${ghc}")
-	string(REPLACE "if (c == generic_separator) {" "if (c == '\\\\') {" ghc_slashes "${ghc_slashes}")
-	if(ghc_slashes STREQUAL ghc OR NOT ghc_slashes MATCHES "preferred_separator = '/';\n#else")
-		message(FATAL_ERROR ".deps/filesystem/filesystem.hpp is not the pinned one: its separators were not found")
-	endif()
-	file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/include/ghc/filesystem.hpp CONTENT "${ghc_slashes}" @ONLY)
+	set(FILESYSTEM ${PLAYTENDEUX_DEPS}/filesystem/filesystem.hpp)
+	set(OUT ${CMAKE_BINARY_DIR}/include/ghc/filesystem.hpp)
+	include(windows/filesystem.cmake) # std::filesystem with UTF-8 paths and '/'
 endif()
 
 # -- the app -------------------------------------------------------------------------------------
@@ -103,11 +127,14 @@ set(launcher_sources
 	azahar/library.cpp azahar/controls.cpp azahar/unavailable.cpp
 	retro/library.cpp retro/launch.cpp retro/porpoise_settings.cpp retro/porpoise_saves.cpp retro/porpoise_game.cpp retro/porpoise_banner.cpp
 	retro/porpoise_disc.cpp
-	melonds/library.cpp melonds/unavailable.cpp
+	app/achievements.cpp app/boxart.cpp app/cheat_fetch.cpp app/compat_fetch.cpp app/game_archives.cpp app/ingame3ds.cpp app/shots.cpp
+	libretro/devices.cpp libretro/game.cpp libretro/session.cpp
+	melonds/archive.cpp melonds/library.cpp melonds/screens.cpp melonds/unavailable.cpp
 	eden/library.cpp eden/nx_files.cpp eden/controls.cpp eden/extras.cpp eden/save_transfer.cpp
 	ps5/pad.cpp ps5/log.cpp)
 set(pc_sources
-	main.cpp window.cpp pointer.cpp script.cpp host.cpp paths.cpp folders.cpp system.cpp audio.cpp pad.cpp controllers.cpp options.cpp own_settings.cpp privilege.cpp unported.cpp)
+	main.cpp window.cpp pointer.cpp script.cpp host.cpp paths.cpp folders.cpp system.cpp audio.cpp pad.cpp controllers.cpp options.cpp own_settings.cpp privilege.cpp unported.cpp
+	cores.cpp crash.cpp menu_vulkan.cpp net.cpp)
 if(WIN32)
 	list(APPEND pc_sources windows.cpp)
 endif()
@@ -132,7 +159,8 @@ target_compile_definitions(playtendeux PRIVATE PLAYTENDEUX_DESKTOP FMT_HEADER_ON
 target_include_directories(playtendeux PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/compat # FreeBSD's pthread_np.h, before the system's
 	${ROOT}/port ${ROOT}/port/app
-	${PLAYTENDEUX_DEPS}/rapidjson/include ${PLAYTENDEUX_DEPS}/reshade/deps/stb ${PLAYTENDEUX_DEPS}/dr_libs)
+	${PLAYTENDEUX_DEPS}/rapidjson/include ${PLAYTENDEUX_DEPS}/reshade/deps/stb ${PLAYTENDEUX_DEPS}/dr_libs
+	${PLAYTENDEUX_DEPS}/libretro/libretro-common/include)
 if(fmt_include)
 	target_include_directories(playtendeux PRIVATE ${fmt_include})
 endif()
@@ -147,7 +175,8 @@ endif()
 target_precompile_headers(playtendeux PRIVATE <algorithm> <array> <atomic> <chrono> <cmath> <condition_variable> <cstdint> <cstdio>
 	<cstdlib> <cstring> <filesystem> <fstream> <functional> <map> <mutex> <optional> <set> <string> <string_view> <thread>
 	<unordered_map> <vector> <fmt/format.h>)
-target_link_libraries(playtendeux PRIVATE ${sdl} Vulkan::Headers Freetype::Freetype ZLIB::ZLIB PkgConfig::ZSTD OpenSSL::Crypto turbojpeg Threads::Threads ${CMAKE_DL_LIBS})
+target_link_libraries(playtendeux PRIVATE ${sdl} Vulkan::Headers Freetype::Freetype ZLIB::ZLIB PkgConfig::ZSTD OpenSSL::Crypto turbojpeg
+	CURL::libcurl LibArchive::LibArchive PNG::PNG libzip::zip rcheevos imgui Threads::Threads ${CMAKE_DL_LIBS})
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
 	target_compile_options(playtendeux PRIVATE -Wall -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unknown-pragmas)
 endif()

@@ -38,6 +38,7 @@ namespace platform
 	inline std::vector<OwnPage> OwnPages() { return {}; }
 	inline std::vector<OwnSetting> OwnSettings(const std::string&) { return {}; }
 	inline void ChangeOwn(const std::string&, int) {}
+	inline bool Turn() { return true; } // no window: the system ends the app itself
 
 	inline uint64_t Microseconds() { return sceKernelGetProcessTime(); }
 	inline void Sleep(uint32_t microseconds) { sceKernelUsleep(microseconds); }

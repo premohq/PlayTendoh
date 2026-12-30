@@ -37,6 +37,16 @@ namespace ps5archive
 {
 	namespace
 	{
+		// when a file last changed, in nanoseconds (Windows' C library knows the second)
+		int64_t Changed(const struct stat& info)
+		{
+#ifdef _WIN32
+			return (int64_t)info.st_mtime * 1000000000;
+#else
+			return (int64_t)info.st_mtim.tv_sec * 1000000000 + info.st_mtim.tv_nsec;
+#endif
+		}
+
 		constexpr size_t kBlock = 1 << 20;		  // what a read and a write of an unpacking take at a time
 		constexpr uint64_t kSpare = 256ull << 20; // left free on the drive beside an unpacked copy
 		// a side's Probes file: "PS5A", a version, then each archive's path, size, time and fields
@@ -467,7 +477,7 @@ namespace ps5archive
 		if (stat(path.c_str(), &info) != 0 || !S_ISREG(info.st_mode))
 			return false;
 		size = (uint64_t)info.st_size;
-		time = (int64_t)info.st_mtim.tv_sec * 1000000000 + info.st_mtim.tv_nsec;
+		time = Changed(info);
 		return true;
 	}
 
@@ -820,7 +830,7 @@ namespace ps5archive
 					return false;
 				const std::string place = to.empty() ? name : to + "/" + name;
 				if (S_ISREG(info.st_mode))
-					pieces.push_back({folder + "/" + name, place, (uint64_t)info.st_size, (int64_t)info.st_mtim.tv_sec * 1000000000 + info.st_mtim.tv_nsec});
+					pieces.push_back({folder + "/" + name, place, (uint64_t)info.st_size, Changed(info)});
 				else if (S_ISDIR(info.st_mode) && !Walk(folder + "/" + name, place, depth + 1, progress, pieces))
 					return false;
 			}

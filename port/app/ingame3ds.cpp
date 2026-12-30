@@ -14,11 +14,11 @@
 #include "side_menu.h"
 #include "tga.h"
 #include "../azahar/controls.h"
-#include "../ps5/kernel.h"
 #include "../ui/text.h"
 #include "../ps5/log.h"
 #include "../ps5/memory_free.h"
 #include "../ps5/pad.h"
+#include "../platform/platform.h"
 
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
 #include "imgui/imgui_impl_vulkan.h"
@@ -83,7 +83,7 @@ namespace ps5ingame3ds
 		double s_fps = 0, s_speed = 0;
 		std::string s_breakdown;
 		std::atomic<bool> s_open{false};
-		std::atomic<uint64_t> s_openedAt{0}; // sceKernelGetProcessTime
+		std::atomic<uint64_t> s_openedAt{0}; // platform::Microseconds
 		std::atomic<bool> s_libraryRequested{false};
 		std::vector<std::string> s_stateTimes; // under s_mutex, with the four below
 		std::vector<std::string> s_statePictures; // and the game as it was saved, a picture's file each
@@ -162,9 +162,14 @@ namespace ps5ingame3ds
 			int slotWidth = 0, slotHeight = 0;
 			std::pair<int, int> slotShown; // the slot it is of (0: none), and the list it was in (s_stateLists)
 			ps5menu::LoadingPicture blur; // the cover's small copy, the loading screen's ground, made with it
-			uint64_t fadeFrom = 0;		  // the game's first frame after the loading screen (sceKernelGetProcessTime)
+			uint64_t fadeFrom = 0;		  // the game's first frame after the loading screen (platform::Microseconds)
 			std::vector<std::pair<ImTextureID, int>> retired; // textures and their age in frames, until the GPU is done with them
 			uint64_t lastFrame = 0;
+#ifdef PLAYTENDEUX_DESKTOP
+			float scale = 0;		// what the fonts were made at
+			uint64_t resizedAt = 0; // when the window last changed size
+			ImFont* prompts = nullptr; // the controllers' buttons and the keys (pc/ui/prompts.ttf), for Canvas::Button
+#endif
 		};
 		Gpu g;
 		// The loading screen (SetLoading), under s_mutex: what Azahar is doing and how far; whether it is
@@ -172,7 +177,7 @@ namespace ps5ingame3ds
 		LoadingStep s_loadingStep = LoadingStep::Loading;
 		size_t s_loadingDone = 0, s_loadingOf = 0;
 		std::atomic<bool> s_loading{false}, s_loadingFades{false};
-		uint64_t s_loadingFrom = 0; // sceKernelGetProcessTime
+		uint64_t s_loadingFrom = 0; // platform::Microseconds
 
 		void DrawLoading(float scale, float alpha)
 		{
@@ -201,7 +206,7 @@ namespace ps5ingame3ds
 			loading.blur = g.blur;
 			loading.wordmark = g.wordmark;
 			ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, LoadingColours(),
-				{g.big, g.chip, g.body, g.row, g.small}, loading, (sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
+				{g.big, g.chip, g.body, g.row, g.small}, loading, (platform::Microseconds() - s_loadingFrom) / 1e6f, alpha);
 		}
 		uint32_t s_buttons = 0, s_pressed = 0;
 		uint32_t s_menuButtons = 0; // the same, with the left stick's directions as the D-pad's
@@ -511,6 +516,11 @@ namespace ps5ingame3ds
 			int mergeFace = 0;
 			const auto& merge = ps5menu::MergeFont(mergeFace);
 			g.atlas = new ImFontAtlas();
+#ifdef PLAYTENDEUX_DESKTOP
+			// the controllers' buttons and the keys in the words too: every font has them
+			static const ImWchar kPrompts[] = {0xf0000, 0xf0600, 0};
+			const std::string prompts = ps5paths::Assets() + "/ui/fonts/prompts.ttf";
+#endif
 			auto add = [&](ps5menu::Weight weight, float size) {
 				ImFontConfig config{};
 				config.FontDataOwnedByAtlas = false; // kept: the atlas reads them
@@ -528,6 +538,11 @@ namespace ps5ingame3ds
 						second.OversampleH = 2;
 						g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), ps5menu::Grown(size) * scale, &second, ranges);
 					}
+#ifdef PLAYTENDEUX_DESKTOP
+					ImFontConfig third{};
+					third.MergeMode = true;
+					g.atlas->AddFontFromFileTTF(prompts.c_str(), ps5menu::Grown(size) * scale, &third, kPrompts);
+#endif
 					return font;
 				}
 				static sint32 fallbackSize = 0;
@@ -541,6 +556,10 @@ namespace ps5ingame3ds
 			g.small = add(Weight::Regular, ps5menu::kCaption);
 			g.chip = add(Weight::SemiBold, ps5menu::kChip);
 			g.big = add(Weight::SemiBold, ps5menu::kLoadingTitle);
+#ifdef PLAYTENDEUX_DESKTOP
+			g.prompts = g.atlas->AddFontFromFileTTF(prompts.c_str(), ps5menu::kPromptSize * scale, nullptr, kPrompts);
+			g.scale = scale;
+#endif
 			g.context = ImGui::CreateContext(g.atlas);
 			ImGui::SetCurrentContext(g.context);
 			ImGuiIO& io = ImGui::GetIO();
@@ -864,7 +883,7 @@ namespace ps5ingame3ds
 			}
 			// every button, as Settings > Controls > Buttons has them, set here without leaving the game; the
 			// touchpad is the touch screen, so its click cancels (a libretro console has none: its click can be chosen)
-			Row buttons = s_buttonsMenu.Category(ButtonRows(settings), s_heldInput, sceKernelGetProcessTime(), !single,
+			Row buttons = s_buttonsMenu.Category(ButtonRows(settings), s_heldInput, platform::Microseconds(), !single,
 				Tr("Puts every button back to default. Hold Cross to confirm."));
 			if (single)
 			{
@@ -972,7 +991,7 @@ namespace ps5ingame3ds
 			const int resolution = std::clamp(settings.resolution, 1, 10);
 			Settings next = settings;
 			bool changed = true; // a setting's row; the others set it false
-			if (ps5menu::ButtonsMenu::Asked asked; s_buttonsMenu.Act(action, sceKernelGetProcessTime(), asked))
+			if (ps5menu::ButtonsMenu::Asked asked; s_buttonsMenu.Act(action, platform::Microseconds(), asked))
 			{
 				changed = asked.reset;
 				if (asked.reset)
@@ -1161,7 +1180,7 @@ namespace ps5ingame3ds
 				{
 					menuButtons = 0;
 					const auto asked = read ? s_buttonsMenu.Capture(ps5menu::HeldInput(data), ps5menu::PadIdle(data), touchpad, s_console != Console::Retro, true,
-												  sceKernelGetProcessTime()) : ps5menu::ButtonsMenu::Asked{};
+												  platform::Microseconds()) : ps5menu::ButtonsMenu::Asked{};
 					if (asked.index >= 0)
 					{
 						SetButton(settings, asked.index, (ps5emu::PadInput)asked.input, false);
@@ -1170,7 +1189,7 @@ namespace ps5ingame3ds
 				}
 			}
 			bool close = false;
-			const ps5menu::Action action = s_side.Update(MenuRows(settings), Tiles(settings), menuButtons, sceKernelGetProcessTime(), close);
+			const ps5menu::Action action = s_side.Update(MenuRows(settings), Tiles(settings), menuButtons, platform::Microseconds(), close);
 			if (close)
 			{
 				CloseMenu();
@@ -1327,7 +1346,7 @@ namespace ps5ingame3ds
 			s_loadingOf = of;
 		}
 		if (!s_loading.exchange(true))
-			s_loadingFrom = sceKernelGetProcessTime();
+			s_loadingFrom = platform::Microseconds();
 	}
 
 	void EndLoading()
@@ -1345,7 +1364,7 @@ namespace ps5ingame3ds
 			CloseMenu();
 			return;
 		}
-		s_openedAt = sceKernelGetProcessTime();
+		s_openedAt = platform::Microseconds();
 		s_menuFresh = true;
 		s_open = true;
 	}
@@ -1579,11 +1598,51 @@ namespace ps5ingame3ds
 		s_breakdown = breakdown;
 	}
 
+#ifdef PLAYTENDEUX_DESKTOP
+	void Dismantle()
+	{
+		if (g.context)
+		{
+			ImGui::SetCurrentContext(g.context);
+			ImGui_ImplVulkan_LetGo();
+			ImGui::DestroyContext(g.context);
+			delete g.atlas;
+		}
+		const uint64_t fadeFrom = g.fadeFrom;
+		g = {};
+		g.fadeFrom = fadeFrom;
+		std::lock_guard lock(s_mutex);
+		s_borderFresh = s_borderTheme > 0 && !s_borderPixels.empty(); // the border's picture again
+	}
+#endif
+
 	void Record(const Target& target)
 	{
 		if (g.failed)
 			return;
+#ifdef PLAYTENDEUX_DESKTOP
+		// a window of any size: the menu's 1920 x 1080 as large as it fits
+		const float scale = std::max(0.25f, std::min(target.width / 1920.0f, target.height / 1080.0f));
+		if (g.ready && !target.insideRenderPass)
+		{
+			const uint64_t now = platform::Microseconds();
+			if (target.width != g.width || target.height != g.height)
+			{
+				g.width = target.width, g.height = target.height;
+				g.renderPass = target.renderPass;
+				g.resizedAt = now;
+			}
+			// its words made again at the new size, once the window has held still: until then the old ones, scaled
+			if (g.resizedAt && now - g.resizedAt > 250000)
+			{
+				g.resizedAt = 0;
+				if (scale != g.scale)
+					Dismantle();
+			}
+		}
+#else
 		const float scale = std::max(1.0f, target.height / 1080.0f);
+#endif
 		// Azahar's renderer made again (a loaded save state): its device is new even when it has the
 		// old one's handle, as it often does (the menu then drew with the old device's objects, and
 		// the driver crashed)
@@ -1629,7 +1688,7 @@ namespace ps5ingame3ds
 			float fade = 0;
 			if (!loading && s_loadingFades)
 			{
-				const uint64_t now = sceKernelGetProcessTime();
+				const uint64_t now = platform::Microseconds();
 				if (!g.fadeFrom)
 				{
 					g.fadeFrom = now;
@@ -1773,7 +1832,7 @@ namespace ps5ingame3ds
 			}
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};
-			const uint64_t now = sceKernelGetProcessTime();
+			const uint64_t now = platform::Microseconds();
 			io.DeltaTime = g.lastFrame && now > g.lastFrame ? std::min((now - g.lastFrame) / 1e6f, 0.25f) : 1.0f / 60.0f;
 			g.lastFrame = now;
 			Input();

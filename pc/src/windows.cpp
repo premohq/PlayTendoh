@@ -71,6 +71,17 @@ namespace pcposix
 	}
 
 	int Sync(int file) { return _commit(file); }
+
+	long long Read(int file, void* data, size_t size, long long at)
+	{
+		OVERLAPPED where{};
+		where.Offset = (DWORD)at;
+		where.OffsetHigh = (DWORD)(at >> 32);
+		DWORD got = 0;
+		if (!ReadFile((HANDLE)_get_osfhandle(file), data, (DWORD)std::min<size_t>(size, 1u << 30), &got, &where) && GetLastError() != ERROR_HANDLE_EOF)
+			return Failed();
+		return got;
+	}
 }
 
 int statvfs(const char* path, struct statvfs* info)

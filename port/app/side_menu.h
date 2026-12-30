@@ -736,10 +736,11 @@ namespace ps5menu
 			return false;
 		}
 
-		// Classic's: the sheet
-		void DrawSheet(const Scene& scene) const
+		// Classic's: the sheet, at the screen's left edge whatever its shape is (a PC's window)
+		void DrawSheet(const Scene& whole) const
 		{
-			const Canvas& canvas = scene.canvas;
+			const Canvas canvas{whole.canvas.draw, whole.canvas.scale, {0, whole.canvas.origin.y}, whole.canvas.colours};
+			const Scene scene{canvas, whole.fonts, whole.header, whole.rows, whole.tiles, whole.hints};
 			const Fonts& fonts = scene.fonts;
 			const Header& header = scene.header;
 			const std::vector<Tile>& tiles = scene.tiles;
@@ -758,7 +759,7 @@ namespace ps5menu
 			draw->AddRectFilledMultiColor({0, 0}, io.DisplaySize, heavy, light, light, heavy);
 			// the sheet: glass, darker at its foot, the side's colour a glow in its top corner; its edge a
 			// hairline with a soft shadow beyond it
-			const ImVec2 sheetA = canvas.At(kX, kY), sheetB = canvas.At(kX + kWidth, kY + kHeight);
+			const ImVec2 sheetA{0, 0}, sheetB{canvas.At(kX + kWidth, 0).x, io.DisplaySize.y};
 			draw->AddRectFilledMultiColor({0, sheetA.y}, sheetB, c.sheet, c.sheet, c.sheetFoot, c.sheetFoot);
 			const float tinted = LightSheet() ? 0.06f : 0.11f;
 			draw->AddRectFilledMultiColor({0, sheetA.y}, canvas.At(kX + kWidth, kY + 420), Fade(c.accent, tinted), Fade(c.accent, tinted),
@@ -838,7 +839,7 @@ namespace ps5menu
 			// the hints, under a hairline
 			draw->AddLine(canvas.At(kInsetX, kFooter), canvas.At(kInsetX + kInnerWidth, kFooter), Alpha(c.wash, 0x14), line);
 			DrawHints(scene, kInsetX, kFooter + 30, kInnerWidth);
-			DrawButtons(scene);
+			DrawButtons(whole);
 		}
 
 		// Orbit's and Console's (menu_designs.h)

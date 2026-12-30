@@ -97,6 +97,9 @@ namespace ps5melonds::screens
 	// Draws a frame and shows it: returns once it is queued, the frame two back done (VideoOut's flips
 	// pace it). False when the device was lost.
 	bool Present(const Frame& frame);
+	// How many of the display's refreshes the frame shown last took: once a frame, for how much of the game is due.
+	// VideoOut's flips make it 1; a PC's window goes by the clock too.
+	double Refreshes();
 	// Everything Start made, once the GPU is done with it.
 	void Stop();
 	// VideoOut's picture, once started

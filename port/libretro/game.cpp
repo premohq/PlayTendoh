@@ -870,8 +870,7 @@ namespace ps5libretro
 
 		void Emulate()
 		{
-			const double refresh = ps5display::OutputRefresh() ? ps5display::OutputRefresh() / 1000.0 : 59.94;
-			double owed = 0; // the core's frames due, at its rate over VideoOut's
+			double owed = 0; // the core's frames due, at its rate over VideoOut's (or a PC's monitor's, which may change)
 			std::vector<uint32_t> held; // the picture shown while the menu is up
 			while (!s_stop)
 			{
@@ -936,12 +935,13 @@ namespace ps5libretro
 					}
 				}
 				const bool paused = ps5ingame3ds::MenuOpen();
+				const double refreshes = screens::Refreshes(); // since the frame before
 				if (paused && s_cheevos)
 					ps5cheevos::Idle(); // what the server answered is still dealt with
 				if (!paused)
 				{
-					const double rate = FrameRate();
-					owed += view.speedLimit > 0 ? rate / refresh * view.speedLimit / 100.0 : 4.0;
+					const double rate = FrameRate(), refresh = ps5display::OutputRefresh() ? ps5display::OutputRefresh() / 1000.0 : 59.94;
+					owed += refreshes * ( view.speedLimit > 0 ? rate / refresh * view.speedLimit / 100.0 : 4.0);
 					const int frames = std::min(8, (int)owed);
 					owed -= frames;
 					for (int i = 0; i < frames && !s_stop; i++)
@@ -1155,8 +1155,14 @@ namespace ps5libretro
 			setup.options["mesen_hdpacks"] = "enabled";
 		}
 		else if (coreName == "paralleln64")
+#ifdef PLAYTENDEUX_DESKTOP
+			// a PC's: its own recompiler, and Angrylion's renderer on every thread there is
+			setup.options = {{"parallel-n64-cpucore", "dynamic_recompiler"}, {"parallel-n64-gfxplugin", "angrylion"},
+				{"parallel-n64-angrylion-multithread", "all threads"}};
+#else
 			setup.options = {{"parallel-n64-cpucore", "cached_interpreter"}, {"parallel-n64-gfxplugin", "angrylion"},
 				{"parallel-n64-angrylion-multithread", "6"}};
+#endif
 		// and the player's, from Settings > Emulator (ps5settings::N3ds::coreOptions), over both
 		for (const auto& [key, value] : settings.coreOptions)
 			setup.options[key] = value;
@@ -1299,9 +1305,11 @@ namespace ps5libretro
 		std::pair<int, bool> shownControllers{s_plugs.load(), MotionUsed()};
 		uint32_t lastRun = 0, lastShown = 0;
 		uint64_t lastSecond = platform::Microseconds();
+		bool closed = false; // a PC's window: the game ends as when its library is asked for
 		while (s_running && !s_stop)
 		{
 			platform::Sleep(4000);
+			const bool closing = !platform::Turn() && !std::exchange(closed, true);
 			ReadPads(ps5ingame3ds::MenuOpen());
 			if (++polls % 500 == 0)
 				ps5pad::Rescan();
@@ -1423,7 +1431,7 @@ namespace ps5libretro
 				ps5log::Line("[retro] no state for the quit after 8 s: quitting without it");
 				s_stop = true;
 			}
-			if (ps5ingame3ds::TakeLibraryRequest())
+			if (ps5ingame3ds::TakeLibraryRequest() || closing)
 			{
 				// a state to go on from first (Resume where you left off), made between two frames, then the quit
 				ps5log::Line("[retro] back to the library");

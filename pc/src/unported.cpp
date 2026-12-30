@@ -1,22 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // Playtendeux for PC: what the launcher asks of the parts not ported yet (docs/DESKTOP.md's
-// checklist), answered as an app without them: no Wii U games (Cemu), nothing downloaded (the update,
-// box art, cheats, packs: the console's fetches use its own curl), no network shares, no remote screen,
-// no home screen tiles. Each goes from here as its part is ported; none makes anything up.
-#include "../../port/app/achievements.h"
-#include "../../port/app/boxart.h"
-#include "../../port/app/cheats.h"
+// checklist), answered as an app without them: no Wii U games (Cemu) nor its packs, no update, no network
+// shares, no remote screen, no home screen tiles. Each goes from here as its part is ported; none makes anything up.
 #include "../../port/app/emulator.h"
 #include "../../port/app/esde_get.h"
 #include "../../port/app/forwarders.h"
-#include "../../port/app/game_archives.h"
 #include "../../port/app/lang.h"
 #include "../../port/app/mods.h"
 #include "../../port/app/netfs.h"
 #include "../../port/app/pack_updates.h"
 #include "../../port/app/paths.h"
-#include "../../port/app/shots.h"
 #include "../../port/app/updates.h"
 #include "../../port/app/usb_devices.h"
 #include "../../port/eden/eden.h"
@@ -24,65 +18,11 @@
 #include "../../port/eglantine/launch.h"
 #include "../../port/esde/esde.h"
 #include "../../port/frontend/settings.h"
-#include "../../port/libretro/game.h"
-#include "../../port/libretro/plays.h"
-#include "../../port/melonds/archive.h"
 #include "../../port/stream/stream.h"
 
 #include <fstream>
 
-// -- downloads: none yet (box art, cheats, packs, the app's update) ---------------------------------
-
-namespace ps5cheats
-{
-	void Fetch(const std::vector<Game>&, bool) {}
-	size_t Pending() { return 0; }
-	int Looked(const Game& game) { return Count(game) ? 1 : -1; }
-	uint32_t Arrivals() { return 0; }
-	void Stop() {}
-}
-
-namespace ps5boxart
-{
-	std::string Path(System, const std::string&) { return {}; }
-	std::string MediaPath(System, const std::string&) { return {}; }
-	void FetchMedia(System, const std::vector<std::string>&) {}
-	uint32_t MediaArrivals() { return 0; }
-	std::string CartPath(const std::string&) { return {}; }
-	void FetchCarts(const std::vector<std::string>&) {}
-	std::string BoxPath(const std::string&) { return {}; }
-	void FetchBox(const std::string&) {}
-	uint32_t BoxArrivals() { return 0; }
-	void Fetch(System, const std::vector<std::string>&) {}
-	void FetchFirst(System, const std::string&) {}
-	void FetchRetroFirst(const std::string&, const std::string&) {}
-	void Refetch(System, const std::vector<std::string>&, bool) {}
-	std::string RetroPath(const std::string&, const std::string&) { return {}; }
-	void FetchRetro(const std::string&, const std::vector<std::string>&, bool) {}
-	size_t RetroPending() { return 0; }
-	size_t Pending() { return 0; }
-	std::vector<std::string> TakeArrived() { return {}; }
-	uint32_t Arrivals() { return 0; }
-	void SetEnabled(bool) {}
-	void Stop() {}
-	int Answered() { return -1; }
-	std::string TitleArtPath(const std::string&) { return {}; }
-	void FetchTitleArt(const std::vector<std::pair<bool, std::string>>&) {}
-	bool HasSteamGridKey() { return false; }
-	bool PlayerSteamGridKey() { return false; }
-	std::string PlayerSteamGridKeyText() { return {}; }
-	void SetSteamGridKey(const std::string&) {}
-	bool ImageSize(const std::string& path, int& width, int& height)
-	{
-		unsigned char header[18];
-		std::ifstream in(path, std::ios::binary);
-		if (!in.read((char*)header, sizeof(header)))
-			return false;
-		width = header[12] | header[13] << 8;
-		height = header[14] | header[15] << 8;
-		return width > 0 && height > 0;
-	}
-}
+// -- downloads: none yet of Cemu's graphic packs, the app's update and ES-DE -------------------------
 
 namespace ps5packs
 {
@@ -195,6 +135,7 @@ namespace ps5emu
 		return true;
 	}
 	void FinishCoreStart() {}
+	bool ExitAfterGame() { return false; }
 	bool KeptGameList() { return false; }
 	void LogMemory() {}
 	void Rescan() {}
@@ -256,7 +197,7 @@ namespace ps5emu
 	void StopFindingInstallables() {}
 }
 
-// -- the network's: the remote touch screen, shares, RetroAchievements ------------------------------
+// -- the network's: the remote touch screen, shares -------------------------------------------------
 
 namespace ps5stream
 {
@@ -306,16 +247,6 @@ namespace ps5netfs
 	}
 }
 
-namespace ps5cheevos
-{
-	void Load() {}
-	Account Get() { return {}; }
-	std::string Token() { return {}; }
-	bool BeginSignIn(const std::string&, const std::string&) { return false; }
-	void SignOut() {}
-	void SetNotices(bool) {}
-}
-
 // -- the programs the console starts beside the app: Eden, Lichii (Switch 2), Porpoise X, ES-DE -----
 
 namespace ps5eden
@@ -338,70 +269,4 @@ namespace ps5eglantine
 	bool FirmwareFound() { return false; }
 	std::string DataFolder() { return ps5paths::ConsoleRoot() + "/lichii"; }
 	std::string ClearShaderCache(uint64_t) { return {}; }
-}
-
-// -- in-game: the classics' cores, the shots (port/libretro and app/shots.cpp come next) ------------
-
-namespace ps5libretro
-{
-	bool Plays(int) { return false; }
-	const char* CoreTitle(int) { return ""; }
-	const std::vector<CoreOption>& CoreOptions(int)
-	{
-		static const std::vector<CoreOption> none;
-		return none;
-	}
-}
-
-namespace ps5shots
-{
-	std::string Snap(int, const ps5emu::Game&) { return {}; }
-}
-
-// -- games in archives: libarchive's and libzip's reading comes with the games ----------------------
-
-namespace ps5melonds::archive
-{
-	bool FindRom(const std::string&, Rom& rom)
-	{
-		rom = {};
-		return false;
-	}
-	bool Read(const std::string&, const Rom&, std::vector<uint8_t>& data, uint64_t)
-	{
-		data.clear();
-		return false;
-	}
-}
-
-namespace ps5archive
-{
-	bool Stream::ReadAt(uint64_t, void*, size_t) { return false; }
-	bool Visit(const std::string&, const std::function<bool(const Entry&, Stream&)>&, std::string* error)
-	{
-		if (error)
-			*error = "archives are not read in this copy yet";
-		return false;
-	}
-	Probes::Probes(std::string file) : m_file(std::move(file)) {}
-	const std::vector<std::string>* Probes::Find(const std::string&, uint64_t, int64_t) const { return nullptr; }
-	void Probes::Keep(const std::string&, uint64_t, int64_t, std::vector<std::string>) {}
-	void Probes::Save() const {}
-	bool Probes::Stamp(const std::string&, uint64_t&, int64_t&) { return false; }
-	std::string Unpacked(const Source&) { return {}; }
-	bool Unpack(const Source&, Progress*, std::string& path, std::string& error)
-	{
-		path.clear();
-		error = "archives are not read in this copy yet";
-		return false;
-	}
-	bool Copy(const std::string&, const std::vector<Shared>& files, Progress*, std::vector<std::string>& copies, std::string& error)
-	{
-		copies.assign(files.size(), {});
-		error = "network shares are not read in this copy yet";
-		return false;
-	}
-	std::string UnpackedRoot() { return ps5paths::Cache() + "/archives"; }
-	uint64_t UnpackedBytes() { return 0; }
-	int ClearUnpacked() { return 0; }
 }

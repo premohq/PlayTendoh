@@ -52,6 +52,14 @@ namespace platform
 		return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - kStarted).count();
 	}
 
+	bool Turn()
+	{
+		const bool open = pcapp::PumpEvents();
+		pcapp::NameButtons(); // the in-game menu's words name the buttons of what is in hand
+		return open;
+	}
+	void WindowSize(uint32_t& width, uint32_t& height) { pcapp::SizeInPixels(width, height); }
+
 	void Sleep(uint32_t microseconds) { std::this_thread::sleep_for(std::chrono::microseconds(microseconds)); }
 
 	int32_t SystemLanguage() { return LanguageNumber(); }

@@ -51,10 +51,12 @@ namespace pcapp
 	uint32_t KeyboardButtons(uint8_t sticks[4], uint8_t triggers[2]);
 	// The buttons' names in the PC's own words (pc/lang), a set for each of ps5pad::Labels (ps5lang::SetButtonNames)
 	std::vector<std::vector<std::pair<std::string, std::string>>> ButtonNames();
-	void NameButtons(); // and which of them the words use now: each frame of the launcher's
+	void NameButtons(); // and which of them the words use now: each frame of the launcher's, each turn of a game's
 	// A game runs (main.cpp, around it): Esc opens its menu rather than going back
 	void SetInGame(bool inGame);
 	bool InGame();
+	// The classics' library a game played on, once it has ended: the next game starts it afresh (cores.cpp)
+	void LetGoOfCore();
 
 	// The mouse in a game while its right button is held: how far it moved since the last time (window.cpp)
 	bool Turning();

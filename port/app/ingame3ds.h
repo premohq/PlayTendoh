@@ -258,6 +258,11 @@ namespace ps5ingame3ds
 
 	// For Azahar's renderer, twice a frame, where it records its commands.
 	void Record(const Target& target);
+#ifdef PLAYTENDEUX_DESKTOP
+	// All the menu made on the screens' device let go of, before that goes, on a PC with each game (waits for the GPU):
+	// the next frame starts it afresh
+	void Dismantle();
+#endif
 
 	// A game asking for text (Azahar's software keyboard): the port's keyboard, drawn over the game
 	// like the menu, typed with the D-pad and Cross.

@@ -3,12 +3,14 @@
 // Playtendeux for PC: a debug build (PLAYTENDEUX_DEBUG) played by a script, for looking at its screens and
 // trying its mouse and keys: PLAYTENDEUX_SCRIPT names a file of words, each done some frames after the last:
 //
-//   up down left right cross circle square triangle l1 r1 l2 r2 options touchpad   a button of the pad
+//   up down left right cross circle square triangle l1 r1 l2 r2 options touchpad   a button of the pad;
+//   touchpad+options                             or several at once (here a game's menu)
 //   click:X,Y  right:X,Y  move:X,Y                 the mouse, in the launcher's 1920 x 1080 layout
 //   down:X,Y  up:X,Y                               its button put down there, and let go
 //   wheel:N  type:TEXT  key:enter|back|esc         the wheel's notches; typed on the keyboard (_ is a space)
 //   pad:xbox|xbox360|ps5|switch|switch2|joycons|gamecube|steam|elite     a controller connected, none of it real
 //   unplug  tilt:X,Y,Z                           the last one taken away; its gyro, in radians a second
+//   size:W,H  minimize  restore                  the window, resized as by its edge
 //   wait:FRAMES  shot  quit                        shot: a picture in devloop-shots (port/devloop/grab.h)
 #include "app.h"
 
@@ -154,7 +156,7 @@ namespace pcapp
 		const std::string name = word.substr(0, word.find(':')), value = word.find(':') == std::string::npos ? "" : word.substr(word.find(':') + 1);
 		wait = 14;
 		float x = 0, y = 0;
-		const bool placed = name != "tilt" && std::sscanf(value.c_str(), "%f,%f", &x, &y) == 2;
+		const bool placed = name != "tilt" && name != "size" && std::sscanf(value.c_str(), "%f,%f", &x, &y) == 2;
 		static const std::pair<const char*, uint32_t> kButtons[] = {{"up", ps5pad::kUp}, {"down", ps5pad::kDown}, {"left", ps5pad::kLeft},
 			{"right", ps5pad::kRight}, {"cross", ps5pad::kCross}, {"circle", ps5pad::kCircle}, {"square", ps5pad::kSquare},
 			{"triangle", ps5pad::kTriangle}, {"l1", ps5pad::kL1}, {"r1", ps5pad::kR1}, {"l2", ps5pad::kL2}, {"r2", ps5pad::kR2},
@@ -212,6 +214,12 @@ namespace pcapp
 			std::sscanf(value.c_str(), "%f,%f,%f", &turn[0], &turn[1], &turn[2]);
 			SDL_SendJoystickVirtualSensorData(s_made.back().joystick, SDL_SENSOR_GYRO, SDL_GetTicksNS(), turn, 3);
 		}
+		else if (name == "size" && std::sscanf(value.c_str(), "%f,%f", &x, &y) == 2)
+			SDL_SetWindowSize(Window(), (int)x, (int)y);
+		else if (name == "minimize")
+			SDL_MinimizeWindow(Window());
+		else if (name == "restore")
+			SDL_RestoreWindow(Window());
 		else if (name == "wait")
 			wait = std::atoi(value.c_str());
 		else if (name == "shot")
@@ -226,11 +234,16 @@ namespace pcapp
 			SDL_PushEvent(&event);
 		}
 		else
+		{
+			uint32_t pressed = 0;
 			for (const auto& [button, mask] : kButtons)
-				if (name == button && s_made.empty())
-					s_scriptButtons = mask;
-				else if (name == button)
-					Hold(mask);
+				if (("+" + name + "+").find("+" + std::string(button) + "+") != std::string::npos)
+					pressed |= mask;
+			if (s_made.empty())
+				s_scriptButtons = pressed;
+			else
+				Hold(pressed);
+		}
 	}
 }
 

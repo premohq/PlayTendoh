@@ -5,7 +5,9 @@
 // memory for recompiled code comes out of the same direct memory (ps5platform/exec.h).
 #pragma once
 
+#ifndef PLAYTENDEUX_DESKTOP
 #include "kernel.h"
+#endif
 #include "log.h"
 
 #include <algorithm>
@@ -14,6 +16,10 @@
 
 namespace ps5memory
 {
+#ifdef PLAYTENDEUX_DESKTOP
+	// a PC's memory is the system's to share out
+	inline void LogFirstFrame(std::string_view where) { ps5log::Line("[main] {}, the game's first frame", where); }
+#else
 	struct Free
 	{
 		uint64_t direct = 0;   // free direct memory, in pieces of kLargePageSize or more
@@ -67,4 +73,5 @@ namespace ps5memory
 		ps5log::Line("[memory] {}, the game's first frame: direct memory free {} of {} MiB (largest block {} MiB), flexible memory free {} MiB",
 			where, free.direct >> 20, free.pool >> 20, free.largest >> 20, free.flexible >> 20);
 	}
+#endif
 }

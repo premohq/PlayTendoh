@@ -13,6 +13,9 @@
 #include "../ps5/log.h"
 #include "../ps5/vulkan_display.h"
 #include "../ui/gpu_choice.h"
+#ifdef PLAYTENDEUX_DESKTOP
+#include "../platform/platform.h"
+#endif
 #ifdef PLAYTENDEUX_DEBUG
 #include "../app/paths.h"
 #include "../devloop/grab.h"
@@ -360,6 +363,27 @@ namespace ps5melonds::screens
 			if (image.memory)
 				vk.FreeMemory(s.device, image.memory, nullptr);
 			image = {}; // its set goes with the pool
+		}
+
+		// The swapchain and what is made for its size: when the screens stop, and on a PC as its window changes size
+		void FreeSwapchain()
+		{
+			for (VkFramebuffer framebuffer : s.framebuffers)
+				vk.DestroyFramebuffer(s.device, framebuffer, nullptr);
+			for (VkImageView view : s.views)
+				vk.DestroyImageView(s.device, view, nullptr);
+			for (VkSemaphore semaphore : s.rendered)
+				vk.DestroySemaphore(s.device, semaphore, nullptr);
+			if (s.renderPass)
+				vk.DestroyRenderPass(s.device, s.renderPass, nullptr);
+			if (s.swapchain)
+				vk.DestroySwapchainKHR(s.device, s.swapchain, nullptr);
+			s.framebuffers.clear();
+			s.views.clear();
+			s.rendered.clear();
+			s.images.clear();
+			s.renderPass = VK_NULL_HANDLE;
+			s.swapchain = VK_NULL_HANDLE;
 		}
 
 		bool MakeSwapchain(std::string& error)
@@ -714,6 +738,36 @@ namespace ps5melonds::screens
 			return true;
 		}
 
+#ifdef PLAYTENDEUX_DESKTOP
+		bool s_stale = false; // the window is not the swapchain's size any more
+		bool s_hidden = false; // nor has it any: minimized
+		uint64_t s_shownAt = 0; // platform::Microseconds, of the last Refreshes
+
+		// A swapchain of the window's size, when it is not that already. False: the GPU has none to give
+		bool FollowWindow()
+		{
+			VkSurfaceCapabilitiesKHR caps{};
+			if (vk.GetPhysicalDeviceSurfaceCapabilitiesKHR(s.physical, s.surface, &caps) != VK_SUCCESS)
+				return false;
+			uint32_t width = 0, height = 0;
+			platform::WindowSize(width, height);
+			if (caps.currentExtent.width != UINT32_MAX)
+				width = caps.currentExtent.width, height = caps.currentExtent.height;
+			s_hidden = width == 0 || height == 0;
+			if (s_hidden || (!s_stale && s.swapchain && width == s.width && height == s.height))
+				return true;
+			vk.DeviceWaitIdle(s.device);
+#ifdef PLAYTENDEUX_DEBUG
+			s_grab.Destroy();
+#endif
+			const VkFormat format = s.format;
+			FreeSwapchain();
+			std::string error;
+			s_stale = false;
+			return MakeSwapchain(error) && s.format == format; // the pipelines' render pass is one with this format's
+		}
+#endif
+
 		// The in-game menu's frame (app/ingame3ds.h): before the render pass for its uploads, in it to draw
 		void Overlay(VkCommandBuffer commands, bool inside)
 		{
@@ -825,6 +879,15 @@ namespace ps5melonds::screens
 		if (!s.device)
 			return false;
 		const bool first = s.frames == 0;
+#ifdef PLAYTENDEUX_DESKTOP
+		if (!FollowWindow())
+		{
+			ps5log::Line("[{}] screens: the window's picture could not be made again", s_who);
+			return false;
+		}
+		if (s_hidden)
+			return true;
+#endif
 		Slot& slot = s.slots[s.slot];
 		VkResult result = vk.WaitForFences(s.device, 1, &slot.done, VK_TRUE, UINT64_MAX);
 		if (result != VK_SUCCESS)
@@ -834,6 +897,13 @@ namespace ps5melonds::screens
 		}
 		uint32_t image = 0;
 		result = vk.AcquireNextImageKHR(s.device, s.swapchain, UINT64_MAX, slot.acquired, VK_NULL_HANDLE, &image);
+#ifdef PLAYTENDEUX_DESKTOP
+		if (result == VK_ERROR_OUT_OF_DATE_KHR)
+		{
+			s_stale = true; // resized since: the next frame has a swapchain of its size
+			return true;
+		}
+#endif
 		if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 		{
 			ps5log::Line("[{}] screens: vkAcquireNextImageKHR: {}", s_who, Describe(result));
@@ -931,6 +1001,13 @@ namespace ps5melonds::screens
 #else
 		result = vk.QueuePresentKHR(s.queue, &present);
 #endif
+#ifdef PLAYTENDEUX_DESKTOP
+		if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR)
+		{
+			s_stale = result == VK_ERROR_OUT_OF_DATE_KHR;
+			result = VK_SUCCESS;
+		}
+#endif
 		if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 		{
 			ps5log::Line("[{}] screens: vkQueuePresentKHR: {}", s_who, Describe(result));
@@ -950,6 +1027,9 @@ namespace ps5melonds::screens
 		if (s.device)
 		{
 			vk.DeviceWaitIdle(s.device);
+#ifdef PLAYTENDEUX_DESKTOP
+			ps5ingame3ds::Dismantle(); // the menu's, made on this device
+#endif
 			for (Slot& slot : s.slots)
 			{
 				FreeBuffer(slot.staging);
@@ -974,16 +1054,7 @@ namespace ps5melonds::screens
 				vk.DestroyDescriptorSetLayout(s.device, s.setLayout, nullptr);
 			if (s.sampler)
 				vk.DestroySampler(s.device, s.sampler, nullptr);
-			for (VkFramebuffer framebuffer : s.framebuffers)
-				vk.DestroyFramebuffer(s.device, framebuffer, nullptr);
-			for (VkImageView view : s.views)
-				vk.DestroyImageView(s.device, view, nullptr);
-			for (VkSemaphore semaphore : s.rendered)
-				vk.DestroySemaphore(s.device, semaphore, nullptr);
-			if (s.renderPass)
-				vk.DestroyRenderPass(s.device, s.renderPass, nullptr);
-			if (s.swapchain)
-				vk.DestroySwapchainKHR(s.device, s.swapchain, nullptr);
+			FreeSwapchain();
 			if (s.pool)
 				vk.DestroyCommandPool(s.device, s.pool, nullptr);
 #ifdef PLAYTENDEUX_DEBUG
@@ -999,6 +1070,25 @@ namespace ps5melonds::screens
 		s = State();
 		if (logged)
 			ps5log::Line("[{}] screens: stopped", s_who);
+	}
+
+	double Refreshes()
+	{
+#ifdef PLAYTENDEUX_DESKTOP
+		// A frame shown waits for the monitor, but not in a window that is minimized or covered, on some systems, nor with
+		// a driver told not to: so the clock says how many refreshes went by. One is one, a little early or late
+		const double rate = ps5display::OutputRefresh() ? ps5display::OutputRefresh() / 1000.0 : 60.0;
+		double passed = s_shownAt ? (platform::Microseconds() - s_shownAt) * rate / 1e6 : 1.0;
+		if (passed < 0.5)
+		{
+			platform::Sleep((uint32_t)((1.0 - passed) * 1e6 / rate));
+			passed = 1.0;
+		}
+		s_shownAt = platform::Microseconds();
+		return passed < 1.5 ? 1.0 : std::min(passed, 6.0);
+#else
+		return 1.0; // VideoOut shows each
+#endif
 	}
 
 	uint32_t Width()

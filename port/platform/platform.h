@@ -82,6 +82,11 @@ namespace platform
 	std::vector<OwnSetting> OwnSettings(const std::string& page);
 	void ChangeOwn(const std::string& id, int index);
 
+	// A turn of a game's loop on the main thread: the window's events. False once it was closed: the game is to end
+	bool Turn();
+	// The window's size in pixels; 0 x 0 while it is minimized
+	void WindowSize(uint32_t& width, uint32_t& height);
+
 	// microseconds since the app started, on a clock that never goes back
 	uint64_t Microseconds();
 	void Sleep(uint32_t microseconds);

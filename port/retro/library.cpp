@@ -6,7 +6,7 @@
 #include "../app/paths.h"
 #include "../app/media_folders.h"
 #include "../app/own_status.h"
-#if defined(__PROSPERO__)
+#if defined(__PROSPERO__) || defined(PLAYTENDEUX_DESKTOP)
 #include "../ps5/log.h"
 #endif
 #include <algorithm>
@@ -467,7 +467,7 @@ namespace ps5retro
 		}
 		if (ec) error = TrF("Not all of {0} could be read: {1}", folder, ec.message());
 		else if (inspected <= 100000) error.clear();
-#if defined(__PROSPERO__)
+#if defined(__PROSPERO__) || defined(PLAYTENDEUX_DESKTOP)
 		ps5log::Line("[retro] {} scan {}: {} entries, {} games; {}", side, folder, inspected, result.size(), error);
 #endif
 		const auto metadata = Metadata(fs::path(folder) / ".ecam-library.json");

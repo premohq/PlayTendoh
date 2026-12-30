@@ -17,6 +17,9 @@
 #include "menu_theme.h"
 #include "paths.h"
 #include "prerelease.h"
+#ifdef PLAYTENDEUX_DESKTOP
+#include "../platform/platform.h"
+#endif
 #include "../ui/text.h"
 
 #include <imgui.h>
@@ -265,6 +268,23 @@ namespace ps5menu
 		ImFont* chip;	 // 18 SemiBold: badges, in capitals
 	};
 	constexpr float kHeading = 32, kBody = 26, kLabel = 24, kCaption = 20, kChip = 18;
+	constexpr float kPromptSize = 32; // a button of a PC's controller, in a font of its own, made last (ingame3ds.cpp)
+
+	// A DualSense button by the controller in hand's own, where that is another (platform::ButtonPrompts, a PC's);
+	// null: its own shape
+#ifndef PLAYTENDEUX_DESKTOP
+	constexpr const std::string* Prompt(const char*) { return nullptr; }
+#else
+	inline const std::string* Prompt(const char* button)
+	{
+		static constexpr const char* kNames[] = {"cross", "circle", "square", "triangle", "options", "touchpad", "l1", "r1", "l2", "r2"};
+		if (const std::string* prompts = platform::ButtonPrompts())
+			for (size_t i = 0; i < std::size(kNames); i++)
+				if (std::strcmp(button, kNames[i]) == 0)
+					return prompts[i].empty() ? nullptr : &prompts[i];
+		return nullptr;
+	}
+#endif
 
 	struct Canvas
 	{
@@ -637,6 +657,13 @@ namespace ps5menu
 			const float thick = 2.2f * scale;
 			const ImVec2 centre = At(x, y);
 			const float r = 9 * scale;
+			if (const std::string* prompt = Prompt(button))
+			{
+				ImFont* const font = ImGui::GetIO().Fonts->Fonts.back();
+				const ImVec2 size = font->CalcTextSizeA(kPromptSize * scale, FLT_MAX, 0.0f, prompt->c_str());
+				draw->AddText(font, kPromptSize * scale, {centre.x - size.x / 2, centre.y - size.y / 2}, colour, prompt->c_str());
+				return;
+			}
 			if (std::strcmp(button, "cross") == 0)
 			{
 				draw->AddLine({centre.x - r * 0.8f, centre.y - r * 0.8f}, {centre.x + r * 0.8f, centre.y + r * 0.8f}, colour, thick);
@@ -678,7 +705,15 @@ namespace ps5menu
 		// next one goes.
 		float Hint(ImFont* font, float x, float y, const char* button, const std::string& label, float size = kLabel - 2) const
 		{
-			if (std::strcmp(button, "l1r1") == 0)
+			if (std::strcmp(button, "l1r1") == 0 && Prompt("l1"))
+			{
+				const float first = PromptWidth("l1");
+				Button(x + first / 2, y + 14, "l1", colours.copy);
+				Button(x + first + 4 + PromptWidth("r1") / 2, y + 14, "r1", colours.copy);
+			}
+			else if (Prompt(button))
+				Button(x + PromptWidth(button) / 2, y + 14, button, colours.copy);
+			else if (std::strcmp(button, "l1r1") == 0)
 				for (const float key : {0.0f, 36.0f}) // two keys, named
 				{
 					draw->AddRect(At(x + key, y + 3), At(x + key + 32, y + 25), colours.copy, 6 * scale, 0, 2 * scale);
@@ -690,7 +725,19 @@ namespace ps5menu
 			Text(font, size, x, y + 1 + (kLabel - 2 - size) * 0.5f, colours.copy, label);
 			return x + Width(font, size, label) + 32 * size / (kLabel - 2);
 		}
-		static float MarkWidth(const char* button) { return std::strcmp(button, "l1r1") == 0 ? 78.0f : 30.0f; }
+		float MarkWidth(const char* button) const
+		{
+			const bool both = std::strcmp(button, "l1r1") == 0;
+			if (Prompt(both ? "l1" : button))
+				return both ? PromptWidth("l1") + PromptWidth("r1") + 14 : PromptWidth(button) + 10;
+			return both ? 78.0f : 30.0f;
+		}
+		// How wide the controller in hand's own button is, in the layout
+		float PromptWidth(const char* button) const
+		{
+			const std::string* prompt = Prompt(button);
+			return prompt ? ImGui::GetIO().Fonts->Fonts.back()->CalcTextSizeA(kPromptSize * scale, FLT_MAX, 0.0f, prompt->c_str()).x / scale : 0;
+		}
 
 		// How wide hints are, at their full size
 		float HintsWidth(ImFont* font, const std::vector<std::pair<const char*, std::string>>& hints) const
@@ -826,7 +873,7 @@ namespace ps5menu
 	}
 
 	// Christmas mode's (festive.h), as the launcher draws them: the string of lights along the top
-	inline void DrawLights(const Canvas& canvas, float time, float alpha = 1.0f)
+	inline void DrawLightsOn(const Canvas& canvas, float time, float alpha = 1.0f)
 	{
 		using namespace ui::tokens;
 		const float s = canvas.scale;
@@ -845,6 +892,12 @@ namespace ps5menu
 			canvas.draw->AddRectFilled(canvas.At(bulb.x - 5, bulb.y + 4), canvas.At(bulb.x + 5, bulb.y + 19), Fade(colour, (0.65f + 0.35f * bulb.light) * alpha), 5 * s);
 			canvas.draw->AddRectFilled(canvas.At(bulb.x - 2.5f, bulb.y + 7), canvas.At(bulb.x + 0.5f, bulb.y + 12), Fade(0xffffffffu, (0.35f + 0.4f * bulb.light) * alpha), 1.5f * s);
 		}
+	}
+	// and as often as a screen wider than the layout has room for (a PC's window), from its own top left
+	inline void DrawLights(const Canvas& canvas, float time, float alpha = 1.0f)
+	{
+		for (float left = 0; left < ImGui::GetIO().DisplaySize.x - 1; left += 1920 * canvas.scale)
+			DrawLightsOn({canvas.draw, canvas.scale, {left, 0}, canvas.colours}, time, alpha);
 	}
 	// and the snow, on a light ground with a cool shade round it
 	inline void DrawSnow(const Canvas& canvas, float time, float alpha = 1.0f)
