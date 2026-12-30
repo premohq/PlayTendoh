@@ -30,6 +30,8 @@
 #include "../../azahar/library.h"
 #include "../../eden/eden.h"
 #include "../../eden/library.h"
+#include "../../eden/switch_file.h"
+#include "../../eglantine/launch.h"
 #include "../../app/esde_get.h"
 #include "../../esde/esde.h"
 #include "../../melonds/library.h"
@@ -410,7 +412,7 @@ namespace ps5shell
 					// every game's Auto Boost: this one's, the first time
 					ps5porpoise::Pick pick;
 					const std::string data = ps5porpoise::Data();
-					if (ps5porpoise::PickFor(data + "/recommended.ini", "/app0/retro/porpoise/assets/recommended.ini", ps5porpoise::GameKey(m_choice->game.path), pick))
+					if (ps5porpoise::PickFor(data + "/recommended.ini", ps5porpoise::Files() + "/assets/recommended.ini", ps5porpoise::GameKey(m_choice->game.path), pick))
 						ps5porpoise::ApplyAutoBoost(ps5porpoise::SettingsFile(), ps5porpoise::GameFile(m_choice->game.path), pick);
 				}
 				if (const ps5cheevos::Account account = ps5cheevos::Get(); account.signedIn)
@@ -1536,12 +1538,14 @@ namespace ps5shell
 		}
 		// a Switch game: Eden reads none without the keys of the player's own Switch (the console's own
 		// games, on a Switch 2, need none)
-		if (IsSwitch() && !ps5eden::KeysFound() && !ps5eden::ConsolePlays(game))
+		const bool lichii = IsSwitch2() && !ps5lang::kOnPs5; // a PC's Switch 2 side has a folder of its own for them
+		if (IsSwitch() && !(lichii ? ps5eglantine::KeysFound() : ps5eden::KeysFound()) && !ps5eden::ConsolePlays(game) &&
+			!ps5eden::IsHomebrewName(game.path.filename().string()))
 		{
 			m_feedback.Play(ui::Cue::Denied);
 			OpenHelp(Tr("The game could not start"),
 				TrF("Switch games need your keys: prod.keys (and title.keys) from your own Switch, in {0}/keys. The Setup check shows what else is missing.",
-					ps5eden::GameFilesFolder()));
+					lichii ? ps5eglantine::DataFolder() : ps5eden::GameFilesFolder()));
 			return;
 		}
 		// a Switch game's files on a network share, which its program cannot read: copied to the PS5 first (#101)

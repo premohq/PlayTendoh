@@ -64,6 +64,9 @@ namespace ps5eden::nx
 	// or has neither
 	bool ReadNup(const std::string& path, std::string& title, std::vector<uint8_t>& icon);
 
+	// A homebrew program's (.nro) own title and icon (JPEG), which stand in the clear behind it; false when it has neither
+	bool ReadNro(const std::string& path, std::string& title, std::vector<uint8_t>& icon);
+
 	// An icon (JPEG) as the cover TGA Eden keeps and the launcher draws (32-bit, top-down), written
 	// whole or not at all
 	bool WriteIconTga(const std::vector<uint8_t>& jpeg, const std::string& path);

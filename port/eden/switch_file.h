@@ -16,6 +16,14 @@ namespace ps5eden
 		return name.size() > 4 && (name.ends_with(".nsp") || name.ends_with(".xci") || name.ends_with(".nup"));
 	}
 
+	// Homebrew, which is no package: the PC app's library lists it
+	inline bool IsHomebrewName(std::string name)
+	{
+		for (char& c : name)
+			c = (char)std::tolower((unsigned char)c);
+		return name.size() > 4 && name.ends_with(".nro");
+	}
+
 	// Keep the shared scanner's Switch and Switch 2 sides mutually exclusive.
 	inline bool IsSwitch2Format(const std::string& format)
 	{

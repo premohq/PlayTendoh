@@ -6,6 +6,7 @@
 #include "../app/own_status.h"
 #include "../app/paths.h"
 #include "../eden/eden.h"
+#include "../eden/library.h"
 #include "../eden/ingame.h"
 #include "../ps5/log.h"
 
@@ -15,7 +16,19 @@
 
 namespace ps5eglantine
 {
+#ifdef PLAYTENDEUX_DESKTOP // a library the app loads (pc/src/eden.cpp), and parts of the one folder
+	std::string DataFolder() { return ps5paths::Folders().Of("system/switch2"); }
+	std::string OwnFolder() { return ps5paths::Folders().Of("cores/lichii"); }
+
+	bool KeysFound()
+	{
+		// a player's keys are one file for both consoles: the Switch's do where the Switch 2 has none of its own
+		std::error_code error;
+		return std::filesystem::is_regular_file(DataFolder() + "/keys/prod.keys", error) || ps5eden::KeysFound();
+	}
+#else
 	std::string DataFolder() { return "/data/eglantineps5"; }
+	std::string OwnFolder() { return DataFolder(); }
 
 	bool Available()
 	{
@@ -28,6 +41,7 @@ namespace ps5eglantine
 		std::error_code error;
 		return std::filesystem::is_regular_file(ps5files::OwnStatus(DataFolder() + "/keys/prod.keys", error)) && !error;
 	}
+#endif
 
 	bool FirmwareFound()
 	{
@@ -42,7 +56,7 @@ namespace ps5eglantine
 	{
 		namespace fs = std::filesystem;
 		// the folder vk_pipeline_cache.cpp makes for the title: user/cache/shader/<its ID, 16 hex digits>
-		const fs::path folder = DataFolder() + fmt::format("/user/cache/shader/{:016x}", titleId);
+		const fs::path folder = OwnFolder() + fmt::format("/user/cache/shader/{:016x}", titleId);
 		std::error_code ec;
 		int files = 0;
 		uintmax_t bytes = 0;
@@ -67,6 +81,7 @@ namespace ps5eglantine
 		return files ? ps5lang::TrP(files, "{0} file deleted ({1} MB)", "{0} files deleted ({1} MB)", bytes / 1000000) : std::string(ps5lang::Tr("None to delete"));
 	}
 
+#ifndef PLAYTENDEUX_DESKTOP
 	void LaunchGame(const ps5emu::Game& game, const ps5settings::Launcher& settings, std::string& error)
 	{
 		if (!Available())
@@ -150,4 +165,5 @@ namespace ps5eglantine
 		ps5emu::LoadExecApp("eglantine/eboot.bin", args, true, request);
 		error = ps5lang::Tr("The PS5 did not start Lichii. See the boot log for details.");
 	}
+#endif
 }

@@ -189,7 +189,7 @@ namespace ps5actions
 		roots.azahar = ps5paths::Azahar();
 		roots.eden = ps5paths::Eden();
 		roots.edenLogs = ps5eden::LogsFolder();
-		roots.eglantine = ps5eglantine::DataFolder();
+		roots.eglantine = ps5eglantine::OwnFolder();
 		roots.porpoise = ps5porpoise::Data();
 		roots.esde = ps5paths::Launcher() + "/es-de"; // its program's home (port/esde/ps5/main_ecam.cpp)
 		roots.sandbox = ps5paths::SandboxDownload();

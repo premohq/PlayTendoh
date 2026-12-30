@@ -3,6 +3,7 @@
 #include "shell_internal.h"
 #include "../../app/paths.h"
 #include "../../eden/library.h"
+#include "../../eglantine/launch.h"
 #include "../../ps5/pad.h"
 #include <algorithm>
 #include <cstdio>
@@ -16,13 +17,13 @@ namespace ps5shell
 		// folder, with its own settings file (config/eglantineps5.json)
 		const bool switch2 = m_side == System::Switch2;
 		ps5eden::extras::Context context;
-		context.settings = switch2 ? ps5eden::Switch2FilesFolder() + "/config/eglantineps5.json" : ps5eden::DataFolder() + "/config/prosperoeden.json";
-		context.user = (switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder()) + "/user";
+		context.settings = switch2 ? ps5eglantine::OwnFolder() + "/config/eglantineps5.json" : ps5eden::DataFolder() + "/config/prosperoeden.json";
+		context.user = (switch2 ? ps5eglantine::OwnFolder() : ps5eden::DataFolder()) + "/user";
 		context.gameFiles = switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder();
-		if (!switch2)
+		if (!switch2 || !ps5lang::kOnPs5)
 		{
-			context.mods = ps5eden::Files("mods");
-			context.cheats = ps5eden::Files("cheats");
+			context.mods = ps5eden::Files("mods", switch2);
+			context.cheats = ps5eden::Files("cheats", switch2);
 		}
 		context.ps5User = ps5pad::UserId(0);
 		context.updates = switch2;

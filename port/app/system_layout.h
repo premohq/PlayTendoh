@@ -275,6 +275,19 @@ namespace ecam_layout
         if (first == "cheats") return folders.Of("mods/switch/cheats") + rest;
         return {};
     }
+    // The same of the Switch 2 (Lichii's), where its files are parts of the one folder too: the PC app's
+    inline std::string Switch2Files(const Folders& folders, const std::string& child)
+    {
+        const size_t slash = child.find('/');
+        const std::string first = child.substr(0, slash), rest = slash == std::string::npos ? std::string() : child.substr(slash);
+        if (first == "keys" || first == "firmware") return folders.Of("system/switch2") + "/" + first + rest;
+        if (first == "roms") return folders.Of("roms/switch2") + rest;
+        if (first == "updates" || first == "dlc") return folders.Of("roms/switch2/" + first) + rest;
+        if (first == "saves") return folders.Of("saves/switch2") + rest;
+        if (first == "mods") return folders.Of("mods/switch2") + rest;
+        if (first == "cheats") return folders.Of("mods/switch2/cheats") + rest;
+        return {};
+    }
     // Eden's covers (the games' icons and names it has read) and logs: in Eden's own folder (eden) before an install
     // has chosen, or while folders.txt keeps it where it was; in the one folder, with the launcher's
     // (launcher/covers/switch, launcher/logs/eden)

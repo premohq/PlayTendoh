@@ -24,7 +24,9 @@
 #endif
 #include <vulkan/vulkan.h>
 
+#ifndef PLAYTENDEUX_EDEN // Eden's own half of its library for PCs, which has no use for the launcher's folders (pc/eden)
 #include "../app/paths.h"
+#endif
 
 #include <cstddef>
 #include <cstdint>
@@ -33,6 +35,7 @@
 
 namespace ps5ingamenx
 {
+#ifndef PLAYTENDEUX_EDEN
 	// What the launcher leaves for Eden's program as it hands over (ps5eden::WriteSession): a line
 	// each, title=, details=, cover=, language=, font=, face=, exit=, game= (the title ID the launcher
 	// keeps the game's settings under, in hex)
@@ -49,6 +52,7 @@ namespace ps5ingamenx
 	{
 		return ps5paths::EdenResultFile();
 	}
+#endif
 
 	// What the menu shows and changes, as Eden names them
 	struct Settings
@@ -147,4 +151,8 @@ namespace ps5ingamenx
 
 	// For Eden's renderer, twice a frame, where it records its present pass
 	void Record(const Target& target);
+#ifdef PLAYTENDEUX_DESKTOP
+	// Its device is about to go, and draws nothing any more: what the menu made on it goes first
+	void EndDevice();
+#endif
 }

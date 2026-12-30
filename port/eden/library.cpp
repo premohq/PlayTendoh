@@ -5,6 +5,9 @@
 #include "exefs.h"
 #include "switch_file.h"
 #include "nx_files.h"
+#ifdef PLAYTENDEUX_DESKTOP
+#include "eden_core.h"
+#endif
 #include "../eglantine/launch.h"
 #include "../app/found_folders.h"
 #include "../app/gameinfo.h"
@@ -94,6 +97,12 @@ namespace ps5eden
 					return std::strtoull(name.substr(open + 1, 16).c_str(), nullptr, 16);
 			}
 			return 0;
+		}
+
+		// A Switch 2 NUP and homebrew keep their icon and title in the clear; any other package needs the keys
+		bool Clear(const fs::path& path)
+		{
+			return IsSwitch2PackageName(path.filename().string()) || IsHomebrewName(path.filename().string());
 		}
 
 		// An update or DLC rather than a game, by its name: its title ID (a game's ends in 000, its
@@ -293,6 +302,9 @@ namespace ps5eden
 			// whose program plays it, where Eden's cannot
 			else if (IsSwitch2Title(game.titleId))
 				game.format = "Switch 2";
+			// homebrew says nothing of its console: the one whose folder it is in
+			else if (!ps5lang::kOnPs5 && IsHomebrewName(path.filename().string()) && path.string().starts_with(ps5paths::Switch2Games() + "/"))
+				game.format = "Switch 2";
 			games.push_back(std::move(game));
 		}
 
@@ -403,7 +415,7 @@ namespace ps5eden
 				// one read before its names in every language were kept is read once more
 				if (same && (!keyed || earlier->second.kind != nx::Kind::Game || Exists(CoverFile(path, "names"))))
 					file = earlier->second;
-				else if (keyed && stamped && !IsSwitch2PackageName(path.filename().string()))
+				else if (keyed && stamped && !Clear(path))
 				{
 					nx::Info info;
 					std::string why;
@@ -448,7 +460,7 @@ namespace ps5eden
 					continue;
 				Add(path, games, file.kind == nx::Kind::Game ? file.titleId : 0);
 				// a game's icon as its cover: with the keys, or a Switch 2 NUP's own, which needs none
-				if ((keyed || IsSwitch2PackageName(path.filename().string())) && CoverPath(games.back()).empty())
+				if ((keyed || Clear(path)) && CoverPath(games.back()).empty())
 					covers.push_back(path);
 			}
 			if (read)
@@ -479,9 +491,9 @@ namespace ps5eden
 				const std::string cover = CoverFile(path, "tga");
 				if (Exists(cover))
 					continue;
-				// a Switch 2 NUP keeps its icon and title in the clear; any other package needs the keys
-				const bool nup = IsSwitch2PackageName(path.filename().string());
-				if (nup ? !nx::ReadNup(path.string(), info.name, info.icon) : (!keyed || !nx::Read(path.string(), keys, true, info, why)))
+				if (IsHomebrewName(path.filename().string()) ? !nx::ReadNro(path.string(), info.name, info.icon) :
+					Clear(path)								 ? !nx::ReadNup(path.string(), info.name, info.icon) :
+															   (!keyed || !nx::Read(path.string(), keys, true, info, why)))
 					continue;
 				if (info.icon.empty() || !nx::WriteIconTga(info.icon, cover))
 					continue;
@@ -512,7 +524,11 @@ namespace ps5eden
 
 	std::string DefaultGamesFolder(bool switch2Side)
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return switch2Side ? ps5paths::Switch2Games() : ps5paths::SwitchGames();
+#else
 		return switch2Side ? Switch2FilesFolder() + "/roms" : ps5paths::SwitchGames();
+#endif
 	}
 
 	std::string Switch2FilesFolder()
@@ -553,8 +569,16 @@ namespace ps5eden
 
 	std::string Files(const std::string& child, bool switch2Side)
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		if (switch2Side)
+		{
+			const std::string part = ecam_layout::Switch2Files(ps5paths::Folders(), child);
+			return part.empty() ? ps5eglantine::OwnFolder() + "/" + child : part;
+		}
+#else
 		if (switch2Side)
 			return Switch2FilesFolder() + "/" + child;
+#endif
 		const std::string chosen = Chosen();
 		if (!chosen.empty() || !ps5paths::OneFolder())
 			return (chosen.empty() ? DataFolder() : chosen) + "/" + child;
@@ -613,7 +637,11 @@ namespace ps5eden
 
 	bool Available()
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return HasCore(); // a library the app loads (pc/src/eden.cpp)
+#else
 		return Exists(ps5paths::AppDir() + "/eden/eboot.bin");
+#endif
 	}
 
 	bool IsExeFsMain(const std::string& path)
@@ -623,7 +651,7 @@ namespace ps5eden
 
 	bool IsSwitchFile(const std::string& name)
 	{
-		return IsSwitchPackageName(name);
+		return IsSwitchPackageName(name) || (!ps5lang::kOnPs5 && IsHomebrewName(name));
 	}
 
 	void StartScan(const std::string& folder, bool switch2Side)

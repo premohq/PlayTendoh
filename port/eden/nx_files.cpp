@@ -549,6 +549,39 @@ namespace ps5eden::nx
 #endif
 	}
 
+	bool ReadNro(const std::string& path, std::string& title, std::vector<uint8_t>& icon)
+	{
+		title.clear();
+		icon.clear();
+		std::ifstream file(path, std::ios::binary);
+		// the program's own size is in its header; behind it an "ASET" header says where the icon and the NACP are
+		uint8_t head[0x80] = {}, assets[0x38] = {};
+		if (!file.read((char*)head, sizeof(head)) || std::memcmp(head + 0x10, "NRO0", 4) != 0)
+			return false;
+		uint32_t size;
+		std::memcpy(&size, head + 0x18, 4);
+		if (!file.seekg((std::streamoff)size) || !file.read((char*)assets, sizeof(assets)) || std::memcmp(assets, "ASET", 4) != 0)
+			return false;
+		const auto part = [&](size_t at, uint64_t most, std::vector<uint8_t>& out) {
+			uint64_t offset, length;
+			std::memcpy(&offset, assets + at, 8);
+			std::memcpy(&length, assets + at + 8, 8);
+			if (!length || length > most || offset > (1ull << 32))
+				return;
+			out.resize((size_t)length);
+			file.clear();
+			if (!file.seekg((std::streamoff)(size + offset)) || !file.read((char*)out.data(), (std::streamsize)length))
+				out.clear();
+		};
+		std::vector<uint8_t> control;
+		part(0x08, 4u << 20, icon);
+		part(0x18, 1u << 20, control);
+		// the NACP's 16 languages, a name of 0x200 and an author of 0x100 each: the first there is
+		for (size_t at = 0; at + 0x300 <= std::min<size_t>(control.size(), 16 * 0x300) && title.empty(); at += 0x300)
+			title.assign((const char*)&control[at], strnlen((const char*)&control[at], 0x200));
+		return !title.empty() || !icon.empty();
+	}
+
 	bool ReadNup(const std::string& path, std::string& title, std::vector<uint8_t>& icon)
 	{
 		title.clear();

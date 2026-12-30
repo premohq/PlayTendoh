@@ -284,7 +284,7 @@ namespace ps5eden
 	std::string Nickname(const ps5settings::N3ds& nx)
 	{
 		// ProsperoEden's own when none is chosen
-		return nx.nxNickname.empty() ? std::string("PlayerPS5") : nx.nxNickname;
+		return nx.nxNickname.empty() ? std::string(ps5lang::kOnPs5 ? "PlayerPS5" : "Player") : nx.nxNickname;
 	}
 
 	Result TakeResult()

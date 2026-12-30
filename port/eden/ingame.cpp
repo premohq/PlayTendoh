@@ -24,6 +24,7 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <utility>
 #include <vector>
 
 namespace ps5ingamenx
@@ -145,6 +146,14 @@ namespace ps5ingamenx
 			PFN_vkUnmapMemory unmapMemory = nullptr;
 			PFN_vkCmdPipelineBarrier pipelineBarrier = nullptr;
 			PFN_vkCmdCopyBufferToImage copyBufferToImage = nullptr;
+#ifdef PLAYTENDEUX_DESKTOP
+			PFN_vkDestroyDescriptorPool destroyDescriptorPool = nullptr;
+			PFN_vkDestroySampler destroySampler = nullptr;
+			PFN_vkDestroyImageView destroyImageView = nullptr;
+			PFN_vkDestroyImage destroyImage = nullptr;
+			PFN_vkDestroyBuffer destroyBuffer = nullptr;
+			PFN_vkFreeMemory freeMemory = nullptr;
+#endif
 		};
 
 		// A picture for ImGui: its image, and the staging buffer it came through (kept: a few, small)
@@ -172,8 +181,22 @@ namespace ps5ingamenx
 			bool picturesTried = false;
 			Texture cover, blur, pad; // pad: the Buttons page's DualSense (assets/ui/dualsense.tga)
 			Texture wordmarkPlay, wordmarkLetters; // Playtendeux's name, as TGAs the launcher left beside the session
+			uint64_t firstAt = 0;				   // Now(), at its first frame
+#ifdef PLAYTENDEUX_DESKTOP
+			// the pictures' own, which go with Eden's device: the app stays, and plays another game
+			std::vector<VkImage> images;
+			std::vector<VkImageView> views;
+			std::vector<VkBuffer> buffers;
+			std::vector<VkDeviceMemory> memories;
+			float scale = 0;		// what the fonts were made at
+			uint64_t resizedAt = 0; // when the window last changed size
+			int age = 0;			// of one put away (s_retired): the frames since
+#endif
 		};
 		Gpu g;
+#ifdef PLAYTENDEUX_DESKTOP
+		std::vector<Gpu> s_retired; // of the window's earlier sizes, until no frame is drawn with them
+#endif
 		ps5menu::SideMenu s_side;
 		uint32_t s_menuButtons = 0;
 
@@ -248,6 +271,14 @@ namespace ps5ingamenx
 			ok &= Load(v.unmapMemory, "vkUnmapMemory", true);
 			ok &= Load(v.pipelineBarrier, "vkCmdPipelineBarrier", true);
 			ok &= Load(v.copyBufferToImage, "vkCmdCopyBufferToImage", true);
+#ifdef PLAYTENDEUX_DESKTOP
+			ok &= Load(v.destroyDescriptorPool, "vkDestroyDescriptorPool", true);
+			ok &= Load(v.destroySampler, "vkDestroySampler", true);
+			ok &= Load(v.destroyImageView, "vkDestroyImageView", true);
+			ok &= Load(v.destroyImage, "vkDestroyImage", true);
+			ok &= Load(v.destroyBuffer, "vkDestroyBuffer", true);
+			ok &= Load(v.freeMemory, "vkFreeMemory", true);
+#endif
 			if (ok)
 				v.memoryProperties(g.target.physicalDevice, &g.memory);
 			return ok;
@@ -271,8 +302,44 @@ namespace ps5ingamenx
 			VkMemoryAllocateInfo info{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
 			info.allocationSize = needs.size;
 			info.memoryTypeIndex = (uint32_t)type;
+#ifdef PLAYTENDEUX_DESKTOP
+			if (g.vk.allocateMemory(g.target.device, &info, nullptr, &memory) != VK_SUCCESS)
+				return false;
+			g.memories.push_back(memory);
+			return true;
+#else
 			return g.vk.allocateMemory(g.target.device, &info, nullptr, &memory) == VK_SUCCESS;
+#endif
 		}
+
+#ifdef PLAYTENDEUX_DESKTOP
+		// All of what was made on Eden's device, and the menu's own beside it; no frame is drawn with it any more
+		void Destroy(Gpu& gpu)
+		{
+			if (gpu.context)
+			{
+				ImGui::SetCurrentContext(gpu.context);
+				if (ImGui::GetIO().BackendRendererUserData)
+					ImGui_ImplVulkan_Shutdown();
+				ImGui::DestroyContext(gpu.context);
+			}
+			delete gpu.atlas;
+			const VkDevice device = gpu.target.device;
+			for (const VkImageView view : gpu.views)
+				gpu.vk.destroyImageView(device, view, nullptr);
+			for (const VkImage image : gpu.images)
+				gpu.vk.destroyImage(device, image, nullptr);
+			for (const VkBuffer buffer : gpu.buffers)
+				gpu.vk.destroyBuffer(device, buffer, nullptr);
+			for (const VkDeviceMemory memory : gpu.memories)
+				gpu.vk.freeMemory(device, memory, nullptr);
+			if (gpu.sampler)
+				gpu.vk.destroySampler(device, gpu.sampler, nullptr);
+			if (gpu.pool)
+				gpu.vk.destroyDescriptorPool(device, gpu.pool, nullptr);
+			gpu = {};
+		}
+#endif
 
 		// An RGBA picture (top row first) on the GPU: its copy recorded into the frame's command buffer,
 		// outside the render pass, and a descriptor for ImGui
@@ -297,6 +364,9 @@ namespace ps5ingamenx
 			VkMemoryRequirements needs{};
 			if (v.createImage(device, &image, nullptr, &handle) != VK_SUCCESS)
 				return texture;
+#ifdef PLAYTENDEUX_DESKTOP
+			g.images.push_back(handle);
+#endif
 			v.imageRequirements(device, handle, &needs);
 			if (!Allocate(needs, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, memory) || v.bindImageMemory(device, handle, memory, 0) != VK_SUCCESS)
 				return texture;
@@ -308,6 +378,9 @@ namespace ps5ingamenx
 			VkImageView viewHandle = VK_NULL_HANDLE;
 			if (v.createImageView(device, &view, nullptr, &viewHandle) != VK_SUCCESS)
 				return texture;
+#ifdef PLAYTENDEUX_DESKTOP
+			g.views.push_back(viewHandle);
+#endif
 			// the pixels, through a buffer the CPU writes
 			VkBufferCreateInfo buffer{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
 			buffer.size = rgba.size();
@@ -317,6 +390,9 @@ namespace ps5ingamenx
 			VkDeviceMemory stagingMemory = VK_NULL_HANDLE;
 			if (v.createBuffer(device, &buffer, nullptr, &staging) != VK_SUCCESS)
 				return texture;
+#ifdef PLAYTENDEUX_DESKTOP
+			g.buffers.push_back(staging);
+#endif
 			v.bufferRequirements(device, staging, &needs);
 			void* mapped = nullptr;
 			if (!Allocate(needs, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingMemory) ||
@@ -432,6 +508,12 @@ namespace ps5ingamenx
 			const auto& merge = ps5menu::MergeFont(mergeFace);
 			g.atlas = new ImFontAtlas();
 			bool fonts = true;
+#ifdef PLAYTENDEUX_DESKTOP
+			// the controllers' buttons and the keys in the words too: every font has them
+			static const ImWchar kPrompts[] = {0xf0000, 0xf0600, 0};
+			const std::string prompts = ps5paths::Assets() + "/ui/fonts/prompts.ttf";
+			g.scale = scale;
+#endif
 			auto add = [&](ps5menu::Weight weight, float size) -> ImFont* {
 				ImFontConfig config{};
 				config.FontDataOwnedByAtlas = false;
@@ -452,6 +534,11 @@ namespace ps5ingamenx
 					second.OversampleH = 2;
 					g.atlas->AddFontFromMemoryTTF((void*)merge.data(), (int)merge.size(), ps5menu::Grown(size) * scale, &second, ranges);
 				}
+#ifdef PLAYTENDEUX_DESKTOP
+				ImFontConfig third{};
+				third.MergeMode = true;
+				g.atlas->AddFontFromFileTTF(prompts.c_str(), ps5menu::Grown(size) * scale, &third, kPrompts);
+#endif
 				return font;
 			};
 			using ps5menu::Weight;
@@ -466,6 +553,9 @@ namespace ps5ingamenx
 				ps5log::Line("[ingamenx] the menu's fonts are not in {}/ui/fonts: Eden's own screens instead", ps5paths::Assets());
 				return false;
 			}
+#ifdef PLAYTENDEUX_DESKTOP
+			ps5menu::s_promptFont = g.atlas->AddFontFromFileTTF(prompts.c_str(), ps5menu::kPromptSize * scale, nullptr, kPrompts);
+#endif
 			g.context = ImGui::CreateContext(g.atlas);
 			ImGui::SetCurrentContext(g.context);
 			ImGuiIO& io = ImGui::GetIO();
@@ -1109,8 +1199,49 @@ namespace ps5ingamenx
 		return s_leave.exchange(false);
 	}
 
+#ifdef PLAYTENDEUX_DESKTOP
+	void EndDevice()
+	{
+		s_ready = false;
+		if (s_open)
+			CloseMenu();
+		ps5menu::s_promptFont = nullptr;
+		for (Gpu& old : s_retired)
+			Destroy(old);
+		s_retired.clear();
+		Destroy(g);
+		std::lock_guard lock(s_mutex);
+		s_loadingEndedAt = 0;
+		s_loading = s_session; // a game of several programs starts the next on a new device
+	}
+#endif
+
 	void Record(const Target& target)
 	{
+#ifdef PLAYTENDEUX_DESKTOP
+		// the window at another size: the menu's words made again for it, once it has held still
+		if (g.ready && !target.insideRenderPass)
+		{
+			std::erase_if(s_retired, [](Gpu& old) {
+				if (++old.age < 32)
+					return false;
+				Destroy(old);
+				return true;
+			});
+			if (target.width != g.target.width || target.height != g.target.height)
+				g.resizedAt = Now();
+			else if (g.resizedAt && Now() - g.resizedAt > 250000)
+			{
+				g.resizedAt = 0;
+				if (target.height / 1080.0f != g.scale)
+				{
+					const uint64_t firstAt = g.firstAt;
+					s_retired.push_back(std::exchange(g, {}));
+					g.firstAt = firstAt;
+				}
+			}
+		}
+#endif
 		if (g.failed)
 			return;
 		if (!target.insideRenderPass)
@@ -1175,8 +1306,9 @@ namespace ps5ingamenx
 			ImGuiIO& io = ImGui::GetIO();
 			io.DisplaySize = {(float)target.width, (float)target.height};
 			static uint64_t last = 0;
-			static const uint64_t first = Now();
 			const uint64_t now = Now();
+			if (!g.firstAt)
+				g.firstAt = now;
 			io.DeltaTime = last && now > last ? std::min((now - last) / 1e6f, 0.25f) : 1.0f / 60.0f;
 			last = now;
 			Input();
@@ -1185,13 +1317,13 @@ namespace ps5ingamenx
 			const float drawScale = target.height / 1080.0f;
 			if (loading)
 			{
-				DrawLoading(drawScale, (now - first) / 1e6f, 1.0f);
+				DrawLoading(drawScale, (now - g.firstAt) / 1e6f, 1.0f);
 				s_drawsLoading = true;
 			}
 			else if (open)
 				DrawMenu(drawScale);
 			else if (fading)
-				DrawLoading(drawScale, (now - first) / 1e6f, ps5menu::LoadingFadeAlpha(sinceEnd));
+				DrawLoading(drawScale, (now - g.firstAt) / 1e6f, ps5menu::LoadingFadeAlpha(sinceEnd));
 			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), g.chip, drawScale, watermark);
 			ImGui::Render();
 			g.pending = true;

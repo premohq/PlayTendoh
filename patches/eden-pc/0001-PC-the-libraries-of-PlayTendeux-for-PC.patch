@@ -1,0 +1,508 @@
+PlayTendeux for PC: what its build of eden needs beside the PS5's patches, and of its own.
+Written by tools/pc-emulators.py export eden; under the licence of the files it changes.
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a2abc7d1b34452e9cba7a55a0e47a484410f0932..6c8c1f93415e0076e99abf12e149487b675f91cb 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -281,6 +281,11 @@ if (YUZU_CMD)
+     set_target_properties(yuzu-cmd PROPERTIES OUTPUT_NAME "eden-cli")
+ endif()
+ 
++# PlayTendeux: its front end, in its own sources
++if (EDEN_EXTERNAL_FRONTEND)
++    add_subdirectory(${EDEN_EXTERNAL_FRONTEND} ${CMAKE_BINARY_DIR}/playtendeux)
++endif()
++
+ if (ENABLE_QT)
+     add_subdirectory(qt_common)
+     add_subdirectory(yuzu)
+diff --git a/src/common/fs/path_util.cpp b/src/common/fs/path_util.cpp
+index 82ea8f6cb2b3d365b0e3a96457694a81bb0bec7f..8e760218a755deec59e7733457649bd59904856b 100644
+--- a/src/common/fs/path_util.cpp
++++ b/src/common/fs/path_util.cpp
+@@ -19,6 +19,7 @@
+ #include "common/fs/path_util.h"
+ #include "common/logging.h"
+ 
++#include <cstdlib>
+ #ifdef _WIN32
+ #include <shlobj.h> // Used in GetExeDirectory()
+ #else
+@@ -150,6 +151,12 @@ public:
+         LEGACY_PATH(Suyu, SUYU)
+ #undef LEGACY_PATH
+ #endif
++        // PlayTendeux: everything of Eden's in the app's own folder for it
++        if (const char* const own = std::getenv("PLAYTENDEUX_EDEN_FOLDER"); own != nullptr && *own != '\0') {
++            eden_path = fs::path{reinterpret_cast<const char8_t*>(own)};
++            eden_path_cache = eden_path / CACHE_DIR;
++            eden_path_config = eden_path / CONFIG_DIR;
++        }
+         // data
+         GenerateEdenPath(EdenPath::EdenDir, eden_path);
+         GenerateEdenPath(EdenPath::AmiiboDir, eden_path / AMIIBO_DIR);
+diff --git a/src/core/file_sys/bis_factory.cpp b/src/core/file_sys/bis_factory.cpp
+index 6facd03f6d977a343b4efa710d35beb8da226bee..9a05c0e91400a015448db31e897162fddc52f0bb 100644
+--- a/src/core/file_sys/bis_factory.cpp
++++ b/src/core/file_sys/bis_factory.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include <fmt/ranges.h>
+ #include "common/fs/path_util.h"
++#include "common/string_util.h"
+ #include "core/file_sys/bis_factory.h"
+ #include "core/file_sys/registered_cache.h"
+ #include "core/file_sys/vfs/vfs.h"
+@@ -13,11 +14,14 @@ constexpr u64 NAND_USER_SIZE = 0x680000000;  // 26624 MiB
+ constexpr u64 NAND_SYSTEM_SIZE = 0xA0000000; // 2560 MiB
+ constexpr u64 NAND_TOTAL_SIZE = 0x747C00000; // 29820 MiB
+ 
+-BISFactory::BISFactory(VirtualDir nand_root_, VirtualDir load_root_, VirtualDir dump_root_)
++BISFactory::BISFactory(VirtualDir nand_root_, VirtualDir load_root_, VirtualDir dump_root_,
++                       VirtualDir firmware_root)
+     : nand_root(std::move(nand_root_)), load_root(std::move(load_root_)),
+       dump_root(std::move(dump_root_)),
+       sysnand_cache(std::make_unique<RegisteredCache>(
+-          GetOrCreateDirectoryRelative(nand_root, "/system/Contents/registered"))),
++          // PlayTendeux: the firmware in a folder of the player's, where there is one
++          firmware_root ? std::move(firmware_root)
++                        : GetOrCreateDirectoryRelative(nand_root, "/system/Contents/registered"))),
+       usrnand_cache(std::make_unique<RegisteredCache>(
+           GetOrCreateDirectoryRelative(nand_root, "/user/Contents/registered"))),
+       sysnand_placeholder(std::make_unique<PlaceholderCache>(
+@@ -55,7 +59,15 @@ VirtualDir BISFactory::GetModificationLoadRoot(u64 title_id) const {
+     // LayeredFS doesn't work on updates and title id-less homebrew
+     if (title_id == 0 || (title_id & 0xFFF) == 0x800)
+         return nullptr;
+-    return GetOrCreateDirectoryRelative(load_root, fmt::format("/{:016X}", title_id));
++    // PlayTendeux: the mods' folder is the player's: no folder is made in it for each game started, and one is found
++    // whatever the case of its name
++    if (load_root == nullptr)
++        return nullptr;
++    const auto wanted = fmt::format("{:016x}", title_id);
++    for (const auto& folder : load_root->GetSubdirectories())
++        if (Common::ToLower(folder->GetName()) == wanted)
++            return folder;
++    return nullptr;
+ }
+ 
+ VirtualDir BISFactory::GetModificationDumpRoot(u64 title_id) const {
+diff --git a/src/core/file_sys/bis_factory.h b/src/core/file_sys/bis_factory.h
+index 23680b60c202fe51dcbeb6952d4d3d7103826e0a..3299ea7cc4b65a76749887f9520645806854eeac 100644
+--- a/src/core/file_sys/bis_factory.h
++++ b/src/core/file_sys/bis_factory.h
+@@ -35,7 +35,8 @@ class PlaceholderCache;
+ /// registered caches.
+ class BISFactory {
+ public:
+-    explicit BISFactory(VirtualDir nand_root, VirtualDir load_root, VirtualDir dump_root);
++    explicit BISFactory(VirtualDir nand_root, VirtualDir load_root, VirtualDir dump_root,
++                        VirtualDir firmware_root = {});
+     ~BISFactory();
+ 
+     VirtualDir GetSystemNANDContentDirectory() const;
+diff --git a/src/core/hle/service/filesystem/filesystem.cpp b/src/core/hle/service/filesystem/filesystem.cpp
+index 925af7b371bd7da7325c3c3a7d3cb6f62c8c3031..e86a5e067b09141e5002c89c40a31ba7a9fa96f2 100644
+--- a/src/core/hle/service/filesystem/filesystem.cpp
++++ b/src/core/hle/service/filesystem/filesystem.cpp
+@@ -740,9 +740,14 @@ void FileSystemController::CreateFactories(FileSys::VfsFilesystem& vfs, bool ove
+     auto dump_directory =
+         vfs.OpenDirectory(Common::FS::GetEdenPathString(EdenPath::DumpDir), rw_mode);
+ 
++    // PlayTendeux: the firmware is in a folder of the player's
++    FileSys::VirtualDir firmware_directory;
++    if (const char* const own = std::getenv("PLAYTENDEUX_EDEN_FIRMWARE"); own != nullptr && *own != '\0') {
++        firmware_directory = vfs.OpenDirectory(own, FileSys::OpenMode::Read);
++    }
+     if (bis_factory == nullptr) {
+         bis_factory = std::make_unique<FileSys::BISFactory>(
+-            nand_directory, std::move(load_directory), std::move(dump_directory));
++            nand_directory, std::move(load_directory), std::move(dump_directory), std::move(firmware_directory));
+         system.RegisterContentProvider(FileSys::ContentProviderUnionSlot::SysNAND,
+                                        bis_factory->GetSystemNANDContents());
+         system.RegisterContentProvider(FileSys::ContentProviderUnionSlot::UserNAND,
+diff --git a/src/hid_core/frontend/emulated_controller.cpp b/src/hid_core/frontend/emulated_controller.cpp
+index 7b4af1323268a330ab777b17176d30e52e9a4e4e..921fe7e19dd48334e193b5a11ef8cc7d7a576db6 100644
+--- a/src/hid_core/frontend/emulated_controller.cpp
++++ b/src/hid_core/frontend/emulated_controller.cpp
+@@ -189,6 +189,17 @@ void EmulatedController::LoadDevices() {
+ 
+     output_params[LeftIndex] = left_joycon;
+     output_params[RightIndex] = right_joycon;
++    // PlayTendeux: its controllers are the virtual gamepads, with no buttons mapped to them: their vibration goes to
++    // the same engine, a side each
++    if (output_params[LeftIndex].Get("engine", "").empty()) {
++        const auto rumble_port = static_cast<int>(Service::HID::NpadIdTypeToIndex(npad_id_type));
++        for (const auto side : {LeftIndex, RightIndex}) {
++            output_params[side] = Common::ParamPackage{};
++            output_params[side].Set("engine", "virtual_gamepad");
++            output_params[side].Set("port", rumble_port);
++            output_params[side].Set("pad", side == LeftIndex ? 1 : 2);
++        }
++    }
+     output_params[2] = camera_params[1];
+     output_params[3] = nfc_params[0];
+     output_params[4] = android_params;
+diff --git a/src/hid_core/resources/npad/npad.cpp b/src/hid_core/resources/npad/npad.cpp
+index 2b04e2c670108495179b624a20e95f7a2a6d16d9..d8aee4f3fb13b01ebff928e35fa028b387df4f19 100644
+--- a/src/hid_core/resources/npad/npad.cpp
++++ b/src/hid_core/resources/npad/npad.cpp
+@@ -144,6 +144,9 @@ void NPad::FreeAppletResourceId(u64 aruid) {
+ }
+ 
+ void NPad::ControllerUpdate(Kernel::KernelCore& kernel, Core::HID::ControllerTriggerType type, std::size_t controller_idx) {
++    if (applet_resource_holder.applet_resource == nullptr) {
++        return; // PlayTendeux: a controller's sample before the HID service has set this up
++    }
+     if (type == Core::HID::ControllerTriggerType::All) {
+         ControllerUpdate(kernel, Core::HID::ControllerTriggerType::Connected, controller_idx);
+         ControllerUpdate(kernel, Core::HID::ControllerTriggerType::Battery, controller_idx);
+@@ -162,6 +165,9 @@ void NPad::ControllerUpdate(Kernel::KernelCore& kernel, Core::HID::ControllerTri
+         }
+ 
+         auto& controller = controller_data[aruid_index][controller_idx];
++        if (controller.device == nullptr) {
++            continue; // PlayTendeux: this applet resource is not activated yet
++        }
+         const auto is_connected = controller.device->IsConnected();
+         const auto npad_type = controller.device->GetNpadStyleIndex();
+         const auto npad_id = controller.device->GetNpadIdType();
+diff --git a/src/video_core/playtendeux.h b/src/video_core/playtendeux.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..da7d2c1272e6497df4bf9a7a0d83124dbc18a344
+--- /dev/null
++++ b/src/video_core/playtendeux.h
+@@ -0,0 +1,33 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// PlayTendeux for PC: what its front end (pc/eden of PlayTendeux's sources) has of the renderer: each frame for the
++// window as it is recorded, for the app's loading screen and in-game menu, and whether the game has shown one yet.
++// Nothing changes for a front end that sets none of it.
++#pragma once
++
++#include <atomic>
++
++#include "video_core/vulkan_common/vulkan_wrapper.h"
++
++namespace Playtendeux {
++
++struct PresentTarget {
++    PFN_vkGetInstanceProcAddr get_instance_proc_addr;
++    VkInstance instance;
++    VkPhysicalDevice physical_device;
++    VkDevice device;
++    u32 queue_family;
++    VkRenderPass render_pass;
++    VkCommandBuffer command_buffer;
++    u32 width, height;
++    bool inside_render_pass;
++};
++
++/// Called twice a frame on the scheduler's thread: before the window's render pass, and last in it
++inline void (*record_present)(const PresentTarget& target) = nullptr;
++/// The renderer goes: its device is idle, and still there
++inline void (*present_ending)() = nullptr;
++inline VkInstance present_instance = VK_NULL_HANDLE;
++/// The game has shown a frame of its own
++inline std::atomic<bool> game_shown{false};
++
++} // namespace Playtendeux
+diff --git a/src/video_core/renderer_base.h b/src/video_core/renderer_base.h
+index 46f8276074af279991b6cb5eb73c49c7e6cd8821..67b7e1bde798a76a279036a64fbc653dccd69451 100644
+--- a/src/video_core/renderer_base.h
++++ b/src/video_core/renderer_base.h
+@@ -44,6 +44,9 @@ public:
+     /// Finalize rendering the guest frame and draw into the presentation texture
+     virtual void Composite(std::span<const Tegra::FramebufferConfig> layers) = 0;
+ 
++    /// PlayTendeux: a frame for the window with nothing of the game's, for its loading screen. On the GPU thread
++    virtual void PresentLoading() {}
++
+     /// Get the tiled applet layer capture buffer
+     virtual std::vector<u8> GetAppletCaptureBuffer() = 0;
+ 
+diff --git a/src/video_core/renderer_vulkan/present/window_adapt_pass.cpp b/src/video_core/renderer_vulkan/present/window_adapt_pass.cpp
+index 549b0660c15e7c86918e482d091dfce99e195ab0..6ce7a38e9eb5ce672350937995b13e0425d1d6b3 100644
+--- a/src/video_core/renderer_vulkan/present/window_adapt_pass.cpp
++++ b/src/video_core/renderer_vulkan/present/window_adapt_pass.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "core/frontend/framebuffer_layout.h"
+ #include "video_core/framebuffer_config.h"
++#include "video_core/playtendeux.h"
+ #include "video_core/host_shaders/vulkan_present_vert_spv.h"
+ #include "video_core/renderer_vulkan/present/layer.h"
+ #include "video_core/renderer_vulkan/present/present_push_constants.h"
+@@ -69,7 +70,28 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
+         layer_it++;
+     }
+ 
++    // PlayTendeux: its loading screen and in-game menu, over the frames for the window alone (a screenshot's and the
++    // applets' capture have no semaphore)
++    const bool for_window = Playtendeux::record_present != nullptr && *dst->render_ready != VK_NULL_HANDLE;
++    const Playtendeux::PresentTarget present_target{
++        .get_instance_proc_addr = device.GetDispatchLoader().vkGetInstanceProcAddr,
++        .instance = Playtendeux::present_instance,
++        .physical_device = device.GetPhysical(),
++        .device = *device.GetLogical(),
++        .queue_family = device.GetGraphicsFamily(),
++        .render_pass = renderpass,
++        .command_buffer = VK_NULL_HANDLE,
++        .width = dst->width,
++        .height = dst->height,
++        .inside_render_pass = false,
++    };
++
+     scheduler.Record([=](vk::CommandBuffer cmdbuf) {
++        Playtendeux::PresentTarget over = present_target;
++        over.command_buffer = *cmdbuf;
++        if (for_window) {
++            Playtendeux::record_present(over);
++        }
+         const f32 bg_red = Settings::values.bg_red.GetValue() / 255.0f;
+         const f32 bg_green = Settings::values.bg_green.GetValue() / 255.0f;
+         const f32 bg_blue = Settings::values.bg_blue.GetValue() / 255.0f;
+@@ -103,6 +125,10 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
+             cmdbuf.Draw(4, 1, 0, 0);
+         }
+ 
++        if (for_window) {
++            over.inside_render_pass = true;
++            Playtendeux::record_present(over);
++        }
+         cmdbuf.EndRenderPass();
+     });
+ }
+diff --git a/src/video_core/renderer_vulkan/renderer_vulkan.cpp b/src/video_core/renderer_vulkan/renderer_vulkan.cpp
+index 27ca531186e45f7d9897b75f578a8e1cec21d4b9..d82b1e586cb4da92894b71c93ec9c4c70f2e65a0 100644
+--- a/src/video_core/renderer_vulkan/renderer_vulkan.cpp
++++ b/src/video_core/renderer_vulkan/renderer_vulkan.cpp
+@@ -22,6 +22,7 @@
+ #include "core/frontend/graphics_context.h"
+ #include "video_core/capture.h"
+ #include "video_core/gpu.h"
++#include "video_core/playtendeux.h"
+ #include "video_core/present.h"
+ #include "video_core/renderer_vulkan/present/util.h"
+ #ifdef HAS_RESHADE
+@@ -190,6 +191,7 @@ try
+     VideoCore::FxChain::Instance().LoadFromSettings();
+ #endif
+ 
++    Playtendeux::present_instance = *instance;
+     Report();
+ } catch (const vk::Exception& exception) {
+     LOG_ERROR(Render_Vulkan, "Vulkan initialization failed with error: {}", exception.what());
+@@ -198,7 +200,14 @@ try
+ 
+ RendererVulkan::~RendererVulkan() {
+     scheduler.RegisterOnSubmit([] {});
++    // the game's channel went before this, and the flags it had
++    state_tracker.ClearChannel();
++    // the last commands too, recorded but not sent yet: they draw with what goes now
++    scheduler.Finish();
+     void(device.GetLogical().WaitIdle());
++    if (Playtendeux::present_ending) {
++        Playtendeux::present_ending();
++    }
+ }
+ 
+ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebuffers) {
+@@ -206,6 +215,9 @@ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebu
+         render_window.OnFrameDisplayed();
+     };
+ 
++    if (!framebuffers.empty()) {
++        Playtendeux::game_shown = true;
++    }
+     RenderAppletCaptureLayer(framebuffers);
+ 
+     if (!render_window.IsShown()) {
+@@ -248,6 +260,19 @@ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebu
+     rasterizer.TickFrame();
+ }
+ 
++void RendererVulkan::PresentLoading() {
++    if (Playtendeux::game_shown || !render_window.IsShown()) {
++        return;
++    }
++    Frame* const frame = present_manager.GetRenderFrame();
++    scheduler.RequestOutsideRenderPassOperationContext();
++    blit_swapchain.DrawToFrame(device, rasterizer, frame, {}, render_window.GetFramebufferLayout(),
++                               present_manager.SwapchainImageCount(),
++                               swapchain.GetImageViewFormat());
++    scheduler.Flush(*frame->render_ready);
++    present_manager.Present(frame);
++}
++
+ void RendererVulkan::Report() const {
+     using namespace Common::Literals;
+     const std::string vendor_name{device.GetVendorName()};
+diff --git a/src/video_core/renderer_vulkan/renderer_vulkan.h b/src/video_core/renderer_vulkan/renderer_vulkan.h
+index 87422dd935a21ddb12502987018f3a47da167ae7..3ab8430e3ca80d1ea30cf4a2cb215927a48b088d 100644
+--- a/src/video_core/renderer_vulkan/renderer_vulkan.h
++++ b/src/video_core/renderer_vulkan/renderer_vulkan.h
+@@ -48,6 +48,7 @@ public:
+     ~RendererVulkan() override;
+ 
+     void Composite(std::span<const Tegra::FramebufferConfig> framebuffers) override;
++    void PresentLoading() override;
+ 
+     std::vector<u8> GetAppletCaptureBuffer() override;
+ 
+diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+index 08268207140bdcbeea14075b17500861e4131b32..11d2d22482e10e14e0fc9a2691017e8deabb9a97 100644
+--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+@@ -2307,9 +2307,15 @@ void RasterizerVulkan::BindChannel(Tegra::Control::ChannelState& channel) {
+     query_cache.BindToChannel(channel_id);
+     state_tracker.ChangeChannel(channel);
+     state_tracker.InvalidateState();
++    bound_channel_id = channel_id;
+ }
+ 
+ void RasterizerVulkan::ReleaseChannel(s32 channel_id) {
++    if (channel_id == bound_channel_id) {
++        // the commands sent after it would mark a channel that is gone
++        state_tracker.ClearChannel();
++        bound_channel_id = -1;
++    }
+     EraseChannel(channel_id);
+     {
+         std::scoped_lock lock{buffer_cache.mutex, texture_cache.mutex};
+diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.h b/src/video_core/renderer_vulkan/vk_rasterizer.h
+index ae9929ca0baaa7dbaf5a41e21c6a523fe7d13e86..5ebd9a5d15f8de141ddc4ccc61a673d139adbf94 100644
+--- a/src/video_core/renderer_vulkan/vk_rasterizer.h
++++ b/src/video_core/renderer_vulkan/vk_rasterizer.h
+@@ -230,6 +230,7 @@ private:
+     boost::container::static_vector<VkSampler, MAX_TEXTURES> sampler_handles;
+ 
+     u32 draw_counter = 0;
++    s32 bound_channel_id = -1;
+ };
+ 
+ } // namespace Vulkan
+diff --git a/src/video_core/renderer_vulkan/vk_state_tracker.h b/src/video_core/renderer_vulkan/vk_state_tracker.h
+index 6b47ba41767abcd0fc01103ec9ebd5ebee35250c..561ddf750a834cbc8bc987d4e09b39cb444a0b53 100644
+--- a/src/video_core/renderer_vulkan/vk_state_tracker.h
++++ b/src/video_core/renderer_vulkan/vk_state_tracker.h
+@@ -292,6 +292,11 @@ public:
+ 
+     void InvalidateState();
+ 
++    /// The channel goes, and its flags with it: the ones here until another is bound
++    void ClearChannel() {
++        flags = &default_flags;
++    }
++
+ private:
+     static constexpr auto INVALID_TOPOLOGY = static_cast<Maxwell::PrimitiveTopology>(~0u);
+ 
+diff --git a/src/video_core/renderer_vulkan/vk_swapchain.cpp b/src/video_core/renderer_vulkan/vk_swapchain.cpp
+index a0ed5a44936f1ea6f5869696228a26d8919d65c4..f1f256e20bf009072319b59039b432b110260875 100644
+--- a/src/video_core/renderer_vulkan/vk_swapchain.cpp
++++ b/src/video_core/renderer_vulkan/vk_swapchain.cpp
+@@ -22,9 +22,29 @@
+ #include "video_core/vulkan_common/vulkan_device.h"
+ #include "video_core/vulkan_common/vulkan_wrapper.h"
+ #include "vulkan/vulkan_core.h"
++#ifdef PLAYTENDEUX_DEBUG
++// PlayTendeux for PC: a debug build's grab of the frame shown (its port/devloop/grab.h)
++#include <cstdlib>
++#ifdef _WIN32
++#include <direct.h>
++static inline int mkdir(const char* path, int) { return _mkdir(path); }
++#endif
++
++#include "devloop/grab.h"
++#endif
+ 
+ namespace Vulkan {
+ 
++#ifdef PLAYTENDEUX_DEBUG
++namespace {
++devloop::Grab devloop_grab;
++VkQueue devloop_queue{};            // the present queue, as the grab submits to it
++VkSwapchainKHR devloop_swapchain{}; // the swapchain the grab was last given
++VkImageUsageFlags devloop_usage{};  // what that swapchain was made for
++bool devloop_ready{};
++} // namespace
++#endif
++
+ namespace {
+ 
+ VkSurfaceFormatKHR ChooseSwapSurfaceFormat(vk::Span<VkSurfaceFormatKHR> formats) {
+@@ -130,7 +150,16 @@ Swapchain::Swapchain(
+     Create(surface, width_, height_);
+ }
+ 
++#ifdef PLAYTENDEUX_DEBUG
++Swapchain::~Swapchain() {
++    // what the grab made, while the device is still there
++    devloop_grab.Destroy();
++    devloop_ready = false;
++    devloop_swapchain = VK_NULL_HANDLE;
++}
++#else
+ Swapchain::~Swapchain() = default;
++#endif
+ 
+ void Swapchain::Create(
+     VkSurfaceKHR_T* surface_,
+@@ -227,7 +256,23 @@ void Swapchain::Present(VkSemaphore render_semaphore) {
+         .pResults = nullptr,
+     };
+     std::scoped_lock lock{scheduler.submit_mutex};
++#ifdef PLAYTENDEUX_DEBUG
++    const auto present = [&] {
++        if (!devloop_ready) {
++            return present_queue.Present(present_info);
++        }
++        if (devloop_swapchain != *swapchain) {
++            devloop_swapchain = *swapchain;
++            devloop_grab.SetSwapchain(devloop_swapchain, images, surface_format.format, extent,
++                                      devloop_usage);
++        }
++        return devloop_grab.QueuePresent(devloop_queue, present_info,
++                                         device.GetDispatchLoader().vkQueuePresentKHR);
++    };
++    switch (const VkResult result = present()) {
++#else
+     switch (const VkResult result = present_queue.Present(present_info)) {
++#endif
+     case VK_SUCCESS:
+         break;
+     case VK_SUBOPTIMAL_KHR:
+@@ -287,7 +332,12 @@ void Swapchain::CreateSwapchain(const VkSurfaceCapabilitiesKHR& capabilities) {
+         .imageColorSpace = surface_format.colorSpace,
+         .imageExtent = {},
+         .imageArrayLayers = 1,
++#ifdef PLAYTENDEUX_DEBUG
++        .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
++                      (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT),
++#else
+         .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
++#endif
+         .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
+         .queueFamilyIndexCount = 0,
+         .pQueueFamilyIndices = nullptr,
+@@ -340,6 +390,19 @@ void Swapchain::CreateSwapchain(const VkSurfaceCapabilitiesKHR& capabilities) {
+     extent = swapchain_ci.imageExtent;
+ 
+     images = swapchain.GetImages();
++#ifdef PLAYTENDEUX_DEBUG
++    if (const char* folder = std::getenv("PLAYTENDEUX_EDEN_APP"); folder && !devloop_ready) {
++        const auto& dld = device.GetDispatchLoader();
++        VkPhysicalDeviceMemoryProperties memory{};
++        dld.vkGetPhysicalDeviceMemoryProperties(device.GetPhysical(), &memory);
++        dld.vkGetDeviceQueue(*device.GetLogical(), device.GetPresentFamily(), 0, &devloop_queue);
++        devloop_ready = devloop_grab.Init(*device.GetLogical(), dld.vkGetDeviceProcAddr, memory,
++                                          device.GetPresentFamily(), folder,
++                                          [](const std::string& line) { LOG_INFO(Render_Vulkan, "{}", line); });
++    }
++    devloop_swapchain = VK_NULL_HANDLE; // given to the grab again at the next present
++    devloop_usage = swapchain_ci.imageUsage;
++#endif
+     image_count = static_cast<u32>(images.size());
+ #ifdef __ANDROID__
+     // Android is already ordered the same as Switch.
