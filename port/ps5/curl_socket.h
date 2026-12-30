@@ -14,11 +14,22 @@
 
 #pragma once
 
+#include "../app/paths.h"
+
 #include <curl/curl.h>
 #include <sys/socket.h>
 
+#include <string>
+
 namespace ps5curl
 {
+#ifdef PLAYTENDEUX_DESKTOP
+	// a PC's sockets are curl's to set, and its connections close when curl closes them; its system has the
+	// certificates (pc/src/net.cpp)
+	inline void Setup(CURL* curl) { curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L); }
+	void Trust(CURL* curl);
+	inline curl_slist* Headers(curl_slist* list = nullptr) { return list; }
+#else
 	constexpr int kSoNbio = 0x1200; // SOL_SOCKET's non-blocking option on the console
 
 	inline int NonBlocking(void*, curl_socket_t socket, curlsocktype)
@@ -35,10 +46,18 @@ namespace ps5curl
 		curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, NonBlocking);
 	}
 
+	// What an HTTPS server's certificate is checked against: the app's own list, as the console has no store
+	inline void Trust(CURL* curl)
+	{
+		static const std::string ca = ps5paths::Assets() + "/cacert.pem";
+		curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+	}
+
 	// The headers every request sends (CURLOPT_HTTPHEADER): "Connection: close", added to list (a null
 	// list makes a new one). Freed with curl_slist_free_all once the handle is cleaned up
 	inline curl_slist* Headers(curl_slist* list = nullptr)
 	{
 		return curl_slist_append(list, "Connection: close");
 	}
+#endif
 }

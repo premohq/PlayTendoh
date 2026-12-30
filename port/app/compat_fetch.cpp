@@ -95,7 +95,6 @@ namespace ps5compat
 				return;
 			}
 			ps5curl::Setup(curl);
-			static const std::string ca = ps5paths::Assets() + "/cacert.pem"; // the console has no store of its own
 			Answer answer;
 			const std::string tag = CachedTag();
 			curl_slist* headers = ps5curl::Headers(curl_slist_append(nullptr, "Accept: application/json"));
@@ -103,7 +102,7 @@ namespace ps5compat
 				headers = curl_slist_append(headers, ("If-None-Match: " + tag).c_str());
 			curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve);
 			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
-			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+			ps5curl::Trust(curl);
 			curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 			curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, ""); // gzip: GitHub Pages sends it
 			curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 8L);

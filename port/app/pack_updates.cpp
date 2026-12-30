@@ -69,13 +69,12 @@ namespace ps5packs
 			if (!curl)
 				return nullptr;
 			ps5curl::Setup(curl);
-			static const std::string ca = ps5paths::Assets() + "/cacert.pem"; // the console has no store of its own
 			if (resolve)
 				curl_easy_setopt(curl, CURLOPT_RESOLVE, resolve);
 			if (headers)
 				curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 			curl_easy_setopt(curl, CURLOPT_USERAGENT, "PS5-ECAM/" PS5CEMU_VERSION);
-			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+			ps5curl::Trust(curl);
 			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
 			curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);

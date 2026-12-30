@@ -87,7 +87,6 @@ namespace ps5cheevos
 			if (!curl)
 				return;
 			ps5curl::Setup(curl);
-			static const std::string ca = ps5paths::Assets() + "/cacert.pem"; // the console has no store of its own
 			curl_slist* resolve = Resolve(call.url);
 			// the connection closed by the server after its answer (ps5/curl_socket.h, #78)
 			curl_slist* headers = ps5curl::Headers();
@@ -99,7 +98,7 @@ namespace ps5cheevos
 			// RetroAchievements asks clients to name themselves and rcheevos' version (tools/deps.json's pin)
 			static const std::string agent = "PS5-ECAM/" PS5CEMU_VERSION " rcheevos/12.5";
 			curl_easy_setopt(curl, CURLOPT_USERAGENT, agent.c_str());
-			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+			ps5curl::Trust(curl);
 			curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
 			curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
 			curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);

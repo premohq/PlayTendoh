@@ -158,7 +158,6 @@ namespace ps5cheats
 		{
 			out.clear();
 			char error[CURL_ERROR_SIZE] = {};
-			static const std::string ca = ps5paths::Assets() + "/cacert.pem"; // the console has no store
 			curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, error);
 			curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
 			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &Receive);
@@ -167,7 +166,7 @@ namespace ps5cheats
 			curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
 			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 4L);
-			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+			ps5curl::Trust(curl);
 			curl_easy_setopt(curl, CURLOPT_USERAGENT, "PS5-ECAM/" PS5CEMU_VERSION);
 			const CURLcode result = curl_easy_perform(curl);
 			if (result != CURLE_OK)

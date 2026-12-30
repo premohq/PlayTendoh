@@ -148,7 +148,6 @@ namespace ps5rooms
 				ps5curl::Setup(curl); // its sockets non-blocking: else the list stayed "Downloading…"
 				// as ProsperoEden asks for the list: one request, one answer, no HTTP/2 session kept open
 				curl_easy_setopt(curl, CURLOPT_HTTP_VERSION, (long)CURL_HTTP_VERSION_1_1);
-				static const std::string ca = ps5paths::Assets() + "/cacert.pem"; // the console has no store of its own
 				// and the connection closed by the server after its answer (ps5/curl_socket.h, #78)
 				curl_slist* headers = ps5curl::Headers(curl_slist_append(nullptr, "api-version: 1"));
 				if (resolve)
@@ -156,7 +155,7 @@ namespace ps5rooms
 				curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 				curl_easy_setopt(curl, CURLOPT_URL, kDirectory);
 				curl_easy_setopt(curl, CURLOPT_USERAGENT, "PS5-ECAM/" PS5CEMU_VERSION);
-				curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+				ps5curl::Trust(curl);
 				curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
 				curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
 				curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);

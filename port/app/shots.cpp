@@ -132,7 +132,6 @@ namespace ps5shots
 		long Get(CURL* curl, const std::string& url, std::string& out)
 		{
 			out.clear();
-			static const std::string ca = ps5paths::Assets() + "/cacert.pem";
 			curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
 			curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &Receive);
 			curl_easy_setopt(curl, CURLOPT_WRITEDATA, &out);
@@ -140,7 +139,7 @@ namespace ps5shots
 			curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
 			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 4L);
-			curl_easy_setopt(curl, CURLOPT_CAINFO, ca.c_str());
+			ps5curl::Trust(curl);
 			curl_easy_setopt(curl, CURLOPT_USERAGENT, "Playtendeux/" PS5CEMU_VERSION);
 			curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
 			curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, &Progress);
