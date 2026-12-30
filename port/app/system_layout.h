@@ -37,14 +37,6 @@ namespace ecam_layout
         const std::string parent = Parent(shared);
         return parent + (parent == "/" ? "" : "/") + system;
     }
-    // Whether a path says where it is by itself: from /, or on Windows (the PC app) from a drive's letter
-    inline bool Full(const std::string& path)
-    {
-#ifdef _WIN32
-        if (path.size() > 2 && path[1] == ':' && path[2] == '/' && ((path[0] | 0x20) >= 'a' && (path[0] | 0x20) <= 'z')) return true;
-#endif
-        return !path.empty() && path[0] == '/';
-    }
     // A path's own status, a link's rather than its target's. ShadowMountPlus 1.7 mounts /data into an
     // app without a HEN with lstat refused (EPERM) and stat answered: there, stat's, as nothing on /data
     // is a link
@@ -192,7 +184,7 @@ namespace ecam_layout
     }
     inline std::string Absolute(const std::string& root, const std::string& path)
     {
-        return path.empty() || Full(path) ? path : Parent(root) + "/" + path;
+        return path.empty() || path[0] == '/' ? path : Parent(root) + "/" + path;
     }
     struct Folders
     {
@@ -273,19 +265,6 @@ namespace ecam_layout
         if (first == "updates" || first == "dlc") return folders.Of("roms/switch/" + first) + rest;
         if (first == "mods") return folders.Of("mods/switch") + rest;
         if (first == "cheats") return folders.Of("mods/switch/cheats") + rest;
-        return {};
-    }
-    // The same of the Switch 2 (Lichii's), where its files are parts of the one folder too: the PC app's
-    inline std::string Switch2Files(const Folders& folders, const std::string& child)
-    {
-        const size_t slash = child.find('/');
-        const std::string first = child.substr(0, slash), rest = slash == std::string::npos ? std::string() : child.substr(slash);
-        if (first == "keys" || first == "firmware") return folders.Of("system/switch2") + "/" + first + rest;
-        if (first == "roms") return folders.Of("roms/switch2") + rest;
-        if (first == "updates" || first == "dlc") return folders.Of("roms/switch2/" + first) + rest;
-        if (first == "saves") return folders.Of("saves/switch2") + rest;
-        if (first == "mods") return folders.Of("mods/switch2") + rest;
-        if (first == "cheats") return folders.Of("mods/switch2/cheats") + rest;
         return {};
     }
     // Eden's covers (the games' icons and names it has read) and logs: in Eden's own folder (eden) before an install

@@ -14,6 +14,7 @@
 #include "../app/lang.h"
 #include "../app/media_folders.h"
 #include "../app/paths.h"
+#include "../app/switch2_layout.h"
 #include "../ps5/log.h"
 
 #include <rapidjson/document.h>

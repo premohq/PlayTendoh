@@ -31,6 +31,20 @@
 #include <unistd.h>
 #include <vector>
 
+namespace ecam_layout
+{
+	// Whether a path says where it is by itself: from /, or on Windows (the PC app) from a drive's letter. (Not in
+	// system_layout.h, which is Eden's own copy's word for word.)
+	inline bool Full(const std::string& path)
+	{
+#ifdef _WIN32
+		if (path.size() > 2 && path[1] == ':' && path[2] == '/' && ((path[0] | 0x20) >= 'a' && (path[0] | 0x20) <= 'z'))
+			return true;
+#endif
+		return !path.empty() && path[0] == '/';
+	}
+}
+
 namespace ps5paths
 {
 	constexpr const char* kTitleId = "PPSA99360";

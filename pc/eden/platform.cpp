@@ -6,7 +6,7 @@
 #include "menu_host.h"
 
 #include "../../port/app/paths.h"
-#include "../../port/app/system_layout.h"
+#include "../../port/app/switch2_layout.h"
 #include "../../port/platform/platform.h"
 #include "../../port/ps5/log.h"
 
