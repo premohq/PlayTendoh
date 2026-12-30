@@ -112,6 +112,8 @@ namespace
 		if (started)
 			ps5libretro::RunGame();
 		pcapp::SetInGame(false);
+		pcapp::ForgetNotices();
+		pcapp::TakePointer(); // what was clicked during the game is no click in the launcher
 		pcapp::LetGoOfCore();
 		return started;
 	}

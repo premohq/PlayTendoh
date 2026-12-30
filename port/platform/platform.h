@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace platform
@@ -86,6 +87,11 @@ namespace platform
 	bool Turn();
 	// The window's size in pixels; 0 x 0 while it is minimized
 	void WindowSize(uint32_t& width, uint32_t& height);
+
+	// What ps5notify::Send said while a game runs, each with the seconds it has been up, newest last: the in-game menu's
+	// layer draws them, where a console's system shows them itself. Each goes after kNoticeSeconds
+	inline constexpr float kNoticeSeconds = 5.0f;
+	std::vector<std::pair<std::string, float>> Notices();
 
 	// microseconds since the app started, on a clock that never goes back
 	uint64_t Microseconds();

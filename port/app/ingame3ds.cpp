@@ -1286,6 +1286,32 @@ namespace ps5ingame3ds
 		}
 	}
 
+#ifdef PLAYTENDEUX_DESKTOP
+	namespace
+	{
+		// What a console's system shows over the game: as the launcher's toasts (Shell::DrawOverlays), top right
+		void DrawNotices(float scale, const std::vector<std::pair<std::string, float>>& notices)
+		{
+			const ImGuiIO& io = ImGui::GetIO();
+			const ps5menu::Palette& c = Colours();
+			const ps5menu::Canvas canvas{ImGui::GetForegroundDrawList(), scale, {io.DisplaySize.x - 1920.0f * scale, 0}, c};
+			float y = ps5festive::s_on ? 72 : 48;
+			for (const auto& [text, age] : notices)
+			{
+				const float alpha = std::clamp(std::min(age / 0.2f, (platform::kNoticeSeconds - age) / 0.4f), 0.0f, 1.0f);
+				const float width = std::min(canvas.Width(g.row, ps5menu::kLabel, text), 760.0f), height = 60;
+				const float x = 1920 - 48 - width - 60, top = y - (ps5menu::CurrentAccess().still ? 0 : (1 - std::min(1.0f, age / 0.25f)) * 12);
+				const ImVec2 a = canvas.At(x, top), b = canvas.At(x + width + 60, top + height);
+				canvas.draw->AddRectFilled(a, b, ps5menu::Fade(c.sheet, alpha), 20 * scale);
+				canvas.draw->AddRect(a, b, ps5menu::Fade(c.panelEdge, alpha), 20 * scale, 0, std::max(1.0f, scale));
+				canvas.draw->AddCircleFilled(canvas.At(x + 24, top + height / 2), 5 * scale, ps5menu::Fade(c.accent, alpha), 24);
+				canvas.TextFit(g.row, ps5menu::kLabel, x + 40, top + (height - 28) / 2, ps5menu::Fade(c.title, alpha), text, width);
+				y += height + 12;
+			}
+		}
+	}
+#endif
+
 	void Start(const std::string& name, uint64_t titleId, const Settings& settings, Console console, const std::string& system, uint32_t colour)
 	{
 		std::lock_guard lock(s_mutex);
@@ -1700,7 +1726,13 @@ namespace ps5ingame3ds
 			}
 			// a pre-release's watermark (app/prerelease.h): every frame, so the layer draws every frame
 			static const std::string watermark = ps5prerelease::Words();
-			if (!open && !performance && !keyboard && !border && !loading && fade <= 0 && watermark.empty())
+#ifdef PLAYTENDEUX_DESKTOP
+			const auto notices = platform::Notices();
+			const bool notified = !notices.empty();
+#else
+			constexpr bool notified = false; // the system's own
+#endif
+			if (!open && !performance && !keyboard && !border && !loading && fade <= 0 && watermark.empty() && !notified)
 			{
 				s_buttons = 0; // the menu sees a fresh controller when it next opens
 				return;
@@ -1852,6 +1884,10 @@ namespace ps5ingame3ds
 				if (fade > 0)
 					DrawLoading(scale, fade);
 			}
+#ifdef PLAYTENDEUX_DESKTOP
+			if (notified && !loading)
+				DrawNotices(scale, notices);
+#endif
 			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), g.chip, scale, watermark);
 			ImGui::Render();
 			g.pending = true;

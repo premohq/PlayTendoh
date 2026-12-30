@@ -57,6 +57,7 @@ namespace pcapp
 	bool InGame();
 	// The classics' library a game played on, once it has ended: the next game starts it afresh (cores.cpp)
 	void LetGoOfCore();
+	void ForgetNotices(); // the game's messages still up as it ended (system.cpp)
 
 	// The mouse in a game while its right button is held: how far it moved since the last time (window.cpp)
 	bool Turning();

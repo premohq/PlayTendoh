@@ -101,8 +101,57 @@ namespace platform
 #endif
 }
 
+namespace
+{
+	struct Notice
+	{
+		std::string text;
+		uint64_t shownAt; // 0: not yet
+	};
+	std::mutex s_noticesMutex;
+	std::vector<Notice> s_notices;
+}
+
 namespace ps5notify
 {
-	// what matters is in the launcher's own toasts; the log has the rest
-	void Send(const std::string& message) { ps5log::Line("[notify] {}", message); }
+	// over a game, drawn by the in-game menu's layer (platform::Notices); the launcher has toasts of its own
+	void Send(const std::string& message)
+	{
+		ps5log::Line("[notify] {}", message);
+		if (!pcapp::InGame())
+			return;
+		std::lock_guard lock(s_noticesMutex);
+		s_notices.push_back({message, 0});
+		if (s_notices.size() > 3)
+			s_notices.erase(s_notices.begin());
+	}
+}
+
+namespace platform
+{
+	std::vector<std::pair<std::string, float>> Notices()
+	{
+		std::lock_guard lock(s_noticesMutex);
+		std::vector<std::pair<std::string, float>> up;
+		if (s_notices.empty())
+			return up;
+		const uint64_t now = Microseconds();
+		std::erase_if(s_notices, [now](const Notice& notice) { return notice.shownAt && (now - notice.shownAt) / 1e6f >= kNoticeSeconds; });
+		for (Notice& notice : s_notices)
+		{
+			if (!notice.shownAt)
+				notice.shownAt = std::max<uint64_t>(now, 1); // counted from when it is first seen
+			up.emplace_back(notice.text, (now - notice.shownAt) / 1e6f);
+		}
+		return up;
+	}
+}
+
+namespace pcapp
+{
+	void ForgetNotices()
+	{
+		std::lock_guard lock(s_noticesMutex);
+		s_notices.clear();
+	}
 }
