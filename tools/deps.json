@@ -316,6 +316,16 @@
       "creates": ".deps/SDL3/include/SDL3/SDL.h"
     },
     {
+      "name": "imgui",
+      "about": "Dear ImGui 1.89.5 (MIT), at the commit Cemu's own submodule has it: the in-game menu's drawing in the desktop build (pc/src/menu_vulkan.cpp). Fetched for it alone (for: desktop)",
+      "for": "desktop",
+      "kind": "git",
+      "url": "https://github.com/ocornut/imgui.git",
+      "commit": "f65bcf481ab34cd07d3909aab1479f409fa79f2f",
+      "path": ".deps/imgui",
+      "creates": ".deps/imgui/imgui.h"
+    },
+    {
       "name": "filesystem",
       "about": "gulrak's filesystem 1.5.16 (MIT, header-only): std::filesystem for the PC app on Windows, with UTF-8 paths and '/' as the consoles and Linux have them (pc/compat/windows/filesystem). Fetched for it alone (for: desktop)",
       "for": "desktop",

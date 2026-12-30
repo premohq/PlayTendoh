@@ -23,7 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WINDOWS = os.name == "nt"
 # tools/deps.json's items this app is built from: nothing of the PS5's SDK or driver
-DEPS = ["rapidjson", "reshade", "dr_mp3", "sdl3"] + (["filesystem"] if WINDOWS else [])
+DEPS = ["rapidjson", "reshade", "dr_mp3", "sdl3", "imgui", "rcheevos", "libzip", "libretro-common"] + (["filesystem"] if WINDOWS else [])
 
 
 def stop(why):
