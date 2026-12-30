@@ -40,7 +40,7 @@ def run(command, cwd=None):
 
 
 def git(path, *arguments, capture=False):
-    result = subprocess.run(["git", "-C", path, *arguments], check=not capture, capture_output=capture, text=True)
+    result = subprocess.run(["git", "-c", "core.longpaths=true", "-C", path, *arguments], check=not capture, capture_output=capture, text=True)
     return result.stdout.strip() if capture else None
 
 
@@ -54,7 +54,7 @@ def sha256(path):
 
 def download(item):
     os.makedirs(CACHE, exist_ok=True)
-    target = os.path.join(CACHE, os.path.basename(item["url"]))
+    target = os.path.join(CACHE, item.get("file") or os.path.basename(item["url"]))
     if os.path.isfile(target) and sha256(target) == item["sha256"]:
         return target
     print(f"==> [deps] downloading {item['name']}: {item['url']}", flush=True)
@@ -112,6 +112,9 @@ def fetch_git(item):
 
 
 def created(item):
+    # a fetch that stopped on its way through the submodules is not done
+    if any(not os.path.isdir(folder) or not os.listdir(folder) for folder in (here(os.path.join(item.get("path", "."), name)) for name in item.get("submodules", []))):
+        return False
     marker = item.get("creates") or item.get("setup_creates")
     return marker is not None and os.path.exists(here(marker)) and (
         "setup_creates" not in item or os.path.exists(here(item["setup_creates"])))
