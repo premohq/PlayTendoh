@@ -15,6 +15,7 @@
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -33,6 +34,8 @@
 #include "porpoise_platform.hpp"
 #include "porpoise_vk.hpp"
 #include "trace.hpp"
+#include "ui_gfx.hpp"
+#include "ui_i18n.hpp"
 
 int porpoise_main(int argc, char** argv); // porpoise_main.cpp's
 
@@ -305,6 +308,54 @@ namespace porpoise::gba_stream
 	bool take_disconnect(int) { return false; }
 }
 
+// -- the buttons, as the controller in hand has them ---------------------------------------------------------
+
+namespace
+{
+	const char* ButtonName(porpoise::ui::Glyph glyph)
+	{
+		using porpoise::ui::Glyph;
+		static constexpr std::pair<Glyph, uint32_t> kButtons[] = {{Glyph::Cross, 0x4000}, {Glyph::Circle, 0x2000}, {Glyph::Square, 0x8000},
+			{Glyph::Triangle, 0x1000}, {Glyph::L1, 0x400}, {Glyph::R1, 0x800}, {Glyph::L2, 0x100}, {Glyph::R2, 0x200}, {Glyph::L3, 2}, {Glyph::R3, 4},
+			{Glyph::Options, 8}, {Glyph::Create, 1}, {Glyph::TouchPad, 0x100000}}; // the console's own bits (scePad)
+		static thread_local std::string s_names[std::size(kButtons)];
+		for (size_t i = 0; i < std::size(kButtons); i++)
+			if (kButtons[i].first == glyph)
+				return (s_names[i] = s_host->buttonName(kButtons[i].second)).c_str();
+		return nullptr;
+	}
+
+	// Its English sentences name the DualSense and its Cross button (its other languages' stay as they are)
+	const std::string& Words(const std::string& english)
+	{
+		const char* const cross = ButtonName(porpoise::ui::Glyph::Cross);
+		if (!*cross || (english.find("DualSense") == std::string::npos && english.find("Cross") == std::string::npos))
+			return english;
+		static thread_local std::unordered_map<std::string, std::string> s_made; // a sentence each, for each of its button's names
+		const auto [made, fresh] = s_made.try_emplace(std::string(cross) + "\n" + english, english);
+		if (fresh)
+		{
+			std::string& text = made->second;
+			const auto change = [&](std::string_view from, const std::string& to) {
+				for (size_t at = 0; (at = text.find(from, at)) != std::string::npos; at += to.size())
+				{
+					if (at + from.size() < text.size() && std::isalpha((unsigned char)text[at + from.size()]))
+					{
+						at++; // the beginning of another word
+						continue;
+					}
+					text.replace(at, from.size(), to);
+				}
+			};
+			if (text.starts_with("DualSense"))
+				text.replace(0, 9, "Controller");
+			change("DualSense", "controller");
+			change("Cross", cross);
+		}
+		return made->second;
+	}
+}
+
 // -- the library's own three functions (host.h) ------------------------------------------------------------
 
 #ifdef _WIN32
@@ -318,6 +369,8 @@ PORPOISE_EXPORT const char* porpoise_error() { return s_error.c_str(); }
 PORPOISE_EXPORT int porpoise_run(const PorpoiseHost* host, int argc, char** argv)
 {
 	s_host = host;
+	porpoise::ui::g_pc_button = ButtonName;
+	porpoise::ui::g_pc_words = Words;
 	int status = 0;
 	try
 	{

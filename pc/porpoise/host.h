@@ -8,7 +8,7 @@
 
 #include <cstdint>
 
-constexpr uint32_t kPorpoiseHostVersion = 1;
+constexpr uint32_t kPorpoiseHostVersion = 2;
 
 struct PorpoiseHost
 {
@@ -28,6 +28,7 @@ struct PorpoiseHost
 	int32_t (*padRead)(int32_t user, void* sample); // 120 bytes; 0, or negative: that controller is gone
 	void (*padShake)(int32_t user, uint8_t large, uint8_t small);
 	void (*padLight)(int32_t user, uint8_t red, uint8_t green, uint8_t blue);
+	const char* (*buttonName)(uint32_t button); // one of the PS5's, as the controller in hand or the keyboard calls it; empty for a PlayStation's
 	// Sound: 16 bits, two channels, or one from a controller's own speaker (user not negative)
 	int32_t (*soundOpen)(int32_t user, uint32_t grain, uint32_t rate);
 	int32_t (*soundOut)(int32_t port, const void* samples);

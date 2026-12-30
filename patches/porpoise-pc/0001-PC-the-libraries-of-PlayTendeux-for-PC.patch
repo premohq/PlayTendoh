@@ -393,3 +393,216 @@ index aa6b76dc8982a13959658c3997a639f6546dbe18..d1e772ae36059f2185cdfeb304c3ee61
  /* The libretro hardware render interface handed to the core. */
  retro_hw_render_interface_vulkan *render_interface();
  
+diff --git a/src/ui_app.cpp b/src/ui_app.cpp
+index 01ae9626bf40ce9db7e68ca43c30be4ea0dc23f3..e8a7409b44dc43bd5e6d2b234a770386d154dcce 100644
+--- a/src/ui_app.cpp
++++ b/src/ui_app.cpp
+@@ -2096,7 +2096,10 @@ void App::draw_prompts(const std::vector<std::pair<Glyph, std::string>> &left_in
+         if (int(left[i].first) >= int(kKeyL2R2))
+             x += draw_key_pair(x, y, left[i].first) - 54 + 14;
+         else
++        {
+             g.glyph(left[i].first, x + gs * 0.45f, y, gs, kWhite);
++            x += g.glyph_extra(left[i].first, gs);
++        }
+         x += gs + 10 * sc;
+         if (dotted)
+         {
+@@ -2121,7 +2124,10 @@ void App::draw_prompts(const std::vector<std::pair<Glyph, std::string>> &left_in
+             glyph_x += 22; /* as if a glyph centred here */
+         }
+         else
++        {
++            glyph_x -= g.glyph_extra(right[i].first, gs);
+             g.glyph(right[i].first, glyph_x, y, gs, kWhite);
++        }
+         rx = glyph_x - gs * 0.5f - 38 * sc;
+         if (i > 0)
+         {
+diff --git a/src/ui_app_glass.cpp b/src/ui_app_glass.cpp
+index 5625b0f6804a6d98da4dc85180796add449b47aa..98839f4d88e9fcd2550071b0e6176996049f0afb 100644
+--- a/src/ui_app_glass.cpp
++++ b/src/ui_app_glass.cpp
+@@ -861,7 +861,7 @@ void App::draw_glass_prompts(const std::vector<std::pair<Glyph, std::string>> &i
+         else
+         {
+             g.glyph(p.first, x + gs * 0.5f, cy, gs, ink(alpha));
+-            x += gs + 10 * sc;
++            x += gs + g.glyph_extra(p.first, gs) + 10 * sc;
+         }
+         x += g.text_mid(Font::Bold, size, x, cy, ink(alpha), Align::Left, title_case(tr(p.second))) + 34 * sc;
+     }
+diff --git a/src/ui_app_ingame.cpp b/src/ui_app_ingame.cpp
+index 2b2e63e32f9a92840b8195c3298c08867a20b4dc..795f142196113a6190eaafc598bcd5f8b6f7413b 100644
+--- a/src/ui_app_ingame.cpp
++++ b/src/ui_app_ingame.cpp
+@@ -141,6 +141,16 @@ const char *const kPadButtonNames[GcCount] = {"A", "B", "X", "Y", "Z", "L", "R",
+                                               "D-pad up", "D-pad down", "D-pad left", "D-pad right"};
+ const char *const kPadControlNames[CtlCount] = {"Cross", "Circle", "Square", "Triangle", "L1", "R1", "L2", "R2", "L3", "R3",
+                                                 "Options", "Touchpad click", "D-pad up", "D-pad down", "D-pad left", "D-pad right"};
++/* The same as the controller in hand, or the keyboard, calls it, on a PC */
++std::string pad_control_name(int control)
++{
++    static constexpr Glyph kGlyphs[] = {Glyph::Cross, Glyph::Circle, Glyph::Square, Glyph::Triangle, Glyph::L1, Glyph::R1,
++                                        Glyph::L2, Glyph::R2, Glyph::L3, Glyph::R3, Glyph::Options, Glyph::TouchPad};
++    if (g_pc_button && control < int(sizeof kGlyphs / sizeof *kGlyphs))
++        if (const char *name = g_pc_button(kGlyphs[control]); name && *name)
++            return name;
++    return tr(kPadControlNames[control]);
++}
+ /* The DualSense control held now (the first in Control order), or -1 */
+ int held_control(std::uint32_t held)
+ {
+@@ -2342,7 +2352,7 @@ void App::draw_game_menu(double time)
+                                                                          {Glyph::Circle, tr("Resume")}})
+         {
+             g.glyph(pr.first, px + 15, py, 30, kWhite);
+-            px += 42;
++            px += 42 + g.glyph_extra(pr.first, 30);
+             px += g.text_mid(Font::SemiBold, size, px, py, kWhite, Align::Left, pr.second) + 40;
+         }
+         const std::string tabs_label = ecam_ ? std::string() : tr("Tabs");
+@@ -2378,14 +2388,14 @@ void App::draw_game_menu(double time)
+         {
+             /* what the DualSense sends now, or a dash */
+             const int c = held_control(raw_held_ & 0xFFFFu);
+-            value = c >= 0 ? tr(kPadControlNames[c]) : std::string("-");
++            value = c >= 0 ? pad_control_name(c) : std::string("-");
+             arrows = false;
+             break;
+         }
+         case Kind::PadButton:
+         {
+             const int c = p.mapping().control[std::clamp(row.index, 0, GcCount - 1)];
+-            value = pad_listen_ == row.index ? tr("Press a button") : c >= 0 && c < CtlCount ? tr(kPadControlNames[c]) : tr("Not set");
++            value = pad_listen_ == row.index ? tr("Press a button") : c >= 0 && c < CtlCount ? pad_control_name(c) : tr("Not set");
+             arrows = false;
+             break;
+         }
+@@ -2999,7 +3009,15 @@ void App::draw_game_menu(double time)
+         if (!waiting.empty())
+             hints.push_back({MarkSquare, tr("Apply")});
+         /* (Orbit's L1 and R1 are keys: wider than a mark) */
+-        const auto mark_w = [](Mark mark) { return mark == MarkTurn ? 78.0f : 30.0f; };
++        const auto pc_mark = [](Mark mark) {
++            const Glyph glyph = mark == MarkCross ? Glyph::Cross : mark == MarkCircle ? Glyph::Circle : Glyph::Square;
++            const char *name = g_pc_button && (mark == MarkCross || mark == MarkCircle || mark == MarkSquare) ? g_pc_button(glyph) : nullptr;
++            return name && *name ? glyph : Glyph::Star; /* a star: the shape itself */
++        };
++        const auto mark_w = [&](Mark mark) {
++            const Glyph pc = pc_mark(mark);
++            return mark == MarkTurn ? 78.0f : pc != Glyph::Star ? 34.0f + g.glyph_extra(pc, 30) : 30.0f;
++        };
+         float words = 0;
+         for (const auto &hint : hints)
+             words += mark_w(hint.first) + g.measure(Font::Regular, 22, hint.second) + 32;
+@@ -3007,7 +3025,9 @@ void App::draw_game_menu(double time)
+         for (const auto &hint : hints)
+         {
+             const float bx = px + 11, by = py + 14, r = 9, thick = 2.2f;
+-            if (hint.first == MarkCross)
++            if (const Glyph pc = pc_mark(hint.first); pc != Glyph::Star)
++                g.glyph(pc, px + 13, by, 30, copy);
++            else if (hint.first == MarkCross)
+             {
+                 g.line(bx - r * 0.8f, by - r * 0.8f, bx + r * 0.8f, by + r * 0.8f, thick, copy);
+                 g.line(bx - r * 0.8f, by + r * 0.8f, bx + r * 0.8f, by - r * 0.8f, thick, copy);
+@@ -3021,7 +3041,7 @@ void App::draw_game_menu(double time)
+                 {
+                     const float kx = px + float(key) * 36;
+                     g.panel(kx, by - 11, 32, 22, kClear, 1, 7, copy, 2);
+-                    g.text_mid(Font::SemiBold, 13, kx + 16, by, copy, Align::Center, key ? "R1" : "L1");
++                    g.text_mid(Font::SemiBold, 13, kx + 16, by, copy, Align::Center, key ? pad_control_name(CtlR1) : pad_control_name(CtlL1));
+                 }
+             else
+                 for (const float side : {-1.0f, 1.0f})
+@@ -3270,7 +3290,7 @@ void App::draw_game_menu(double time)
+                 px += 26;
+             }
+             g.glyph(prompts[i].first, px + 15, py, 30, kWhite);
+-            px += 42;
++            px += 42 + g.glyph_extra(prompts[i].first, 30);
+             px += g.text_mid(Font::SemiBold, size, px, py, kWhite, Align::Left, prompts[i].second) + 30;
+         }
+         /* L1 / R1 tabs, on the right (the Porpoise look has them by the tabs only). */
+diff --git a/src/ui_gfx.cpp b/src/ui_gfx.cpp
+index b927d7ddc2e9890ebaf9fb244633c3dd940ccd40..d28e36837a749185a1ba58723ff40b2afcea2764 100644
+--- a/src/ui_gfx.cpp
++++ b/src/ui_gfx.cpp
+@@ -2190,8 +2190,25 @@ void Gfx::icon(Icon i, float cx, float cy, float size, Color c)
+     image_part(sheet, cx - size * 0.5f, cy - size * 0.5f, size, size, uv, c);
+ }
+ 
++float Gfx::glyph_extra(Glyph g, float size) const
++{
++    const char *label = g_pc_button && !wii_buttons_ && !gc_buttons_ ? g_pc_button(g) : nullptr;
++    if (!label || std::strlen(label) < 3)
++        return 0;
++    return std::max(0.0f, measure(Font::Bold, size * 0.44f, label) + size * 0.4f - size * 0.82f);
++}
++
+ void Gfx::glyph(Glyph g, float cx, float cy, float size, Color c, float rotation)
+ {
++    if (const char *label = g_pc_button && !wii_buttons_ && !gc_buttons_ ? g_pc_button(g) : nullptr; label && *label)
++    {
++        /* its letter in a ring, and a name in a keycap */
++        const std::size_t n = std::strlen(label);
++        const float h = size * 0.82f, w = h + glyph_extra(g, size), left = cx - h * 0.5f;
++        panel(left, cy - h * 0.5f, w, h, Color{c.r, c.g, c.b, 0}, 1, n == 1 ? h * 0.5f : h * 0.28f, c, std::max(1.5f, size * 0.07f));
++        text_mid(Font::Bold, size * (n == 1 ? 0.56f : 0.44f), left + w * 0.5f, cy, c, Align::Center, label);
++        return;
++    }
+     /* A Wii Remote works the menus: its button for the DualSense's, as a ring
+      * with its name (ui_app.cpp wii_menu_bits has the same pairs). */
+     if (wii_buttons_ || gc_buttons_)
+diff --git a/src/ui_gfx.hpp b/src/ui_gfx.hpp
+index 35ee0413a1644501be9791f45e38b9614784bdd9..1f57b8de34fb12992945d4aecd96e91173cbddcd 100644
+--- a/src/ui_gfx.hpp
++++ b/src/ui_gfx.hpp
+@@ -92,6 +92,10 @@ enum class Glyph
+     RStick = 20,
+ };
+ 
++/* PlayTendeux for PC: what the controller in hand, or the keyboard, calls one of the DualSense's buttons (its
++ * pc/porpoise/platform.cpp); null or empty where it is a PlayStation's. */
++inline const char *(*g_pc_button)(Glyph) = nullptr;
++
+ /* The button icons in assets/ui/buttons.png (Zacksly's "PS5 Button Icons and
+  * Controls", CC BY 3.0, drawn by tools/make-controller-art.py), in its order. */
+ enum class Icon
+@@ -287,6 +291,8 @@ public:
+     void line(float x0, float y0, float x1, float y1, float thick, Color c); /* soft-edged, any angle */
+     void panel_across(float x, float y, float w, float h, Color left, Color right); /* a plain fill, left to right */
+     void glyph(Glyph g, float cx, float cy, float size, Color c, float rotation = 0);
++    /* How much wider than its size a button's name is: a key's (g_pc_button), to its right. */
++    float glyph_extra(Glyph g, float size) const;
+     /* A button icon in a size x size cell (the icons carry their own margin:
+      * a face button's ring is about two thirds of the cell). */
+     void icon(Icon i, float cx, float cy, float size, Color c);
+diff --git a/src/ui_i18n.cpp b/src/ui_i18n.cpp
+index 01f942c2aed765e558e1922966e4ee2e5af31927..d5e4c4a4a76be2a17e1207fbea9e976e7c8be690 100644
+--- a/src/ui_i18n.cpp
++++ b/src/ui_i18n.cpp
+@@ -248,7 +248,7 @@ void set_folder(const std::string &dir)
+ const std::string &tr(const std::string &english)
+ {
+     if (g_lang == Language::English)
+-        return with_folder(english);
++        return with_folder(g_pc_words ? g_pc_words(english) : english);
+     const auto it = g_map.find(english);
+     return with_folder(it == g_map.end() ? english : it->second);
+ }
+diff --git a/src/ui_i18n.hpp b/src/ui_i18n.hpp
+index a2bbb12c0756754efb09cc66c6dc09fcdbf1cdd8..71b91db6b53d4ac67035d99d3bb10b8228fdc2fe 100644
+--- a/src/ui_i18n.hpp
++++ b/src/ui_i18n.hpp
+@@ -64,6 +64,9 @@ std::string language_names();
+ void set_folder(const std::string &dir);
+ /* The text in the current language (the English itself when there is none). */
+ const std::string &tr(const std::string &english);
++/* PlayTendeux for PC: an English sentence with the controller in hand's words for the DualSense's (its
++ * pc/porpoise/platform.cpp). */
++inline const std::string &(*g_pc_words)(const std::string &) = nullptr;
+ /* tr for a word that means different things in different places: looks up
+  * "context|English" first. */
+ const std::string &trc(const char *context, const std::string &english);

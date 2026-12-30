@@ -87,6 +87,7 @@ namespace ps5porpoise
 				const uint8_t colour[4] = {red, green, blue, 0};
 				scePadSetLightBar(user, colour);
 			},
+			[](uint32_t button) { return ps5pad::LabelOf(button); },
 			[](int32_t user, uint32_t grain, uint32_t rate) {
 				return (int32_t)(user < 0 ? platform::audio::Open(grain, rate) : platform::audio::OpenPadSpeaker(user, grain, rate));
 			},
