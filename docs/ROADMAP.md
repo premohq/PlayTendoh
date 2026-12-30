@@ -850,8 +850,10 @@ The owner, 4 November 2026: **builds of the app for other platforms, down the ro
 (UWP), PC (Windows), Linux, macOS, iOS and Android, and the Switch and Switch 2 themselves. The same
 app on each, its launcher, library, in-game menus, settings and saves as they are here, its emulators
 the ones each platform can run. The owner, 9 November 2026: **PC, Mac, Linux and Android with the 6.0
-release, if possible**, started only once a 6.0 build is confirmed good on a console. Only the Switch
-2's is started ([below](#the-switch-2-started)). What it needs, to look at when it starts:
+release, if possible**, started only once a 6.0 build is confirmed good on a console. The owner, 29 December
+2026: the PC's is **an app of its own**, complete for 6.0. It is started, and its emulators start games on
+Windows ([DESKTOP.md](DESKTOP.md) has how it stands), as is the Switch 2's ([below](#the-switch-2-started)). What
+each needs:
 
 - **The launcher and menus away from the PS5's own calls:** its Vulkan drawing (port/ui), the
   DualSense, the PS5's sound, files and notifications behind one small layer per platform, as

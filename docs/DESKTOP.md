@@ -1,77 +1,101 @@
-# Playtendeux on a PC and a Mac
+# PlayTendeux for PC
 
-The owner, 30 November 2026: a build of the app for **Linux, Windows and macOS**, on **Nvidia and AMD**
-GPUs (Intel's too; on a Mac, Apple's through MoltenVK), with what only the PS5 has taken out of it. The
-same app as on the console: its launcher, library, in-game menus, settings and saves, its emulators the
-ones each platform runs. This page is the plan, and what is done so far.
-
-## How: the PS5's calls, answered by the desktop
-
-The app's own code talks to the console through a small set of calls, almost all in `port/ps5` and a few
-system calls declared where they are used. The desktop build keeps that code as it is and links a
-desktop answer to each call instead (`port/desktop`), the way the PC preview already stands in for the
-console (`tools/launcher-preview/console.cpp`). The PS5 build is not changed by any of it: a desktop file
-is compiled only into the desktop target.
-
-| On the PS5 | Who calls it | On the desktop |
-|---|---|---|
-| VideoOut's display surface (`ps5vk::CreateDisplaySurface`, `kSurfaceExtensions`, `GetInstanceProcAddr`), through the app's own RADV (`patches/mesa`) | the launcher (`port/frontend/shell/host_ps5.cpp`), the DS's and the classics' screens (`port/melonds/screens.cpp`), Cemu's and Azahar's renderers | a window's Vulkan surface (SDL3), through the system's Vulkan loader and its driver: Nvidia's, Mesa's RADV or ANV, MoltenVK |
-| `ps5display`: 3840 x 2160 at the TV's refresh, frame pacing, 120 Hz | the launcher, the screens, Cemu | the window's size and the monitor's refresh |
-| The DualSense (`ps5pad`: scePad, its touchpad, motion, light bar, vibration, the speaker) | everything | SDL3's gamepads (a DualSense's touchpad, motion, light and rumble included), and the keyboard |
-| AudioOut (`sceAudioOut*`) | the launcher's sound, the classics, the DS, Azahar's sink, Cemu's PS5AudioAPI | an SDL3 audio stream behind the same calls |
-| The kernel's time, sleep and thread priorities (`sceKernelGetProcessTime`, `sceKernelUsleep`, `scePthread*`) | the menus, the DS, the classics | the C++ clock, `nanosleep`, nothing |
-| The system's language and user name (`sceSystemService*`, `sceUserService*`) | the menus' language, the DS's firmware name | the desktop's locale, the user's name |
-| `/data`, `/app0`, the sandbox's `download0` (`port/app/paths.h`) | everything | the user's app data folder (`~/.local/share/playtendeux`, `%APPDATA%\Playtendeux`, `~/Library/Application Support/Playtendeux`) and the program's own folder |
-| The HEN, the elevation helper, the file modes' walk (`port/ps5/privilege.cpp`, `app/file_modes.h`) | the start | nothing to ask: everything is reachable |
-| LoadExec into another program (Eden, Lichii, Porpoise, ES-DE, the N64's and NES's programs) and back (`ps5emu::LoadExecApp`) | the Switch, Switch 2, GameCube and Wii sides | a child process, the launcher waiting for it |
-| The PS5's notifications, the splash screen, the crash handler, the TSC clocks, thread pinning, the link's wraps (`tools/link.sh`) | the start, the reports | the launcher's own toasts; nothing |
-
-## The emulators
-
-| System | On the PS5 | On the desktop |
-|---|---|---|
-| The classics (NES to Game & Watch) | libretro cores linked in, `port/libretro` | the same cores built for the PC (`LIBRETRO_HOST=1 tools/build-libretro.py`, as `tools/tests/test-cores.sh` already runs them), the same frontend: **first** |
-| DS (melonDS) | in the app, `port/melonds` | the same: its screens and sound go through the calls above |
-| 3DS (Azahar) | in the app, `patches/azahar` | Azahar's own desktop backends (SDL input, cubeb, its Vulkan WSI) with the port's in-game menu |
-| Wii U (Cemu) | the app itself, `patches/cemu` | Cemu's own desktop build (wxWidgets off), its window the app's, with the port's in-game menu and graphic packs |
-| Switch (Eden) | a program of its own, `patches/eden` | Eden's desktop build, started as a child process with the launcher's request |
-| Switch 2 (Lichii) | a program of its own, `patches/eglantine` | Lichii's PC build, as the Switch's; Phononenom's to say |
-| GameCube and Wii (Porpoise X) | a program of its own | Dolphin's desktop build, or Porpoise X's PC build, as a child process |
-| EmulationStation | a program of its own, `port/esde` | ES-DE's desktop build, as a child process |
-
-Each is pinned in `tools/deps.json` as now, from its official repository; a PS5 patch that is not about
-the PS5 (the in-game menu's hooks, graphic packs, saves' places) is kept, and the PS5's own (VideoOut,
-AudioOut, its JIT memory, the driver's clock) is left out of the desktop's series.
-
-## GPUs
-
-Everything draws with Vulkan 1.1 and nothing vendor's own: Nvidia's driver on Linux and Windows, Mesa's
-RADV and ANV on Linux, AMD's and Intel's on Windows, MoltenVK on a Mac (Apple's GPUs, and AMD's in Intel
-Macs). The PS5's own driver (RADV-PS5, `patches/mesa`) stays the PS5's. Where the PS5 port relies on what
-only RADV gives (the frame's draws submitted on its own thread, the TSC clock), the desktop takes the
-upstream path.
+An app of its own for Windows and Linux, built from the PS5 version's code: the same launcher, library,
+settings, saves and in-game menu, with each system's emulator as its own project makes it for a PC. It has
+its own start, window, controllers, sound, folders, words and settings (`pc/`), and nothing of the PS5's
+system in it. macOS is not built, and nothing here promises it.
 
 ## Building
 
-    make desktop        # build/desktop/playtendeux, on Linux (clang or gcc, CMake, Vulkan's headers)
+    python tools/pc.py build        # build/pc: PlayTendeux.exe on Windows, playtendeux on Linux
+    python tools/pc.py run          # the same, then starts it
 
-`desktop/CMakeLists.txt` builds it, with SDL3 from its official repository at the commit `tools/deps.json`
-pins. Windows (Visual Studio's clang-cl, or MinGW) and macOS (Xcode's clang, MoltenVK) build from the same
-file once each part above has its desktop answer; nothing of theirs is built yet.
+On Windows the compiler is [MSYS2](https://www.msys2.org)'s UCRT64. The packages each system needs are at the
+top of [tools/pc.py](../tools/pc.py). The first build fetches and builds every emulator, and takes hours; one
+after it builds what changed. `PC_JOBS=4` uses four of the processor's threads. `PC_DEBUG=1` with
+`--debug` makes a development build, whose frames a script can take (`port/devloop/grab.h`,
+`PLAYTENDEUX_SCRIPT` in `pc/src/script.cpp`).
 
-## Its folders
+Eden's source is an archive its server refuses programs today. A copy with the SHA-256 in `tools/deps.json`
+in the downloads' cache is used; without one, a clean build stops there and says so.
 
-The same as the console's, in the platform's data folder (`PLAYTENDEUX_HOME` for another): its `data/playtendeux`
-is the one folder (`roms/`, `saves/`, `mods/`, `system/`, `cores/`, `launcher/`: [One folder](SYSTEM-FOLDERS.md)),
-made at the first start, and a computer's disks, its own folders of games (ROMs, Games, Emulation,
-Downloads...) and other emulators' keys and BIOS folders are where finding games looks.
+## Bringing in the PS5 version's changes
+
+    python tools/pc.py sync         # merges nightly, checks, builds
+
+The PC app is not a copy: `port/`'s files are built into it as they are, so a change to the launcher, a menu
+or a setting is in the PC app at its next build. What could go wrong is a change the PC has no answer to, and
+`python tools/pc.py check` ([tools/pc-check.py](../tools/pc-check.py)) fails on each, by name:
+
+- a file of `port/` that the PC app neither builds nor says why not;
+- a PS5 system call in a file both build, which `pc/src` does not answer;
+- a sentence that names the PS5, the DualSense or a button of its, with no words of the PC's own;
+- a folder of the PS5's written into the code;
+- a system, page, setting or row of the in-game menu that [pc/parity.json](../pc/parity.json) does not name.
+
+`pc/parity.json` is the list of all of it: `done`, `not` on a PC by nature and why, or `missing` and what.
+`tools/pc-check.py --write` makes [docs/PC-PARITY.md](PC-PARITY.md) of it.
+
+It is one repository and one branch to merge, not a second repository, because the shared code is most of the
+app: a copy would have to be brought up to date by hand, file by file.
+
+## The seam
+
+| What | On the PS5 | On a PC |
+|---|---|---|
+| What differs between the platforms, behind one small interface | `port/platform/platform_console.h` | `port/platform/platform.h`, answered in `pc/src` |
+| The start and the loop between launcher and game | `port/main_ps5.cpp` | `pc/src/main.cpp` |
+| The window, its size, full screen, several monitors | VideoOut | `pc/src/window.cpp` (SDL3), `pc/src/windows.cpp` |
+| Controllers, keyboard, mouse and their button names | the DualSense | `pc/src/pad.cpp`, `controllers.cpp`, `pointer.cpp`, `touch.cpp` |
+| Sound | AudioOut | `pc/src/audio.cpp` |
+| Folders | `/data/playtendeux` | `pc/src/paths.cpp`: `PlayTendeux` in the player's own folder, `PlayTendeux data` beside the program for a portable copy, or `PLAYTENDEUX_HOME` |
+| Settings of the platform's own, and those it does without | | `pc/src/own_settings.cpp` |
+| Words that name the platform | `port/lang` | `pc/lang`, keyed by the same English |
+
+`PLAYTENDEUX_DESKTOP` is defined in the PC build alone. The PS5's build has none of `pc/`.
+
+## The emulators
+
+Each is its own project's source at a commit pinned in `tools/deps.json`. `tools/pc-emulators.py` puts on it
+those of the PS5's patches that make it Playtendeux's or fix a game, and then the PC's own
+(`patches/<name>-pc`). What the PS5's patches do for its memory, driver and display is left out: an emulator
+starts from its project's own defaults for a PC.
+
+| System | Emulator | In the PC app as |
+|---|---|---|
+| Wii U | Cemu | part of the app (`pc/cemu`) |
+| 3DS | Azahar | part of the app (`pc/azahar`) |
+| DS | melonDS | part of the app (`pc/melonds`) |
+| GameCube, Wii | Porpoise X, with Dolphin | libraries in `retro/porpoise` (`pc/porpoise`) |
+| Switch | Eden | a library in `eden` (`pc/eden`) |
+| Switch 2 | Lichii | a library in `lichii`, with the same front end (`pc/eden`) |
+| The classics | their libretro cores | a library each in `cores` (`tools/pc-cores.py`) |
+
+To change an emulator's code: change it in `build/pc-emulators/<name>`, build, then
+`python tools/pc-emulators.py export <name>` writes the patch.
+
+A second Wii U, GameCube or Wii game starts the app over for it: their emulators play one game a process.
+
+## Games, keys and firmware
+
+Playtendeux's folder has a place for each: `roms/<system>`, `system/switch/keys` and `firmware`,
+`system/switch2/keys` and `firmware` (the Switch 2 side uses the Switch's keys where it has none of its own),
+`saves/<system>`, `mods/<system>`. The player's keys, firmware and BIOS files come from their own consoles;
+the app has none, and says which are missing. Switch homebrew (`.nro`) starts without keys.
+
+Lichii's own project asks for 16 GB of memory for Switch 2 games, and recommends 32 GB.
 
 ## Where it stands
 
-- [x] This plan.
-- [ ] The launcher in a window on Linux, with a gamepad and the keyboard, its settings and libraries real.
-- [ ] The classics played in it.
-- [ ] The DS.
-- [ ] The 3DS, the Wii U, then the programs of their own (Switch, GameCube and Wii, Switch 2, ES-DE).
-- [ ] Windows, then macOS.
-- [ ] A package for each, and the update check per platform.
+Tried on Windows 11 with an NVIDIA GPU, by script, with homebrew and test ROMs that are free to use:
+
+- [x] The launcher, its settings and libraries, with keyboard, mouse and controllers.
+- [x] Wii U, 3DS, DS, GameCube, Wii, Switch and Switch 2 each start a program, show its picture, take the
+  controller, open the in-game menu, and go back to the library.
+- [x] The classics: NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Super Game Boy, Pokémon mini,
+  Nintendo 64 and Virtual Boy.
+- [ ] Games a player owns: no commercial game, key or firmware was used for any of it.
+- [ ] What `pc/parity.json` has as `missing`: built and not tried, or not there yet (frame generation, the remote
+  touch screen, network shares, Eden's rooms, the Switch's keyboard on the screen, ES-DE, the app's own updates).
+- [ ] Linux: the same code, not built with the emulators yet.
+- [ ] A package for each, with every licence in it, and a check for updates.
