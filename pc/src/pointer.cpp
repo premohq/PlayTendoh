@@ -37,7 +37,7 @@ namespace ps5shell
 	void Shell::PointerUpdate(ui::Actions& actions)
 	{
 		pcapp::SetTyping(m_keyboard.open);
-		ps5lang::SetButtons((int)ps5pad::ButtonLabels()); // the words name the buttons of what is in hand
+		pcapp::NameButtons(); // the words name the buttons of what is in hand
 		const pcapp::Pointer pointer = pcapp::TakePointer();
 		const bool used = pointer.moved || pointer.clicked || pointer.back || pointer.wheel;
 		m_pointerX = pointer.x, m_pointerY = pointer.y;

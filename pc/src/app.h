@@ -51,8 +51,17 @@ namespace pcapp
 	uint32_t KeyboardButtons(uint8_t sticks[4], uint8_t triggers[2]);
 	// The buttons' names in the PC's own words (pc/lang), a set for each of ps5pad::Labels (ps5lang::SetButtonNames)
 	std::vector<std::vector<std::pair<std::string, std::string>>> ButtonNames();
+	void NameButtons(); // and which of them the words use now: each frame of the launcher's
 	// A game runs (main.cpp, around it): Esc opens its menu rather than going back
 	void SetInGame(bool inGame);
+	bool InGame();
+
+	// The mouse in a game while its right button is held: how far it moved since the last time (window.cpp)
+	bool Turning();
+	void TakeTurn(float& across, float& along);
+	// A key for a button is waited for (own_settings.cpp): the next one pressed is it, and nothing else
+	bool ChoosingKey();
+	void KeyChosen(int scancode);
 
 	// Where the app keeps everything (paths.cpp): PlayTendeux in the player's home folder, the folder
 	// PLAYTENDEUX_HOME names, or a "PlayTendeux data" folder beside the program (a copy to carry)

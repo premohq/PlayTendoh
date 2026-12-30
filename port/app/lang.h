@@ -80,6 +80,9 @@ namespace ps5lang
 	// The PS5's app packages none, and has nothing of it
 	void SetButtonNames(std::vector<std::vector<std::pair<std::string, std::string>>> names); // before Load
 	void SetButtons(int set);
+	// One set more, for a keyboard whose keys the player changed, on the launcher's thread: its number. The strings
+	// already given out stay as they are; past some sixty the oldest of these gives its place
+	int AddButtonNames(const std::vector<std::pair<std::string, std::string>>& names);
 
 	constexpr const char* TrMark(const char* english) { return english; }
 	constexpr const char* TrMarkC(const char*, const char* english) { return english; }

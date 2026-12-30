@@ -666,7 +666,7 @@ namespace ps5shell
 					canvas.Rect(button, size / 2, a ? Accent() : Wash(0.10f));
 					if (!a)
 						canvas.Ring(button, size / 2, 1.5f, Wash(0.22f));
-					canvas.Draw(face.icon, button.Inset(22), a ? 0xffffffff : Secondary());
+					canvas.Draw(face.icon, button.Inset(canvas.Prompt(face.icon).empty() ? 22 : 10), a ? 0xffffffff : Secondary()); // (a PC's is a button already)
 					// its letter, outside the diamond
 					const ui::TextBlock letter = m_fonts.Layout(Style({26, ui::Weight::Bold, 1.0f}), face.letter);
 					const float lx = button.CentreX() + face.dx * 64 - letter.width * 0.5f;

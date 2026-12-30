@@ -18,6 +18,7 @@
 #include "../../port/frontend/shell.h"
 #include "../../port/libretro/plays.h"
 #include "../../port/melonds/library.h"
+#include "options.h"
 #include "../../port/ps5/log.h"
 #include "../../port/ps5/pad.h"
 #include "../../port/retro/library.h"
@@ -103,6 +104,8 @@ int main(int argc, char* argv[])
 	for (const std::string& line : foldering)
 		ps5log::Line("[folders] {}", line);
 
+	pcapp::LoadOptions();
+	pcapp::ApplyOptions();
 	ps5settings::Launcher settings = ps5settings::Load();
 	ps5settings::ApplyFound(settings);
 	ps5lang::SetButtonNames(pcapp::ButtonNames());

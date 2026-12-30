@@ -153,8 +153,11 @@ namespace ps5pad
 		Xbox,
 		Nintendo,
 		Keyboard,
+		Steam,
+		GameCube,
+		Xbox360,
 	};
 	Labels ButtonLabels();
-	// a face button's or Options' name in those labels ("A", "Enter"); empty for the PlayStation's shapes
+	// a button's name in those labels ("A", "Enter"); empty for the PlayStation's shapes
 	const char* LabelOf(uint32_t button);
 }

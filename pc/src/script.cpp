@@ -7,6 +7,8 @@
 //   click:X,Y  right:X,Y  move:X,Y                 the mouse, in the launcher's 1920 x 1080 layout
 //   down:X,Y  up:X,Y                               its button put down there, and let go
 //   wheel:N  type:TEXT  key:enter|back|esc         the wheel's notches; typed on the keyboard (_ is a space)
+//   pad:xbox|xbox360|ps5|switch|switch2|joycons|gamecube|steam|elite     a controller connected, none of it real
+//   unplug  tilt:X,Y,Z                           the last one taken away; its gyro, in radians a second
 //   wait:FRAMES  shot  quit                        shot: a picture in devloop-shots (port/devloop/grab.h)
 #include "app.h"
 
@@ -28,6 +30,81 @@ namespace pcapp
 
 	namespace
 	{
+		// A controller made of SDL's virtual joystick, with the numbers of a real one, for which SDL knows it. The
+		// script's buttons are the last one's while there is one
+		struct Made
+		{
+			SDL_JoystickID id = 0;
+			SDL_Joystick* joystick = nullptr;
+		};
+		std::vector<Made> s_made;
+
+		void Connect(const std::string& kind)
+		{
+			struct Kind
+			{
+				const char* word;
+				const char* name;
+				Uint16 vendor, product;
+				SDL_GamepadType type;
+				bool gyro, paddles;
+			};
+			static constexpr Kind kKinds[] = {{"xbox", "Xbox Wireless Controller", 0x045e, 0x0b12, SDL_GAMEPAD_TYPE_XBOXONE, false, false},
+				{"elite", "Xbox Elite Series 2 Controller", 0x045e, 0x0b00, SDL_GAMEPAD_TYPE_XBOXONE, false, true},
+				{"xbox360", "Xbox 360 Controller", 0x045e, 0x028e, SDL_GAMEPAD_TYPE_XBOX360, false, false},
+				{"ps5", "DualSense Wireless Controller", 0x054c, 0x0ce6, SDL_GAMEPAD_TYPE_PS5, true, false},
+				{"switch", "Nintendo Switch Pro Controller", 0x057e, 0x2009, SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO, true, false},
+				{"switch2", "Nintendo Switch 2 Pro Controller", 0x057e, 0x2069, SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO, true, false},
+				{"joycons", "Nintendo Switch Joy-Con (L/R)", 0x057e, 0x2008, SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR, true, false},
+				{"gamecube", "Nintendo GameCube Controller", 0x057e, 0x0337, SDL_GAMEPAD_TYPE_GAMECUBE, false, false},
+				{"steam", "Steam Controller", 0x28de, 0x1142, SDL_GAMEPAD_TYPE_STEAM, true, true}};
+			for (const Kind& made : kKinds)
+			{
+				if (kind != made.word)
+					continue;
+				SDL_VirtualJoystickDesc desc;
+				SDL_INIT_INTERFACE(&desc);
+				desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+				desc.vendor_id = made.vendor, desc.product_id = made.product;
+				desc.name = made.name;
+				desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+				desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+				desc.axis_mask = (1u << SDL_GAMEPAD_AXIS_COUNT) - 1;
+				desc.button_mask = (1u << (SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1)) - 1;
+				if (made.paddles)
+					desc.button_mask |= 1u << SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1 | 1u << SDL_GAMEPAD_BUTTON_LEFT_PADDLE1 | 1u << SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2 |
+						1u << SDL_GAMEPAD_BUTTON_LEFT_PADDLE2 | 1u << SDL_GAMEPAD_BUTTON_MISC1;
+				static const SDL_VirtualJoystickSensorDesc kSensors[] = {{SDL_SENSOR_GYRO, 250}, {SDL_SENSOR_ACCEL, 250}};
+				if (made.gyro)
+					desc.sensors = kSensors, desc.nsensors = 2;
+				const SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
+				SDL_Joystick* joystick = id ? SDL_OpenJoystick(id) : nullptr;
+				std::fprintf(stderr, "[script] %s: %s\n", made.word, joystick ? SDL_GetGamepadStringForType(SDL_GetGamepadTypeForID(id)) : SDL_GetError());
+				if (joystick)
+				{
+					s_made.push_back({id, joystick});
+					for (const int trigger : {SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER})
+						SDL_SetJoystickVirtualAxis(joystick, trigger, SDL_JOYSTICK_AXIS_MIN);
+				}
+			}
+		}
+
+		// the pad's button held as the script's, by SDL's own names
+		void Hold(uint32_t mask)
+		{
+			using namespace ps5pad;
+			static constexpr std::pair<uint32_t, int> kSame[] = {{kCross, SDL_GAMEPAD_BUTTON_SOUTH}, {kCircle, SDL_GAMEPAD_BUTTON_EAST}, {kSquare, SDL_GAMEPAD_BUTTON_WEST},
+				{kTriangle, SDL_GAMEPAD_BUTTON_NORTH}, {kL1, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER}, {kR1, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
+				{kL3, SDL_GAMEPAD_BUTTON_LEFT_STICK}, {kR3, SDL_GAMEPAD_BUTTON_RIGHT_STICK}, {kOptions, SDL_GAMEPAD_BUTTON_START},
+				{kTouchPad, SDL_GAMEPAD_BUTTON_BACK}, {kUp, SDL_GAMEPAD_BUTTON_DPAD_UP}, {kDown, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+				{kLeft, SDL_GAMEPAD_BUTTON_DPAD_LEFT}, {kRight, SDL_GAMEPAD_BUTTON_DPAD_RIGHT}};
+			SDL_Joystick* const joystick = s_made.back().joystick;
+			for (const auto& [bit, button] : kSame)
+				SDL_SetJoystickVirtualButton(joystick, button, mask & bit);
+			SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, mask & kL2 ? SDL_JOYSTICK_AXIS_MAX : SDL_JOYSTICK_AXIS_MIN);
+			SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, mask & kR2 ? SDL_JOYSTICK_AXIS_MAX : SDL_JOYSTICK_AXIS_MIN);
+		}
+
 		void Mouse(Uint32 type, float x, float y, Uint8 button)
 		{
 			int width = 0, height = 0;
@@ -64,7 +141,11 @@ namespace pcapp
 		if (wait-- > 0)
 		{
 			if (wait == 6)
+			{
 				s_scriptButtons = 0;
+				if (!s_made.empty())
+					Hold(0);
+			}
 			return;
 		}
 		if (at >= words.size())
@@ -73,7 +154,7 @@ namespace pcapp
 		const std::string name = word.substr(0, word.find(':')), value = word.find(':') == std::string::npos ? "" : word.substr(word.find(':') + 1);
 		wait = 14;
 		float x = 0, y = 0;
-		const bool placed = std::sscanf(value.c_str(), "%f,%f", &x, &y) == 2;
+		const bool placed = name != "tilt" && std::sscanf(value.c_str(), "%f,%f", &x, &y) == 2;
 		static const std::pair<const char*, uint32_t> kButtons[] = {{"up", ps5pad::kUp}, {"down", ps5pad::kDown}, {"left", ps5pad::kLeft},
 			{"right", ps5pad::kRight}, {"cross", ps5pad::kCross}, {"circle", ps5pad::kCircle}, {"square", ps5pad::kSquare},
 			{"triangle", ps5pad::kTriangle}, {"l1", ps5pad::kL1}, {"r1", ps5pad::kR1}, {"l2", ps5pad::kL2}, {"r2", ps5pad::kR2},
@@ -109,8 +190,27 @@ namespace pcapp
 		{
 			SDL_Event event{};
 			event.type = SDL_EVENT_KEY_DOWN;
-			event.key.scancode = value == "enter" ? SDL_SCANCODE_RETURN : value == "back" ? SDL_SCANCODE_BACKSPACE : SDL_SCANCODE_ESCAPE;
+			event.key.scancode = value == "enter" ? SDL_SCANCODE_RETURN : value == "back" ? SDL_SCANCODE_BACKSPACE : value == "esc" ? SDL_SCANCODE_ESCAPE :
+				SDL_GetScancodeFromName(value.c_str());
 			SDL_PushEvent(&event);
+		}
+		else if (name == "pad")
+		{
+			Connect(value);
+			wait = 150; // until the launcher looks for controllers again
+		}
+		else if (name == "unplug" && !s_made.empty())
+		{
+			SDL_CloseJoystick(s_made.back().joystick);
+			SDL_DetachVirtualJoystick(s_made.back().id);
+			s_made.pop_back();
+			wait = 150;
+		}
+		else if (name == "tilt" && !s_made.empty())
+		{
+			float turn[3] = {};
+			std::sscanf(value.c_str(), "%f,%f,%f", &turn[0], &turn[1], &turn[2]);
+			SDL_SendJoystickVirtualSensorData(s_made.back().joystick, SDL_SENSOR_GYRO, SDL_GetTicksNS(), turn, 3);
 		}
 		else if (name == "wait")
 			wait = std::atoi(value.c_str());
@@ -127,8 +227,10 @@ namespace pcapp
 		}
 		else
 			for (const auto& [button, mask] : kButtons)
-				if (name == button)
+				if (name == button && s_made.empty())
 					s_scriptButtons = mask;
+				else if (name == button)
+					Hold(mask);
 	}
 }
 

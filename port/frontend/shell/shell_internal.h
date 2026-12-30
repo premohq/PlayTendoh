@@ -29,6 +29,7 @@
 #include "../../libretro/game.h"
 #include "../../libretro/plays.h"
 #include "../../eden/extras.h"
+#include "../../platform/platform.h"
 #include "../../ui/canvas.h"
 #include "../../ui/feedback.h"
 #include "../../ui/images.h"
@@ -208,6 +209,7 @@ namespace ps5shell
 		void DrawFestive(Canvas& canvas); // Christmas mode's snow and lights, behind the screen (festive.cpp)
 		void DrawSnowBank(Canvas& canvas); // and what has settled, over it
 		void DrawHat(Canvas& canvas, float x, float y, float size, float tilt); // and a hat, its brim's middle at x, y
+		const std::string* m_prompts = nullptr; // the buttons of the controller in hand (platform::ButtonPrompts)
 		float m_hintsLeft = 1920; // where the last frame's hints began, for what is said beside them
 		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink = 0); // ink: a ground of the screen's own's
 		void DrawOverlays(Canvas& canvas);
@@ -781,6 +783,7 @@ namespace ps5shell
 		bool OnCore() const { return IsRetro() && !IsPorpoise() && ps5libretro::Plays(SideIndex()) && m_settings.retro[ps5retro::Slot(SideIndex())].retroBackend == 0; }
 		std::vector<Row> SettingRows(const std::string& page);
 		std::vector<Row> SideRows(const std::string& page, const ps5settings::Launcher& settings);
+		void ChangeOwn(const Row& row, int step, bool cross); // a row of the system's own (platform::OwnSettings)
 		// a page's rows as shown: a › page's behind its row, or that › page's own while it is open
 		std::vector<Row> SubPageRows(const std::vector<Row>& rows) const;
 		// Settings > Emulator, a core's options about the console itself; pictureAndSound: its picture and sound
@@ -919,6 +922,7 @@ namespace ps5shell
 		void MappingOpen();
 		void MappingUpdate(const ui::Press& press);
 		void MappingDraw(Canvas& canvas);
+		void DrawController(Canvas& canvas, const platform::ControllerPicture& controller, const Box& box);
 		void PollCapture();
 		std::vector<ps5emu::ButtonMapping> Mappings() const;
 		void SetHandheldMapping(int index, ps5emu::PadInput input);

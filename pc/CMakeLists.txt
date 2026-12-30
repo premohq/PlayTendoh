@@ -107,7 +107,7 @@ set(launcher_sources
 	eden/library.cpp eden/nx_files.cpp eden/controls.cpp eden/extras.cpp eden/save_transfer.cpp
 	ps5/pad.cpp ps5/log.cpp)
 set(pc_sources
-	main.cpp window.cpp pointer.cpp script.cpp host.cpp paths.cpp folders.cpp system.cpp audio.cpp pad.cpp privilege.cpp unported.cpp)
+	main.cpp window.cpp pointer.cpp script.cpp host.cpp paths.cpp folders.cpp system.cpp audio.cpp pad.cpp controllers.cpp options.cpp own_settings.cpp privilege.cpp unported.cpp)
 if(WIN32)
 	list(APPEND pc_sources windows.cpp)
 endif()

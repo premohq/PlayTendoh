@@ -10,6 +10,7 @@
 #include "gfx.h"
 #include "text.h"
 
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -93,6 +94,7 @@ namespace ui
 		Home,	  // a house: Eden's rail
 		Grid,	  // four squares: Eden's Library
 		Access,	  // a figure with open arms in a ring: Accessibility
+		File,	  // the file browser's, a square: never the Square button's prompt
 	};
 
 	class Canvas
@@ -121,6 +123,10 @@ namespace ui
 		void Wave(const Box& box, float base, float amplitude, float wavelength, float phase, uint32_t colour);
 		void Grain(const Box& box, uint32_t colour);
 		void Draw(Icon icon, const Box& box, uint32_t colour);
+		// The buttons (Icon::Cross to Icon::R2) as the controller in hand has them, characters of a fallback font: a
+		// PC's (platform::ButtonPrompts). Null, or an empty one: the shapes drawn here
+		void SetPrompts(const std::string* prompts) { m_prompts = prompts; }
+		std::string_view Prompt(Icon icon) const { return m_prompts && icon <= Icon::R2 ? std::string_view(m_prompts[(int)icon]) : std::string_view(); }
 		// Liquid glass. Backdrop marks what is drawn so far as what the glass drawn after it shows, blurred:
 		// layer 0 the screen's, layer 1 an overlay's over it (whose backdrop has the screen's glass in it); a
 		// later mark of a layer moves it. Frost draws a pane: the backdrop under the box, darkened (or with a
@@ -185,6 +191,7 @@ namespace ui
 		std::vector<std::pair<float, float>> m_offsets;
 		float m_dx = 0, m_dy = 0;
 		int m_layer = 0; // the backdrop layer glass is drawn on (Backdrop)
+		const std::string* m_prompts = nullptr;
 		bool m_exactCorners = false; // an icon's shapes: their radii as drawn, not the theme's (theme.h)
 	};
 }

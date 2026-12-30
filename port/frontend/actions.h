@@ -8,6 +8,7 @@
 #pragma once
 
 #include "../app/emulator.h"
+#include "../app/lang.h"
 #include "../app/log_places.h"
 #include "../ps5/pad.h"
 
@@ -34,7 +35,11 @@ namespace ps5actions
 	// a controller's button or a DualSense input, as the mapping screens name it ("Left stick up"): the
 	// controllers' tables keep the English, which the settings store too
 	std::string ButtonName(const std::string& english);
-	inline std::string InputName(const std::string& english) { return ButtonName(english); }
+	// (its L1 to R3 are the same in every language, and a PC's pad's own there: app/lang.h's SetButtonNames)
+	inline std::string InputName(const std::string& english)
+	{
+		return !ps5lang::kOnPs5 && english.size() == 2 && (english[1] >= '1' && english[1] <= '3') ? ps5lang::TrC("button", english) : ButtonName(english);
+	}
 
 	// files and folders
 	std::string JoinPath(const std::string& folder, const std::string& name);

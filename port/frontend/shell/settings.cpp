@@ -219,6 +219,9 @@ namespace ps5shell
 		// tr: Settings: the page of larger text, high contrast, reduced motion and the hold to confirm
 		pages.push_back({"accessibility", Tr("Accessibility"), Tr("Larger text, high contrast, less motion and the hold to confirm."), Icon::Access, true});
 		pages.push_back({"launcher", Tr("Launcher"), Tr("Theme, layout, systems and music."), Icon::Sparkle, true});
+		// what the system the app runs on has of its own to set: a PC's controllers and keys
+		for (const platform::OwnPage& own : platform::OwnPages())
+			pages.push_back({own.id, own.title, own.subtitle, Icon::Pad, true});
 		// tr: Settings: the page of the look for games, BIOS and keys on the drives and the PS5 (discover.cpp)
 		pages.push_back({"finding", Tr("Finding games"), kOnPs5 ? Tr("Games, BIOS and keys put anywhere on your drives or the PS5.") : Tr("Games, BIOS and keys put anywhere on your drives or this system."), Icon::Search, true});
 		// RetroAchievements, reports and the app's updates: one account and one app for every side (and the
@@ -535,6 +538,26 @@ namespace ps5shell
 	std::vector<Row> Shell::SideRows(const std::string& page, const ps5settings::Launcher& settings)
 	{
 		using Kind = Row::Kind;
+		if (const auto owned = platform::OwnSettings(page); !owned.empty())
+		{
+			std::vector<Row> rows;
+			for (const platform::OwnSetting& own : owned)
+			{
+				using Own = platform::OwnSetting::Kind;
+				Row row;
+				row.kind = own.kind == Own::Toggle ? Kind::Toggle : own.kind == Own::Choice ? Kind::Choice : own.kind == Own::Slider ? Kind::Slider :
+					own.kind == Own::Link ? Kind::Link : Kind::Action;
+				row.id = own.id;
+				row.label = own.label, row.value = own.value, row.description = own.description, row.help = own.help;
+				row.on = own.index != 0;
+				row.index = own.index;
+				row.options = own.options;
+				row.fraction = own.kind == Own::Slider ? (float)(own.index - own.least) / (own.most - own.least) : 0;
+				row.group = own.group, row.opens = own.opens;
+				rows.push_back(std::move(row));
+			}
+			return rows;
+		}
 		if (IsPorpoise() && (page == "graphics" || page == "controls" || page == "sound" || page == "gba" || page == "system"))
 		{
 			std::vector<Row> rows = PorpoiseRows(page);
@@ -2360,7 +2383,7 @@ namespace ps5shell
 		std::vector<Row> shown;
 		for (const Row& row : rows)
 		{
-			if (row.group != m_subPage)
+			if (row.group != m_subPage || !platform::HasRow(row.id))
 				continue;
 			if (!row.opens.empty())
 			{
@@ -2368,7 +2391,7 @@ namespace ps5shell
 				// game's, it says whether the game has its own of any
 				bool any = false, fromSide = true;
 				for (const Row& in : rows)
-					if (in.group == row.opens)
+					if (in.group == row.opens && platform::HasRow(in.id))
 					{
 						any = true;
 						fromSide = fromSide && in.fromSide;
@@ -3439,9 +3462,53 @@ namespace ps5shell
 			}
 	}
 
+	void Shell::ChangeOwn(const Row& row, int step, bool cross)
+	{
+		const std::string id = row.id;
+		switch (row.kind)
+		{
+		case Row::Kind::Toggle:
+			platform::ChangeOwn(id, !row.on);
+			m_feedback.Play(ui::Cue::Toggle);
+			break;
+		case Row::Kind::Choice:
+			if (cross)
+				OpenPicker(Tr("Settings"), row.label, row.options, row.index, [id](int index) { platform::ChangeOwn(id, index); });
+			else if (!row.options.empty())
+			{
+				platform::ChangeOwn(id, (row.index + step + (int)row.options.size()) % (int)row.options.size());
+				m_feedback.Play(ui::Cue::Focus);
+			}
+			break;
+		case Row::Kind::Slider:
+			for (const platform::OwnSetting& own : platform::OwnSettings(m_page))
+				if (own.id == id)
+				{
+					const int next = std::clamp(own.index + step * own.step, own.least, own.most);
+					if (next != own.index)
+						platform::ChangeOwn(id, next);
+					m_feedback.Play(next != own.index ? ui::Cue::Focus : ui::Cue::Edge);
+					break;
+				}
+			break;
+		default:
+			if (cross)
+			{
+				platform::ChangeOwn(id, 0);
+				m_feedback.Play(ui::Cue::Select);
+			}
+			break;
+		}
+	}
+
 	void Shell::ChangeSetting(const Row& row, int step, bool cross)
 	{
 		const std::string& id = row.id;
+		if (id.starts_with("own:"))
+		{
+			ChangeOwn(row, step, cross);
+			return;
+		}
 		if (id.starts_with("cheats:"))
 		{
 			ChangeCheats(row, step, cross);

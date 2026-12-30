@@ -29,6 +29,16 @@ extern "C"
 
 namespace platform
 {
+	// one kind of controller, which the UI kit draws, and no settings beside the app's
+	inline const std::string* ButtonPrompts() { return nullptr; }
+	inline ControllerPicture HandPicture(int, const std::string&) { return {}; }
+	inline ControllerPicture SystemPicture(const std::string&, const std::string&) { return {}; }
+	inline void ChoosingButton(bool) {}
+	inline bool HasRow(const std::string&) { return true; }
+	inline std::vector<OwnPage> OwnPages() { return {}; }
+	inline std::vector<OwnSetting> OwnSettings(const std::string&) { return {}; }
+	inline void ChangeOwn(const std::string&, int) {}
+
 	inline uint64_t Microseconds() { return sceKernelGetProcessTime(); }
 	inline void Sleep(uint32_t microseconds) { sceKernelUsleep(microseconds); }
 

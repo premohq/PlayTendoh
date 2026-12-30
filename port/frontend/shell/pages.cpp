@@ -944,6 +944,32 @@ namespace ps5shell
 		}
 	}
 
+	// A controller's picture, as large as the box has room for, with its marks: the button chosen in a ring, what
+	// is held filled
+	void Shell::DrawController(Canvas& canvas, const platform::ControllerPicture& controller, const Box& box)
+	{
+		const ui::Picture& picture = m_images->Get(m_consoleIcons.substr(0, m_consoleIcons.rfind('/') + 1) + controller.file);
+		if (!picture.texture || !picture.width || !picture.height)
+			return;
+		const Box part = controller.part[2] > 0 ? Box{controller.part[0], controller.part[1], controller.part[2], controller.part[3]} :
+			Box{0, 0, (float)picture.width, (float)picture.height};
+		const float scale = std::min({box.w / part.w, box.h / part.h, 1.0f}), left = box.CentreX() - part.CentreX() * scale, top = box.CentreY() - part.CentreY() * scale;
+		canvas.Image(picture.texture, {left + part.x * scale, top + part.y * scale, part.w * scale, part.h * scale}, 0, controller.lines ? kText : 0xffffffff,
+			part.x / picture.width, part.y / picture.height, part.Right() / picture.width, part.Bottom() / picture.height);
+		for (const platform::PictureMark& mark : controller.marks)
+		{
+			const float radius = std::max(mark.radius * scale, mark.dot ? 5.0f : 11.0f), x = left + mark.x * scale, y = top + mark.y * scale;
+			const Box ring{x - radius, y - radius, radius * 2, radius * 2};
+			if (mark.held || mark.dot)
+				canvas.Rect(ring, radius, mark.dot ? Accent() : ui::SetAlpha(Accent(), 0.45f));
+			if (!mark.held && !mark.dot)
+			{
+				canvas.Rect(ring, radius, ui::SetAlpha(Accent(), 0.18f));
+				canvas.Ring(ring, radius, 3, Accent());
+			}
+		}
+	}
+
 	void Shell::MappingDraw(Canvas& canvas)
 	{
 		const auto mappings = Mappings();
@@ -978,11 +1004,33 @@ namespace ps5shell
 			return;
 		const auto& mapping = mappings[m_mapSelected];
 		canvas.PushAlpha(Enter(2));
-		const Box panel{kDetailX, kListTop - 10, kDetailWidth, 520};
+		// a PC, whose player has any controller in hand: this button on the system's own, and its button on theirs.
+		// (Porpoise's rows are the other way round, the player's button and what it does)
+		const bool turned = !m_porpoiseButtons.empty();
+		std::string console = ps5launcher::SideName(m_mappingSide);
+		if (m_mappingSide == System::WiiU)
+		{
+			const auto type = ps5emu::GetPlayerControls(m_player).type;
+			console = type == ps5emu::EmulatedType::GamePad ? "wiiu" : type == ps5emu::EmulatedType::Pro || type == ps5emu::EmulatedType::Classic ? "wiiu-pro" : "wii";
+		}
+		else if (turned)
+			console = m_porpoiseButtons == "gba" ? "gba" : "gamecube";
+		const platform::ControllerPicture pictures[2] = {platform::SystemPicture(console, turned ? mapping.input : mapping.button),
+			platform::HandPicture(m_mappingSide == System::WiiU || turned ? m_player : 0, turned ? mapping.button : mapping.input)};
+		const int shown = !pictures[0].file.empty() + !pictures[1].file.empty();
+		const float pictured = shown ? 300 : 0;
+		const Box panel{kDetailX, kListTop - 10, kDetailWidth, 520 + (shown ? 250.0f : 0)};
 		Panel(canvas, panel, kRadiusSheet);
+		for (int i = 0, at = 0; i < 2; i++)
+		{
+			if (pictures[i].file.empty())
+				continue;
+			const float width = (panel.w - 80 - 32 * (shown - 1)) / shown;
+			DrawController(canvas, pictures[i], {panel.x + 40 + at++ * (width + 32), panel.y + 130, width, pictured - 30});
+		}
 		canvas.Text(Style(kOverlineStyle), panel.x + 40, panel.y + 36, Tr("This button"), Kicker(), panel.w - 80, 1);
 		canvas.Text(Style(kTitleStyle), panel.x + 40, panel.y + 66, ButtonName(mapping.button), kText, panel.w - 80, 1);
-		const Box input{panel.x + 40, panel.y + 140, panel.w - 80, 110};
+		const Box input{panel.x + 40, panel.y + 140 + pictured, panel.w - 80, 110};
 		canvas.Rect(input, kRadiusCard, m_capture.active ? ui::SetAlpha(Accent(), 0.18f) : Wash(0.07f));
 		if (m_capture.active)
 			canvas.Ring(input, kRadiusCard, 2, Accent());
@@ -1014,7 +1062,7 @@ namespace ps5shell
 						(kOnPs5 ? Tr("Press Cross, then a DualSense button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it.") : Tr("Press Cross, then a controller button, trigger or stick direction to use for this. If another button had it, the two swap.\nSquare clears it.")));
 		ui::TextStyle body = Style({24, ui::Weight::Regular, 1.45f});
 		body.tabular = true;
-		canvas.Text(body, panel.x + 40, panel.y + 280, message, Secondary(), panel.w - 80, 7);
+		canvas.Text(body, panel.x + 40, input.Bottom() + 30, message, Secondary(), panel.w - 80, 7);
 		canvas.PopAlpha();
 	}
 
@@ -1392,7 +1440,7 @@ namespace ps5shell
 					canvas.Rect({box.x + 70, box.Bottom() + 4, box.w - 70, 1}, 0, Wash(0.08f));
 				const Box tile{box.x + 14, box.CentreY() - 22, 44, 44};
 				canvas.Rect(tile, kRadiusChip, up ? Wash(0.07f) : ui::SetAlpha(Accent(), focused ? 0.24f : 0.13f));
-				canvas.Draw(up ? Icon::Back : drive ? Icon::Drive : file ? Icon::Square : Icon::Folder, tile.Inset(8), up ? Secondary() : Accent());
+				canvas.Draw(up ? Icon::Back : drive ? Icon::Drive : file ? Icon::File : Icon::Folder, tile.Inset(8), up ? Secondary() : Accent());
 				canvas.Text(Style(kBodyStyle), box.x + 70, box.CentreY() - 19, up ? std::string(Tr("Parent folder")) : drive ? DriveName(entry) : entry, kText,
 					box.w - 260, 1);
 				std::string meta = file ? "CIA" : drive ? Tr("Drive") : "";

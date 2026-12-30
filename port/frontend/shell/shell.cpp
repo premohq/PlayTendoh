@@ -500,6 +500,7 @@ namespace ps5shell
 				m_input.Reset();
 			}
 		}
+		platform::ChoosingButton(m_capture.active);
 		if (m_capture.active)
 		{
 			PollCapture();
@@ -565,6 +566,8 @@ namespace ps5shell
 		m_images->Update(m_now);
 		m_list.Clear();
 		Canvas canvas(m_list, m_fonts);
+		m_prompts = platform::ButtonPrompts(); // the controller in hand's own buttons, on a PC
+		canvas.SetPrompts(m_prompts);
 		Draw(canvas);
 		// the screensaver's dimming, over everything: in over three seconds, gone at a press
 		if (const double idle = m_now - m_lastInput - kIdleSeconds; idle > 0 && !m_launch.active)
@@ -2513,11 +2516,30 @@ namespace ps5shell
 				it->icon == Icon::R1 ? ps5pad::kL1 : it->icon == Icon::R2 ? ps5pad::kL2 : 0};
 			if (it->key && std::string_view(it->key) == "R3")
 				bits[0] = ps5pad::kR3;
+			// its prompts, where the platform has them: the pair of L1 and R1 as far as it has both (a GameCube pad's Z)
+			if (m_prompts && bits[0])
+			{
+				const std::string& prompt = bits[0] == ps5pad::kR3 ? m_prompts[(int)Icon::R2 + 1] : m_prompts[(int)it->icon];
+				const std::string* const other = !bits[1] || it->key ? nullptr : &m_prompts[(int)(it->icon == Icon::R1 ? Icon::L1 : Icon::L2)];
+				if (!prompt.empty() && !(other && other->empty() && *ps5pad::LabelOf(bits[1])))
+				{
+					for (const std::string* each : {&prompt, other})
+						if (each && !each->empty())
+						{
+							const ui::TextBlock glyph = m_fonts.Layout({30, ui::Weight::Regular, 1.0f}, *each);
+							x -= glyph.width + (each == other ? 4 : 0);
+							canvas.Text(glyph, x, y + 15 - glyph.height * 0.5f, ink);
+						}
+					target(x);
+					x -= 34;
+					continue;
+				}
+			}
 			if (bits[0] && *ps5pad::LabelOf(bits[0]))
 			{
 				for (const uint32_t bit : bits)
 				{
-					if (!bit || (bit == bits[1] && it->key))
+					if (!bit || (bit == bits[1] && it->key) || !*ps5pad::LabelOf(bit))
 						continue;
 					const ui::TextBlock name = m_fonts.Layout(Style({18, ui::Weight::SemiBold, 1.0f}), ps5pad::LabelOf(bit));
 					const float width = std::max(30.0f, name.width + 16);

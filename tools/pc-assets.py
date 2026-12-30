@@ -4,7 +4,7 @@
 
     pc-assets.py APP_FOLDER [WORDS_FOLDER]
 
-WORDS_FOLDER: the platform's own words (pc/lang), into lang/platform. It writes APP_FOLDER/assets: ui/ (the launcher's font, its marks and wordmark, its sounds, the sides' tiles),
+WORDS_FOLDER: the PC's own words (pc/lang), into lang/platform, and what lies beside them. It writes APP_FOLDER/assets: ui/ (the launcher's font, its marks and wordmark, its sounds, the sides' tiles),
 lang/ (the menus' translations), gametdb/ (the games' details), borders/ (the 3DS side's), and
 compatibility.json (how games run, the list's). The desktop build runs it after linking, and its install
 puts the folder in share/playtendeux; the Switch 2's build (switch2/CMakeLists.txt) puts it in its RomFS.
@@ -56,8 +56,14 @@ def main():
             continue
         with open(po, encoding="utf-8") as source, open(os.path.join(lang, os.path.basename(po)), "w", encoding="utf-8") as out:
             out.writelines(line for line in source if not (re.match(r"#[^,]", line) or line in ("#\n", "\n")))
-    # the PC's own words over them (pc/lang)
+    # the PC's own words over them (pc/lang), and the controllers' prompts and pictures beside them (pc/ui)
     if len(sys.argv) == 3:
+        pc = os.path.dirname(os.path.abspath(sys.argv[2]))
+        copy([os.path.join(pc, "ui", "prompts.ttf")], os.path.join(ui, "fonts"))
+        copy([os.path.join(pc, "ui", "CREDITS.txt")], os.path.join(ui, "controllers"))
+        copy([os.path.join(pc, "gamecontrollerdb.txt"), os.path.join(pc, "gamecontrollerdb-LICENSE.txt")], assets)
+        for kind in ("controllers", "systems"):
+            copy(files(os.path.join(pc, "ui", kind), r".*\.png"), os.path.join(ui, kind))
         own = os.path.join(lang, "platform")
         os.makedirs(own, exist_ok=True)
         for po in files(sys.argv[2], r".*\.po"):

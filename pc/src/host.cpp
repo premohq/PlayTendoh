@@ -27,11 +27,14 @@ namespace
 	std::vector<std::string> FallbackFonts()
 	{
 		std::vector<std::string> fonts;
+		// first, the buttons and keys of every controller (pc/ui/prompts.ttf, controllers.h)
+		const std::string prompts = ps5paths::Assets() + "/ui/fonts/prompts.ttf";
 		auto add = [&](const std::string& file) {
 			std::error_code ec;
 			if (!file.empty() && std::filesystem::is_regular_file(file, ec) && std::find(fonts.begin(), fonts.end(), file) == fonts.end())
 				fonts.push_back(file);
 		};
+		add(prompts);
 #if defined(_WIN32)
 		const std::string folder = std::string(std::getenv("WINDIR") ? std::getenv("WINDIR") : "C:\\Windows") + "\\Fonts\\";
 		for (const char* name : {"segoeui.ttf", "YuGothM.ttc", "meiryo.ttc", "malgun.ttf", "msyh.ttc", "msjh.ttc", "LeelawUI.ttf", "tahoma.ttf"})
@@ -55,8 +58,8 @@ namespace
 				add(std::string(path, got));
 			}
 		// without fontconfig: the folders the distributions keep Noto in
-		if (fonts.empty())
-			return {"/usr/share/fonts/truetype/noto", "/usr/share/fonts/opentype/noto", "/usr/share/fonts/noto", "/usr/share/fonts/noto-cjk",
+		if (fonts.size() <= 1)
+			return {prompts, "/usr/share/fonts/truetype/noto", "/usr/share/fonts/opentype/noto", "/usr/share/fonts/noto", "/usr/share/fonts/noto-cjk",
 				"/usr/share/fonts/google-noto-vf", "/usr/share/fonts/google-noto-sans-cjk-fonts"};
 #endif
 		return fonts;

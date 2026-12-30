@@ -26,7 +26,62 @@ namespace platform
 		} kind = Kind::Unknown;
 	};
 
+	// -- the controllers in hand, and a system's own settings: the consoles have none of these, and their screens
+	// stay as they are -----------------------------------------------------------------------------------------
+
+	// A picture of a controller with places marked on it, in the picture's pixels
+	struct PictureMark
+	{
+		float x, y, radius;
+		bool held; // pressed now, rather than the one chosen
+		bool dot;  // filled, not a ring
+	};
+	struct ControllerPicture
+	{
+		std::string file; // under the app's assets/ui; empty: there is none
+		bool lines = false; // white lines, for the text's colour, and not a photograph
+		float part[4] = {}; // its left, top, width and height to show; no width: all of it
+		std::vector<PictureMark> marks;
+	};
+
+	// Settings of the system's own (a PC's controllers and keys), as the launcher's rows show them, in the player's
+	// words. They are kept where they are made, not in the app's settings
+	struct OwnPage
+	{
+		std::string id, title, subtitle;
+	};
+	struct OwnSetting
+	{
+		enum class Kind : uint8_t
+		{
+			Toggle, // index 0 or 1
+			Choice, // index in options
+			Slider, // index between least and most
+			Action, // pressed
+			Link,	// opens the page of the rows whose group it names
+		} kind = Kind::Action;
+		std::string id; // "own:..."
+		std::string label, value, description, help;
+		std::vector<std::string> options;
+		int index = 0, least = 0, most = 1, step = 1; // a slider's go from least to most, a step a press
+		std::string group, opens;
+	};
+
 #ifdef PLAYTENDEUX_DESKTOP
+	// The buttons as the controller in hand has them, characters the launcher's fonts draw: ui::Icon::Cross to R2 in
+	// their order, then R3 (empty: it has no such button). Null: the UI kit's own shapes
+	const std::string* ButtonPrompts();
+	// The controller in a player's hands, what it presses now and the place of an input of a mapping's; and a
+	// system's own ("nes", as the sides' keys are) with one of its buttons
+	ControllerPicture HandPicture(int player, const std::string& input);
+	ControllerPicture SystemPicture(const std::string& system, const std::string& button);
+	void ChoosingButton(bool waiting); // the Buttons screen waits for one: each button is itself, with no other work
+	// Whether a row of Settings, by its id, is for this system at all: a PC has no 120 Hz mode of the PS5's
+	bool HasRow(const std::string& id);
+	std::vector<OwnPage> OwnPages();
+	std::vector<OwnSetting> OwnSettings(const std::string& page);
+	void ChangeOwn(const std::string& id, int index);
+
 	// microseconds since the app started, on a clock that never goes back
 	uint64_t Microseconds();
 	void Sleep(uint32_t microseconds);

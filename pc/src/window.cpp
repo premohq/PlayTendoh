@@ -6,6 +6,7 @@
 // resized, and F11 or Alt+Enter makes it full screen and back; the launcher's swapchain follows it
 // (ui::Target::size). The mouse pointer shows while it moves, and hides again after a moment.
 #include "app.h"
+#include "options.h"
 #include "../../port/ps5/display.h"
 #include "../../port/ps5/vulkan_display.h"
 
@@ -27,6 +28,17 @@ namespace pcapp
 		float s_wheel = 0; // a touchpad's wheel comes in parts of a notch
 		uint64_t s_pointerMoved = 0;
 		bool s_typing = false, s_hand = false;
+		std::atomic<bool> s_turning{false}; // the right button held in a game: the mouse turns the controller
+		std::atomic<float> s_across{0}, s_along{0};
+
+		// the mouse kept for turning, or given back
+		void Turn(bool on)
+		{
+			if (on == s_turning)
+				return;
+			s_turning = on;
+			SDL_SetWindowRelativeMouseMode(s_window, on);
+		}
 
 		// a place in the window to the launcher's layout: its 16:9, as large as fits, in the middle (ui::Gfx)
 		void Place(float x, float y)
@@ -57,6 +69,10 @@ namespace pcapp
 		// the DualSense's own report, for its touchpad, motion and light bar (SDL's HIDAPI driver)
 		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5, "1");
 		SDL_SetHint(SDL_HINT_JOYSTICK_ENHANCED_REPORTS, "1");
+		// and the controllers SDL leaves to be asked for: Steam's own, the Wii's, a PlayStation 3's by its driver
+		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_STEAM, "1");
+		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_WII, "1");
+		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS3_SIXAXIS_DRIVER, "1");
 		if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS))
 		{
 			error = SDL_GetError();
@@ -105,9 +121,21 @@ namespace pcapp
 		{
 			if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
 				s_closed = true;
+			else if (event.type == SDL_EVENT_KEYMAP_CHANGED)
+				KeysRenamed();
+			else if (ChoosingKey() && event.type == SDL_EVENT_KEY_DOWN)
+			{
+				if (!event.key.repeat)
+					KeyChosen(event.key.scancode);
+			}
 			else if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat &&
 				(event.key.scancode == SDL_SCANCODE_F11 || (event.key.scancode == SDL_SCANCODE_RETURN && (event.key.mod & SDL_KMOD_ALT))))
 				SDL_SetWindowFullscreen(s_window, !(SDL_GetWindowFlags(s_window) & SDL_WINDOW_FULLSCREEN));
+			else if (InGame() && Settings().mouseMotion && (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) &&
+				event.button.button == SDL_BUTTON_RIGHT)
+				Turn(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN);
+			else if (s_turning && event.type == SDL_EVENT_MOUSE_MOTION)
+				s_across = s_across + event.motion.xrel, s_along = s_along + event.motion.yrel;
 			else if (event.type == SDL_EVENT_MOUSE_MOTION)
 			{
 				Place(event.motion.x, event.motion.y);
@@ -158,6 +186,8 @@ namespace pcapp
 				if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(s_window)); mode && mode->refresh_rate > 0)
 					s_refreshMillihertz = (uint32_t)(mode->refresh_rate * 1000.0f);
 		}
+		if (s_turning && (!InGame() || SDL_GetKeyboardFocus() != s_window))
+			Turn(false);
 		if (s_pointerMoved && SDL_GetTicks() - s_pointerMoved > 2000)
 		{
 			s_pointerMoved = 0;
@@ -196,6 +226,13 @@ namespace pcapp
 			SDL_StopTextInput(s_window);
 	}
 	bool Typing() { return s_typing; }
+
+	bool Turning() { return s_turning; }
+	void TakeTurn(float& across, float& along)
+	{
+		across = s_across.exchange(0);
+		along = s_along.exchange(0);
+	}
 
 	void SizeInPixels(uint32_t& width, uint32_t& height)
 	{

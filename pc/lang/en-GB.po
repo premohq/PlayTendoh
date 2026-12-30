@@ -36,6 +36,38 @@ msgid "Touchpad"
 msgstr "[Touchpad]"
 
 msgctxt "button"
+msgid "Options"
+msgstr "[Options]"
+
+msgctxt "button"
+msgid "Create"
+msgstr "[Create]"
+
+msgctxt "button"
+msgid "L1"
+msgstr "[L1]"
+
+msgctxt "button"
+msgid "R1"
+msgstr "[R1]"
+
+msgctxt "button"
+msgid "L2"
+msgstr "[L2]"
+
+msgctxt "button"
+msgid "R2"
+msgstr "[R2]"
+
+msgctxt "button"
+msgid "L3"
+msgstr "[L3]"
+
+msgctxt "button"
+msgid "R3"
+msgstr "[R3]"
+
+msgctxt "button"
 msgid "Touchpad click"
 msgstr "[Touchpad]"
 
@@ -48,10 +80,12 @@ msgstr "Press [Cross], then the button to use. If another button already uses it
 msgid "{0} second left. A touchpad click cancels."
 msgid_plural "{0} seconds left. A touchpad click cancels."
 msgstr[0] "{0} second left. [Touchpad] cancels."
+msgstr[1] "{0} seconds left. [Touchpad] cancels."
 
 msgid "{0} second left, or nothing changes. Touchpad click can be chosen too."
 msgid_plural "{0} seconds left, or nothing changes. Touchpad click can be chosen too."
 msgstr[0] "{0} second left, or nothing changes. [Touchpad] can be chosen too."
+msgstr[1] "{0} seconds left, or nothing changes. [Touchpad] can be chosen too."
 
 msgid "the PS5 Vulkan driver did not start"
 msgstr "the graphics driver did not start"
@@ -1078,6 +1112,7 @@ msgstr "Left and Right choose one; [Cross] selects it."
 msgid "The computer shares {0} folder. Left and Right choose; Cross types another."
 msgid_plural "The computer shares {0} folders. Left and Right choose; Cross types another."
 msgstr[0] "The computer shares {0} folder. Left and Right choose; [Cross] types another."
+msgstr[1] "The computer shares {0} folders. Left and Right choose; [Cross] types another."
 
 msgid "Saved on the PS5."
 msgstr "Saved on this PC."
@@ -1129,3 +1164,120 @@ msgstr ""
 
 msgid "Touchpad click + Options opens the in-game menu. Touchpad click alone touches the screen. R3 is the microphone"
 msgstr "[menu] opens the in-game menu. The mouse touches the screen. [R3] is the microphone"
+
+msgid "Press Options on a game and choose Favourite to add it here."
+msgstr "Press [Options] on a game and choose Favourite to add it here."
+
+# Settings > Controllers (pc/src/own_settings.cpp), which only the PC has: here only what names a button
+msgid "While [L2] is held"
+msgstr "While [L2] is held"
+
+# a computer's screen, and who plays on it
+msgid "How big the picture is on the TV, and its shape."
+msgstr "How big the picture is in the window, and its shape."
+
+msgid "Smooths the screens as they are scaled to the TV. Off keeps sharp pixels."
+msgstr "Smooths the screens as they are scaled to the window. Off keeps sharp pixels."
+
+msgid "The screen's shape on the TV with Top screen only."
+msgstr "The screen's shape in the window with Top screen only."
+
+msgid "Fills its place on the TV, whatever its shape."
+msgstr "Fills its place in the window, whatever its shape."
+
+msgid "How far from the TV's left edge the top screen starts, in pixels of 3840."
+msgstr "How far from the window's left edge the top screen starts, in pixels of 3840."
+
+msgid "How far from the TV's top edge the top screen starts, in pixels of 2160."
+msgstr "How far from the window's top edge the top screen starts, in pixels of 2160."
+
+msgid "How far from the TV's left edge the bottom screen starts, in pixels of 3840."
+msgstr "How far from the window's left edge the bottom screen starts, in pixels of 3840."
+
+msgid "How far from the TV's top edge the bottom screen starts, in pixels of 2160."
+msgstr "How far from the window's top edge the bottom screen starts, in pixels of 2160."
+
+msgid "How the picture is scaled down when the game draws it larger than the TV."
+msgstr "How the picture is scaled down when the game draws it larger than your screen."
+
+msgid "The gamma Cemu reproduces. Leave it at 2.2 unless you know your TV's."
+msgstr "The gamma Cemu reproduces. Leave it at 2.2 unless you know your screen's."
+
+msgid "TV gamma"
+msgstr "Screen gamma"
+
+msgid "The TV's own gamma, which Cemu makes up for. sRGB for a TV that shows sRGB, as some do in HDR."
+msgstr "Your screen's own gamma, which Cemu makes up for. Most are 2.2; choose sRGB for one that shows it."
+
+msgid "The sound of a Skylanders portal's speaker, on the TV."
+msgstr "The sound of a Skylanders portal's speaker, with the game's."
+
+msgid "With Frame generation on: the frame rate it makes frames up to. Automatic: the TV's."
+msgstr "With Frame generation on: the frame rate it makes frames up to. Automatic: your screen's."
+
+msgid "Each GBA's screen on the TV."
+msgstr "Each GBA's screen in the window."
+
+msgid "Syncs frames to the TV's refresh for the smoothest motion."
+msgstr "Syncs frames to your screen's refresh for the smoothest motion."
+
+msgid "Syncs frames to the TV's refresh for the smoothest motion. Off uses the emulator's own timing."
+msgstr "Syncs frames to your screen's refresh for the smoothest motion. Off uses the emulator's own timing."
+
+msgid "Upright, trigger to the TV"
+msgstr "Upright, trigger to the screen"
+
+msgid "The Remote's sounds: from the TV, or from each player's controller."
+msgstr "The Remote's sounds: with the game's, or from each player's controller."
+
+msgid "The sound is taken as the TV needs it, which fills the gaps when a game runs slow. Off is Classic."
+msgstr "The sound is taken as your speakers need it, which fills the gaps when a game runs slow. Off is Classic."
+
+msgid "Below the TV"
+msgstr "Below the monitor"
+
+msgid "Above the TV"
+msgstr "Above the monitor"
+
+msgid "Where its screen sits on the TV. Moving it in a game makes it Manual."
+msgstr "Where its screen sits in the window. Moving it in a game makes it Manual."
+
+msgid "Where its screen sits on the TV. Automatic picks a corner."
+msgstr "Where its screen sits in the window. Automatic picks a corner."
+
+msgid "How much of the game shows through its screen on the TV."
+msgstr "How much of the game shows through its screen."
+
+msgid "Its sound, on the TV or its player's controller."
+msgstr "Its sound, with the game's or from its player's controller."
+
+msgid "From its player's controller speaker instead of the TV."
+msgstr "From its player's controller speaker instead of yours."
+
+msgid "How big the picture is on the TV."
+msgstr "How big the picture is in the window."
+
+msgid "How the picture is scaled to the TV."
+msgstr "How the picture is scaled to the window."
+
+msgid "How large 3D scenes are drawn before scaling to the TV. Higher is sharper but needs more power, and some games slow down more."
+msgstr "How large 3D scenes are drawn before scaling to your screen. Higher is sharper but needs more power, and some games slow down more."
+
+msgid "How large Lichii draws a game before scaling it to the TV. Higher values are sharper and use more graphics memory."
+msgstr "How large Lichii draws a game before scaling it to your screen. Higher values are sharper and use more graphics memory."
+
+msgid "How large games are drawn before scaling to the TV. 1x is 1080p docked and 720p handheld. Higher is sharper but needs more power and graphics memory. Applies to the next game."
+msgstr "How large games are drawn before scaling to your screen. 1x is 1080p docked and 720p handheld. Higher is sharper but needs more power and graphics memory. Applies to the next game."
+
+msgid "Output to the TV"
+msgstr "Output"
+
+msgid "How the two screens fit on the TV."
+msgstr "How the two screens fit in the window."
+
+msgid "This player's controller, motion, vibration, deadzones and buttons. Player 1 is the user who started Playtendeux; other signed-in users are players 2 to 4."
+msgstr "This player's controller, motion, vibration, deadzones and buttons. The first controller connected is player 1's, or the keyboard with none."
+
+msgid "Game Boy games on the TV, with colours and borders."
+msgstr "Game Boy games on the big screen, with colours and borders."
+

@@ -109,6 +109,7 @@ namespace ps5lang
 			std::string code;
 			std::unordered_map<std::string, Entry> entries; // by msgctxt "\x04" msgid, or msgid
 			const Table* parent = nullptr;
+			std::unordered_map<std::string, std::string> own; // "@Cross": the DualSense's as the language itself has it
 
 			const Entry* Find(const std::string& key) const
 			{
@@ -266,6 +267,24 @@ namespace ps5lang
 			return true;
 		}
 
+		constexpr size_t kMostNames = 64; // sets of buttons' names, with those AddButtonNames made
+
+		// a platform's words with the buttons named as a set has them
+		std::vector<std::string> Named(const Table& table, std::vector<std::string> forms, const std::vector<std::pair<std::string, std::string>>& set)
+		{
+			for (std::string& form : forms)
+				for (const auto& [button, name] : set)
+				{
+					std::string shown = name;
+					if (name[0] == '@')
+						shown = table.own.at(name);
+					for (size_t at = 0; (at = form.find(button, at)) != std::string::npos; at += shown.size())
+						form.replace(at, button.size(), shown);
+					OwnSlashes(form, shown); // (one is a folder)
+				}
+			return forms;
+		}
+
 		// a platform's own words over a table's (SetButtonNames says how they name the controller's buttons)
 		void Overlay(const std::string& folder, const std::string& code, Table& table)
 		{
@@ -275,24 +294,11 @@ namespace ps5lang
 			for (auto& [key, entry] : words.entries)
 			{
 				const bool names = std::any_of(entry.forms.begin(), entry.forms.end(), [](const std::string& form) { return form.find('[') != std::string::npos; });
-				for (const auto& set : s_buttonNames)
+				if (names)
 				{
-					if (!names)
-						break;
-					std::vector<std::string> forms = entry.forms;
-					for (std::string& form : forms)
-						for (const auto& [button, name] : set)
-						{
-							std::string shown = name;
-							if (name[0] == '@')
-							{
-								const Entry* own = table.Find(Key("button", name.substr(1)));
-								shown = own && !own->forms.empty() && !own->forms[0].empty() ? own->forms[0] : name.substr(1);
-							}
-							for (size_t at = 0; (at = form.find(button, at)) != std::string::npos; at += shown.size())
-								form.replace(at, button.size(), shown);
-						}
-					entry.named.push_back(std::move(forms));
+					entry.named.reserve(kMostNames);
+					for (const auto& set : s_buttonNames)
+						entry.named.push_back(Named(table, entry.forms, set));
 				}
 				const auto before = table.entries.find(key);
 				entry.menu |= before != table.entries.end() && before->second.menu;
@@ -315,6 +321,14 @@ namespace ps5lang
 			}
 			if (const char* parent = Parent(code))
 				table->parent = Read(parent);
+			for (const auto& set : s_buttonNames)
+				for (const auto& [button, name] : set)
+					if (name[0] == '@')
+					{
+						const auto entry = table->entries.find(Key("button", name.substr(1)));
+						table->own[name] = entry != table->entries.end() && !entry->second.forms.empty() && !entry->second.forms[0].empty() ? entry->second.forms[0] :
+							table->parent ? table->parent->own.at(name) : name.substr(1);
+					}
 			// the platform's words: the English ones where this language has none yet, then its parent's and its own
 			Overlay(folder, kSource, *table);
 			if (const char* parent = Parent(code))
@@ -414,6 +428,26 @@ namespace ps5lang
 	void SetButtonNames(std::vector<std::vector<std::pair<std::string, std::string>>> names)
 	{
 		s_buttonNames = std::move(names);
+	}
+
+	int AddButtonNames(const std::vector<std::pair<std::string, std::string>>& names)
+	{
+		std::lock_guard lock(s_mutex);
+		static const size_t s_first = s_buttonNames.size();
+		static size_t s_added = 0;
+		const size_t at = s_first + s_added++ % (kMostNames - s_first);
+		auto put = [at](auto& sets, auto set) {
+			if (at < sets.size())
+				sets[at] = std::move(set);
+			else
+				sets.push_back(std::move(set));
+		};
+		put(s_buttonNames, names);
+		for (const auto& table : s_tables)
+			for (auto& [key, entry] : table->entries)
+				if (!entry.named.empty())
+					put(entry.named, Named(*table, entry.forms, names));
+		return (int)at;
 	}
 
 	void SetButtons(int set)
@@ -583,7 +617,7 @@ namespace ps5lang
 		for (const Table* table = s_current; table; table = table->parent)
 			for (const auto& [key, entry] : table->entries)
 				if (entry.menu)
-					for (const std::string& form : entry.forms)
+					for (const std::string& form : entry.named.empty() ? entry.forms : entry.named[0])
 						for (size_t i = 0; i < form.size();)
 						{
 							// UTF-8 to code points

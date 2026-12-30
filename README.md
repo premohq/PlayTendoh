@@ -410,6 +410,11 @@ says where the app is going and how to fit in.
 - The [Lexend](https://github.com/googlefonts/lexend) authors for the launcher's font (SIL OFL 1.1)
 - **Zacksly** for [PS5 Button Icons and Controls](https://zacksly.itch.io/ps5-button-icons-and-controls), the DualSense on the
   in-game menus' Buttons page (CC BY 3.0; Porpoise X's rendering, its PlayStation logo removed and its lines thickened)
+- On a PC, the controllers on the Buttons screen ([pc/ui/CREDITS.txt](pc/ui/CREDITS.txt)): **Zacksly**'s Xbox, Switch, Switch 2
+  and GameCube drawings too (CC BY 3.0; cropped and scaled), **Evan-Amos**'s photographs of each console's own (public domain),
+  **Tokyoship**'s Wii U GamePad (CC BY 3.0; cropped and scaled), **Kenney**'s
+  [Input Prompts](https://kenney.nl/assets/input-prompts) for the buttons and keys (CC0), and the
+  [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) community's mappings (zlib licence)
 - The **libretro** team for RetroArch's [XMB Monochrome](https://github.com/libretro/retroarch-assets) icons, the
   consoles' marks in the launcher (CC BY 4.0; shrunk and made white on clear, the Switch's also with a raised 2
   for the Switch 2, tools/render-console-icons.py)

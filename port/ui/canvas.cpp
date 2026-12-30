@@ -295,6 +295,12 @@ namespace ui
 			~Exact() { flag = was; }
 		} exact{m_exactCorners, m_exactCorners};
 		m_exactCorners = true;
+		if (const std::string_view prompt = Prompt(icon); !prompt.empty())
+		{
+			const TextBlock block = m_fonts.Layout({std::min(box.w, box.h), Weight::Regular, 1.0f}, prompt);
+			Text(block, box.CentreX() - block.width * 0.5f, box.CentreY() - block.height * 0.5f, colour);
+			return;
+		}
 		const float s = std::min(box.w, box.h);
 		const float ox = box.x + (box.w - s) * 0.5f, oy = box.y + (box.h - s) * 0.5f;
 		auto X = [&](float f) { return ox + f * s; };
@@ -316,7 +322,8 @@ namespace ui
 			line(0.76f, 0.24f, 0.24f, 0.76f);
 			break;
 		case Icon::Circle: Ring({X(0.17f), Y(0.17f), s * 0.66f, s * 0.66f}, s, stroke, colour); break;
-		case Icon::Square: Ring({X(0.2f), Y(0.2f), s * 0.6f, s * 0.6f}, s * 0.06f, stroke, colour); break;
+		case Icon::Square:
+		case Icon::File: Ring({X(0.2f), Y(0.2f), s * 0.6f, s * 0.6f}, s * 0.06f, stroke, colour); break;
 		case Icon::Triangle: Triangle(X(0.5f), Y(0.18f), X(0.86f), Y(0.78f), X(0.14f), Y(0.78f), colour, stroke, s * 0.02f); break;
 		case Icon::Options:
 			for (float y : {0.3f, 0.5f, 0.7f})
