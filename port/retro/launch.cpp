@@ -2,6 +2,7 @@
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 #include "launch.h"
 #include "library.h"
+#include "porpoise_core.h"
 #include "../app/lang.h"
 #include "../app/paths.h"
 #include "../libretro/plays.h"
@@ -20,6 +21,10 @@ namespace ps5retro
 		// a side on its core in the app (port/libretro/game.h); else its program beside the app
 		if (backend == 0 && ps5libretro::Plays(side))
 			return true;
+#ifdef PLAYTENDEUX_DESKTOP
+		if (ps5porpoise::HasCore(side)) // a PC's has no program beside its library (pc/src/porpoise.cpp)
+			return true;
+#endif
 		std::error_code error;
 		return IsRetro(side) && *BackendFor(side, backend).runtime &&
 			std::filesystem::is_regular_file(ps5paths::AppDir() + "/" + BackendFor(side, backend).runtime, error);

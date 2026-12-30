@@ -25,6 +25,8 @@ namespace ps5porpoise
 	bool Plays(int side, int backend = 0);
 	// Porpoise's folder (ps5retro::kSystems' data for the GameCube and the Wii)
 	std::string Data();
+	// The folder of its own files in the app's: its assets, Dolphin's Sys
+	std::string Files();
 	std::string SettingsFile();
 	// A game's own file, for the disc at gamePath
 	std::string GameFile(const std::string& gamePath);

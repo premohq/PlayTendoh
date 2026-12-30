@@ -1,0 +1,64 @@
+PlayTendeux for PC: what its build of dolphin needs beside the PS5's patches, and of its own.
+Written by tools/pc-emulators.py export dolphin; under the licence of the files it changes.
+
+diff --git a/Source/Core/Core/CMakeLists.txt b/Source/Core/Core/CMakeLists.txt
+index 5ffb9081f0ba62bb453a1e43132b6983b18d7860..51b86d82eb060f7283c70e0135b2f2f21a0b7eea 100644
+--- a/Source/Core/Core/CMakeLists.txt
++++ b/Source/Core/Core/CMakeLists.txt
+@@ -870,3 +870,8 @@ if(LIBRETRO)
+   # for Microphone
+   target_include_directories(core PRIVATE ${CMAKE_SOURCE_DIR}/Externals/Libretro/Include)
+ endif()
++
++if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
++  # its multiplies and adds each round on their own (Clang has it from a pragma in the file)
++  set_source_files_properties(HLE/HLE_PorpoiseNative.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
++endif()
+diff --git a/Source/Core/Core/HLE/HLE_PorpoiseNative.cpp b/Source/Core/Core/HLE/HLE_PorpoiseNative.cpp
+index 5152166347812a730f58b265609752efb240eeac..805dac736b7fcbfc4bd503d60f4ce3cc6c182a6b 100644
+--- a/Source/Core/Core/HLE/HLE_PorpoiseNative.cpp
++++ b/Source/Core/Core/HLE/HLE_PorpoiseNative.cpp
+@@ -39,8 +39,9 @@
+ #define PORPOISE_FMA __attribute__((target("fma")))
+ #define PORPOISE_AVX __attribute__((target("avx,fma")))
+ #else
+-#define PORPOISE_FMA
+-#define PORPOISE_AVX
++// GCC: the same by its -ffp-contract=off (Core's CMakeLists.txt); no AVX, whose 32-byte values it cannot keep
++// aligned on Windows' stack
++#define PORPOISE_FMA __attribute__((target("fma")))
+ #endif
+ 
+ namespace HLE_PorpoiseNative
+@@ -477,6 +478,7 @@ PORPOISE_FMA void Skin(const M& m, PowerPC::PowerPCState& s, s32 clear_at)
+   s.npc = LR(s);
+ }
+ 
++#ifdef PORPOISE_AVX
+ // Two vertices at once, in the lanes of 256-bit registers, for a call whose
+ // output arrays overlap nothing it reads (Disjoint): then the order of its loads
+ // and stores can't matter, and each vertex's sums stay in registers. Every
+@@ -646,6 +648,7 @@ PORPOISE_AVX void SkinBatch(const Fast& m, PowerPC::PowerPCState& s, s32 clear_a
+   CTR(s) = 0;
+   s.npc = LR(s);
+ }
++#endif
+ 
+ bool Disjoint(u32 a, u64 a_bytes, u32 b, u64 b_bytes)
+ {
+@@ -739,6 +742,7 @@ void RunSkin(const Core::CPUThreadGuard& guard, std::size_t routine)
+         Plain(system, g[6], count * 12) && Plain(system, g[7], count * 12) &&
+         (!Morph || Plain(system, g[8], count * 12)) && Plain(system, g[9], count * 12) &&
+         Plain(system, g[10], count * 12)));
++#ifdef PORPOISE_AVX
+   if (fast && count > 0 && s_avx)
+   {
+     // The outputs overlap nothing read: the stack frame, the constant, the
+@@ -759,6 +763,7 @@ void RunSkin(const Core::CPUThreadGuard& guard, std::size_t routine)
+       return;
+     }
+   }
++#endif
+   if (fast)
+     Skin<Morph>(FastOf(system), s, clear_at);
+   else

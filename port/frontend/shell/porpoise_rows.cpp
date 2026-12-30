@@ -1761,13 +1761,13 @@ namespace ps5shell
 		ReadPorpoise();
 		if (m_porpoiseGame.file == m_gameRef.file)
 			return;
-		const std::string sys = "/app0/retro/porpoise/system/dolphin-emu/Sys/GameSettings", data = ps5porpoise::Data();
+		const std::string sys = ps5porpoise::Files() + "/system/dolphin-emu/Sys/GameSettings", data = ps5porpoise::Data();
 		m_porpoiseGame = {};
 		m_porpoiseGame.file = m_gameRef.file;
 		m_porpoiseGame.id = ps5porpoise::GameKey(m_gameRef.file);
-		m_porpoiseGame.cheats = ps5porpoise::CheatsFor(sys, data + "/cheats", m_porpoiseGame.id, "/app0/retro/porpoise/assets/widescreen", ps5retro::Is(SideIndex(), "wii"));
+		m_porpoiseGame.cheats = ps5porpoise::CheatsFor(sys, data + "/cheats", m_porpoiseGame.id, ps5porpoise::Files() + "/assets/widescreen", ps5retro::Is(SideIndex(), "wii"));
 		m_porpoiseGame.fixes = ps5porpoise::DolphinFixes(sys, m_porpoiseGame.id);
-		m_porpoiseGame.hasPick = ps5porpoise::PickFor(data + "/recommended.ini", "/app0/retro/porpoise/assets/recommended.ini", m_porpoiseGame.id, m_porpoiseGame.pick);
+		m_porpoiseGame.hasPick = ps5porpoise::PickFor(data + "/recommended.ini", ps5porpoise::Files() + "/assets/recommended.ini", m_porpoiseGame.id, m_porpoiseGame.pick);
 		m_porpoiseGame.ownDolphinFile = ps5porpoise::HasOwnDolphinFile(data + "/saves", m_porpoiseGame.id);
 	}
 
@@ -1814,7 +1814,7 @@ namespace ps5shell
 		const auto& cheats = m_porpoiseGame.cheats;
 		{
 			const bool wii = ps5retro::Is(SideIndex(), "wii");
-			const ps5porpoise::WideKind kind = ps5porpoise::WidescreenKind("/app0/retro/porpoise/system/dolphin-emu/Sys/GameSettings", "/app0/retro/porpoise/assets/widescreen", m_porpoiseGame.id, wii);
+			const ps5porpoise::WideKind kind = ps5porpoise::WidescreenKind(ps5porpoise::Files() + "/system/dolphin-emu/Sys/GameSettings", ps5porpoise::Files() + "/assets/widescreen", m_porpoiseGame.id, wii);
 			Row wide = GameRow(Row::Kind::Action, "widestatus", Tr("Widescreen"),
 				wii ? Tr("Wii games are 16:9 when Wii widescreen is on in Settings.") :
 				kind == ps5porpoise::WideKind::Patch ? Tr("This game has a widescreen code: Automatic and On show it in 16:9.") :

@@ -1,0 +1,395 @@
+PlayTendeux for PC: what its build of porpoise needs beside the PS5's patches, and of its own.
+Written by tools/pc-emulators.py export porpoise; under the licence of the files it changes.
+
+diff --git a/src/ecam_bridge.h b/src/ecam_bridge.h
+index 9a1760612467fcb5935395a5c4f7776deba823d6..d464144ff85ddc171fb0c78e42aee349da88759e 100644
+--- a/src/ecam_bridge.h
++++ b/src/ecam_bridge.h
+@@ -12,6 +12,11 @@
+ namespace ecam_bridge
+ {
+ 	struct Request { std::string rom, returnProgram; bool valid = false; bool library = false; };
++	// A whole path: from the root, or from a Windows drive ("C:/")
++	inline bool Whole(const std::string& path)
++	{
++		return !path.empty() && (path.front() == '/' || (path.size() > 2 && path[1] == ':' && path[2] == '/'));
++	}
+ 	inline Request Parse(const std::vector<std::string>& arguments)
+ 	{
+ 		Request r;
+@@ -25,7 +30,7 @@ namespace ecam_bridge
+ 				value = arguments[++i];
+ 			}
+ 		}
+-		r.valid = ((r.library && r.rom.empty()) || (!r.library && !r.rom.empty() && r.rom.front() == '/')) && !r.returnProgram.empty() && r.returnProgram.front() == '/' && r.returnProgram.size() >= 10 && r.returnProgram.compare(r.returnProgram.size() - 10, 10, "/eboot.bin") == 0;
++		r.valid = ((r.library && r.rom.empty()) || (!r.library && Whole(r.rom))) && Whole(r.returnProgram) && r.returnProgram.size() >= 10 && r.returnProgram.compare(r.returnProgram.size() - 10, 10, "/eboot.bin") == 0;
+ 		for (const auto& value : {r.rom, r.returnProgram})
+ 			if (value.size() > 4096 || value.find_first_of("\r\n") != std::string::npos || value.find('\0') != std::string::npos) r.valid = false;
+ 		return r;
+diff --git a/src/porpoise_borders.cpp b/src/porpoise_borders.cpp
+index 5910faa433f202e56d7a680298655cf0cb82c445..7b6902b2a72f0f1baca03ae916e2bfc75ead14ca 100644
+--- a/src/porpoise_borders.cpp
++++ b/src/porpoise_borders.cpp
+@@ -13,7 +13,7 @@ namespace porpoise::borders
+ {
+ namespace
+ {
+-std::string g_assets = PORPOISE_APP "/assets";
++std::string g_assets = PORPOISE_FILES("/assets");
+ std::string g_data = PORPOISE_DATA;
+ 
+ struct BuiltIn
+diff --git a/src/porpoise_bt.cpp b/src/porpoise_bt.cpp
+index fa97b6a831c645b8801334f1d7cf47068889c34e..51e711c689ee1019593e9f66286fccf68949c4ac 100644
+--- a/src/porpoise_bt.cpp
++++ b/src/porpoise_bt.cpp
+@@ -1041,7 +1041,7 @@ bool bring_up(Adapter &a, Peer &p, std::string &step)
+             rom = r[1];
+         logf("bt: %s: ROM version %d", a.node.c_str(), rom);
+         publish([&](Status &s) { s.rom_version = rom; });
+-        const std::string dir = PORPOISE_APP "/assets/bluetooth/";
++        const std::string dir = PORPOISE_FILES("/assets/bluetooth/");
+         const char *names[2][2] = {{"rtl8761bu_fw.bin", "rtl8761bu_config.bin"},
+                                    {"rtl8761cu_fw.bin", "rtl8761cu_config.bin"}};
+         const int first = hr == 0x000e ? 1 : 0;
+diff --git a/src/porpoise_core.cpp b/src/porpoise_core.cpp
+index f402b2e2e1ac6d2ab7e2bd3c1ef3fee742adb071..207ec9576d71061cb77a9478983d89cf15403bfa 100644
+--- a/src/porpoise_core.cpp
++++ b/src/porpoise_core.cpp
+@@ -1690,6 +1690,11 @@ Exit run_game(const char *game_path, const Paths &paths, const Hooks &hooks, con
+     /* Dolphin is given whole paths: the program's folder, wherever it was started from. */
+     static std::string full_system, full_saves, full_assets;
+     full_system = porpoise::platform::absolute(paths.system);
++#ifdef PLAYTENDEUX_DESKTOP
++    static const std::string full_core = PORPOISE_FILES("/cores/dolphin_libretro.dll");
++    full_system = PORPOISE_FILES("/system");
++    h.paths.core = full_core.c_str();
++#endif
+     full_saves = porpoise::platform::absolute(paths.saves);
+     full_assets = porpoise::platform::absolute(paths.assets);
+     h.paths.system = full_system.c_str();
+diff --git a/src/porpoise_core.hpp b/src/porpoise_core.hpp
+index 15f43d3c4e739f4a6bc92d784f9aa8a24cbd4807..5129a2b7bfca9efae74f1d2c6106d48772309579 100644
+--- a/src/porpoise_core.hpp
++++ b/src/porpoise_core.hpp
+@@ -10,6 +10,17 @@
+ 
+ #include <vector>
+ 
++#ifdef PLAYTENDEUX_DESKTOP
++namespace porpoise
++{
++/* What leave() (porpoise_main.cpp) throws: the library ends as the program would, back in the app */
++struct Leave
++{
++    int status;
++};
++} // namespace porpoise
++#endif
++
+ namespace porpoise::core
+ {
+ struct Paths
+diff --git a/src/porpoise_main.cpp b/src/porpoise_main.cpp
+index 6bf1a52e03f1737ec33d93e34236dd8af853e335..d1b734a86cc71730135d8fca0ee9844dced62b8e 100644
+--- a/src/porpoise_main.cpp
++++ b/src/porpoise_main.cpp
+@@ -436,6 +436,14 @@ void close_usb()
+ 
+ [[noreturn]] void leave(int status)
+ {
++#ifdef PLAYTENDEUX_DESKTOP
++    /* A library of the app's: back to porpoise_run (its pc/porpoise/platform.cpp), which ends as this does */
++    ps5::debug::mark_value("main: back to the app, status", status);
++    porpoise::audio::close();
++    porpoise::pad::close();
++    ps5::memory::finish();
++    throw porpoise::Leave{status};
++#endif
+     const char* ecam_destination = ecam_bridge::ReturnProgram();
+     ps5::debug::mark_value("main: leaving through the shell, status", status);
+     close_usb();
+@@ -510,9 +518,15 @@ bool start_gfx()
+     init.get_instance_proc = c.get_instance_proc;
+     init.get_device_proc = c.get_device_proc;
+     init.queue_mutex = c.queue_mutex;
+-    init.asset_dir = PORPOISE_APP "/assets";
++    static const std::string assets = PORPOISE_FILES("/assets");
++    init.asset_dir = assets.c_str();
++#ifdef PLAYTENDEUX_DESKTOP
++    static const std::string app_fonts = PORPOISE_FILES("/../../assets/ui/fonts"); /* the app's, two folders up */
++#else
++    static const std::string app_fonts = "/app0/assets/ui/fonts";
++#endif
+     if (ecam_bridge::request.valid)
+-        init.ui_font_dir = "/app0/assets/ui/fonts";
++        init.ui_font_dir = app_fonts.c_str();
+     init.cjk_font = porpoise::ui::cjk_font(); /* the menus' language is set by now */
+     init.cjk_also = porpoise::ui::language_names();
+     if (!g_data.empty())
+@@ -639,7 +653,7 @@ std::vector<std::pair<std::string, std::string>> game_dolphin_options(const std:
+     if (id.size() != 6)
+         return out;
+     std::vector<std::string> files;
+-    for (const std::string &dir : {std::string(PORPOISE_APP "/system/dolphin-emu/Sys/GameSettings"),
++    for (const std::string &dir : {PORPOISE_FILES("/system/dolphin-emu/Sys/GameSettings"),
+                                    g_saves_path + "/User/GameSettings"})
+         for (const std::string &name : {id.substr(0, 1), id.substr(0, 3), id})
+             files.push_back(dir + "/" + name + ".ini");
+@@ -3089,7 +3103,11 @@ void mark_start(const char *what)
+ 
+ /* argc and argv: a forwarder's --rom and --exit-after-game (porpoise_forward.hpp;
+  * on the PS5, app_crt passes the launch arguments). */
++#ifdef PLAYTENDEUX_DESKTOP
++int porpoise_main(int argc, char **argv)
++#else
+ int main(int argc, char **argv)
++#endif
+ {
+     ecam_bridge::Init(argc, argv, "porpoise");
+ #ifdef PORPOISE_DESKTOP
+@@ -3120,6 +3138,7 @@ int main(int argc, char **argv)
+         g_freed = porpoise::jailbreak::ensure() ? 1 : 0;
+ #endif
+     ps5_open_permissions();
++#ifndef PLAYTENDEUX_DESKTOP /* the app's own stderr, and its own word on a crash */
+     if (std::freopen(ps5::debug::trace_file(), "a", stderr))
+     {
+         static char stderr_buffer[64 * 1024];
+@@ -3127,6 +3146,7 @@ int main(int argc, char **argv)
+         start_log_flusher();
+     }
+     std::set_terminate(on_terminate);
++#endif
+     ps5::debug::mark(PS5_RETROARCH_BUILD_ID);
+     if (!g_jailbreak_closed.empty())
+         ps5::debug::mark(("jailbreak: Porpoise closed after being freed last time (it got to: " + g_jailbreak_closed +
+@@ -3292,7 +3312,7 @@ int main(int argc, char **argv)
+             std::string title, details, cover, banner;
+             porpoise::ui::EcamQuotes quotes; /* quote= then quote_by=: the screen's foot from its first frame */
+             bool wii = false;
+-            if (std::FILE *f = std::fopen((g_data + "/playtendoh-session.txt").c_str(), "r"))
++            if (std::FILE *f = std::fopen((g_data + "/playtendeux-session.txt").c_str(), "r"))
+             {
+                 char line[1024];
+                 while (std::fgets(line, sizeof line, f))
+@@ -3383,8 +3403,8 @@ int main(int argc, char **argv)
+     }
+     if (ecam_bridge::request.valid && !ecam_bridge::request.library && !forwarded_game) leave(2);
+     g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);
+-    g_app.set_sys_dir(PORPOISE_APP "/system/dolphin-emu/Sys");
+-    porpoise::ui::widescreen::set_dir(PORPOISE_APP "/assets/widescreen");
++    g_app.set_sys_dir(PORPOISE_FILES("/system/dolphin-emu/Sys"));
++    porpoise::ui::widescreen::set_dir(PORPOISE_FILES("/assets/widescreen"));
+     g_app.set_sound_hook(play_sound);
+     g_app.set_jingle_hook([](const std::int16_t *frames, std::size_t count) {
+         if (!ecam_bridge::request.valid) /* PS5-ECAM's start has no jingle of Porpoise's */
+@@ -3420,15 +3440,15 @@ int main(int argc, char **argv)
+     porpoise::banner::set_cache_dir(g_data + "/banners");
+     /* PS5-ECAM's copy has no assets/sounds (tools/build-porpoise.sh): nothing to load, and the mix it
+      * pumps in the menus is silence. */
+-    porpoise::sound::load(PORPOISE_APP "/assets");
++    porpoise::sound::load(PORPOISE_FILES("/assets"));
+     g_sounds_ready = true;
+     apply_sound_set(g_settings.sound_set);
+     porpoise::states::set_data_dir(g_data);
+     porpoise::shots::set_data_dir(g_data);
+-    porpoise::borders::set_dirs(PORPOISE_APP "/assets", g_data);
++    porpoise::borders::set_dirs(PORPOISE_FILES("/assets"), g_data);
+     porpoise::ui::setups::set_dir(g_data);
+-    porpoise::ui::recommend::set_paths(g_data + "/recommended.ini", PORPOISE_APP "/system/dolphin-emu/Sys/GameSettings",
+-                                       PORPOISE_APP "/assets/recommended.ini");
++    porpoise::ui::recommend::set_paths(g_data + "/recommended.ini", PORPOISE_FILES("/system/dolphin-emu/Sys/GameSettings"),
++                                       PORPOISE_FILES("/assets/recommended.ini"));
+     read_latest_release();
+     apply_settings();
+     g_app.set_sandboxed(g_sandboxed);
+@@ -3436,7 +3456,7 @@ int main(int argc, char **argv)
+     if (ecam_bridge::request.valid)
+     {
+         /* Playtendoh's word on the game it started: a line each, key=value; this game's only. */
+-        const std::string file = g_data + "/playtendoh-session.txt";
++        const std::string file = g_data + "/playtendeux-session.txt";
+         std::string side, title, details, cover, banner;
+         porpoise::ui::EcamQuotes quotes; /* quote= then quote_by=, in the order to show them */
+         porpoise::ui::App::EcamLook look;
+@@ -3838,7 +3858,7 @@ int main(int argc, char **argv)
+         /* A game whose widescreen code Dolphin keeps per disc revision: the
+          * revision from the disc's header (byte 7). */
+         int ws_revision = -1;
+-        if (!ws_wii && porpoise::ui::widescreen::has_revisions(PORPOISE_APP "/system/dolphin-emu/Sys", launch->id))
++        if (!ws_wii && porpoise::ui::widescreen::has_revisions(PORPOISE_FILES("/system/dolphin-emu/Sys"), launch->id))
+         {
+             std::uint8_t header[0x100];
+             std::string error;
+@@ -3848,7 +3868,7 @@ int main(int argc, char **argv)
+         }
+         porpoise::ui::widescreen::Plan ws_plan = porpoise::ui::widescreen::plan_for(
+             g_play.wide_mode(),
+-            porpoise::ui::widescreen::kind_of(launch->id, PORPOISE_APP "/system/dolphin-emu/Sys", ws_wii, ws_revision),
++            porpoise::ui::widescreen::kind_of(launch->id, PORPOISE_FILES("/system/dolphin-emu/Sys"), ws_wii, ws_revision),
+             porpoise::ui::widescreen::code_needs_hack(launch->id));
+         /* The arcade games are 4:3 cabinets: no widescreen code or hack meant
+          * for GameCube discs (Dolphin keeps them 4:3 too). */
+@@ -4103,7 +4123,7 @@ int main(int argc, char **argv)
+                  * Dolphin's own), on when the plan says so. */
+                 bool ws_on = false;
+                 const bool ws_cheats = porpoise::ui::widescreen::add_codes(
+-                    launch->id, PORPOISE_APP "/system/dolphin-emu/Sys", dir + "/" + launch->id + ".ini", ws_plan, off,
++                    launch->id, PORPOISE_FILES("/system/dolphin-emu/Sys"), dir + "/" + launch->id + ".ini", ws_plan, off,
+                     &g_play, ws_on, ws_revision);
+                 if (ws_on)
+                     ps5::debug::mark("main: the game's widescreen code is on");
+diff --git a/src/porpoise_paths.hpp b/src/porpoise_paths.hpp
+index 976551b6b66dea248c16d6e4f2e77d823b7db18b..efb60d3ac0ce8269db30802186e4b0bac1c0edeb 100644
+--- a/src/porpoise_paths.hpp
++++ b/src/porpoise_paths.hpp
+@@ -8,7 +8,19 @@
+  * SPDX-License-Identifier: GPL-3.0-or-later */
+ #pragma once
+ 
+-#ifdef PORPOISE_DESKTOP
++#ifdef PLAYTENDEUX_DESKTOP
++/* A library of PlayTendeux for PC's (its pc/porpoise): the working folder is the player's folder of it, where
++ * everything Porpoise writes goes, and its own files (PORPOISE_FILES) are in the app's. */
++#include <string>
++namespace porpoise
++{
++const std::string &files_folder();
++}
++#define PORPOISE_APP "."
++#define PORPOISE_DATA "."
++#define PORPOISE_LOGS "./logs"
++#define PORPOISE_FILES(path) (porpoise::files_folder() + path)
++#elif defined(PORPOISE_DESKTOP)
+ #define PORPOISE_APP "."
+ #define PORPOISE_DATA "./data"
+ #define PORPOISE_LOGS PORPOISE_APP
+@@ -21,3 +33,9 @@
+  * (kSandboxTrace in trace.cpp). */
+ #define PORPOISE_LOGS PORPOISE_DATA "/logs"
+ #endif
++
++/* A file of Porpoise's own, read and never written, as a std::string */
++#ifndef PORPOISE_FILES
++#include <string>
++#define PORPOISE_FILES(path) std::string(PORPOISE_APP path)
++#endif
+diff --git a/src/porpoise_tile_art.cpp b/src/porpoise_tile_art.cpp
+index d2a3578b09429c5e6298f2b6716dff1587b52451..80fe523477e4890b0ab43ba3ede614dae4f9e9ed 100644
+--- a/src/porpoise_tile_art.cpp
++++ b/src/porpoise_tile_art.cpp
+@@ -24,7 +24,7 @@ namespace porpoise::tileart
+ {
+ namespace
+ {
+-std::string g_asset_dir = PORPOISE_APP "/assets";
++std::string g_asset_dir = PORPOISE_FILES("/assets");
+ 
+ bool exists(const std::string &path)
+ {
+diff --git a/src/porpoise_vk.cpp b/src/porpoise_vk.cpp
+index e25578b9eb0463af896721eca7dab4257330bfb1..11aa26e22573383da9a00706702d1df7c8f7449e 100644
+--- a/src/porpoise_vk.cpp
++++ b/src/porpoise_vk.cpp
+@@ -59,6 +59,12 @@ extern "C" int sceVideoOutConfigureOutput(std::int32_t handle, std::uint32_t mod
+                                           const void *reserved2, const void *reserved3);
+ #endif
+ 
++#ifdef PLAYTENDEUX_DEBUG
++#include "devloop/grab.h"
++#include "porpoise_paths.hpp"
++static devloop::Grab g_grab;
++#endif
++
+ namespace
+ {
+ #include "porpoise_quad_frag.inc"
+@@ -535,7 +541,11 @@ bool create_swapchain()
+     if (caps.currentExtent.width != UINT32_MAX)
+         s.extent = caps.currentExtent;
+ 
++#ifdef PORPOISE_DESKTOP
++    std::uint32_t wanted = std::max(3u, caps.minImageCount); /* a window's are kept by the desktop for a while */
++#else
+     std::uint32_t wanted = std::max(2u, caps.minImageCount);
++#endif
+     if (caps.maxImageCount)
+         wanted = std::min(wanted, caps.maxImageCount);
+ 
+@@ -560,12 +570,28 @@ bool create_swapchain()
+                                                           -caps.supportedCompositeAlpha);
+     info.presentMode = VK_PRESENT_MODE_FIFO_KHR; /* vsync: one emulated frame per vblank */
+     info.clipped = VK_TRUE;
++#ifdef PLAYTENDEUX_DEBUG
++    info.imageUsage = devloop::SwapchainUsage(info.imageUsage, caps.supportedUsageFlags);
++    if (std::getenv("PLAYTENDEUX_SCRIPT")) /* a window nobody sees gets few of its pictures back */
++        info.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
++#endif
+     CHECK(vkCreateSwapchainKHR(s.device, &info, nullptr, &s.swapchain), "swapchain");
+ 
+     s.image_count = 0;
+     CHECK(vkGetSwapchainImagesKHR(s.device, s.swapchain, &s.image_count, nullptr), "image count");
+     s.image_count = std::min<std::uint32_t>(s.image_count, 8);
+     CHECK(vkGetSwapchainImagesKHR(s.device, s.swapchain, &s.image_count, s.images), "images");
++#ifdef PLAYTENDEUX_DEBUG
++    /* PlayTendeux's debug build: a frame as it is shown, on request (its port/devloop/grab.h). */
++    {
++        VkPhysicalDeviceMemoryProperties memory{};
++        vkGetPhysicalDeviceMemoryProperties(s.gpu, &memory);
++        g_grab.Init(s.device, reinterpret_cast<PFN_vkGetDeviceProcAddr>(vkGetInstanceProcAddr(s.instance, "vkGetDeviceProcAddr")),
++                    memory, s.queue_family, PORPOISE_FILES("/../.."));
++        g_grab.SetSwapchain(s.swapchain, std::vector<VkImage>(s.images, s.images + s.image_count), s.format, s.extent,
++                            info.imageUsage);
++    }
++#endif
+     s.slots = std::clamp<unsigned>(s.image_count, 2, max_slots);
+     {
+         char line[128];
+@@ -991,7 +1017,11 @@ bool present_frame(const float clear[3], Draw draw, Before before, void *before_
+              * signals it once the queue is idle. */
+             (void)vkQueueSubmit(s.queue, 0, nullptr, s.fences[slot]);
+         }
++#ifdef PLAYTENDEUX_DEBUG
++        (void)g_grab.QueuePresent(s.queue, present_info, vkQueuePresentKHR);
++#else
+         (void)vkQueuePresentKHR(s.queue, &present_info);
++#endif
+     }
+     s.index = (s.index + 1) % s.slots;
+     return true;
+@@ -2143,6 +2173,19 @@ void close()
+     if (s.device)
+         (void)vkDeviceWaitIdle(s.device);
+ }
++
++#ifdef PLAYTENDEUX_DESKTOP
++void release()
++{
++    close_device();
++    if (s.surface)
++        vkDestroySurfaceKHR(s.instance, s.surface, nullptr);
++    if (s.instance)
++        vkDestroyInstance(s.instance, nullptr);
++    s.surface = VK_NULL_HANDLE;
++    s.instance = VK_NULL_HANDLE;
++}
++#endif
+ } // namespace porpoise::vk
+ 
+ /* The driver's WSI opening VideoOut: the handle is kept for V-Sync. */
+diff --git a/src/porpoise_vk.hpp b/src/porpoise_vk.hpp
+index aa6b76dc8982a13959658c3997a639f6546dbe18..d1e772ae36059f2185cdfeb304c3ee61cc16e889 100644
+--- a/src/porpoise_vk.hpp
++++ b/src/porpoise_vk.hpp
+@@ -29,6 +29,10 @@ bool open_display();
+  * (Dolphin creates its own device with the features it needs), otherwise ours.
+  * Then the swapchain and the presentation pipeline. */
+ bool open_device(const retro_hw_render_context_negotiation_interface_vulkan *negotiation);
++#ifdef PLAYTENDEUX_DESKTOP
++/* The device, the window's surface and the instance gone: the window is the app's again. */
++void release();
++#endif
+ /* The libretro hardware render interface handed to the core. */
+ retro_hw_render_interface_vulkan *render_interface();
+ 

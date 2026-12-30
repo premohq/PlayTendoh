@@ -3,6 +3,7 @@
 // PS5-ECAM: Porpoise-X's settings files (porpoise_settings.h)
 #include "porpoise_settings.h"
 #include "registry.h"
+#include "../app/paths.h"
 
 #include <algorithm>
 #include <cctype>
@@ -88,7 +89,8 @@ namespace ps5porpoise
 	}
 
 	bool Plays(int side, int backend) { return ps5retro::IsRetro(side) && std::strcmp(ps5retro::BackendFor(side, backend).runtime, "retro/porpoise/eboot.bin") == 0; }
-	std::string Data() { return ps5retro::Find("gamecube")->data; }
+	std::string Data() { return ps5paths::OnConsole(ps5retro::Find("gamecube")->data); }
+	std::string Files() { return ps5paths::AppDir() + "/retro/porpoise"; }
 	std::string SettingsFile() { return Data() + "/settings.ini"; }
 	std::string LogsFolder() { return Data() + "/logs"; }
 
