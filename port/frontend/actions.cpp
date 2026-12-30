@@ -50,7 +50,8 @@ namespace ps5actions
 	// A path that fits a label: its end is what tells folders apart.
 	std::string ShortPath(const std::string& path, size_t limit)
 	{
-		return path.size() <= limit ? path : "..." + path.substr(path.size() - (limit - 3));
+		const std::string shown = ps5paths::Shown(path);
+		return shown.size() <= limit ? shown : "..." + shown.substr(shown.size() - (limit - 3));
 	}
 
 	std::string Lower(std::string text)
@@ -196,11 +197,11 @@ namespace ps5actions
 		auto program = [&](const ps5retro::Backend& backend) {
 			const std::string runtime = backend.runtime;
 			const size_t end = runtime.rfind('/'), start = end == std::string::npos || end == 0 ? std::string::npos : runtime.rfind('/', end - 1);
-			if (start == std::string::npos || !*backend.data || std::string(backend.data) == ps5porpoise::Data())
+			if (start == std::string::npos || !*backend.data || ps5paths::OnConsole(backend.data) == ps5porpoise::Data())
 				return;
 			const std::string name = runtime.substr(start + 1, end - start - 1);
 			if (std::none_of(roots.programs.begin(), roots.programs.end(), [&](const auto& one) { return one.first == name; }))
-				roots.programs.emplace_back(name, backend.data);
+				roots.programs.emplace_back(name, ps5paths::OnConsole(backend.data));
 		};
 		for (int side = ps5retro::kFirst; side < ps5retro::kSideCount; side++)
 		{

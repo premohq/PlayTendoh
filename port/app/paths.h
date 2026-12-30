@@ -105,6 +105,15 @@ namespace ps5paths
 		return !root.empty() && (path == "/data" || path.compare(0, 6, "/data/") == 0) ? root + path : path;
 #endif
 	}
+	// A folder as the player reads it: as it is, or as Windows writes one
+	inline std::string Shown(const std::string& path)
+	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return DesktopShown(path);
+#else
+		return path;
+#endif
+	}
 	// The folder Playtendeux makes for the player's games, BIOS and keys, and as it names it to them
 	inline std::string DropFolder()
 	{
@@ -298,6 +307,15 @@ namespace ps5paths
 	inline std::string SwitchSaves() { return Part("saves/switch", Eden() + "/user/nand"); }
 	// the Switch side's own games folder (its game files folder's roms/, when that is Eden's own)
 	inline std::string SwitchGames() { return Part("roms/switch", Eden() + "/roms"); }
+	// Lichii's own folder on the consoles, a part of the data folder as the others' on a PC
+	inline std::string Switch2Games()
+	{
+#ifdef PLAYTENDEUX_DESKTOP
+		return Part("roms/switch2", Root() + "/lichii/roms");
+#else
+		return "/data/eglantineps5/roms";
+#endif
+	}
 	// A classic's (a libretro side's, ps5retro::kSystems' key): games, saves, states, BIOS and cheats; legacy,
 	// its registry folders (data: its data folder, games: its games folder, in the console's /data: OnConsole)
 	inline std::string RetroGames(const std::string& key, const std::string& games) { return Part("roms/" + key, OnConsole(games)); }

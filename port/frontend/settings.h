@@ -170,7 +170,7 @@ namespace ps5settings
 	inline N3ds Switch2Defaults()
 	{
 		N3ds nx;
-		nx.gamesFolder = "/data/eglantineps5/roms";
+		nx.gamesFolder = ps5paths::Switch2Games();
 		nx.nxFastGpu = true;
 		nx.nxReactiveFlushing = false;
 		// 1.5 GB of textures (1280/1536 MiB thresholds): Ocarina of Time's market load passed with it where 2 GB

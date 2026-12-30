@@ -19,9 +19,11 @@
 #include <fmt/format.h>
 
 #include <cstdint>
+#include <cstring>
 #include <exception>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace ps5lang
@@ -82,8 +84,28 @@ namespace ps5lang
 	constexpr const char* TrMark(const char* english) { return english; }
 	constexpr const char* TrMarkC(const char*, const char* english) { return english; }
 
+	// A sentence with a folder in it as Windows writes one, what the sentence adds to it too ("{0}/keys")
+	inline void OwnSlashes([[maybe_unused]] std::string& text, [[maybe_unused]] std::string_view folder)
+	{
+#if defined(PLAYTENDEUX_DESKTOP) && defined(_WIN32)
+		if (folder.size() < 3 || folder[1] != ':' || (folder[2] != '/' && folder[2] != '\\'))
+			return;
+		for (size_t at = text.find(folder); at != std::string::npos; at = text.find(folder, at))
+			for (const size_t end = at + folder.size(); at < text.size() && (at < end || !std::strchr(" ,;:()\"\n", text[at])); at++)
+				if (text[at] == '/')
+					text[at] = '\\';
+#endif
+	}
+
 	namespace detail
 	{
+		template<typename Arg>
+		void OwnSlashesOf(std::string& text, const Arg& value)
+		{
+			if constexpr (std::is_convertible_v<const Arg&, std::string_view>)
+				OwnSlashes(text, value);
+		}
+
 		const char* Plural(long long count, const char* context, const char* one, const char* other);
 
 		// Formatted here, with the fmt of the code that asks (Azahar's tree has its own, whose types
@@ -94,7 +116,9 @@ namespace ps5lang
 		{
 			try
 			{
-				return fmt::vformat(pattern, fmt::make_format_args(args...));
+				std::string text = fmt::vformat(pattern, fmt::make_format_args(args...));
+				(OwnSlashesOf(text, args), ...);
+				return text;
 			}
 			catch (const std::exception&)
 			{

@@ -192,7 +192,7 @@ namespace ps5shell
 			const std::string free = FreeSpace(ps5paths::Root().c_str());
 			storage.state = 0;
 			// where the data is when it is on the app's drive (#52); in /data, that /data is open
-			storage.detail = Join({ps5paths::Root() == ps5paths::kDefaultRoot ? std::string(Tr("/data is reachable")) : ps5paths::Root(), free}, " · ");
+			storage.detail = Join({ps5paths::Root() == ps5paths::kDefaultRoot ? std::string(Tr("/data is reachable")) : ps5paths::Shown(ps5paths::Root()), free}, " · ");
 			storage.aboutTitle = Tr("Where everything is kept");
 			storage.about = TrF("Settings, saves, caches and logs are kept in {0}, which your HEN unlocks for Playtendeux.",
 				ps5paths::Root());

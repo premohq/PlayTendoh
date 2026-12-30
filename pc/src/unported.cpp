@@ -336,7 +336,7 @@ namespace ps5eglantine
 {
 	bool KeysFound() { return false; }
 	bool FirmwareFound() { return false; }
-	std::string DataFolder() { return ps5paths::OnConsole("/data/eglantineps5"); }
+	std::string DataFolder() { return ps5paths::ConsoleRoot() + "/lichii"; }
 	std::string ClearShaderCache(uint64_t) { return {}; }
 }
 

@@ -1370,7 +1370,7 @@ namespace ps5shell
 		{
 			// the folder's path: the folders above it faint, the one open in full
 			const std::string path = ShortPath(m_browseFolder, 56);
-			const size_t cut = path.size() > 1 ? path.find_last_of('/', path.size() - 2) : std::string::npos;
+			const size_t cut = path.size() > 1 ? path.find_last_of("/\\", path.size() - 2) : std::string::npos;
 			const std::string above = cut == std::string::npos ? std::string() : path.substr(0, cut + 1), open = path.substr(above.size());
 			const ui::TextBlock head = m_fonts.Layout(Style(kCaptionStyle), above, kListWidth - 140, 1);
 			canvas.Text(head, kListX, kTabbedTop - 38, Tertiary());
@@ -1471,8 +1471,10 @@ namespace ps5shell
 			else if (retro)
 			{
 				// the side's own data folder (its saves and settings), as the console has it
-				const std::string data = ps5retro::BackendFor((int)m_filesSide, Handheld(m_filesSide).retroBackend).data;
-				lines[1] = {Tr("Saves and settings"), data};
+				const ps5retro::System& system = ps5retro::Of((int)m_filesSide);
+				const std::string data = !kOnPs5 && *system.core ? ps5paths::RetroSaves(system.key, system.data) :
+					ps5paths::OnConsole(ps5retro::BackendFor((int)m_filesSide, Handheld(m_filesSide).retroBackend).data);
+				lines[1] = {Tr("Saves and settings"), kOnPs5 ? data : ShortPath(data, 40)};
 				ready[1] = IsFolder(data);
 			}
 			else if (nds)

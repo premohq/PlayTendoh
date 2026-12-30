@@ -457,8 +457,8 @@ namespace ps5settings
 				settings.switch2Defaults = 2;
 			}
 		}
-		if (settings.nx2.gamesFolder.empty())
-			settings.nx2.gamesFolder = "/data/eglantineps5/roms";
+		if (settings.nx2.gamesFolder.empty() || ps5paths::OnConsole(settings.nx2.gamesFolder) != settings.nx2.gamesFolder) // (the PS5's own, on a PC)
+			settings.nx2.gamesFolder = ps5paths::Switch2Games();
 		for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
 			if (json.HasMember(ps5retro::kSystems[i].key) && json[ps5retro::kSystems[i].key].IsObject()) ReadN3ds(json[ps5retro::kSystems[i].key], settings.retro[i], false);
 

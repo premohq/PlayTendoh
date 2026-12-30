@@ -579,7 +579,7 @@ namespace ps5shell
 			}
 			if (page == "files")
 			{
-				Row folder; folder.id = "folder"; folder.kind = Kind::Link; folder.label = Tr("Games folder"); folder.value = GamesFolder(m_side); folder.description = Tr("Where this system's games are. Changing it doesn't move any games or saves.");
+				Row folder; folder.id = "folder"; folder.kind = Kind::Link; folder.label = Tr("Games folder"); folder.value = ps5paths::Shown(GamesFolder(m_side)); folder.description = Tr("Where this system's games are. Changing it doesn't move any games or saves.");
 				FoundFolderRow(folder);
 				rows.push_back(folder);
 				Row scan; scan.id = "rescan"; scan.kind = Kind::Action; scan.label = Tr("Look for games now"); rows.push_back(scan);
@@ -1414,7 +1414,7 @@ namespace ps5shell
 				for (size_t i = 0; i < ps5retro::kSystems.size(); i++)
 				{
 					const ps5retro::System& system = ps5retro::kSystems[i];
-					places.push_back({SideTitle((System)(ps5retro::kFirst + i)), *system.core ? ps5paths::RetroSaves(system.key, system.data) : system.data});
+					places.push_back({SideTitle((System)(ps5retro::kFirst + i)), *system.core ? ps5paths::RetroSaves(system.key, system.data) : ps5paths::OnConsole(system.data)});
 				}
 				const ps5folders::Request asked = ps5folders::Asked(root);
 				const ecam_layout::Folders& folders = ps5paths::Folders();

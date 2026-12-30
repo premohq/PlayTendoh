@@ -87,7 +87,12 @@ namespace ps5shell
 		// One extra level for cemu/updates/<game>/<update> and cemu/dlc sources.
 		roots.push_back({ps5paths::CemuRoot(), driveOf(ps5paths::CemuRoot()), 4});
 		roots.push_back({ps5paths::Root(), driveOf(ps5paths::Root()), 4});
+#ifdef PLAYTENDEUX_DESKTOP
+		for (const ps5paths::DesktopPlace& place : ps5paths::DesktopGamePlaces())
+			roots.push_back({place.folder, place.folder, std::min(place.depth, 4)});
+#else
 		roots.push_back({"/data", "/data", 2});
+#endif
 		ps5emu::StartFindingInstallables(roots);
 		m_updates.looking = true;
 		m_updates.found.clear();
