@@ -77,7 +77,7 @@ Written by `python3 -B tools/pc-check.py --write` from the code and [pc/parity.j
 
 ## Parts not built in
 
-57 listed.
+48 listed.
 
 - **Not on a PC**: the Switch 2's own answers, as pc/src is the PC's: `port/switch2/`
 - **Not on a PC**: the PS5's system calls; pc/src answers them: `port/ps5/`
@@ -92,19 +92,14 @@ Written by `python3 -B tools/pc-check.py --write` from the code and [pc/parity.j
 - **Missing**: Lichii for a PC: `port/eglantine/`
 - **Missing**: the remote touch screen: `port/stream/`
 - **Missing**: the classics: `port/libretro/`
-- **Missing**: RetroAchievements: `port/app/achievements.cpp`
-- **Missing**: box art: `port/app/boxart.cpp`, `port/app/covers.cpp`
-- **Missing**: the cheats' download: `port/app/cheat_fetch.cpp`
-- **Missing**: the compatibility list's download: `port/app/compat_fetch.cpp`
-- **Missing**: games in archives: `port/app/game_archives.cpp`
-- **Missing**: the in-game menu: `port/app/ingame.cpp`, `port/app/ingame3ds.cpp`
+- **Missing**: box art: `port/app/covers.cpp`
+- **Missing**: the in-game menu: `port/app/ingame.cpp`
 - **Missing**: network shares: `port/app/netfs.cpp`
 - **Missing**: reports from the PC app: `port/app/report_send.cpp`
-- **Missing**: screenshots: `port/app/shots.cpp`
 - **Missing**: the PC app's own updates: `port/app/update_files.cpp`, `port/app/updates.cpp`
 - **Missing**: Azahar for a PC: `port/azahar/camera.cpp`, `port/azahar/core.cpp`, `port/azahar/input.cpp`, `port/azahar/libc.cpp`, `port/azahar/libraries.cpp`, `port/azahar/options.cpp`, `port/azahar/sink.cpp`
 - **Missing**: Eden for a PC: `port/eden/eden_core.cpp`, `port/eden/ingame.cpp`, `port/eden/ingame_log.cpp`, `port/eden/launch.cpp`, `port/eden/rooms.cpp`
-- **Missing**: melonDS in the app: `port/melonds/archive.cpp`, `port/melonds/core.cpp`, `port/melonds/input.cpp`, `port/melonds/libraries.cpp`, `port/melonds/platform.cpp`, `port/melonds/screen_place.cpp`, `port/melonds/screens.cpp`, `port/melonds/sound.cpp`
+- **Missing**: melonDS in the app: `port/melonds/core.cpp`, `port/melonds/input.cpp`, `port/melonds/libraries.cpp`, `port/melonds/platform.cpp`, `port/melonds/screen_place.cpp`, `port/melonds/sound.cpp`
 - **Missing**: Porpoise X for a PC: `port/retro/porpoise_core.cpp`
 
 ## The PS5's folders
