@@ -19,12 +19,23 @@ namespace pcapp
 	// gamepads. fullscreen: the desktop's whole screen; else a window of width x height
 	bool Start(bool fullscreen, int width, int height, std::string& error);
 	void Finish();
+	// The process ended there and then: what is to be kept is saved, and nothing waits for the emulators' threads
+	[[noreturn]] void End();
 	SDL_Window* Window();
 	// The window's events, as each frame begins: false once it is closed (the app then ends)
 	bool PumpEvents();
 	bool Closed();
 	// The window's size in pixels now; 0 x 0 while it is minimized
 	void SizeInPixels(uint32_t& width, uint32_t& height);
+	// The same as the last turn of the window's events found it, for a thread of a game's
+	void LastSize(uint32_t& width, uint32_t& height);
+	// Where the mouse is in the window, in pixels, while its left button is held: any thread's
+	bool MouseHeld(float& x, float& y);
+	// platform::TouchScreenAt, and what it asks the mouse for (touch.cpp)
+	void SetTouchScreen(float left, float top, float width, float height, int turns);
+	// The window as it is (its place, its size, full screen), as the command line takes them
+	std::vector<std::string> WindowArguments();
+	void Place(int x, int y); // and the place given back
 
 	// The mouse since the last frame, in the launcher's 1920 x 1080 layout (window.cpp), and what was typed while
 	// SetTyping has the keyboard typing: UTF-8, a deletion as \b, Enter as \r and Esc as \x1b
@@ -42,6 +53,8 @@ namespace pcapp
 	void SetTyping(bool typing);
 	bool Typing();
 
+	// Whether a script takes pictures of the frames (script.cpp): a debug build's
+	bool Grabs();
 #ifdef PLAYTENDEUX_DEBUG
 	void Script(); // a frame of the test script (script.cpp)
 	extern uint32_t s_scriptButtons;
@@ -71,6 +84,9 @@ namespace pcapp
 	std::string DataFolder();
 	// The program's own folder (its assets/ beside it)
 	std::string ProgramFolder();
+	// The program started again with these arguments (windows.cpp, system.cpp): it waits for this one to end
+	bool StartAgain(const std::vector<std::string>& arguments);
+	void WaitFor(const std::string& process);
 	// The app told to the system before its window opens (windows.cpp: the taskbar's group)
 	void Introduce();
 	// A Windows drive's name as Explorer has it, "Data (D:)"; empty for any other path (windows.cpp)

@@ -7,7 +7,7 @@ that a change to the PS5's app that the PC's knows nothing of fails here, by nam
     pc-check.py           says what has none, and exits 1 when anything has
     pc-check.py --write   also writes docs/PC-PARITY.md, the list as it stands
 
-  files       each of port/'s C++ files is built into the PC app (pc/CMakeLists.txt), or pc/parity.json says why not
+  files       each of port/'s C++ files is built into the PC app (pc/CMakeLists.txt, or an emulator's in pc/), or pc/parity.json says why not
   calls       no PS5 system call (sce...) in the files both build but those pc/src answers
   words       each sentence that names the PS5, the DualSense or a button of its has the PC's own words
               (pc/lang/en-GB.po), and each language the PC has words in has them all
@@ -150,6 +150,9 @@ def main():
     # files
     listed = re.search(r"set\(launcher_sources(.*?)\)", read("pc/CMakeLists.txt"), re.S)[1].split()
     built = {"port/" + name for name in listed}
+    # and those built with an emulator's headers, in its tree
+    for name in ("cemu", "melonds", "azahar", "porpoise", "eden"):
+        built |= {"port/" + name for name in re.findall(r"\$\{(?:PORT|PLAYTENDEUX\}/port)\}?/(\S+?\.cpp)", read(f"pc/{name}/CMakeLists.txt"))}
     used = {kind: set() for kind in parity}
     for path in sources("port"):
         entry = matches(path, parity["files"])
@@ -166,7 +169,7 @@ def main():
     for path in sorted(built):
         if not os.path.isfile(os.path.join(ROOT, path)):
             continue
-        for name in sorted(set(re.findall(r"\b(sce[A-Z]\w+)\s*\(", code(path)))):
+        for name in sorted(set(re.findall(r"\b(sce[A-Z]\w+)\s*\(", on_pc(code(path))))):
             if not re.search(rf"\b{name}\s*\(", answers):
                 say(f"calls: {path} calls {name}, which pc/src does not answer (port/platform/platform.h is for what both have)")
 
@@ -238,7 +241,8 @@ def main():
 
     hidden = set(re.findall(r'"([\w-]+)"', re.search(r"kNot\[\] = \{(.*?)\}", code("pc/src/own_settings.cpp"), re.S)[1]))
     absent = {name for name, state in parity["rows"].items() if state.startswith("not")}
-    for name in sorted(hidden ^ absent):
+    missing = {name for name, state in parity["rows"].items() if state.startswith("missing")}  # hidden until it does something, or not
+    for name in sorted((hidden - missing) ^ absent):
         say(f"parity: rows: {name!r} is " + ("hidden on a PC (HasRow, pc/src/own_settings.cpp), and pc/parity.json does not say why" if name in hidden else
             "not on a PC by pc/parity.json, and shown (HasRow, pc/src/own_settings.cpp)"))
 

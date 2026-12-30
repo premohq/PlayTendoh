@@ -103,9 +103,10 @@ namespace platform
 
 	bool HasRow(const std::string& id)
 	{
-		// pc/parity.json's rows that are not on a PC, each with why; tools/pc-check.py holds the two together
+		// pc/parity.json's rows that are not on a PC, each with why, and those that do nothing there yet; tools/pc-check.py
+		// holds the two together
 		static constexpr const char* kNot[] = {"accountperuser", "highframerate", "nx-120hz", "wiiu-output", "nx-output", "nx-giveback", "nx-memorywait", "nx-memoryreserve",
-			"nx-readthrough", "onefolder-move", "onefolder-back", "onefolder-shared", "retro-backend", "retro-library"};
+			"nx-readthrough", "framepacing", "framegeneration", "framegeneration-3ds", "nx-framegeneration", "onefolder-move", "onefolder-back", "onefolder-shared", "remote", "retro-backend", "retro-library"};
 		return std::none_of(std::begin(kNot), std::end(kNot), [&](const char* row) { return id == row; });
 	}
 

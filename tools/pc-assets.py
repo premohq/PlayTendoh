@@ -6,7 +6,7 @@
 
 WORDS_FOLDER: the PC's own words (pc/lang), into lang/platform, and what lies beside them. It writes APP_FOLDER/assets: ui/ (the launcher's font, its marks and wordmark, its sounds, the sides' tiles),
 lang/ (the menus' translations), gametdb/ (the games' details), borders/ (the 3DS side's), and
-compatibility.json (how games run, the list's). The desktop build runs it after linking, and its install
+compatibility.json (how games run, the list's), and, for a PC, retro/porpoise (the GameCube's and the Wii's emulator). The desktop build runs it after linking, and its install
 puts the folder in share/playtendeux; the Switch 2's build (switch2/CMakeLists.txt) puts it in its RomFS.
 """
 
@@ -27,6 +27,46 @@ def copy(sources, folder):
 
 def files(folder, pattern):
     return sorted(os.path.join(folder, name) for name in os.listdir(folder) if re.fullmatch(pattern, name))
+
+
+def newer(source, target, *_):
+    """source copied to target where that is not it already (a build after another copies little)."""
+    known, kept = os.stat(source), os.stat(target) if os.path.exists(target) else None
+    if not kept or kept.st_size != known.st_size or kept.st_mtime_ns // 10**9 != known.st_mtime_ns // 10**9:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copy2(source, target)
+
+
+def porpoise(folder):
+    """Porpoise X and its Dolphin (tools/pc-emulators.py) in folder, laid out as Porpoise's own build does: its libraries,
+    its assets without what is its own program's looks (tools/build-porpoise.sh there) and Dolphin's Sys."""
+    built = os.path.join(ROOT, "build", "pc-emulators")
+    ending = ".dll" if os.name == "nt" else ".so"
+    newer(os.path.join(built, "porpoise-build", "porpoise_core" + ending), os.path.join(folder, "porpoise_core" + ending))
+    newer(os.path.join(built, "dolphin-build", "Binaries", "dolphin_libretro" + ending), os.path.join(folder, "cores", "dolphin_libretro" + ending))
+    own = os.path.join(built, "Porpoise-X")
+    newer(os.path.join(own, "config", "LEGAL.txt"), os.path.join(folder, "LEGAL.txt"))
+    newer(os.path.join(own, "config", "options.ini"), os.path.join(folder, "porpoise", "options.ini"))
+
+    def tree(source, target, left_out):
+        for at, _, names in os.walk(source):
+            for name in names:
+                path = os.path.join(at, name)
+                inside = os.path.relpath(path, source).replace(os.sep, "/")
+                if not re.fullmatch(left_out, inside):
+                    newer(path, os.path.join(target, inside))
+    tree(os.path.join(own, "assets"), os.path.join(folder, "assets"),
+         r"(forwarder|sounds|brand)/.*|fonts/(Doto|Exo2|JetBrainsMono|Lora|Manrope|MPLUS1|PorpoiseSerif|VT323)-.*|"
+         r"borders/(porpoise|glass|revolution|star-cube)\.png|ui/(report-qr|controller-lines)\.png")
+    # (the debugger's functions, and the games' names in other languages, which the library has itself)
+    tree(os.path.join(built, "dolphin", "Data", "Sys"), os.path.join(folder, "system", "dolphin-emu", "Sys"), r"totaldb\.dsy|wiitdb-(?!en\.).*\.txt")
+
+
+def switch(app):
+    """The Switch's emulator and the Switch 2's (tools/pc-emulators.py), a library each in a folder of its name in app."""
+    ending = "_core.dll" if os.name == "nt" else "_core.so"
+    for name in ("eden", "lichii"):
+        newer(os.path.join(ROOT, "build", "pc-emulators", name + "-build", "bin", name + ending), os.path.join(app, name, name + ending))
 
 
 def main():
@@ -69,6 +109,12 @@ def main():
         for po in files(sys.argv[2], r".*\.po"):
             with open(po, encoding="utf-8") as source, open(os.path.join(own, os.path.basename(po)), "w", encoding="utf-8") as out:
                 out.writelines(line for line in source if not (re.match(r"#[^,]", line) or line in ("#\n", "\n")))
+        # Cemu's: how it runs games that need it, and stand-ins for the Wii U's own fonts, as tools/package.sh
+        cemu = os.path.join(ROOT, ".deps", "Cemu", "bin")
+        shutil.copytree(os.path.join(cemu, "gameProfiles"), os.path.join(assets, "cemu", "gameProfiles"), dirs_exist_ok=True)
+        shutil.copytree(os.path.join(cemu, "resources", "sharedFonts"), os.path.join(assets, "cemu", "resources", "sharedFonts"), dirs_exist_ok=True)
+        porpoise(os.path.join(sys.argv[1], "retro", "porpoise"))
+        switch(sys.argv[1])
     copy(files(os.path.join(ROOT, "port", "app", "gametdb"), r".*\.tsv\.gz"), os.path.join(assets, "gametdb"))
     copy(files(os.path.join(ROOT, "port", "azahar", "borders"), r".*\.png"), os.path.join(assets, "borders"))
     subprocess.run([sys.executable, "-B", os.path.join(ROOT, "tools", "compat_feed.py"), "--out", os.path.join(assets, "compatibility.json")],

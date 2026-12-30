@@ -111,7 +111,7 @@ namespace ps5shell
 			ps5log::Line("[window] closed");
 			ps5catalog::Save();
 			ps5log::FlushAll();
-			std::_Exit(0);
+			pcapp::End();
 		};
 		return host;
 	}

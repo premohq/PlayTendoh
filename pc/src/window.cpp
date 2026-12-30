@@ -30,6 +30,10 @@ namespace pcapp
 		bool s_typing = false, s_hand = false;
 		std::atomic<bool> s_turning{false}; // the right button held in a game: the mouse turns the controller
 		std::atomic<float> s_across{0}, s_along{0};
+		// for the threads of a game: the window's size, and the mouse in it, in pixels
+		std::atomic<uint32_t> s_lastWidth{0}, s_lastHeight{0};
+		std::atomic<float> s_mouseX{0}, s_mouseY{0};
+		std::atomic<bool> s_mouseHeld{false};
 
 		// the mouse kept for turning, or given back
 		void Turn(bool on)
@@ -45,6 +49,9 @@ namespace pcapp
 		{
 			int width = 0, height = 0;
 			SDL_GetWindowSize(s_window, &width, &height);
+			const float density = SDL_GetWindowPixelDensity(s_window);
+			s_mouseX = x * density;
+			s_mouseY = y * density;
 			const float scale = std::min(width / 1920.0f, height / 1080.0f);
 			if (scale <= 0)
 				return;
@@ -86,6 +93,10 @@ namespace pcapp
 		SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_RESIZABLE;
 		if (fullscreen)
 			flags |= SDL_WINDOW_FULLSCREEN;
+#ifdef PLAYTENDEUX_DEBUG
+		if (std::getenv("PLAYTENDEUX_HIDDEN"))
+			flags = SDL_WINDOW_VULKAN | SDL_WINDOW_HIDDEN; // a script's check, out of the way of whoever is at the computer
+#endif
 		s_window = SDL_CreateWindow("PlayTendeux", width, height, flags);
 		if (!s_window)
 		{
@@ -147,12 +158,12 @@ namespace pcapp
 				Place(event.button.x, event.button.y);
 				Seen();
 				if (event.button.button == SDL_BUTTON_LEFT)
-					s_pointer.clicked = s_pointer.down = true;
+					s_pointer.clicked = s_pointer.down = s_mouseHeld = true;
 				else if (event.button.button == SDL_BUTTON_RIGHT || event.button.button == SDL_BUTTON_X1)
 					s_pointer.back = true;
 			}
 			else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT)
-				s_pointer.down = false;
+				s_pointer.down = s_mouseHeld = false;
 			else if (event.type == SDL_EVENT_MOUSE_WHEEL)
 			{
 				s_wheel += event.wheel.y - event.wheel.x;
@@ -186,6 +197,10 @@ namespace pcapp
 				if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(s_window)); mode && mode->refresh_rate > 0)
 					s_refreshMillihertz = (uint32_t)(mode->refresh_rate * 1000.0f);
 		}
+		uint32_t width = 0, height = 0;
+		SizeInPixels(width, height);
+		s_lastWidth = width;
+		s_lastHeight = height;
 		if (s_turning && (!InGame() || SDL_GetKeyboardFocus() != s_window))
 			Turn(false);
 		if (s_pointerMoved && SDL_GetTicks() - s_pointerMoved > 2000)
@@ -237,11 +252,36 @@ namespace pcapp
 	void SizeInPixels(uint32_t& width, uint32_t& height)
 	{
 		int w = 0, h = 0;
-		if (s_window && !(SDL_GetWindowFlags(s_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)))
+		if (s_window && !(SDL_GetWindowFlags(s_window) & SDL_WINDOW_MINIMIZED))
 			SDL_GetWindowSizeInPixels(s_window, &w, &h);
 		width = (uint32_t)std::max(w, 0);
 		height = (uint32_t)std::max(h, 0);
 	}
+
+	void LastSize(uint32_t& width, uint32_t& height)
+	{
+		width = s_lastWidth;
+		height = s_lastHeight;
+	}
+
+	bool MouseHeld(float& x, float& y)
+	{
+		x = s_mouseX;
+		y = s_mouseY;
+		return s_mouseHeld;
+	}
+
+	std::vector<std::string> WindowArguments()
+	{
+		if (SDL_GetWindowFlags(s_window) & SDL_WINDOW_FULLSCREEN)
+			return {"--fullscreen"};
+		int x = 0, y = 0, width = 0, height = 0;
+		SDL_GetWindowPosition(s_window, &x, &y);
+		SDL_GetWindowSize(s_window, &width, &height);
+		return {"--window", std::to_string(width) + "x" + std::to_string(height), "--at", std::to_string(x) + "," + std::to_string(y)};
+	}
+
+	void Place(int x, int y) { SDL_SetWindowPosition(s_window, x, y); }
 
 	std::string ProgramFolder()
 	{

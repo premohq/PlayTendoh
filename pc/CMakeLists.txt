@@ -87,7 +87,7 @@ target_include_directories(rcheevos PRIVATE ${PLAYTENDEUX_DEPS}/libretro/libretr
 target_compile_definitions(rcheevos PUBLIC RC_CLIENT_SUPPORTS_HASH PRIVATE RC_DISABLE_LUA RC_HASH_NO_DISC RC_HASH_NO_ENCRYPTED RC_HASH_NO_ZIP)
 target_compile_options(rcheevos PRIVATE -w)
 
-# Dear ImGui, the in-game menu's drawing (its Vulkan backend: src/menu_vulkan.cpp)
+# Dear ImGui, the in-game menu's drawing and Cemu's (its Vulkan backend: Cemu's)
 set(IMGUI ${PLAYTENDEUX_DEPS}/imgui)
 add_library(imgui STATIC EXCLUDE_FROM_ALL ${IMGUI}/imgui.cpp ${IMGUI}/imgui_draw.cpp ${IMGUI}/imgui_tables.cpp ${IMGUI}/imgui_widgets.cpp)
 target_include_directories(imgui SYSTEM PUBLIC ${IMGUI})
@@ -104,6 +104,39 @@ if(NOT fmt_FOUND)
 	file(MAKE_DIRECTORY ${fmt_include})
 	file(CREATE_LINK ${pacbrew_fmt} ${fmt_include}/fmt SYMBOLIC)
 endif()
+
+# The emulators that are not libretro cores, built beside this from their own trees by tools/pc-emulators.py with the
+# app's files that use them (pc/cemu, pc/melonds, pc/azahar): their libraries, and what those are built on
+set(PLAYTENDEUX_EMULATORS ${ROOT}/build/pc-emulators CACHE PATH "The folder tools/pc-emulators.py built the emulators in")
+set(emulators)
+foreach(library
+		cemu-build/src/playtendeux/PlaytendeuxCemu cemu-build/src/Cafe/CemuCafe cemu-build/src/Cemu/CemuComponents cemu-build/src/input/CemuInput
+		cemu-build/src/audio/CemuAudio cemu-build/src/config/CemuConfig cemu-build/src/util/CemuUtil cemu-build/src/Common/CemuCommon
+		cemu-build/src/imgui/imguiImpl cemu-build/src/resource/CemuResource cemu-build/dependencies/ih264d/ih264d cemu-build/dependencies/ZArchive/zarchive
+		melonds-build/external_frontend/PlaytendeuxMelonDS melonds-build/src/core melonds-build/src/teakra/src/teakra
+		azahar-build/src/external_frontend/PlaytendeuxAzahar azahar-build/src/core/citra_core azahar-build/src/video_core/video_core
+		azahar-build/src/audio_core/audio_core azahar-build/src/input_common/input_common azahar-build/src/network/network
+		azahar-build/src/common/citra_common azahar-build/externals/dynarmic/src/dynarmic/dynarmic azahar-build/externals/dynarmic/externals/mcl/src/mcl
+		azahar-build/externals/dynarmic/externals/zydis/Zydis azahar-build/externals/dynarmic/externals/zydis/zycore/Zycore
+		azahar-build/externals/cryptopp/cryptopp azahar-build/externals/enet/enet azahar-build/externals/faad2/faad2
+		azahar-build/externals/boost_iostreams azahar-build/externals/boost_serialization azahar-build/externals/zstd_seekable
+		azahar-build/externals/lodepng/lodepng azahar-build/externals/sirit/sirit/src/sirit azahar-build/externals/soundtouch/SoundTouch
+		azahar-build/externals/teakra/src/teakra azahar-build/externals/xxHash/cmake_unofficial/xxhash)
+	get_filename_component(name ${library} NAME)
+	get_filename_component(folder ${library} DIRECTORY)
+	set(file ${PLAYTENDEUX_EMULATORS}/${folder}/lib${name}.a)
+	if(NOT EXISTS ${file})
+		message(FATAL_ERROR "An emulator is not built (${file}): python tools/pc.py build does it all")
+	endif()
+	list(APPEND emulators ${file})
+endforeach()
+foreach(name glslang MachineIndependent GenericCodeGen OSDependent SPIRV)
+	list(APPEND emulators ${PLAYTENDEUX_EMULATORS}/glslang/lib/lib${name}.a)
+endforeach()
+find_package(OpenSSL REQUIRED COMPONENTS SSL Crypto)
+find_package(pugixml REQUIRED)
+pkg_check_modules(LIBUSB REQUIRED IMPORTED_TARGET libusb-1.0)
+find_package(Boost REQUIRED COMPONENTS program_options nowide)
 
 if(WIN32)
 	set(FILESYSTEM ${PLAYTENDEUX_DEPS}/filesystem/filesystem.hpp)
@@ -124,19 +157,20 @@ set(launcher_sources
 	app/catalog.cpp app/cheats.cpp app/reports.cpp app/prerelease.cpp app/saves.cpp app/discovery.cpp app/gameinfo.cpp
 	app/lang.cpp app/compatibility.cpp app/keyboard.cpp
 	frontend/actions.cpp frontend/settings.cpp frontend/sound.cpp frontend/music.cpp
-	azahar/library.cpp azahar/controls.cpp azahar/unavailable.cpp
+	azahar/library.cpp azahar/controls.cpp
 	retro/library.cpp retro/launch.cpp retro/porpoise_settings.cpp retro/porpoise_saves.cpp retro/porpoise_game.cpp retro/porpoise_banner.cpp
 	retro/porpoise_disc.cpp
-	app/achievements.cpp app/boxart.cpp app/cheat_fetch.cpp app/compat_fetch.cpp app/game_archives.cpp app/ingame3ds.cpp app/shots.cpp
+	app/achievements.cpp app/boxart.cpp app/cheat_fetch.cpp app/compat_fetch.cpp app/game_archives.cpp app/shots.cpp
+	app/mods.cpp app/pack_updates.cpp app/wiiu_archives.cpp
 	libretro/devices.cpp libretro/game.cpp libretro/session.cpp
-	melonds/archive.cpp melonds/library.cpp melonds/screens.cpp melonds/unavailable.cpp
-	eden/library.cpp eden/nx_files.cpp eden/controls.cpp eden/extras.cpp eden/save_transfer.cpp
+	melonds/archive.cpp melonds/library.cpp melonds/screen_place.cpp melonds/screens.cpp
+	eden/library.cpp eden/launch.cpp eglantine/launch.cpp eden/nx_files.cpp eden/controls.cpp eden/extras.cpp eden/save_transfer.cpp
 	ps5/pad.cpp ps5/log.cpp)
 set(pc_sources
-	main.cpp window.cpp pointer.cpp script.cpp host.cpp paths.cpp folders.cpp system.cpp audio.cpp pad.cpp controllers.cpp options.cpp own_settings.cpp privilege.cpp unported.cpp
-	cores.cpp crash.cpp menu_vulkan.cpp net.cpp)
+	main.cpp window.cpp pointer.cpp script.cpp host.cpp paths.cpp folders.cpp system.cpp audio.cpp pad.cpp controllers.cpp options.cpp own_settings.cpp porpoise.cpp eden.cpp privilege.cpp touch.cpp unported.cpp
+	cores.cpp crash.cpp fmt.cpp net.cpp)
 if(WIN32)
-	list(APPEND pc_sources windows.cpp)
+	list(APPEND pc_sources windows.cpp ../windows/posix.cpp)
 endif()
 list(TRANSFORM launcher_sources PREPEND ${ROOT}/port/)
 list(TRANSFORM pc_sources PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/src/)
@@ -145,6 +179,7 @@ add_executable(playtendeux WIN32 ${launcher_sources} ${pc_sources})
 if(WIN32)
 	# its icon, name, publisher and version, and the manifest (UTF-8 paths, each monitor's scale)
 	set(ICON ${CMAKE_CURRENT_SOURCE_DIR}/icons/playtendeux.ico)
+	set(CEMU ${PLAYTENDEUX_DEPS}/Cemu)
 	set(MANIFEST ${CMAKE_BINARY_DIR}/playtendeux.manifest)
 	string(REPLACE "." "," VERSION_COMMAS ${PLAYTENDEUX_VERSION})
 	configure_file(windows/playtendeux.manifest ${MANIFEST} @ONLY)
@@ -153,7 +188,7 @@ if(WIN32)
 	set_target_properties(playtendeux PROPERTIES OUTPUT_NAME PlayTendeux)
 	target_include_directories(playtendeux BEFORE PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/compat/windows ${CMAKE_BINARY_DIR}/include)
 	target_compile_definitions(playtendeux PRIVATE _FILE_OFFSET_BITS=64 _POSIX_THREAD_SAFE_FUNCTIONS _WIN32_WINNT=0x0A00)
-	target_link_libraries(playtendeux PRIVATE ws2_32 shell32 ole32)
+	set(windows_libraries ws2_32 mswsock shell32 ole32 iphlpapi gdi32 bthprops dbghelp psapi winmm ntdll onecore) # after the emulators', which use them
 endif()
 target_compile_definitions(playtendeux PRIVATE PLAYTENDEUX_DESKTOP FMT_HEADER_ONLY "PS5CEMU_VERSION=\"${PLAYTENDEUX_VERSION}\"")
 target_include_directories(playtendeux PRIVATE
@@ -176,16 +211,20 @@ target_precompile_headers(playtendeux PRIVATE <algorithm> <array> <atomic> <chro
 	<cstdlib> <cstring> <filesystem> <fstream> <functional> <map> <mutex> <optional> <set> <string> <string_view> <thread>
 	<unordered_map> <vector> <fmt/format.h>)
 target_link_libraries(playtendeux PRIVATE ${sdl} Vulkan::Headers Freetype::Freetype ZLIB::ZLIB PkgConfig::ZSTD OpenSSL::Crypto turbojpeg
-	CURL::libcurl LibArchive::LibArchive PNG::PNG libzip::zip rcheevos imgui Threads::Threads ${CMAKE_DL_LIBS})
+	LibArchive::LibArchive PNG::PNG libzip::zip rcheevos Threads::Threads ${CMAKE_DL_LIBS}
+	-Wl,--start-group ${emulators} imgui -Wl,--end-group CURL::libcurl OpenSSL::SSL pugixml::pugixml PkgConfig::LIBUSB Boost::program_options Boost::nowide
+	${windows_libraries})
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
 	target_compile_options(playtendeux PRIVATE -Wall -Wno-unused-parameter -Wno-missing-field-initializers -Wno-unknown-pragmas)
 endif()
 
-# its assets beside it, as the console's app has them (tools/pc-assets.py)
+# its assets and its emulators' libraries beside it, as the console's app has them (tools/pc-assets.py), looked at
+# in every build: a library is made again without the app being linked again
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-add_custom_command(TARGET playtendeux POST_BUILD
+add_custom_target(playtendeux_assets ALL
 	COMMAND Python3::Interpreter -B ${ROOT}/tools/pc-assets.py $<TARGET_FILE_DIR:playtendeux> ${CMAKE_CURRENT_SOURCE_DIR}/lang
 	COMMENT "The app's assets")
+add_dependencies(playtendeux_assets playtendeux)
 
 # -- installed: bin/playtendeux, share/playtendeux/assets, and what a Linux desktop lists it by ----
 

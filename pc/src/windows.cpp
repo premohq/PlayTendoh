@@ -51,36 +51,15 @@ namespace
 			if (_fileno(stream) < 0)
 				(void)!std::freopen("NUL", stream == stdin ? "r" : "w", stream);
 	}
-}
 
-namespace pcposix
-{
-	int Rename(const char* from, const char* to)
+	// at full speed with exact clocks, its window covered or not: Windows 11 slows a program nobody sees, and takes
+	// no notice of the milliseconds its waits ask for, so that a game on the other screen would stutter
+	__attribute__((constructor(102))) void FullSpeed()
 	{
-		const std::wstring source = Wide(from), target = Wide(to);
-		// a virus scanner or the indexer can hold a file just written for a moment: asked again, briefly
-		for (int tries = 0;; tries++)
-		{
-			if (MoveFileExW(source.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING))
-				return 0;
-			const DWORD error = GetLastError();
-			if ((error != ERROR_SHARING_VIOLATION && error != ERROR_ACCESS_DENIED) || tries == 10)
-				return Failed();
-			Sleep(10);
-		}
-	}
-
-	int Sync(int file) { return _commit(file); }
-
-	long long Read(int file, void* data, size_t size, long long at)
-	{
-		OVERLAPPED where{};
-		where.Offset = (DWORD)at;
-		where.OffsetHigh = (DWORD)(at >> 32);
-		DWORD got = 0;
-		if (!ReadFile((HANDLE)_get_osfhandle(file), data, (DWORD)std::min<size_t>(size, 1u << 30), &got, &where) && GetLastError() != ERROR_HANDLE_EOF)
-			return Failed();
-		return got;
+		PROCESS_POWER_THROTTLING_STATE state{};
+		state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+		state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
+		SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
 	}
 }
 
@@ -102,6 +81,46 @@ namespace pcapp
 	{
 		// the taskbar's own group, and the one a pinned shortcut joins
 		SetCurrentProcessExplicitAppUserModelID(L"PlayTendeux.PlayTendeux");
+	}
+
+	bool StartAgain(const std::vector<std::string>& arguments)
+	{
+		wchar_t program[MAX_PATH * 4] = {};
+		GetModuleFileNameW(nullptr, program, (DWORD)std::size(program) - 1);
+		std::wstring command = L"\"" + std::wstring(program) + L"\" --after " + std::to_wstring(GetCurrentProcessId());
+		for (const std::string& argument : arguments)
+		{
+			// quoted as CommandLineToArgvW and the C library read it: a \ counts only before a "
+			command += L" \"";
+			size_t slashes = 0;
+			for (const wchar_t c : Wide(argument.c_str()))
+			{
+				if (c == L'"')
+					command.append(slashes + 1, L'\\');
+				slashes = c == L'\\' ? slashes + 1 : 0;
+				command += c;
+			}
+			command.append(slashes, L'\\');
+			command += L'"';
+		}
+		STARTUPINFOW start{};
+		start.cb = sizeof(start);
+		PROCESS_INFORMATION made{};
+		if (!CreateProcessW(program, command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &start, &made))
+			return false;
+		AllowSetForegroundWindow(made.dwProcessId); // its window in front, as this one is
+		CloseHandle(made.hThread);
+		CloseHandle(made.hProcess);
+		return true;
+	}
+
+	void WaitFor(const std::string& process)
+	{
+		const HANDLE other = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)std::strtoul(process.c_str(), nullptr, 10));
+		if (!other)
+			return; // gone already
+		WaitForSingleObject(other, 10000);
+		CloseHandle(other);
 	}
 
 	std::string VolumeLabel(const std::string& path)

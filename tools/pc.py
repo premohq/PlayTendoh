@@ -9,10 +9,11 @@
     pc.py sync [BRANCH]     bring in the newest of the PS5's version (nightly, or BRANCH), check it and build
 
 On Windows the compiler is MSYS2's UCRT64 (https://www.msys2.org, C:\\msys64 or MSYS2_ROOT), with:
-    pacman -S --needed git make mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,nasm,pkgconf,python,vulkan-headers,freetype,fmt,zlib,zstd,openssl,curl,libarchive,libpng,libjpeg-turbo,shaderc}
+    pacman -S --needed git make mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,nasm,pkgconf,python,vulkan-headers,freetype,fmt,zlib,zstd,openssl,curl,libarchive,libpng,libjpeg-turbo,shaderc,boost,pugixml,glm,libusb,hidapi}
 On Debian and Ubuntu:
     apt install build-essential cmake ninja-build nasm pkg-config libvulkan-dev libfreetype-dev libfmt-dev zlib1g-dev libzstd-dev libssl-dev \\
       libcurl4-openssl-dev libarchive-dev libpng-dev libturbojpeg0-dev glslc \\
+      libboost-program-options-dev libboost-nowide-dev libpugixml-dev libglm-dev libusb-1.0-0-dev libhidapi-dev \\
       libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxkbcommon-dev libwayland-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev
 """
 
@@ -25,9 +26,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WINDOWS = os.name == "nt"
 # tools/deps.json's items this app is built from: nothing of the PS5's SDK or driver
-DEPS = ["rapidjson", "reshade", "dr_mp3", "sdl3", "imgui", "rcheevos", "libzip", "libretro-common",
-        "libretro-mesen", "libretro-mesen-s", "libretro-mgba", "libretro-beetle-vb", "libretro-pokemini", "libretro-parallel-n64",
-        "libretro-gw"] + (["filesystem"] if WINDOWS else [])
+DEPS = ["cemu", "melonds", "azahar-pc", "dolphin-pc", "porpoise-pc", "eden-pc", "lichii-pc", "glslang", "rapidjson", "reshade", "dr_mp3", "sdl3",
+        "imgui", "rcheevos", "libzip", "libretro-common", "libretro-mesen", "libretro-mesen-s", "libretro-mgba", "libretro-beetle-vb",
+        "libretro-pokemini", "libretro-parallel-n64", "libretro-gw"] + (["filesystem"] if WINDOWS else [])
 
 
 def stop(why):
@@ -61,10 +62,13 @@ def output(*command):
 
 
 def libraries(program, env):
-    """On Windows, the libraries of MSYS2's the app and its cores use, beside it: it starts on a PC without MSYS2."""
+    """On Windows, the libraries of MSYS2's the app, its cores and its emulators use, beside it: it starts on a PC without
+    MSYS2."""
     folder, source = os.path.dirname(program), os.path.join(os.environ.get("MSYS2_ROOT", "C:\\msys64"), "ucrt64", "bin")
-    cores = os.path.join(folder, "cores")
-    files = [program] + [os.path.join(cores, name) for name in os.listdir(cores) if name.endswith(".dll")]
+    files = [program]
+    for own in ("cores", "eden", "lichii", "retro"):  # (Windows looks in the app's own folder for what these need)
+        for at, _, names in os.walk(os.path.join(folder, own)):
+            files += [os.path.join(at, name) for name in names if name.endswith(".dll")]
     seen = set()
     while files:
         listed = subprocess.run([shutil.which("objdump", path=env["PATH"]), "-p", files.pop()], check=True, capture_output=True, text=True).stdout
@@ -82,6 +86,7 @@ def build(arguments):
     # a build in half of the processor's threads on a computer in use, or as many as PC_JOBS says
     jobs = os.environ.get("PC_JOBS", str(max(2, (os.cpu_count() or 4) * 3 // 4)))
     cmake = shutil.which("cmake", path=env["PATH"])
+    run([sys.executable, "-B", "tools/pc-emulators.py", "build"], {**env, "JOBS": jobs})
     run([cmake, "-S", "pc", "-B", "build/pc", "-G", "Ninja", "-DPLAYTENDEUX_DEBUG=" + ("ON" if "--debug" in arguments else "OFF")], env)
     run([cmake, "--build", "build/pc", "-j", jobs], env)
     run([sys.executable, "-B", "tools/pc-cores.py"], {**env, "JOBS": jobs})

@@ -5,14 +5,27 @@
 //
 //   up down left right cross circle square triangle l1 r1 l2 r2 options touchpad   a button of the pad;
 //   touchpad+options                             or several at once (here a game's menu)
+//   cross:90                                     held for so many frames
 //   click:X,Y  right:X,Y  move:X,Y                 the mouse, in the launcher's 1920 x 1080 layout
 //   down:X,Y  up:X,Y                               its button put down there, and let go
 //   wheel:N  type:TEXT  key:enter|back|esc         the wheel's notches; typed on the keyboard (_ is a space)
 //   pad:xbox|xbox360|ps5|switch|switch2|joycons|gamecube|steam|elite     a controller connected, none of it real
 //   unplug  tilt:X,Y,Z                           the last one taken away; its gyro, in radians a second
 //   size:W,H  minimize  restore                  the window, resized as by its edge
+// PLAYTENDEUX_HIDDEN set: its window is never shown.
 //   wait:FRAMES  shot  quit                        shot: a picture in devloop-shots (port/devloop/grab.h)
 #include "app.h"
+
+#include <cstdlib>
+
+bool pcapp::Grabs()
+{
+#ifdef PLAYTENDEUX_DEBUG
+	return std::getenv("PLAYTENDEUX_SCRIPT") != nullptr;
+#else
+	return false;
+#endif
+}
 
 #ifdef PLAYTENDEUX_DEBUG
 
@@ -139,7 +152,11 @@ namespace pcapp
 		static int wait = 30;
 		if (words.empty())
 			return;
-		SDL_Delay(14); // about 60 frames a second, whatever the monitor does (host.cpp)
+		// about 60 frames a second, whatever the monitor does (host.cpp): what is left of one, none after a slow one
+		static uint64_t s_last = 0;
+		if (const uint64_t spent = SDL_GetTicks() - s_last; spent < 16)
+			SDL_Delay((uint32_t)(16 - spent));
+		s_last = SDL_GetTicks();
 		if (wait-- > 0)
 		{
 			if (wait == 6)
@@ -236,6 +253,8 @@ namespace pcapp
 		else
 		{
 			uint32_t pressed = 0;
+			if (!value.empty())
+				wait = std::atoi(value.c_str()) + 7;
 			for (const auto& [button, mask] : kButtons)
 				if (("+" + name + "+").find("+" + std::string(button) + "+") != std::string::npos)
 					pressed |= mask;

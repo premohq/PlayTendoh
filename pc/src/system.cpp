@@ -12,7 +12,9 @@
 #include <string>
 #include <thread>
 #ifndef _WIN32
+#include <csignal>
 #include <dirent.h>
+#include <unistd.h>
 #endif
 
 namespace
@@ -45,6 +47,17 @@ namespace
 	}
 }
 
+namespace pcapp
+{
+	void End()
+	{
+#ifdef _WIN32
+		TerminateProcess(GetCurrentProcess(), 0); // (ExitProcess takes the emulators' libraries apart, their threads gone)
+#endif
+		std::_Exit(0);
+	}
+}
+
 namespace platform
 {
 	uint64_t Microseconds()
@@ -58,7 +71,32 @@ namespace platform
 		pcapp::NameButtons(); // the in-game menu's words name the buttons of what is in hand
 		return open;
 	}
+	bool Wait(uint32_t microseconds)
+	{
+		const uint64_t until = Microseconds() + microseconds;
+		while (Turn())
+		{
+			const uint64_t now = Microseconds();
+			if (now >= until)
+				return true;
+			// woken by whatever comes next, a controller's report too, so that a game reads it at once
+			SDL_WaitEventTimeout(nullptr, (int)std::max<uint64_t>((until - now) / 1000, 1));
+		}
+		return false;
+	}
+
+	void StartOver(const std::vector<std::string>& arguments)
+	{
+		std::vector<std::string> all = pcapp::WindowArguments();
+		all.insert(all.end(), arguments.begin(), arguments.end());
+		const bool started = pcapp::StartAgain(all);
+		ps5log::Line("[main] {}", started ? "started again: this one ends" : "the app could not be started again");
+		ps5log::FlushAll();
+		pcapp::End();
+	}
+
 	void WindowSize(uint32_t& width, uint32_t& height) { pcapp::SizeInPixels(width, height); }
+	void TouchScreenAt(float left, float top, float width, float height, int turns) { pcapp::SetTouchScreen(left, top, width, height, turns); }
 
 	void Sleep(uint32_t microseconds) { std::this_thread::sleep_for(std::chrono::microseconds(microseconds)); }
 
@@ -100,6 +138,30 @@ namespace platform
 	}
 #endif
 }
+
+#ifndef _WIN32 // (Windows': windows.cpp)
+namespace pcapp
+{
+	bool StartAgain(const std::vector<std::string>& arguments)
+	{
+		std::error_code ec;
+		std::vector<std::string> all = {std::filesystem::read_symlink("/proc/self/exe", ec).string(), "--after", std::to_string(getpid())};
+		all.insert(all.end(), arguments.begin(), arguments.end());
+		std::vector<const char*> command;
+		for (const std::string& argument : all)
+			command.push_back(argument.c_str());
+		command.push_back(nullptr);
+		return SDL_CreateProcess(command.data(), false) != nullptr;
+	}
+
+	void WaitFor(const std::string& process)
+	{
+		const pid_t id = (pid_t)std::atoi(process.c_str());
+		for (int waited = 0; id > 1 && waited < 1000 && getppid() == id && kill(id, 0) == 0; waited++)
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+	}
+}
+#endif
 
 namespace
 {

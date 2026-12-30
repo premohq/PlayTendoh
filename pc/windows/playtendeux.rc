@@ -7,6 +7,8 @@
 
 1 ICON "@ICON@"
 1 24 "@MANIFEST@"
+// Cemu's icon font, where Cemu looks for it on Windows (src/resource/resource.h: IDR_FONTAWESOME)
+116 RCDATA "@CEMU@/src/resource/fontawesome-webfont.ttf"
 
 1 VERSIONINFO
 FILEVERSION @VERSION_COMMAS@,0
