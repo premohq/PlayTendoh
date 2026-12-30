@@ -307,6 +307,17 @@ int main(int argc, char* argv[])
 	pcapp::ApplyOptions();
 	ps5settings::Launcher settings = ps5settings::Load();
 	ps5settings::ApplyFound(settings);
+	// a place for every system's games from the first start: an empty folder there is an empty library, and none an error
+	{
+		std::error_code ec;
+		for (const char* side : {"wiiu", "3ds", "ds", "switch", "switch2"})
+			std::filesystem::create_directories(ps5settings::DefaultGamesFolder(side), ec);
+		for (const ps5retro::System& system : ps5retro::kSystems)
+			std::filesystem::create_directories(ps5settings::DefaultGamesFolder(system.key), ec);
+		for (const bool switch2 : {false, true}) // and for what a Switch is asked for first
+			for (const char* child : {"keys", "firmware"})
+				std::filesystem::create_directories(ps5eden::Files(child, switch2), ec);
+	}
 	ps5lang::SetButtonNames(pcapp::ButtonNames());
 	ps5lang::Load(settings.ui.language);
 	ps5pad::Init();
@@ -355,6 +366,10 @@ int main(int argc, char* argv[])
 				side = i;
 		if (!ec && side >= 0 && std::filesystem::exists(path, ec))
 		{
+			// one from outside its system's games folder: its own is looked through too, until the app is closed
+			const std::string folder = std::filesystem::path(path).parent_path().generic_string();
+			if (!ps5found::detail::Inside(folder, ps5settings::DefaultGamesFolder(ps5launcher::SideName((ps5launcher::System)side))))
+				ps5found::Opened(ps5launcher::SideName((ps5launcher::System)side), folder);
 			status.autoLaunch = path;
 			status.autoLaunchSide = (ps5launcher::System)side;
 			status.autoLaunchSafe = gameSafe;

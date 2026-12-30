@@ -1905,6 +1905,12 @@ namespace ps5shell
 		for (Game& game : m_games)
 			if (const std::filesystem::path& path = game.entry.game.path; !rom.empty() && (named ? path.filename().string() == rom : path.string() == rom))
 				return &game;
+		// a copy of a game the library has already, opened from another folder on a computer: a side that lists a
+		// game once has the library's
+		if (!ps5lang::kOnPs5 && !named && m_listed && !m_scanning && !SystemScanning())
+			for (Game& game : m_games)
+				if (game.entry.game.path.filename() == std::filesystem::path(rom).filename())
+					return &game;
 		return nullptr;
 	}
 

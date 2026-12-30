@@ -18,6 +18,7 @@ namespace ps5found
 		{
 			std::string side;
 			std::vector<std::string> folders;
+			std::string opened; // the folder of a game opened from outside the library (Opened)
 		};
 		inline std::mutex& Mutex()
 		{
@@ -45,7 +46,21 @@ namespace ps5found
 				known.folders = folders;
 				return;
 			}
-		detail::Sides().push_back({side, folders});
+		detail::Sides().push_back({side, folders, {}});
+	}
+
+	// A game opened with the app on a computer, from a folder its side does not look in: that one too, until the
+	// app is closed, whatever is Set
+	inline void Opened(const std::string& side, const std::string& folder)
+	{
+		std::lock_guard<std::mutex> lock(detail::Mutex());
+		for (detail::Side& known : detail::Sides())
+			if (known.side == side)
+			{
+				known.opened = folder;
+				return;
+			}
+		detail::Sides().push_back({side, {}, folder});
 	}
 
 	inline std::vector<std::string> Of(const std::string& side)
@@ -53,7 +68,12 @@ namespace ps5found
 		std::lock_guard<std::mutex> lock(detail::Mutex());
 		for (const detail::Side& known : detail::Sides())
 			if (known.side == side)
-				return known.folders;
+			{
+				std::vector<std::string> folders = known.folders;
+				if (!known.opened.empty())
+					folders.push_back(known.opened);
+				return folders;
+			}
 		return {};
 	}
 
