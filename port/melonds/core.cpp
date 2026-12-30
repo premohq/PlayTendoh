@@ -893,6 +893,7 @@ namespace ps5melonds
 				const bool held = ps5ingame3ds::MenuOpen() || !nds.IsRunning();
 				// over the bottom screen, or over the top one while the bottom one is touched all the same
 				frame.cursorOnTop = !frame.bottomRect.Shown();
+				platform::TouchScreenAt(frame.bottomRect.left, frame.bottomRect.top, frame.bottomRect.Width(), frame.bottomRect.Height(), frame.rotation);
 				frame.cursor = input::Cursor(frame.cursorX, frame.cursorY) && !held && (!frame.cursorOnTop || input::HiddenTouch());
 				if (!held)
 				{
@@ -1344,11 +1345,12 @@ namespace ps5melonds
 		}
 		uint64_t polls = 0, quitAskedAt = 0; // quitAskedAt: when the quit asked for its state (platform::Microseconds)
 		uint32_t lastEmulated = 0, lastShown = 0;
+		bool closed = false;
 		uint64_t lastSecond = platform::Microseconds();
 		ps5emu::LogMemory();
 		while (s_running && !s_stop)
 		{
-			platform::Sleep(4000);
+			const bool closing = !platform::Wait(4000) && !std::exchange(closed, true); // a window that is closed ends the game
 			input::Update(ps5ingame3ds::MenuOpen(), s_bottomShown); // the game sees no buttons while the menu is up
 			if (++polls % 500 == 0)
 				ps5pad::Rescan(); // controllers joining or leaving, about every two seconds
@@ -1432,7 +1434,7 @@ namespace ps5melonds
 				ps5log::Line("[ds] no state for the quit after 8 s: quitting without it");
 				s_stop = true;
 			}
-			if (ps5ingame3ds::TakeLibraryRequest())
+			if (closing || ps5ingame3ds::TakeLibraryRequest())
 			{
 				// a state to go on from first (Resume where you left off), made between two frames, then the quit
 				ps5log::Line("[ds] back to the library");
