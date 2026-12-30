@@ -4,6 +4,7 @@
 // ones on the Switch 2). In a header, so that each emulator's own build that takes a shared file has them.
 #pragma once
 
+#include "../ps5/display.h"
 #include "../ps5/kernel.h"
 
 #include <cstddef>
@@ -39,9 +40,20 @@ namespace platform
 	inline std::vector<OwnSetting> OwnSettings(const std::string&) { return {}; }
 	inline void ChangeOwn(const std::string&, int) {}
 	inline bool Turn() { return true; } // no window: the system ends the app itself
+	inline void WindowSize(uint32_t& width, uint32_t& height)
+	{
+		width = ps5display::kWidth; // the TV's picture, whole
+		height = ps5display::kHeight;
+	}
+	inline void TouchScreenAt(float, float, float, float, int = 0) {} // no mouse
 
 	inline uint64_t Microseconds() { return sceKernelGetProcessTime(); }
 	inline void Sleep(uint32_t microseconds) { sceKernelUsleep(microseconds); }
+	inline bool Wait(uint32_t microseconds)
+	{
+		sceKernelUsleep(microseconds);
+		return true;
+	}
 
 	inline int32_t SystemLanguage()
 	{
@@ -122,6 +134,13 @@ namespace platform
 			constexpr int kUserSystem = 0xff, kPortMain = 0;
 			constexpr uint32_t kFormatStereoS16 = 1;
 			return sceAudioOutOpen(kUserSystem, kPortMain, 0, grain, rate, kFormatStereoS16);
+		}
+		inline int OpenPadSpeaker(int user, uint32_t grain, uint32_t rate)
+		{
+			sceAudioOutInit();
+			constexpr int kPortPadSpeaker = 4;
+			constexpr uint32_t kFormatMonoS16 = 0;
+			return user >= 0 ? sceAudioOutOpen(user, kPortPadSpeaker, 0, grain, rate, kFormatMonoS16) : user;
 		}
 		inline int Output(int port, const int16_t* samples) { return sceAudioOutOutput(port, samples); }
 		inline void SetVolume(int port, int percent)

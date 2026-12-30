@@ -20,16 +20,19 @@
 #include "usb_devices.h"
 #include "wiiu_archives.h"
 #include "../frontend/settings.h"
+#include "../platform/platform.h"
 #include "../ps5/display.h"
-#include "../ps5/kernel.h"
 #include "../ps5/log.h"
-#include "../ps5/memory_free.h"
 #include "../ps5/notify.h"
 #include "../ps5/pad.h"
 #include "../ps5/privilege.h"
+#ifndef PLAYTENDEUX_DESKTOP
+#include "../ps5/kernel.h"
+#include "../ps5/memory_free.h"
 #include "../ps5/threads.h"
 #include "ps5platform/exec.h"
 #include "ps5platform/heap.h"
+#endif
 #include "PS5PadController.h"
 
 #include "audio/IAudioAPI.h"
@@ -73,7 +76,7 @@
 #include <unistd.h>
 #include <x86intrin.h>
 
-extern "C" int32_t sceSystemServiceParamGetInt(int32_t paramId, int32_t* value);
+#ifndef PLAYTENDEUX_DESKTOP
 extern uint64 _rdtscFrequency; // Cafe/HW/Espresso/PPCTimer.cpp
 
 // The platform layer's statistics (RADV's link brings it): weak, so a link check without RADV
@@ -92,6 +95,7 @@ extern std::atomic<uint64> g_ps5GpuBusyNs;
 extern std::atomic<uint32> g_ps5FramesOver[3];
 extern std::atomic<uint32> g_ps5LongestFrameUs;
 extern std::atomic<uint64> g_ps5GpuWaitTicks[6];
+#endif
 // patches/cemu: Cemu's VulkanPipelineStableCache.cpp
 void PS5Cemu_PipelineCacheProgress(uint32& loaded, uint32& queued, uint32& lastIndex);
 
@@ -113,6 +117,7 @@ namespace ps5emu
 		// ReShade's (PS5Cemu_ReShade)
 		std::atomic<uint32_t> s_reshade{0};
 
+#ifndef PLAYTENDEUX_DESKTOP
 		// What a call to each clock (and a yield) costs on this console, in nanoseconds, measured as a
 		// game starts: Cemu's GPU thread takes its millisecond clock at every draw call and its timer on
 		// its waits, and those that call into the kernel cost far more here than on a PC.
@@ -142,6 +147,7 @@ namespace ps5emu
 						 "sceKernelGetProcessTime {:.0f}, rdtsc {:.0f}, yield {:.0f}",
 				monotonic, tickCount, timer, processTime, tsc, yield);
 		}
+#endif
 
 		// draws a frame over Cemu's performance monitor's last few seconds (what its overlay shows)
 		uint32_t DrawsPerFrame()
@@ -155,6 +161,7 @@ namespace ps5emu
 			return frames ? (uint32_t)(draws / frames) : 0;
 		}
 
+#ifndef PLAYTENDEUX_DESKTOP
 		// the app's heap in use, MiB (0 without the platform's statistics)
 		uint64_t HeapMiB()
 		{
@@ -164,6 +171,7 @@ namespace ps5emu
 			ps5_heap_stats(&stats);
 			return stats.mapped_bytes >> 20;
 		}
+#endif
 
 		bool CreateDirectories(const fs::path& path)
 		{
@@ -219,13 +227,10 @@ namespace ps5emu
 			return true;
 		}
 
-		// The console's language as the Wii U's (sceSystemServiceParamGetInt, parameter 1).
+		// The system's language as the Wii U's.
 		CafeConsoleLanguage SystemLanguage()
 		{
-			int32_t language = 1;
-			if (sceSystemServiceParamGetInt(1, &language) != 0)
-				return CafeConsoleLanguage::EN;
-			switch (language)
+			switch (platform::SystemLanguage())
 			{
 			case 0: return CafeConsoleLanguage::JA;
 			case 2: case 22: return CafeConsoleLanguage::FR;
@@ -367,7 +372,9 @@ namespace ps5emu
 				return true;
 			s_systemStarted = true;
 			PPCTimer_init();
-			ExceptionHandler_Init();
+#ifndef PLAYTENDEUX_DESKTOP
+			ExceptionHandler_Init(); // a PC's app has its own (pc/src/crash.cpp)
+#endif
 			IAudioAPI::InitializeStatic();
 			IAudioInputAPI::InitializeStatic();
 			CafeSystem::Initialize();
@@ -441,7 +448,7 @@ namespace ps5emu
 			auto state = std::make_shared<std::atomic_int>(Stopping);
 			std::thread([state] {
 				for (int waited = 0; waited < 50 && *state == Stopping; waited++)
-					sceKernelUsleep(100000);
+					platform::Sleep(100000);
 				int stopping = Stopping;
 				if (!state->compare_exchange_strong(stopping, CutShort))
 					return;
@@ -452,7 +459,11 @@ namespace ps5emu
 				RestartToLibrary();
 			}).detach();
 			CafeSystem::ShutdownTitle();
+#ifdef PLAYTENDEUX_DESKTOP
+			const size_t freed = 0; // given back as it goes
+#else
 			const size_t freed = PS5Cemu_MemMapperTrim();
+#endif
 			int stopping = Stopping;
 			const bool inTime = state->compare_exchange_strong(stopping, Stopped);
 			ps5log::Line("[emu] the game stopped in {} ms, {} MiB of the Wii U's memory given back",
@@ -463,6 +474,7 @@ namespace ps5emu
 			return inTime;
 		}
 
+#ifndef PLAYTENDEUX_DESKTOP
 		// Before LoadExec, the signals the system ends a process with as they were: Cemu's handler
 		// (ExceptionHandler_Init) answers SIGTERM and SIGINT with an exit of the app's own, _Exit(0),
 		// which is not the system ending the process for the program that is to follow (#60)
@@ -515,8 +527,10 @@ namespace ps5emu
 					refused.push_back(line);
 			return refused;
 		}
+#endif
 	}
 
+#ifndef PLAYTENDEUX_DESKTOP
 	void TakeRestartRecord()
 	{
 		std::string eboot;
@@ -545,6 +559,7 @@ namespace ps5emu
 					 "Later restarts leave it out ({})",
 			after, eboot, RefusedRestartsFile());
 	}
+#endif
 
 	void SetGameSettings(uint64_t titleId, const ps5settings::Launcher& settings)
 	{
@@ -622,13 +637,13 @@ namespace ps5emu
 			return;
 		s_coreState = 1;
 		s_keepGameList = options.keepGameList;
-		const uint64_t started = sceKernelGetProcessTime();
+		const uint64_t started = platform::Microseconds();
 		s_coreThread = std::thread([options, started] {
 			std::string error;
 			const bool ok = InitializeCore(error);
 			if (ok)
 				ApplyOptions(options);
-			ps5log::Line("[emu] Cemu's library {} in {} ms, beside the launcher", ok ? "loaded" : "failed", (sceKernelGetProcessTime() - started) / 1000);
+			ps5log::Line("[emu] Cemu's library {} in {} ms, beside the launcher", ok ? "loaded" : "failed", (platform::Microseconds() - started) / 1000);
 			s_coreOk = ok;
 			s_coreError = error;
 			s_coreState = 2;
@@ -969,12 +984,14 @@ namespace ps5emu
 		ps5log::Line("[emu] game profile: {}; CPU mode {}", g_current_game_profile->IsLoaded() ?
 			(g_current_game_profile->IsDefaultProfile() ? "Cemu's bundled one" : "the user's own") : "none",
 			g_current_game_profile->GetCPUMode().has_value() ? "from the profile" : "from Cemu's settings");
+#ifndef PLAYTENDEUX_DESKTOP
 		// what the game's speed rests on: Cemu's timers count the monotonic clock's nanoseconds, and
 		// the PowerPC's time base is the TSC, measured against that clock at start
 		timespec resolution{};
 		clock_getres(CLOCK_MONOTONIC, &resolution);
 		ps5log::Line("[emu] clocks: monotonic resolution {} ns, TSC {:.2f} MHz", resolution.tv_nsec, _rdtscFrequency / 1e6);
 		LogClockCosts();
+#endif
 		return true;
 	}
 
@@ -983,6 +1000,9 @@ namespace ps5emu
 		return g_renderer != nullptr;
 	}
 
+#ifdef PLAYTENDEUX_DESKTOP
+	void LogMemory() {} // the system's own tools say
+#else
 	// What memory is used and left, once a minute in a game: what keeps growing while a game plays
 	// on is a leak. The heap is every malloc and new of the app's (Cemu's, RADV's, Azahar's), which
 	// the platform layer serves from direct memory (ps5platform/heap.h); Cemu's guest memory and
@@ -1008,6 +1028,7 @@ namespace ps5emu
 			"flexible memory free {} MiB, direct memory free {} MiB, largest free block of direct memory {} MiB",
 			heap, committed >> 20, jit >> 20, execBytes >> 20, execRegions, free.flexible >> 20, free.direct >> 20, free.largest >> 20);
 	}
+#endif
 
 	bool RunGame()
 	{
@@ -1016,36 +1037,42 @@ namespace ps5emu
 		uint64_t polls = 0;
 		LogMemory();
 		uint32_t loggedFrames = LatteGPUState.frameCounter;
-		uint64_t loggedAt = sceKernelGetProcessTime();
+		uint64_t loggedAt = platform::Microseconds();
 		// where Cemu's GPU thread's time went, as running totals (Cemu patch 0025): waiting for the
 		// game's commands (the emulated CPU behind), on the PS5's GPU, or for results the game asked for
 		// a game that stops drawing after it has drawn (a hang): where its threads are, at 8 s and again
 		// at 20 s, so a thread stuck in one place can be told from one that spins
 		uint32_t watchedFrames = LatteGPUState.frameCounter;
-		uint64_t lastFrameAt = sceKernelGetProcessTime();
+		uint64_t lastFrameAt = platform::Microseconds();
 		int hangDumps = 0;
+#ifndef PLAYTENDEUX_DESKTOP
 		uint64_t idleAt = performanceMonitor.gpuTime_idleTime.getTotal(), hostGpuAt = performanceMonitor.gpuTime_waitForHostGPU.getTotal(),
 				 asyncAt = performanceMonitor.gpuTime_waitForAsync.getTotal(), gpuBusyAt = g_ps5GpuBusyNs.load();
 		uint64_t gpuWaitAt[6];
 		for (int i = 0; i < 6; i++)
 			gpuWaitAt[i] = g_ps5GpuWaitTicks[i].load();
+#endif
 		ps5usb::GameStarted(); // the portals the game was started with
 		ps5usb::Refresh();
 		for (;;)
 		{
-			sceKernelUsleep(16000);
+			const bool open = platform::Wait(16000); // a window that is closed ends the game
 			if (LatteGPUState.frameCounter != watchedFrames)
 			{
 				watchedFrames = LatteGPUState.frameCounter;
-				lastFrameAt = sceKernelGetProcessTime();
+				lastFrameAt = platform::Microseconds();
 				hangDumps = 0;
 			}
 			else if (watchedFrames > 0 && hangDumps < 2)
 			{
-				const uint64_t stalled = sceKernelGetProcessTime() - lastFrameAt;
+				const uint64_t stalled = platform::Microseconds() - lastFrameAt;
 				if (stalled >= (hangDumps == 0 ? 8000000u : 20000000u))
 				{
+#ifdef PLAYTENDEUX_DESKTOP
+					ps5log::Line("[emu] no frame for {} s", stalled / 1000000);
+#else
 					ps5threads::DumpStacks(fmt::format("no frame for {} s", stalled / 1000000).c_str());
+#endif
 					hangDumps++;
 				}
 			}
@@ -1064,13 +1091,20 @@ namespace ps5emu
 				// about every ten seconds: the game's frame rate (frames Cemu's GPU thread finished,
 				// as its overlay counts them), so settings can be compared from the boot log
 				const uint32_t frames = LatteGPUState.frameCounter;
-				const uint64_t now = sceKernelGetProcessTime();
+				const uint64_t now = platform::Microseconds();
 				// while the game starts: how far the pipeline cache's loading is, so where a load
 				// stops can be told (the same pipeline every time, or anywhere)
 				uint32 loaded = 0, queued = 0, lastIndex = 0;
 				PS5Cemu_PipelineCacheProgress(loaded, queued, lastIndex);
 				const std::string pipelines = frames == loggedFrames || loaded != queued ?
 					fmt::format("; pipeline cache {} compiled, {} read of {}", loaded, queued, lastIndex + 1) : std::string();
+#ifdef PLAYTENDEUX_DESKTOP
+				if (now > loggedAt)
+					ps5log::Line("[perf] {:.1f} fps over {:.0f} s; {} draws a frame{}", (frames - loggedFrames) * 1e6 / (now - loggedAt),
+						(now - loggedAt) / 1e6, DrawsPerFrame(), pipelines);
+				loggedFrames = frames;
+				loggedAt = now;
+#else
 				const uint64_t idle = performanceMonitor.gpuTime_idleTime.getTotal(), hostGpu = performanceMonitor.gpuTime_waitForHostGPU.getTotal(),
 							   async = performanceMonitor.gpuTime_waitForAsync.getTotal();
 				const auto percent = [&](uint64_t ticks) { return now > loggedAt ? PPCTimer_tscToMicroseconds(ticks) * 100.0 / (now - loggedAt) : 0.0; };
@@ -1104,6 +1138,7 @@ namespace ps5emu
 				idleAt = idle, hostGpuAt = hostGpu, asyncAt = async, gpuBusyAt = gpuBusy;
 				for (int i = 0; i < 6; i++)
 					gpuWaitAt[i] = gpuWaits[i];
+#endif
 			}
 			// the shortcuts of a controller the game is not reading (a Pro Controller where it reads only
 			// the GamePad) too
@@ -1129,7 +1164,7 @@ namespace ps5emu
 			}
 			if (ps5ingame::TakeSaveRequest())
 				SaveInGameSettings();
-			if (ps5ingame::TakeLibraryRequest())
+			if (ps5ingame::TakeLibraryRequest() || !open)
 			{
 				SaveInGameSettings();
 				ps5log::Line("[emu] back to the library: stopping the game");
@@ -1140,6 +1175,22 @@ namespace ps5emu
 		}
 	}
 
+#ifdef PLAYTENDEUX_DESKTOP
+	// every emulator runs in the app, and a system ends it by closing its window: none of the console's ways of
+	// starting a program in this one's place but the start over, when a game's stop hangs
+	void TakeRestartRecord() {}
+	void LoadExecApp(const std::string&, const std::vector<std::string>&, bool, const std::string&) {}
+	void ExitApp() {}
+
+	void RestartToLibrary()
+	{
+		if (s_coreStarted)
+			GetConfigHandle().Save();
+		ps5log::Line("[emu] back to the library: starting over");
+		ps5log::FlushAll();
+		platform::StartOver();
+	}
+#else
 	void LoadExecApp(const std::string& program, const std::vector<std::string>& args, bool withReturn, const std::string& argsFile)
 	{
 		// one at a time: a stop cut short starts over from a thread of its own (StopGame, and the
@@ -1274,6 +1325,7 @@ namespace ps5emu
 				sceKernelUsleep(100000);
 		ps5log::Line("[emu] LoadExec(exit) returned {:#x}: the library instead", (uint32_t)result);
 	}
+#endif
 
 	void SetExitAfterGame(bool exit)
 	{

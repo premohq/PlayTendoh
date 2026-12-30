@@ -85,8 +85,17 @@ namespace platform
 
 	// A turn of a game's loop on the main thread: the window's events. False once it was closed: the game is to end
 	bool Turn();
+	// The main thread at rest for a while, with a game on threads of its own (Cemu's): the window's events as they
+	// come. False as Turn
+	bool Wait(uint32_t microseconds);
 	// The window's size in pixels; 0 x 0 while it is minimized
 	void WindowSize(uint32_t& width, uint32_t& height);
+	// Where a game's touch screen is in the window, in pixels, its picture turned so many quarter turns clockwise, for
+	// the mouse to touch it (ps5stream::Touch); no width: it is not shown
+	void TouchScreenAt(float left, float top, float width, float height, int turns = 0);
+	// The app started again in this one's place, which ends at once, with a game to start (its command line's words): when a
+	// game that hangs cannot be stopped, and for a second Wii U game, which Cemu cannot start in one process
+	void StartOver(const std::vector<std::string>& arguments = {});
 
 	// What ps5notify::Send said while a game runs, each with the seconds it has been up, newest last: the in-game menu's
 	// layer draws them, where a console's system shows them itself. Each goes after kNoticeSeconds
@@ -116,6 +125,8 @@ namespace platform
 	{
 		// a port, or the system's error (negative)
 		int Open(uint32_t grain, uint32_t rate);
+		// the speaker of a player's DualSense, one channel; user: ps5pad::UserId's
+		int OpenPadSpeaker(int user, uint32_t grain, uint32_t rate);
 		// null: waits until everything has played. Negative: the system's error
 		int Output(int port, const int16_t* samples);
 		void SetVolume(int port, int percent);

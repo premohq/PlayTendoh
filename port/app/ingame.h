@@ -25,6 +25,10 @@ namespace ps5ingame
 
 	// Whether the menu or Cemu's keyboard is up: the game then gets no input.
 	bool OverlayTakesInput();
+#ifdef PLAYTENDEUX_DESKTOP
+	// Where the GamePad's picture is in the window, in pixels; false while it is not shown
+	bool GamePadArea(float& x, float& y, float& width, float& height);
+#endif
 
 	// The shortcuts (touchpad + Options, L1, R1).
 	void ToggleMenu();

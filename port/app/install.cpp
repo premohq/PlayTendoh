@@ -11,7 +11,7 @@
 #include "emulator.h"
 #include "lang.h"
 #include "wiiu_archives.h"
-#include "../ps5/kernel.h"
+#include "../platform/platform.h"
 #include "../ps5/log.h"
 
 #include "Cafe/TitleList/TitleId.h"
@@ -71,10 +71,10 @@ namespace ps5emu
 				return;
 			std::thread([] {
 				std::error_code ec;
-				const uint64_t started = sceKernelGetProcessTime();
+				const uint64_t started = platform::Microseconds();
 				const auto removed = fs::remove_all(TrashFolder(), ec);
 				if (removed != 0 && removed != (std::uintmax_t)-1)
-					ps5log::Line("[install] {} old files deleted in {} ms", removed, (sceKernelGetProcessTime() - started) / 1000);
+					ps5log::Line("[install] {} old files deleted in {} ms", removed, (platform::Microseconds() - started) / 1000);
 				s_emptying = false;
 			}).detach();
 		}
@@ -89,7 +89,7 @@ namespace ps5emu
 				return;
 			static std::atomic<uint32_t> s_dropped{0};
 			fs::create_directories(TrashFolder(), ec);
-			fs::rename(folder, TrashFolder() / fmt::format("{}-{}", sceKernelGetProcessTime(), s_dropped++), ec);
+			fs::rename(folder, TrashFolder() / fmt::format("{}-{}", platform::Microseconds(), s_dropped++), ec);
 			if (ec)
 				fs::remove_all(folder, ec); // another drive: as before
 			EmptyTrash();
@@ -178,7 +178,7 @@ namespace ps5emu
 			uint64_t total = 0;
 			// what an earlier install left to delete goes now, beside this one
 			EmptyTrash();
-			const uint64_t reading = sceKernelGetProcessTime();
+			const uint64_t reading = platform::Microseconds();
 			for (const char* part : kParts)
 			{
 				if (!fs::is_directory(source / part, ec))
@@ -217,7 +217,7 @@ namespace ps5emu
 				return;
 			}
 			ps5log::Line("[install] {}: {} files and {} folders read in {} ms", title, files.size(), folders.size(),
-				(sceKernelGetProcessTime() - reading) / 1000);
+				(platform::Microseconds() - reading) / 1000);
 			// the large ones first, so the last to finish is a small one and the copiers end together
 			std::stable_sort(files.begin(), files.end(), [](const FileToCopy& a, const FileToCopy& b) { return a.size > b.size; });
 			{
@@ -244,7 +244,7 @@ namespace ps5emu
 				fs::rename(backup, target, ec);
 			DropLater(backup);
 
-			const uint64_t started = sceKernelGetProcessTime();
+			const uint64_t started = platform::Microseconds();
 			std::string failure;
 			for (const fs::path& folder : folders)
 			{
@@ -252,7 +252,7 @@ namespace ps5emu
 					break;
 				fs::create_directories(staging / folder, ec);
 			}
-			ps5log::Line("[install] {}: {} folders made in {} ms, {} MB to copy", title, folders.size(), (sceKernelGetProcessTime() - started) / 1000,
+			ps5log::Line("[install] {}: {} folders made in {} ms, {} MB to copy", title, folders.size(), (platform::Microseconds() - started) / 1000,
 				total / 1000000);
 			std::atomic<size_t> next{0};
 			std::mutex failureMutex;
@@ -309,7 +309,7 @@ namespace ps5emu
 				return;
 			}
 			DropLater(backup);
-			const uint64_t ms = std::max<uint64_t>(1, (sceKernelGetProcessTime() - started) / 1000);
+			const uint64_t ms = std::max<uint64_t>(1, (platform::Microseconds() - started) / 1000);
 			ps5log::Line("[install] {} installed in {}: {} files, {} MB in {:.1f} s ({} MB/s)", title, _pathToUtf8(target), files.size(), total / 1000000,
 				ms / 1000.0, total / 1000 / ms);
 			SetStatus(InstallStatus::State::Done);

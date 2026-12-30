@@ -11,15 +11,18 @@
 #include "lang.h"
 #include "loading_screen.h"
 #include "menu_canvas.h"
+#include "notices.h"
 #include "remote_menu.h"
 #include "paths.h"
 #include "side_menu.h"
 #include "tga.h"
 #include "usb_devices.h"
+#include "../platform/platform.h"
 #include "../ps5/display.h"
-#include "../ps5/kernel.h"
 #include "../ps5/log.h"
+#ifndef PLAYTENDEUX_DESKTOP
 #include "../ps5/memory_free.h"
+#endif
 #include "../ps5/pad.h"
 
 #include "audio/IAudioAPI.h"
@@ -41,6 +44,8 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <mutex>
 
@@ -67,7 +72,7 @@ namespace
 	}
 
 	std::atomic<bool> s_menuOpen{false};
-	std::atomic<uint64_t> s_menuOpenedAt{0}; // sceKernelGetProcessTime
+	std::atomic<uint64_t> s_menuOpenedAt{0}; // platform::Microseconds
 	std::atomic<bool> s_cornerScreen{false};
 	std::atomic<int> s_cornerOpacity{100}; // its opacity, in percent (SetCornerOpacity)
 	std::atomic<bool> s_gameOnly{false}; // Settings for this game only (SetGameOnly), and the game
@@ -139,16 +144,49 @@ namespace
 	// Playtendeux's loading screen (loading_screen.h) in place of Cemu's shader cache screen, while
 	// Cemu reads the game's cached shaders and pipelines (PS5Cemu_DrawLoading), then fading over the
 	// game's first frames (PS5Cemu_RenderOverlay): the cover's small copy for its ground, and when it
-	// first showed, when Cemu was done with it and when the game first drew (sceKernelGetProcessTime)
+	// first showed, when Cemu was done with it and when the game first drew (platform::Microseconds)
 	ps5menu::LoadingPicture s_blur;
 	uint64_t s_loadingFrom = 0;
 	bool s_loadingDone = false;
 	uint64_t s_fadeFrom = 0;
 
+#ifdef PLAYTENDEUX_DESKTOP
+	float s_fontScale = 0, s_nextScale = 0; // FontScale
+	uint64_t s_resizedAt = 0;
+
+	// a window of any size: the menu's 1920 x 1080 as large as it fits
+	float DesktopScale(float width, float height) { return std::max(0.25f, std::min(width / 1920.0f, height / 1080.0f)); }
+#endif
+
 	float UiScale()
 	{
 		// VideoOut is sent 3840x2160, or less where the player chose it: the overlays at the size they have on a 1080p screen
+#ifdef PLAYTENDEUX_DESKTOP
+		return DesktopScale(ImGui::GetIO().DisplaySize.x, ImGui::GetIO().DisplaySize.y);
+#else
 		return std::max(1.0f, ImGui::GetIO().DisplaySize.y / 1080.0f);
+#endif
+	}
+
+	// The scale its fonts are made at. A window's changes: they are made again once it has held still, and until
+	// then the old ones are drawn at the new size
+	float FontScale(float scale)
+	{
+#ifdef PLAYTENDEUX_DESKTOP
+		const uint64_t now = platform::Microseconds();
+		if (s_fontScale <= 0)
+			s_fontScale = scale;
+		if (scale != s_nextScale)
+			s_nextScale = scale, s_resizedAt = now;
+		if (s_fontScale != s_nextScale && now - s_resizedAt > 250000)
+		{
+			s_fontScale = s_nextScale;
+			ImGui_ForgetFonts();
+		}
+		return s_fontScale;
+#else
+		return scale;
+#endif
 	}
 
 	// The size the picture is scaled to, as Settings > Graphics names it: what the TV is sent
@@ -276,6 +314,10 @@ namespace
 			{"notices", Tr("Shader notices"), config.notification.shader_compiling ? on : off, true,
 				Tr("Shows a notice while shaders are being built.")},
 		}});
+		// what this platform's Settings leave out is not here either
+		std::erase_if(rows.back().rows, [](const Row& row) {
+			return (row.id == "pacing" && !platform::HasRow("framepacing")) || (row.id == "framegen" && !platform::HasRow("framegeneration"));
+		});
 		// the game's graphic packs, as the main thread last listed them: each one on or off, and the
 		// presets of those that are on
 		{
@@ -405,11 +447,12 @@ namespace
 			std::vector<ps5menu::ButtonRow> buttons;
 			for (const auto& mapping : mappings)
 				buttons.push_back({mapping.button, mapping.input});
-			rows.push_back(s_buttonsMenu.Category(buttons, s_heldInput, sceKernelGetProcessTime(), false,
+			rows.push_back(s_buttonsMenu.Category(buttons, s_heldInput, platform::Microseconds(), false,
 				Tr("Puts this controller's buttons, vibration, motion and deadzones back to default. Hold Cross to confirm.")));
 		}
 		// tr: the remote touch screen's row: which screen a phone or a tablet shows
-		rows.push_back(ps5menu::RemoteRow(Tr("The GamePad's screen")));
+		if (platform::HasRow(ps5menu::kRemoteRow))
+			rows.push_back(ps5menu::RemoteRow(Tr("The GamePad's screen")));
 		// what the menu changes, kept for this game alone or for every Wii U game, as on the other sides
 		rows.push_back({"gameonly", Tr("Settings for this game only"), s_gameOnly ? on : off, true,
 			Tr("On: this game keeps its own settings, and what you change here stays with it. Off: it uses the system's settings from its next start.")});
@@ -445,7 +488,7 @@ namespace
 		const auto controls = ps5emu::GetPlayerControls(player);
 		if (ps5emu::IsRealWiiRemote(controls.type) && RealRemoteOwn(id))
 			return;
-		if (ps5menu::ButtonsMenu::Asked asked; s_buttonsMenu.Act(action, sceKernelGetProcessTime(), asked))
+		if (ps5menu::ButtonsMenu::Asked asked; s_buttonsMenu.Act(action, platform::Microseconds(), asked))
 		{
 			if (asked.reset)
 			{
@@ -655,12 +698,16 @@ namespace
 	// all made, the frame after they are first asked for
 	bool MenuFonts(float scale, ps5menu::Fonts& fonts)
 	{
+		scale = FontScale(scale);
 		using ps5menu::Weight;
 		// at the sizes drawn, Larger text's included (app/menu_access.h), so the letters stay sharp
 		using ps5menu::Grown;
 		fonts = {ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kHeading) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
 			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale),
 			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale)};
+#ifdef PLAYTENDEUX_DESKTOP
+		ps5menu::s_promptFont = ImGui_GetFontFace((int)Weight::Regular, ps5menu::kPromptSize * scale); // every face has the buttons (SetGame)
+#endif
 		return fonts.heading && fonts.body && fonts.label && fonts.caption && fonts.chip;
 	}
 
@@ -669,7 +716,7 @@ namespace
 	{
 		static const std::string words = ps5prerelease::Words();
 		if (!words.empty())
-			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), ImGui_GetFontFace((int)ps5menu::Weight::SemiBold, ps5menu::kChip * scale), scale, words);
+			ps5menu::DrawWatermark(ImGui::GetForegroundDrawList(), ImGui_GetFontFace((int)ps5menu::Weight::SemiBold, ps5menu::kChip * FontScale(scale)), scale, words);
 	}
 
 	// The loading screen's type: made by the ImGui frame after it is first asked for
@@ -677,6 +724,7 @@ namespace
 	{
 		using ps5menu::Weight;
 		using ps5menu::Grown;
+		scale = FontScale(scale);
 		return {ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kLoadingTitle) * scale),
 			ImGui_GetFontFace((int)Weight::SemiBold, Grown(ps5menu::kChip) * scale), ImGui_GetFontFace((int)Weight::Medium, Grown(ps5menu::kBody) * scale),
 			ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kLabel) * scale), ImGui_GetFontFace((int)Weight::Regular, Grown(ps5menu::kCaption) * scale)};
@@ -702,7 +750,7 @@ namespace
 		loading.blur = s_blur;
 		loading.wordmark = s_wordmark;
 		ps5menu::DrawLoading(ImGui::GetForegroundDrawList(), ImGui::GetIO().DisplaySize, scale, ps5menu::kBlue, fonts, loading, // (dark on every theme)
-			(sceKernelGetProcessTime() - s_loadingFrom) / 1e6f, alpha);
+			(platform::Microseconds() - s_loadingFrom) / 1e6f, alpha);
 	}
 
 	void DrawMenu(float scale)
@@ -736,7 +784,7 @@ namespace
 				menuButtons = 0;
 				// the touchpad's click is a press like any other here, for any button (- included, #37)
 				const auto asked = read ? s_buttonsMenu.Capture(ps5menu::HeldInput(data), ps5menu::PadIdle(data), touchpad, false, true,
-											  sceKernelGetProcessTime()) : ps5menu::ButtonsMenu::Asked{};
+											  platform::Microseconds()) : ps5menu::ButtonsMenu::Asked{};
 				if (asked.index >= 0)
 				{
 					ps5emu::SetMapping(player, (size_t)asked.index, (ps5emu::PadInput)asked.input);
@@ -749,7 +797,7 @@ namespace
 		}
 		bool close = false;
 		const std::vector<ps5menu::Tile> tiles = Tiles();
-		const ps5menu::Action action = s_side.Update(MenuRows(), tiles, menuButtons, sceKernelGetProcessTime(), close);
+		const ps5menu::Action action = s_side.Update(MenuRows(), tiles, menuButtons, platform::Microseconds(), close);
 		if (close)
 		{
 			CloseMenu();
@@ -791,6 +839,16 @@ namespace ps5ingame
 		const ImWchar* ranges = ps5menu::GlyphRanges(game.name);
 		int mergeFace = 0;
 		const auto& merge = ps5menu::MergeFont(mergeFace);
+#ifdef PLAYTENDEUX_DESKTOP
+		// the controllers' buttons and the keys in the words too: every font has them
+		static const ImWchar kPrompts[] = {0xf0000, 0xf0600, 0};
+		static const std::vector<char> prompts = [] {
+			std::ifstream file(ps5paths::Assets() + "/ui/fonts/prompts.ttf", std::ios::binary);
+			return std::vector<char>{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+		}();
+		if (!prompts.empty())
+			ImGui_SetPromptFont(prompts.data(), (int)prompts.size(), kPrompts);
+#endif
 		for (const ps5menu::Weight weight : {ps5menu::Weight::Regular, ps5menu::Weight::Medium, ps5menu::Weight::SemiBold})
 		{
 			const auto& file = ps5menu::FontFile(weight);
@@ -831,6 +889,14 @@ namespace ps5ingame
 		s_coverPath = cover;
 	}
 
+#ifdef PLAYTENDEUX_DESKTOP
+	bool GamePadArea(float& x, float& y, float& width, float& height)
+	{
+		x = s_gamePadArea.x, y = s_gamePadArea.y, width = s_gamePadArea.width, height = s_gamePadArea.height;
+		return s_gamePadArea.visible && width > 0 && height > 0;
+	}
+#endif
+
 	void SetGamePadPointer(bool finger, float x, float y, bool touching)
 	{
 		std::lock_guard lock(s_pointerMutex);
@@ -855,7 +921,7 @@ namespace ps5ingame
 			CloseMenu();
 			return;
 		}
-		s_menuOpenedAt = sceKernelGetProcessTime();
+		s_menuOpenedAt = platform::Microseconds();
 		s_menuFresh = true;
 		s_menuOpen = true;
 	}
@@ -1026,13 +1092,17 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 		return false;
 	if (!s_loadingFrom)
 	{
-		s_loadingFrom = sceKernelGetProcessTime();
+		s_loadingFrom = platform::Microseconds();
 		ps5log::Line("[ingame] Playtendeux's loading screen in place of Cemu's shader cache screen");
 		// its type asked for before ImGui's frame, which makes it: the first one has its words, as the launcher's
 		// picture before it has
 		int width = 0, height = 0;
 		WindowSystem::GetWindowPhysSize(width, height);
+#ifdef PLAYTENDEUX_DESKTOP
+		LoadingType(DesktopScale((float)width, (float)height));
+#else
 		LoadingType(std::max(1.0f, height / 1080.0f));
+#endif
 	}
 	std::string step;
 	float progress = -1;
@@ -1055,7 +1125,7 @@ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of)
 	if (stage >= 3)
 	{
 		s_loadingDone = true;
-		ps5log::Line("[ingame] the game started and its shader cache loaded in {:.1f} s", (sceKernelGetProcessTime() - s_loadingFrom) / 1e6);
+		ps5log::Line("[ingame] the game started and its shader cache loaded in {:.1f} s", (platform::Microseconds() - s_loadingFrom) / 1e6);
 	}
 	return true;
 }
@@ -1114,6 +1184,11 @@ void PS5Cemu_RenderOverlay()
 {
 	const float scale = UiScale();
 	DrawWatermark(scale); // over the menu too: the foreground's
+#ifdef PLAYTENDEUX_DESKTOP
+	if (const auto notices = platform::Notices(); !notices.empty())
+		if (ps5menu::Fonts fonts; MenuFonts(scale, fonts))
+			ps5menu::DrawNotices(fonts.label, Colours(), scale, notices);
+#endif
 	if (s_menuOpen)
 	{
 		DrawMenu(scale);
@@ -1122,11 +1197,13 @@ void PS5Cemu_RenderOverlay()
 	// the game's first frames: the loading screen fading over them
 	if (s_loadingDone)
 	{
-		const uint64_t now = sceKernelGetProcessTime();
+		const uint64_t now = platform::Microseconds();
 		if (!s_fadeFrom)
 		{
 			s_fadeFrom = now;
+#ifndef PLAYTENDEUX_DESKTOP
 			ps5memory::LogFirstFrame("cemu");
+#endif
 		}
 		if (const float since = (now - s_fadeFrom) / 1e6f; since < ps5menu::kLoadingFade)
 			DrawLoading(ps5menu::StartingStep(), -1, ps5menu::LoadingFadeAlpha(since));

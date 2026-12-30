@@ -12,7 +12,7 @@
 
 #pragma once
 
-#if defined(CEMU_PS5)
+#if defined(CEMU_PS5) || defined(PLAYTENDEUX_DESKTOP)
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
 #else
 #include <vulkan/vulkan.h>

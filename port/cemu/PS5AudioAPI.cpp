@@ -2,7 +2,7 @@
 // PS5Cemu: Cemu's audio output on the PS5's AudioOut.
 //
 // Cemu hands over blocks of 16-bit samples (stereo, or 5.1 for the TV if configured). A worker
-// thread feeds AudioOut 256-frame stereo grains at 48 kHz; sceAudioOutOutput blocks until the
+// thread feeds AudioOut 256-frame stereo grains at 48 kHz (platform::audio); each Output blocks until the
 // previous grain is playing, which paces the thread. Missing samples play as silence, and surround
 // streams are mixed down to stereo, the format every PS5 audio output accepts. The GamePad's
 // sound goes to player 1's DualSense speaker instead (its own port, one channel).
@@ -13,36 +13,18 @@
 #include <array>
 
 #include "util/helpers/helpers.h"
+#include "../platform/platform.h"
 #include "../ps5/pad.h"
-
-extern "C"
-{
-	int sceAudioOutInit(void);
-	int sceAudioOutOpen(int userId, int type, int index, uint32_t length, uint32_t frequency, uint32_t format);
-	int sceAudioOutClose(int handle);
-	int sceAudioOutOutput(int handle, const void* samples);
-	int sceAudioOutSetVolume(int handle, int flags, const int* volumes);
-}
 
 namespace
 {
-	constexpr int kUserSystem = 0xff;	 // the port belongs to the system, not to one user
-	constexpr int kPortMain = 0;
-	constexpr int kPortPadSpeaker = 4;	 // a controller's speaker, its user's
-	constexpr uint32 kGrain = 256;		 // frames per sceAudioOutOutput
+	constexpr uint32 kGrain = 256; // frames per platform::audio::Output
 	constexpr uint32 kRate = 48000;
-	constexpr uint32 kFormatStereoS16 = 1, kFormatMonoS16 = 0;
-	constexpr int kVolumeFlagsLeftRight = 3;
-	constexpr int kVolume0dB = 32768;
 }
 
 bool PS5AudioAPI::InitializeStatic()
 {
-	// The launcher may have initialised AudioOut already, which this call then reports as an
-	// error; whether a port really opens shows in the constructor.
-	static const int result = sceAudioOutInit();
-	(void)result;
-	return true;
+	return true; // whether a port really opens shows in the constructor
 }
 
 std::vector<IAudioAPI::DeviceDescriptionPtr> PS5AudioAPI::GetDevices()
@@ -59,16 +41,15 @@ PS5AudioAPI::PS5AudioAPI(bool padSpeaker, uint32 samplerate, uint32 channels, ui
 	if (padSpeaker)
 	{
 		const int32_t user = ps5pad::UserId(0);
-		m_port = user >= 0 ? sceAudioOutOpen(user, kPortPadSpeaker, 0, kGrain, kRate, kFormatMonoS16) : user;
+		m_port = platform::audio::OpenPadSpeaker(user, kGrain, kRate);
 		cemuLog_log(LogType::Force, "PS5 AudioOut: the GamePad's sound on the DualSense speaker of user {:#x}: {}", (uint32)user,
 			m_port >= 0 ? "open" : fmt::format("{:#x}", (uint32)m_port));
 	}
 	else
-		m_port = sceAudioOutOpen(kUserSystem, kPortMain, 0, kGrain, kRate, kFormatStereoS16);
+		m_port = platform::audio::Open(kGrain, kRate);
 	if (m_port < 0)
-		throw std::runtime_error(fmt::format("PS5 AudioOut: sceAudioOutOpen failed ({:#x})", (uint32)m_port));
-	const std::array<int, 8> volumes{kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB, kVolume0dB};
-	sceAudioOutSetVolume(m_port, kVolumeFlagsLeftRight, volumes.data());
+		throw std::runtime_error(fmt::format("PS5 AudioOut: no port ({:#x})", (uint32)m_port));
+	platform::audio::SetVolume(m_port, 100);
 	m_queueCapacity = (size_t)samples_per_block * channels * kBlockCount;
 	m_queue.reserve(m_queueCapacity);
 	m_thread = std::thread(&PS5AudioAPI::OutputThread, this);
@@ -85,8 +66,8 @@ PS5AudioAPI::~PS5AudioAPI()
 		m_thread.join();
 	if (m_port >= 0)
 	{
-		sceAudioOutOutput(m_port, nullptr); // wait for the last grain
-		sceAudioOutClose(m_port);
+		platform::audio::Output(m_port, nullptr); // wait for the last grain
+		platform::audio::Close(m_port);
 	}
 }
 
@@ -170,7 +151,7 @@ void PS5AudioAPI::OutputThread()
 			std::fill(grain.begin() + frames * (m_padSpeaker ? 1 : 2), grain.end(), (sint16)0);
 			m_queue.erase(m_queue.begin(), m_queue.begin() + frames * channels);
 		}
-		if (sceAudioOutOutput(m_port, grain.data()) < 0)
+		if (platform::audio::Output(m_port, grain.data()) < 0)
 		{
 			cemuLog_log(LogType::Force, "PS5 AudioOut: output failed, audio stops");
 			return;

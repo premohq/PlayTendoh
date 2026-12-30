@@ -268,10 +268,11 @@ namespace ps5menu
 		ImFont* chip;	 // 18 SemiBold: badges, in capitals
 	};
 	constexpr float kHeading = 32, kBody = 26, kLabel = 24, kCaption = 20, kChip = 18;
-	constexpr float kPromptSize = 32; // a button of a PC's controller, in a font of its own, made last (ingame3ds.cpp)
+	constexpr float kPromptSize = 32; // a button of a PC's controller, in a font of that size (s_promptFont)
 
 	// A DualSense button by the controller in hand's own, where that is another (platform::ButtonPrompts, a PC's);
 	// null: its own shape
+	inline ImFont* s_promptFont = nullptr; // the menu's that draws now sets it, before it draws
 #ifndef PLAYTENDEUX_DESKTOP
 	constexpr const std::string* Prompt(const char*) { return nullptr; }
 #else
@@ -657,9 +658,9 @@ namespace ps5menu
 			const float thick = 2.2f * scale;
 			const ImVec2 centre = At(x, y);
 			const float r = 9 * scale;
-			if (const std::string* prompt = Prompt(button))
+			if (const std::string* prompt = Prompt(button); prompt && s_promptFont)
 			{
-				ImFont* const font = ImGui::GetIO().Fonts->Fonts.back();
+				ImFont* const font = s_promptFont;
 				const ImVec2 size = font->CalcTextSizeA(kPromptSize * scale, FLT_MAX, 0.0f, prompt->c_str());
 				draw->AddText(font, kPromptSize * scale, {centre.x - size.x / 2, centre.y - size.y / 2}, colour, prompt->c_str());
 				return;
@@ -736,7 +737,7 @@ namespace ps5menu
 		float PromptWidth(const char* button) const
 		{
 			const std::string* prompt = Prompt(button);
-			return prompt ? ImGui::GetIO().Fonts->Fonts.back()->CalcTextSizeA(kPromptSize * scale, FLT_MAX, 0.0f, prompt->c_str()).x / scale : 0;
+			return prompt && s_promptFont ? s_promptFont->CalcTextSizeA(kPromptSize * scale, FLT_MAX, 0.0f, prompt->c_str()).x / scale : 0;
 		}
 
 		// How wide hints are, at their full size

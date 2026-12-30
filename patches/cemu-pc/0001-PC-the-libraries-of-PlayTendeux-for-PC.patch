@@ -1,0 +1,1271 @@
+PlayTendeux for PC: what its build of cemu needs beside the PS5's patches, and of its own.
+Written by tools/pc-emulators.py export cemu; under the licence of the files it changes.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 95ed7a46213122f385e9cea82d8b51684d97ff3a..cc52854164607c8990c40ad324386373ec7099df 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -7,6 +7,9 @@ option(ALLOW_PORTABLE "Allow Cemu to be run in portable mode" ON)
+ # RADV driver, a DualSense input provider and AudioOut. Its host code lives in CEMU_PS5_PORT_DIR.
+ option(CEMU_PS5 "Build the native PlayStation 5 port" OFF)
+ set(CEMU_PS5_PORT_DIR "" CACHE PATH "Directory of the PS5 port's host code (ps5cemu/port)")
++# Playtendeux for PC: Cemu's libraries alone, for an app with its own window, controllers, sound and menus.
++# CEMU_PS5_PORT_DIR is the code it shares with the PS5's.
++option(CEMU_PLAYTENDEUX "Build Cemu's libraries for Playtendeux's PC app" OFF)
+ 
+ # used by CI script to set version:
+ set(EMULATOR_VERSION_MAJOR "0" CACHE STRING "")
+@@ -85,9 +88,20 @@ if (CEMU_PS5)
+ 	include_directories("${CEMU_PS5_PORT_DIR}/cemu")
+ endif()
+ 
++if (CEMU_PLAYTENDEUX)
++	if (NOT CEMU_PS5_PORT_DIR)
++		message(FATAL_ERROR "CEMU_PLAYTENDEUX needs CEMU_PS5_PORT_DIR (port)")
++	endif()
++	# fmt and Dear ImGui as the app has them, which links one of each
++	add_compile_definitions(CEMU_PLAYTENDEUX FMT_HEADER_ONLY IMGUI_USE_WCHAR32)
++	include_directories("${CEMU_PS5_PORT_DIR}/cemu")
++endif()
++
+ # enable link time optimization for release builds
++if (NOT CEMU_PLAYTENDEUX)
+ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON)
++endif()
+ 
+ if (MSVC)
+ 	set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT CemuBin)
+@@ -139,7 +153,7 @@ if (ENABLE_METAL AND NOT APPLE)
+ endif()
+ 
+ # input backends
+-if (WIN32)
++if (WIN32 AND NOT CEMU_PLAYTENDEUX)
+ 	option(ENABLE_XINPUT "Enables the usage of XInput" ON)
+ 	option(ENABLE_DIRECTINPUT "Enables the usage of DirectInput" ON)
+ 	add_compile_definitions(HAS_DIRECTINPUT)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d7ee8cafeccd3830307d44af4bab8c668ee1d615..48e64fb5d8da5dbd5145ade9a6259fa0ff9702d5 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -12,6 +12,9 @@ endif()
+ 
+ if(MSVC)
+ 	add_compile_definitions(WIN32_LEAN_AND_MEAN CURL_STATICLIB)
++elseif(MINGW)
++	add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
++	add_compile_options(-Wno-multichar -Wno-invalid-offsetof -Wno-switch -Wno-ignored-attributes -Wno-deprecated-enum-enum-conversion)
+ elseif(UNIX)
+ 	if(APPLE)
+ 		if (ENABLE_VULKAN)
+@@ -64,6 +67,11 @@ add_subdirectory(util)
+ add_subdirectory(imgui)
+ add_subdirectory(resource)
+ 
++if(CEMU_PLAYTENDEUX)
++	add_subdirectory("${CEMU_PS5_PORT_DIR}/../pc/cemu" playtendeux) # the app's files that use Cemu's; it links these libraries
++	return()
++endif()
++
+ if(CEMU_PS5)
+ 	# The port's host code: entry point, launcher, WindowSystem, DualSense, AudioOut, memory and JIT.
+ 	add_subdirectory("${CEMU_PS5_PORT_DIR}" ps5port)
+diff --git a/src/Cafe/CMakeLists.txt b/src/Cafe/CMakeLists.txt
+index c90e07923afab5262fbd558b8b180c29350f25b5..9ebccfe05d356da49c08bd0a0f55f2d678738b0d 100644
+--- a/src/Cafe/CMakeLists.txt
++++ b/src/Cafe/CMakeLists.txt
+@@ -548,6 +548,10 @@ if (ENABLE_VULKAN)
+   )
+ endif()
+ 
++if(CEMU_PLAYTENDEUX)
++	target_include_directories(CemuCafe PUBLIC "${CEMU_PS5_PORT_DIR}/cemu") # ReShade on the TV's picture (ReShadePS5.h)
++endif()
++
+ if(CEMU_PS5)
+ 	# the recompiler's Microsoft-ABI bridge and the VK_KHR_display surface
+ 	target_sources(CemuCafe PRIVATE
+diff --git a/src/Cafe/HW/Latte/Core/FetchShader.cpp b/src/Cafe/HW/Latte/Core/FetchShader.cpp
+index a2b869c6c31dece426a1007c0cb802d77950e0cc..0e301613c3e2e08773277d25ecf16ce20fe64dbc 100644
+--- a/src/Cafe/HW/Latte/Core/FetchShader.cpp
++++ b/src/Cafe/HW/Latte/Core/FetchShader.cpp
+@@ -16,7 +16,7 @@
+ 
+ void LatteSHRC_RemoveShaderStateCacheEntryByKey(uint64 key);
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // Set while a fetch shader from the shader cache file is parsed (createFetchShaderFromCache): what
+ // the parser cannot make sense of marks it invalid instead of asserting. A cache written by another
+ // Cemu can hold fetch shaders the legacy parser below reads as nonsense, and the release assert
+@@ -446,7 +446,7 @@ LatteFetchShader* LatteShaderRecompiler_createFetchShader(LatteFetchShader::Cach
+ 		}
+ 	}
+ 	newFetchShader->bufferGroups.shrink_to_fit();
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// a cached fetch shader that did not parse: nothing of it registered (createFetchShaderFromCache)
+ 	if (!FetchShaderCacheCheck(newFetchShader->bufferGroups.size() <= Latte::GPU_LIMITS::NUM_VERTEX_BUFFERS) ||
+ 		(t_fetchShaderInvalid && *t_fetchShaderInvalid))
+@@ -490,7 +490,7 @@ LatteFetchShader* LatteShaderRecompiler_createFetchShader(LatteFetchShader::Cach
+ 	return newFetchShader;
+ }
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ LatteFetchShader* LatteShaderRecompiler_createFetchShaderFromCache(LatteFetchShader::CacheHash fsHash, uint32* contextRegister, uint32* fsProgramCode, uint32 fsProgramSize)
+ {
+ 	bool invalid = false;
+diff --git a/src/Cafe/HW/Latte/Core/FetchShader.h b/src/Cafe/HW/Latte/Core/FetchShader.h
+index 48c32b045cd755c010887387ee55049da127aeda..036462e06c35f69990da732706659e81811affd3 100644
+--- a/src/Cafe/HW/Latte/Core/FetchShader.h
++++ b/src/Cafe/HW/Latte/Core/FetchShader.h
+@@ -74,7 +74,7 @@ struct LatteFetchShader
+ };
+ 
+ LatteFetchShader* LatteShaderRecompiler_createFetchShader(LatteFetchShader::CacheHash fsHash, uint32* contextRegister, uint32* fsProgramCode, uint32 fsProgramSize);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // As LatteShaderRecompiler_createFetchShader, for a fetch shader read from the shader cache file:
+ // nullptr (and nothing registered) when Cemu cannot parse it, where the game's own would assert.
+ LatteFetchShader* LatteShaderRecompiler_createFetchShaderFromCache(LatteFetchShader::CacheHash fsHash, uint32* contextRegister, uint32* fsProgramCode, uint32 fsProgramSize);
+diff --git a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
+index 0c3116a2d9b3c93371fa5bfd1f4ab04c60646364..c83705602357dc031e81b07517c9c0d8bf6a838b 100644
+--- a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
+@@ -895,7 +895,7 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
+ 		*fullHeight = h;
+ }
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // PS5Cemu (ps5cemu/port/app/ingame.cpp): whether the screen not shown whole goes in a corner, where
+ // the GamePad's picture is (for the touchpad's cursor), and its overlays: the cursor and the menu
+ bool PS5Cemu_SecondScreenInCorner(bool gamePadIsPrimary);
+@@ -1061,7 +1061,7 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
+ 	}
+ 	cemu_assert(shader);
+ 	g_renderer->DrawBackbufferQuad(textureView, shader, filter==LatteTextureView::MagFilter::kLinear, imageX, imageY, imageWidth, imageHeight, isPadView, clearBackground);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (!isPadView)
+ 	{
+ 		PS5Cemu_PostEffects();
+@@ -1074,7 +1074,7 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
+ 	swkbd_render(!isPadView);
+ 	nn::erreula::render(!isPadView);
+ 	LatteOverlay_render(isPadView);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (!isPadView)
+ 		PS5Cemu_RenderOverlay();
+ #endif
+@@ -1116,7 +1116,7 @@ void LatteRenderTarget_itHLECopyColorBufferToScanBuffer(MPTR colorBufferPtr, uin
+ 
+ 	bool showDRC = swkbd_hasKeyboardInputHook() == false && (isDRCPrimary ^ altScreenRequested);
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	for (int screen = 0; screen < 2; screen++)
+ 	{
+ 		if (renderTarget & (screen == 0 ? RENDER_TARGET_TV : RENDER_TARGET_DRC))
+diff --git a/src/Cafe/HW/Latte/Core/LatteShaderCache.cpp b/src/Cafe/HW/Latte/Core/LatteShaderCache.cpp
+index 4fbb14f85c7459542a32a158682bd5eb6a3ff9fb..bbc66ce44841118153d0e15dc6fe6151d20f2dbe 100644
+--- a/src/Cafe/HW/Latte/Core/LatteShaderCache.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteShaderCache.cpp
+@@ -76,7 +76,7 @@ void LatteShaderCache_LoadPipelineCache(uint64 cacheTitleId);
+ bool LatteShaderCache_updatePipelineLoadingProgress();
+ void LatteShaderCache_ShowProgress(const std::function <bool(void)>& loadUpdateFunc, bool isPipelines);
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // PS5Cemu's loading screen in place of this one (ps5cemu/port/app/ingame.cpp), on the TV's picture:
+ // stage 0 reading the cached shaders, 1 compiling them, 2 the cached pipelines, done of of each, 3 the
+ // last frame before the game's. False: this one is drawn.
+@@ -514,7 +514,7 @@ void LatteShaderCache_Load()
+ 
+ 
+ 	g_renderer->BeginFrame(true);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (!PS5Cemu_DrawLoading(3, 0, 0))
+ #endif
+ 	if (g_renderer->ImguiBegin(true))
+@@ -570,7 +570,7 @@ void LatteShaderCache_ShowProgress(const std::function <bool(void)>& loadUpdateF
+ 		ImGui_GetFont(window_size.y / 48.0f); // = 16
+ 
+ 		g_renderer->BeginFrame(true);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 		if (PS5Cemu_DrawLoading(isPipelines ? 2 : shaderCacheScreenStats.compiledShaderCount >= 3 ? 1 : 0,
+ 				isPipelines ? g_shaderCacheLoaderState.loadedPipelines : g_shaderCacheLoaderState.loadedShaderFiles,
+ 				std::max(isPipelines ? g_shaderCacheLoaderState.pipelineFileCount : g_shaderCacheLoaderState.shaderFileCount, 0)))
+@@ -866,7 +866,7 @@ bool LatteShaderCache_readSeparableVertexShader(MemStreamReader& streamReader, u
+ 	LatteShader_UpdatePSInputs(lcr->GetRawView());
+ 	// get fetch shader
+ 	LatteFetchShader::CacheHash fsHash = LatteFetchShader::CalculateCacheHash((uint32*)fetchShaderData.data(), fetchShaderData.size());
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// one Cemu cannot parse (a cache from another Cemu): the entry is dropped, not the game
+ 	LatteFetchShader* fetchShader = LatteShaderRecompiler_createFetchShaderFromCache(fsHash, lcr->GetRawView(), (uint32*)fetchShaderData.data(), fetchShaderData.size());
+ 	if (!fetchShader)
+diff --git a/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp b/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp
+index b1ed968bfed4bdffafba1e026aaf7ab494a3da50..e379d7bd549788f21f82a33b9abb688e1b3c0b4e 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp
+@@ -165,7 +165,7 @@ uint32 LatteTexture_CalculateTextureDataHash(LatteTexture* hostTexture)
+ 		bool isCompressedFormat = hostTexture->IsCompressedFormat();
+ 		if( isCompressedFormat == false )
+ 		{
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && defined(_MSC_VER) // (GCC takes no AVX2 in a function that is not for it)
+ 			if (g_CPUFeatures.x86.avx2)
+ 			{
+ 				__m256i h256 = { 0 };
+diff --git a/src/Cafe/HW/Latte/Core/LatteThread.cpp b/src/Cafe/HW/Latte/Core/LatteThread.cpp
+index 0c2b09b6a80e6f6696fe58f7146e504fc299465a..0efddb12a4d0799315dce97cf7171f4f40047822 100644
+--- a/src/Cafe/HW/Latte/Core/LatteThread.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteThread.cpp
+@@ -26,7 +26,7 @@ std::atomic_bool sLatteThreadFinishedInit = false;
+ 
+ void LatteThread_Exit();
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of); // LatteShaderCache.cpp says what it draws
+ #endif
+ 
+@@ -164,7 +164,7 @@ int Latte_ThreadEntry()
+ 		g_renderer->EnableDebugMode();
+ 
+ 	// wait till a game is started
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// the port's loading screen while it waits: the launcher's last picture is the same one, and black
+ 	// frames between the two were a flash
+ 	auto drawTV = []() {
+diff --git a/src/Cafe/HW/Latte/Renderer/Renderer.h b/src/Cafe/HW/Latte/Renderer/Renderer.h
+index 557519c32c7fc5af598ef47da70668a75cc24a71..9652e0b9e0124efde25c5fa95cd1816d6610c0ec 100644
+--- a/src/Cafe/HW/Latte/Renderer/Renderer.h
++++ b/src/Cafe/HW/Latte/Renderer/Renderer.h
+@@ -72,7 +72,7 @@ public:
+ 	void RequestScreenshot(ScreenshotSaveFunction onSaveScreenshot);
+ 	void CancelScreenshotRequest();
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// the remote touch screen's GamePad picture: the screenshot's readback, sent to the port instead of
+ 	// saved, and leaving a screenshot asked for meanwhile alone
+ 	bool m_ps5StreamCapture = false;
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/SwapchainInfoVk.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/SwapchainInfoVk.cpp
+index 513d8a790b4c391e05197ecaf6b3cf1986be4446..788888a562534472b3aa45709b43dec7d5be0fb5 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/SwapchainInfoVk.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/SwapchainInfoVk.cpp
+@@ -42,7 +42,7 @@ void SwapchainInfoVk::Create()
+ 	VkSwapchainCreateInfoKHR create_info = CreateSwapchainCreateInfo(m_surface, details, m_surfaceFormat, image_count, m_actualExtent);
+ 	create_info.oldSwapchain = nullptr;
+ 	create_info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// PS5: frame generation copies each frame out of its swapchain image (port/cemu/FrameGenPS5.h)
+ 	create_info.imageUsage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+ #endif
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VKRBase.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VKRBase.h
+index a2de3f2745bdcecfef1e8cb319022e0f1963abf4..5d034d8bd8126db6ff67b7ed2d5bc8370a7bb662 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VKRBase.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VKRBase.h
+@@ -230,7 +230,7 @@ public:
+ 	~VKRObjectDescriptorSet() override;
+ 
+ 	VkDescriptorSet descriptorSet{ VK_NULL_HANDLE };
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	VkDescriptorPool pool{ VK_NULL_HANDLE }; // the pool it came from (VulkanRenderer::PS5_AllocateDescriptorSet)
+ #endif
+ };
+\ No newline at end of file
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VsyncDriver.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VsyncDriver.cpp
+index 64cbbb6b1cfb13ed093481db526277b56496775e..2a0d920431bf7f76efc79eeead7bf6205d6ad3cf 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VsyncDriver.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VsyncDriver.cpp
+@@ -32,8 +32,8 @@ public:
+ 		if (!pfnD3DKMTOpenAdapterFromHdc)
+ 		{
+ 			HMODULE hModuleGDI = LoadLibraryA("gdi32.dll");
+-			*(void**)&pfnD3DKMTOpenAdapterFromHdc = GetProcAddress(hModuleGDI, "D3DKMTOpenAdapterFromHdc");
+-			*(void**)&pfnD3DKMTWaitForVerticalBlankEvent = GetProcAddress(hModuleGDI, "D3DKMTWaitForVerticalBlankEvent");
++			*(void**)&pfnD3DKMTOpenAdapterFromHdc = (void*)GetProcAddress(hModuleGDI, "D3DKMTOpenAdapterFromHdc");
++			*(void**)&pfnD3DKMTWaitForVerticalBlankEvent = (void*)GetProcAddress(hModuleGDI, "D3DKMTWaitForVerticalBlankEvent");
+ 		}
+ 		m_thd = std::thread(&DeviceVsyncHandler::vsyncThread, this);
+ 	}
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp
+index 6c7ff136f989416a7aa0fb7151a9523f86635bb4..44239a9b4071e4ea0b648591bd785ec69184d26c 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp
+@@ -22,7 +22,7 @@ struct
+ 	std::atomic_uint32_t pipelinesLoaded;
+ }g_vkCacheState;
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // The port's boot log, while a game starts: how far the pipeline cache's loading is (the pipelines
+ // compiled, those read from the file so far, and the file's last index).
+ void PS5Cemu_PipelineCacheProgress(uint32& loaded, uint32& queued, uint32& lastIndex)
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+index 716cf3cfe00dfcbf3c69cdc69930474fe648f2ef..f2557b757109d4b79a3945e476135be73307081c 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+@@ -20,6 +20,13 @@ void PS5Cemu_StreamFrame(const uint8* rgb, int width, int height);
+ // screen in its corner, which the picture under it then shows through (issue 95); 1, as Cemu draws,
+ // for every other
+ static float s_ps5QuadOpacity = 1.0f;
++#elif defined(CEMU_PLAYTENDEUX)
++#include <string_view>
++#include "ReShadePS5.h" // port/cemu
++#include "DevLoopPS5.h" // a frame as it is presented (pc/src/cemu_present.cpp)
++void PS5Cemu_ImguiUploads(); // the in-game menu's pictures, made before ImGui's render pass begins (port/app/ingame.cpp)
++void PS5Cemu_StreamFrame(const uint8* rgb, int width, int height); // the remote touch screen's GamePad picture
++static float s_ps5QuadOpacity = 1.0f; // of the next DrawBackbufferQuad: under 1 for the second screen in its corner
+ #endif
+ #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
+ #include "Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h"
+@@ -900,7 +907,7 @@ VulkanRenderer::~VulkanRenderer()
+ 	}
+ 
+ 	vkDestroyDescriptorPool(m_logicalDevice, m_descriptorPool, nullptr);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	for (VkDescriptorPool pool : m_ps5ExtraDescriptorPools)
+ 		vkDestroyDescriptorPool(m_logicalDevice, pool, nullptr);
+ 	m_ps5ExtraDescriptorPools.clear();
+@@ -987,7 +994,7 @@ VulkanRenderer::~VulkanRenderer()
+ 	{
+ 		if (m_logicalDevice != VK_NULL_HANDLE)
+ 		{
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 			PS5Cemu_PresentRelease();
+ #endif
+ 			vkDestroyDevice(m_logicalDevice, nullptr);
+@@ -1044,7 +1051,7 @@ bool VulkanRenderer::IsPadWindowActive()
+ 
+ void VulkanRenderer::HandleScreenshotRequest(LatteTextureView* texView, bool padView)
+ {
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (!m_ps5StreamCapture)
+ #endif
+ 	{
+@@ -1323,7 +1330,7 @@ void VulkanRenderer::HandleScreenshotRequest(LatteTextureView* texView, bool pad
+ 
+ 	if (formatValid)
+ 	{
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 		if (m_ps5StreamCapture)
+ 			PS5Cemu_StreamFrame(rgb_data.data(), width, height);
+ 		else
+@@ -2204,7 +2211,7 @@ bool VulkanRenderer::ImguiBegin(bool mainWindow)
+ 	m_state.currentPipeline = VK_NULL_HANDLE;
+ 
+ 	ImGui_ImplVulkan_CreateFontsTexture(m_state.currentCommandBuffer);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (mainWindow)
+ 		PS5Cemu_ImguiUploads();
+ #endif
+@@ -3023,7 +3030,7 @@ VkPipeline VulkanRenderer::backbufferBlit_createGraphicsPipeline(VkDescriptorSet
+ 	hash += (uint64)vertexRendererShader;
+ 	hash += (uint64)fragmentRendererShader;
+ 	hash += ((uint64)padView) << 1;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// PS5: a quad less than opaque is blended over what is drawn, by its opacity (the blend constants,
+ 	// set for each draw in DrawBackbufferQuad)
+ 	const bool ps5Blend = s_ps5QuadOpacity < 1.0f;
+@@ -3062,7 +3069,7 @@ VkPipeline VulkanRenderer::backbufferBlit_createGraphicsPipeline(VkDescriptorSet
+ 	dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+ 	dynamicState.dynamicStateCount = std::size(dynamicStates);
+ 	dynamicState.pDynamicStates = dynamicStates;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	const VkDynamicState ps5BlendStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_BLEND_CONSTANTS };
+ 	if (ps5Blend)
+ 	{
+@@ -3089,7 +3096,7 @@ VkPipeline VulkanRenderer::backbufferBlit_createGraphicsPipeline(VkDescriptorSet
+ 	VkPipelineColorBlendAttachmentState colorBlendAttachment{};
+ 	colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+ 	colorBlendAttachment.blendEnable = VK_FALSE;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// its colour the opacity's share of the quad's and the rest the picture's under it; its alpha the
+ 	// quad's, as unblended
+ 	if (ps5Blend)
+@@ -3163,6 +3170,11 @@ bool VulkanRenderer::AcquireNextSwapchainImage(bool mainWindow)
+ {
+ 	if(!IsSwapchainInfoValid(mainWindow))
+ 		return false;
++#if defined(CEMU_PLAYTENDEUX)
++	bool PS5Cemu_WindowHidden();
++	if (mainWindow && PS5Cemu_WindowHidden())
++		return false; // minimized: a swapchain has no size to be made at
++#endif
+ 
+ 	if(!mainWindow && m_destroyPadSwapchainNextAcquire.test())
+ 	{
+@@ -3352,7 +3364,7 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
+ 
+ 	performanceMonitor.gpuTime_waitForHostGPU.beginMeasuring();
+ 	PS5_WAIT_BEGIN();
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// PS5: the TV's frame, as a debug build's PS5_DevLoop grab takes it (port/cemu/DevLoopPS5.h)
+ 	VkResult result = PS5Cemu_Present(m_presentQueue, presentInfo, chainInfo.mainWindow, m_logicalDevice, m_physicalDevice,
+ 		m_indices.presentFamily, chainInfo.m_swapchainImages, chainInfo.m_surfaceFormat.format, chainInfo.m_actualExtent);
+@@ -3403,7 +3415,7 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
+ 	presentAcquired(true);
+ }
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // PS5: ReShade's preset (port/cemu/ReShadePS5.h) on the TV's picture, once DrawBackbufferQuad has drawn it
+ // into the swapchain image (in its present layout after the pass) and before the GamePad's screen and
+ // the overlays go over it; then that picture for frame generation, which makes the frame between from
+@@ -3411,8 +3423,13 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
+ void VulkanRenderer::PS5_PostEffects()
+ {
+ 	const bool reshade = ps5reshade::Wanted();
++#if defined(CEMU_PS5)
+ 	if (!reshade && !ps5framegen::CleanWanted())
+ 		return;
++#else
++	if (!reshade)
++		return;
++#endif
+ 	auto& chainInfo = GetChainInfo(true);
+ 	if (chainInfo.swapchainImageIndex == -1 || !chainInfo.hasDefinedSwapchainImage)
+ 		return;
+@@ -3420,8 +3437,10 @@ void VulkanRenderer::PS5_PostEffects()
+ 	if (reshade)
+ 		ps5reshade::Apply({m_logicalDevice, m_physicalDevice, getCurrentCommandBuffer(), chainInfo.m_swapchainImages[chainInfo.swapchainImageIndex],
+ 			chainInfo.m_surfaceFormat.format, chainInfo.getExtent(), CafeSystem::GetForegroundTitleId()});
++#if defined(CEMU_PS5)
+ 	ps5framegen::CaptureClean({m_logicalDevice, m_physicalDevice, getCurrentCommandBuffer(), chainInfo.m_swapchainImages[chainInfo.swapchainImageIndex],
+ 		chainInfo.m_surfaceFormat.format, chainInfo.getExtent()});
++#endif
+ }
+ 
+ void PS5Cemu_PostEffects()
+@@ -3604,7 +3623,7 @@ void VulkanRenderer::DrawBackbufferQuad(LatteTextureView* texView, RendererOutpu
+ 
+ 	vkCmdBindPipeline(m_state.currentCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+ 	m_state.currentPipeline = pipeline;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (s_ps5QuadOpacity < 1.0f)
+ 	{
+ 		const float opacity[4] = { s_ps5QuadOpacity, s_ps5QuadOpacity, s_ps5QuadOpacity, s_ps5QuadOpacity };
+@@ -3630,7 +3649,7 @@ void VulkanRenderer::DrawBackbufferQuad(LatteTextureView* texView, RendererOutpu
+ 	chainInfo.hasDefinedSwapchainImage = true;
+ }
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ void PS5Cemu_LogLine(std::string_view line);
+ 
+ VkResult VulkanRenderer::PS5_AllocateDescriptorSet(VkDescriptorSetLayout layout, VkDescriptorSet& set, VkDescriptorPool& pool)
+@@ -3666,7 +3685,7 @@ VkResult VulkanRenderer::PS5_AllocateDescriptorSet(VkDescriptorSetLayout layout,
+ 
+ void VulkanRenderer::CreateDescriptorPool()
+ {
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	m_descriptorPool = PS5_CreateDescriptorPool();
+ 	if (m_descriptorPool == VK_NULL_HANDLE)
+ 		UnrecoverableError("Failed to create descriptor pool!");
+@@ -3676,7 +3695,11 @@ VkDescriptorPool VulkanRenderer::PS5_CreateDescriptorPool()
+ {
+ 	// four times desktop Cemu's pool, made at the start: a pool made later, mid-game, faulted on its
+ 	// first write on the console (#15), so the first one has to be large enough
++#if defined(CEMU_PS5)
+ 	constexpr uint32 kScale = 4;
++#else
++	constexpr uint32 kScale = 1; // a PC's driver takes another pool at any time
++#endif
+ #else
+ 	constexpr uint32 kScale = 1;
+ #endif
+@@ -3697,7 +3720,7 @@ VkDescriptorPool VulkanRenderer::PS5_CreateDescriptorPool()
+ 	poolInfo.maxSets = 1024 * 256 * kScale;
+ 	poolInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	VkDescriptorPool pool = VK_NULL_HANDLE;
+ 	if (vkCreateDescriptorPool(m_logicalDevice, &poolInfo, nullptr, &pool) != VK_SUCCESS)
+ 		return VK_NULL_HANDLE;
+@@ -4860,7 +4883,7 @@ VKRObjectDescriptorSet::VKRObjectDescriptorSet()
+ VKRObjectDescriptorSet::~VKRObjectDescriptorSet()
+ {
+ 	auto vkr = VulkanRenderer::GetInstance();
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	vkFreeDescriptorSets(vkr->GetLogicalDevice(), pool != VK_NULL_HANDLE ? pool : vkr->GetDescriptorPool(), 1, &descriptorSet);
+ #else
+ 	vkFreeDescriptorSets(vkr->GetLogicalDevice(), vkr->GetDescriptorPool(), 1, &descriptorSet);
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+index deb1e0c8115229d4c1e8ff2c8af59c8856bf7658..6cfafb08fcdbe7ae54f9a4ff301d3970b5da2dc7 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+@@ -230,7 +230,7 @@ public:
+ 	VkPhysicalDevice GetPhysicalDevice() const { return m_physicalDevice; }
+ 
+ 	VkDescriptorPool GetDescriptorPool() const { return m_descriptorPool; }
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// A descriptor set from the first pool with room, a new pool when none has: RADV holds a pool to
+ 	// its declared sizes, where desktop drivers let it run over, and some games (Batman: Arkham
+ 	// Origins) need more image samplers than one pool's 128K. pool is where it came from, to free it.
+@@ -442,7 +442,7 @@ private:
+ 	VkRenderPass m_imguiRenderPass = VK_NULL_HANDLE;
+ 
+ 	VkDescriptorPool m_descriptorPool;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	std::vector<VkDescriptorPool> m_ps5ExtraDescriptorPools;
+ 	VkDescriptorPool PS5_CreateDescriptorPool();
+ #endif
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
+index 10f538fd01ecf936b8a759756b01886d86f49ed8..74c166df95ad94f7371e19e7208f60d78779cfaf 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
+@@ -623,7 +623,7 @@ VkDescriptorSetInfo* VulkanRenderer::draw_getOrCreateDescriptorSet(PipelineInfo*
+ 	allocInfo.pSetLayouts = &descriptor_set_layout;
+ 
+ 	VkDescriptorSet result;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (PS5_AllocateDescriptorSet(descriptor_set_layout, result, vkObjDS->pool) != VK_SUCCESS)
+ #else
+ 	if (vkAllocateDescriptorSets(m_logicalDevice, &allocInfo, &result) != VK_SUCCESS)
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanSurfaceCopy.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanSurfaceCopy.cpp
+index 1ea131e3b8acb31f518fea92ab1ca469c230d1d8..7b1a0ea7092c5a943ca0c4ab724880c4427c5f23 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanSurfaceCopy.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanSurfaceCopy.cpp
+@@ -523,7 +523,7 @@ VKRObjectDescriptorSet* VulkanRenderer::surfaceCopy_getOrCreateDescriptorSet(VkC
+ 	allocInfo.descriptorSetCount = 1;
+ 	allocInfo.pSetLayouts = &pipelineInfo->vkObjPipeline->m_pixelDSL;
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (PS5_AllocateDescriptorSet(pipelineInfo->vkObjPipeline->m_pixelDSL, vkObjDescriptorSet->descriptorSet, vkObjDescriptorSet->pool) != VK_SUCCESS)
+ #else
+ 	if (vkAllocateDescriptorSets(m_logicalDevice, &allocInfo, &vkObjDescriptorSet->descriptorSet) != VK_SUCCESS)
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_GHS.cpp b/src/Cafe/OS/libs/coreinit/coreinit_GHS.cpp
+index 33c8eedc9290136b0815b3e1615e7ddf6c8db298..551db6cb8c1afa9e8575ee620ab2aae2116d6623 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_GHS.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_GHS.cpp
+@@ -3,6 +3,7 @@
+ #include "Cafe/OS/libs/coreinit/coreinit_MEM.h"
+ #include "Cafe/OS/libs/coreinit/coreinit_Thread.h"
+ #include "Cafe/OS/RPL/rpl.h"
++#undef _iob // a macro of MinGW's stdio.h
+ 
+ namespace coreinit
+ {
+diff --git a/src/Cafe/OS/libs/swkbd/swkbd.cpp b/src/Cafe/OS/libs/swkbd/swkbd.cpp
+index 69bd121eb4f948062420a87fb1236b222ce6950f..deabb0980439c9bc0e6c75388418c7a46e933692 100644
+--- a/src/Cafe/OS/libs/swkbd/swkbd.cpp
++++ b/src/Cafe/OS/libs/swkbd/swkbd.cpp
+@@ -86,7 +86,7 @@ typedef struct
+ }swkbdInternalState_t;
+ 
+ swkbdInternalState_t* swkbdInternalState = nullptr;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // how often the game has shown the keyboard, for PS5Cemu to start its keyboard over (swkbd_render)
+ std::atomic<uint32> s_ps5Appearances{0};
+ #endif
+@@ -196,7 +196,7 @@ static_assert(offsetof(swkbdAppearArg_t, cursorIndex) == 0xC4, "appearArg.cursor
+ 
+ uint32 SwkbdAppearInputForm(const swkbdAppearArg_t* appearArg)
+ {
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	s_ps5Appearances++;
+ #endif
+ 	swkbdInternalState->formStringLength = 0;
+@@ -241,7 +241,7 @@ uint32 SwkbdAppearKeyboard(const SwkbdKeyboardArg_t* keyboardArg)
+ 		debug_printf("+0x%03x: 0x%08x\n", i, memory_readU32(argPtr+i));
+ 	}
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	s_ps5Appearances++;
+ #endif
+ 	swkbdInternalState->formStringLength = 0;
+@@ -407,7 +407,7 @@ void SwkbdCalc(void* controllerInfo)
+ }
+ 
+ void swkbd_keyInput(uint32 keyCode);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ void swkbd_inputStringChanged();
+ void swkbd_finishInput();
+ // PS5Cemu (ps5cemu/port/app/ingame.cpp) draws the keyboard over the game as it draws its 3DS
+@@ -421,7 +421,7 @@ void swkbd_render(bool mainWindow)
+ 	// only render if active
+ 	if( swkbdInternalState == NULL || swkbdInternalState->isActive == false)
+ 		return;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	if (!mainWindow)
+ 		return;
+ 	// the length swkbd_keyInput allows, within the form
+diff --git a/src/Common/precompiled.h b/src/Common/precompiled.h
+index d362e60046a6bcd2a333bc515e93a3fbc2bc7a41..d9a1e74a1366d348b2892b1b0b2907003e98311e 100644
+--- a/src/Common/precompiled.h
++++ b/src/Common/precompiled.h
+@@ -85,6 +85,15 @@
+ 
+ namespace fs = std::filesystem;
+ 
++#if defined(CEMU_PLAYTENDEUX) && defined(_WIN32)
++// the app's std::filesystem on Windows (UTF-8 paths) comes without this
++template<>
++struct std::hash<fs::path>
++{
++	size_t operator()(const fs::path& path) const noexcept { return hash_value(path); }
++};
++#endif
++
+ #include "enumFlags.h"
+ 
+ // base types
+@@ -182,7 +191,9 @@ inline sint16 _swapEndianS16(sint16 v)
+ #else
+ inline uint64 _swapEndianU64(uint64 v)
+ {
+-#if BOOST_OS_MACOS
++#if BOOST_OS_WINDOWS
++    return __builtin_bswap64(v);
++#elif BOOST_OS_MACOS
+     return OSSwapInt64(v);
+ #elif BOOST_OS_BSD
+ #ifdef __OpenBSD__
+@@ -197,7 +208,9 @@ inline uint64 _swapEndianU64(uint64 v)
+ 
+ inline uint32 _swapEndianU32(uint32 v)
+ {
+-#if BOOST_OS_MACOS
++#if BOOST_OS_WINDOWS
++    return __builtin_bswap32(v);
++#elif BOOST_OS_MACOS
+     return OSSwapInt32(v);
+ #elif BOOST_OS_BSD
+ #ifdef __OpenBSD__
+@@ -212,7 +225,9 @@ inline uint32 _swapEndianU32(uint32 v)
+ 
+ inline sint32 _swapEndianS32(sint32 v)
+ {
+-#if BOOST_OS_MACOS
++#if BOOST_OS_WINDOWS
++    return (sint32)__builtin_bswap32((uint32)v);
++#elif BOOST_OS_MACOS
+     return (sint32)OSSwapInt32((uint32)v);
+ #elif BOOST_OS_BSD
+ #ifdef __OpenBSD__
+@@ -235,6 +250,7 @@ inline sint16 _swapEndianS16(sint16 v)
+     return (sint16)(((uint16)v >> 8) | ((uint16)v << 8));
+ }
+ 
++#if !BOOST_OS_WINDOWS
+ inline uint64 _umul128(uint64 multiplier, uint64 multiplicand, uint64 *highProduct) {
+     unsigned __int128 x = (unsigned __int128)multiplier * (unsigned __int128)multiplicand;
+     *highProduct = (x >> 64);
+@@ -267,6 +283,7 @@ typedef union _LARGE_INTEGER {
+     inline T& operator&= (T& a, T b) { return reinterpret_cast<T&>( reinterpret_cast<std::underlying_type<T>::type&>(a) &= static_cast<std::underlying_type<T>::type>(b) ); }   \
+     inline T& operator^= (T& a, T b) { return reinterpret_cast<T&>( reinterpret_cast<std::underlying_type<T>::type&>(a) ^= static_cast<std::underlying_type<T>::type>(b) ); }
+ #endif
++#endif
+ 
+ template<typename T>
+ inline T GetBits(T value, uint32 index, uint32 numBits)
+@@ -312,7 +329,11 @@ inline uint64 _udiv128(uint64 highDividend, uint64 lowDividend, uint64 divisor,
+     #define DEBUG_BREAK __debugbreak()
+ #else
+     #include <csignal>
++    #if BOOST_OS_WINDOWS
++    #define DEBUG_BREAK __debugbreak()
++    #else
+     #define DEBUG_BREAK raise(SIGTRAP) 
++    #endif
+ #endif
+ 
+ #if defined(_MSC_VER)
+@@ -486,7 +507,7 @@ uint64_t PS5Cemu_TscNanoseconds();
+ // we cache the frequency in a static variable
+ [[nodiscard]] static std::chrono::high_resolution_clock::time_point now_cached() noexcept
+ {
+-#ifdef _WIN32
++#ifdef _MSC_VER
+     // get current time
+ 	static const long long _Freq = _Query_perf_frequency();	// doesn't change after system boot
+ 	const long long _Ctr = _Query_perf_counter();
+@@ -505,7 +526,9 @@ uint64_t PS5Cemu_TscNanoseconds();
+ 
+ [[nodiscard]] static std::chrono::steady_clock::time_point tick_cached() noexcept
+ {
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(_MSC_VER)
++	return std::chrono::steady_clock::now(); // QueryPerformanceCounter, in GCC's library
++#elif BOOST_OS_WINDOWS
+     // get current time
+ 	static const long long _Freq = _Query_perf_frequency();	// doesn't change after system boot
+ 	const long long _Ctr = _Query_perf_counter();
+diff --git a/src/audio/CMakeLists.txt b/src/audio/CMakeLists.txt
+index 945628125a3177bdb88da3c50fcbeedfbf4b97d6..2ef7a028a78f71fdd6edb270bed11c8d84db299d 100644
+--- a/src/audio/CMakeLists.txt
++++ b/src/audio/CMakeLists.txt
+@@ -9,7 +9,7 @@ set_property(TARGET CemuAudio PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CO
+ 
+ cemu_use_precompiled_header(CemuAudio)
+ 
+-if(WIN32)
++if(WIN32 AND NOT CEMU_PLAYTENDEUX)
+ 	target_sources(CemuAudio PRIVATE
+ 		DirectSoundAPI.cpp
+ 		DirectSoundAPI.h
+diff --git a/src/audio/IAudioAPI.cpp b/src/audio/IAudioAPI.cpp
+index 19100c81f1e0abbb40daf40ba44ae15a43b8d2a1..7c8cf14d86c86b86fbaa9cc77bfcbb4e8ca44f9f 100644
+--- a/src/audio/IAudioAPI.cpp
++++ b/src/audio/IAudioAPI.cpp
+@@ -1,6 +1,6 @@
+ #include "IAudioAPI.h"
+ 
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ #include "XAudio2API.h"
+ #include "XAudio27API.h"
+ #include "DirectSoundAPI.h"
+@@ -9,7 +9,7 @@
+ #if HAS_CUBEB
+ #include "CubebAPI.h"
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ #include "PS5AudioAPI.h"
+ #endif
+ 
+@@ -44,7 +44,7 @@ void IAudioAPI::PrintLogging()
+ 
+ void IAudioAPI::InitWFX(sint32 samplerate, sint32 channels, sint32 bits_per_sample)
+ {
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ 	// move this to Windows-specific audio API implementations and use a cross-platform format here
+ 	m_wfx.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
+ 	m_wfx.Format.nChannels = channels;
+@@ -81,7 +81,7 @@ void IAudioAPI::InitializeStatic()
+ {
+ 	s_audioDelay = GetConfig().audio_delay;
+ 
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ 	s_availableApis[DirectSound] = true;
+ 	s_availableApis[XAudio2] = XAudio2API::InitializeStatic();
+ 	if (!s_availableApis[XAudio2]) // don't try to initialize the older lib if the newer version is available
+@@ -90,7 +90,7 @@ void IAudioAPI::InitializeStatic()
+ #if HAS_CUBEB
+ 	s_availableApis[Cubeb] = CubebAPI::InitializeStatic();
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	s_availableApis[PS5AudioOut] = PS5AudioAPI::InitializeStatic();
+ #endif
+ }
+@@ -146,7 +146,7 @@ AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& de
+ 
+ 	switch (api)
+ 	{
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ 	case DirectSound:
+ 	{
+ 		const auto tmp = std::dynamic_pointer_cast<DirectSoundAPI::DirectSoundDeviceDescription>(device);
+@@ -170,7 +170,7 @@ AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& de
+ 		return std::make_unique<CubebAPI>(tmp->GetDeviceId(), samplerate, channels, samples_per_block, bits_per_sample);
+ 	}
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	case PS5AudioOut:
+ 		// the console's audio output, or the DualSense's speaker (the GamePad's sound)
+ 		return std::make_unique<PS5AudioAPI>(device && device->GetIdentifier() == PS5AudioAPI::kPadSpeakerId, samplerate, channels,
+@@ -188,7 +188,7 @@ std::vector<IAudioAPI::DeviceDescriptionPtr> IAudioAPI::GetDevices(AudioAPI api)
+ 
+ 	switch (api)
+ 	{
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ 	case DirectSound:
+ 	{
+ 		return DirectSoundAPI::GetDevices();
+@@ -208,7 +208,7 @@ std::vector<IAudioAPI::DeviceDescriptionPtr> IAudioAPI::GetDevices(AudioAPI api)
+ 		return CubebAPI::GetDevices();
+ 	}
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	case PS5AudioOut:
+ 		return PS5AudioAPI::GetDevices();
+ #endif
+diff --git a/src/audio/IAudioAPI.h b/src/audio/IAudioAPI.h
+index ddf9133698ddf3429469882d75ddaa0e31ad659b..73809edc135a8336c51b481c45ffe5fb5fb9d551 100644
+--- a/src/audio/IAudioAPI.h
++++ b/src/audio/IAudioAPI.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ #include <mmreg.h>
+ #endif
+ 
+@@ -78,7 +78,7 @@ public:
+ 	static std::vector<DeviceDescriptionPtr> GetDevices(AudioAPI api);
+ 
+ protected:
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ 	WAVEFORMATEXTENSIBLE m_wfx{};
+ #endif
+ 	
+diff --git a/src/imgui/CMakeLists.txt b/src/imgui/CMakeLists.txt
+index b5e910759ae4daaa5f0bcd4547849cefb703744f..3846a192aada765240f6562d3074ef14cd7f3f35 100644
+--- a/src/imgui/CMakeLists.txt
++++ b/src/imgui/CMakeLists.txt
+@@ -33,12 +33,14 @@ cemu_use_precompiled_header(imguiImpl)
+ target_include_directories(imguiImpl PUBLIC "../")
+ 
+ # imgui source files
++if(NOT CEMU_PLAYTENDEUX) # the app's own
+ target_sources(imguiImpl PRIVATE
+ "../../dependencies/imgui/imgui.cpp"
+ "../../dependencies/imgui/imgui_draw.cpp"
+ "../../dependencies/imgui/imgui_tables.cpp"
+ "../../dependencies/imgui/imgui_widgets.cpp"
+ )
++endif()
+ 
+ target_include_directories(imguiImpl PUBLIC "../../dependencies/imgui/")
+ 
+diff --git a/src/imgui/imgui_extension.cpp b/src/imgui/imgui_extension.cpp
+index ff4ba09c89fc80557d67880ee6b2d70eb23fc3d0..28676415ef874827f5c45588b499b58de09e30e0 100644
+--- a/src/imgui/imgui_extension.cpp
++++ b/src/imgui/imgui_extension.cpp
+@@ -53,7 +53,7 @@ extern char const g_fontawesome_data[];
+ #endif
+ std::unordered_map<int, ImFont*> g_imgui_fonts;
+ std::stack<int> g_font_requests;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // the port's faces: a font's key is its face times kFaceKey plus its size (face 0: Cemu's own)
+ struct PS5FontFace
+ {
+@@ -69,9 +69,26 @@ struct PS5FontFace
+ static PS5FontFace g_ps5_faces[8];
+ static constexpr int kFaceKey = 4096;
+ #endif
++#if defined(CEMU_PLAYTENDEUX)
++// a font merged into every one of the port's faces: a PC's controllers' buttons and keys
++static PS5FontFace g_prompts;
++static bool g_forgetFonts = false;
++#endif
+ 
+ void ImGui_PrecacheFonts()
+ {
++#if defined(CEMU_PLAYTENDEUX)
++	if (g_forgetFonts)
++	{
++		// the window has another size: the fonts for the old one go, and are made again as they are asked for
++		g_forgetFonts = false;
++		g_renderer->Flush(true);
++		g_renderer->DeleteFontTextures();
++		ImGui::GetIO().Fonts->Clear();
++		ImGui::GetIO().Fonts->AddFontDefault();
++		g_imgui_fonts.clear();
++	}
++#endif
+ 	while (!g_font_requests.empty())
+ 	{
+ 		const int key = g_font_requests.top();
+@@ -91,7 +108,7 @@ void ImGui_PrecacheFonts()
+ 		//cfg.FontData = g_font_data;
+ 		//cfg.FontDataSize = g_font_size;
+ 		//cfg.SizePixels = size;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 		const int face = key / kFaceKey;
+ 		if (face > 0 && face < 8 && g_ps5_faces[face].data)
+ 		{
+@@ -108,6 +125,15 @@ void ImGui_PrecacheFonts()
+ 				io.Fonts->AddFontFromMemoryTTF((void*)g_ps5_faces[face].mergeData, g_ps5_faces[face].mergeSize, (float)size, &merge,
+ 					g_ps5_faces[face].mergeRanges);
+ 			}
++#if defined(CEMU_PLAYTENDEUX)
++			if (g_prompts.data)
++			{
++				ImFontConfig merge{};
++				merge.FontDataOwnedByAtlas = false;
++				merge.MergeMode = true;
++				io.Fonts->AddFontFromMemoryTTF((void*)g_prompts.data, g_prompts.size, (float)size, &merge, g_prompts.ranges);
++			}
++#endif
+ 			g_renderer->Flush(true);
+ 			g_renderer->DeleteFontTextures();
+ 			continue;
+@@ -164,13 +190,25 @@ ImFont* ImGui_GetFont(float size)
+ 	return nullptr; // will create the font in next precache call
+ }
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ void ImGui_SetFontFace(int face, const void* data, int size, const ImWchar* ranges)
+ {
+ 	if (face > 0 && face < 8)
+ 		g_ps5_faces[face] = {data, size, ranges};
+ }
+ 
++#if defined(CEMU_PLAYTENDEUX)
++void ImGui_SetPromptFont(const void* data, int size, const ImWchar* ranges)
++{
++	g_prompts = {data, size, ranges};
++}
++
++void ImGui_ForgetFonts()
++{
++	g_forgetFonts = true;
++}
++#endif
++
+ void ImGui_SetFontFaceMerge(int face, const void* data, int size, const ImWchar* ranges, int fontNo)
+ {
+ 	if (face <= 0 || face >= 8)
+@@ -194,7 +232,7 @@ ImFont* ImGui_GetFontFace(int face, float size)
+ }
+ #endif
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // The console has no mouse or keyboard: PS5Cemu gives ImGui the DualSense instead, as a gamepad,
+ // and its touchpad as the mouse while an overlay takes input (ps5cemu/port/app/ingame.cpp)
+ void PS5Cemu_ImGuiInput();
+@@ -202,7 +240,7 @@ void PS5Cemu_ImGuiInput();
+ 
+ void ImGui_UpdateWindowInformation(bool mainWindow)
+ {
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	PS5Cemu_ImGuiInput();
+ 	return;
+ #endif
+diff --git a/src/imgui/imgui_extension.h b/src/imgui/imgui_extension.h
+index 0282d71067846cec10054536471bded86fa37acd..f020fd48e664bf7611e267a4792b5c437028493f 100644
+--- a/src/imgui/imgui_extension.h
++++ b/src/imgui/imgui_extension.h
+@@ -14,7 +14,7 @@ bool ImGui_BeginPadDistinct(const char* name, bool* p_open, ImGuiWindowFlags fla
+ void ImGui_PrecacheFonts();
+ void ImGui_ClearFonts();
+ ImFont* ImGui_GetFont(float size);
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // PS5Cemu's in-game menu draws in its own typeface (port/app/menu_canvas.h): a TrueType font given
+ // as face 1 to 7 (the data kept by the caller), then asked for at a size as ImGui_GetFont is
+ void ImGui_SetFontFace(int face, const void* data, int size, const ImWchar* ranges);
+@@ -22,5 +22,11 @@ void ImGui_SetFontFace(int face, const void* data, int size, const ImWchar* rang
+ // fontNo: the face in a collection)
+ void ImGui_SetFontFaceMerge(int face, const void* data, int size, const ImWchar* ranges, int fontNo);
+ ImFont* ImGui_GetFontFace(int face, float size);
++#if defined(CEMU_PLAYTENDEUX)
++// a font merged into each of those faces, for the controllers' buttons and the keys; kept, not copied
++void ImGui_SetPromptFont(const void* data, int size, const ImWchar* ranges);
++// every font let go of before the next frame: the window has another size
++void ImGui_ForgetFonts();
++#endif
+ #endif
+ void ImGui_UpdateWindowInformation(bool mainWindow);
+\ No newline at end of file
+diff --git a/src/imgui/imgui_impl_vulkan.cpp b/src/imgui/imgui_impl_vulkan.cpp
+index bdc242dfe01929eae71491786e8c8bfe34c77cfb..acd97a273ec55100b557a69767ba56a6491078c9 100644
+--- a/src/imgui/imgui_impl_vulkan.cpp
++++ b/src/imgui/imgui_impl_vulkan.cpp
+@@ -246,7 +246,7 @@ static void check_vk_result(VkResult err)
+ static void CreateOrResizeBuffer(VkBuffer& buffer, VkDeviceMemory& buffer_memory, VkDeviceSize& p_buffer_size, size_t new_size, VkBufferUsageFlagBits usage)
+ {
+ 	ImGui_ImplVulkan_InitInfo* v = &g_VulkanInitInfo;
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	// PS5CEMU-HAR also draws its 3DS menu with this, in Azahar's command buffers while Azahar's
+ 	// other threads use the queue: a first buffer waits for nothing, and buffers start big enough
+ 	// that a menu never grows them
+@@ -925,7 +925,7 @@ void ImGui_ImplVulkan_Shutdown()
+     ImGui_ImplVulkan_DestroyDeviceObjects();
+ }
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ void ImGui_ImplVulkan_ForgetDeviceObjects()
+ {
+     g_RenderPass = VK_NULL_HANDLE;
+@@ -940,6 +940,25 @@ void ImGui_ImplVulkan_ForgetDeviceObjects()
+     g_UploadBuffer = VK_NULL_HANDLE;
+     g_MainWindowRenderBuffers = {};
+     ImGui::GetIO().Fonts->TexID = nullptr; // its descriptor set went with the device's pool
++#if defined(CEMU_PLAYTENDEUX)
++    extern void ImGui_ImplVulkan_ForgetPictures();
++    ImGui_ImplVulkan_ForgetPictures();
++#endif
++}
++#endif
++
++#if defined(CEMU_PLAYTENDEUX)
++static std::set<ImTextureID> g_Pictures; // those made and not let go of yet
++
++// The device waited for, then all that was made on it let go of: for a menu that starts over at another size
++void ImGui_ImplVulkan_LetGo()
++{
++    vkDeviceWaitIdle(g_VulkanInitInfo.Device);
++    while (!g_Pictures.empty())
++        ImGui_ImplVulkan_DeleteTexture(*g_Pictures.begin());
++    ImGui_ImplVulkan_DestroyDeviceObjects();
++    vkDestroyDescriptorPool(g_VulkanInitInfo.Device, g_VulkanInitInfo.DescriptorPool, nullptr);
++    ImGui_ImplVulkan_ForgetDeviceObjects();
+ }
+ #endif
+ 
+@@ -1487,6 +1506,9 @@ ImTextureID ImGui_ImplVulkan_GenerateTexture(VkCommandBuffer commandBuffer, cons
+             vkCmdPipelineBarrier(commandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, NULL, 0, NULL, 1, use_barrier);
+         }
+ 
++#if defined(CEMU_PLAYTENDEUX)
++        g_Pictures.insert((ImTextureID)texture);
++#endif
+         return (ImTextureID)texture;
+     }
+     catch (const std::exception & ex)
+@@ -1496,8 +1518,18 @@ ImTextureID ImGui_ImplVulkan_GenerateTexture(VkCommandBuffer commandBuffer, cons
+     }
+ }
+ 
++#if defined(CEMU_PLAYTENDEUX)
++void ImGui_ImplVulkan_ForgetPictures()
++{
++    g_Pictures.clear();
++}
++#endif
++
+ void ImGui_ImplVulkan_DeleteTexture(ImTextureID id)
+ {
++#if defined(CEMU_PLAYTENDEUX)
++    g_Pictures.erase(id);
++#endif
+     auto textureInfo = (ImGuiTexture*)id;
+ 
+     vkFreeDescriptorSets(g_VulkanInitInfo.Device, g_VulkanInitInfo.DescriptorPool, 1, &textureInfo->descriptor_set);
+diff --git a/src/imgui/imgui_impl_vulkan.h b/src/imgui/imgui_impl_vulkan.h
+index c1ebaf8176c6257ed58de41e375a848f7848e775..ecda469527ebda7a6b49de89d4bbd258fa44ceeb 100644
+--- a/src/imgui/imgui_impl_vulkan.h
++++ b/src/imgui/imgui_impl_vulkan.h
+@@ -46,12 +46,15 @@ struct ImGui_ImplVulkan_InitInfo
+ // Called by user code
+ IMGUI_IMPL_API bool     ImGui_ImplVulkan_Init(ImGui_ImplVulkan_InitInfo* info, VkRenderPass render_pass);
+ IMGUI_IMPL_API void     ImGui_ImplVulkan_Shutdown();
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ // The device the backend's objects were made on is gone: forget them, destroying nothing, so that
+ // ImGui_ImplVulkan_Init can start over on a new device (PS5CEMU-HAR's 3DS menu, after Azahar
+ // remakes its renderer for a save state).
+ IMGUI_IMPL_API void     ImGui_ImplVulkan_ForgetDeviceObjects();
+ #endif
++#if defined(CEMU_PLAYTENDEUX)
++IMGUI_IMPL_API void     ImGui_ImplVulkan_LetGo(); // all of it, the pictures and the descriptor pool it was given too
++#endif
+ IMGUI_IMPL_API void     ImGui_ImplVulkan_NewFrame(VkCommandBuffer command_buffer, VkFramebuffer framebuffer, VkExtent2D extent);
+ IMGUI_IMPL_API void     ImGui_ImplVulkan_RenderDrawData(ImDrawData* draw_data, VkCommandBuffer command_buffer);
+ IMGUI_IMPL_API bool     ImGui_ImplVulkan_CreateFontsTexture(VkCommandBuffer command_buffer);
+diff --git a/src/input/CMakeLists.txt b/src/input/CMakeLists.txt
+index b76e0e9a83f6da2aeb39e1fbdfca38c4e876d775..03110bc2e8e57cc5d95a01a278cb603532553919 100644
+--- a/src/input/CMakeLists.txt
++++ b/src/input/CMakeLists.txt
+@@ -46,7 +46,7 @@ if (ENABLE_LIBUSB)
+ 	)
+ endif()
+ 
+-if(WIN32)
++if(WIN32 AND NOT CEMU_PLAYTENDEUX)
+ 	# XInput
+ 	target_sources(CemuInput PRIVATE
+ 		api/XInput/XInputControllerProvider.cpp
+@@ -88,6 +88,13 @@ if (SUPPORTS_WIIMOTE)
+ endif ()
+ 
+ 
++if(CEMU_PLAYTENDEUX)
++	# the controllers as the app reads them, whatever they are (PS5PadController, in the app's library), and
++	# real Wii Remotes through the app's SDL
++	target_include_directories(CemuInput PUBLIC "${CEMU_PS5_PORT_DIR}/cemu")
++	target_include_directories(CemuInput PRIVATE "${CEMU_PS5_PORT_DIR}/../.deps/SDL3/include")
++endif()
++
+ if(CEMU_PS5)
+ 	target_sources(CemuInput PRIVATE
+ 		"${CEMU_PS5_PORT_DIR}/cemu/PS5PadController.cpp"
+diff --git a/src/input/ControllerFactory.cpp b/src/input/ControllerFactory.cpp
+index 30bff4e8522f20982e2148723a2796566dacfbd8..dd842df3e754063b7e3638729924aa6bb4573c93 100644
+--- a/src/input/ControllerFactory.cpp
++++ b/src/input/ControllerFactory.cpp
+@@ -9,7 +9,7 @@
+ #include "input/api/DSU/DSUController.h"
+ #include "input/api/GameCube/GameCubeController.h"
+ 
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ #include "input/api/XInput/XInputController.h"
+ #include "input/api/DirectInput/DirectInputController.h"
+ #endif
+@@ -22,7 +22,7 @@
+ #include "input/api/SDL/SDLController.h"
+ #endif
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ #include "PS5PadController.h" // ps5cemu/port/cemu
+ #endif
+ 
+@@ -105,14 +105,14 @@ ControllerPtr ControllerFactory::CreateController(InputAPI::Type api, std::strin
+ #if HAS_WIIMOTE
+ 	case InputAPI::Wiimote:
+ 		{
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 			InputManager::instance().ps5_start_wiimotes();
+ #endif
+ 			const auto index = ConvertString<uint32>(uuid);
+ 			return std::make_shared<NativeWiimoteController>(index);
+ 		}
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	case InputAPI::PS5Pad:
+ 		return std::make_shared<PS5PadController>(uuid, display_name);
+ #endif
+@@ -187,7 +187,7 @@ ControllerProviderPtr ControllerFactory::CreateControllerProvider(InputAPI::Type
+ 	case InputAPI::Wiimote:
+ 		return std::make_shared<WiimoteControllerProvider>();
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	case InputAPI::PS5Pad:
+ 		return std::make_shared<PS5PadControllerProvider>();
+ #endif
+diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
+index d8de53a9a5a41767525bb2c642fe5170a81f7b4c..618e612d3fa0a3fa079a8cc2d20cda89248fea6e 100644
+--- a/src/input/InputManager.cpp
++++ b/src/input/InputManager.cpp
+@@ -25,10 +25,10 @@ InputManager::InputManager()
+ 		}
+ 	}
+ 	*/
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	create_provider<PS5PadControllerProvider>();
+ #endif
+-#if HAS_KEYBOARD && !defined(CEMU_PS5)
++#if HAS_KEYBOARD && !defined(CEMU_PS5) && !defined(CEMU_PLAYTENDEUX)
+ 	create_provider<KeyboardControllerProvider>();
+ #endif
+ #ifdef HAS_SDL
+@@ -40,13 +40,13 @@ InputManager::InputManager()
+ #if HAS_DIRECTINPUT
+ 	create_provider<DirectInputControllerProvider>();
+ #endif
+-#if HAS_DSU && !defined(CEMU_PS5)
++#if HAS_DSU && !defined(CEMU_PS5) && !defined(CEMU_PLAYTENDEUX)
+ 	create_provider<DSUControllerProvider>();
+ #endif
+ #if defined(HAS_GAMECUBE) && HAS_GAMECUBE && defined(HAS_LIBUSB)
+ 	create_provider<GameCubeControllerProvider>();
+ #endif
+-#if HAS_WIIMOTE && !defined(CEMU_PS5)
++#if HAS_WIIMOTE && !defined(CEMU_PS5) && !defined(CEMU_PLAYTENDEUX)
+ 	create_provider<WiimoteControllerProvider>();
+ #endif
+ 
+@@ -750,7 +750,7 @@ ControllerProviderPtr InputManager::get_api_provider(InputAPI::Type api) const
+ 	return {};
+ }
+ 
+-#if defined(CEMU_PS5) && HAS_WIIMOTE
++#if (defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)) && HAS_WIIMOTE
+ void InputManager::ps5_start_wiimotes()
+ {
+ 	static std::mutex s_mutex;
+diff --git a/src/input/InputManager.h b/src/input/InputManager.h
+index f81476a22fc0dd652e241bcc9a77f48a92c355e3..a1b2a2f27e1beb8ca49bf03ccb0e48dc6e2ee3c0 100644
+--- a/src/input/InputManager.h
++++ b/src/input/InputManager.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#if BOOST_OS_WINDOWS
++#if BOOST_OS_WINDOWS && !defined(CEMU_PLAYTENDEUX)
+ #include "input/api/DirectInput/DirectInputControllerProvider.h"
+ #include "input/api/XInput/XInputControllerProvider.h"
+ #endif
+@@ -13,7 +13,7 @@
+ #include "input/api/SDL/SDLControllerProvider.h"
+ #endif
+ 
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ #include "PS5PadControllerProvider.h" // ps5cemu/port/cemu: the DualSense
+ #else
+ #include "input/api/Keyboard/KeyboardControllerProvider.h"
+@@ -64,7 +64,7 @@ public:
+ 	std::pair<size_t, size_t> get_controller_count() const;
+ 
+ 	bool is_api_available(InputAPI::Type api) const { return !m_api_available[api].empty(); }
+-#if defined(CEMU_PS5) && defined(SUPPORTS_WIIMOTE)
++#if (defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)) && defined(SUPPORTS_WIIMOTE)
+ 	// Real Wii Remotes' provider, made the first time a player has one (a profile names one, or the
+ 	// port's settings choose one): its threads and its look for a DolphinBar every two seconds run
+ 	// only then, not in every game.
+diff --git a/src/input/emulated/ProController.cpp b/src/input/emulated/ProController.cpp
+index fad54c712871f1ba8bf6fec723adc1716d1f05ed..efca1d074518b0837a680826020e23f35c9b4957 100644
+--- a/src/input/emulated/ProController.cpp
++++ b/src/input/emulated/ProController.cpp
+@@ -223,7 +223,7 @@ bool ProController::set_default_mapping(const std::shared_ptr<ControllerBase>& c
+ 		break;
+ 	}
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	case InputAPI::PS5Pad:
+ 	{
+ 		// the DualSense numbers its buttons as SDL numbers a gamepad's (ps5cemu/port/cemu/PS5PadController.h)
+diff --git a/src/input/emulated/VPADController.cpp b/src/input/emulated/VPADController.cpp
+index 1d7de209c5bae63d2b09bffe5cd9494c23339a3e..a2db382f934e2469ec1874934bc3b99794292658 100644
+--- a/src/input/emulated/VPADController.cpp
++++ b/src/input/emulated/VPADController.cpp
+@@ -638,7 +638,7 @@ bool VPADController::set_default_mapping(const std::shared_ptr<ControllerBase>&
+ 		break;
+ 	}
+ #endif
+-#if defined(CEMU_PS5)
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
+ 	case InputAPI::PS5Pad:
+ 	{
+ 		// the DualSense numbers its buttons as SDL numbers a gamepad's (ps5cemu/port/cemu/PS5PadController.h)
