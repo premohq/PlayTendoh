@@ -191,6 +191,10 @@ New in 4.0.0: a side of its own, in melonDS's green, to the right of the 3DS.
 
 - melonDS 1.1's core, with its ARM recompiler in the executable memory the PS5 gives (its
   interpreter otherwise) and its software renderer on a thread of its own.
+- **Internal resolution** (**Settings > Graphics**, for the side or a game, or the in-game menu's Graphics): 3D
+  scenes at 1x to 4x the DS's 256 x 192, on both screens. 1x, the default, is melonDS's own renderer; above it
+  Playtendeux draws the 3D itself, on the PS5's processor. Sprites and flat pictures stay as the DS has them.
+  If a game slows down, go down a step.
 - The two screens at 4K, with a **Sharp**, **Smooth**, **Square pixels** or **LCD** filter, in the same layouts
   and borders as the 3DS side's, set apart from them (**Settings > Screens**).
 - **Screen rotation** (**Settings > Screens** or the in-game menu's Screens and border): upright, 90°
@@ -658,6 +662,9 @@ describes the rest (presets, patches, shaders).
 - **The game crashes:** the mod may be for another version of the game (update it in **Updates and
   DLC**, or use the mod's version for yours), need the DLC, or clash with another mod or with a
   community pack that changes the same files: turn the others off and try again.
+- **Breath of the Wild closes in a Champions' Ballad shrine:** Cemu's own wiki has the same crash on a PC, in
+  the shrine at Death Mountain: turn off every graphic pack but FPS++, finish the shrine, then turn them on
+  again.
 - **Large mods** (whole overhauls of several GB) need the room on the PS5's storage: the copy says so
   when it runs out.
 
@@ -696,8 +703,8 @@ With the data on the app's drive, these folders are in the `azahar` folder besid
 - **Graphic packs (Wii U):** the Cemu community graphic packs come from GitHub
   (`cemu-project/cemu_graphic_packs`), not with the app: the first time the Wii U side starts without
   any, they are downloaded in the background into `graphicPacks/downloadedGraphicPacks` (packs you
-  copied there yourself count, and are not replaced). **Settings > Online > Community graphic packs**
-  fetches a newer release.
+  copied there yourself count, and are not replaced). If that never finished, a game's Graphic packs page
+  says so, and Cross downloads them. **Settings > Online > Community graphic packs** fetches a newer release.
 - **Going back:** an update keeps the version it replaces in `/data/playtendeux/launcher/previous-version`, until
   the next update. **Settings > Online > Go back to** (held) puts it back and starts it, and the newer
   release is not offered at start again.

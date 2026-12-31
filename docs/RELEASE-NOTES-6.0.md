@@ -116,6 +116,7 @@ New sides, each with its own settings, saves and in-game menu:
 - Frame generation leaves the second screen, the menus and the notifications as they are (#94).
 - **Output resolution** (Settings > Graphics): send the TV 4K, 1440p or 1080p, for every game or one (#133).
 - 120 Hz output is kept while the display settles into it, on the Wii U and the 3DS (#103).
+- A game's Graphic packs page says when the community packs were never downloaded, and downloads them.
 - Each game builds its shaders again the first time it starts after this update.
 
 ## Switch
@@ -143,12 +144,17 @@ New sides, each with its own settings, saves and in-game menu:
 
 ## DS and 3DS
 
+- **The DS's 3D games drawn sharper:** Internal resolution, 1x to 4x, for the side or a game, or while you play
+  (Settings > Graphics, #100).
+- A cause of The Legend of Zelda: A Link Between Worlds closing after a while is fixed (#119).
 - The right stick can be the stylus, for games that aim by touch (Settings > Screens).
 - The DS's RetroAchievements find the game's set again (#107).
 - **DSi games** from a cartridge play, with the BIOS, firmware and NAND from your own DSi.
 
 ## Under the hood
 
+- After the console has been in rest mode, the next game starts from a fresh Playtendeux: some players could start
+  no game until they closed the app.
 - The app's image is back under 400 MiB; a larger image restarted the console as the app started, and the
   build now refuses one.
 - Danish, and every new string in every language.
