@@ -448,10 +448,14 @@ namespace ps5shell
 
 	void Shell::PollPacks()
 	{
-		if (ps5packs::GetStatus().state == ps5packs::Status::State::Done && !m_packsReloaded && m_status.coreReady && IsWiiU())
+		if (ps5packs::GetStatus().state != ps5packs::Status::State::Done)
+			m_packsReloaded = false; // a newer download later in the session is taken too
+		else if (!m_packsReloaded && m_status.coreReady && IsWiiU())
 		{
 			m_packsReloaded = true;
 			ps5emu::ReloadGraphicPacks();
+			if (m_screen == ScreenId::Packs)
+				RefreshPacks(); // the page open over it: its list was the packs before
 		}
 	}
 

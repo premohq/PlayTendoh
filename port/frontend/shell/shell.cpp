@@ -2388,6 +2388,9 @@ namespace ps5shell
 				return hints;
 			}
 		case ScreenId::Packs:
+			if (!SelectedPack()) // none to turn on: Cross downloads the community's when there are none at all
+				return ps5packs::Missing() ? std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::Circle, Tr("Back")}} :
+											 std::vector<Hint>{{Icon::Circle, Tr("Back")}};
 			return m_presetsFocus ?
 				std::vector<Hint>{{Icon::Cross, Tr("Choose")}, {Icon::LeftRight, Tr("Change")}, {Icon::Circle, Tr("Back to the packs")}} :
 				std::vector<Hint>{{Icon::Cross, Tr("On / off")}, {Icon::LeftRight, Tr("Presets")}, {Icon::Circle, Tr("Back")}};
