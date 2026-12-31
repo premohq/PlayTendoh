@@ -112,6 +112,13 @@ def prepare(source, kind, project):
             replace(main, 'if (exit == porpoise::core::Exit::Home)', 'if (ecam_bridge::request.valid && exit == porpoise::core::Exit::Failed) leave(2);\n        if (exit == porpoise::core::Exit::Home)')
             replace(main, '    g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);',
                     '    if (ecam_bridge::request.valid && !ecam_bridge::request.library && !forwarded_game) leave(2);\n    g_app.init(&g_gfx, &g_library, &g_settings, g_settings_path, g_options_path, g_saves_path);')
+        # The app's word on the game it started, by the name the app writes it (port/retro/porpoise_settings.cpp,
+        # WriteSession): a Porpoise X from before Playtendeux's name opens it by the old one, in two places.
+        text = main.read_text()
+        if '/playtendoh-session.txt' in text:
+            main.write_text(text.replace('/playtendoh-session.txt', '/playtendeux-session.txt'))
+        elif '/playtendeux-session.txt' not in text:
+            raise ValueError(f'{main}: the session file is not opened by a name the app knows')
         replace(folder / 'porpoise_paths.hpp', '#define PORPOISE_APP "/app0"', '#define PORPOISE_APP "/app0/retro/porpoise"')
         # A debug build (PLAYTENDEUX_DEBUG, given to Porpoise's build): PS5_DevLoop's grab of the frame shown,
         # at Porpoise's one present, where its in-game menu is drawn over the game in the same pass.

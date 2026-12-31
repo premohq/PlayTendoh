@@ -7,7 +7,7 @@
 #
 # PREVIEW_FIRST=1 starts it as on a first start, PREVIEW_CONSOLE=1 with a console's drives and /data to find
 # games in (tools/launcher-preview/make-console.py), PREVIEW_REMOTE=1 with the remote touch screen on,
-# PREVIEW_UPDATE=1 with a newer release found, PREVIEW_NO_DATA=1 with /data out of reach,
+# PREVIEW_UPDATE=1 with a newer release found, PREVIEW_NO_DATA=1 with /data out of reach, PREVIEW_NO_PACKS=1 with no graphic packs downloaded,
 # PREVIEW_LAYOUT=1 in Orbit (2 in Console, PREVIEW_MORE_GAMES=1 with more games on every side: more than a page of Wii U games, a row of Switch games), PREVIEW_PRERELEASE=C as pre-release C (its watermark), PREVIEW_BOXART3D=1 with 3D box art, PREVIEW_NO_BADGES=1 with How games run off, PREVIEW_FOLDERS=1 with the one folder offered, PREVIEW_FESTIVE=1 in Christmas mode (off without it, whatever the day), PREVIEW_LAUNCH_ERROR=1 after a game that did not start; PREVIEW_LANGUAGE=de (a code of app/lang.cpp's, or
 # qps, tools/lang.py pseudo's longer text) in that language, PREVIEW_SYSTEM_LANGUAGE=4 with the PS5 set to
 # its language number.

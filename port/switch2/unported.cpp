@@ -89,6 +89,7 @@ namespace ps5packs
 	std::string InstalledVersion() { return {}; }
 	bool Newer(const std::string&, const std::string&) { return false; }
 	void Start() {}
+	bool Missing() { return false; }
 	Status GetStatus() { return {}; }
 	void Stop() {}
 }

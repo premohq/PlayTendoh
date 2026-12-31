@@ -68,6 +68,7 @@ namespace ps5shell
 		constexpr const char* kOverlayCorners[] = {TrMark("Top left"), TrMark("Top right"), TrMark("Bottom left"), TrMark("Bottom right")};
 		constexpr const char* kResolutions[] = {"1x (400 × 240)", "2x (800 × 480)", "3x (1200 × 720)", "4x (1600 × 960)", "5x (2000 × 1200)",
 			"6x (2400 × 1440)", "7x (2800 × 1680)", "8x (3200 × 1920)", "9x (3600 × 2160)", "10x (4000 × 2400)"};
+		constexpr const char* kDsResolutions[] = {"1x (256 × 192)", "2x (512 × 384)", "3x (768 × 576)", "4x (1024 × 768)"};
 		// tr: the 3DS's screen layouts
 		constexpr const char* kLayouts[] = {TrMark("Top above bottom"), TrMark("Top screen only"), TrMark("Large top screen"), TrMark("Side by side")};
 		// tr: texture filters: None, then the filters' own names
@@ -451,10 +452,14 @@ namespace ps5shell
 
 	void Shell::PollPacks()
 	{
-		if (ps5packs::GetStatus().state == ps5packs::Status::State::Done && !m_packsReloaded && m_status.coreReady && IsWiiU())
+		if (ps5packs::GetStatus().state != ps5packs::Status::State::Done)
+			m_packsReloaded = false; // a newer download later in the session is taken too
+		else if (!m_packsReloaded && m_status.coreReady && IsWiiU())
 		{
 			m_packsReloaded = true;
 			ps5emu::ReloadGraphicPacks();
+			if (m_screen == ScreenId::Packs)
+				RefreshPacks(); // the page open over it: its list was the packs before
 		}
 	}
 
@@ -964,6 +969,10 @@ namespace ps5shell
 		}
 		else if (page == "graphics")
 		{
+			own(choice("dsresolution", Tr("Internal resolution"), Options(kDsResolutions), hand.dsResolution - 1, Tr("Higher is sharper but needs more power."),
+					Tr("How large 3D scenes are drawn before scaling to the TV. Higher is sharper but needs more power, and some games slow down more."),
+					Kind::Stepper),
+				"dsResolution");
 			std::vector<std::string> filters;
 			for (const int filter : ps5ingame3ds::kDsScreenFilters)
 				filters.push_back(Tr(ps5ingame3ds::kScreenFilters[filter]));
@@ -2824,6 +2833,8 @@ namespace ps5shell
 		else if (id == "dstouchscale") hand.dsTouchScale = std::clamp(index + 50, 50, 150);
 		else if (id == "dsmic")
 			hand.dsMicSource = std::clamp(index, 0, 2);
+		else if (id == "dsresolution")
+			hand.dsResolution = std::clamp(index + 1, 1, 4);
 		else if (id == "dsfilter")
 			hand.dsFilter = ps5ingame3ds::kDsScreenFilters[std::clamp(index, 0, (int)std::size(ps5ingame3ds::kDsScreenFilters) - 1)];
 		else if (id == "retro-filter")

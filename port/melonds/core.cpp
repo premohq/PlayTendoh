@@ -9,7 +9,8 @@
 //    player's own DSi's BIOS, firmware and NAND from the same folder (kDsiFiles), as melonDS's own
 //    frontend makes one;
 //  - the CPUs on melonDS's JIT, its code in the console's executable direct memory (patches/melonds),
-//    or on its interpreter where there is none; the 3D on its software renderer, on a thread of its own;
+//    or on its interpreter where there is none; the 3D on its software renderer, on a thread of its own,
+//    or larger than the DS draws it on the app's (render3d.h);
 //  - the emulation, and the screens on VideoOut (screens.h), on a thread of their own: a DS frame for
 //    each frame shown, VideoOut's flips pacing it; the game's loop on the main thread reads the
 //    DualSense (input.cpp) and the port's shortcuts (ps5/pad.h), and applies what the in-game menu
@@ -20,6 +21,7 @@
 #include "archive.h"
 #include "../app/paths.h"
 #include "library.h"
+#include "render3d.h"
 #include "screens.h"
 #include "slot2.h"
 #include "microphone.h"
@@ -119,6 +121,7 @@ namespace ps5melonds
 			int filter = 0;
 			int speedLimit = 100; // percent of the DS's; 0: none
 			bool lidClosed = false;
+			int resolution = 1; // the 3D's, times the DS's
 		};
 		std::mutex s_viewMutex;
 		View s_view;
@@ -586,7 +589,7 @@ namespace ps5melonds
 			ps5ingame3ds::Settings menu;
 			menu.layout = s_settings.layout;
 			menu.swapScreens = view.swapped;
-			menu.resolution = s_settings.resolution;
+			menu.resolution = s_settings.dsResolution;
 			menu.textureFilter = s_settings.textureFilter;
 			menu.volume = s_settings.volume;
 			menu.performance = s_settings.performance;
@@ -646,6 +649,7 @@ namespace ps5melonds
 			s_settings.performance = menu.performance;
 			s_settings.deadzone = menu.deadzone;
 			s_settings.dsFilter = menu.screenFilter;
+			s_settings.dsResolution = std::clamp(menu.resolution, 1, kScaleMax);
 			s_settings.dsRotation = screens::QuarterTurns(menu.rotation);
 			input::SetRotation(s_settings.dsRotation);
 			s_settings.screenGap = menu.screenGap;
@@ -671,6 +675,7 @@ namespace ps5melonds
 				s_view.rotation = s_settings.dsRotation;
 				s_view.gap = menu.screenGap;
 				s_view.filter = menu.screenFilter;
+				s_view.resolution = s_settings.dsResolution;
 				s_view.lidClosed = menu.lidClosed;
 				if (menu.speedLimit != s_view.speedLimit)
 					ps5log::Line("[ds] speed limit {}", menu.speedLimit ? fmt::format("{}%", menu.speedLimit) : "none");
@@ -696,6 +701,49 @@ namespace ps5melonds
 
 		// -- the emulation ---------------------------------------------------------------------------
 
+		// The 3D's renderer: the app's own above 1x, melonDS's at 1x (null)
+		ScaledRenderer* s_scaled = nullptr;
+
+		std::unique_ptr<melonDS::Renderer3D> MakeRenderer(int resolution)
+		{
+			s_scaled = nullptr;
+			if (resolution <= 1)
+				return std::make_unique<melonDS::SoftRenderer>();
+			// beside the emulation's thread, the sound's and the menu's
+			const int cpus = (int)std::thread::hardware_concurrency();
+			auto scaled = std::make_unique<ScaledRenderer>(std::min(resolution, kScaleMax), cpus > 0 ? std::clamp(cpus / 2 - 1, 1, 5) : 4);
+			s_scaled = scaled.get();
+			return scaled;
+		}
+
+		// Another resolution, between two frames
+		void SetResolution(melonDS::NDS& nds, int resolution)
+		{
+			nds.GPU.SetRenderer3D(MakeRenderer(resolution));
+			if (s_scaled)
+				s_scaled->Reload(nds.GPU);
+			else
+			{
+				// a scene standing still, as behind a game's own menu, is not drawn again by itself: into the
+				// new renderer's empty buffers it is
+				nds.GPU.GPU3D.RenderFrameIdentical = false;
+				nds.GetRenderer3D().RenderFrame(nds.GPU);
+				static_cast<melonDS::SoftRenderer&>(nds.GetRenderer3D()).SetThreaded(true, nds.GPU);
+			}
+			ps5log::Line("[ds] 3D at {}x", resolution);
+		}
+
+		// A save state made of the game or loaded into it; the 3D under way is drawn again from a loaded one
+		bool DoState(melonDS::NDS& nds, melonDS::Savestate& state)
+		{
+			if (s_scaled)
+				s_scaled->Settle();
+			const bool done = nds.DoSavestate(&state) && !state.Error;
+			if (done && s_scaled && !state.Saving)
+				s_scaled->Reload(nds.GPU);
+			return done;
+		}
+
 		// A save state saved or loaded, between two frames, and what came of it in the menu
 		void MakeState(melonDS::NDS& nds, int request)
 		{
@@ -708,7 +756,7 @@ namespace ps5melonds
 				// back to the game as the last load found it
 				if (s_undo)
 					s_undo->Rewind(false);
-				if (s_undo && nds.DoSavestate(s_undo.get()) && !s_undo->Error)
+				if (s_undo && DoState(nds, *s_undo))
 				{
 					// tr: how undoing the last load went
 					message = ps5lang::Tr("Load undone");
@@ -724,10 +772,12 @@ namespace ps5melonds
 			{
 				melonDS::Savestate state;
 				if (!state.Error)
-					nds.DoSavestate(&state);
+					DoState(nds, state);
 				// the top screen, for Orbit's background (app/shots.h)
+				const unsigned scale = s_scaled ? s_scaled->Scale() : 1;
 				if (!state.Error)
-					ps5shots::SaveStatePicture(path, (const uint32_t*)nds.GPU.Framebuffer[nds.GPU.FrontBuffer][0].get(), 256, 192, 256);
+					ps5shots::SaveStatePicture(path, s_scaled ? s_scaled->Screen(0) : (const uint32_t*)nds.GPU.Framebuffer[nds.GPU.FrontBuffer][0].get(),
+						256 * scale, 192 * scale, 256 * scale);
 				// what came of it, in the 3DS side's words (azahar/core.cpp, ReportState)
 				message = !state.Error && WriteFile(path, (const u8*)state.Buffer(), state.Length()) ? ps5lang::TrF("Saved slot {0}", slot) :
 																										   std::string(ps5lang::Tr("It did not work"));
@@ -739,12 +789,12 @@ namespace ps5melonds
 				auto backup = std::make_unique<melonDS::Savestate>(melonDS::Savestate::DEFAULT_SIZE);
 				if (data.empty())
 					message = ps5lang::Tr("It did not work");
-				else if (backup->Error || !nds.DoSavestate(backup.get()) || backup->Error)
+				else if (backup->Error || !DoState(nds, *backup))
 					message = ps5lang::Tr("It did not work");
 				else
 				{
 					melonDS::Savestate state(data.data(), (u32)data.size(), false);
-					if (!state.Error && nds.DoSavestate(&state) && !state.Error)
+					if (!state.Error && DoState(nds, state))
 					{
 						message = slot == kResumeSlot ? std::string(ps5lang::Tr("Back where you left off")) : ps5lang::TrF("Loaded slot {0}", slot);
 						ps5cheevos::Reset(); // the set's conditions start again from the state's memory
@@ -758,7 +808,7 @@ namespace ps5melonds
 					else
 					{
 						backup->Rewind(false);
-						nds.DoSavestate(backup.get());
+						DoState(nds, *backup);
 						message = ps5lang::Tr("Made by another version");
 					}
 				}
@@ -809,7 +859,7 @@ namespace ps5melonds
 			if (s_rewindScratch.empty())
 				s_rewindScratch.resize(melonDS::Savestate::DEFAULT_SIZE);
 			melonDS::Savestate state(s_rewindScratch.data(), (u32)s_rewindScratch.size(), true);
-			if (state.Error || !nds.DoSavestate(&state) || state.Error)
+			if (state.Error || !DoState(nds, state))
 				return;
 			std::vector<u8> snapshot;
 			if (s_rewind.size() >= kRewindStates)
@@ -828,7 +878,7 @@ namespace ps5melonds
 				return false;
 			std::vector<u8>& snapshot = s_rewind.back();
 			melonDS::Savestate state(snapshot.data(), (u32)snapshot.size(), false);
-			const bool loaded = !state.Error && nds.DoSavestate(&state) && !state.Error;
+			const bool loaded = !state.Error && DoState(nds, state);
 			s_rewind.pop_back();
 			if (!loaded)
 			{
@@ -839,13 +889,14 @@ namespace ps5melonds
 		}
 
 		// The remote touch screen's picture (port/stream): the DS's touch screen, as melonDS drew it, in
-		// RGB rows. A copy on the CPU: the DS's screens are not on the GPU until they are shown.
-		void SendTouchScreen(const uint32_t* pixels)
+		// RGB rows. A copy on the CPU: the DS's screens are not on the GPU until they are shown. At the DS's
+		// size, whatever it was drawn at (scale times that).
+		void SendTouchScreen(const uint32_t* pixels, int scale)
 		{
 			static std::vector<uint8_t> rgb(256 * 192 * 3);
 			for (int i = 0; i < 256 * 192; i++)
 			{
-				const uint32_t pixel = pixels[i]; // blue, green, red, unused: 0x--RRGGBB
+				const uint32_t pixel = pixels[(size_t)(i / 256 * scale) * 256 * scale + i % 256 * scale]; // blue, green, red, unused: 0x--RRGGBB
 				rgb[i * 3] = (uint8_t)(pixel >> 16);
 				rgb[i * 3 + 1] = (uint8_t)(pixel >> 8);
 				rgb[i * 3 + 2] = (uint8_t)pixel;
@@ -897,6 +948,8 @@ namespace ps5melonds
 				frame.cursor = input::Cursor(frame.cursorX, frame.cursorY) && !held && (!frame.cursorOnTop || input::HiddenTouch());
 				if (!held)
 				{
+					if (view.resolution != (s_scaled ? s_scaled->Scale() : 1))
+						SetResolution(nds, view.resolution);
 					// rewind, held (#54): no sound while it is; let go, the game goes on from there, the
 					// achievements' conditions with it
 					const bool rewind = input::Rewinding() && input::RewindBound();
@@ -974,10 +1027,11 @@ namespace ps5melonds
 						}
 						sound::Pace(nds, refresh, speed);
 					}
-					frame.top = nds.GPU.Framebuffer[nds.GPU.FrontBuffer][0].get();
-					frame.bottom = nds.GPU.Framebuffer[nds.GPU.FrontBuffer][1].get();
+					frame.scale = s_scaled ? s_scaled->Scale() : 1;
+					frame.top = s_scaled ? s_scaled->Screen(0) : nds.GPU.Framebuffer[nds.GPU.FrontBuffer][0].get();
+					frame.bottom = s_scaled ? s_scaled->Screen(1) : nds.GPU.Framebuffer[nds.GPU.FrontBuffer][1].get();
 					if (ps5stream::WantFrame())
-						SendTouchScreen(frame.bottom);
+						SendTouchScreen(frame.bottom, frame.scale);
 					// VideoOut's flips pace the frames; should they not, a frame is not shown more than
 					// 2 ms before it is due
 					const uint64_t now = platform::Microseconds();
@@ -1193,9 +1247,10 @@ namespace ps5melonds
 		else
 			args.JIT = std::nullopt;
 		args.OutputSampleRate = 48000.0;
-		args.Renderer3D = std::make_unique<melonDS::SoftRenderer>();
-		ps5log::Line("[ds] {}{} and {}; the CPUs on {}", dsi ? "a DSi, with the DSi's own BIOS and NAND; " : "",
-			ownBios ? "the DS's own BIOS" : "melonDS's BIOS (FreeBIOS)", firmwareAbout,
+		const int resolution = std::clamp(settings.dsResolution, 1, kScaleMax);
+		args.Renderer3D = MakeRenderer(resolution);
+		ps5log::Line("[ds] {}{} and {}; 3D at {}x; the CPUs on {}", dsi ? "a DSi, with the DSi's own BIOS and NAND; " : "",
+			ownBios ? "the DS's own BIOS" : "melonDS's BIOS (FreeBIOS)", firmwareAbout, resolution,
 			s_jit ? "the JIT" : settings.dsJit ? "the interpreter (no executable memory)" : "the interpreter (dsJit off)");
 
 		const auto gameMic = fs::path(Root()) / "microphone" / (s_stem + ".wav");
@@ -1216,7 +1271,7 @@ namespace ps5melonds
 			s_captureSettings = {{"jit_active", s_jit}, {"own_bios_active", ownBios}, {"dsi", dsi},
 				{"slot2", settings.dsSlot2}, {"microphone_source", settings.dsMicSource},
 				{"touch_x", settings.dsTouchX}, {"touch_y", settings.dsTouchY}, {"touch_scale", settings.dsTouchScale},
-				{"layout", settings.layout}, {"filter", settings.dsFilter}, {"rotation", settings.dsRotation},
+				{"layout", settings.layout}, {"filter", settings.dsFilter}, {"resolution", settings.dsResolution}, {"rotation", settings.dsRotation},
 				{"volume", settings.volume}, {"language_requested", settings.language}};
 		}
 		if (dsi)
@@ -1245,7 +1300,8 @@ namespace ps5melonds
 		// straight into the game, past the DS's menu (melonDS's BIOS needs it)
 		s_bootName = game.path.filename().string();
 		s_nds->SetupDirectBoot(s_bootName);
-		static_cast<melonDS::SoftRenderer&>(s_nds->GetRenderer3D()).SetThreaded(true, s_nds->GPU);
+		if (!s_scaled)
+			static_cast<melonDS::SoftRenderer&>(s_nds->GetRenderer3D()).SetThreaded(true, s_nds->GPU);
 		// the sound's interpolation, Settings > System's (none, as melonDS has it, to cubic)
 		s_nds->SPU.SetInterpolation((melonDS::AudioInterpolation)std::clamp(settings.dsInterpolation, 0, 3));
 		if (!s_safe) // (none, and none in its menu: a safe start)
@@ -1262,6 +1318,7 @@ namespace ps5melonds
 			error = ps5lang::TrF("The Vulkan renderer did not start: {0}", error);
 			delete s_nds;
 			s_nds = nullptr;
+			s_scaled = nullptr;
 			return false;
 		}
 
@@ -1276,6 +1333,7 @@ namespace ps5melonds
 			s_view.rotation = screens::QuarterTurns(settings.dsRotation);
 			s_view.gap = settings.screenGap;
 			s_view.filter = settings.dsFilter;
+			s_view.resolution = resolution;
 		}
 		input::SetRotation(settings.dsRotation);
 		input::SetHiddenTouch(settings.hiddenTouch);
@@ -1370,7 +1428,8 @@ namespace ps5melonds
 				ps5ingame3ds::SetPerformance(fps, speed, s_jit ? "DS: melonDS, JIT" : "DS: melonDS, interpreter");
 				// every ten seconds in the boot log, so a slow game can be told from a slow PS5
 				if (polls % 2500 == 0)
-					ps5log::Line("[perfds] {:.0f} fps, speed {:.0f}%; {}; filter {}", fps, speed, s_jit ? "JIT" : "interpreter", s_settings.dsFilter);
+					ps5log::Line("[perfds] {:.0f} fps, speed {:.0f}%; {}; 3D at {}x; filter {}", fps, speed, s_jit ? "JIT" : "interpreter", s_settings.dsResolution,
+						s_settings.dsFilter);
 			}
 			FlushSave(false);
 			// RetroAchievements in the menu: what is earned, read again about once a second while it is open
@@ -1517,8 +1576,9 @@ namespace ps5melonds
 			ps5cheevos::EndGame(2000); // an unlock still on its way, a moment to go
 		sound::Stop();
 		screens::Stop();
-		delete s_nds; // its 3D renderer's thread with it
+		delete s_nds; // its 3D renderer's threads with it
 		s_nds = nullptr;
+		s_scaled = nullptr;
 		s_cheats.reset();
 		ps5log::Line("[ds] shut down in {} ms", elapsed());
 		ps5pad::SetStateShortcuts(false);

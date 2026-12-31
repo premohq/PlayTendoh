@@ -479,7 +479,8 @@ namespace ps5boxart
 
 namespace ps5packs
 {
-	std::string InstalledVersion() { return "Github987"; }
+	bool Missing() { return std::getenv("PREVIEW_NO_PACKS") != nullptr; }
+	std::string InstalledVersion() { return Missing() ? "" : "Github987"; }
 	bool Newer(const std::string&, const std::string&) { return false; }
 	void Start() {}
 	Status GetStatus() { return {}; }
@@ -686,6 +687,8 @@ namespace ps5emu
 		{
 			static std::map<uint64_t, std::vector<SamplePack>> packs;
 			auto& list = packs[titleId];
+			if (ps5packs::Missing()) // no community packs were ever downloaded
+				return list;
 			if (list.empty() && titleId == kBreathOfTheWild)
 				list = MakePacks();
 			return list;

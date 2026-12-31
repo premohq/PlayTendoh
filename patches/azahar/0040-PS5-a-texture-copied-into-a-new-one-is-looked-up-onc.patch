@@ -1,0 +1,167 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <48417750+premohq@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:01:39 -0500
+Subject: [PATCH] PS5: a texture copied into a new one is looked up once the
+ new one is made
+
+A texture whose smallest mipmap is not a multiple of 8 pixels is copied out of the surface that holds it into
+one of its own. GetTextureSurface held a reference to the first while it made the second: when the list of
+surfaces had to grow for it, what the list held moved, and the copy was recorded from what was left, a surface
+with no image. RADV then read the image that is not there, on the scheduler's thread (The Legend of Zelda: A
+Link Between Worlds closed so in Hyrule Castle). The surface is looked up once the new one is made. A texture
+whose surface cannot be made is the empty one, as it is for the other sizes.
+
+A custom texture's upload makes a surface too: ValidateSurface and GetFramebufferSurfaces look theirs up again
+after one.
+---
+ .../rasterizer_cache/rasterizer_cache.h       | 58 +++++++++++--------
+ 1 file changed, 34 insertions(+), 24 deletions(-)
+
+diff --git a/src/video_core/rasterizer_cache/rasterizer_cache.h b/src/video_core/rasterizer_cache/rasterizer_cache.h
+index d90c638..8ed5317 100644
+--- a/src/video_core/rasterizer_cache/rasterizer_cache.h
++++ b/src/video_core/rasterizer_cache/rasterizer_cache.h
+@@ -598,10 +598,15 @@ SurfaceId RasterizerCache<T>::GetTextureSurface(const Pica::Texture::TextureInfo
+         }
+         const auto [src_surface_id, rect] =
+             GetSurfaceSubRect(params, ScaleMatch::Ignore, true, initial_flags);
+-        Surface& src_surface = slot_surfaces[src_surface_id];
++        if (!src_surface_id) {
++            return NULL_SURFACE_ID;
++        }
+ 
+-        params.res_scale = src_surface.res_scale;
++        params.res_scale = slot_surfaces[src_surface_id].res_scale;
+         SurfaceId tmp_surface_id = CreateSurface(params, initial_flags);
++        // PS5: taken once the new surface is made: slot_surfaces moves what it holds when it grows, and a
++        // reference from before would be to a surface with no image left
++        Surface& src_surface = slot_surfaces[src_surface_id];
+         Surface& tmp_surface = slot_surfaces[tmp_surface_id];
+         sentenced.emplace_back(tmp_surface_id, runtime.GetResourceTick());
+ 
+@@ -769,18 +774,17 @@ FramebufferHelper<T> RasterizerCache<T>::GetFramebufferSurfaces(bool using_color
+         fb_rect = depth_rect;
+     }
+ 
+-    Surface* color_surface = color_id ? &slot_surfaces[color_id] : nullptr;
+-    Surface* depth_surface = depth_id ? &slot_surfaces[depth_id] : nullptr;
+-
+     if (color_id) {
+-        color_level = color_surface->LevelOf(color_params.addr);
+-        color_surface->flags |= SurfaceFlagBits::RenderTarget;
++        Surface& color_surface = slot_surfaces[color_id];
++        color_level = color_surface.LevelOf(color_params.addr);
++        color_surface.flags |= SurfaceFlagBits::RenderTarget;
+         ValidateSurface(color_id, boost::icl::first(color_vp_interval),
+                         boost::icl::length(color_vp_interval));
+     }
+     if (depth_id) {
+-        depth_level = depth_surface->LevelOf(depth_params.addr);
+-        depth_surface->flags |= SurfaceFlagBits::RenderTarget;
++        Surface& depth_surface = slot_surfaces[depth_id];
++        depth_level = depth_surface.LevelOf(depth_params.addr);
++        depth_surface.flags |= SurfaceFlagBits::RenderTarget;
+         ValidateSurface(depth_id, boost::icl::first(depth_vp_interval),
+                         boost::icl::length(depth_vp_interval));
+     }
+@@ -795,6 +799,9 @@ FramebufferHelper<T> RasterizerCache<T>::GetFramebufferSurfaces(bool using_color
+ 
+     auto [it, new_framebuffer] = framebuffers.try_emplace(fb_params);
+     if (new_framebuffer) {
++        // PS5: taken once both are validated: a custom texture's upload can move slot_surfaces
++        Surface* color_surface = color_id ? &slot_surfaces[color_id] : nullptr;
++        Surface* depth_surface = depth_id ? &slot_surfaces[depth_id] : nullptr;
+         it->second = slot_framebuffers.insert(runtime, fb_params, color_surface, depth_surface);
+     }
+ 
+@@ -967,23 +974,24 @@ void RasterizerCache<T>::ValidateSurface(SurfaceId surface_id, PAddr addr, u32 s
+         return;
+     }
+ 
+-    Surface& surface = slot_surfaces[surface_id];
++    // PS5: a pointer, taken again after a custom texture's upload, which can move slot_surfaces
++    Surface* surface = &slot_surfaces[surface_id];
+     const SurfaceInterval validate_interval(addr, addr + size);
+ 
+-    if (surface.type == SurfaceType::Fill) {
+-        ASSERT_MSG(surface.IsRegionValid(validate_interval),
++    if (surface->type == SurfaceType::Fill) {
++        ASSERT_MSG(surface->IsRegionValid(validate_interval),
+                    "Attempted to validate a non-valid fill surface");
+         return;
+     }
+ 
+-    SurfaceRegions validate_regions = surface.invalid_regions & validate_interval;
++    SurfaceRegions validate_regions = surface->invalid_regions & validate_interval;
+ 
+     if (validate_regions.empty()) {
+         return;
+     }
+ 
+     auto notify_validated = [&](SurfaceInterval interval) {
+-        surface.MarkValid(interval);
++        surface->MarkValid(interval);
+         validate_regions.erase(interval);
+     };
+ 
+@@ -991,48 +999,50 @@ void RasterizerCache<T>::ValidateSurface(SurfaceId surface_id, PAddr addr, u32 s
+                            "RasterizerCache::ValidateSurface (from {:#x} to {:#x})", addr,
+                            addr + size};
+ 
+-    u32 level = surface.LevelOf(addr);
+-    SurfaceInterval level_interval = surface.LevelInterval(level);
++    u32 level = surface->LevelOf(addr);
++    SurfaceInterval level_interval = surface->LevelInterval(level);
+     while (!validate_regions.empty()) {
+         // Take an invalid interval from the validation regions and clamp it
+         // to the current level interval. If the interval is empty
+         // then we have validated the entire level so move to the next.
+         const auto interval = *validate_regions.begin() & level_interval;
+         if (boost::icl::is_empty(interval)) {
+-            level_interval = surface.LevelInterval(++level);
++            level_interval = surface->LevelInterval(++level);
+             continue;
+         }
+ 
+         // Look for a valid surface to copy from.
+-        const SurfaceParams params = surface.FromInterval(interval);
++        const SurfaceParams params = surface->FromInterval(interval);
+         const SurfaceId copy_surface_id =
+             FindMatch<MatchFlags::Copy>(params, ScaleMatch::Ignore, interval);
+         if (copy_surface_id && copy_surface_id != surface_id) {
+             Surface& copy_surface = slot_surfaces[copy_surface_id];
+             const SurfaceInterval copy_interval = copy_surface.GetCopyableInterval(params);
+-            CopySurface(copy_surface, surface, copy_interval);
++            CopySurface(copy_surface, *surface, copy_interval);
+             notify_validated(copy_interval);
+             continue;
+         }
+ 
+         // Try to find surface in cache with different format
+         // that can can be reinterpreted to the requested format.
+-        if (ValidateByReinterpretation(surface, params, interval)) {
++        if (ValidateByReinterpretation(*surface, params, interval)) {
+             notify_validated(interval);
+             continue;
+         }
+ 
+         FlushRegion(params.addr, params.size);
+-        if (!use_custom_textures || !UploadCustomSurface(surface_id, interval)) {
+-            UploadSurface(surface, interval);
++        const bool custom = use_custom_textures && UploadCustomSurface(surface_id, interval);
++        surface = &slot_surfaces[surface_id];
++        if (!custom) {
++            UploadSurface(*surface, interval);
+         }
+         notify_validated(params.GetInterval());
+     }
+ 
+     // Filtered mipmaps often look really bad. We can achieve better quality by
+     // generating them from the base level.
+-    if (surface.res_scale != 1 && level != 0) {
+-        runtime.GenerateMipmaps(surface);
++    if (surface->res_scale != 1 && level != 0) {
++        runtime.GenerateMipmaps(*surface);
+     }
+ }
+ 

@@ -5,7 +5,8 @@
 # retro/porpoise. tools/build-retro.py does the build, in a worktree of .deps/Porpoise-X with the app's
 # bridge in it (tools/retro/prepare.py), with this build's RADV and Mihawk's payload SDK fork
 # (PS5_VULKAN_DIR, PS5_PAYLOAD_SDK_FORK: make radv's). A staged build at the pin is kept as it is; one
-# at another pin, and its worktree, make way for the new one.
+# at another pin, and its worktree, make way for the new one, and one from before a change to the app's own
+# part in it (prepare.py and what it copies) is built again.
 #
 #   tools/build-porpoise.sh
 
@@ -24,6 +25,8 @@ staged=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("co
 # one was staged (beside it, not in it)
 mode=${PLAYTENDEUX_DEBUG:-OFF}
 [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]] && mode+=,IN_APP
+# and with which of the app's own changes in it (the files tools/build-retro.py goes by)
+mode+=,$(cd "$PS5CEMU_ROOT" && cat tools/retro/prepare.py port/retro/runtime/ecam_bridge.h port/devloop/grab.h | sha256sum | cut -c1-16)
 if [[ -f $out/eboot.bin && $staged == "$pin" && $(cat "$out.debug" 2>/dev/null || echo OFF) == "$mode" ]]; then
     echo "==> [porpoise] $out is Porpoise X at ${pin:0:12}"
     exit 0

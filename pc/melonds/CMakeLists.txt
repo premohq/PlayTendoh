@@ -10,7 +10,7 @@ set(PORT ${PC}/../port)
 target_compile_definitions(teakra PUBLIC Teakra=melonTeakra)
 target_compile_definitions(core PRIVATE Teakra=melonTeakra XXH_NAMESPACE=melonds_)
 
-add_library(PlaytendeuxMelonDS STATIC ${PORT}/melonds/core.cpp ${PORT}/melonds/input.cpp ${PORT}/melonds/platform.cpp ${PORT}/melonds/sound.cpp)
+add_library(PlaytendeuxMelonDS STATIC ${PORT}/melonds/core.cpp ${PORT}/melonds/input.cpp ${PORT}/melonds/platform.cpp ${PORT}/melonds/render3d.cpp ${PORT}/melonds/sound.cpp)
 set_target_properties(PlaytendeuxMelonDS PROPERTIES CXX_STANDARD 20)
 target_include_directories(PlaytendeuxMelonDS PRIVATE ${PC}/compat ${PORT} ${VULKAN_INCLUDE})
 target_compile_definitions(PlaytendeuxMelonDS PRIVATE PLAYTENDEUX_DESKTOP FMT_HEADER_ONLY Teakra=melonTeakra)

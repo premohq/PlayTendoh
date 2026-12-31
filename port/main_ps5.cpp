@@ -58,6 +58,7 @@
 #include "ps5/log.h"
 #include "ps5/memory_free.h"
 #include "ps5/notify.h"
+#include "ps5/rest_mode.h"
 #include "ps5/pad.h"
 #include "ps5/privilege.h"
 #include "ps5/profiler.h"
@@ -477,6 +478,7 @@ int main(int argc, char* argv[])
 		ps5log::Line("[paths] Wii U: {}; 3DS: {}; DS: {}; Switch: {}", ps5paths::CemuRoot(), ps5paths::Azahar(), ps5paths::MelonDs(), ps5paths::Eden());
 	}
 	ps5log::StartWriter();
+	ps5rest::Watch();
 	{
 		// the app's folder decided here, the process's root now final (app/paths.h, #26)
 		bool image = false;
@@ -704,8 +706,13 @@ int main(int argc, char* argv[])
 	// again (Artic Base's, from the 3DS on the network, is no game a library lists: it starts here). After a
 	// Wii U game, every game that runs in this process: Cemu cannot start a second one, and what it leaves
 	// loaded is not the next emulator's. Switch games by Eden's core file start like the others here; its
-	// program is a fresh process already
+	// program is a fresh process already. And every game that runs here once the console has been in rest mode
+	// (ps5/rest_mode.h)
 	auto startsOver = [&](const ps5launcher::Choice& choice) {
+		if (ps5rest::HasRested() && !choice.game.path.empty() && !ps5azahar::IsArtic(choice.game.path.string()))
+			return choice.system == ps5launcher::System::Switch ? ps5eden::HasCore() :
+				choice.system != ps5launcher::System::Switch2 &&
+					(!ps5retro::IsRetro((int)choice.system) || playsHere(choice, settings) || byCore(choice));
 		if (!gameRan || ps5azahar::IsArtic(choice.game.path.string()) || (choice.system == ps5launcher::System::Switch && !ps5eden::HasCore()))
 			return false;
 		if (*gameRan == ps5launcher::System::WiiU)
@@ -941,12 +948,13 @@ int main(int argc, char* argv[])
 		ps5forwarders::Stop();
 		ps5filemodes::Stop();
 		ps5log::Line("[main] the launcher's work stopped in {} ms", (sceKernelGetProcessTime() - stopping) / 1000);
-		if ((outcome != ps5shell::Outcome::Chosen || !choice) && gameRan)
+		if ((outcome != ps5shell::Outcome::Chosen || !choice) && (gameRan || ps5rest::HasRested()))
 		{
-			// after a game in this process the launcher could not draw again: from a fresh process, as
-			// before it came back in place
-			ps5log::Line("[main] the launcher could not start again after the game: starting Playtendeux over");
-			RememberSide(ps5launcher::SideName(*gameRan));
+			// after a game in this process the launcher could not draw again, or it stopped after rest mode: from a
+			// fresh process, as before it came back in place
+			ps5log::Line("[main] the launcher could not draw again after {}: starting Playtendeux over", ps5rest::HasRested() ? "rest mode" : "the game");
+			if (gameRan)
+				RememberSide(ps5launcher::SideName(*gameRan));
 			ps5emu::RestartToLibrary();
 		}
 		if (outcome != ps5shell::Outcome::Chosen || !choice)
@@ -977,15 +985,16 @@ int main(int argc, char* argv[])
 		// should the app not start again, the game starts here all the same
 		if (startsOver(*choice))
 		{
-			ps5log::Line("[main] {} is the {} side's, after a {} game here: starting Playtendeux over for it", game.name,
-				ps5launcher::SideTitle(choice->system), ps5launcher::SideTitle(*gameRan));
+			ps5log::Line("[main] {} is the {} side's, after {}: starting Playtendeux over for it", game.name,
+				ps5launcher::SideTitle(choice->system),
+				ps5rest::HasRested() ? std::string("rest mode") : fmt::format("a {} game here", ps5launcher::SideTitle(*gameRan)));
 			RememberSide(side);
 			std::vector<std::string> args = {"--rom", game.path.string()};
 			if (choice->resume)
 				args.push_back("--resume");
 			args.push_back(choice->safe ? "--safe-start" : "--as-usual"); // asked once
 			ps5emu::LoadExecApp("eboot.bin", args, false);
-			if (*gameRan == ps5launcher::System::WiiU && choice->system == ps5launcher::System::WiiU)
+			if (gameRan == ps5launcher::System::WiiU && choice->system == ps5launcher::System::WiiU)
 			{
 				ps5log::Line("[main] Playtendeux did not start again, and Cemu cannot start a second game: back to the launcher");
 				status.launchError = ps5lang::Tr("Playtendeux could not restart. Start it again from the home screen.");

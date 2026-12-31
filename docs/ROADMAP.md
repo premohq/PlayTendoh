@@ -170,8 +170,9 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    check them again with that fix.
 3. **Switch games that start in standalone ProsperoEden but not here** (5 players):
    - After rest mode no game starts, on any side (a player, and the owner has seen it; 6.0 test build).
-     The app does nothing at rest mode but ask the HEN again (`port/ps5/privilege.cpp`). Wanted: the boot
-     log of a start after rest mode, its HEN and JIT lines and the game's own.
+     **Fix written** (`port/ps5/rest_mode.h`): a rest is seen, and the next game starts the app over first, as
+     one after a Wii U game does. What a rest takes away is not known, so check on a console: rest, wake, start a
+     game on two sides. If one still does not start: the boot log from its `[rest]` line on.
    - Games on a USB drive or a folder of the player's own start to a black screen on a 13.42 fat, where
      the same file plays from the internal storage (5.1.0, and again on the 6.0 test build). Eden's
      program asks for its own access (etaHEN's app jailbreak first) and proves it on `/data` and the
@@ -185,7 +186,8 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    - Mario Kart 8 Deluxe goes back to its loading screen right after the title's voice line, again and
      again (2 players, 5.0.1 and 5.1.0: #77's fix was the mods folder, not this); with CTGP-DX v1.1.1 it
      does not start at all (1). Nothing in Playtendeux starts a Switch game again once Eden has it: the
-     loop is Eden's. Wanted: Eden's log right after a loop.
+     loop is Eden's: it starts a game whose own code faults in its first minute again, up to four times
+     (`Restarting the game:` in its log), then says `The game stopped:` and why. Wanted: those lines.
    - With Switch firmware 23 and its keys, the NCAs and keys are found and the games counted, and none
      is listed (5.1.0; older firmware works). Not what the code does: a file the keys cannot read is
      listed by its name, and 5.1.0 read them as 6.0 does. Wanted: the boot log's `[switch]` lines (files
@@ -197,11 +199,14 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    ([#101](https://github.com/premohq/Playtendeux/issues/101), [N0](#n0)). Left: shares move to the
    system-wide settings.
 5. **Breath of the Wild closes on entering a Champions' Ballad shrine** (Kamia Omuna; 2 players, 5.1.0;
-   one got past it with a save backup). Wanted: `cemu.log` from it.
+   one got past it with a save backup). [Cemu's wiki](https://wiki.cemu.info/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild)
+   has a crash in the Champions' Ballad's Death Mountain shrine, gone with every graphic pack but FPS++ off: in
+   the guide now, to be tried by these two. If it stays: `cemu.log` from it.
 6. **Games that stop, with their logs already posted:**
    - 3DS: A Link Between Worlds closes after 40 seconds to 16 minutes
-     ([#119](https://github.com/premohq/Playtendeux/issues/119), logs in the issue). Its addresses need
-     5.1.0's unstripped program to name. Its cheats file held a web page, which is not the app's: 5.1.0
+     ([#119](https://github.com/premohq/Playtendeux/issues/119), logs in the issue). **Fix written**
+     (`patches/azahar` 0040): a texture copied from a surface that is not there. To play for half an hour on a
+     console. Its cheats file held a web page, which is not the app's: 5.1.0
      downloads no cheats, and 6.0's download writes only an answer of 200.
    - 3DS: Inazuma Eleven 3 loads forever (`.3ds` and `.cci`), and Yo-kai Watch loops from a
      data-corruption error back to its logo (one player, 5.0.1, logs in the Discord post). A save the
@@ -214,7 +219,8 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
      Azahar's folders and files anyone's to write again, as 0028 meant, whatever the console's umask.
 7. **The 6.0 test build's smaller ones:**
    - Breath of the Wild has no resolution, FPS or graphic pack choices and stays at 720p and 30 fps; most
-     likely the community packs never downloaded. Wanted: `cemu.log` and the `graphicPacks` folder.
+     likely the community packs never downloaded. **Written:** the game's Graphic packs page says so, shows how
+     the download stands and starts it with Cross.
    - Orbit leaves the 3DS's games out where Classic shows them (one player; not seen by the owner).
      Orbit draws the same list, and the same messages in its place, as Classic. Wanted: a photo and the
      boot log.
@@ -271,7 +277,7 @@ One report each and no log yet: ask for one before anything else.
 What players asked for on the server, with how many: below every bug above. Where the roadmap already has
 it, the link.
 
-- **The DS's 3D above its own resolution, at 60 fps** (3 players, #100): [D5](#d5).
+- **The DS's 3D above its own resolution, at 60 fps** (3 players, #100): [D5](#d5), written.
 - **Settings that suit each game, picked for it** (3): [Settings for each game, picked by the
   app](#settings-for-each-game-picked-by-the-app).
 - **Network shares for the Switch and the Switch 2** (2, #101): [N0](#n0), written.
@@ -333,9 +339,8 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
 - **Waiting on a console run:** #97 (a run past ten minutes, `patches/eden` 0020), #92 (Tears of the
   Kingdom in the Depths: its Eden logs), #122 (Tears of the Kingdom again, on 5.1.0, which has no 0020:
   its Eden `crash-*.txt`).
-- **Planned:** #100 (the DS's 3D above its resolution: [D5](#d5)), #99 (Lossless Scaling on the other
-  sides: [F1](#f1)).
-- **Written, waiting on a build and a console run:** #102 (a controller profile for each game: [G7](#g7)),
+- **Planned:** #99 (Lossless Scaling on the other sides: [F1](#f1)).
+- **Written, waiting on a build and a console run:** #100 (the DS's 3D above its resolution: [D5](#d5)), #102 (a controller profile for each game: [G7](#g7)),
   #101 (Switch games on a share: [N0](#n0)).
 - **Waiting on their reporters:** #90 (3DS games' errors: a fix written, above; the right stick as its
   touch, asked for there too, is written: `port/app/stylus_stick.h`), #72.
@@ -1070,22 +1075,24 @@ the DS screen's own colours, and frame blending for games that flicker sprites t
 cores have theirs), as RetroArch's handheld shaders do.
 
 <a id="f1"></a>**F1. Lossless Scaling's frame generation on the other sides** (L, #99)
-The Switch side generates frames with the player's own `Lossless.dll` (#81), else MihawkGen; the 3DS,
-DS and Wii U sides have MihawkGen alone (`port/cemu/FrameGenPS5.cpp`, Cemu patch 0042, Azahar patch
-0033). Eden's LSFG is a module of its own (`video_core/frame_gen/lossless_dll.h`, which reads the DLL's
+The Switch side generates frames with the player's own `Lossless.dll` (#81), else MihawkGen; the 3DS
+and Wii U sides have MihawkGen alone (`port/cemu/FrameGenPS5.cpp`, Cemu patch 0042, Azahar patch
+0033), the DS none. Eden's LSFG is a module of its own (`video_core/frame_gen/lossless_dll.h`, which reads the DLL's
 shaders, and `renderer_vulkan/present/frame_gen.cpp`, the passes), GPL-3.0 as the app is: built into the
 app once, beside MihawkGen in `FrameGenPS5`, the Vulkan sides would choose it as the Switch does
-(`Lossless.dll` where the Switch side reads it). The request's order: the 3DS first, then the DS (which
-needs D5's Vulkan picture of its screens to have frames to give it), the Wii U last.
+(`Lossless.dll` where the Switch side reads it). The request's order: the 3DS first, then the DS, the Wii U last.
+Not in 6.0: its passes need the player's own `Lossless.dll` and a console to be run at all, and a wrong one
+can hang the PS5's GPU, so it is written with both at hand.
 
-<a id="d5"></a>**D5. The DS's 3D above its own resolution** (L, #100)
+<a id="d5"></a>**D5. The DS's 3D above its own resolution** (L, #100) · **Written**, not yet run on a console
 Mario Kart DS and the other 3D games drawn at 2x to 4x, chosen as the 3DS side's internal resolution
-is (the request asks for that same selector). The DS side draws its 3D with melonDS's software renderer
-(`port/melonds/core.cpp`, `SoftRenderer`), which has the DS's 256x192 alone. melonDS scales its 3D only
-in its OpenGL renderer (`GLRenderer`, its scale factor) or its compute renderer (OpenGL 4.3): either
-needs an OpenGL context on the console beside the screens' Vulkan picture (`port/melonds/screens.cpp`),
-and its frames handed over to it, as Eden's OpenGL build does with the PS5's OpenGL SDK. To measure on a
-console first: the software renderer is what runs everything today.
+is (the request asks for that same selector): **Internal resolution** on the DS's Graphics page, a game's own and
+the in-game menu's. melonDS scales its 3D only in its OpenGL renderers, so above 1x the app has a renderer of its
+own behind melonDS's interface (`port/melonds/render3d.h`): on the processor, in bands shared by a few threads,
+the 2D engines' layers put together over it at the same size, and a game's captures (3D on both screens) kept at
+it too. 1x is melonDS's software renderer, as before. Compared with it picture by picture on a PC
+(`tools/tests/test-ds-3d.sh`). To check on a console: the speed at 2x to 4x (the `[perfds]` lines) in Mario Kart
+DS and a Pokémon game, a game with 3D on both screens, a save state and rewind above 1x, and the menu's switch.
 
 <a id="t2"></a>**T2. RetroAchievements hardcore mode** (M)
 The DS's achievements are softcore only (`port/app/achievements.h`). Hardcore turns off states, rewind,

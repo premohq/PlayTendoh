@@ -9,6 +9,7 @@
 #include "shell_internal.h"
 #include "../actions.h"
 #include "../../app/emulator.h"
+#include "../../app/pack_updates.h"
 #include "../../app/paths.h"
 #include "../../azahar/azahar.h"
 #include "../../azahar/controls.h"
@@ -228,7 +229,15 @@ namespace ps5shell
 		}
 		const auto* pack = SelectedPack();
 		if (!pack)
+		{
+			// no community packs at all (no internet at the first start): downloaded from here
+			if (b == Button::Cross && ps5packs::Missing())
+			{
+				ps5packs::Start();
+				m_feedback.Play(ui::Cue::Select);
+			}
 			return;
+		}
 		if (!m_presetsFocus)
 		{
 			const int count = (int)m_packItems.size();
@@ -326,8 +335,12 @@ namespace ps5shell
 			}
 		if (packCount == 0)
 		{
-			canvas.Text(Style(kHeadingStyle), kListX, kListTop, Tr("No graphic packs for this game"), kText, 1920 - 2 * kSafeX, 1);
-			canvas.Text(Style(kBodyStyle), kListX, kListTop + 50, Tr("Get the latest in Settings > Online."), Secondary(), 800, 2);
+			// none downloaded yet says nothing of the game: how the download stands, which Cross starts
+			const bool missing = ps5packs::Missing();
+			canvas.Text(Style(kHeadingStyle), kListX, kListTop, missing ? Tr("Community graphic packs") : Tr("No graphic packs for this game"), kText,
+				1920 - 2 * kSafeX, 1);
+			canvas.Text(Style(kBodyStyle), kListX, kListTop + 50, missing ? PacksStatus() : std::string(Tr("Get the latest in Settings > Online.")),
+				Secondary(), 800, 2);
 			canvas.PopAlpha();
 			return;
 		}

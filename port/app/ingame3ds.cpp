@@ -644,8 +644,8 @@ namespace ps5ingame3ds
 				card = noCards ? Tr("None") : s_cards[s_cardIndex];
 				cardMessage = s_cardMessage;
 			}
-			const int resolution = std::clamp(settings.resolution, 1, 10);
 			const bool ds = s_console == Console::Nds;
+			const int resolution = std::clamp(settings.resolution, 1, ds ? kDsResolutionMax : 10);
 			const bool single = s_console == Console::Retro; // one screen: the DS's rows that apply to it
 			const char* filter = kScreenFilters[std::clamp(settings.screenFilter, 0, kScreenFilterCount - 1)];
 			std::vector<Row> rows;
@@ -732,7 +732,10 @@ namespace ps5ingame3ds
 				rows.push_back(std::move(graphics));
 			}
 			else if (ds)
-				rows.push_back({"graphics", Tr("Graphics"), Tr(filter), false, Tr("The screen filter and the performance overlay."), {
+				rows.push_back({"graphics", Tr("Graphics"), fmt::format("{}x \u00b7 {}", resolution, Tr(filter)), false,
+					Tr("Internal resolution, the screen filter and the performance overlay."), {
+					{"resolution", Tr("Internal resolution"), fmt::format("{}x  ({}x{})", resolution, 256 * resolution, 192 * resolution), true,
+						Tr("Higher draws 3D scenes sharper but needs more power.")},
 					{"dsfilter", Tr("Screen filter"), Tr(filter), true,
 						std::string(Tr("How the DS screens are scaled. Sharp keeps pixels crisp and even, Smooth blends them, Square pixels can look uneven.")) + " " +
 							Tr(kLcdHelp)},
@@ -988,7 +991,8 @@ namespace ps5ingame3ds
 			const std::string& id = action.id;
 			const int change = action.change;
 			const bool chosen = action.chosen;
-			const int resolution = std::clamp(settings.resolution, 1, 10);
+			const int sharpest = s_console == Console::Nds ? kDsResolutionMax : 10;
+			const int resolution = std::clamp(settings.resolution, 1, sharpest);
 			Settings next = settings;
 			bool changed = true; // a setting's row; the others set it false
 			if (ps5menu::ButtonsMenu::Asked asked; s_buttonsMenu.Act(action, platform::Microseconds(), asked))
@@ -1045,7 +1049,7 @@ namespace ps5ingame3ds
 			else if (id == "border")
 				next.border = (std::clamp(settings.border, 0, kBorderCount - 1) + change + kBorderCount) % kBorderCount;
 			else if (id == "resolution")
-				next.resolution = chosen && resolution >= 10 ? 1 : std::clamp(resolution + change, 1, 10);
+				next.resolution = chosen && resolution >= sharpest ? 1 : std::clamp(resolution + change, 1, sharpest);
 			else if (id == "filter")
 			{
 				// the next filter, past Anime4K (1), which is Azahar's OpenGL renderer's only

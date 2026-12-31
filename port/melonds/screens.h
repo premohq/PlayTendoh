@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional terms for premohq's code: NOTICE.md (GPL-3.0 section 7)
 // PS5-ECAM: the DS's two screens on the TV, for melonDS's frontend (core.cpp). melonDS draws them in
-// software, 256 x 192 each; this shows them on VideoOut through a Vulkan device of its own on the
+// software, 256 x 192 each (render3d.h up to kScaleMax times that); this shows them on VideoOut through a Vulkan device of its own on the
 // driver the app links, at 3840 x 2160 and FIFO, which paces the game to the display's refresh, the
 // way Cemu's and Azahar's renderers present.
 //
@@ -20,6 +20,7 @@
 namespace ps5melonds::screens
 {
 	constexpr int kScreenWidth = 256, kScreenHeight = 192;
+	constexpr int kScreenScaleMax = 4; // the largest the screens are drawn, times their size
 
 	// A screen's place on VideoOut's picture, in its pixels; empty (right <= left) when it is not shown
 	struct Rect
@@ -70,10 +71,11 @@ namespace ps5melonds::screens
 
 	struct Frame
 	{
-		// the screens melonDS drew (256 x 192, 32 bits a pixel: blue, green, red, then an unused byte);
-		// null: the ones shown last (the game held while its menu is open)
+		// the screens melonDS drew (256 x 192 times scale, 32 bits a pixel: blue, green, red, then an unused
+		// byte); null: the ones shown last (the game held while its menu is open)
 		const uint32_t* top = nullptr;
 		const uint32_t* bottom = nullptr;
+		int scale = 1; // of both
 		Rect topRect, bottomRect;
 		int rotation = 0; // as Place had it: each screen's picture turned that many quarter turns
 		int filter = kSharp;

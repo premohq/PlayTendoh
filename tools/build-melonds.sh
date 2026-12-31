@@ -4,8 +4,9 @@
 # side starts DS games with, from .deps/melonDS with patches/melonds, with the toolchain Cemu's build
 # uses (tools/ps5.cmake), and PS5-ECAM's frontend for it (port/melonds: the DS's platform, the
 # DualSense, AudioOut). melonDS's own frontend (Qt and SDL) is not built, nor its OpenGL renderers:
-# the DS's 3D is its software renderer, on a thread of its own. build/melonds/melonds_ps5_libraries.txt
-# then lists the archives the app links (tools/build-cemu.sh).
+# the DS's 3D is its software renderer, on a thread of its own, or above the DS's resolution the port's
+# (port/melonds/render3d.h). build/melonds/melonds_ps5_libraries.txt then lists the archives the app links
+# (tools/build-cemu.sh).
 #
 #   tools/build-melonds.sh               apply patches/melonds if needed, configure, build
 #   tools/build-melonds.sh --reconfigure start the build directory over
