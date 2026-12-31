@@ -206,6 +206,10 @@ jobs:
       - name: Safe start of a game that keeps crashing
         run: bash tools/tests/test-safe-start.sh
 
+      # melonDS's core with the app's own 3D renderer (port/melonds/render3d.h): the DS's picture, only finer
+      - name: DS 3D above the DS's resolution
+        run: bash tools/tests/test-ds-3d.sh
+
       - name: DS Slot-2 input files
         run: bash tools/tests/test-slot2.sh
 

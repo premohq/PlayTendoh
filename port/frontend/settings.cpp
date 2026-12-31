@@ -102,6 +102,7 @@ namespace ps5settings
 			ReadBool(json, "asyncShaderCompilation", n3ds.asyncShaders);
 			ReadInt(json, "border", n3ds.border, 0, 5);
 			ReadInt(json, "dsFilter", n3ds.dsFilter, 0, 5); // a libretro side's CRT and Curved CRT too
+			ReadInt(json, "dsResolution", n3ds.dsResolution, 1, 4);
 			ReadInt(json, "pictureSize", n3ds.pictureSize, 0, 2);
 			ReadInt(json, "pictureShape", n3ds.pictureShape, 0, 3);
 			ReadInt(json, "retroController", n3ds.retroController, 0, 4);
@@ -220,6 +221,8 @@ namespace ps5settings
 			writer.Int(n3ds.border);
 			writer.Key("dsFilter");
 			writer.Int(n3ds.dsFilter);
+			writer.Key("dsResolution");
+			writer.Int(n3ds.dsResolution);
 			writer.Key("pictureSize");
 			writer.Int(n3ds.pictureSize);
 			writer.Key("pictureShape");
@@ -1029,6 +1032,7 @@ namespace ps5settings
 				{"language", nullptr, nullptr, &N3ds::language, nullptr, -1, 11},
 				{"cpuClock", nullptr, nullptr, &N3ds::cpuClock, nullptr, 25, 400},
 				{"dsFilter", nullptr, nullptr, &N3ds::dsFilter, nullptr, 0, 5},
+				{"dsResolution", nullptr, nullptr, &N3ds::dsResolution, nullptr, 1, 4},
 				{"pictureSize", nullptr, nullptr, &N3ds::pictureSize, nullptr, 0, 2},
 				{"pictureShape", nullptr, nullptr, &N3ds::pictureShape, nullptr, 0, 3},
 				{"retroController", nullptr, nullptr, &N3ds::retroController, nullptr, 0, 4},
@@ -1127,7 +1131,7 @@ namespace ps5settings
 		static const std::vector<std::string> n3ds = {"resolution", "textureFilter", "customTextures", "asyncShaderCompilation", "invariantPosition", "hwShaders", "layout", "border",
 			"volume", "region", "language", "cpuClock", "frameGeneration", "dsRotation", "screenGap", "hiddenTouch", "anaglyph", "newModel", "accurateMul",
 			"audioStretching", "accurateSound", "turbo", "dsStylus"};
-		static const std::vector<std::string> nds = {"dsFilter", "dsRotation", "screenGap", "hiddenTouch", "dsJit", "layout", "border", "volume", "language", "dsOwnBios",
+		static const std::vector<std::string> nds = {"dsResolution", "dsFilter", "dsRotation", "screenGap", "hiddenTouch", "dsJit", "layout", "border", "volume", "language", "dsOwnBios",
 			"dsSlot2", "dsMicSource", "dsTouchX", "dsTouchY", "dsTouchScale", "dsStylus", "dsInterpolation", "turbo"};
 		static const std::vector<std::string> nx = {"nxResolution", "nxFilter", "nxAstc", "nxFrameGeneration", "nxDocked", "nxSpeedLimit", "volume",
 			"nxAntiAliasing", "nxSharpening", "nxController", "nxDeadzone", "performance", "nxOutput", "nxHighRefresh", "nxLanguage", "nxMemory", "nxAsyncShaders", "nxFastGpu",

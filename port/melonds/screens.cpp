@@ -217,6 +217,7 @@ namespace ps5melonds::screens
 			VkPipeline screenPipeline = VK_NULL_HANDLE;
 			VkPipeline cursorPipeline = VK_NULL_HANDLE;
 			Image screens[2]; // top, bottom
+			int scale = 1;	  // how much larger than the DS's own they are
 			Image picture;	  // a libretro core's, kPictureMax square, made with its first frame
 			uint32_t pictureWidth = 0, pictureHeight = 0; // the part of it the last frame filled
 			Slot slots[kSlots];
@@ -338,7 +339,7 @@ namespace ps5melonds::screens
 			set.descriptorPool = s.descriptors;
 			set.descriptorSetCount = 1;
 			set.pSetLayouts = &s.setLayout;
-			if (vk.AllocateDescriptorSets(s.device, &set, &image.set) != VK_SUCCESS)
+			if (!image.set && vk.AllocateDescriptorSets(s.device, &set, &image.set) != VK_SUCCESS)
 				return false;
 			VkDescriptorImageInfo described{s.sampler, image.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
 			VkWriteDescriptorSet write{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
@@ -626,15 +627,36 @@ namespace ps5melonds::screens
 			vk.CmdDraw(commands, 6, 1, 0, 0);
 		}
 
+		// The screens' images at another scale, once the GPU is done with the ones there are
+		bool Rescale(int scale)
+		{
+			vk.DeviceWaitIdle(s.device);
+			for (Image& screen : s.screens)
+			{
+				const VkDescriptorSet set = screen.set;
+				FreeScreen(screen);
+				screen.set = set;
+				if (!MakeScreen(screen, kScreenWidth * scale, kScreenHeight * scale))
+				{
+					ps5log::Line("[{}] screens: the images at {}x could not be made", s_who, scale);
+					return false;
+				}
+			}
+			s.scale = scale;
+			ps5log::Line("[{}] screens: drawn at {}x{}", s_who, kScreenWidth * scale, kScreenHeight * scale);
+			return true;
+		}
+
 		// The new pixels into the screens' images, from this slot's staging buffer
 		void Upload(Slot& slot, VkCommandBuffer commands, const uint32_t* const pixels[2])
 		{
+			const VkDeviceSize bytes = kScreenBytes * s.scale * s.scale;
 			for (int i = 0; i < 2; i++)
 			{
 				if (!pixels[i])
 					continue;
 				Image& image = s.screens[i];
-				std::memcpy(static_cast<uint8_t*>(slot.staging.mapped) + i * kScreenBytes, pixels[i], kScreenBytes);
+				std::memcpy(static_cast<uint8_t*>(slot.staging.mapped) + i * bytes, pixels[i], bytes);
 				VkImageMemoryBarrier barrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
 				barrier.oldLayout = image.filled ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED;
 				barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
@@ -646,9 +668,9 @@ namespace ps5melonds::screens
 				vk.CmdPipelineBarrier(commands, image.filled ? VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT : VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
 					VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1, &barrier);
 				VkBufferImageCopy region{};
-				region.bufferOffset = i * kScreenBytes;
+				region.bufferOffset = i * bytes;
 				region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-				region.imageExtent = {(uint32_t)kScreenWidth, (uint32_t)kScreenHeight, 1};
+				region.imageExtent = {(uint32_t)(kScreenWidth * s.scale), (uint32_t)(kScreenHeight * s.scale), 1};
 				vk.CmdCopyBufferToImage(commands, slot.staging.buffer, image.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 				barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
 				barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -808,7 +830,7 @@ namespace ps5melonds::screens
 			if (vk.AllocateCommandBuffers(s.device, &allocate, &slot.commands) != VK_SUCCESS ||
 				vk.CreateFence(s.device, &fence, nullptr, &slot.done) != VK_SUCCESS ||
 				vk.CreateSemaphore(s.device, &semaphore, nullptr, &slot.acquired) != VK_SUCCESS ||
-				!MakeBuffer(slot.staging, kScreenBytes * 2 + (std::string_view(who) == "ds" ? 0 : kPictureBytes)))
+				!MakeBuffer(slot.staging, std::string_view(who) == "ds" ? kScreenBytes * 2 * kScreenScaleMax * kScreenScaleMax : kScreenBytes * 2 + kPictureBytes))
 				return Fail(error, "the frames' command buffers");
 		}
 		if (!MakeSwapchain(error) || !MakePipelines(error))
@@ -823,6 +845,8 @@ namespace ps5melonds::screens
 	bool Present(const Frame& frame)
 	{
 		if (!s.device)
+			return false;
+		if ((frame.top || frame.bottom) && frame.scale != s.scale && !Rescale(std::clamp(frame.scale, 1, kScreenScaleMax)))
 			return false;
 		const bool first = s.frames == 0;
 		Slot& slot = s.slots[s.slot];
@@ -875,7 +899,9 @@ namespace ps5melonds::screens
 			if (rects[i]->Shown() && s.screens[i].filled)
 			{
 				vk.CmdBindDescriptorSets(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, s.layout, 0, 1, &s.screens[i].set, 0, nullptr);
-				Draw(commands, *rects[i], mode, frame.rotation);
+				// a tube's lines and a handheld's dots are the DS's own pixels, whatever the screen was drawn at
+				const int scale = mode < (float)kCrt ? s.scale : 1;
+				Draw(commands, *rects[i], mode, frame.rotation, (float)(kScreenWidth * scale), (float)(kScreenHeight * scale));
 			}
 		if (frame.pictureRect.Shown() && s.picture.filled)
 		{

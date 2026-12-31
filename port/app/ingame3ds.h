@@ -34,7 +34,7 @@ namespace ps5ingame3ds
 	{
 		int layout = 2;			  // ps5azahar::Layout
 		bool swapScreens = false; // the bottom screen where the top one is
-		int resolution = 6;		  // times the 3DS's 400x240
+		int resolution = 6;		  // times the 3DS's 400x240, or the DS's 256x192 (to kDsResolutionMax)
 		int textureFilter = 0;	  // None, Anime4K, Bicubic, ScaleForce, xBRZ, MMPX
 		int volume = 100;		  // percent
 		bool performance = false; // the frame rate and speed in a corner
@@ -79,6 +79,7 @@ namespace ps5ingame3ds
 	constexpr const char* kLcdHelp = ps5lang::TrMark("LCD draws the fine grid of a handheld's own screen.");
 	// the DS's own, in its settings' and its menu's order: no tube TV's
 	constexpr int kDsScreenFilters[] = {0, 1, 2, 5};
+	constexpr int kDsResolutionMax = 4;
 	constexpr int DsScreenFilter(int filter) // a filter's place there; 0 for one the DS does not have
 	{
 		for (int i = 0; i < (int)std::size(kDsScreenFilters); i++)
