@@ -32,7 +32,7 @@ body:
     id: app-version
     attributes:
       label: Playtendeux version
-      description: Shown on the launcher's top line and in Settings > Diagnostics.
+      description: Shown in Settings > About.
       placeholder: "2.0.0b"
     validations:
       required: true
@@ -62,7 +62,7 @@ body:
     id: jit
     attributes:
       label: Recompiler and JIT
-      description: The second line of Settings > Diagnostics (it says whether the app got /data access and JIT memory).
+      description: What Settings > Diagnostics > Setup check says for Storage and Game speed.
 
   - type: textarea
     id: what-happened

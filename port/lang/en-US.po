@@ -101,7 +101,7 @@ msgstr "Each figure in a color of its own. Off: all in one."
 msgid "Turn the dial to pick a console. The centre shows what you played lately on any console."
 msgstr "Turn the dial to pick a console. The center shows what you played lately on any console."
 
-#: port/frontend/shell/hub.cpp:232 port/frontend/shell/shell.cpp:2833
+#: port/frontend/shell/hub.cpp:232 port/frontend/shell/shell.cpp:2839
 msgid "Favourite"
 msgstr "Favorite"
 
@@ -178,27 +178,11 @@ msgstr "Choose Bilinear, AMD FSR 1, Bicubic or Nearest neighbor. Applies when th
 msgid "Bilinear is soft, Bicubic sharper, Nearest neighbour keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 msgstr "Bilinear is soft, Bicubic sharper, Nearest neighbor keeps pixels square. AMD FSR 1 keeps edges clean for games below 4K, at a small GPU cost."
 
-#: port/frontend/shell/settings.cpp:1751
-msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change."
-msgstr "The launcher's colors, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colors too; games don't change."
+#: port/frontend/shell/settings.cpp:1752
+msgid "The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes. The in-game menus take its colours too; games don't change."
+msgstr "The launcher's colors, corners and background. Make your own as a JSON file in {0}/themes. The in-game menus take its colors too; games don't change."
 
-#: port/frontend/shell/settings.cpp:1764
-msgid "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
-msgstr "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the center. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
-
-#: port/frontend/shell/settings.cpp:1823
-msgid "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."
-msgstr "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colors."
-
-#: port/frontend/shell/settings.cpp:1828
-msgid "A row of filters above the list."
-msgstr "A row of filters above the list."
-
-#: port/frontend/shell/settings.cpp:1829
-msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
-msgstr "Filters above the list: All, Recently added (last 30 days), Favorites, and for Wii U, Graphic packs on. Off: just Sort and Search."
-
-#: port/frontend/shell/settings.cpp:2657
+#: port/frontend/shell/settings.cpp:1754
 msgid ""
 "Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n"
 "{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\n"
@@ -208,15 +192,31 @@ msgstr ""
 "{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colors\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\n"
 "base: a theme to start from (light, link-jack, classic, midnight, eden). colors: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden."
 
-#: port/frontend/shell/shell.cpp:2833
+#: port/frontend/shell/settings.cpp:1767
+msgid "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the centre. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
+msgstr "Classic shows one console at a time, with Recently played on top. Orbit is a dial for picking a console, with recent games in the center. EmulationStation (ES-DE) is a separate launcher: download it on the row below to choose it here. Your games, settings and saves stay the same."
+
+#: port/frontend/shell/settings.cpp:1826
+msgid "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colours."
+msgstr "The selected game's picture fills the background, blurred and dimmed. Off: just the game's colors."
+
+#: port/frontend/shell/settings.cpp:1831
+msgid "A row of filters above the list."
+msgstr "A row of filters above the list."
+
+#: port/frontend/shell/settings.cpp:1832
+msgid "Filters above the list: All, Recently added (last 30 days), Favourites, and for Wii U, Graphic packs on. Off: just Sort and Search."
+msgstr "Filters above the list: All, Recently added (last 30 days), Favorites, and for Wii U, Graphic packs on. Off: just Sort and Search."
+
+#: port/frontend/shell/shell.cpp:2839
 msgid "Not a favourite"
 msgstr "Not a favorite"
 
-#: port/frontend/shell/shell.cpp:3341
+#: port/frontend/shell/shell.cpp:3347
 msgid "Added to Favourites"
 msgstr "Added to Favorites"
 
-#: port/frontend/shell/shell.cpp:3341
+#: port/frontend/shell/shell.cpp:3347
 msgid "Removed from Favourites"
 msgstr "Removed from Favorites"
 

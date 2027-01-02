@@ -19,7 +19,7 @@ nothing here helps, [ask for help](help.md) with your logs.
 
 No HEN opened `/data` for the app, and no ELF loader was there to do it. Put `PPSA99360` on your HEN's
 list, or start an ELF loader on port 9021, then start Playtendeux again
-([Let Playtendeux in](jailbreak.md#app-jailbreak)). **Settings > Diagnostics** shows what it got
+([Let Playtendeux in](jailbreak.md#app-jailbreak)). The Setup check shows what it got
 ([reading it](jailbreak.md#check)).
 
 ### OnionHEN never jailbreaks the app {#onionhen}

@@ -81,8 +81,6 @@ int main(int, char**)
 
 	ps5launcher::Status status;
 	status.folders = folders; // what the start did of the one folder, said once (the shell)
-	status.diagnostics = {std::string("Playtendeux ") + PS5CEMU_VERSION + " on the Switch 2", ps5lang::TrF("Firmware {0}", ps5switch2::Firmware()),
-		"Data folder: " + ps5paths::Root(), "Log: " + ps5paths::Logs()};
 	// the sides whose emulators are not here yet say so (the libretro sides' cores come with port/libretro);
 	// the Switch's and the Switch 2's games are the console's own (switch2/installed.cpp)
 	status.notice = status.notice3ds = status.noticeDs = NotYet();

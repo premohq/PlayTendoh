@@ -70,18 +70,17 @@ listens on another port, run the standard `elfldr` beside it.
 
 ## 4. Check it worked {#check}
 
-Once Playtendeux is installed ([next page](install.md)), open **Settings > Diagnostics**. Its first lines
-say what the app got:
+Once Playtendeux is installed ([next page](install.md)), open **Settings > Diagnostics > Setup
+check**: its **Storage** and **Game speed** rows say in plain words what the app got. The first lines of
+`boot.log` ([copy the logs](help.md#logs)) say it in full:
 
-| Diagnostics says | What it means |
+| The log says | What it means |
 |---|---|
 | `HEN: ok (HEN took the request ...)` | Your HEN jailbroke the app. |
 | `HEN: no (no HEN took the request ...)` | No HEN answered: `PPSA99360` isn't on its list (check OnionHEN's comma), or the HEN has none. **Fine if the next two lines are good.** |
 | `/data reachable` | Good. |
 | `/data unreachable (elevation helper: ...)` | Neither the HEN nor elfldr opened `/data`: [fix it](troubleshooting.md#cannot-reach-data). |
 | `... opened by the elevation helper` | A drive or folder was opened through elfldr. Good. |
-
-The Setup check's **Storage** and **Game speed** rows say the same in plain words.
 
 ## Game speed {#game-speed}
 

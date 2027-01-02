@@ -7,11 +7,12 @@ answer fast; one without them gets asked for them first.
 
 ![Settings > Diagnostics: the Setup check, Copy logs to USB and unpacked games.](img/diagnostics.jpg)
 
-Open **Settings > Diagnostics**. Its lines under the rows give what almost every question needs:
+What almost every question needs:
 
-- Playtendeux's **version** (also on **Settings > About**)
-- your PS5's **firmware**
-- what your **HEN** gave the app: the `HEN`, `JIT` and `/data` lines ([reading them](jailbreak.md#check))
+- Playtendeux's **version**: **Settings > About**
+- your PS5's **firmware**: the PS5's own Settings > System > System Software > Console Information
+- what your **HEN** gave the app: **Storage** and **Game speed** in **Settings > Diagnostics > Setup check**
+  ([reading them](jailbreak.md#check))
 
 Add which **HEN** you use, and its version.
 

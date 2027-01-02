@@ -961,7 +961,7 @@ namespace ps5shell
 			const bool executable = ps5privilege::Current().executable;
 			own(toggle("dsjit", Tr("Recompiler"), hand.dsJit,
 					executable ? Tr("Much faster than the interpreter.") : Tr("Not available: games run in the slower mode."),
-					Tr("Runs games much faster, when the PS5 allows it (Diagnostics shows whether it does). Turn it off for a game that runs wrong. Applies to the next game.")),
+					Tr("Runs games much faster, when the PS5 allows it. Turn it off for a game that runs wrong. Applies to the next game.")),
 				"dsJit");
 			toggle("performance-hand", Tr("Performance overlay"), hand.performance, Tr("Shows frame rate and speed in the top-left corner."),
 				Tr("Shows frame rate and speed in the top-left corner."));
@@ -1337,6 +1337,7 @@ namespace ps5shell
 				IsSwitch2() ? Tr("Switch 2 game folders need ExeFS and RomFS. Put each game in its own folder; keep updates and DLC where Lichii expects them.") :
 				IsSwitch() ? Tr("Switch games: .nsp and .xci files, each alone or in its own folder with its update and DLC.") :
 						   Tr("DS games: .nds files, or in .zip, .7z or .rar, here or in subfolders."));
+			folderRow->more = FilesText();
 			FoundFolderRow(*folderRow);
 			action(Kind::Action, "rescan", Tr("Look for games now"), m_scanning ? Tr("Looking…") : "", Tr("Search this system's folder again."),
 				Tr("Searches this system's folder again for added or removed games."));
@@ -1748,8 +1749,10 @@ namespace ps5shell
 				const ui::Theme& current = m_themes.empty() ? ui::BuiltInThemes().front() : m_themes[std::min(index, (int)m_themes.size() - 1)];
 				choice("theme", Tr("Theme"), names, index,
 					current.id.rfind("user:", 0) == 0 ? current.description : std::string(Tr(current.description.c_str())),
-					TrF("The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes; the text below this page says how. The in-game menus take its colours too; games don't change.",
-						ps5paths::Launcher()));
+					TrF("The launcher's colours, corners and background. Make your own as a JSON file in {0}/themes. The in-game menus take its colours too; games don't change.",
+						ps5paths::Launcher()))->more =
+					TrF("Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\nbase: a theme to start from (light, link-jack, classic, midnight, eden). colours: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden.",
+						ps5paths::Launcher());
 			}
 			// EmulationStation the third once the app has it: its download is the row below, never a choice
 			// here, which changes as focus passes over it (app/esde_get.h)
@@ -2027,7 +2030,9 @@ namespace ps5shell
 				plugged += m_status.coreReady && ps5usb::Enabled(device);
 			// tr: Settings > System on the Wii U side: a row that opens Cemu's emulated portals (Skylanders, Disney Infinity, LEGO Dimensions)
 			sub("usb", Tr("USB devices"), plugged ? TrP(plugged, "{0} on", "{0} on") : std::string(Tr("Off")), Tr("Emulated toy portals."),
-				PanelText("usb"));
+				// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+				TrF("Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices).",
+					ps5paths::Launcher()));
 			for (ps5usb::Device device : ps5usb::kDevices)
 			{
 				Row* row = toggle("usb", ps5usb::Name(device), m_status.coreReady && ps5usb::Enabled(device),
@@ -2636,85 +2641,52 @@ namespace ps5shell
 		return text;
 	}
 
+	std::string Shell::FilesText()
+	{
+		if (IsSwitch() && m_side == System::Switch && ps5paths::OneFolder())
+			// tr: the one folder's places: {0} the Switch's saves folder, {1} its updates and DLC folder, {2} its mods folder, {3} Eden's own folder
+			return TrF("Saves: {0}. Updates and DLC: beside a game, in its own folder, or in {1}. Mods and cheats: {2}. Covers and names: {3}/covers.",
+				ps5paths::SwitchSaves() + "/user/save", ps5eden::Files("updates"), ps5eden::Files("mods"), ps5eden::DataFolder());
+		if (IsSwitch())
+			// tr: {0} is Eden's data folder; {1} its game files folder (the same one unless another was chosen)
+			return TrF("Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers.",
+				// the Switch 2's: Lichii's own folder, laid out as Eden's
+				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder(),
+				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder());
+		if (IsDs() && ps5paths::OneFolder())
+			// tr: the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
+			return TrF("Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DS wireless is not supported.",
+				ps5paths::NdsSaves(), ps5paths::NdsStates(), ps5paths::NdsCheats(), ps5paths::NdsSlot2());
+		if (IsDs())
+			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
+			return TrF("Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DS wireless is not supported.",
+				ecam_layout::Parent(ps5paths::MelonDs()));
+		return {};
+	}
+
+	// a page that is words alone: Play time and About. Every other page is its rows and their help, with nothing
+	// written under them (the owner's, 2027-01-01)
 	std::string Shell::PanelText(const std::string& page)
 	{
 		if (InGameSettings())
 			return {};
 		if (page == "playtime")
 			return PlayTimeText();
-		if (page == "diagnostics")
-		{
-			std::string text;
-			for (const auto& line : m_status.diagnostics)
-				text += line + "\n";
-			return text;
-		}
-		if (page == "finding")
-			// tr: {0} is the drop folder, /data/playtendeux
-			return TrF("Where Playtendeux looks: every USB drive and the extended storage, {0}, /data/homebrew and the rest of /data, in any folders, and never inside another app's folder. What it finds: every system's games by their file types (a .zip by the file in it), BIOS files by their names and sizes, prod.keys, title.keys, a folder of firmware .nca files, and keys.txt with Wii U disc keys. It looks at each start, once the Library is up, and when a drive is plugged in, and stops whenever a game starts.",
-				"/data/playtendeux");
-		if (page == "launcher")
-			return TrF("Your own theme: put a file such as sunset.json in {0}/themes. It appears under Theme by its name:\n{{\"name\": \"Sunset\", \"base\": \"midnight\", \"colours\": {{\"wiiu\": \"#ff7a59\", \"ink-0\": \"#120806\"}}, \"corners\": 0.5, \"motif\": \"none\"}}\nbase: a theme to start from (light, link-jack, classic, midnight, eden). colours: ink-0 to ink-2 (the background), text, wiiu, n3ds, nds and nx (each system's), glass, line, good, warn, bad and focus, as #rrggbb. corners: 0 square to 1.5 round. motif: side, none or eden.",
-				ps5paths::Launcher());
-		if (page == "files" && IsSwitch() && m_side == System::Switch && ps5paths::OneFolder())
-			// tr: the one folder's places: {0} the Switch's saves folder, {1} its updates and DLC folder, {2} its mods folder, {3} Eden's own folder
-			return TrF("Saves: {0}. Updates and DLC: beside a game, in its own folder, or in {1}. Mods and cheats: {2}. Covers and names: {3}/covers.",
-				ps5paths::SwitchSaves() + "/user/save", ps5eden::Files("updates"), ps5eden::Files("mods"), ps5eden::DataFolder());
-		if (page == "files" && IsSwitch())
-			// tr: {0} is Eden's data folder; {1} its game files folder (the same one unless another was chosen)
-			return TrF("Saves: {0}/user/nand/user/save. Updates and DLC: beside a game, in its own folder, or in {1}/updates. Mods and cheats: {1}/mods. Covers and names: {0}/covers.",
-				// the Switch 2's: Lichii's own folder, laid out as Eden's
-				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::DataFolder(),
-				m_side == System::Switch2 ? ps5eden::Switch2FilesFolder() : ps5eden::GameFilesFolder());
-		if (page == "files" && IsDs() && ps5paths::OneFolder())
-			// tr: the one folder's places: {0} the DS's saves folder, {1} its save states', {2} its cheats', {3} its Slot-2 GBA games' folder
-			return TrF("Saves: {0} (a .sav next to the game is used the first time). Save states: {1}. Cheats: {2}/<game file>.mch. Slot-2 GBA games: {3}/<game file>.gba. DS wireless is not supported.",
-				ps5paths::NdsSaves(), ps5paths::NdsStates(), ps5paths::NdsCheats(), ps5paths::NdsSlot2());
-		if (page == "files" && IsDs())
-			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-			return TrF("Saves: {0}/melonds/saves (a .sav next to the game is used the first time). Save states: melonds/states. Cheats: melonds/cheats/<game file>.mch. Slot-2 GBA games: melonds/slot2/<game file>.gba. DS wireless is not supported.",
-				ecam_layout::Parent(ps5paths::MelonDs()));
-		if (page == "remote" && !m_settings.remoteScreen)
-			return Tr("On: scan the QR code here to open the second screen in a phone's browser. The phone must be on the PS5's network.");
-		if (page == "usb")
-			// tr: {0} is the app's data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on
-			return TrF("Put figure dumps in {0}/figures (skylanders, infinity and dimensions). Turn a portal on here, start the game, then place figures from the in-game menu (touchpad click + Options > USB devices).",
-				ps5paths::Launcher());
-		if (page == "about" && ps5paths::OneFolder())
-			// the same, with the one folder's places (app/folders.h)
+		if (page == "about")
+			// who made what; where the files are is the guide's, and More info's on Game files (FilesText)
 			// tr: premohq, JMUtechnologies and Phononenom are GitHub names: keep them as they are
 			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
 				   // tr: RetroArch, libretro and XMB Monochrome are names: keep them as they are
 				   Tr("The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0).") + "\n" +
-				   // tr: About's credits (the one folder's About; its places follow)
+				   // its licence asks for these words (patches/cemu 0059 to 0066, patches/mesa 0015 to 0021): the same in every language
+				   "Cemu-PS5 by Press5elect (github.com/Press5elect/Cemu-PS5, GPL-3.0-or-later).\n" +
+				   // tr: About's credits
 				   Tr("Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the "
 				   "community graphic packs' authors.\nAzahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; "
 				   "Mihawk-99's PS5 port of it and dynarmic.\nmelonDS, the DS emulator, by Arisotura and the melonDS team.\nEden, the Switch "
 				   "emulator, by the Eden team; ProsperoEden, its PS5 port and launcher, by Sword, BlackBearReloaded, bawsdeep, Rockiu0 and its "
 				   "contributors.\nBox art and game information: GameTDB. The font: Lexend. The remote touch screen: dolphin78's idea and "
-				   "prototype.\nAn unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony.") + "\n\n" +
-				   // tr: About's places in the one folder: {0} the one folder (/data/playtendeux); {1} to {10} each system's games, saves and keys folders; {11} the app's version
-				   TrF("Everything: {0}\nWii U games: {1}, saves: {2}, keys: {3}/keys.txt\n3DS games: {4}, saves: {5}\nDS games: {6}, saves: {7}\n"
-					   "Switch games: {8}, saves: {9}, keys: {10}/keys, firmware: {10}/firmware\n\nVersion {11}",
-					   ps5paths::Root(), ps5paths::Games(), ps5paths::WiiUSaves(), ps5paths::WiiUSystem(), ps5paths::N3dsGames(), ps5paths::N3dsSaves(),
-					   ps5paths::NdsGames(), ps5paths::NdsSaves(), ps5eden::Files("roms"), ps5paths::SwitchSaves() + "/user/save", ps5eden::GameFilesFolder(),
-					   ps5update::Readable(PS5CEMU_VERSION));
-		if (page == "about")
-			// tr: premohq, JMUtechnologies and Phononenom are GitHub names: keep them as they are
-			return std::string(Tr("Playtendeux is made by its co-founders, premohq, JMUtechnologies and Phononenom.")) + "\n" +
-				   // tr: RetroArch, libretro and XMB Monochrome are names: keep them as they are
-				   Tr("The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0).") + "\n" +
-				   // tr: {0} is the app's version; {1} its data folder: /data/playtendeux, or the Playtendeux-data folder on the drive the app is installed on; {2} Eden's game files folder; {3} Cemu's selected data folder; {4} its default games folder; {5} Azahar's selected folder; {6} melonDS's selected folder
-				   TrF("Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the "
-				   "community graphic packs' authors.\nAzahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; "
-				   "Mihawk-99's PS5 port of it and dynarmic.\nmelonDS, the DS emulator, by Arisotura and the melonDS team.\nEden, the Switch "
-				   "emulator, by the Eden team; ProsperoEden, its PS5 port and launcher, by Sword, BlackBearReloaded, bawsdeep, Rockiu0 and its "
-				   "contributors.\nBox art and game information: GameTDB. The font: Lexend. The remote touch screen: dolphin78's idea and "
-				   "prototype.\nAn unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony.\n\nWii U "
-				   "games: {4}, storage and saves: {3}/mlc01, keys: {3}/keys.txt\n3DS games: {5}/games, storage: "
-				   "{5}/sdmc\nDS games: {6}/games, saves: {6}/saves\nSwitch games: {2}/roms, keys: {2}/keys, firmware: "
-				   "{2}/firmware\n\nVersion {0}",
-				ps5update::Readable(PS5CEMU_VERSION), ps5paths::Root(), ps5eden::GameFilesFolder(), ps5paths::CemuRoot(), ps5paths::Games(), ps5paths::Azahar(), ps5paths::MelonDs());
+				   "prototype.\nAn unofficial port, not affiliated with the Cemu, Azahar, melonDS or Eden teams, Nintendo or Sony.");
 		return {};
 	}
 
@@ -4306,7 +4278,7 @@ namespace ps5shell
 			}
 			break;
 		}
-		case Button::Triangle: OpenHelp(row.label, row.help); break;
+		case Button::Triangle: OpenHelp(row.label, MoreInfo(row)); break;
 		case Button::Square:
 			if (InGameSettings())
 				ResetGameSetting(row);
@@ -4391,12 +4363,19 @@ namespace ps5shell
 	}
 
 	// About's card (6.5): the developer's PayPal.me as a QR code on white, the address under it in words,
-	// one line saying what it is; never shown anywhere else
-	void Shell::DrawSupport(Canvas& canvas, const Box& card)
+	// one line saying what it is; never shown anywhere else. As tall as what is on it, its code smaller where the
+	// room (the box's height) is short
+	void Shell::DrawSupport(Canvas& canvas, Box card)
 	{
 		static constexpr const char* kSupport = "https://www.paypal.com/paypalme/empthe";
+		const float pad = 32;
+		const ui::TextBlock address = m_fonts.Layout(Style({26, ui::Weight::SemiBold, 1.1f}), "paypal.me/empthe", card.w - 2 * pad, 1);
+		const ui::TextBlock line = m_fonts.Layout(Style({20, ui::Weight::Regular, 1.45f}),
+			Tr("Playtendeux is free. If you enjoy it, you can support its work here."), card.w - 2 * pad, 4);
+		const float words = pad + 40 + 20 + address.height + 14 + line.height + pad;
+		const float qr = std::clamp(card.h - words, 150.0f, std::min(card.w - 2 * pad, 260.0f));
+		card.h = words + qr;
 		Glass(canvas, card, kRadiusCard, Surface());
-		const float pad = 32, qr = std::min(card.w - 2 * pad, 260.0f);
 		float y = card.y + pad;
 		canvas.Text(Style(kOverlineStyle), card.x + pad, y, Tr("Support Playtendeux"), Accent(), card.w - 2 * pad, 1);
 		y += 40;
@@ -4405,12 +4384,9 @@ namespace ps5shell
 			code = m_qrCodes.emplace(kSupport, ui::QrCode(kSupport)).first;
 		ui::DrawQr(canvas, code->second, {card.CentreX() - qr * 0.5f, y, qr, qr}, 16);
 		y += qr + 20;
-		const ui::TextBlock address = canvas.Text(Style({26, ui::Weight::SemiBold, 1.1f}), card.x + pad, y, "paypal.me/empthe", kText, card.w - 2 * pad, 1,
-			ui::Align::Centre);
+		canvas.Text(address, card.x + pad, y, kText, ui::Align::Centre, card.w - 2 * pad);
 		y += address.height + 14;
-		canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), card.x + pad, y,
-			Tr("Playtendeux is free. If you enjoy it, you can support its work here."), Secondary(), card.w - 2 * pad, 4,
-			ui::Align::Centre);
+		canvas.Text(line, card.x + pad, y, Secondary(), ui::Align::Centre, card.w - 2 * pad);
 	}
 
 	void Shell::SettingsDraw(Canvas& canvas)

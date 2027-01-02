@@ -183,7 +183,7 @@ namespace ps5shell
 				m_acrossOpen = false;
 				m_feedback.Play(ui::Cue::Back);
 				break;
-			case Button::Triangle: OpenHelp(row->label, row->help); break;
+			case Button::Triangle: OpenHelp(row->label, MoreInfo(*row)); break;
 			case Button::Square:
 				if (InGameSettings())
 					ResetGameSetting(*row);
@@ -260,7 +260,7 @@ namespace ps5shell
 			break;
 		case Button::Triangle:
 			if (row)
-				OpenHelp(row->label, row->help);
+				OpenHelp(row->label, MoreInfo(*row));
 			break;
 		case Button::Square:
 			if (row && InGameSettings())
@@ -655,7 +655,7 @@ namespace ps5shell
 		}
 		else if (focused)
 		{
-			// the row's help, on glass; under it, the page's own words when it has some
+			// the row's help, on glass
 			const float pad = 36, w = panel.w - 2 * pad;
 			const ui::TextStyle helpStyle = Style({20, ui::Weight::Regular, 1.45f});
 			const std::string help = focused->help.empty() ? focused->description : focused->help;
@@ -665,10 +665,6 @@ namespace ps5shell
 			pane({panel.x, panel.y, panel.w, cardH}, 30, light ? 0.46f : 0.34f, 0.9f);
 			canvas.Text(title, panel.x + pad, panel.y + pad, Tertiary());
 			canvas.Text(text, panel.x + pad, panel.y + pad + title.height + 16, Secondary());
-			const float under = panel.y + cardH + 26;
-			if (!panelText.empty() && under < kPanelBottom - 30)
-				canvas.Text(Style({20, ui::Weight::Regular, 1.45f}), panel.x + 8, under, panelText, Tertiary(), panel.w - 16,
-					lines(kPanelBottom - under, Style({20, ui::Weight::Regular, 1.45f})));
 		}
 		canvas.PopOffset();
 		canvas.PopAlpha();

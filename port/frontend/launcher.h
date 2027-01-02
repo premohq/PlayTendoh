@@ -77,7 +77,6 @@ namespace ps5launcher
 		std::string launchErrorDs;  // and the last DS game
 		std::string launchErrorSwitch; // and the last Switch game
 		std::string launchErrorSwitch2; // and the last Switch 2 game
-		std::vector<std::string> diagnostics; // the lines Settings > Diagnostics shows
 		// the session before this one ended in a crash: its first [crash] line (boot.prev.log), said once
 		// as the launcher starts; empty: it did not
 		std::string lastCrash;

@@ -113,8 +113,6 @@ int main(int argc, char* argv[])
 
 	ps5launcher::Status status;
 	status.folders = folders; // what the start did of the one folder, said once (the shell)
-	status.diagnostics = {std::string("Playtendeux ") + PS5CEMU_VERSION + " on " + SDL_GetPlatform(), "Data folder: " + ps5paths::Root(),
-		"Log: " + ps5paths::Logs()};
 	// the sides whose emulators are not here yet say so (the libretro sides' cores come with port/libretro)
 	status.notice = status.notice3ds = status.noticeDs = status.noticeSwitch = status.noticeSwitch2 = NotYet();
 	for (size_t i = 0; i < ps5retro::kSystems.size(); i++)

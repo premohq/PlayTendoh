@@ -139,7 +139,8 @@ namespace ps5shell
 		std::string id;
 		std::string label, value;
 		std::string description; // one line, under it while focused
-		std::string help;		 // Triangle's
+		std::string help;		 // Triangle's, and the card's beside the rows
+		std::string more;		 // after it on Triangle's sheet alone: folders, a file's format
 		bool on = false;		 // Toggle
 		int index = 0;			 // Choice, Stepper, Segmented, Swatches: the one in use
 		std::vector<std::string> options;
@@ -725,6 +726,8 @@ namespace ps5shell
 		void OpenSubPage(const Row& row);
 		void CloseSubPage();
 		std::string PanelText(const std::string& page);
+		std::string FilesText(); // Settings > Game files: where this side keeps its saves, mods and the rest
+		static std::string MoreInfo(const Row& row) { return row.more.empty() ? row.help : row.help + "\n\n" + row.more; }
 		std::string PlayTimeText(); // Settings > Play time
 		void ChangeSetting(const Row& row, int step, bool cross);
 		// a row's value changed: in the settings given (the side's, or a game's view of them)
@@ -734,7 +737,7 @@ namespace ps5shell
 		void ChangeCemu(const Row& row, int step, bool cross); // a Wii U row of Cemu's own ("cemu:", ps5emu::CemuSettings)
 		void SetCemu(const std::string& id, int value);
 		void DrawRemoteScreen(Canvas& canvas, const Box& card); // the remote touch screen's card
-		void DrawSupport(Canvas& canvas, const Box& card);		 // About's: the developer's PayPal.me, as a QR code
+		void DrawSupport(Canvas& canvas, Box card);		 // About's: the developer's PayPal.me, as a QR code
 		void SettingsChanged(const std::string& id); // the side's settings changed: saved, and what they change at once
 		void KeepGameSetting(const std::string& setting, const ps5settings::Launcher& view);
 		// game settings (6.5): the same pages, scoped to one game

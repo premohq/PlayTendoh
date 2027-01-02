@@ -224,7 +224,7 @@ namespace ps5shell
 		{
 			recompilers.state = 1;
 			recompilers.detail = Tr("No JIT memory: Wii U games will run much slower");
-			recompilers.about = Tr("Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again. Settings > Diagnostics shows what it got.");
+			recompilers.about = Tr("Wii U games will run much slower. Add PPSA99360 to your HEN's app jailbreak list, then start Playtendeux again.");
 		}
 		m_checks.push_back(recompilers);
 

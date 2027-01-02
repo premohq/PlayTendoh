@@ -14,9 +14,9 @@ two separate questions:
 2. **[Given a console that runs homebrew, how do you get Playtendeux going?](#2-what-ps5cemu-har-needs)**
    — this is what the rest of the page is about, for every HEN and config.
 
-After any change, open **Settings > Diagnostics** in the app: its first lines say exactly what the
-app got (firmware, HEN, recompiler memory, `/data`). The [Setup check](#the-setup-check) on the
-first start shows the same thing with a QR code to this page.
+After any change, open **Settings > Diagnostics > Setup check** in the app: its Storage and Game speed
+lines say what the app got, with a QR code to this page. The boot log has the details (firmware, HEN,
+recompiler memory, `/data`): see [Reading the boot log](#7-reading-the-boot-log).
 
 > [!IMPORTANT]
 > **Legal use only.** Playtendeux plays games, keys and system files that *you* dump from hardware
@@ -34,8 +34,7 @@ tools, we don't make them — and it **moves quickly**, so treat the table below
 check a current source such as [wololo.net's PS5 jailbreak
 page](https://wololo.net/ps5-jailbreak-and-custom-firmware/) before you act on it.
 
-Find your firmware on the console under **Settings > System > System Software > Console Information**
-(or the app shows it in **Settings > Diagnostics**).
+Find your firmware on the console under **Settings > System > System Software > Console Information**.
 
 A jailbreak has two parts: an **entry point**, where the console first runs outside code (the web
 browser, a Blu-ray disc, or the YouTube app), and a **kernel exploit** behind it, which takes over the
@@ -120,7 +119,7 @@ On the **first start** — and any time storage or the recompilers fail at start
 **Setup check** screen: one row each for storage, recompilers, each side's games and keys, the 3DS's
 system files and box art, with a status, what to do, and a QR code that opens the right page of this
 guide on your phone. Green rows are ready; amber rows need something; grey rows are optional. You can
-always reach the same information later under **Settings > Diagnostics**.
+always open it again under **Settings > Diagnostics > Setup check**.
 
 ---
 
@@ -129,8 +128,8 @@ always reach the same information later under **Settings > Diagnostics**.
 1. Load etaHEN (via your firmware's exploit host).
 2. Add `PPSA99360` to etaHEN's **app jailbreak list**, and turn on its **app jailbreak** option (in
    etaHEN's advanced or debug settings, depending on the version).
-3. Start Playtendeux. Diagnostics should say `HEN: ok`, `JIT available (the HEN's)` and
-   `/data reachable`.
+3. Start Playtendeux. The Setup check's Storage and Game speed should be green, and the boot log should
+   say `HEN: ok`, `JIT available (the HEN's)` and `/data reachable`.
 
 etaHEN also provides the elfldr on port 9021 that the app uses for drives, so USB games generally
 work with no extra steps.
@@ -160,7 +159,7 @@ OnionHEN answers the same jailbreak request as etaHEN, but its allowlist is a li
    ([#12](https://github.com/premohq/Playtendeux/issues/12)). It allows 20 entries at most.
 4. Reload OnionHEN (or restart the console and load it again), so it reads the new list.
 5. Start Playtendeux. With the debug notifications on, OnionHEN says it jailbroke the app.
-   Diagnostics should say `HEN: ok` and `/data reachable`.
+   The Setup check's Storage should be green, and the boot log should say `HEN: ok` and `/data reachable`.
 
 ---
 
@@ -174,8 +173,8 @@ runs — it looks after itself:
    etaHEN and OnionHEN payloads include one, and most exploit hosts can load `elfldr.elf`).
 2. Start Playtendeux. It runs its bundled `sandbox-elevator.elf` through elfldr to open `/data`, and
    the recompilers use executable direct memory.
-3. Diagnostics should say `JIT available (executable direct memory, no HEN needed)` and
-   `/data reachable`. `HEN: no` here is **expected and fine** — it just means no HEN answered the
+3. The Setup check's Storage and Game speed should be green. The boot log should say
+   `JIT available (executable direct memory, no HEN needed)` and `/data reachable`. `HEN: no` there is **expected and fine** — it just means no HEN answered the
    app-jailbreak request; the app got everything it needs another way.
 
 If no ELF loader is running, the app can't reach `/data` and says so at start: load one (or add
@@ -191,21 +190,21 @@ If no ELF loader is running, the app can't reach `/data` and says so at start: l
 
 Some HENs open `/data` but not the drives (seen on 13.x,
 [#16](https://github.com/premohq/Playtendeux/issues/16)). When a game folder or a plugged-in drive is
-refused, the app runs `sandbox-elevator.elf` through elfldr to open it. Diagnostics then says
+refused, the app runs `sandbox-elevator.elf` through elfldr to open it. The boot log then says
 `... opened by the elevation helper`. This also needs an ELF loader on port 9021. The app checks
 `/mnt/usb0`–`/mnt/usb7` and `/mnt/ext0`/`/mnt/ext1` as well as your chosen game folder.
 
 ---
 
-## 7. Reading Diagnostics
+## 7. Reading the boot log
 
-**Settings > Diagnostics** (and the boot log) opens with four lines: the app and emulator versions,
-the firmware, the privilege summary, and where the logs are. The privilege summary decodes like
+`/data/playtendeux/launcher/logs/boot.log` (**Settings > Diagnostics > Copy logs to USB** copies it)
+starts with the app and emulator versions, the firmware, and the privilege summary, which decodes like
 this:
 
-| Diagnostics says | Meaning |
+| The boot log says | Meaning |
 | --- | --- |
-| `Firmware 11.60 (0x...)` | Your console's firmware, as its own settings show it. Almost every bug report needs this. `unknown` means the query failed (rare). |
+| `firmware 11.60 (0x...)` | Your console's firmware, as its own settings show it. Almost every bug report needs this. `unknown` means the query failed (rare). |
 | `HEN: ok (HEN took the request after N ms ...)` | The HEN jailbroke the app. |
 | `HEN: no (no HEN took the request ...)` | No HEN answered: `PPSA99360` isn't in its allowlist (check the comma for OnionHEN), or the HEN has no app jailbreak. The app carries on without one — this is fine if the next two lines are green. |
 | `JIT available (the HEN's)` | The recompilers use the HEN's JIT memory. |
@@ -223,10 +222,10 @@ this:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | App shows "cannot reach /data" and quits to a notice | No app jailbreak **and** no elfldr on 9021 | Add `PPSA99360` to your HEN's allowlist, or start an ELF loader on port 9021, then relaunch. |
-| Diagnostics: `HEN: no` but `/data reachable`, games full speed | No app jailbreak, but elfldr + executable direct memory covered it | Nothing to fix — this is a fully working no-HEN setup. |
+| The boot log says `HEN: no` but `/data reachable`, games full speed | No app jailbreak, but elfldr + executable direct memory covered it | Nothing to fix — this is a fully working no-HEN setup. |
 | Wii U games are extremely slow; `JIT unavailable (interpreter only)` | Neither JIT nor executable memory was granted | Add `PPSA99360` to the HEN's app-jailbreak list; if that's not possible on your HEN, report it with `boot.log` and your firmware — this is the one case the app can't work around alone. |
 | OnionHEN never jailbreaks the app | A trailing comma or a malformed entry voided the **whole** `exact_title_ids` list | Put `PPSA99360` last with **no** trailing comma, all entries exactly 9 chars, ≤ 20 entries; reload OnionHEN. |
-| USB / external games "cannot be read" | HEN opened `/data` but not the drives | Make sure elfldr is on 9021; relaunch. Diagnostics should then say the drive was "opened by the elevation helper." |
+| USB / external games "cannot be read" | HEN opened `/data` but not the drives | Make sure elfldr is on 9021; relaunch. The boot log should then say the drive was "opened by the elevation helper." |
 | Works once, dead after a reboot | The jailbreak is tethered | Re-run your firmware's exploit and reload the HEN after every cold boot, then start the app. |
 | App won't appear / won't register on the home screen | HEN didn't jailbreak `PPSA99360`, or the folder is in the wrong place | Copy the folder to `/data/homebrew/PPSA99360` and list `PPSA99360` in your HEN before launching. |
 | Everything green but a specific game crashes | Not a firmware/HEN issue | See the game's mark in the Library and [report it](#reporting-problems) with logs. |
@@ -245,7 +244,7 @@ honest line between what we can fix and what we can't:
 - Opens `/data` through elfldr when the HEN won't, and opens USB/extended drives the same way.
 - Falls back to the interpreter rather than refusing to start when even that fails, so a game still
   runs (slowly) on the most locked-down setups.
-- Reports firmware, HEN, recompiler memory and `/data` plainly in Diagnostics and the Setup check,
+- Reports firmware, HEN, recompiler memory and `/data` plainly in the Setup check and the boot log,
   so a failing setup is diagnosable instead of mysterious.
 
 **What is genuinely out of reach, and why:**
@@ -273,8 +272,8 @@ one of the three needs above wasn't met in a way we can handle better. Please
 
 For a game, look at its mark in the Library first (Playable, Issues or Not playable: how it runs on other
 consoles), then [open an issue with the bug report form](https://github.com/premohq/Playtendeux/issues/new/choose).
-It asks for your **firmware, HEN, app version and logs**, which almost every problem needs — all of
-them are on the first lines of **Settings > Diagnostics**.
+It asks for your **firmware, HEN, app version and logs**, which almost every problem needs — the boot
+log's first lines have all of them.
 
 - **Copy logs to USB** (Settings > Diagnostics): puts the logs and settings in a dated
   `Playtendeux-logs-...` folder on a USB drive. The app keeps the last five sessions' logs, so copy

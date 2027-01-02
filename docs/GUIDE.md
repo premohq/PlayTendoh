@@ -844,9 +844,10 @@ It asks for your firmware, HEN, app version and logs, which almost every problem
 
 **Settings > Diagnostics** has what a report needs:
 
-- The app version, the firmware, and what the HEN gave the app.
+- **Setup check:** storage, game speed, and each system's games, keys and box art, with what to do for
+  each.
 - **Copy logs to USB:** puts the logs and settings in a dated `Playtendeux-logs-...` folder on a USB
-  drive. The app keeps the last five sessions' logs, so copy them soon after a problem and attach
+  drive. The boot log in it says the app's version, the firmware and what the HEN gave the app. The app keeps the last five sessions' logs, so copy them soon after a problem and attach
   them to your report.
 - **Clear shader caches** (hold Cross): for a game that crashes on a bad or shared cache.
   Games build them again as they run.

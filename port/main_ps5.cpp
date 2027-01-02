@@ -134,7 +134,7 @@ namespace
 			(int64_t)info.st_mtime);
 	}
 
-	// The console's firmware, as its settings show it ("11.60"), for the boot log and Diagnostics:
+	// The console's firmware, as its settings show it ("11.60"), for the boot log and reports:
 	// most reports hinge on it
 	std::string Firmware()
 	{
@@ -181,18 +181,6 @@ namespace
 		std::fwrite((const void*)(uintptr_t)(start + base), 1, (size_t)(end - start), out);
 		std::fclose(out);
 		ps5log::Line("[diag] imports: {} slots in logs/got.bin, the eboot {:#x} above its ELF", (end - start) / 8, base);
-	}
-
-	std::vector<std::string> Diagnostics(const ps5privilege::Result& privileges)
-	{
-		return {
-			fmt::format("Playtendeux {}: Cemu at {}, Azahar at {}, melonDS at {}, Eden at {}", PS5CEMU_VERSION, PS5CEMU_CEMU_COMMIT,
-				PS5CEMU_AZAHAR_COMMIT, PS5CEMU_MELONDS_COMMIT, PS5CEMU_EDEN_COMMIT),
-			ps5lang::TrF("Firmware {0}", Firmware()),
-			privileges.summary,
-			ps5log::Path()[0] ? ps5lang::TrF("Logs: {0}, {1}/log.txt", ps5log::Path(), ps5paths::CemuRoot()) :
-								ps5lang::Tr("Boot log not written (/data is unreachable)"),
-		};
 	}
 
 	ps5emu::Options Options(const ps5settings::Launcher& settings)
@@ -651,7 +639,6 @@ int main(int argc, char* argv[])
 	ps5stream::Configure(settings.remoteScreen);
 
 	ps5launcher::Status status;
-	status.diagnostics = Diagnostics(ps5privilege::Current());
 	status.lastCrash = LastCrash();
 	if (!status.lastCrash.empty())
 		ps5log::Line("[main] the last session ended in a crash: {}", status.lastCrash);
@@ -820,7 +807,6 @@ int main(int argc, char* argv[])
 	// Each side gives way to another in the same process: the emulators' cores start only for a game,
 	// so until then only their game lists and settings are loaded.
 	std::optional<ps5launcher::System> started;
-	const size_t sessionLine = status.diagnostics.size();
 	// A games folder on a network share is not looked through each time its side opens unless Settings >
 	// Game files asks (#75): with hundreds of games that is a long wait, at every start (and the app
 	// starts again after every game). The launcher shows the side's list from its last look, until Look
@@ -844,7 +830,6 @@ int main(int argc, char* argv[])
 		if (started == system)
 			return;
 		started = system;
-		status.diagnostics.resize(sessionLine);
 		if (ps5retro::IsRetro((int)system))
 		{
 			const int index = (int)system;
@@ -855,7 +840,6 @@ int main(int argc, char* argv[])
 		if (system == ps5launcher::System::N3ds)
 		{
 			ps5log::Line("[main] the 3DS side: Cemu's emulated Wii U is not started");
-			status.diagnostics.push_back(ps5lang::Tr("This session: Azahar (3DS); Cemu's emulated Wii U is not started"));
 			if (!keepList(system, settings.n3ds.gamesFolder))
 				ps5azahar::StartScan(settings.n3ds.gamesFolder);
 			ps5emu::LogMemory(); // the 3DS side's start, against Cemu's
@@ -867,7 +851,6 @@ int main(int argc, char* argv[])
 			// Switch and Switch 2 keep independent game lists and settings while their runtime handoff is
 			// prepared. The Switch 2 scanner only accepts folders identified by their NPDM layout.
 			ps5log::Line("[main] the {} side: Cemu's emulated Wii U is not started", switch2 ? "Switch 2" : "Switch");
-			status.diagnostics.push_back(ps5lang::Tr(switch2 ? "This session: Switch 2; Cemu's emulated Wii U is not started" : "This session: Eden (Switch), in a program of its own; Cemu's emulated Wii U is not started"));
 			if (privileges.filesystem && (switch2 ? !ps5eglantine::Available() : !ps5eden::Available()))
 				(switch2 ? status.noticeSwitch2 : status.noticeSwitch) = ps5lang::Tr(switch2 ?
 					"This copy has no Switch 2 emulator: eglantine/eboot.bin is missing." :
@@ -880,14 +863,12 @@ int main(int argc, char* argv[])
 		if (system == ps5launcher::System::Nds)
 		{
 			ps5log::Line("[main] the DS side: Cemu's emulated Wii U is not started");
-			status.diagnostics.push_back(ps5lang::Tr("This session: melonDS (DS); Cemu's emulated Wii U is not started"));
 			if (!keepList(system, settings.nds.gamesFolder))
 				ps5melonds::StartScan(settings.nds.gamesFolder);
 			ps5emu::LogMemory();
 			return;
 		}
 		ps5log::Line("[main] the Wii U side: Azahar's core is not started");
-		status.diagnostics.push_back(ps5lang::Tr("This session: Cemu (Wii U); Azahar's core is not started"));
 		if (!privileges.filesystem || status.coreReady || status.coreStarting)
 			return;
 		// Cemu's library loads on a thread of its own while the launcher draws, from its catalogue: the
