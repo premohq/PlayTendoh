@@ -21,3 +21,9 @@ other projects Playtendeux builds on, keeps the licence it came with, without th
 
 Everything else the licence lets you do, you still may: these terms take from it only what section 7
 allows.
+
+## Code from Cemu-PS5
+
+patches/cemu 0059 to 0066, patches/mesa 0015 to 0021 and the Console layout's Wii U page have code from
+[Cemu-PS5 by Press5elect](https://github.com/Press5elect/Cemu-PS5): its own files under the GPL, version 3 or
+later, with the term that this attribution stays; its changes to Cemu's and Mesa's files under theirs (MPL-2.0, MIT).

@@ -348,6 +348,7 @@ says where the app is going and how to fit in.
 ### Built on
 
 - [Cemu](https://github.com/cemu-project/Cemu) by the Cemu team and contributors (MPL-2.0)
+- [Cemu-PS5](https://github.com/Press5elect/Cemu-PS5) by Press5elect (GPL-3.0-or-later)
 - [Azahar](https://github.com/azahar-emu/azahar) by the Azahar team and the Citra contributors
   before them (GPL-2.0-or-later), with dynarmic by MerryMage and contributors
 - [melonDS](https://github.com/melonDS-emu/melonDS) by Arisotura and the melonDS team (GPL-3.0),

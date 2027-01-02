@@ -685,6 +685,15 @@ void PS5Cemu_ThreadBelowNormal()
 			result == 0 ? "" : fmt::format(" refused ({:#x})", (uint32_t)result));
 }
 
+// Cemu's second and third recompiler thread (patches/cemu, PPCRecompiler.cpp): behind the game's own threads while
+// they compile, as the console gives a CPU to the higher priority alone, and as the rest again before they take a
+// lock that an emulated core may wait for.
+void PS5Cemu_ThreadBehindGame(bool behind)
+{
+	constexpr int kNormal = 700, kBehind = 720;
+	scePthreadSetprio(scePthreadSelf(), behind ? kBehind : kNormal);
+}
+
 // Cemu's SetThreadName (util/helpers, patches/cemu).
 void PS5Cemu_ThreadNamed(const char* name)
 {

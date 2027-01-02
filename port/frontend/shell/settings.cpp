@@ -2679,7 +2679,7 @@ namespace ps5shell
 				   // tr: RetroArch, libretro and XMB Monochrome are names: keep them as they are
 				   Tr("The console icons: RetroArch's XMB Monochrome, by the libretro team (CC BY 4.0).") + "\n" +
 				   // its licence asks for these words (patches/cemu 0059 to 0066, patches/mesa 0015 to 0021): the same in every language
-				   "Cemu-PS5 by Press5elect (github.com/Press5elect/Cemu-PS5, GPL-3.0-or-later).\n" +
+				   "Cemu-PS5 by Press5elect (GPL-3.0-or-later).\n" +
 				   // tr: About's credits
 				   Tr("Cemu, the Wii U emulator, by the Cemu team and its contributors; RADV on the PS5 by Mihawk-99 and mpereiraesaa; the "
 				   "community graphic packs' authors.\nAzahar, the 3DS emulator, by the Azahar team and the Citra contributors before them; "
