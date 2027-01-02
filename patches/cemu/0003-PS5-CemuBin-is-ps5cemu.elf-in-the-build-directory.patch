@@ -11,10 +11,10 @@ directory rather than Cemu's bin/.
  1 file changed, 6 insertions(+)
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 8a8538b..d7ee8ca 100644
+index c7eca58..3adc797 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -214,6 +214,12 @@ endif()
+@@ -230,6 +230,12 @@ endif()
  
  if(CEMU_PS5)
  	target_link_libraries(CemuBin PRIVATE CemuPS5)

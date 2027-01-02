@@ -493,7 +493,7 @@ namespace ps5actions
 				count++;
 			else
 			{
-				// Code in capitals, as some dumps name it (Cemu reads it so: patches/cemu 0053)
+				// Code in capitals, as some dumps name it (Cemu reads it so: patches/cemu 0052)
 				bool read = false;
 				const auto parts = ListEntries(path, true, read);
 				count += std::any_of(parts.begin(), parts.end(), [](const std::string& part) { return Lower(part) == "code"; });

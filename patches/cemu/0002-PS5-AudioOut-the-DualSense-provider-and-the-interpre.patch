@@ -20,16 +20,15 @@ The pieces of the port that Cemu's own classes have to know about:
  src/config/ActiveSettings.cpp   |  9 +++++++++
  src/input/CMakeLists.txt        |  2 +-
  src/input/ControllerFactory.cpp | 12 ++++++++++++
- src/input/InputManager.cpp      |  7 +++++--
- src/input/InputManager.h        |  4 ++++
+ src/input/InputManager.cpp      | 11 +++++++++--
  src/input/api/InputAPI.h        |  6 ++++++
- 9 files changed, 54 insertions(+), 3 deletions(-)
+ 8 files changed, 54 insertions(+), 3 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 542032e..2dd815b 100644
+index 2f002bd..d54fb5f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -81,6 +81,8 @@ if (CEMU_PS5)
+@@ -83,6 +83,8 @@ if (CEMU_PS5)
  		message(FATAL_ERROR "CEMU_PS5 needs CEMU_PS5_PORT_DIR (ps5cemu/port)")
  	endif()
  	add_compile_definitions(CEMU_PS5)
@@ -39,7 +38,7 @@ index 542032e..2dd815b 100644
  
  # enable link time optimization for release builds
 diff --git a/src/audio/IAudioAPI.cpp b/src/audio/IAudioAPI.cpp
-index dc266ee..9a77e78 100644
+index 9305e48..e70c05a 100644
 --- a/src/audio/IAudioAPI.cpp
 +++ b/src/audio/IAudioAPI.cpp
 @@ -9,6 +9,9 @@
@@ -62,7 +61,7 @@ index dc266ee..9a77e78 100644
  }
  
  bool IAudioAPI::IsAudioAPIAvailable(AudioAPI api)
-@@ -163,6 +169,10 @@ AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& de
+@@ -178,6 +184,10 @@ AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& de
  		const auto tmp = std::dynamic_pointer_cast<CubebAPI::CubebDeviceDescription>(device);
  		return std::make_unique<CubebAPI>(tmp->GetDeviceId(), samplerate, channels, samples_per_block, bits_per_sample);
  	}
@@ -73,7 +72,7 @@ index dc266ee..9a77e78 100644
  #endif
  	default:
  		throw std::runtime_error(fmt::format("invalid audio api: {}", api));
-@@ -195,6 +205,10 @@ std::vector<IAudioAPI::DeviceDescriptionPtr> IAudioAPI::GetDevices(AudioAPI api)
+@@ -210,6 +220,10 @@ std::vector<IAudioAPI::DeviceDescriptionPtr> IAudioAPI::GetDevices(AudioAPI api)
  	{
  		return CubebAPI::GetDevices();
  	}
@@ -97,7 +96,7 @@ index 34df421..ddf9133 100644
  		AudioAPIEnd,
  	};
 diff --git a/src/config/ActiveSettings.cpp b/src/config/ActiveSettings.cpp
-index 08def5a..97dccce 100644
+index 2e8e155..ae2c9a7 100644
 --- a/src/config/ActiveSettings.cpp
 +++ b/src/config/ActiveSettings.cpp
 @@ -64,9 +64,18 @@ bool ActiveSettings::DisplayDRCEnabled()
@@ -120,10 +119,10 @@ index 08def5a..97dccce 100644
  	if (mode == CPUMode::Auto)
  	{
 diff --git a/src/input/CMakeLists.txt b/src/input/CMakeLists.txt
-index 69c7041..cc68f7c 100644
+index a1f0afa..5aa64c1 100644
 --- a/src/input/CMakeLists.txt
 +++ b/src/input/CMakeLists.txt
-@@ -95,7 +95,7 @@ if(CEMU_PS5)
+@@ -94,7 +94,7 @@ if(CEMU_PS5)
  		"${CEMU_PS5_PORT_DIR}/cemu/PS5PadControllerProvider.cpp"
  		"${CEMU_PS5_PORT_DIR}/cemu/PS5PadControllerProvider.h"
  	)
@@ -170,34 +169,9 @@ index 3827e1d..8e72141 100644
  	default:
  		cemu_assert_debug(false);
 diff --git a/src/input/InputManager.cpp b/src/input/InputManager.cpp
-index 42b1db2..a492742 100644
+index 186066b..6021388 100644
 --- a/src/input/InputManager.cpp
 +++ b/src/input/InputManager.cpp
-@@ -25,7 +25,10 @@ InputManager::InputManager()
- 		}
- 	}
- 	*/
--#if HAS_KEYBOARD
-+#if defined(CEMU_PS5)
-+	create_provider<PS5PadControllerProvider>();
-+#endif
-+#if HAS_KEYBOARD && !defined(CEMU_PS5)
- 	create_provider<KeyboardControllerProvider>();
- #endif
- #ifdef HAS_SDL
-@@ -37,7 +40,7 @@ InputManager::InputManager()
- #if HAS_DIRECTINPUT
- 	create_provider<DirectInputControllerProvider>();
- #endif
--#if HAS_DSU
-+#if HAS_DSU && !defined(CEMU_PS5)
- 	create_provider<DSUControllerProvider>();
- #endif
- #if defined(HAS_GAMECUBE) && HAS_GAMECUBE && defined(HAS_LIBUSB)
-diff --git a/src/input/InputManager.h b/src/input/InputManager.h
-index b510474..27e65ac 100644
---- a/src/input/InputManager.h
-+++ b/src/input/InputManager.h
 @@ -13,8 +13,12 @@
  #include "input/api/SDL/SDLControllerProvider.h"
  #endif
@@ -210,7 +184,28 @@ index b510474..27e65ac 100644
 +#endif
  #include "input/api/GameCube/GameCubeControllerProvider.h"
  
- #include "input/emulated/VPADController.h"
+ #include "config/ActiveSettings.h"
+@@ -42,7 +46,10 @@ InputManager::InputManager()
+ 		}
+ 	}
+ 	*/
+-#if HAS_KEYBOARD
++#if defined(CEMU_PS5)
++	create_provider<PS5PadControllerProvider>();
++#endif
++#if HAS_KEYBOARD && !defined(CEMU_PS5)
+ 	create_provider<KeyboardControllerProvider>();
+ #endif
+ #ifdef HAS_SDL
+@@ -54,7 +61,7 @@ InputManager::InputManager()
+ #if HAS_DIRECTINPUT
+ 	create_provider<DirectInputControllerProvider>();
+ #endif
+-#if HAS_DSU
++#if HAS_DSU && !defined(CEMU_PS5)
+ 	create_provider<DSUControllerProvider>();
+ #endif
+ #if defined(HAS_GAMECUBE) && HAS_GAMECUBE && defined(HAS_LIBUSB)
 diff --git a/src/input/api/InputAPI.h b/src/input/api/InputAPI.h
 index a5f1f92..3ed48ea 100644
 --- a/src/input/api/InputAPI.h

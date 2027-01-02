@@ -564,7 +564,7 @@ namespace ps5emu
 		ActiveSettings::SetPaths(false, ps5paths::Eboot(), ps5paths::CemuRoot(), ps5paths::CemuRoot(), ps5paths::CemuCache(),
 			ps5paths::CemuData(), failedWriteAccess);
 		// the one folder's (app/folders.h): the saves, the console's files and the graphic packs where it keeps
-		// them (patches/cemu 0055); before an install has chosen, Cemu's own
+		// them (patches/cemu 0054); before an install has chosen, Cemu's own
 		if (ps5paths::OneFolder())
 			ActiveSettings::SetPS5Folders(ps5paths::WiiUSaves(), ps5paths::WiiUSystem(), ps5paths::WiiUMods());
 		if (!failedWriteAccess.empty())
@@ -693,7 +693,7 @@ namespace ps5emu
 		}
 
 		// and a game's own of Cemu's game profile (Settings > Emulator on the game's own settings): lines of a
-		// profile, which Cemu reads after the game's own profile as it starts (patches/cemu 0058). None: the
+		// profile, which Cemu reads after the game's own profile as it starts (patches/cemu 0057). None: the
 		// profile's, or Cemu's where the game has none
 		void ApplyGameProfileOptions(const std::map<std::string, std::string>& options)
 		{
@@ -1315,7 +1315,7 @@ uint32 PS5Cemu_ReShade()
 	return ps5emu::s_reshade.load(std::memory_order_relaxed);
 }
 
-// patches/cemu 0054, Cemu's game scan: a front end's covers, manuals and videos are not looked into
+// patches/cemu 0053, Cemu's game scan: a front end's covers, manuals and videos are not looked into
 bool PS5Cemu_MediaFolder(std::string_view name)
 {
 	return ps5files::MediaFolder(name);

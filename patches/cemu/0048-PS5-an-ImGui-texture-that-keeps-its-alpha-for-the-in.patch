@@ -10,10 +10,10 @@ Subject: [PATCH] PS5: an ImGui texture that keeps its alpha, for the in-game
  2 files changed, 17 insertions(+)
 
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index 1a31179..1a54092 100644
+index effe524..b1f41a0 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-@@ -2236,6 +2236,19 @@ ImTextureID VulkanRenderer::GenerateTexture(const std::vector<uint8>& data, cons
+@@ -2278,6 +2278,19 @@ ImTextureID VulkanRenderer::GenerateTexture(const std::vector<uint8>& data, cons
  	}
  }
  
@@ -34,10 +34,10 @@ index 1a31179..1a54092 100644
  {
  	WaitDeviceIdle();
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-index 13663e0..c93b1e5 100644
+index e763e6c..3a80968 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-@@ -538,6 +538,10 @@ private:
+@@ -540,6 +540,10 @@ private:
  	bool ImguiBegin(bool mainWindow) override;
  	void ImguiEnd() override;
  	ImTextureID GenerateTexture(const std::vector<uint8>& data, const Vector2i& size) override;

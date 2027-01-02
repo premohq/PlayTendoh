@@ -15,10 +15,10 @@ it pays nothing; where the renderer has no GLSL, bicubic.
  4 files changed, 156 insertions(+)
 
 diff --git a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
-index dff0c79..5554e2e 100644
+index e231789..99b7611 100644
 --- a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
 +++ b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
-@@ -1011,6 +1011,14 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
+@@ -1040,6 +1040,14 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
  
  			filter = LatteTextureView::MagFilter::kNearestNeighbor;
  		}
@@ -215,7 +215,7 @@ index 433a330..94389e5 100644
  	static const std::string s_bicubic_shader_source_vk;
  	static const std::string s_hermite_shader_source_vk;
 diff --git a/src/config/CemuConfig.h b/src/config/CemuConfig.h
-index 48c396f..1b369f7 100644
+index 117ea6a..835e7e7 100644
 --- a/src/config/CemuConfig.h
 +++ b/src/config/CemuConfig.h
 @@ -94,6 +94,7 @@ enum UpscalingFilter

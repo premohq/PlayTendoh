@@ -40,7 +40,7 @@ code from CEMU_PS5_PORT_DIR:
  21 files changed, 160 insertions(+), 21 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 644032c..542032e 100644
+index e1b3fd9..2f002bd 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -3,6 +3,10 @@ cmake_minimum_required(VERSION 3.21.1)
@@ -54,7 +54,7 @@ index 644032c..542032e 100644
  
  # used by CI script to set version:
  set(EMULATOR_VERSION_MAJOR "0" CACHE STRING "")
-@@ -72,6 +76,13 @@ add_definitions(-DEMULATOR_VERSION_PATCH=${EMULATOR_VERSION_PATCH})
+@@ -74,6 +78,13 @@ add_definitions(-DEMULATOR_VERSION_PATCH=${EMULATOR_VERSION_PATCH})
  
  set_property(GLOBAL PROPERTY USE_FOLDERS ON)
  
@@ -68,7 +68,7 @@ index 644032c..542032e 100644
  # enable link time optimization for release builds
  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON)
-@@ -102,7 +113,7 @@ if (APPLE)
+@@ -104,7 +115,7 @@ if (APPLE)
      set(CMAKE_OSX_DEPLOYMENT_TARGET "13.4")
  endif()
  
@@ -77,7 +77,7 @@ index 644032c..542032e 100644
  	option(ENABLE_WAYLAND "Build with Wayland support" ON)
  	option(ENABLE_FERAL_GAMEMODE "Enables Feral Interactive GameMode Support" ON)
  	option(ENABLE_BLUEZ "Build with Bluez support" ON)
-@@ -173,7 +184,7 @@ if (NOT TARGET glslang::SPIRV AND TARGET SPIRV)
+@@ -175,7 +186,7 @@ if (NOT TARGET glslang::SPIRV AND TARGET SPIRV)
  	add_library(glslang::SPIRV ALIAS SPIRV)
  endif()
  
@@ -87,10 +87,10 @@ index 644032c..542032e 100644
  	if (ENABLE_WAYLAND)
  		find_package(Wayland REQUIRED Client)
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index d8378c3..8a8538b 100644
+index 936d19d..c7eca58 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -23,7 +23,7 @@ elseif(UNIX)
+@@ -25,7 +25,7 @@ elseif(UNIX)
  		else()
  			add_compile_definitions(_XOPEN_SOURCE)
  		endif()
@@ -99,7 +99,7 @@ index d8378c3..8a8538b 100644
  		if (ENABLE_VULKAN)
  			add_compile_definitions(
  				VK_USE_PLATFORM_XLIB_KHR # legacy. Do we need to support XLIB surfaces?
-@@ -64,10 +64,16 @@ add_subdirectory(util)
+@@ -66,10 +66,16 @@ add_subdirectory(util)
  add_subdirectory(imgui)
  add_subdirectory(resource)
  
@@ -116,7 +116,7 @@ index d8378c3..8a8538b 100644
  
  cemu_use_precompiled_header(CemuBin)
  
-@@ -206,6 +212,10 @@ if(ENABLE_SDL)
+@@ -222,6 +228,10 @@ if(ENABLE_SDL)
  	target_link_libraries(CemuBin PRIVATE SDL3::SDL3)
  endif()
  
@@ -127,7 +127,7 @@ index d8378c3..8a8538b 100644
  target_link_libraries(CemuBin PRIVATE
  	CemuAudio
  	CemuCafe
-@@ -217,7 +227,7 @@ target_link_libraries(CemuBin PRIVATE
+@@ -233,7 +243,7 @@ target_link_libraries(CemuBin PRIVATE
  	CemuUtil
  )
  
@@ -136,7 +136,7 @@ index d8378c3..8a8538b 100644
  	# due to nasm output some linkers will make stack executable
  	# cemu does not require this so we explicity disable it
  	target_link_options(CemuBin PRIVATE -z noexecstack)
-@@ -226,6 +236,6 @@ if(UNIX AND NOT APPLE)
+@@ -242,6 +252,6 @@ if(UNIX AND NOT APPLE)
  	target_link_options(CemuBin PRIVATE "$<$<CONFIG:Release>:-Xlinker;--strip-debug>")
  endif()
  
@@ -145,10 +145,10 @@ index d8378c3..8a8538b 100644
  	target_link_libraries(CemuBin PRIVATE execinfo SPIRV-Tools SPIRV-Tools-opt)
  endif()
 diff --git a/src/Cafe/CMakeLists.txt b/src/Cafe/CMakeLists.txt
-index b509e72..32d3025 100644
+index 8527fed..e31d0f9 100644
 --- a/src/Cafe/CMakeLists.txt
 +++ b/src/Cafe/CMakeLists.txt
-@@ -548,6 +548,16 @@ if (ENABLE_VULKAN)
+@@ -550,6 +550,16 @@ if (ENABLE_VULKAN)
    )
  endif()
  
@@ -166,7 +166,7 @@ index b509e72..32d3025 100644
  	target_sources(CemuCafe PRIVATE
  	    HW/Latte/Renderer/MetalView.mm
 diff --git a/src/Cafe/HW/Espresso/Recompiler/BackendX64/BackendX64.cpp b/src/Cafe/HW/Espresso/Recompiler/BackendX64/BackendX64.cpp
-index e466deb..c899c3a 100644
+index 29e13fb..eef4685 100644
 --- a/src/Cafe/HW/Espresso/Recompiler/BackendX64/BackendX64.cpp
 +++ b/src/Cafe/HW/Espresso/Recompiler/BackendX64/BackendX64.cpp
 @@ -285,7 +285,7 @@ bool PPCRecompilerX64Gen_imlInstruction_macro(PPCRecFunction_t* PPCRecFunction,
@@ -178,7 +178,7 @@ index e466deb..c899c3a 100644
  		x64Gen_call_reg64(x64GenContext, X86_REG_RAX);
  		// restore RSP to hCPU (from RAX, result of PPCRecompiler_virtualHLE)
  		x64Gen_mov_reg64_reg64(x64GenContext, REG_RESV_HCPU, X86_REG_RAX);
-@@ -1674,7 +1674,13 @@ void PPCRecompilerX64Gen_generateEnterRecompilerCode()
+@@ -1653,7 +1653,13 @@ void PPCRecompilerX64Gen_generateEnterRecompilerCode()
  	uint8* executableMemory = PPCRecompilerX86_allocateExecutableMemory(x64GenContext.emitter->GetBuffer().size_bytes());
  	// copy code to executable memory
  	memcpy(executableMemory, x64GenContext.emitter->GetBuffer().data(), x64GenContext.emitter->GetBuffer().size_bytes());
@@ -189,14 +189,14 @@ index e466deb..c899c3a 100644
 +#else
  	PPCRecompiler_enterRecompilerCode = (void ATTR_MS_ABI (*)(uint64,uint64))executableMemory;
 +#endif
+ 	s_enterRecompilerCodeExit = executableMemory + exitOffset;
  }
  
- 
 diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.h b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.h
-index 3e9a794..e70f029 100644
+index 2460e8b..8610649 100644
 --- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.h
 +++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.h
-@@ -127,6 +127,13 @@ struct ppcImlGenContext_t
+@@ -125,6 +125,13 @@ struct ppcImlGenContext_t
  
  typedef void ATTR_MS_ABI (*PPCREC_JUMP_ENTRY)();
  
@@ -211,10 +211,10 @@ index 3e9a794..e70f029 100644
  {
  	PPCREC_JUMP_ENTRY ppcRecompilerDirectJumpTable[PPC_REC_ALIGN_TO_4MB(PPC_REC_CODE_AREA_SIZE/4)]; // lookup table for ppc offset to native code function
 diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
-index 89e805d..d9cb6e6 100644
+index 7bb68df..963b64b 100644
 --- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
 +++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
-@@ -498,7 +498,7 @@ bool PPCRecompilerImlGen_MFTB(ppcImlGenContext_t* ppcImlGenContext, uint32 opcod
+@@ -465,7 +465,7 @@ bool PPCRecompilerImlGen_MFTB(ppcImlGenContext_t* ppcImlGenContext, uint32 opcod
  	if( spr == SPR_TBL || spr == SPR_TBU )
  	{
  		IMLReg resultReg = _GetRegGPR(ppcImlGenContext, rD);
@@ -224,7 +224,7 @@ index 89e805d..d9cb6e6 100644
  	}
  	return false;
 diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGenFPU.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGenFPU.cpp
-index f9c811b..6330a55 100644
+index 16d84ba..51626fe 100644
 --- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGenFPU.cpp
 +++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGenFPU.cpp
 @@ -643,7 +643,7 @@ bool PPCRecompilerImlGen_FRES(ppcImlGenContext_t* ppcImlGenContext, uint32 opcod
@@ -349,10 +349,10 @@ index f503c10..a164738 100644
  VKFUNC_INSTANCE(vkCreateXcbSurfaceKHR);
  #ifdef HAS_WAYLAND
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index 599190a..2ed0094 100644
+index 807a965..c3f628c 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-@@ -113,6 +113,8 @@ std::vector<VulkanRenderer::DeviceInfo> VulkanRenderer::GetDevices()
+@@ -117,6 +117,8 @@ std::vector<VulkanRenderer::DeviceInfo> VulkanRenderer::GetDevices()
  	requiredExtensions.emplace_back(VK_KHR_SURFACE_EXTENSION_NAME);
  	#if BOOST_OS_WINDOWS
  	requiredExtensions.emplace_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
@@ -361,7 +361,7 @@ index 599190a..2ed0094 100644
  	#elif BOOST_OS_LINUX || BOOST_OS_BSD
  	auto backend = WindowSystem::GetWindowInfo().window_main.backend;
  	if(backend == WindowSystem::WindowHandleInfo::Backend::X11)
-@@ -1491,6 +1493,8 @@ std::vector<const char*> VulkanRenderer::CheckInstanceExtensionSupport(FeatureCo
+@@ -1533,6 +1535,8 @@ std::vector<const char*> VulkanRenderer::CheckInstanceExtensionSupport(FeatureCo
  	requiredInstanceExtensions.emplace_back(VK_KHR_SURFACE_EXTENSION_NAME);
  	#if BOOST_OS_WINDOWS
  	requiredInstanceExtensions.emplace_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
@@ -370,7 +370,7 @@ index 599190a..2ed0094 100644
  	#elif BOOST_OS_LINUX || BOOST_OS_BSD
  	auto backend = WindowSystem::GetWindowInfo().window_main.backend;
  	if(backend == WindowSystem::WindowHandleInfo::Backend::X11)
-@@ -1578,7 +1582,7 @@ VkSurfaceKHR VulkanRenderer::CreateWinSurface(VkInstance instance, HWND hwindow)
+@@ -1620,7 +1624,7 @@ VkSurfaceKHR VulkanRenderer::CreateWinSurface(VkInstance instance, HWND hwindow)
  }
  #endif
  
@@ -379,7 +379,7 @@ index 599190a..2ed0094 100644
  VkSurfaceKHR VulkanRenderer::CreateXlibSurface(VkInstance instance, Display* dpy, Window window)
  {
      VkXlibSurfaceCreateInfoKHR sci{};
-@@ -1642,6 +1646,10 @@ VkSurfaceKHR VulkanRenderer::CreateFramebufferSurface(VkInstance instance, Windo
+@@ -1684,6 +1688,10 @@ VkSurfaceKHR VulkanRenderer::CreateFramebufferSurface(VkInstance instance, Windo
  {
  #if BOOST_OS_WINDOWS
  	return CreateWinSurface(instance, static_cast<HWND>(windowInfo.surface));
@@ -391,7 +391,7 @@ index 599190a..2ed0094 100644
  	if(windowInfo.backend == WindowSystem::WindowHandleInfo::Backend::X11)
  		return CreateXlibSurface(instance, static_cast<Display*>(windowInfo.display), reinterpret_cast<Window>(windowInfo.surface));
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-index d975e11..692bd00 100644
+index 83580db..9a7fa48 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 @@ -212,7 +212,7 @@ public:
@@ -404,10 +404,10 @@ index d975e11..692bd00 100644
      static VkSurfaceKHR CreateXcbSurface(VkInstance instance, xcb_connection_t* connection, xcb_window_t window);
  	#ifdef HAS_WAYLAND
 diff --git a/src/Common/CMakeLists.txt b/src/Common/CMakeLists.txt
-index cb80eb6..fc1b2f3 100644
+index d3ffb71..42550c5 100644
 --- a/src/Common/CMakeLists.txt
 +++ b/src/Common/CMakeLists.txt
-@@ -61,7 +61,7 @@ target_link_libraries(CemuCommon PRIVATE
+@@ -63,7 +63,7 @@ target_link_libraries(CemuCommon PRIVATE
  	glm::glm
  )
  
@@ -430,10 +430,10 @@ index e6a4e8c..eba299c 100644
  // from Xlib
  #define Bool int
 diff --git a/src/Common/GLInclude/glFunctions.h b/src/Common/GLInclude/glFunctions.h
-index 76ff846..dbb0cac 100644
+index cb2d3ef..bd5aac7 100644
 --- a/src/Common/GLInclude/glFunctions.h
 +++ b/src/Common/GLInclude/glFunctions.h
-@@ -299,7 +299,7 @@ GLFUNC(PFNWGLSWAPINTERVALEXTPROC, wglSwapIntervalEXT)
+@@ -300,7 +300,7 @@ GLFUNC(PFNWGLSWAPINTERVALEXTPROC, wglSwapIntervalEXT)
  
  // x
  
@@ -464,10 +464,10 @@ index 08462a9..ef28540 100644
  #elif BOOST_OS_MACOS
  #include <libkern/OSByteOrder.h>
 diff --git a/src/Common/precompiled.h b/src/Common/precompiled.h
-index e037395..6f43fd8 100644
+index b07d61b..c31d351 100644
 --- a/src/Common/precompiled.h
 +++ b/src/Common/precompiled.h
-@@ -589,7 +589,10 @@ std::atomic<T>* _rawPtrToAtomic(T* ptr)
+@@ -579,7 +579,10 @@ std::atomic<T>* _rawPtrToAtomic(T* ptr)
      return reinterpret_cast<std::atomic<T>*>(ptr);
  }
  
@@ -511,10 +511,10 @@ index b2346c1..c5862be 100644
  		void* display = nullptr;
  		void* surface = nullptr;
 diff --git a/src/input/CMakeLists.txt b/src/input/CMakeLists.txt
-index 4978ef0..69c7041 100644
+index 9f7dcff..a1f0afa 100644
 --- a/src/input/CMakeLists.txt
 +++ b/src/input/CMakeLists.txt
-@@ -88,6 +88,16 @@ if (SUPPORTS_WIIMOTE)
+@@ -87,6 +87,16 @@ if (HAS_WIIMOTE)
  endif ()
  
  
@@ -532,10 +532,10 @@ index 4978ef0..69c7041 100644
  	target_sources(CemuInput PRIVATE
  		api/SDL/SDLController.cpp
 diff --git a/src/util/CMakeLists.txt b/src/util/CMakeLists.txt
-index be10d40..1ab4b01 100644
+index dee41a5..f704843 100644
 --- a/src/util/CMakeLists.txt
 +++ b/src/util/CMakeLists.txt
-@@ -70,7 +70,14 @@ add_library(CemuUtil
+@@ -69,7 +69,14 @@ add_library(CemuUtil
    Zir/Passes/ZpIRRegisterAllocator.cpp
  )
  

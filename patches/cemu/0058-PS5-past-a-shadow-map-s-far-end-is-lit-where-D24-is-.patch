@@ -32,7 +32,7 @@ cause is worked out from those reports, not seen in the game yet.
  7 files changed, 15 insertions(+), 4 deletions(-)
 
 diff --git a/src/Cafe/HW/Latte/Core/LatteShader.cpp b/src/Cafe/HW/Latte/Core/LatteShader.cpp
-index a25e771..8defe1e 100644
+index 436c78e..f208561 100644
 --- a/src/Cafe/HW/Latte/Core/LatteShader.cpp
 +++ b/src/Cafe/HW/Latte/Core/LatteShader.cpp
 @@ -801,6 +801,7 @@ void LatteShader_GetDecompilerOptions(LatteDecompilerOptions& options, LatteCons
@@ -56,10 +56,10 @@ index 208ef2d..8e425fc 100644
  	{
  		bool hasRoundingModeRTEFloat32{ false };
 diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp
-index 59f7788..5406756 100644
+index 4c0e115..8c7eb2b 100644
 --- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp
 +++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerAnalyzer.cpp
-@@ -891,6 +891,10 @@ void LatteDecompiler_analyze(LatteDecompilerShaderContext* shaderContext, LatteD
+@@ -894,6 +894,10 @@ void LatteDecompiler_analyze(LatteDecompilerShaderContext* shaderContext, LatteD
  		if(dim == Latte::E_DIM::DIM_CUBEMAP)
  			shaderContext->analyzer.hasCubeMapTexture = true;
  		shader->textureIsIntegerFormat[i] = texUnit.word4.get_NUM_FORM_ALL() == Latte::LATTE_SQ_TEX_RESOURCE_WORD4_N::E_NUM_FORMAT_ALL::NUM_FORMAT_INT;
@@ -71,7 +71,7 @@ index 59f7788..5406756 100644
  	// generate list of used texture units
  	shader->textureUnitListCount = 0;
 diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
-index ba58081..69bf66f 100644
+index 2556d2b..a19efc1 100644
 --- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
 +++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
 @@ -2473,6 +2473,9 @@ void _emitTEXSampleTextureCode(LatteDecompilerShaderContext* shaderContext, Latt
@@ -137,10 +137,10 @@ index 293d959..66e2b7a 100644
  	return v;
  }
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-index c93b1e5..deb1e0c 100644
+index 3a80968..cddffa2 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-@@ -982,6 +982,7 @@ private:
+@@ -987,6 +987,7 @@ private:
  public:
  	bool GetDisableMultithreadedCompilation() const { return m_featureControl.disableMultithreadedCompilation; }
  	bool HasSPRIVRoundingModeRTE32() const { return m_featureControl.shaderFloatControls.shaderRoundingModeRTEFloat32; }

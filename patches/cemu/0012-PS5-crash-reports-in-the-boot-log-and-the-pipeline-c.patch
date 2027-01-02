@@ -39,7 +39,7 @@ index 9f8f449..6c7ff13 100644
  
  VulkanPipelineStableCache& VulkanPipelineStableCache::GetInstance()
 diff --git a/src/Common/ExceptionHandler/ExceptionHandler.cpp b/src/Common/ExceptionHandler/ExceptionHandler.cpp
-index 1c7e95b..e7bd253 100644
+index 4223eaa..d37eee3 100644
 --- a/src/Common/ExceptionHandler/ExceptionHandler.cpp
 +++ b/src/Common/ExceptionHandler/ExceptionHandler.cpp
 @@ -27,6 +27,12 @@ void CrashLog_SetOutputChannels(bool writeToStdErr, bool writeToLogTxt)

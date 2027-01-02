@@ -12,10 +12,10 @@ backend which of its devices is being opened.
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/src/audio/IAudioAPI.cpp b/src/audio/IAudioAPI.cpp
-index 9a77e78..19100c8 100644
+index e70c05a..d2ecb84 100644
 --- a/src/audio/IAudioAPI.cpp
 +++ b/src/audio/IAudioAPI.cpp
-@@ -172,7 +172,9 @@ AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& de
+@@ -187,7 +187,9 @@ AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& de
  #endif
  #if defined(CEMU_PS5)
  	case PS5AudioOut:

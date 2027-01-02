@@ -19,10 +19,10 @@ Copies between a compressed and an uncompressed image are left as they are.
  2 files changed, 66 insertions(+), 1 deletion(-)
 
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp
-index 94104f1..95cfb7a 100644
+index c77d20e..19e2f73 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp
-@@ -125,8 +125,27 @@ void LatteTextureReadbackInfoVk::StartTransfer()
+@@ -131,8 +131,27 @@ void LatteTextureReadbackInfoVk::StartTransfer()
  				overrun ? " WOULD OVERRUN" : "", (int)vkFormat, aspect, m_firstMip, region.bufferRowLength, region.bufferImageHeight, texel,
  				bothAspects ? "depth and stencil in one copy" : "known", writes, m_image_size, (uint32)m_textureView->format), overrun);
  	}
@@ -52,10 +52,10 @@ index 94104f1..95cfb7a 100644
  	renderer->barrier_sequentializeTransfer();
  
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index 5546d5b..4aa1fca 100644
+index b462f28..4a54f55 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-@@ -3678,6 +3678,52 @@ void VulkanRenderer::texture_copyImageSubData(LatteTexture* src, sint32 srcMip,
+@@ -3722,6 +3722,52 @@ void VulkanRenderer::texture_copyImageSubData(LatteTexture* src, sint32 srcMip,
  	srcVkObj->flagForCurrentCommandBuffer();
  	dstVkObj->flagForCurrentCommandBuffer();
  

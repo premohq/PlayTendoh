@@ -32,10 +32,10 @@ index a164738..eacce34 100644
  // event
  VKFUNC_DEVICE(vkCreateEvent);
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index ac0a3bd..f8fef3f 100644
+index edba7bd..082f2b9 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-@@ -952,6 +952,10 @@ VulkanRenderer::~VulkanRenderer()
+@@ -991,6 +991,10 @@ VulkanRenderer::~VulkanRenderer()
  
  	if (m_commandPool != VK_NULL_HANDLE)
  		vkDestroyCommandPool(m_logicalDevice, m_commandPool, nullptr);
@@ -46,7 +46,7 @@ index ac0a3bd..f8fef3f 100644
  
  	VKRObjectSampler::DestroyCache();
  
-@@ -1692,8 +1696,81 @@ void VulkanRenderer::CreateCommandPool()
+@@ -1734,8 +1738,81 @@ void VulkanRenderer::CreateCommandPool()
  		throw std::runtime_error(fmt::format("Failed to create command pool: {}", result));
  }
  
@@ -128,7 +128,7 @@ index ac0a3bd..f8fef3f 100644
  	auto it = m_cmdBufferFences.begin();
  	VkFenceCreateInfo fenceInfo{};
  	fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-@@ -2174,6 +2251,9 @@ void VulkanRenderer::InitFirstCommandBuffer()
+@@ -2216,6 +2293,9 @@ void VulkanRenderer::InitFirstCommandBuffer()
  	beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
  	beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
  	vkBeginCommandBuffer(m_state.currentCommandBuffer, &beginInfo);
@@ -138,7 +138,7 @@ index ac0a3bd..f8fef3f 100644
  
  	vkCmdSetViewport(m_state.currentCommandBuffer, 0, 1, &m_state.currentViewport);
  	vkCmdSetScissor(m_state.currentCommandBuffer, 0, 1, &m_state.currentScissorRect);
-@@ -2189,6 +2269,9 @@ void VulkanRenderer::ProcessFinishedCommandBuffers()
+@@ -2231,6 +2311,9 @@ void VulkanRenderer::ProcessFinishedCommandBuffers()
  		VkResult fenceStatus = vkGetFenceStatus(m_logicalDevice, m_cmdBufferFences[m_commandBufferSyncIndex]);
  		if (fenceStatus == VK_SUCCESS)
  		{
@@ -148,7 +148,7 @@ index ac0a3bd..f8fef3f 100644
  			ProcessDestructionQueue();
  			m_uniformVarBufferReadIndex = m_cmdBufferUniformRingbufIndices[m_commandBufferSyncIndex];
  			m_commandBufferSyncIndex = (m_commandBufferSyncIndex + 1) % m_commandBuffers.size();
-@@ -2234,6 +2317,9 @@ void VulkanRenderer::SubmitCommandBuffer(VkSemaphore signalSemaphore, VkSemaphor
+@@ -2276,6 +2359,9 @@ void VulkanRenderer::SubmitCommandBuffer(VkSemaphore signalSemaphore, VkSemaphor
  	draw_endRenderPass();
  
  	occlusionQuery_notifyEndCommandBuffer();
@@ -158,7 +158,7 @@ index ac0a3bd..f8fef3f 100644
  
  	vkEndCommandBuffer(m_state.currentCommandBuffer);
  
-@@ -2297,6 +2383,9 @@ void VulkanRenderer::SubmitCommandBuffer(VkSemaphore signalSemaphore, VkSemaphor
+@@ -2339,6 +2425,9 @@ void VulkanRenderer::SubmitCommandBuffer(VkSemaphore signalSemaphore, VkSemaphor
  	beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
  	beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
  	vkBeginCommandBuffer(m_state.currentCommandBuffer, &beginInfo);
@@ -169,10 +169,10 @@ index ac0a3bd..f8fef3f 100644
  	// make sure some states are set for this command buffer
  	vkCmdSetViewport(m_state.currentCommandBuffer, 0, 1, &m_state.currentViewport);
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-index 93fe22a..126a845 100644
+index 4b3d526..4ee94ca 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-@@ -677,6 +677,17 @@ private:
+@@ -680,6 +680,17 @@ private:
  	std::array<VkFence, kCommandBufferPoolSize> m_cmdBufferFences;
  	std::array<VkCommandBuffer, kCommandBufferPoolSize> m_commandBuffers;
  	std::array<VkSemaphore, kCommandBufferPoolSize> m_commandBufferSemaphores;

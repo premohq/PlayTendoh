@@ -16,10 +16,10 @@ PS5Cemu_PostEffects before the GamePad's screen, the overlays and the in-game me
  4 files changed, 44 insertions(+)
 
 diff --git a/src/Cafe/CMakeLists.txt b/src/Cafe/CMakeLists.txt
-index c00c207..85f5441 100644
+index 5d38173..432753a 100644
 --- a/src/Cafe/CMakeLists.txt
 +++ b/src/Cafe/CMakeLists.txt
-@@ -567,6 +567,19 @@ if(CEMU_PS5)
+@@ -569,6 +569,19 @@ if(CEMU_PS5)
  	target_include_directories(CemuCafe PRIVATE "${PS5_MIHAWKGEN}/include" "${PS5_MIHAWKGEN}/src")
  	set_source_files_properties(${PS5_MIHAWKGEN_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON
  		COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/HW/Latte/Renderer/Vulkan/VulkanAPI.h;-Wno-everything")
@@ -40,10 +40,10 @@ index c00c207..85f5441 100644
  
  if(APPLE)
 diff --git a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
-index f3b07a3..84f7038 100644
+index f86190a..d67181c 100644
 --- a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
 +++ b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
-@@ -901,6 +901,8 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
+@@ -930,6 +930,8 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
  bool PS5Cemu_SecondScreenInCorner(bool gamePadIsPrimary);
  void PS5Cemu_SetGamePadArea(bool visible, sint32 x, sint32 y, sint32 width, sint32 height);
  void PS5Cemu_RenderOverlay();
@@ -52,7 +52,7 @@ index f3b07a3..84f7038 100644
  // The remote touch screen (port/stream): whether a browser wants the GamePad's picture now
  bool PS5Cemu_StreamWantFrame();
  
-@@ -1055,7 +1057,10 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
+@@ -1084,7 +1086,10 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
  	g_renderer->DrawBackbufferQuad(textureView, shader, filter==LatteTextureView::MagFilter::kLinear, imageX, imageY, imageWidth, imageHeight, isPadView, clearBackground);
  #if defined(CEMU_PS5)
  	if (!isPadView)
@@ -64,10 +64,10 @@ index f3b07a3..84f7038 100644
  	g_renderer->HandleScreenshotRequest(textureView, isPadView);
  	if (!g_renderer->ImguiBegin(!isPadView))
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index d28269a..34e95d8 100644
+index 0c9d444..dc3ce5d 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-@@ -2337,6 +2337,7 @@ static bool s_ps5WaitingForPreviousFrame = false;
+@@ -2379,6 +2379,7 @@ static bool s_ps5WaitingForPreviousFrame = false;
  // the port's: frames the GPU may still be drawing when the next is presented (1: Cemu's own)
  uint32 PS5Cemu_FramesInFlight();
  #include "FrameGenPS5.h"
@@ -75,7 +75,7 @@ index d28269a..34e95d8 100644
  #define PS5_WAIT_BEGIN() const uint64 ps5WaitStart = __rdtsc()
  #define PS5_WAIT_END(kind) g_ps5GpuWaitTicks[kind].fetch_add(__rdtsc() - ps5WaitStart, std::memory_order_relaxed)
  #else
-@@ -3345,6 +3346,29 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
+@@ -3387,6 +3388,29 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
  	presentAcquired(true);
  }
  
@@ -106,7 +106,7 @@ index d28269a..34e95d8 100644
  {
  	if (m_recordedDrawcalls > 0 || m_submitOnIdle)
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
-index 126a845..13663e0 100644
+index 4ee94ca..e763e6c 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
 @@ -235,6 +235,8 @@ public:

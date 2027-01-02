@@ -19,7 +19,7 @@ skipped.
  2 files changed, 108 insertions(+)
 
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp
-index 4e780a8..94104f1 100644
+index a382249..c77d20e 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/TextureReadbackVk.cpp
 @@ -2,6 +2,64 @@
@@ -87,7 +87,7 @@ index 4e780a8..94104f1 100644
  LatteTextureReadbackInfoVk::LatteTextureReadbackInfoVk(VkDevice device, LatteTextureView* textureView)
  	: LatteTextureReadbackInfo(textureView, textureView->firstMip), m_device(device)
  {
-@@ -54,6 +112,20 @@ void LatteTextureReadbackInfoVk::StartTransfer()
+@@ -60,6 +118,20 @@ void LatteTextureReadbackInfoVk::StartTransfer()
  
  	renderer->barrier_sequentializeTransfer();
  
@@ -109,7 +109,7 @@ index 4e780a8..94104f1 100644
  
  	renderer->barrier_sequentializeTransfer();
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index 2ed0094..5546d5b 100644
+index c3f628c..b462f28 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 @@ -1,4 +1,9 @@
@@ -122,7 +122,7 @@ index 2ed0094..5546d5b 100644
  #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
  #include "Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h"
  #include "Cafe/HW/Latte/Renderer/Vulkan/RendererShaderVk.h"
-@@ -3737,6 +3742,37 @@ void VulkanRenderer::texture_copyImageSubData(LatteTexture* src, sint32 srcMip,
+@@ -3781,6 +3786,37 @@ void VulkanRenderer::texture_copyImageSubData(LatteTexture* src, sint32 srcMip,
  	// make sure all read and write operations to the dst image have finished
  	barrier_image<SYNC_OP::IMAGE_READ | SYNC_OP::IMAGE_WRITE | SYNC_OP::ANY_TRANSFER, SYNC_OP::ANY_TRANSFER>(dstVk, region.dstSubresource, VK_IMAGE_LAYOUT_GENERAL);
  

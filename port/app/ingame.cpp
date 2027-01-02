@@ -967,7 +967,7 @@ void PS5Cemu_ImguiUploads()
 	if ((!s_menuOpen && !s_loadingFrom) || s_coverTried || !g_renderer)
 		return;
 	s_coverTried = true;
-	// the DualSense's drawing keeps its transparency (patches/cemu 0049: Cemu's GenerateTexture makes every
+	// the DualSense's drawing keeps its transparency (patches/cemu 0048: Cemu's GenerateTexture makes every
 	// picture opaque)
 	{
 		std::vector<uint8_t> rgba;
@@ -1015,8 +1015,8 @@ void PS5Cemu_ImguiUploads()
 		}
 }
 
-// Cemu's shader cache screen (LatteShaderCache.cpp, patches/cemu 0050), and the black it shows before that
-// (LatteThread.cpp, 0057), on the render thread: the loading screen in their place, with how far Cemu is
+// Cemu's shader cache screen (LatteShaderCache.cpp, patches/cemu 0049), and the black it shows before that
+// (LatteThread.cpp, 0056), on the render thread: the loading screen in their place, with how far Cemu is
 // into the cached shaders (stage 0 starting, and reading them, 1
 // compiling them) and pipelines (2), then its last frame before the game's (3), after which it fades
 // over the game's first frames (PS5Cemu_RenderOverlay)

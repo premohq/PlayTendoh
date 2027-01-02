@@ -14,10 +14,10 @@ device goes before the device.
  2 files changed, 18 insertions(+)
 
 diff --git a/src/Cafe/CMakeLists.txt b/src/Cafe/CMakeLists.txt
-index 85f5441..945670b 100644
+index 432753a..bad6fde 100644
 --- a/src/Cafe/CMakeLists.txt
 +++ b/src/Cafe/CMakeLists.txt
-@@ -556,8 +556,14 @@ if(CEMU_PS5)
+@@ -558,8 +558,14 @@ if(CEMU_PS5)
  		"${CEMU_PS5_PORT_DIR}/cemu/VulkanPS5.cpp"
  		"${CEMU_PS5_PORT_DIR}/cemu/FrameGenPS5.cpp"
  		"${CEMU_PS5_PORT_DIR}/cemu/FrameGenPS5.h"
@@ -33,7 +33,7 @@ index 85f5441..945670b 100644
  	# Vulkan through Cemu's entry points (VulkanAPI.h, read before its own headers)
  	set(PS5_MIHAWKGEN "${CEMU_PS5_PORT_DIR}/../.deps/PS5_MihawkGen/framegen")
 diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
-index 1a54092..10871c6 100644
+index b1f41a0..7fd2681 100644
 --- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 +++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
 @@ -1,4 +1,7 @@
@@ -44,7 +44,7 @@ index 1a54092..10871c6 100644
  
  #if defined(CEMU_PS5)
  #include <string_view>
-@@ -980,6 +983,9 @@ VulkanRenderer::~VulkanRenderer()
+@@ -1019,6 +1022,9 @@ VulkanRenderer::~VulkanRenderer()
  	{
  		if (m_logicalDevice != VK_NULL_HANDLE)
  		{
@@ -54,7 +54,7 @@ index 1a54092..10871c6 100644
  			vkDestroyDevice(m_logicalDevice, nullptr);
  		}
  
-@@ -3314,7 +3320,13 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
+@@ -3356,7 +3362,13 @@ void VulkanRenderer::SwapBuffer(bool mainWindow)
  
  	performanceMonitor.gpuTime_waitForHostGPU.beginMeasuring();
  	PS5_WAIT_BEGIN();

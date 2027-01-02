@@ -375,7 +375,7 @@ namespace ps5shell
 		}
 
 		// Cemu's for one game (its src/Cafe/GameProfile/GameProfile.cpp, as its Edit game profile has them), on a
-		// Wii U game's own settings: given over the game's own profile as it starts (patches/cemu 0058).
+		// Wii U game's own settings: given over the game's own profile as it starts (patches/cemu 0057).
 		// Default, the profile's own, or Cemu's where the game has none
 		const std::vector<Option>& CemuGame()
 		{

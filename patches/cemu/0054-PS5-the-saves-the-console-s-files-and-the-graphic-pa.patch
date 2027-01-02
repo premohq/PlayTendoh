@@ -50,10 +50,10 @@ index b3e1915..57dcc5f 100644
  		result.seeprom = OnlineValidator::FileState::Missing;
  	else if (fs::file_size(seeprom) != 512)
 diff --git a/src/Cafe/CafeSystem.cpp b/src/Cafe/CafeSystem.cpp
-index 6e6504a..995fc51 100644
+index 79de2f6..aabcd01 100644
 --- a/src/Cafe/CafeSystem.cpp
 +++ b/src/Cafe/CafeSystem.cpp
-@@ -677,10 +677,16 @@ namespace CafeSystem
+@@ -678,10 +678,16 @@ namespace CafeSystem
          const auto mlc = ActiveSettings::GetMlcPath();
          FSCDeviceHostFS_Mount("/cemuBossStorage/", _pathToUtf8(mlc / "usr/boss/"), FSC_PRIORITY_BASE);
          FSCDeviceHostFS_Mount("/vol/storage_mlc01/", _pathToUtf8(mlc / ""), FSC_PRIORITY_BASE);
@@ -108,10 +108,10 @@ index 6aecabd..122160d 100644
  
  bool GraphicPack2::ContainsTitleId(uint64_t title_id) const
 diff --git a/src/Cafe/IOSU/legacy/iosu_crypto.cpp b/src/Cafe/IOSU/legacy/iosu_crypto.cpp
-index a4f7543..8c30aa4 100644
+index 74536a1..d695938 100644
 --- a/src/Cafe/IOSU/legacy/iosu_crypto.cpp
 +++ b/src/Cafe/IOSU/legacy/iosu_crypto.cpp
-@@ -553,7 +553,7 @@ void iosuCrypto_loadSSLCertificates()
+@@ -554,7 +554,7 @@ void iosuCrypto_loadSSLCertificates()
  void iosuCrypto_init()
  {
  	// load OTP dump
@@ -120,7 +120,7 @@ index a4f7543..8c30aa4 100644
  	{
  		otp_file.seekg(0, std::ifstream::end);
  		const auto length = otp_file.tellg();
-@@ -576,7 +576,7 @@ void iosuCrypto_init()
+@@ -577,7 +577,7 @@ void iosuCrypto_init()
  		hasOtpMem = false;
  	}
  
@@ -129,7 +129,7 @@ index a4f7543..8c30aa4 100644
  	{
  		seeprom_file.seekg(0, std::ifstream::end);
  		const auto length = seeprom_file.tellg();
-@@ -620,13 +620,13 @@ sint32 iosuCrypt_checkRequirementsForOnlineMode(std::string& additionalErrorInfo
+@@ -621,13 +621,13 @@ sint32 iosuCrypt_checkRequirementsForOnlineMode(std::string& additionalErrorInfo
  {
  	std::error_code ec;
  	// check if otp.bin is present
@@ -167,10 +167,10 @@ index d0c0e3e..bb0bbc2 100644
  		if(!it_titleHigh.is_directory(ec))
  			continue;
 diff --git a/src/config/ActiveSettings.cpp b/src/config/ActiveSettings.cpp
-index 97dccce..0340440 100644
+index ae2c9a7..5ad4f8e 100644
 --- a/src/config/ActiveSettings.cpp
 +++ b/src/config/ActiveSettings.cpp
-@@ -305,6 +305,27 @@ bool ActiveSettings::IsCommandLineMlcPath()
+@@ -298,6 +298,27 @@ bool ActiveSettings::IsCommandLineMlcPath()
  	return LaunchSettings::GetMLCPath().has_value();
  }
  
@@ -199,7 +199,7 @@ index 97dccce..0340440 100644
  {
  	return GetUserDataPath("mlc01");
 diff --git a/src/config/ActiveSettings.h b/src/config/ActiveSettings.h
-index 19cce79..4f45ef0 100644
+index dcef447..6f7c50b 100644
 --- a/src/config/ActiveSettings.h
 +++ b/src/config/ActiveSettings.h
 @@ -57,7 +57,16 @@ public:

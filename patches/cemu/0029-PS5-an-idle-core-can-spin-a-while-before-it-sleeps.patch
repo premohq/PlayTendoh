@@ -19,10 +19,10 @@ as everywhere else).
  2 files changed, 20 insertions(+)
 
 diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
-index 9fe4bea..dddf176 100644
+index 08b93b1..8809208 100644
 --- a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
 +++ b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
-@@ -1242,6 +1242,11 @@ namespace coreinit
+@@ -1208,6 +1208,11 @@ namespace coreinit
  	}
  
  	Fiber* g_idleLoopFiber[3]{};
@@ -34,7 +34,7 @@ index 9fe4bea..dddf176 100644
  
  	// idle fiber per core if no thread is runnable
  	// this is necessary since we can't block in __OSThreadSwitchToNext() (__OSStoreThread + thread switch must happen inside same scheduler lock)
-@@ -1272,6 +1277,13 @@ namespace coreinit
+@@ -1238,6 +1243,13 @@ namespace coreinit
  			else
  			{
  				// wait for semaphore (only in multicore mode)

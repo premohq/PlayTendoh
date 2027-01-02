@@ -9,7 +9,7 @@ Subject: [PATCH] PS5: the in-game menu's own typeface in the ImGui font cache
  2 files changed, 54 insertions(+), 2 deletions(-)
 
 diff --git a/src/imgui/imgui_extension.cpp b/src/imgui/imgui_extension.cpp
-index 1e5917c..f37c464 100644
+index a7afd68..5900fa7 100644
 --- a/src/imgui/imgui_extension.cpp
 +++ b/src/imgui/imgui_extension.cpp
 @@ -53,13 +53,27 @@ extern char const g_fontawesome_data[];

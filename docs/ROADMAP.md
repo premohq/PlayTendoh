@@ -106,7 +106,7 @@ checked by reading and compiling. Before a release:
     leaving a Wii U game, and an update, start and update the copy on the drive.
 16. **Changing consoles and starting games, watched on a TV:** L1 and R1 in the Library and in Settings, fast
     and slow, show no jump or flash. A Wii U, a 3DS, a DS and an NES game each start from their cover to
-    their first frame with no black in between (`patches/cemu` 0057 is the Wii U's part); a Switch game goes
+    their first frame with no black in between (`patches/cemu` 0056 is the Wii U's part); a Switch game goes
     to black and comes out of it once. The same from Orbit's home, the Timeline and a home screen tile. At
     120 Hz the TV itself may still go dark for a moment as it changes mode.
 17. **A Wii U game quit** comes back to the library in the same process (`beba65ac`). Then another Wii U game,
@@ -115,7 +115,7 @@ checked by reading and compiling. Before a release:
     downscaling, the 3DS's Custom layout, the DS's message, the overlay's corner on the Switch and the Switch 2),
     for the console and then for one game alone, another game of that console staying as the console has it. The
     Switch's and Switch 2's need their programs built with `patches/eden` 0033 and 0034 and `patches/eglantine`
-    0095 to 0097, a Wii U game's Cemu profile `patches/cemu` 0058.
+    0095 to 0097, a Wii U game's Cemu profile `patches/cemu` 0057.
 19. **Written in December, in the same build:** a DSi game with the player's own DSi files ([D2](#d2)); the Wii
     U's **Output resolution** (#133, below); the safe start ([S3](#s3)): a game that crashes twice offers it, the
     game's packs are off in it and on again after; a save state slot's picture ([G2](#g2)), and the **LCD**
@@ -157,7 +157,7 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    every start, a copy put back is emptied again, and the encrypted Wii U games leave the library.
    **Fix written:** the start's `fopen(..., "wx")` (`port/main_ps5.cpp`, from `3cb8349`) emptied it, the
    console's libc reading `"wx"` as `"w"`; the file is made with `O_CREAT | O_EXCL` now, and Cemu's key
-   cache leaves a `keys.txt` it cannot read as it is (`patches/cemu` 0052). Still open: one player's
+   cache leaves a `keys.txt` it cannot read as it is (`patches/cemu` 0051). Still open: one player's
    Switch `keys` folder was gone after the update. 5.1.0 kept an existing `/data/playtendeux/eden` in use
    and deletes nothing, so the code shows no cause. Wanted: the boot log's `[paths]` and `[reorganize]`
    lines, which of `/data/playtendeux/eden/keys`, `/data/eden/keys` and `/data/ProsperoEden/keys` were there,
@@ -166,7 +166,7 @@ What 6.0 waits on: data lost, the app hung, several players, the 6.0 test build'
    and never listed, where a `.wua` in the same folder is (5 players, 5.0.1 to 5.1.0); on the 6.0 test
    build, `.wux` games on the extended storage are counted and the library stays empty (1).
    **Fix written:** `Code`, `Content` and `Meta` in capitals, which Cemu's scan took and its mount then
-   did not find (`patches/cemu` 0053). The `.wux` games need their disc keys, which item 1 emptied:
+   did not find (`patches/cemu` 0052). The `.wux` games need their disc keys, which item 1 emptied:
    check them again with that fix.
 3. **Switch games that start in standalone ProsperoEden but not here** (5 players):
    - After rest mode no game starts, on any side (a player, and the owner has seen it; 6.0 test build).
@@ -255,7 +255,7 @@ One report each and no log yet: ask for one before anything else.
    Rio 2016 Olympic Games, whose campaign stops with an error where single events play, and whose Mii has
    no head (most likely missing Mii files).
 10. **Pictures:** on the Wii U, Devil's Third (every character a shadow, the blood blue; 5.0.0 and 5.0.1,
-    [#135](https://github.com/premohq/Playtendeux/issues/135)). **Fix written** (`patches/cemu` 0059): what
+    [#135](https://github.com/premohq/Playtendeux/issues/135)). **Fix written** (`patches/cemu` 0058): what
     lies past a shadow map's far end is lit again, as with a D24 depth texture, which the PS5's GPU does not
     have. Worked out from reports of the same picture on AMD's other drivers, so to check on a console: the
     characters lit and the blood red, and the shadows of other Wii U games as they were. Also Need for
@@ -268,7 +268,7 @@ One report each and no log yet: ask for one before anything else.
     Remastered (48 to 54 fps at area changes) and Yo-kai Watch (crackle and judder); on the 3DS,
     Majora's Mask 3D (17 to 20 fps in cutscenes).
 12. **Wii U, from before:** a renamed account's name in games: Tekken Tag Tournament 2 still showed
-    `player1:default`, Cemu's first account's name, after `patches/cemu/0045`, even with a new account:
+    `player1:default`, Cemu's first account's name, after `patches/cemu/0044`, even with a new account:
     check on a console which account it ran on. Breath of the Wild's 60 fps packs: one makes the game
     slow motion, the other does nothing (5.0.1).
 
@@ -357,7 +357,7 @@ download ([#117](https://github.com/premohq/Playtendeux/issues/117)): it comes w
   Worker's log now says when it is missing. #128 (5.1.0 emptying the Wii U's `keys.txt`) is closed, its
   fix (`166e5af`) in 6.0.
 
-**#95, the second screen's opacity. Done** (`patches/cemu` 0056). Of the sides, only the Wii U draws one
+**#95, the second screen's opacity. Done** (`patches/cemu` 0055). Of the sides, only the Wii U draws one
 screen over the other (its corner screen, `patches/cemu` 0008): the 3DS's and DS's layouts keep their
 screens apart, and the cores that have two (the Game & Watch's, the VS. System's) draw both in their own
 picture. The corner is Cemu's backbuffer quad: below 100% it is drawn with a pipeline of its own that
@@ -1074,7 +1074,7 @@ cores have theirs), as RetroArch's handheld shaders do.
 
 <a id="f1"></a>**F1. Lossless Scaling's frame generation on the other sides** (L, #99)
 The Switch side generates frames with the player's own `Lossless.dll` (#81), else MihawkGen; the 3DS
-and Wii U sides have MihawkGen alone (`port/cemu/FrameGenPS5.cpp`, Cemu patch 0042, Azahar patch
+and Wii U sides have MihawkGen alone (`port/cemu/FrameGenPS5.cpp`, Cemu patch 0041, Azahar patch
 0033), the DS none. Eden's LSFG is a module of its own (`video_core/frame_gen/lossless_dll.h`, which reads the DLL's
 shaders, and `renderer_vulkan/present/frame_gen.cpp`, the passes), GPL-3.0 as the app is: built into the
 app once, beside MihawkGen in `FrameGenPS5`, the Vulkan sides would choose it as the Switch does
