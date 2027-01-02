@@ -847,7 +847,7 @@ namespace ps5ingame3ds
 				// tr: the DS's lid, closed or open
 				rows.push_back({"controls", Tr("Controls"), settings.lidClosed ? std::string(Tr("Lid closed")) : ab, false,
 					Tr("Lid, stick deadzone and button layout. Hold R3 to blow into the mic."), {
-					{"lid", Tr("Lid"), settings.lidClosed ? Tr("Closed") : Tr("Open"), true,
+					{"lid", Tr("Lid"), settings.lidClosed ? Tr("Closed") : TrC("lid", "Open"), true,
 						Tr("Closes the DS lid for games that ask you to. Choose it again to open it.")},
 					{"deadzone", Tr("Stick deadzone"), Percent(settings.deadzone), true,
 						Tr("How far the left stick moves before it presses the D-pad. Raise it if there is drift.")},
