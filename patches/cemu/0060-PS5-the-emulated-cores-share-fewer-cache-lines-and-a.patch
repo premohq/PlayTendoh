@@ -1,0 +1,208 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ps5cemu <ps5cemu@localhost>
+Date: Fri, 1 Jan 2027 20:32:52 -0500
+Subject: [PATCH] PS5: the emulated cores share fewer cache lines, and a thread
+ that yields to nobody goes on in place
+
+From Cemu PS5 by Press5elect (https://github.com/Press5elect/Cemu-PS5, MPL-2.0 as Cemu's own files are).
+What each core writes or reads at every time slice (its count of ready threads, its random number, the
+scheduler's flag and lock, the fast mutexes' lock) is in a cache line of its own, no longer pulled from
+core to core. OSYieldThread on the cores beside the main one starts a new time slice where the thread
+stands when no other may take its place, instead of storing and loading it under the scheduler's lock: a
+game's loop that waits for another core kept that lock busy.
+
+A spin lock that stays taken is slept on after a while: its holder can be waiting for a thread of a lower
+priority, which the console never runs while others spin.
+---
+ .../OS/libs/coreinit/coreinit_Scheduler.cpp   |  2 +-
+ .../coreinit/coreinit_Synchronization.cpp     |  2 +-
+ src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp | 69 +++++++++++++++++--
+ src/util/helpers/Semaphore.h                  |  4 +-
+ src/util/helpers/fspinlock.h                  | 16 +++++
+ 5 files changed, 83 insertions(+), 10 deletions(-)
+
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp
+index 8d68cab..f2036fd 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Scheduler.cpp
+@@ -8,7 +8,7 @@ thread_local sint32 s_schedulerLockCount = 0;
+ CRITICAL_SECTION s_csSchedulerLock;
+ #else
+ #include <pthread.h>
+-pthread_mutex_t s_ptmSchedulerLock;
++alignas(128) pthread_mutex_t s_ptmSchedulerLock; // apart from what the cores only read
+ #endif
+ 
+ #if defined(CEMU_PS5)
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Synchronization.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Synchronization.cpp
+index ca03b0e..2d17db9 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Synchronization.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Synchronization.cpp
+@@ -467,7 +467,7 @@ namespace coreinit
+ 		fastMutex->contendedLink.prev = nullptr;
+ 	}
+ 
+-	FSpinlock g_fastMutexSpinlock;
++	alignas(128) FSpinlock g_fastMutexSpinlock; // every core's fast mutexes take it: nothing else is in its cache line
+ 
+ 	void _OSFastMutex_AcquireContention(OSFastMutex* fastMutex)
+ 	{
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+index dec18d6..df4c4e9 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_Thread.cpp
+@@ -59,17 +59,29 @@ namespace coreinit
+ 
+ namespace coreinit
+ {
++	// what every core reads or writes at each time slice, each in a cache line of its own: next to each other they
++	// took that line from core to core
++	template<typename T>
++	struct alignas(128) OwnLine : T { using T::T; };
++	template<typename T>
++	struct alignas(128) OwnLineValue
++	{
++		T value{};
++		operator T() const { return value; }
++		OwnLineValue& operator=(T v) { value = v; return *this; }
++	};
++
+ 	// scheduler state
+-	std::atomic<bool> sSchedulerActive;
++	OwnLine<std::atomic<bool>> sSchedulerActive;
+ 	std::vector<std::thread> sSchedulerThreads;
+ 	std::mutex sSchedulerStateMtx;
+ 
+ 	CafeStaticVar<OSThreadQueue> g_activeThreadQueue{coreinit::g_coreinitStaticData}; // list of all threads (can include non-detached inactive threads)
+ 
+ 	CafeStaticVar<OSThreadQueue, 3> g_coreRunQueue{coreinit::g_coreinitStaticData};
+-	CounterSemaphore g_coreRunQueueThreadCount[3];
++	OwnLine<CounterSemaphore> g_coreRunQueueThreadCount[3];
+ 
+-	bool g_isMulticoreMode;
++	OwnLineValue<bool> g_isMulticoreMode;
+ 
+ 	thread_local uint32 t_assignedCoreIndex;
+ 	thread_local Fiber* t_schedulerFiber;
+@@ -631,9 +643,56 @@ namespace coreinit
+ 		OSExitThread(exitCode);
+ 	}
+ 
++	void __OSThreadStartTimeslice(OSThread_t* thread, PPCInterpreter_t* hCPU);
++
++	// A thread that yields while no other thread may take its place gets a new time slice where it stands.
++	// __OSThreadSwitchToNext comes to the same end, but stores and loads the whole thread, and the scheduler's lock,
++	// which the other cores need, is held for it: a thread that waits for another core in a loop of OSYieldThread
++	// kept that lock busy. False: the scheduler has to look, and its lock is held if it was asked for.
++	static bool __OSYieldInPlace(bool& hasLock)
++	{
++		if (!g_isMulticoreMode || !sSchedulerActive.load(std::memory_order::relaxed))
++			return false;
++		PPCInterpreter_t* const hCPU = PPCInterpreter_getCurrentInstance();
++		const uint32 coreIndex = PPCInterpreter_getCoreIndex(hCPU);
++		if (coreIndex == 1 || hCPU->coreInterruptMask == 0)
++			return false; // the main core's threads make room for sound and alarms
++		OSThread_t* const thread = OSGetCurrentThread();
++		if (!g_coreRunQueueThreadCount[coreIndex].isZeroNow())
++		{
++			__OSLockScheduler();
++			hasLock = true;
++			for (OSThread_t* other = g_coreRunQueue.GetPtr()[coreIndex].head.GetPtr(); other; other = other->linkRun[coreIndex].next.GetPtr())
++				if (other->effectivePriority <= thread->effectivePriority) // at the same priority it is the other's turn
++					return false;
++		}
++		if (thread->state != OSThread_t::THREAD_STATE::STATE_RUNNING || thread->suspendCounter != 0 || !thread->context.hasCoreAffinitySet(coreIndex))
++			return false;
++		if (hasLock)
++			__OSUnlockScheduler();
++		const sint64 ranCycles = (sint64)thread->quantumTicks - (sint64)hCPU->remainingCycles - (sint64)hCPU->skippedCycles;
++		if (ranCycles > 0)
++			thread->totalCycles = thread->totalCycles + (uint64)ranCycles;
++		hCPU->reservedMemAddr = MPTR_NULL;
++		hCPU->reservedMemValue = 0;
++		thread->quantumTicks = ppcThreadQuantum;
++		thread->wakeUpCount = thread->wakeUpCount + 1;
++		__OSThreadStartTimeslice(thread, hCPU);
++		return true;
++	}
++
+ 	void OSYieldThread()
+ 	{
+-		PPCCore_switchToScheduler();
++		bool hasLock = false;
++		if (__OSYieldInPlace(hasLock))
++			return;
++		if (hasLock)
++		{
++			PPCCore_switchToSchedulerWithLock();
++			__OSUnlockScheduler();
++		}
++		else
++			PPCCore_switchToScheduler();
+ 	}
+ 
+ 	void _OSSleepTicks_alarmHandler(uint64 currentTick, void* context)
+@@ -1142,7 +1201,7 @@ namespace coreinit
+ 		thread->wakeUpCount = thread->wakeUpCount + 1;
+ 	}
+ 
+-	uint32 s_lehmer_lcg[PPC_CORE_COUNT] = { 0 };
++	OwnLineValue<uint32> s_lehmer_lcg[PPC_CORE_COUNT];
+ 
+ 	void __OSThreadStartTimeslice(OSThread_t* thread, PPCInterpreter_t* hCPU)
+ 	{
+diff --git a/src/util/helpers/Semaphore.h b/src/util/helpers/Semaphore.h
+index e20644a..9faddd5 100644
+--- a/src/util/helpers/Semaphore.h
++++ b/src/util/helpers/Semaphore.h
+@@ -117,13 +117,11 @@ public:
+ 		return m_count == 0;
+ 	}
+ 
+-#if defined(CEMU_PS5)
+-	// PS5: the count read again each time, for a loop that spins on it without the lock
++	// the count read again each time, for a loop that spins on it without the lock
+ 	bool isZeroNow() const
+ 	{
+ 		return *reinterpret_cast<const volatile sint64*>(&m_count) == 0;
+ 	}
+-#endif
+ 
+ private:
+ 	std::mutex m_mutex;
+diff --git a/src/util/helpers/fspinlock.h b/src/util/helpers/fspinlock.h
+index 3994299..31d3593 100644
+--- a/src/util/helpers/fspinlock.h
++++ b/src/util/helpers/fspinlock.h
+@@ -3,6 +3,9 @@
+ // minimal but efficient non-recursive spinlock implementation
+ 
+ #include <atomic>
++#if defined(CEMU_PS5)
++#include <ctime>
++#endif
+ 
+ class FSpinlock
+ {
+@@ -19,8 +22,21 @@ public:
+ 		{
+ 			if (!m_lockBool.exchange(true, std::memory_order_acquire))
+ 				break;
++#if defined(CEMU_PS5)
++			// PS5: the console gives a CPU strictly to the higher priority. Whoever holds this lock may wait for a thread of a
++			// lower one (the heap's locks), which never gets a CPU while others wait here without ever sleeping.
++			for (int spins = 0; m_lockBool.load(std::memory_order_relaxed);)
++			{
++				_mm_pause();
++				if (++spins < 1000)
++					continue;
++				const timespec pause{0, 50'000};
++				nanosleep(&pause, nullptr);
++			}
++#else
+ 			while (m_lockBool.load(std::memory_order_relaxed)) 
+                 _mm_pause();
++#endif
+ 		}
+ 	}
+ 
