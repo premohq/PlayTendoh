@@ -1,0 +1,558 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ps5cemu <ps5cemu@localhost>
+Date: Fri, 1 Jan 2027 20:43:06 -0500
+Subject: [PATCH] PS5: an occlusion query's answer reaches the query it was
+ asked for, and is there when the game counts on it
+
+Code from Cemu-PS5 by Press5elect (GPL-3.0-or-later; its changes to Cemu's files, MPL-2.0).
+
+A game that leaves out what is hidden asks how much of each object is seen, and hands the same memory to
+another object in the next picture. Cemu's answers can come a picture late and landed in the other object's
+memory: floors were not drawn, and what moved left copies of itself behind. Each GX2QueryBegin numbers its
+memory now, and an answer goes only to the query it was asked for.
+
+A game that waited for the GPU's timestamp after its query counts on the answer, and takes "not there yet"
+for "seen": lights shone through walls. Reading such an answer waits for it now, at most 6 ms in a picture.
+What was drawn before a query inside another one is counted for the outer one too, and the queries a game
+leaves unfinished are dropped with it.
+
+With compiled-in-the-background pipelines, draws that are likely drawn once wait for theirs (inside an
+occlusion query, stream-out, small and layered targets, passes over the whole target): a skipped one left
+its texture black for good. The rules are Cemu-UWP's (PrismFox67, MPL-2.0), brought to Vulkan by Cemu-PS5.
+
+The buffer cache keeps the last range it found for each page, so the lookups a game repeats for every draw
+find it at once.
+---
+ src/Cafe/HW/Latte/Core/Latte.h                |  11 +-
+ src/Cafe/HW/Latte/Core/LatteBufferCache.cpp   |  23 +++
+ .../HW/Latte/Core/LatteCommandProcessor.cpp   |   4 +-
+ src/Cafe/HW/Latte/Core/LatteQuery.cpp         | 177 +++++++++++++++++-
+ src/Cafe/HW/Latte/Core/LatteThread.cpp        |   4 +
+ src/Cafe/HW/Latte/Core/LatteTiming.cpp        |   1 +
+ .../Renderer/Vulkan/VulkanRendererCore.cpp    |  38 +++-
+ src/Cafe/OS/libs/gx2/GX2.cpp                  |   1 +
+ src/Cafe/OS/libs/gx2/GX2_Command.cpp          |   1 +
+ src/Cafe/OS/libs/gx2/GX2_Query.cpp            |  12 +-
+ 10 files changed, 262 insertions(+), 10 deletions(-)
+
+diff --git a/src/Cafe/HW/Latte/Core/Latte.h b/src/Cafe/HW/Latte/Core/Latte.h
+index 22d2dc0..f1728a6 100644
+--- a/src/Cafe/HW/Latte/Core/Latte.h
++++ b/src/Cafe/HW/Latte/Core/Latte.h
+@@ -145,11 +145,20 @@ bool LatteTextureReadback_ReadbackToLinearBlocking(LatteTextureView* sourceView,
+ // query
+ 
+ void LatteQuery_Init();
+-void LatteQuery_BeginOcclusionQuery(MPTR queryMPTR);
++void LatteQuery_BeginOcclusionQuery(MPTR queryMPTR, uint32 ps5Asked = 0);
++// PS5: when an answer reaches the game's memory (LatteQuery.cpp)
++uint32 LatteQuery_ps5Ask(uint32* queryObjectData);
++void LatteQuery_ps5Poll();
++void LatteQuery_ps5AskedAll(uint32* queryObjectData, uint64 lastSubmitted);
++void LatteQuery_ps5AwaitAnswer(const uint32* queryObjectData);
++void LatteQuery_ps5GameWaited(uint64 timestamp);
++void LatteQuery_ps5NextPicture();
++bool LatteQuery_ps5AnswerWanted();
+ void LatteQuery_EndOcclusionQuery(MPTR queryMPTR);
+ void LatteQuery_UpdateFinishedQueries();
+ void LatteQuery_UpdateFinishedQueriesForceFinishAll();
+ void LatteQuery_CancelActiveGPU7Queries();
++bool LatteQuery_IsOcclusionQueryActive(); // PS5: a draw now is counted by a query of the game
+ 
+ // streamout
+ 
+diff --git a/src/Cafe/HW/Latte/Core/LatteBufferCache.cpp b/src/Cafe/HW/Latte/Core/LatteBufferCache.cpp
+index 1bf92d1..f020a17 100644
+--- a/src/Cafe/HW/Latte/Core/LatteBufferCache.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteBufferCache.cpp
+@@ -904,6 +904,17 @@ std::unique_ptr<VHeap> g_gpuBufferHeap = nullptr;
+ std::vector<uint8> s_pageUploadBuffer;
+ std::vector<class BufferCacheNode*> s_allCacheNodes;
+ 
++// Every vertex and uniform buffer of a draw looks up its range. The last one found for an address is kept here, until any range is removed.
++struct RecentRange
++{
++	MPTR begin{};
++	MPTR end{};
++	BufferCacheNode* node{};
++	uint32 generation{}; // valid if it's s_rangeGeneration
++};
++static std::array<RecentRange, 1024> s_recentRanges;
++static uint32 s_rangeGeneration = 1;
++
+ void LatteBufferCache_removeSingleNodeFromTree(BufferCacheNode* node);
+ 
+ class BufferCacheNode
+@@ -914,6 +925,11 @@ class BufferCacheNode
+ public:
+ 	~BufferCacheNode()
+ 	{
++		if (++s_rangeGeneration == 0) [[unlikely]]
++		{
++			s_recentRanges.fill({});
++			s_rangeGeneration = 1;
++		}
+ 		if (m_hasCacheAlloc)
+ 			g_deallocateQueue.emplace_back(m_cacheOffset); // release after current drawcall
+ 		// remove from array
+@@ -1531,13 +1547,20 @@ void LatteBufferCache_removeSingleNodeFromTree(BufferCacheNode* node)
+ 
+ BufferCacheNode* LatteBufferCache_reserveRange(MPTR physAddress, uint32 size)
+ {
++	RecentRange& recent = s_recentRanges[(physAddress / CACHE_PAGE_SIZE) % s_recentRanges.size()];
++	if (recent.generation == s_rangeGeneration && physAddress >= recent.begin && (physAddress + size) <= recent.end) [[likely]]
++		return recent.node;
++
+ 	MPTR rangeStart = physAddress - (physAddress % CACHE_PAGE_SIZE);
+ 	cemu_assert(size > 0 && (uint64)physAddress + size <= 0xFFFFFC00ULL);
+ 	MPTR rangeEnd = (physAddress + size + CACHE_PAGE_SIZE_M1) & ~CACHE_PAGE_SIZE_M1;
+ 
+ 	BufferCacheNode* range = g_gpuBufferCache.GetRange(physAddress);
+ 	if (range && physAddress >= range->GetRangeBegin() && (physAddress+size) <= range->GetRangeEnd())
++	{
++		recent = {range->GetRangeBegin(), range->GetRangeEnd(), range, s_rangeGeneration};
+ 		return range;
++	}
+ 	// no containing range found, we need to create a range and potentially merge with any overlapping ranges
+ 	g_gpuBufferCache.GetOverlappingRanges(rangeStart, rangeEnd, s_gpuCacheQueryResult);
+ 	if (s_gpuCacheQueryResult.empty())
+diff --git a/src/Cafe/HW/Latte/Core/LatteCommandProcessor.cpp b/src/Cafe/HW/Latte/Core/LatteCommandProcessor.cpp
+index 38b2800..a83706c 100644
+--- a/src/Cafe/HW/Latte/Core/LatteCommandProcessor.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteCommandProcessor.cpp
+@@ -845,9 +845,9 @@ LatteCMDPtr LatteCP_itHLESpecialState(LatteCMDPtr cmd, uint32 nWords)
+ 
+ LatteCMDPtr LatteCP_itHLEBeginOcclusionQuery(LatteCMDPtr cmd, uint32 nWords)
+ {
+-	cemu_assert_debug(nWords == 1);
++	cemu_assert_debug(nWords == 1 || nWords == 2);
+ 	MPTR queryMPTR = (MPTR)LatteReadCMD();
+-	LatteQuery_BeginOcclusionQuery(queryMPTR);
++	LatteQuery_BeginOcclusionQuery(queryMPTR, nWords == 2 ? (uint32)LatteReadCMD() : 0); // PS5: its number (GX2QueryBegin)
+ 	return cmd;
+ }
+ 
+diff --git a/src/Cafe/HW/Latte/Core/LatteQuery.cpp b/src/Cafe/HW/Latte/Core/LatteQuery.cpp
+index a8329e6..a6d792a 100644
+--- a/src/Cafe/HW/Latte/Core/LatteQuery.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteQuery.cpp
+@@ -16,6 +16,8 @@ struct LatteGX2QueryInformation
+ 	uint64 queryEventEnd;
+ 	uint64 sampleSum;
+ 	bool queryEnded;
++	uint32 ps5Asked; // which of the game's GX2QueryBegin on this memory it answers (LatteQuery_ps5Ask); 0: a query the GPU reads
++	bool ps5Dropped; // the game began another query on the same memory before this one's answer came: it is never written
+ };
+ 
+ std::vector<LatteGX2QueryInformation*> list_activeGX2Queries2;
+@@ -24,8 +26,119 @@ std::vector<LatteQueryObject*> list_queriesInFlight;
+ 
+ uint64 latestQueryFinishedEventId = 0;
+ 
++// PS5: a game that leaves out what is hidden asks how much of each object is seen and reads the answers in the same
++// picture, and hands the same result memory to other objects in the next one. Here an answer can come a picture later,
++// into memory that is another object's by then: a floor got the 0 of something hidden and was not drawn. So every
++// GX2QueryBegin numbers the result memory, and an answer goes only to the query it was asked for; a late one is dropped
++// ("not there yet" for the game, which then draws the object).
++static std::mutex s_ps5AnswerMutex; // the number and the answer in a result memory change together
++static uint32 s_ps5LastAsked = 0;
++static constexpr size_t PS5_ASKED_AT = 10; // of the 16 words of a GX2Query; GX2 uses the first ten
++static constexpr size_t PS5_ENDED_AT = 11, PS5_AFTER_AT = 12; // the same number once the query ends, and (two words) the last timestamp before that
++
++// PS5: on a Wii U a query's answer is in memory once the GPU has passed a timestamp after it. A game that waits for that
++// timestamp counts on the answers, and takes "not there yet" for "seen": lights behind walls shone through them. Here the
++// timestamp only says that the GPU thread has read the commands, the console's GPU may still draw. So reading such an
++// answer waits for it, for a limited time in each picture. A game that did not wait for the GPU is not held up.
++static std::condition_variable s_ps5AnswerCame; // with s_ps5AnswerMutex
++static std::atomic<uint32> s_ps5AnswerWanted{0};
++static uint64 s_ps5WaitedFor = 0; // the newest timestamp the game waited for; with s_ps5AnswerMutex, as is the rest
++static uint32 s_ps5Misses = 0, s_ps5InVain = 0;
++static constexpr std::chrono::microseconds PS5_WAIT_MOST{6000};
++static constexpr std::chrono::microseconds PS5_WAIT_LITTLE{500};
++static std::chrono::steady_clock::duration s_ps5WaitLeft = PS5_WAIT_MOST;
++
++static bool ps5AnswerIsThere(const uint32* queryObjectData)
++{
++	return stdx::atomic_ref<uint32>(const_cast<uint32&>(queryObjectData[9])).load(std::memory_order_acquire) != _swapEndianU32('OCPU');
++}
++
++// on the game's core: the GPU has passed this timestamp, and the game waited for that
++void LatteQuery_ps5GameWaited(uint64 timestamp)
++{
++	std::lock_guard lock(s_ps5AnswerMutex);
++	s_ps5WaitedFor = std::max(s_ps5WaitedFor, timestamp);
++}
++
++// on the game's core, in GX2SwapScanBuffers
++void LatteQuery_ps5NextPicture()
++{
++	std::lock_guard lock(s_ps5AnswerMutex);
++	if (s_ps5InVain != 0) // waiting did not help: for some pictures only a little
++		s_ps5InVain--;
++	s_ps5WaitLeft = s_ps5InVain != 0 ? PS5_WAIT_LITTLE : PS5_WAIT_MOST;
++}
++
++// on the game's core, in GX2QueryEnd; its command is in a buffer that has not gone to the GPU: a later timestamp than this
++void LatteQuery_ps5AskedAll(uint32* queryObjectData, uint64 lastSubmitted)
++{
++	std::lock_guard lock(s_ps5AnswerMutex);
++	queryObjectData[PS5_ENDED_AT] = queryObjectData[PS5_ASKED_AT];
++	memcpy(queryObjectData + PS5_AFTER_AT, &lastSubmitted, sizeof(lastSubmitted));
++}
++
++// on the game's core, in GX2QueryGetOcclusionResult
++void LatteQuery_ps5AwaitAnswer(const uint32* queryObjectData)
++{
++	if (ps5AnswerIsThere(queryObjectData))
++		return;
++	std::unique_lock lock(s_ps5AnswerMutex);
++	const uint32 asked = queryObjectData[PS5_ASKED_AT];
++	uint64 after;
++	memcpy(&after, queryObjectData + PS5_AFTER_AT, sizeof(after));
++	if (asked == 0 || queryObjectData[PS5_ENDED_AT] != asked || s_ps5WaitedFor <= after)
++		return; // on a Wii U it need not be there either
++	const auto from = std::chrono::steady_clock::now();
++	bool came = false;
++	if (s_ps5WaitLeft > std::chrono::steady_clock::duration::zero())
++	{
++		s_ps5AnswerWanted.fetch_add(1, std::memory_order_release);
++		came = s_ps5AnswerCame.wait_until(lock, from + s_ps5WaitLeft, [&] { return ps5AnswerIsThere(queryObjectData) || queryObjectData[PS5_ASKED_AT] != asked; });
++		s_ps5AnswerWanted.fetch_sub(1, std::memory_order_release);
++		const auto took = std::chrono::steady_clock::now() - from;
++		s_ps5WaitLeft -= took;
++		s_ps5Misses = came ? 0 : s_ps5Misses + 1;
++		if (s_ps5Misses >= 3) // three pictures in a row
++			s_ps5InVain = 20;
++	}
++}
++
++// on the GPU thread, between two draws: the game stands still until an answer comes
++bool LatteQuery_ps5AnswerWanted()
++{
++	return s_ps5AnswerWanted.load(std::memory_order_acquire) != 0;
++}
++
++// on the game's core, in GX2QueryBegin for a query the CPU reads: clears the memory and returns its number
++uint32 LatteQuery_ps5Ask(uint32* queryObjectData)
++{
++	std::lock_guard lock(s_ps5AnswerMutex);
++	if (++s_ps5LastAsked == 0)
++		++s_ps5LastAsked;
++	memset(queryObjectData, 0, 0x10);
++	queryObjectData[8] = 0;
++	queryObjectData[9] = _swapEndianU32('OCPU');
++	queryObjectData[PS5_ASKED_AT] = s_ps5LastAsked;
++	queryObjectData[PS5_ENDED_AT] = 0;
++	return s_ps5LastAsked;
++}
++
++// on the GPU thread, wherever it waits: looks for answers as soon as it has nothing else to do, not at the next vsync
++void LatteQuery_ps5Poll()
++{
++	if (!list_queriesInFlight.empty())
++		LatteQuery_UpdateFinishedQueries();
++}
++
+ LatteQueryObject* _currentlyActiveRendererQuery = {0};
+ 
++// PS5: draws counted by the game's occlusion query are not skipped while their pipeline compiles
++// (VulkanRenderer::IsAsyncPipelineAllowed). From Cemu-UWP (PrismFox67), MPL-2.0.
++bool LatteQuery_IsOcclusionQueryActive()
++{
++	return _currentlyActiveRendererQuery != nullptr;
++}
++
+ uint64 LatteQuery_getNextEventId()
+ {
+ 	uint64 ev = queryEventCounter;
+@@ -55,11 +168,28 @@ LatteQueryObject* LatteQuery_createSamplePassedQuery()
+ void LatteQuery_finishGX2Query(LatteGX2QueryInformation* gx2Query)
+ {
+ 	uint32* queryObjectData = (uint32*)memory_getPointerFromVirtualOffset(gx2Query->queryMPTR);
++	if (gx2Query->ps5Dropped)
++		return;
++	std::unique_lock lock(s_ps5AnswerMutex, std::defer_lock);
++	if (gx2Query->ps5Asked != 0)
++	{
++		lock.lock();
++		if (queryObjectData[PS5_ASKED_AT] != gx2Query->ps5Asked)
++			return; // the memory is another query's by now
++	}
+ 	*(uint64*)(queryObjectData + 0) = 0;
+ 	*(uint64*)(queryObjectData + 2) = gx2Query->sampleSum;
+ 	*(uint64*)(queryObjectData + 4) = 0;
+ 	*(uint64*)(queryObjectData + 6) = 0;
+ 
++	if (gx2Query->ps5Asked != 0)
++	{
++		queryObjectData[8] = 0;
++		stdx::atomic_ref<uint32>(queryObjectData[9]).store(0, std::memory_order_release); // after the count
++		lock.unlock();
++		s_ps5AnswerCame.notify_all();
++		return;
++	}
+ 	*(uint64*)(queryObjectData + 8) = 0; // overwrites the 'OCPU' magic constant letting GX2QueryGetOcclusionResult know that the query is finished (for CPU queries)
+ }
+ 
+@@ -83,7 +213,8 @@ void LatteQuery_UpdateFinishedQueries()
+ 		// add number of passed samples to all gx2 queries that were active at the time
+ 		for (auto& it : list_activeGX2Queries2)
+ 		{
+-			if (queryObject->queryEventStart >= it->queryEventStart && queryObject->queryEventEnd <= it->queryEventEnd)
++			// PS5: one that has not ended has no end to compare with: Cemu lost what was drawn before another query inside it
++			if (queryObject->queryEventStart >= it->queryEventStart && (!it->queryEnded || queryObject->queryEventEnd <= it->queryEventEnd))
+ 				it->sampleSum += numSamplesPassed;
+ 		}
+ 
+@@ -114,6 +245,8 @@ void LatteQuery_UpdateFinishedQueriesForceFinishAll()
+ 		LatteQuery_UpdateFinishedQueries();
+ 		if (list_queriesInFlight.empty())
+ 			break;
++		if (Latte_GetStopSignal())
++			LatteThread_Exit(); // PS5: a wait here never keeps the player from leaving the game
+ 	}
+ }
+ 
+@@ -129,7 +262,7 @@ void LatteQuery_endActiveRendererQuery(uint64 currentEventId)
+ 	}
+ }
+ 
+-void LatteQuery_BeginOcclusionQuery(MPTR queryMPTR)
++void LatteQuery_BeginOcclusionQuery(MPTR queryMPTR, uint32 ps5Asked)
+ {
+ 	if (checkQueriesCounter < 7)
+ 	{
+@@ -145,6 +278,11 @@ void LatteQuery_BeginOcclusionQuery(MPTR queryMPTR)
+ 	{
+ 		if (it->queryMPTR == queryMPTR)
+ 		{
++			if (it->queryEnded)
++			{
++				it->ps5Dropped = true; // Cemu took the new query for this one, and counted everything up to its end
++				continue;
++			}
+ 			debug_printf("itHLEBeginOcclusionQuery: Query 0x%08x is already active\n", queryMPTR);
+ 			return;
+ 		}
+@@ -157,6 +295,7 @@ void LatteQuery_BeginOcclusionQuery(MPTR queryMPTR)
+ 	memset(queryBinding, 0x00, sizeof(LatteGX2QueryInformation));
+ 	queryBinding->queryEventStart = currentEventId;
+ 	queryBinding->queryMPTR = queryMPTR;
++	queryBinding->ps5Asked = ps5Asked;
+ 	list_activeGX2Queries2.emplace_back(queryBinding);
+ 	// start renderer query
+ 	LatteQueryObject* queryObject = LatteQuery_createSamplePassedQuery();
+@@ -172,7 +311,7 @@ void LatteQuery_EndOcclusionQuery(MPTR queryMPTR)
+ 	// mark query binding as ended
+ 	for(auto& it : list_activeGX2Queries2)
+ 	{
+-		if (it->queryMPTR == queryMPTR)
++		if (it->queryMPTR == queryMPTR && !it->queryEnded) // PS5: an earlier one on the same memory keeps its end
+ 		{
+ 			it->queryEventEnd = currentEventId;
+ 			it->queryEnded = true;
+@@ -196,7 +335,6 @@ void LatteQuery_EndOcclusionQuery(MPTR queryMPTR)
+ 	{
+ 		LatteQueryObject* queryObject = LatteQuery_createSamplePassedQuery();
+ 		LatteQuery_begin(queryObject, currentEventId);
+-		list_queriesInFlight.emplace_back(queryObject);
+ 		_currentlyActiveRendererQuery = queryObject;
+ 		catchOpenGLError();
+ 	}
+@@ -209,4 +347,33 @@ void LatteQuery_CancelActiveGPU7Queries()
+ 
+ void LatteQuery_Init()
+ {
+-}
+\ No newline at end of file
++}
++
++// PS5: games run one after another in one process, each on a renderer of its own. A query the game left
++// unfinished belongs to the renderer about to be deleted: kept in these lists, the next game's
++// GX2DrawDone waited for it for ever (or read freed memory). Called on the GPU thread as it ends, before
++// the renderer goes. Returns how many were dropped.
++size_t LatteQuery_ps5DropAll()
++{
++	size_t dropped = 0;
++	{
++		std::lock_guard lock(s_ps5AnswerMutex);
++		s_ps5WaitedFor = 0;
++		s_ps5Misses = s_ps5InVain = 0;
++	}
++	// one can be both the current one and in the list (LatteQuery_EndOcclusionQuery)
++	if (_currentlyActiveRendererQuery && std::find(list_queriesInFlight.begin(), list_queriesInFlight.end(), _currentlyActiveRendererQuery) == list_queriesInFlight.end())
++		list_queriesInFlight.emplace_back(_currentlyActiveRendererQuery);
++	_currentlyActiveRendererQuery = nullptr;
++	for (LatteQueryObject* queryObject : list_queriesInFlight)
++	{
++		g_renderer->occlusionQuery_destroy(queryObject);
++		++dropped;
++	}
++	list_queriesInFlight.clear();
++	for (LatteGX2QueryInformation* gx2Query : list_activeGX2Queries2)
++		free(gx2Query);
++	list_activeGX2Queries2.clear();
++	checkQueriesCounter = 0;
++	return dropped;
++}
+diff --git a/src/Cafe/HW/Latte/Core/LatteThread.cpp b/src/Cafe/HW/Latte/Core/LatteThread.cpp
+index 0c2b09b..c8fb329 100644
+--- a/src/Cafe/HW/Latte/Core/LatteThread.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteThread.cpp
+@@ -25,6 +25,7 @@ std::atomic_bool sLatteThreadRunning = false;
+ std::atomic_bool sLatteThreadFinishedInit = false;
+ 
+ void LatteThread_Exit();
++size_t LatteQuery_ps5DropAll(); // LatteQuery.cpp
+ 
+ #if defined(CEMU_PS5)
+ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of); // LatteShaderCache.cpp says what it draws
+@@ -266,6 +267,9 @@ void LatteThread_Exit()
+ {
+ 	if (g_renderer)
+ 		g_renderer->Shutdown();
++	// PS5: the queries the game left unfinished, before the renderer goes; the next game starts clean
++	if (const size_t queries = LatteQuery_ps5DropAll())
++		cemuLog_log(LogType::Force, "GPU thread: {} occlusion queries left unfinished by the game were dropped", queries);
+     // clean up vertex/uniform cache
+     LatteBufferCache_UnloadAll();
+ 	// clean up texture cache
+diff --git a/src/Cafe/HW/Latte/Core/LatteTiming.cpp b/src/Cafe/HW/Latte/Core/LatteTiming.cpp
+index 60f4c52..da5262d 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTiming.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTiming.cpp
+@@ -155,6 +155,7 @@ void LatteTiming_NotifyHostVSync()
+ // handle timed vsync event
+ void LatteTiming_HandleTimedVsync()
+ {
++	LatteQuery_ps5Poll();
+ 	// simulate VSync
+ 	uint64 currentTimer = HighResolutionTimer::now().getTick();
+ 	if( currentTimer >= LatteGPUState.timer_nextVSync )
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
+index 0265f8d..03bbbeb 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
+@@ -217,6 +217,35 @@ bool VulkanRenderer::IsAsyncPipelineAllowed(uint32 numIndices)
+ 	if (fboExtend.width == 1600 && fboExtend.height == 1600)
+ 		return false; // Splatoon ink mechanics use 1600x1600 R8 and R8G8 framebuffers, this resolution is rare enough that we can just blacklist it globally
+ 
++	// PS5: draws that are likely drawn once, for every game. A skipped one is never drawn again, and what
++	// it made stays black for good (a texture rendered into a small target and copied into a compressed
++	// one: an all-zero BC1 block decodes black). These wait for their pipeline as a synchronous compile
++	// does. The rules are Cemu-UWP's (PrismFox67, MPL-2.0: D3D12PipelineCache.cpp IsLikelyOneOffTarget),
++	// brought to Vulkan by Cemu-PS5; upstream's own stay below.
++	// an occlusion query counts the draw: skipped, the game reads 0 samples and takes the object for hidden
++	if (LatteQuery_IsOcclusionQueryActive())
++		return false;
++	// stream-out writes vertices the game uses again (skinning, particles): upstream has this for one game (above)
++	if (LatteGPUState.contextRegister[mmVGT_STRMOUT_EN] != 0)
++		return false;
++	// small targets (up to 256x256: probes, portraits, lookup and compression sources)
++	if ((sint64)fboExtend.width * fboExtend.height <= 256 * 256)
++		return false;
++	// cube maps, texture arrays and 3D textures (environment maps, layered targets)
++	for (auto& color : currentFBO->colorBuffer)
++	{
++		if (!color.texture)
++			continue;
++		const Latte::E_DIM dim = color.texture->baseTexture->dim;
++		if (dim == Latte::E_DIM::DIM_CUBEMAP || dim == Latte::E_DIM::DIM_2D_ARRAY || dim == Latte::E_DIM::DIM_3D)
++			return false;
++	}
++	// a pass over the whole target, with a depth buffer bound that it does not test (or as the console's
++	// rectangles, which are for nothing else): what it makes may be drawn once and shown from then on
++	if (numIndices <= 6 && (!LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_Z_ENABLE() ||
++		LatteGPUState.contextNew.VGT_PRIMITIVE_TYPE.get_PRIMITIVE_MODE() == Latte::LATTE_VGT_PRIMITIVE_TYPE::E_PRIMITIVE_TYPE::RECTS))
++		return false;
++
+ 	if (currentFBO->hasDepthBuffer())
+ 		return true; // aggressive filter but seems to work well so far
+ 
+@@ -1966,10 +1995,17 @@ void VulkanRenderer::draw_endSequence()
+ 		LatteRenderTarget_trackUpdates();
+ 	bool hasReadback = LatteTextureReadback_Update();
+ 	m_recordedDrawcalls++;
+-	if (m_recordedDrawcalls >= m_submitThreshold || hasReadback)
++	bool submitNow = m_recordedDrawcalls >= m_submitThreshold || hasReadback;
++	// PS5: the game stands still for a count that is in this command buffer, or that the GPU has finished by now
++	const bool answerWanted = LatteQuery_ps5AnswerWanted();
++	if (answerWanted && m_submitOnIdle)
++		submitNow = true;
++	if (submitNow)
+ 	{
+ 		SubmitCommandBuffer();
+ 	}
++	if (answerWanted)
++		LatteQuery_ps5Poll();
+ }
+ 
+ void VulkanRenderer::debug_genericBarrier()
+diff --git a/src/Cafe/OS/libs/gx2/GX2.cpp b/src/Cafe/OS/libs/gx2/GX2.cpp
+index 1691a42..f77b43d 100644
+--- a/src/Cafe/OS/libs/gx2/GX2.cpp
++++ b/src/Cafe/OS/libs/gx2/GX2.cpp
+@@ -46,6 +46,7 @@ uint64 lastSwapTime = 0;
+ void gx2Export_GX2SwapScanBuffers(PPCInterpreter_t* hCPU)
+ {
+ 	cemuLog_log(LogType::GX2, "GX2SwapScanBuffers()");
++	LatteQuery_ps5NextPicture();
+ 
+ 	bool isPokken = false;
+ 
+diff --git a/src/Cafe/OS/libs/gx2/GX2_Command.cpp b/src/Cafe/OS/libs/gx2/GX2_Command.cpp
+index 06afadf..d31fb6c 100644
+--- a/src/Cafe/OS/libs/gx2/GX2_Command.cpp
++++ b/src/Cafe/OS/libs/gx2/GX2_Command.cpp
+@@ -320,6 +320,7 @@ namespace GX2
+ 	{
+ 		// handle GPU timeout here? But for now we timeout after 60 seconds
+ 		TCL::TCLWaitTimestamp(TCL::TCLTimestampId::TIMESTAMP_LAST_BUFFER_RETIRED, tsWait, Espresso::TIMER_CLOCK * 60);
++		LatteQuery_ps5GameWaited(tsWait);
+ 		return true;
+ 	}
+ 
+diff --git a/src/Cafe/OS/libs/gx2/GX2_Query.cpp b/src/Cafe/OS/libs/gx2/GX2_Query.cpp
+index f79cf70..741a2ed 100644
+--- a/src/Cafe/OS/libs/gx2/GX2_Query.cpp
++++ b/src/Cafe/OS/libs/gx2/GX2_Query.cpp
+@@ -4,6 +4,7 @@
+ #include "Cafe/HW/Latte/Core/LattePM4.h"
+ #include "Cafe/CafeSystem.h"
+ #include "GX2_Query.h"
++#include "Cafe/HW/Latte/Core/Latte.h"
+ 
+ #define LATTE_GC_NUM_RB							2
+ #define _QUERY_REG_COUNT						8 // each reg/result is 64bits, little endian
+@@ -61,7 +62,13 @@ namespace GX2
+ 	{
+ 		if (queryType == GX2_QUERY_TYPE_OCCLUSION_CPU)
+ 		{
+-			_BeginOcclusionQuery(query, false);
++			// PS5: with a number, so that a late answer to an earlier query on this memory is not taken for this one's
++			const uint32 asked = LatteQuery_ps5Ask(query->reg);
++			GX2ReserveCmdSpace(3);
++			gx2WriteGather_submitU32AsBE(pm4HeaderType3(IT_HLE_BEGIN_OCCLUSION_QUERY, 2));
++			gx2WriteGather_submitU32AsBE(MEMPTR<GX2Query>(query).GetMPTR());
++			gx2WriteGather_submitU32AsBE(asked);
++			return;
+ 		}
+ 		else if (queryType == GX2_QUERY_TYPE_OCCLUSION_GPU)
+ 		{
+@@ -81,6 +88,8 @@ namespace GX2
+ 
+ 	void GX2QueryEnd(uint32 queryType, GX2Query* query)
+ 	{
++		if (queryType == GX2_QUERY_TYPE_OCCLUSION_CPU)
++			LatteQuery_ps5AskedAll(query->reg, GX2GetLastSubmittedTimeStamp());
+ 		GX2ReserveCmdSpace(2);
+ 		if (queryType == GX2_QUERY_TYPE_OCCLUSION_CPU || queryType == GX2_QUERY_TYPE_OCCLUSION_GPU)
+ 		{
+@@ -98,6 +107,7 @@ namespace GX2
+ 
+ 	uint32 GX2QueryGetOcclusionResult(GX2Query* query, uint64be* resultOut)
+ 	{
++		LatteQuery_ps5AwaitAnswer(query->reg);
+ 		if (query->reg[LATTE_GC_NUM_RB * 4 + 1] == _swapEndianU32('OCPU') && query->reg[LATTE_GC_NUM_RB * 4 + 0] == 0)
+ 		{
+ 			// CPU query result not ready

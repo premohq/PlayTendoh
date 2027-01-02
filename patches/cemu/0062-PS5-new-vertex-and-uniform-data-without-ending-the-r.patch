@@ -1,0 +1,386 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ps5cemu <ps5cemu@localhost>
+Date: Fri, 1 Jan 2027 21:19:36 -0500
+Subject: [PATCH] PS5: new vertex and uniform data without ending the render
+ pass
+
+Cemu brings a changed vertex or uniform buffer up to date with a copy between two draws: the pass ends, the GPU
+finishes what it draws, copies and begins the pass again. Most of it nothing still needs: the CPU writes that itself
+on the console, whose memory is all one kind, or it is copied ahead of the command buffer being recorded. Only what
+a draw of that one has already used is copied between the draws, as before. Buffers that start past the cache's end
+are bound at its start, and the cache has room for a whole uniform block after it.
+
+Code from Cemu-PS5 by Press5elect (GPL-3.0-or-later; its changes to Cemu's files, MPL-2.0).
+---
+ .../HW/Latte/Renderer/Vulkan/BufferUses.h     |  91 +++++++++++++
+ .../Latte/Renderer/Vulkan/VulkanRenderer.cpp  | 120 +++++++++++++++++-
+ .../HW/Latte/Renderer/Vulkan/VulkanRenderer.h |  13 ++
+ .../Renderer/Vulkan/VulkanRendererCore.cpp    |  10 ++
+ 4 files changed, 232 insertions(+), 2 deletions(-)
+ create mode 100644 src/Cafe/HW/Latte/Renderer/Vulkan/BufferUses.h
+
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/BufferUses.h b/src/Cafe/HW/Latte/Renderer/Vulkan/BufferUses.h
+new file mode 100644
+index 0000000..49f3585
+--- /dev/null
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/BufferUses.h
+@@ -0,0 +1,91 @@
++// Cemu-PS5 - which command buffer last used each part of the vertex and uniform buffer.
++// SPDX-FileCopyrightText: 2026 Press5elect
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Additional term (GPL-3.0 section 7(b)): keep the attribution "Cemu-PS5 by Press5elect"
++// (https://github.com/Press5elect/Cemu-PS5, src/platform/ps5/vulkan/BufferUses.h).
++//
++// Cemu brings a changed vertex or uniform buffer up to date with a copy between two draws: the render pass ends, the GPU
++// finishes what it draws, copies, and begins the pass again. That is only needed when a draw recorded before still
++// needs the old data. Knowing the last command buffer that uses each part, the renderer (VulkanRenderer::bufferCache_upload)
++//   - writes the data itself when nothing unfinished uses the part (Direct),
++//   - copies ahead of the command buffer being recorded when that one doesn't use it yet (Ahead),
++//   - and only otherwise copies between the draws (Between).
++// A draw sees the same bytes in all three. Used by the GPU thread alone.
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <vector>
++
++namespace ps5::vulkan
++{
++	class BufferUses
++	{
++	public:
++		enum class Way { Direct, Ahead, Between };
++		static constexpr uint32_t kPart = 1024; // Cemu's buffer cache keeps, compares and brings up to date pages of this size
++
++		void Init(uint32_t bufferSize)
++		{
++			m_last.assign((static_cast<size_t>(bufferSize) + kPart - 1) / kPart, 0);
++			m_recent.fill({});
++			m_carried = 0;
++		}
++
++		// The command buffer `id` (they count from 0) reads or writes the range
++		void Use(uint32_t offset, uint32_t size, uint64_t id)
++		{
++			if (size == 0 || m_last.empty())
++				return;
++			const uint32_t mark = Mark(id);
++			Recent& recent = m_recent[(offset / 64) % m_recent.size()]; // most draws read what the draws before read
++			if (recent.offset == offset && recent.size >= size && recent.mark == mark)
++				return;
++			recent = {offset, size, mark};
++			const size_t end = End(offset, size);
++			for (size_t i = offset / kPart; i < end; i++)
++				m_last[i] = mark;
++		}
++
++		// How new data gets into the range while `id` is recorded and the first `finished` command buffers are done
++		Way WayFor(uint32_t offset, uint32_t size, uint64_t id, uint64_t finished) const
++		{
++			const uint32_t mark = Mark(id);
++			if (m_carried == mark)
++				return Way::Between;
++			const uint32_t done = static_cast<uint32_t>(finished);
++			Way way = m_carried > done ? Way::Ahead : Way::Direct;
++			const size_t end = End(offset, size);
++			for (size_t i = offset / kPart; i < end; i++)
++			{
++				if (m_last[i] == mark)
++					return Way::Between;
++				if (m_last[i] > done)
++					way = Way::Ahead;
++			}
++			return way;
++		}
++
++		// A draw of `id` goes on with buffers that were bound while an earlier command buffer was recorded, and which it does not
++		// name again: what it uses isn't known. Everything goes between the draws until the next command buffer, and nothing is
++		// written directly until `id` is done
++		void UsesUnknown(uint64_t id) { m_carried = Mark(id); }
++
++	private:
++		struct Recent
++		{
++			uint32_t offset, size, mark;
++		};
++
++		static uint32_t Mark(uint64_t id) { return static_cast<uint32_t>(id) + 1; } // 0: never used
++		size_t End(uint32_t offset, uint32_t size) const
++		{
++			return std::min<size_t>((static_cast<size_t>(offset) + size + kPart - 1) / kPart, m_last.size());
++		}
++
++		std::vector<uint32_t> m_last;
++		std::array<Recent, 256> m_recent{};
++		uint32_t m_carried = 0;
++	};
++} // namespace ps5::vulkan
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+index 15f4597..f488086 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+@@ -1875,7 +1875,9 @@ void VulkanRenderer::CreateCommandBuffers()
+ 	allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+ 	allocInfo.commandBufferCount = (uint32_t)m_commandBuffers.size();
+ 
+-	const VkResult result = vkAllocateCommandBuffers(m_logicalDevice, &allocInfo, m_commandBuffers.data());
++	VkResult result = vkAllocateCommandBuffers(m_logicalDevice, &allocInfo, m_commandBuffers.data());
++	if (result == VK_SUCCESS)
++		result = vkAllocateCommandBuffers(m_logicalDevice, &allocInfo, m_ps5CommandBuffersAhead.data());
+ 	if (result != VK_SUCCESS)
+ 	{
+ 		cemuLog_log(LogType::Force, "Failed to allocate command buffers: {}", result);
+@@ -2448,6 +2450,12 @@ void VulkanRenderer::SubmitCommandBuffer(VkSemaphore signalSemaphore, VkSemaphor
+ 	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+ 	submitInfo.commandBufferCount = 1;
+ 	submitInfo.pCommandBuffers = &m_state.currentCommandBuffer;
++	const VkCommandBuffer withAhead[2] = {PS5_RecordCopiesAhead(), m_state.currentCommandBuffer};
++	if (withAhead[0] != VK_NULL_HANDLE)
++	{
++		submitInfo.commandBufferCount = 2;
++		submitInfo.pCommandBuffers = withAhead;
++	}
+ 
+ 	// signal current command buffer semaphore
+ 	VkSemaphore signalSemArray[2];
+@@ -4315,16 +4323,30 @@ void VulkanRenderer::streamout_rendererFinishDrawcall()
+ 	m_streamoutState.buffer[3].enabled = false;
+ }
+ 
++void VulkanRenderer::PS5_NoteOutOfRange(const char* what, uint32 index, uint32 offset)
++{
++	static std::atomic<uint32> s_noted{};
++	if (s_noted.fetch_add(1) < 16)
++		cemuLog_log(LogType::Force, "{} {} starts at 0x{:x}, past the buffer's 0x{:x}: its start is used", what, index, offset, m_ps5BufferCacheSize);
++}
++
+ void VulkanRenderer::buffer_bindVertexBuffers(std::span<BindBufferParam> bindings)
+ {
+ 	cemu_assert_debug(!m_useHostMemoryForCache);
+ 	VkBuffer buffer = m_bufferCache;
+ 	for (auto& binding : bindings)
+ 	{
++		m_ps5BufferUses.Use(binding.bindOffset, binding.bindSize, m_numSubmittedCmdBuffers);
+ 		if (m_state.currentVertexBinding[binding.index].offset == binding.bindOffset)
+ 			continue;
+ 		m_state.currentVertexBinding[binding.index].offset = binding.bindOffset;
+ 		VkDeviceSize bindOffset = binding.bindOffset;
++		// PS5: past its end the driver takes the buffer to be endless, and a read there can end the app
++		if (bindOffset >= m_ps5BufferCacheSize) [[unlikely]]
++		{
++			PS5_NoteOutOfRange("a vertex buffer", binding.index, binding.bindOffset);
++			bindOffset = 0;
++		}
+ 		vkCmdBindVertexBuffers(m_state.currentCommandBuffer, binding.index, 1, &buffer, &bindOffset);
+ 	}
+ }
+@@ -4363,6 +4385,12 @@ void VulkanRenderer::buffer_bindUniformBuffer(LatteConst::ShaderType shaderType,
+ {
+ 	cemu_assert_debug(!m_useHostMemoryForCache);
+ 	cemu_assert_debug(bufferIndex < 16);
++	if (offset >= m_ps5BufferCacheSize) [[unlikely]]
++	{
++		PS5_NoteOutOfRange("a uniform block", bufferIndex, offset);
++		offset = 0;
++	}
++	m_ps5BufferUses.Use(offset, size, m_numSubmittedCmdBuffers);
+ 	switch (shaderType)
+ 	{
+ 	case LatteConst::ShaderType::Vertex:
+@@ -4396,12 +4424,96 @@ void VulkanRenderer::bufferCache_init(const sint32 bufferSize)
+ 		}
+ 	}
+ 	*/
++	m_ps5BufferCacheSize = (uint32)bufferSize;
++	const VkDeviceSize vkBufferSize = (VkDeviceSize)bufferSize + PS5_UNIFORM_BLOCK_MAX; // a block at the end is inside it whole
++	m_ps5BufferUses.Init((uint32)vkBufferSize);
++	constexpr VkBufferUsageFlags usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
++#if defined(CEMU_PS5)
++	// PS5: the console's memory is all one kind to the GPU, the CPU's mapping of it cached and coherent:
++	// what no draw still needs, the CPU writes itself
++	if (!m_useHostMemoryForCache && memoryManager->CreateBuffer(vkBufferSize, usage,
++		VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, m_bufferCache, m_bufferCacheMemory))
++	{
++		void* mapped = nullptr;
++		if (vkMapMemory(m_logicalDevice, m_bufferCacheMemory, 0, VK_WHOLE_SIZE, 0, &mapped) == VK_SUCCESS)
++			m_ps5BufferCachePtr = (uint8*)mapped;
++		return;
++	}
++#endif
+ 	if(!m_useHostMemoryForCache)
+-		memoryManager->CreateBuffer(bufferSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT, 0, m_bufferCache, m_bufferCacheMemory);
++		memoryManager->CreateBuffer(vkBufferSize, usage, 0, m_bufferCache, m_bufferCacheMemory);
++}
++
++// PS5: new vertex or uniform data without ending the render pass: written by the CPU, or copied ahead of
++// the command buffer being recorded. False: a draw of that one needs what is there now, so the copy goes
++// behind it, as in Cemu
++bool VulkanRenderer::PS5_UploadOffPass(const uint8* data, uint32 size, uint32 bufferOffset)
++{
++	using Way = ps5::vulkan::BufferUses::Way;
++	Way way = m_ps5BufferUses.WayFor(bufferOffset, size, m_numSubmittedCmdBuffers, m_countCommandBufferFinished);
++	if (way == Way::Direct && !m_ps5BufferCachePtr)
++		way = Way::Ahead;
++	if (way == Way::Direct)
++	{
++		memcpy(m_ps5BufferCachePtr + bufferOffset, data, size);
++		return true;
++	}
++	m_ps5BufferUses.Use(bufferOffset, size, m_numSubmittedCmdBuffers); // more for the same place comes after this
++	if (way == Way::Between)
++		return false;
++	VKRSynchronizedRingAllocator& staging = memoryManager->getStagingAllocator();
++	auto reservation = staging.AllocateBufferMemory(size, 256);
++	memcpy(reservation.memPtr, data, size);
++	staging.FlushReservation(reservation);
++	m_ps5CopiesAhead.push_back({reservation.vkBuffer, {reservation.bufferOffset, bufferOffset, size}});
++	return true;
++}
++
++// PS5: the copies to run before the command buffer that is submitted now, or none
++VkCommandBuffer VulkanRenderer::PS5_RecordCopiesAhead()
++{
++	if (m_ps5CopiesAhead.empty())
++		return VK_NULL_HANDLE;
++	const VkCommandBuffer commands = m_ps5CommandBuffersAhead[m_commandBufferIndex];
++	vkResetCommandBuffer(commands, 0);
++	VkCommandBufferBeginInfo beginInfo{};
++	beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
++	beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++	vkBeginCommandBuffer(commands, &beginInfo);
++
++	VkPipelineStageFlags readStages = 0, copyStages = 0;
++	VkMemoryBarrier before{VK_STRUCTURE_TYPE_MEMORY_BARRIER}, after{VK_STRUCTURE_TYPE_MEMORY_BARRIER};
++	barrier_calcStageAndMask<BUFFER_SHADER_READ>(readStages, after.dstAccessMask);
++	barrier_calcStageAndMask<ANY_TRANSFER>(copyStages, before.srcAccessMask);
++	// submissions before may still read the places, or copy to them
++	before.dstAccessMask = before.srcAccessMask;
++	vkCmdPipelineBarrier(commands, readStages | copyStages, copyStages, 0, 1, &before, 0, nullptr, 0, nullptr);
++	std::vector<VkBufferCopy> regions;
++	for (size_t i = 0; i < m_ps5CopiesAhead.size(); i++)
++	{
++		const auto& [buffer, copy] = m_ps5CopiesAhead[i];
++		if (!regions.empty() && regions.back().srcOffset + regions.back().size == copy.srcOffset && regions.back().dstOffset + regions.back().size == copy.dstOffset)
++			regions.back().size += copy.size;
++		else
++			regions.push_back(copy);
++		if (i + 1 == m_ps5CopiesAhead.size() || m_ps5CopiesAhead[i + 1].first != buffer)
++		{
++			vkCmdCopyBuffer(commands, buffer, m_bufferCache, (uint32)regions.size(), regions.data());
++			regions.clear();
++		}
++	}
++	after.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
++	after.dstAccessMask |= before.srcAccessMask;
++	vkCmdPipelineBarrier(commands, copyStages, readStages | copyStages, 0, 1, &after, 0, nullptr, 0, nullptr);
++	vkEndCommandBuffer(commands);
++	m_ps5CopiesAhead.clear();
++	return commands;
+ }
+ 
+ void VulkanRenderer::bufferCache_upload(uint8* buffer, sint32 size, uint32 bufferOffset)
+ {
++	if (PS5_UploadOffPass(buffer, (uint32)size, bufferOffset))
++		return;
+ 	draw_endRenderPass();
+ 
+ 	VKRSynchronizedRingAllocator& vkMemAllocator = memoryManager->getStagingAllocator();
+@@ -4434,6 +4546,9 @@ void VulkanRenderer::bufferCache_copy(uint32 srcOffset, uint32 dstOffset, uint32
+ 
+ 	bool isOverlapping = (srcOffset + size) > dstOffset && (srcOffset) < (dstOffset + size);
+ 	cemu_assert_debug(!isOverlapping);
++	m_ps5BufferUses.Use(srcOffset, size, m_numSubmittedCmdBuffers);
++	m_ps5BufferUses.Use(dstOffset, size, m_numSubmittedCmdBuffers);
++	barrier_bufferRange<BUFFER_SHADER_READ, TRANSFER_WRITE>(m_bufferCache, dstOffset, size); // PS5: Cemu's upload to the place just before had this one
+ 
+ 	VkBufferCopy bufferCopy{};
+ 	bufferCopy.srcOffset = srcOffset;
+@@ -4457,6 +4572,7 @@ void VulkanRenderer::bufferCache_copyStreamoutToMainBuffer(uint32 srcOffset, uin
+ 	}
+ 	else
+ 		dstBuffer = m_bufferCache;
++	m_ps5BufferUses.Use(dstOffset, size, m_numSubmittedCmdBuffers);
+ 
+ 	barrier_bufferRange<BUFFER_SHADER_WRITE, TRANSFER_READ,
+ 		ANY_TRANSFER | BUFFER_SHADER_READ, TRANSFER_WRITE>(
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+index cddffa2..b009a4e 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+@@ -12,6 +12,7 @@
+ #include "util/helpers/Semaphore.h"
+ #include "util/containers/flat_hash_map.hpp"
+ #include "util/containers/robin_hood.h"
++#include "Cafe/HW/Latte/Renderer/Vulkan/BufferUses.h"
+ 
+ struct VkSupportedFormatInfo_t
+ {
+@@ -442,6 +443,17 @@ private:
+ 	VkRenderPass m_imguiRenderPass = VK_NULL_HANDLE;
+ 
+ 	VkDescriptorPool m_descriptorPool;
++
++	// PS5: new vertex and uniform data without a copy between two draws (BufferUses.h)
++	static constexpr uint32 PS5_UNIFORM_BLOCK_MAX = 64 * 1024; // LATTE_GLSL_DYNAMIC_UNIFORM_BLOCK_SIZE vec4s
++	uint32 m_ps5BufferCacheSize = 0; // m_bufferCache's size
++	ps5::vulkan::BufferUses m_ps5BufferUses;
++	uint8* m_ps5BufferCachePtr = nullptr; // where the CPU writes m_bufferCache, when it can
++	std::vector<std::pair<VkBuffer, VkBufferCopy>> m_ps5CopiesAhead; // of the command buffer being recorded
++	uint64 m_ps5SequenceCommandBuffer = 0; // the one the draw sequence's buffers were bound in
++	bool PS5_UploadOffPass(const uint8* data, uint32 size, uint32 bufferOffset);
++	VkCommandBuffer PS5_RecordCopiesAhead();
++	void PS5_NoteOutOfRange(const char* what, uint32 index, uint32 offset);
+ #if defined(CEMU_PS5)
+ 	std::vector<VkDescriptorPool> m_ps5ExtraDescriptorPools;
+ 	VkDescriptorPool PS5_CreateDescriptorPool();
+@@ -685,6 +697,7 @@ private:
+ 	std::array<size_t, kCommandBufferPoolSize> m_cmdBufferUniformRingbufIndices {}; // read index in the uniform ringbuffer after the command buffer finishes
+ 	std::array<VkFence, kCommandBufferPoolSize> m_cmdBufferFences;
+ 	std::array<VkCommandBuffer, kCommandBufferPoolSize> m_commandBuffers;
++	std::array<VkCommandBuffer, kCommandBufferPoolSize> m_ps5CommandBuffersAhead{}; // PS5: run before the one of the same index (PS5_RecordCopiesAhead)
+ 	std::array<VkSemaphore, kCommandBufferPoolSize> m_commandBufferSemaphores;
+ #if defined(CEMU_PS5)
+ 	// PS5: the GPU's time on each command buffer, from timestamps at its start and its end, when the
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
+index 03bbbeb..cd8a779 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRendererCore.cpp
+@@ -987,6 +987,12 @@ VkDescriptorSetInfo* VulkanRenderer::draw_getOrCreateDescriptorSet(PipelineInfo*
+ 	uniformBufferInfo.buffer = m_useHostMemoryForCache ? m_importedMem : m_bufferCache;
+ 	uniformBufferInfo.offset = 0; // fixed offset is always zero since we only use dynamic offsets
+ 
++#if defined(CEMU_PS5)
++	// PS5: the whole buffer's size counts from the dynamic offset, so an index the shader computes could reach as far
++	// past the buffer's end as the offset is into it, and the console ends the app for a read of an address without
++	// memory. A uniform block has at most 64 KiB, which is also what the shaders declare; bufferCache_init has the room
++	uniformBufferInfo.range = PS5_UNIFORM_BLOCK_MAX;
++#else
+ 	if (m_vendor == GfxVendor::AMD)
+ 	{
+ 		// on AMD we enable robust buffer access and map the remaining range of the buffer
+@@ -999,6 +1005,7 @@ VkDescriptorSetInfo* VulkanRenderer::draw_getOrCreateDescriptorSet(PipelineInfo*
+ 		// as a workaround we set the size to the allowed maximum. A proper solution would be to use SSBOs for large uniforms / uniforms with unknown size?
+ 		uniformBufferInfo.range = 1024 * 16 * 4; // XCX
+ 	}
++#endif
+ 
+ 	for (sint32 i = 0; i < LATTE_NUM_MAX_UNIFORM_BUFFERS; i++)
+ 	{
+@@ -1619,6 +1626,7 @@ void VulkanRenderer::draw_execute_first(uint32 baseVertex, uint32 baseInstance,
+ 		// synchronize vertex and uniform cache and update buffer bindings
+ 		uint8 stageUniformModifiedMask = 0;
+ 		LatteBufferCache_Sync(indexMax + baseVertex, baseInstance, instanceCount, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, stageUniformModifiedMask);
++		m_ps5SequenceCommandBuffer = m_numSubmittedCmdBuffers;
+ 	}
+ 
+ 	PipelineInfo* pipeline_info = draw_getOrCreateGraphicsPipeline(count);
+@@ -1767,6 +1775,8 @@ void VulkanRenderer::draw_execute_continued(uint32 baseVertex, uint32 baseInstan
+ 	}
+ 	else
+ 	{
++		if (m_ps5SequenceCommandBuffer != m_numSubmittedCmdBuffers) [[unlikely]]
++			m_ps5BufferUses.UsesUnknown(m_numSubmittedCmdBuffers);
+ 		// synchronize vertex and uniform cache and update buffer bindings
+ 		LatteBufferCache_Sync(indexMax + baseVertex, baseInstance, instanceCount, drawcallContext.vertexBufferDirtyMask, drawcallContext.vsUniformBufferDirtyMask, drawcallContext.psUniformBufferDirtyMask, drawcallContext.gsUniformBufferDirtyMask, stageUniformModifiedMask, true);
+ 	}
