@@ -1,0 +1,833 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <ps5cemu@localhost>
+Date: Fri, 1 Jan 2027 21:35:35 -0500
+Subject: [PATCH] PS5: a game's stored pipelines are the ones it draws with,
+ and are all compiled before it starts
+
+Cemu made a stored pipeline with the depth, stencil and clip state the GPU had at that moment, and the geometry shader of its rectangles from another pixel shader's inputs, so the game compiled the right ones again as it drew. Each is now made from its own registers; those that differ in their vertex offsets alone are stored too (_vkpipeline_offsets.bin); and twelve threads compile them, as the Wii U's cores only start after. A shader that a graphic pack replaces takes its pipelines with it, and an input no vertex shader writes has the value the Wii U gives it.
+
+Code from Cemu-PS5 by Press5elect (GPL-3.0-or-later; its changes to Cemu's files, MPL-2.0).
+---
+ src/Cafe/HW/Latte/Core/LatteShader.cpp        |  26 +++
+ src/Cafe/HW/Latte/Core/LatteShader.h          |  20 ++
+ .../LatteDecompilerEmitGLSL.cpp               |  12 ++
+ .../LatteDecompilerEmitGLSLHeader.hpp         |  15 ++
+ .../Renderer/Vulkan/RendererShaderVk.cpp      |  56 +++++-
+ .../Vulkan/VulkanPipelineCompiler.cpp         |  65 +++---
+ .../Renderer/Vulkan/VulkanPipelineCompiler.h  |   2 +-
+ .../Vulkan/VulkanPipelineStableCache.cpp      | 190 +++++++++++++++++-
+ .../Vulkan/VulkanPipelineStableCache.h        |   9 +
+ src/util/helpers/helpers.cpp                  |  13 ++
+ src/util/helpers/helpers.h                    |   1 +
+ 11 files changed, 378 insertions(+), 31 deletions(-)
+
+diff --git a/src/Cafe/HW/Latte/Core/LatteShader.cpp b/src/Cafe/HW/Latte/Core/LatteShader.cpp
+index f208561..c99681d 100644
+--- a/src/Cafe/HW/Latte/Core/LatteShader.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteShader.cpp
+@@ -197,6 +197,14 @@ void LatteSHRC_RemoveFromCaches(LatteDecompilerShader* shader)
+ 		LatteSHRC_RemoveShaderStateCacheEntryByKey(shader->m_shaderStateCacheKeys.back());
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: a shader a graphic pack replaces (or no longer does) while the game runs. Its pipelines are found by the
++// shaders' hashes, which stay the same, so they are forgotten with it (upstream draws on with the old ones until
++// the game starts again). Nothing is deleted while a draw or a compile may still use it: UnloadAll does.
++void PS5_ForgetPipelines(RendererShader* shader); // VulkanRendererCore.cpp
++static std::vector<LatteDecompilerShader*> s_ps5RemovedShaders;
++#endif
++
+ void LatteSHRC_RemoveFromCacheByHash(uint64 shader_base_hash, uint64 shader_aux_hash, LatteConst::ShaderType type)
+ {
+ 	LatteDecompilerShader* shader = nullptr;
+@@ -208,6 +216,14 @@ void LatteSHRC_RemoveFromCacheByHash(uint64 shader_base_hash, uint64 shader_aux_
+ 		shader = LatteSHRC_FindPixelShader(shader_base_hash, shader_aux_hash);
+ 	if (shader)
+ 		LatteSHRC_RemoveFromCaches(shader);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (shader)
++	{
++		if (shader->shader && g_renderer->GetType() == RendererAPI::Vulkan)
++			PS5_ForgetPipelines(shader->shader);
++		s_ps5RemovedShaders.push_back(shader);
++	}
++#endif
+ }
+ 
+ void LatteShader_free(LatteDecompilerShader* shader) // todo - make this ~LatteDecompilerShader()
+@@ -292,6 +308,7 @@ void LatteShader_CreatePSInputTable(LatteShaderPSInputTable* psInputTable, uint3
+ 			psInputTable->import[f].semanticId = LATTE_ANALYZER_IMPORT_INDEX_SPIPOSITION;
+ 			psInputTable->import[f].isFlat = false;
+ 			psInputTable->import[f].isNoPerspective = false;
++			psInputTable->import[f].defaultValue = 0;
+ 			key += (uint64)0x33;
+ 		}
+ 		else
+@@ -307,6 +324,7 @@ void LatteShader_CreatePSInputTable(LatteShaderPSInputTable* psInputTable, uint3
+ 			psInputTable->import[f].semanticId = psSemanticId;
+ 			psInputTable->import[f].isFlat = (psInputControl&(1 << 10)) != 0;
+ 			psInputTable->import[f].isNoPerspective = (psInputControl&(1 << 12)) != 0;
++			psInputTable->import[f].defaultValue = defaultValue;
+ 		}
+ 	}
+ 	psInputTable->key = key;
+@@ -1370,6 +1388,14 @@ void LatteSHRC_UnloadAll()
+     while(!sPixelShaders.empty())
+         LatteShader_free(sPixelShaders.begin()->second);
+     cemu_assert_debug(sPixelShaders.empty());
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	for (LatteDecompilerShader* shader : s_ps5RemovedShaders)
++	{
++		delete shader->shader;
++		delete shader;
++	}
++	s_ps5RemovedShaders.clear();
++#endif
+ 	cemu_assert_debug(s_shaderStateCache.empty());
+ 	s_shaderStateCacheKeys.clear();
+ 	s_shaderStateCacheCleanupIndex = 0;
+diff --git a/src/Cafe/HW/Latte/Core/LatteShader.h b/src/Cafe/HW/Latte/Core/LatteShader.h
+index 3844e9f..ece4a76 100644
+--- a/src/Cafe/HW/Latte/Core/LatteShader.h
++++ b/src/Cafe/HW/Latte/Core/LatteShader.h
+@@ -30,6 +30,7 @@ struct LatteShaderPSInputTable
+ 		uint32 semanticId;
+ 		bool isFlat;
+ 		bool isNoPerspective;
++		uint8 defaultValue; // PS5: SPI_PS_INPUT_CNTL.DEFAULT_VAL, what the input reads when no export matches it
+ 	};
+ 	psImport_t import[GPU7_PS_MAX_INPUTS]{}; // GPR is index
+ 	sint32 count;
+@@ -46,6 +47,24 @@ struct LatteShaderPSInputTable
+ 		return (sint32)vsSemanticId;
+ 	}
+ 
++	// PS5: true if one of the vertex shader's exports (outputParameterMask) feeds the pixel shader's input
++	bool isExportedByVertexShader(uint32* contextRegisters, uint32 outputParameterMask, sint32 inputIndex) const
++	{
++		for (sint32 i = 0; i < 32; i++)
++		{
++			if ((outputParameterMask & (1u << i)) != 0 && getVertexShaderOutParamSemanticId(contextRegisters, i) == (sint32)this->import[inputIndex].semanticId)
++				return true;
++		}
++		return false;
++	}
++
++	// PS5: the GPU's value for an input no export matches, as GLSL
++	static const char* getDefaultValueGLSL(uint8 defaultValue)
++	{
++		static const char* const s_values[4] = {"vec4(0.0, 0.0, 0.0, 0.0)", "vec4(0.0, 0.0, 0.0, 1.0)", "vec4(1.0, 1.0, 1.0, 0.0)", "vec4(1.0, 1.0, 1.0, 1.0)"};
++		return s_values[defaultValue & 3];
++	}
++
+ 	bool hasPSImportForSemanticId(sint32 semanticId)
+ 	{
+ 		for (sint32 i = 0; i < this->count; i++)
+@@ -85,6 +104,7 @@ struct LatteShaderPSInputTable
+ 	}
+ };
+ 
++void LatteShader_CreatePSInputTable(LatteShaderPSInputTable* psInputTable, uint32* contextRegisters);
+ void LatteShader_CreatePSInputTable(LatteShaderPSInputTable* psInputTable, uint32* contextRegisters);
+ void LatteShader_UpdatePSInputs(uint32* contextRegisters);
+ LatteShaderPSInputTable* LatteSHRC_GetPSInputTable();
+diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
+index a19efc1..45fc3ee 100644
+--- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
++++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSL.cpp
+@@ -4009,6 +4009,18 @@ void LatteDecompiler_emitGLSLShader(LatteDecompilerShaderContext* shaderContext,
+ 		}
+ 
+ 	}
++	// PS5: every input of the pixel shader starts with the GPU's default value, which the exports below replace:
++	// one without an export (or with some components masked in all of them) keeps it
++	if (shader->shaderType == LatteConst::ShaderType::Vertex && !shaderContext->options->usesGeometryShader)
++	{
++		LatteShaderPSInputTable* psInputTable = LatteSHRC_GetPSInputTable();
++		for (sint32 i = 0; i < psInputTable->count; i++)
++		{
++			const auto& import = psInputTable->import[i];
++			if (import.semanticId <= LATTE_ANALYZER_IMPORT_INDEX_PARAM_MAX)
++				src->addFmt("passParameterSem{} = {};" _CRLF, import.semanticId, LatteShaderPSInputTable::getDefaultValueGLSL(import.defaultValue));
++		}
++	}
+ 	// code to load inputs from previous stage
+ 	if( shader->shaderType == LatteConst::ShaderType::Vertex )
+ 	{
+diff --git a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSLHeader.hpp b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSLHeader.hpp
+index 9d6a438..82344bf 100644
+--- a/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSLHeader.hpp
++++ b/src/Cafe/HW/Latte/LegacyShaderDecompiler/LatteDecompilerEmitGLSLHeader.hpp
+@@ -407,6 +407,21 @@ namespace LatteDecompiler
+ 			src->add("out");
+ 			src->addFmt(" vec4 passParameterSem{};" _CRLF, psInputTable->import[psInputIndex].semanticId);
+ 		}
++		// PS5: the pixel shader's inputs without an export. The GPU gives them a default (SPI_PS_INPUT_CNTL),
++		// where Vulkan leaves an input the previous stage does not write undefined, and RADV makes it NaN.
++		// LatteDecompiler_emitGLSLShader writes the values
++		for (sint32 i = 0; i < psInputTable->count; i++)
++		{
++			const auto& import = psInputTable->import[i];
++			if (import.semanticId > LATTE_ANALYZER_IMPORT_INDEX_PARAM_MAX || psInputTable->isExportedByVertexShader(shaderContext->contextRegisters, parameterMask, i))
++				continue;
++			src->addFmt("layout(location = {}) ", i);
++			if (import.isFlat)
++				src->add("flat ");
++			if (import.isNoPerspective)
++				src->add("noperspective ");
++			src->addFmt("out vec4 passParameterSem{};" _CRLF, import.semanticId);
++		}
+ 	}
+ 
+ 	void _emitPSImports(LatteDecompilerShaderContext* shaderContext)
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/RendererShaderVk.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/RendererShaderVk.cpp
+index 15fd66e..701d3af 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/RendererShaderVk.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/RendererShaderVk.cpp
+@@ -125,6 +125,9 @@ consteval TBuiltInResource GetDefaultBuiltInResource()
+ 	return defaultResource;
+ };
+ 
++#if defined(CEMU_PS5)
++void PS5Cemu_ThreadBehindGame(bool behind); // port/ps5/threads.cpp
++#endif
+ class _ShaderVkThreadPool
+ {
+ public:
+@@ -135,11 +138,14 @@ public:
+ 		// create thread pool
+ 		const uint32 threadCount = 2;
+ 		for (uint32 i = 0; i < threadCount; ++i)
+-			s_threads.emplace_back(&_ShaderVkThreadPool::CompilerThreadFunc, this);
++			s_threads.emplace_back([this]() { CompilerThreadFunc(); });
+ 	}
+ 
+ 	void StopThreads()
+ 	{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		StopLoadingThreads();
++#endif
+ 		if (!m_threadsActive.exchange(false))
+ 			return;
+ 		for (uint32 i = 0; i < s_threads.size(); ++i)
+@@ -154,11 +160,47 @@ public:
+ 		StopThreads();
+ 	}
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: more threads while the stored shaders are compiled at a title's start
++	void StartLoadingThreads(uint32 count)
++	{
++		m_ps5Loading = true;
++		for (uint32 i = 0; i < count; ++i)
++		{
++			m_ps5LoadingLive++;
++			m_ps5LoadingThreads.emplace_back([this]() { CompilerThreadFunc(&m_ps5Loading); m_ps5LoadingLive--; });
++		}
++	}
++
++	void StopLoadingThreads()
++	{
++		m_ps5Loading = false;
++		while (m_ps5LoadingLive != 0)
++		{
++			s_compilationQueueCount.increment(); // one of the two that stay may take it: again until all have ended
++			std::this_thread::sleep_for(std::chrono::microseconds(100)); // a yield keeps the processor from threads of a lower priority
++		}
++		for (auto& it : m_ps5LoadingThreads)
++			it.join();
++		m_ps5LoadingThreads.clear();
++	}
++
++	void CompilerThreadFunc(const std::atomic<bool>* goOn = nullptr)
++	{
++		SetThreadName("vkShaderComp");
++#if defined(CEMU_PS5)
++		if (goOn)
++			PS5Cemu_ThreadBehindGame(true); // the start's further threads, as the stored pipelines' (VulkanPipelineStableCache.cpp)
++#endif
++		while (goOn ? goOn->load() : m_threadsActive.load(std::memory_order::relaxed))
++		{
++#else
+ 	void CompilerThreadFunc()
+ 	{
+ 		SetThreadName("vkShaderComp");
+ 		while (m_threadsActive.load(std::memory_order::relaxed))
+ 		{
++#endif
+ 			s_compilationQueueCount.decrementWithWait();
+ 			s_compilationQueueMutex.lock();
+ 			if (s_compilationQueue.empty())
+@@ -193,6 +235,11 @@ public:
+ 
+ private:
+ 	std::atomic<bool> m_threadsActive;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	std::atomic<bool> m_ps5Loading{false};
++	std::atomic<uint32> m_ps5LoadingLive{0};
++	std::vector<std::thread> m_ps5LoadingThreads;
++#endif
+ }ShaderVkThreadPool;
+ 
+ RendererShaderVk::RendererShaderVk(ShaderType type, uint64 baseHash, uint64 auxHash, bool isGameShader, bool isGfxPackShader, const std::string& glslCode)
+@@ -443,12 +490,19 @@ void RendererShaderVk::ShaderCacheLoading_begin(uint64 cacheTitleId)
+ 	if (s_spirvCache == nullptr)
+ 		cemuLog_log(LogType::Force, "Unable to open SPIR-V cache {}", cacheFilename);
+ 	s_isLoadingShadersVk = true;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	ShaderVkThreadPool.StopLoadingThreads();
++	ShaderVkThreadPool.StartLoadingThreads(PS5_StartCompileThreads() - std::min(PS5_StartCompileThreads(), 2u)); // beside the two that stay
++#endif
+ }
+ 
+ void RendererShaderVk::ShaderCacheLoading_end()
+ {
+ 	// keep g_spirvCache open since we will write to it while the game is running
+ 	s_isLoadingShadersVk = false;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	ShaderVkThreadPool.StopLoadingThreads();
++#endif
+ }
+ 
+ void RendererShaderVk::ShaderCacheLoading_Close()
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
+index bf0374a..d77b1fc 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.cpp
+@@ -17,13 +17,22 @@ RendererShaderVk* rectsEmulationGS_generate(LatteDecompilerShader* vertexShader,
+ 
+ 	gsSrc.append("#version 450\r\n");
+ 
+-	LatteShaderPSInputTable* psInputTable = LatteSHRC_GetPSInputTable();
++	// PS5: the table of the pixel shader this is for, made from the same registers. Cemu takes the current one's,
++	// which for a stored pipeline is another shader's: its geometry shader passed on the wrong parameters, and the
++	// game compiled the right one when it drew (the draws of a few vertices, which wait for it)
++	LatteShaderPSInputTable psInputs{};
++	LatteShader_CreatePSInputTable(&psInputs, latteRegister.GetRawView());
++	LatteShaderPSInputTable* psInputTable = &psInputs;
+ 
+ 	// layout
+ 	gsSrc.append("layout(triangles) in;\r\n");
+ 	gsSrc.append("layout(triangle_strip) out;\r\n");
+ 	gsSrc.append("layout(max_vertices = 4) out;\r\n");
+ 
++	// PS5: the built-in block as the vertex shader declares it (Vulkan wants the two to match), as OpenGL's version has it
++	gsSrc.append("in gl_PerVertex {\r\nvec4 gl_Position;\r\n} gl_in[];\r\n");
++	gsSrc.append("out gl_PerVertex {\r\nvec4 gl_Position;\r\n};\r\n");
++
+ 	// inputs & outputs
+ 	auto parameterMask = vertexShader->outputParameterMask;
+ 	for (sint32 f = 0; f < 2; f++)
+@@ -57,6 +66,8 @@ RendererShaderVk* rectsEmulationGS_generate(LatteDecompilerShader* vertexShader,
+ 		}
+ 	}
+ 
++	rectsEmulationGS_defaults(gsSrc, vertexShader, psInputTable, latteRegister, true);
++
+ 	// gen function
+ 	gsSrc.append("vec4 gen4thVertexA(vec4 a, vec4 b, vec4 c)\r\n");
+ 	gsSrc.append("{\r\n");
+@@ -518,8 +529,8 @@ void PipelineCompiler::InitRasterizerState(const LatteContextRegister& latteRegi
+ 	uint32 cullBack = polygonControlReg.get_CULL_BACK();
+ 	uint32 polyOffsetFrontEnable = polygonControlReg.get_OFFSET_FRONT_ENABLED();
+ 
+-	cemu_assert_debug(LatteGPUState.contextNew.PA_CL_CLIP_CNTL.get_ZCLIP_NEAR_DISABLE() == LatteGPUState.contextNew.PA_CL_CLIP_CNTL.get_ZCLIP_FAR_DISABLE()); // near or far clipping can be disabled individually
+-	bool zClipEnable = LatteGPUState.contextNew.PA_CL_CLIP_CNTL.get_ZCLIP_FAR_DISABLE() == false;
++	cemu_assert_debug(latteRegister.PA_CL_CLIP_CNTL.get_ZCLIP_NEAR_DISABLE() == latteRegister.PA_CL_CLIP_CNTL.get_ZCLIP_FAR_DISABLE()); // near or far clipping can be disabled individually
++	bool zClipEnable = latteRegister.PA_CL_CLIP_CNTL.get_ZCLIP_FAR_DISABLE() == false;
+ 
+ 	// z-clipping
+ 	rasterizerExt.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_DEPTH_CLIP_STATE_CREATE_INFO_EXT;
+@@ -527,10 +538,10 @@ void PipelineCompiler::InitRasterizerState(const LatteContextRegister& latteRegi
+ 	rasterizerExt.flags = 0;
+ 
+ 	rasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+-	rasterizer.rasterizerDiscardEnable = LatteGPUState.contextNew.PA_CL_CLIP_CNTL.get_DX_RASTERIZATION_KILL();
++	rasterizer.rasterizerDiscardEnable = latteRegister.PA_CL_CLIP_CNTL.get_DX_RASTERIZATION_KILL();
+ 	rasterizer.pNext = VulkanRenderer::GetInstance()->m_featureControl.deviceExtensions.depth_clip_enable ? &rasterizerExt : nullptr;
+ 	// GX2SetSpecialState(0, true) workaround
+-	if (!LatteGPUState.contextNew.PA_CL_VTE_CNTL.get_VPORT_X_OFFSET_ENA())
++	if (!latteRegister.PA_CL_VTE_CNTL.get_VPORT_X_OFFSET_ENA())
+ 		rasterizer.rasterizerDiscardEnable = false;
+ 
+ 	rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
+@@ -731,12 +742,14 @@ void PipelineCompiler::InitDescriptorSetLayouts(VulkanRenderer* vkRenderer, Pipe
+ 	}
+ }
+ 
+-void PipelineCompiler::InitDepthStencilState()
++// PS5: from the pipeline's own registers, as every other state here. Cemu reads the GPU's current ones, which are
++// not a stored pipeline's: all of them were compiled without depth and stencil, and again when the game drew
++void PipelineCompiler::InitDepthStencilState(const LatteContextRegister& latteRegister)
+ {
+ 	// get depth control parameters
+-	bool depthEnable = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_Z_ENABLE();
+-	auto depthFunc = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_Z_FUNC();
+-	bool depthWriteEnable = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_Z_WRITE_ENABLE();
++	bool depthEnable = latteRegister.DB_DEPTH_CONTROL.get_Z_ENABLE();
++	auto depthFunc = latteRegister.DB_DEPTH_CONTROL.get_Z_FUNC();
++	bool depthWriteEnable = latteRegister.DB_DEPTH_CONTROL.get_Z_WRITE_ENABLE();
+ 
+ 	// setup VkPipelineDepthStencilStateCreateInfo
+ 	depthStencilState.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+@@ -762,23 +775,23 @@ void PipelineCompiler::InitDepthStencilState()
+ 	depthStencilState.maxDepthBounds = 1.0f;
+ 
+ 	// get stencil control parameters
+-	bool stencilEnable = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_ENABLE();
+-	bool backStencilEnable = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_BACK_STENCIL_ENABLE();
+-	auto frontStencilFunc = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_FUNC_F();
+-	auto frontStencilZPass = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_ZPASS_F();
+-	auto frontStencilZFail = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_ZFAIL_F();
+-	auto frontStencilFail = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_FAIL_F();
+-	auto backStencilFunc = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_FUNC_B();
+-	auto backStencilZPass = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_ZPASS_B();
+-	auto backStencilZFail = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_ZFAIL_B();
+-	auto backStencilFail = LatteGPUState.contextNew.DB_DEPTH_CONTROL.get_STENCIL_FAIL_B();
++	bool stencilEnable = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_ENABLE();
++	bool backStencilEnable = latteRegister.DB_DEPTH_CONTROL.get_BACK_STENCIL_ENABLE();
++	auto frontStencilFunc = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_FUNC_F();
++	auto frontStencilZPass = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_ZPASS_F();
++	auto frontStencilZFail = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_ZFAIL_F();
++	auto frontStencilFail = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_FAIL_F();
++	auto backStencilFunc = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_FUNC_B();
++	auto backStencilZPass = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_ZPASS_B();
++	auto backStencilZFail = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_ZFAIL_B();
++	auto backStencilFail = latteRegister.DB_DEPTH_CONTROL.get_STENCIL_FAIL_B();
+ 	// get stencil control parameters
+-	uint32 stencilCompareMaskFront = LatteGPUState.contextNew.DB_STENCILREFMASK.get_STENCILMASK_F();
+-	uint32 stencilWriteMaskFront = LatteGPUState.contextNew.DB_STENCILREFMASK.get_STENCILWRITEMASK_F();
+-	uint32 stencilRefFront = LatteGPUState.contextNew.DB_STENCILREFMASK.get_STENCILREF_F();
+-	uint32 stencilCompareMaskBack = LatteGPUState.contextNew.DB_STENCILREFMASK_BF.get_STENCILMASK_B();
+-	uint32 stencilWriteMaskBack = LatteGPUState.contextNew.DB_STENCILREFMASK_BF.get_STENCILWRITEMASK_B();
+-	uint32 stencilRefBack = LatteGPUState.contextNew.DB_STENCILREFMASK_BF.get_STENCILREF_B();
++	uint32 stencilCompareMaskFront = latteRegister.DB_STENCILREFMASK.get_STENCILMASK_F();
++	uint32 stencilWriteMaskFront = latteRegister.DB_STENCILREFMASK.get_STENCILWRITEMASK_F();
++	uint32 stencilRefFront = latteRegister.DB_STENCILREFMASK.get_STENCILREF_F();
++	uint32 stencilCompareMaskBack = latteRegister.DB_STENCILREFMASK_BF.get_STENCILMASK_B();
++	uint32 stencilWriteMaskBack = latteRegister.DB_STENCILREFMASK_BF.get_STENCILWRITEMASK_B();
++	uint32 stencilRefBack = latteRegister.DB_STENCILREFMASK_BF.get_STENCILREF_B();
+ 
+ 	static const VkStencilOp stencilOpTable[8] = {
+ 		VK_STENCIL_OP_KEEP,
+@@ -901,7 +914,7 @@ bool PipelineCompiler::InitFromCurrentGPUState(PipelineInfo* pipelineInfo, const
+ 
+ 	// ###################################################
+ 
+-	InitDepthStencilState();
++	InitDepthStencilState(latteRegister);
+ 
+ 	// ##########################################################################################################################################
+ 
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.h
+index 583c1fe..87aa81e 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineCompiler.h
+@@ -27,7 +27,7 @@ private:
+ 	void InitRasterizerState(const LatteContextRegister& latteRegister, VulkanRenderer* vkRenderer, bool isPrimitiveRect, bool& usesDepthBias);
+ 	void InitBlendState(const LatteContextRegister& latteRegister, PipelineInfo* pipelineInfo, bool& usesBlendConstants, VKRObjectRenderPass* renderPassObj);
+ 	void InitDescriptorSetLayouts(VulkanRenderer* vkRenderer, PipelineInfo* vkrPipelineInfo, LatteDecompilerShader* vertexShader, LatteDecompilerShader* pixelShader, LatteDecompilerShader* geometryShader);
+-	void InitDepthStencilState();
++	void InitDepthStencilState(const LatteContextRegister& latteRegister);
+ 	void InitDynamicState(PipelineInfo* pipelineInfo, bool usesBlendConstants, bool usesDepthBias);
+ 
+ public:
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp
+index 6c7ff13..55fd808 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.cpp
+@@ -12,12 +12,20 @@
+ #include "Cafe/HW/Latte/Core/LatteShaderCache.h"
+ #include "util/helpers/helpers.h"
+ #include <openssl/sha.h>
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++#include "Cafe/HW/Latte/Core/FetchShader.h"
++#endif
+ 
+ struct
+ {
+ 	uint32 pipelineLoadIndex;
+ 	uint32 pipelineMaxFileIndex;
+ 	
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	uint32 ps5OffsetsLoadIndex; // PS5: the same for m_ps5OffsetsCache
++	uint32 ps5OffsetsMaxFileIndex;
++#endif
++
+ 	std::atomic_uint32_t pipelinesQueued;
+ 	std::atomic_uint32_t pipelinesLoaded;
+ }g_vkCacheState;
+@@ -58,12 +66,19 @@ uint32 VulkanPipelineStableCache::BeginLoading(uint64 cacheTitleId)
+ 
+ 	// get core count
+ 	uint32 cpuCoreCount = GetPhysicalCoreCount();
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	m_numCompilationThreads = PS5_StartCompileThreads();
++#else
+ 	m_numCompilationThreads = std::clamp(cpuCoreCount, 1u, 8u);
++#endif
+ 	if (VulkanRenderer::GetInstance()->GetDisableMultithreadedCompilation())
+ 		m_numCompilationThreads = 1;
+ 
+ 	for (uint32 i = 0; i < m_numCompilationThreads; i++)
+ 	{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		m_ps5LiveThreads++;
++#endif
+ 		std::thread compileThread(&VulkanPipelineStableCache::CompilerThread, this);
+ 		compileThread.detach();
+ 	}
+@@ -81,6 +96,21 @@ uint32 VulkanPipelineStableCache::BeginLoading(uint64 cacheTitleId)
+ 		s_cache->UseCompression(false);
+ 		g_vkCacheState.pipelineMaxFileIndex = s_cache->GetMaximumFileIndex();
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	const auto offsetsFile = ActiveSettings::GetCachePath("shaderCache/transferable/{:016x}_vkpipeline_offsets.bin", cacheTitleId);
++	g_vkCacheState.ps5OffsetsLoadIndex = 0;
++	g_vkCacheState.ps5OffsetsMaxFileIndex = 0;
++	cemu_assert_debug(m_ps5OffsetsCache == nullptr);
++	m_ps5OffsetsCache = FileCache::Open(offsetsFile, true, LatteShaderCache_getPipelineCacheExtraVersion(cacheTitleId));
++	if (m_ps5OffsetsCache)
++	{
++		m_ps5OffsetsCache->UseCompression(false);
++		g_vkCacheState.ps5OffsetsMaxFileIndex = m_ps5OffsetsCache->GetMaximumFileIndex();
++		cemuLog_log(LogType::Force, "[cache] stored pipelines: {}, and {} with other vertex offsets", s_cache->GetFileCount(), m_ps5OffsetsCache->GetFileCount());
++		return s_cache->GetFileCount() + m_ps5OffsetsCache->GetFileCount();
++	}
++	cemuLog_log(LogType::Force, "Failed to open or create {}", _pathToUtf8(offsetsFile));
++#endif
+ 	return s_cache->GetFileCount();
+ }
+ 
+@@ -90,11 +120,21 @@ bool VulkanPipelineStableCache::UpdateLoading(uint32& pipelinesLoadedTotal, uint
+ 	pipelinesMissingShaders = 0;
+ 	while (g_vkCacheState.pipelineLoadIndex <= g_vkCacheState.pipelineMaxFileIndex)
+ 	{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		// PS5: a pipeline from the driver's cache takes a fraction of a millisecond, so many threads empty 50
++		// entries long before 10 ms are over and then have nothing to do
++		if (m_compilationQueue.size() >= 1000)
++		{
++			std::this_thread::sleep_for(std::chrono::milliseconds(2));
++			return true;
++		}
++#else
+ 		if (m_compilationQueue.size() >= 50)
+ 		{
+ 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+ 			return true; // queue up to 50 entries at a time
+ 		}
++#endif
+ 
+ 		uint64 fileNameA, fileNameB;
+ 		std::vector<uint8> fileData;
+@@ -108,6 +148,24 @@ bool VulkanPipelineStableCache::UpdateLoading(uint32& pipelinesLoadedTotal, uint
+ 		}
+ 		g_vkCacheState.pipelineLoadIndex++;
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	while (m_ps5OffsetsCache && g_vkCacheState.ps5OffsetsLoadIndex <= g_vkCacheState.ps5OffsetsMaxFileIndex)
++	{
++		if (m_compilationQueue.size() >= 1000)
++		{
++			std::this_thread::sleep_for(std::chrono::milliseconds(2));
++			return true;
++		}
++		uint64 fileNameA, fileNameB;
++		std::vector<uint8> fileData;
++		if (m_ps5OffsetsCache->GetFileByIndex(g_vkCacheState.ps5OffsetsLoadIndex++, &fileNameA, &fileNameB, fileData))
++		{
++			g_vkCacheState.pipelinesQueued++;
++			m_compilationQueue.push(std::move(fileData));
++			return true;
++		}
++	}
++#endif
+ 	if (g_vkCacheState.pipelinesLoaded != g_vkCacheState.pipelinesQueued)
+ 	{
+ 		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+@@ -125,11 +183,29 @@ void VulkanPipelineStableCache::EndLoading()
+ 	{
+ 		m_compilationQueue.push({}); // push empty workload for every thread. Threads then will shutdown after checking for m_numCompilationThreads == 0
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: none is left compiling when the Wii U's cores start, or when a stopped title's renderer goes
++	while (m_ps5LiveThreads != 0)
++	{
++		m_compilationQueue.push({}); // also for a thread an earlier, interrupted load left
++		std::this_thread::sleep_for(std::chrono::milliseconds(1));
++	}
++#endif
+ 	// keep cache file open for writing of new pipelines
+ }
+ 
+ void VulkanPipelineStableCache::Close()
+ {
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (m_ps5LiveThreads != 0)
++		EndLoading(); // the GPU thread stopped on an error while it loaded
++	// the next title in this process has its own
++	m_pipelineIsCachedLock.lock();
++	m_pipelineIsCached.clear();
++	m_pipelineIsCachedLock.unlock();
++	delete m_ps5OffsetsCache;
++	m_ps5OffsetsCache = nullptr;
++#endif
+     if(s_cache)
+     {
+         delete s_cache;
+@@ -158,8 +234,57 @@ struct CachedPipeline
+ 	ShaderHash psHash;
+ 
+ 	Latte::GPUCompactedRegisterState gpuState;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++
++	// PS5: the vertex attributes' offsets in the order of the fetch shader, empty: as the vertex shader's own fetch shader
++	std::vector<uint32> ps5Offsets;
++
++	void PS5TakeOffsets(const LatteFetchShader& fetchShader)
++	{
++		for (const auto& group : fetchShader.bufferGroups)
++			for (sint32 i = 0; i < group.attribCount; ++i)
++				ps5Offsets.push_back(group.attrib[i].offset);
++	}
++#endif
+ };
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: a vertex shader's own fetch shader with other offsets, for one stored pipeline
++class PS5FetchShaderWithOffsets
++{
++public:
++	PS5FetchShaderWithOffsets(const LatteFetchShader& own, const std::vector<uint32>& offsets)
++	{
++		for (const auto& group : own.bufferGroups)
++			m_attributes.insert(m_attributes.end(), group.attrib, group.attrib + group.attribCount);
++		m_fits = m_attributes.size() == offsets.size();
++		if (!m_fits)
++			return;
++		for (size_t i = 0; i < offsets.size(); ++i)
++			m_attributes[i].offset = offsets[i];
++		// not a copy of the object: that one is registered, and unregisters itself when it goes
++		m_fetchShader.bufferGroups = own.bufferGroups;
++		m_fetchShader.key = own.key;
++		m_fetchShader.attributeBufferMask = own.attributeBufferMask;
++		m_fetchShader.stepRateRegMask = own.stepRateRegMask;
++		auto* next = m_attributes.data();
++		for (auto& group : m_fetchShader.bufferGroups)
++		{
++			group.attrib = next;
++			next += group.attribCount;
++		}
++		m_fetchShader.CalculateFetchShaderVkHash();
++	}
++	bool Fits() const { return m_fits; }
++	LatteFetchShader* Get() { return &m_fetchShader; }
++
++private:
++	LatteFetchShader m_fetchShader;
++	std::vector<LatteParsedFetchShaderAttribute> m_attributes;
++	bool m_fits{false};
++};
++#endif
++
+ VkFormat __getColorBufferVkFormat(const uint32 index, const LatteContextRegister& lcr)
+ {
+ 	Latte::E_GX2SURFFMT colorBufferFormat = LatteMRT::GetColorBufferFormat(index, lcr);
+@@ -208,6 +333,9 @@ VKRObjectRenderPass* __CreateTemporaryRenderPass(const LatteDecompilerShader* pi
+ 		__getDepthBufferVkFormat(lcr, dbFormat, hasStencil);
+ 		attachmentInfo.depthAttachment.format = dbFormat;
+ 		attachmentInfo.depthAttachment.hasStencil = hasStencil;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		attachmentInfo.depthAttachment.ps5Layout = VK_IMAGE_LAYOUT_GENERAL; // PS5: a depth buffer's usual one (LatteTextureVk)
++#endif
+ 	}
+ 	else
+ 	{
+@@ -281,10 +409,27 @@ void VulkanPipelineStableCache::LoadPipelineFromCache(std::span<uint8> fileData)
+ 		cemu_assert_debug(false);
+ 		return;
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	std::optional<PS5FetchShaderWithOffsets> ps5WithOffsets;
++	if (!cachedPipeline->ps5Offsets.empty())
++	{
++		ps5WithOffsets.emplace(*vertexShader->compatibleFetchShader, cachedPipeline->ps5Offsets);
++		if (!ps5WithOffsets->Fits())
++		{
++			cemuLog_log(LogType::Force, "[cache] a stored pipeline's vertex offsets don't fit its vertex shader");
++			delete lcr;
++			delete cachedPipeline;
++			return;
++		}
++	}
++	LatteFetchShader* const fetchShader = ps5WithOffsets ? ps5WithOffsets->Get() : vertexShader->compatibleFetchShader;
++#else
++	LatteFetchShader* const fetchShader = vertexShader->compatibleFetchShader;
++#endif
+ 	auto renderPass = __CreateTemporaryRenderPass(pixelShader, *lcr);
+ 	// create pipeline info
+ 	m_pipelineIsCachedLock.lock();
+-	PipelineInfo* pipelineInfo = new PipelineInfo(0, 0, vertexShader->compatibleFetchShader, vertexShader, pixelShader, geometryShader);
++	PipelineInfo* pipelineInfo = new PipelineInfo(0, 0, fetchShader, vertexShader, pixelShader, geometryShader);
+ 	m_pipelineIsCachedLock.unlock();
+ 	// compile
+ 	{
+@@ -302,7 +447,7 @@ void VulkanPipelineStableCache::LoadPipelineFromCache(std::span<uint8> fileData)
+ 	}
+ 	// on success, calculate pipeline hash and flag as present in cache
+ 	uint64 pipelineBaseHash = vertexShader->baseHash;
+-	uint64 pipelineStateHash = VulkanRenderer::draw_calculateGraphicsPipelineHash(vertexShader->compatibleFetchShader, vertexShader, geometryShader, pixelShader, renderPass, *lcr);
++	uint64 pipelineStateHash = VulkanRenderer::draw_calculateGraphicsPipelineHash(fetchShader, vertexShader, geometryShader, pixelShader, renderPass, *lcr);
+ 	m_pipelineIsCachedLock.lock();
+ 	m_pipelineIsCached.emplace(pipelineBaseHash, pipelineStateHash);
+ 	m_pipelineIsCachedLock.unlock();
+@@ -346,6 +491,11 @@ void VulkanPipelineStableCache::AddCurrentStateToCache(uint64 baseHash, uint64 p
+ 	if (ps)
+ 		job->psHash.set(ps->baseHash, ps->auxHash);
+ 	Latte::StoreGPURegisterState(LatteGPUState.contextNew, job->gpuState);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	const LatteFetchShader* fs = LatteSHRC_GetActiveFetchShader();
++	if (vs && fs && fs->getVkPipelineHashFragment() != vs->compatibleFetchShader->getVkPipelineHashFragment())
++		job->PS5TakeOffsets(*fs);
++#endif
+ 	// queue job
+ 	g_pipelineCachingQueue.push(job);
+ }
+@@ -377,6 +527,14 @@ bool VulkanPipelineStableCache::SerializePipeline(MemStreamWriter& memWriter, Ca
+ 		memWriter.writeBE<uint64>(cachedPipeline.psHash.auxHash);
+ 	}
+ 	Latte::SerializeRegisterState(cachedPipeline.gpuState, memWriter);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (!cachedPipeline.ps5Offsets.empty()) // PS5: only in m_ps5OffsetsCache
++	{
++		memWriter.writeBE<uint8>((uint8)cachedPipeline.ps5Offsets.size());
++		for (const uint32 offset : cachedPipeline.ps5Offsets)
++			memWriter.writeBE<uint32>(offset);
++	}
++#endif
+ 	return true;
+ }
+ 
+@@ -413,13 +571,29 @@ bool VulkanPipelineStableCache::DeserializePipeline(MemStreamReader& memReader,
+ 	{
+ 		return false;
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (!memReader.isEndOfStream())
++	{
++		cachedPipeline.ps5Offsets.resize(memReader.readBE<uint8>());
++		for (uint32& offset : cachedPipeline.ps5Offsets)
++			offset = memReader.readBE<uint32>();
++		if (memReader.hasError())
++			return false;
++	}
++#endif
+ 	cemu_assert_debug(!memReader.hasError());
+ 	return true;
+ }
+ 
++#if defined(CEMU_PS5)
++void PS5Cemu_ThreadBehindGame(bool behind); // port/ps5/threads.cpp
++#endif
+ int VulkanPipelineStableCache::CompilerThread()
+ {
+ 	SetThreadName("plCacheCompiler");
++#if defined(CEMU_PS5)
++	PS5Cemu_ThreadBehindGame(true); // twelve of them: the loading screen, the controllers and the log go first
++#endif
+ 	while (m_numCompilationThreads != 0)
+ 	{
+ 		std::vector<uint8> pipelineData = m_compilationQueue.pop();
+@@ -428,6 +602,9 @@ int VulkanPipelineStableCache::CompilerThread()
+ 		LoadPipelineFromCache(pipelineData);
+ 		++g_vkCacheState.pipelinesLoaded;
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	m_ps5LiveThreads--;
++#endif
+ 	return 0;
+ }
+ 
+@@ -443,6 +620,13 @@ void VulkanPipelineStableCache::WorkerThread()
+ 			delete job;
+ 			continue;
+ 		}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		FileCache* const cache = !job->ps5Offsets.empty() && m_ps5OffsetsCache ? m_ps5OffsetsCache : s_cache;
++		if (cache == s_cache)
++			job->ps5Offsets.clear(); // Cemu's own file, in Cemu's own format
++#else
++		FileCache* const cache = s_cache;
++#endif
+ 		// serialize
+ 		MemStreamWriter memWriter(1024 * 4);
+ 		SerializePipeline(memWriter, *job);
+@@ -452,7 +636,7 @@ void VulkanPipelineStableCache::WorkerThread()
+ 		SHA256(blob.data(), blob.size(), hash);
+ 		uint64 nameA = *(uint64be*)(hash + 0);
+ 		uint64 nameB = *(uint64be*)(hash + 8);
+-		s_cache->AddFileAsync({ nameA, nameB }, blob.data(), blob.size());
++		cache->AddFileAsync({ nameA, nameB }, blob.data(), blob.size());
+ 		delete job;
+ 	}
+ }
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.h
+index 7cba293..9d51c1f 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanPipelineStableCache.h
+@@ -59,8 +59,17 @@ private:
+ 	std::unordered_set<PipelineHash, PipelineHash::HashFunc> m_pipelineIsCached;
+ 	FSpinlock m_pipelineIsCachedLock;
+ 	class FileCache* s_cache;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: beside Cemu's file, the pipelines a game uses with other vertex offsets than the ones Cemu knows the vertex
++	// shader with (it keeps one fetch shader for each). Cemu's file has no room for the offsets, so it makes these with
++	// the wrong ones at a title's start and again when the game draws. An entry is one of Cemu's, then the offsets.
++	class FileCache* m_ps5OffsetsCache{nullptr};
++#endif
+ 
+ 	std::atomic_uint32_t m_numCompilationThreads{ 0 };
+ 	ConcurrentQueue<std::vector<uint8>> m_compilationQueue;
+ 	std::atomic_uint32_t m_compilationCount;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	std::atomic_uint32_t m_ps5LiveThreads{ 0 }; // PS5: EndLoading waits for them
++#endif
+ };
+\ No newline at end of file
+diff --git a/src/util/helpers/helpers.cpp b/src/util/helpers/helpers.cpp
+index b65f001..7c1f822 100644
+--- a/src/util/helpers/helpers.cpp
++++ b/src/util/helpers/helpers.cpp
+@@ -282,6 +282,19 @@ uint32_t GetPhysicalCoreCount()
+ #endif
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++uint32_t PS5_StartCompileThreads()
++{
++#if defined(CEMU_PS5)
++	// The Wii U's cores start only when the stored shaders and pipelines are loaded, so all of the app's 13
++	// CPUs are free but the one of the Latte thread, which reads and decompiles
++	return 12;
++#else
++	return std::max(1u, std::thread::hardware_concurrency());
++#endif
++}
++#endif
++
+ bool TestWriteAccess(const fs::path& p)
+ {
+ 	std::error_code ec;
+diff --git a/src/util/helpers/helpers.h b/src/util/helpers/helpers.h
+index 2369afa..3ec4731 100644
+--- a/src/util/helpers/helpers.h
++++ b/src/util/helpers/helpers.h
+@@ -43,6 +43,7 @@ template<typename T>
+ Vector2<T> rad2deg(const Vector2<T>& v) { return { rad2deg(v.x), rad2deg(v.y) }; }
+ 
+ uint32_t GetPhysicalCoreCount();
++uint32_t PS5_StartCompileThreads(); // PS5: the threads that compile the stored shaders and pipelines at a game's start
+ 
+ // Creates a temporary file to test for write access
+ bool TestWriteAccess(const fs::path& p);

@@ -1,0 +1,1346 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <ps5cemu@localhost>
+Date: Fri, 1 Jan 2027 21:35:35 -0500
+Subject: [PATCH] PS5: textures a game streams in are loaded in one go, and
+ what it reads back starts at once
+
+A new texture's levels and layers are decoded on helper threads and uploaded with one copy, not one each. A texture whose first level or memory is not there yet is not read, one the game writes again while it is drawn is seen to change, and a copy of nothing is none. What the game's CPU reads back is sent for when the game stops drawing into it, a readback that is no longer wanted is dropped, and none outlives the game.
+
+Code from Cemu-PS5 by Press5elect (GPL-3.0-or-later; its changes to Cemu's files, MPL-2.0).
+---
+ src/Cafe/HW/Latte/Core/HelperThreads.h        |  96 ++++++++++++
+ src/Cafe/HW/Latte/Core/Latte.h                |   6 +
+ src/Cafe/HW/Latte/Core/LatteAsyncCommands.cpp |  18 +++
+ src/Cafe/HW/Latte/Core/LatteSurfaceCopy.cpp   |  18 ++-
+ src/Cafe/HW/Latte/Core/LatteTexture.cpp       | 112 ++++++++++++++
+ src/Cafe/HW/Latte/Core/LatteTexture.h         |  52 +++++++
+ src/Cafe/HW/Latte/Core/LatteTextureCache.cpp  | 143 ++++++++++++++++++
+ src/Cafe/HW/Latte/Core/LatteTextureLegacy.cpp | 107 ++++++++++++-
+ src/Cafe/HW/Latte/Core/LatteTextureLoader.cpp | 125 ++++++++++++++-
+ .../HW/Latte/Core/LatteTextureReadback.cpp    |  75 +++++++++
+ .../HW/Latte/Core/LatteTextureReadbackInfo.h  |   3 +
+ src/Cafe/HW/Latte/Core/LatteThread.cpp        |  11 +-
+ .../HW/Latte/LatteAddrLib/AddrLibFastDecode.h |  44 ++++++
+ src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib.h |   3 +
+ .../Latte/LatteAddrLib/LatteAddrLib_Coord.cpp |   9 ++
+ src/Cafe/HW/Latte/Renderer/Renderer.h         |  12 ++
+ src/Cafe/HW/Latte/Renderer/RendererCore.cpp   |  18 +++
+ src/Cafe/HW/Latte/Renderer/RendererCore.h     |   1 +
+ 18 files changed, 847 insertions(+), 6 deletions(-)
+ create mode 100644 src/Cafe/HW/Latte/Core/HelperThreads.h
+
+diff --git a/src/Cafe/HW/Latte/Core/HelperThreads.h b/src/Cafe/HW/Latte/Core/HelperThreads.h
+new file mode 100644
+index 0000000..41807e2
+--- /dev/null
++++ b/src/Cafe/HW/Latte/Core/HelperThreads.h
+@@ -0,0 +1,96 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (C) 2026 Press5elect
++// Additional term (GPL-3.0 section 7(b)): keep the attribution "Cemu-PS5 by Press5elect"; see NOTICE.md.
++//
++// Cemu-PS5 - a few threads that help one thread with work it would otherwise do alone while a picture waits for it.
++// They sleep in between. One caller at a time.
++#pragma once
++
++#include <atomic>
++#include <condition_variable>
++#include <cstddef>
++#include <functional>
++#include <mutex>
++#include <thread>
++
++#include "util/helpers/helpers.h" // SetThreadName
++
++namespace ps5::cpu
++{
++	class Helpers
++	{
++	public:
++		// The threads are never ended: they hold nothing, and the title closes with them asleep.
++		static Helpers& Get()
++		{
++			static Helpers* helpers = new Helpers;
++			return *helpers;
++		}
++
++		// work(0) to work(count - 1), each once, in any order and at the same time. The helpers begin; the caller
++		// may do something else first, and must call Finish. `work` is kept until then.
++		void Begin(size_t count, std::function<void(size_t)> work)
++		{
++			{
++				std::lock_guard lock(m_mutex);
++				m_work = std::move(work);
++				m_count = count;
++				m_next.store(0, std::memory_order_relaxed);
++				m_open = true;
++				++m_turn;
++			}
++			m_begin.notify_all();
++		}
++
++		// The caller takes part; everything is done when this returns.
++		void Finish()
++		{
++			Run();
++			std::unique_lock lock(m_mutex);
++			m_open = false; // a helper that wakes up only now finds nothing
++			m_end.wait(lock, [&] { return m_busy == 0; });
++			m_work = nullptr;
++		}
++
++	private:
++		static constexpr int kThreads = 3;
++
++		Helpers()
++		{
++			for (int i = 0; i < kThreads; ++i)
++				std::thread([this] { Help(); }).detach();
++		}
++
++		void Run()
++		{
++			for (size_t i; (i = m_next.fetch_add(1, std::memory_order_relaxed)) < m_count;)
++				m_work(i);
++		}
++
++		void Help()
++		{
++			SetThreadName("Helper");
++			std::unique_lock lock(m_mutex);
++			for (uint64_t seen = 0;;)
++			{
++				m_begin.wait(lock, [&] { return m_open && m_turn != seen; });
++				seen = m_turn;
++				++m_busy;
++				lock.unlock();
++				Run();
++				lock.lock();
++				if (--m_busy == 0)
++					m_end.notify_one();
++			}
++		}
++
++		std::mutex m_mutex;
++		std::condition_variable m_begin, m_end;
++		std::function<void(size_t)> m_work;
++		size_t m_count = 0;
++		uint64_t m_turn = 0;
++		int m_busy = 0;
++		bool m_open = false;
++		alignas(128) std::atomic<size_t> m_next{0};
++	};
++}
+diff --git a/src/Cafe/HW/Latte/Core/Latte.h b/src/Cafe/HW/Latte/Core/Latte.h
+index f1728a6..8a3c456 100644
+--- a/src/Cafe/HW/Latte/Core/Latte.h
++++ b/src/Cafe/HW/Latte/Core/Latte.h
+@@ -100,6 +100,9 @@ void LatteTextureLoader_estimateAccessedDataRange(LatteTexture* texture, sint32
+ void LatteRenderTarget_updateScissorBox();
+ 
+ void LatteRenderTarget_trackUpdates();
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++bool LatteRenderTarget_ps5StartLeftReadbacks(); // PS5
++#endif
+ 
+ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, sint32* height, sint32* fullWidth, sint32* fullHeight, bool padView = false);
+ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPadView);
+@@ -138,6 +141,9 @@ void LatteTC_UnloadAllTextures();
+ void LatteTextureReadback_Initate(LatteTextureView* textureView);
+ void LatteTextureReadback_StartTransfer(LatteTextureView* textureView);
+ bool LatteTextureReadback_Update(bool forceStart = false);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++bool LatteTextureReadback_ps5StartLeft(const LatteTextureView* const* targets, sint32 targetCount); // PS5
++#endif
+ void LatteTextureReadback_NotifyTextureDeletion(LatteTexture* texture);
+ void LatteTextureReadback_UpdateFinishedTransfers(bool forceFinish);
+ bool LatteTextureReadback_ReadbackToLinearBlocking(LatteTextureView* sourceView, uint8* dstPtr, uint32 dstWidth, uint32 dstHeight, uint32 dstPitch);
+diff --git a/src/Cafe/HW/Latte/Core/LatteAsyncCommands.cpp b/src/Cafe/HW/Latte/Core/LatteAsyncCommands.cpp
+index 12873b0..0f3a6f9 100644
+--- a/src/Cafe/HW/Latte/Core/LatteAsyncCommands.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteAsyncCommands.cpp
+@@ -52,6 +52,7 @@ typedef struct
+ 
+ std::queue<LatteAsyncCommand_t> LatteAsyncCommandQueue;
+ 
++
+ void LatteAsyncCommands_queueForceTextureReadback(MPTR physAddr, MPTR mipAddr, uint32 swizzle, sint32 format, sint32 width, sint32 height, sint32 depth, uint32 pitch, uint32 slice, sint32 dim, Latte::E_HWTILEMODE tilemode, sint32 aa, sint32 level)
+ {
+ 	LatteAsyncCommand_t asyncCommand = {};
+@@ -105,6 +106,23 @@ void LatteAsyncCommand_queueTextureCopy(const LatteSurfaceCopyParam& src, const
+ 	swl_gpuAsyncCommands.UnlockWrite();
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: the GPU thread stopped on an error (LatteThread.cpp) runs no queued command any more: they are
++// dropped, so a guest core waiting for one (GX2CopySurface's CPU copy, waitUntilAllProcessed) goes on
++// and the title can be shut down. Returns how many were dropped.
++size_t LatteAsyncCommands_ps5DropAll()
++{
++	if (LatteAsyncCommandQueue.empty())
++		return 0;
++	swl_gpuAsyncCommands.LockWrite();
++	const size_t dropped = LatteAsyncCommandQueue.size();
++	while (!LatteAsyncCommandQueue.empty())
++		LatteAsyncCommandQueue.pop();
++	swl_gpuAsyncCommands.UnlockWrite();
++	return dropped;
++}
++#endif
++
+ void LatteAsyncCommands_waitUntilAllProcessed()
+ {
+ 	while (LatteAsyncCommandQueue.empty() == false)
+diff --git a/src/Cafe/HW/Latte/Core/LatteSurfaceCopy.cpp b/src/Cafe/HW/Latte/Core/LatteSurfaceCopy.cpp
+index 8426b00..dd69e48 100644
+--- a/src/Cafe/HW/Latte/Core/LatteSurfaceCopy.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteSurfaceCopy.cpp
+@@ -40,6 +40,8 @@ void LatteSurfaceCopy_CopyInRAM(const LatteSurfaceCopyParam& src, const LatteSur
+ 
+ void LatteSurfaceCopy_copySurfaceNew(const LatteSurfaceCopyParam& src, const LatteSurfaceCopyParam& dst, const LatteSurfaceCopyRect& rect)
+ {
++	if (rect.width == 0 || rect.height == 0)
++		return; // nothing to copy, and there are no textures of this size to look up
+ 	cemu_assert_debug(rect.x == 0 && rect.y == 0); // origin offset not yet supported
+ 
+ 	cemu_assert_debug((rect.x + rect.width) <= dst.pitch * (Latte::IsCompressedFormat(dst.surfaceFormat)?4:1));
+@@ -113,7 +115,11 @@ void LatteSurfaceCopy_copySurfaceNew(const LatteSurfaceCopyParam& src, const Lat
+ 			dstSurfaceHeight *= 4;
+ 		}
+ 		auto dimBase = dst.dim;
+-		if (dst.dim == Latte::E_DIM::DIM_CUBEMAP)
++		if (dst.dim == Latte::E_DIM::DIM_2D_ARRAY_MSAA)
++			dimBase = Latte::E_DIM::DIM_2D_MSAA;
++		// the same goes for 1D and 3D targets: the 2D view of the slice, asked for below, can't be of a texture of these kinds. A game's own
++		// 1D or 3D texture of the same memory takes the slices over once it is used (LatteTexture_UpdateTextureFromDynamicChanges)
++		else if (!Latte::IsMSAA(dst.dim))
+ 			dimBase = dst.sliceIndex > 0 ? Latte::E_DIM::DIM_2D_ARRAY : Latte::E_DIM::DIM_2D; // cubemaps need to have a depth that is a multiple of 6, so instead we create the target as 2D/2D_ARRAY
+ 		destinationView = LatteTexture_CreateMapping(dst.physDataAddr, MPTR_NULL, dstSurfaceWidth, dstSurfaceHeight, dst.sliceIndex + 1, dst.pitch, Latte::MakeHWTileMode(dst.tilemode), dst.swizzle, 0, 1, dst.sliceIndex, 1, dst.surfaceFormat, dimBase, Latte::IsMSAA(dst.dim) ? Latte::E_DIM::DIM_2D_MSAA : Latte::E_DIM::DIM_2D, false);
+ 		destinationTexture = destinationView->baseTexture;
+@@ -125,6 +131,12 @@ void LatteSurfaceCopy_copySurfaceNew(const LatteSurfaceCopyParam& src, const Lat
+ 		LatteTC_MarkTextureStillInUse(destinationTexture);
+ 		LatteTC_MarkTextureStillInUse(sourceTexture);
+ 		sint32 realSrcSlice = src.sliceIndex;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		// PS5: what the CPU wrote to its other levels is not to be forgotten below
++		if (destinationTexture->isUpdatedOnGPU && destinationTexture->mipLevels > 1 && destinationTexture != sourceTexture)
++			LatteTexture_UpdateDataToLatest(destinationTexture);
++		const bool ps5IsFromMemory = LatteTC_ps5IsFromMemory(sourceTexture, realSrcSlice, sourceView->firstMip);
++#endif
+ 		if (LatteTexture_doesEffectiveRescaleRatioMatch(sourceTexture, sourceView->firstMip, destinationTexture, destinationView->firstMip))
+ 		{
+ 			cemu_assert_debug(rect.x == 0 && rect.y == 0);
+@@ -140,6 +152,10 @@ void LatteSurfaceCopy_copySurfaceNew(const LatteSurfaceCopyParam& src, const Lat
+ 				g_renderer->texture_copyImageSubData(sourceTexture, sourceView->firstMip, 0, 0, realSrcSlice, destinationTexture, destinationView->firstMip, 0, 0, destinationView->firstSlice, effectiveCopyWidth, effectiveCopyHeight, 1);
+ 			const uint64 eventCounter = LatteTexture_getNextUpdateEventCounter();
+ 			LatteTexture_MarkDynamicTextureAsChanged(destinationTexture->baseView, destinationView->firstSlice, destinationView->firstMip, eventCounter);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++			if (ps5IsFromMemory && destinationView->firstSlice == 0)
++				LatteTC_ps5Note(destinationTexture, destinationView->firstMip);
++#endif
+ 		}
+ 		else
+ 		{
+diff --git a/src/Cafe/HW/Latte/Core/LatteTexture.cpp b/src/Cafe/HW/Latte/Core/LatteTexture.cpp
+index fb760e4..1c8601b 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTexture.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTexture.cpp
+@@ -10,6 +10,7 @@
+ #include "Cafe/GraphicPack/GraphicPack2.h"
+ 
+ #include <boost/container/small_vector.hpp>
++#include <unordered_map>
+ 
+ struct TexMemOccupancyEntry
+ {
+@@ -179,6 +180,24 @@ void LatteTexture_Invalidate(uint32 physAddr, uint32 size)
+ 	uint32 invalidationVal = LatteGPUState.frameCounter - 1;
+ 	for (LatteTexture* texture : textures)
+ 		texture->lastDataUpdateFrameCounter = invalidationVal;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: the mip chain has an address of its own, and the game tells about new data there with that one
++	if (size == 0 || physAddr + size < physAddr)
++		return;
++	loopItrMemOccupancyBuckets(physAddr, physAddr + size)
++	{
++		for (auto& entry : list_texMemOccupancyBucket[bucketIndex])
++		{
++			if (entry.addrStart >= physAddr + size || entry.addrEnd <= physAddr)
++				continue;
++			LatteTexture* texture = entry.sliceMipInfo->texture;
++			if (texture->ps5Watched.empty() && !(texture->isUpdatedOnGPU && texture->mipLevels > 1 && texture->depth == 1))
++				continue;
++			texture->lastDataUpdateFrameCounter = invalidationVal;
++			texture->ps5WatchAll = true;
++		}
++	}
++#endif
+ }
+ 
+ // calculate the actually accessed data range
+@@ -204,6 +223,9 @@ void LatteTexture_InitSliceAndMipInfo(LatteTexture* texture)
+ 	sint32 mipSliceCount = texture->GetSliceMipArraySize();
+ 	texture->sliceMipInfo = new LatteTextureSliceMipInfo[mipSliceCount]();
+ 	// todo - mipLevels can be greater than maximum possible mip count. How to handle this? Probably should differentiate between mipLevels and effective mip levels
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	texture->ps5InfoMipAddress = texture->physMipAddress;
++#endif
+ 	sint32 mipLevels = texture->mipLevels;
+ 	sint32 sliceCount = texture->depth;
+ 
+@@ -225,8 +247,19 @@ void LatteTexture_InitSliceAndMipInfo(LatteTexture* texture)
+ 			LatteTextureSliceMipInfo* sliceMipInfo = texture->sliceMipInfo + texture->GetSliceMipArrayIndex(sliceIndex, mipIndex);
+ 			sliceMipInfo->addrStart = calcSliceAddr;
+ 			sliceMipInfo->addrEnd = calcSliceAddr + calcSliceSize;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++			if (mipIndex == 0 && LatteTexture_ps5IsBaseless(texture->physAddress))
++			{
++				// PS5: there is no such level: it is found by its address and takes no memory that another texture could have
++				sliceMipInfo->addrStart = texture->physAddress;
++				sliceMipInfo->addrEnd = texture->physAddress + kPs5BaselessStep;
++			}
++#endif
+ 			sliceMipInfo->subIndex = calcSubSliceIndex;
+ 			sliceMipInfo->dataChecksum = 0;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++			sliceMipInfo->ps5MemoryAt = ~0ull;
++#endif
+ 			sliceMipInfo->sliceIndex = sliceIndex;
+ 			sliceMipInfo->mipIndex = mipIndex;
+ 			sliceMipInfo->texture = texture;
+@@ -325,6 +358,12 @@ void LatteTexture_copyData(LatteTexture* srcTexture, LatteTexture* dstTexture, s
+ 	}
+ 	for (sint32 mipIndex = 0; mipIndex < mipCount; mipIndex++)
+ 	{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		// PS5: dstTexture has just been loaded from memory, and there is something newer
++		const bool ps5IsNoted = LatteTC_ps5IsFromMemory(srcTexture, 0, mipIndex);
++		if (ps5IsNoted && LatteTC_ps5IsMemoryNewer(srcTexture, 0, mipIndex))
++			continue;
++#endif
+ 		sint32 sliceCopyWidth = std::max(effectiveCopyWidth >> mipIndex, 1);
+ 		sint32 sliceCopyHeight = std::max(effectiveCopyHeight >> mipIndex, 1);
+ 		g_renderer->texture_copyImageSubData(srcTexture, mipIndex, 0, 0, 0, dstTexture, mipIndex, 0, 0, 0, sliceCopyWidth, sliceCopyHeight, sliceCount);
+@@ -336,7 +375,14 @@ void LatteTexture_copyData(LatteTexture* srcTexture, LatteTexture* dstTexture, s
+ 			LatteTextureSliceMipInfo* srcTexSliceInfo = srcTexture->sliceMipInfo + srcTexture->GetSliceMipArrayIndex(sliceIndex, mipIndex);
+ 			LatteTextureSliceMipInfo* dstTexSliceInfo = dstTexture->sliceMipInfo + dstTexture->GetSliceMipArrayIndex(sliceIndex, mipIndex);
+ 			dstTexSliceInfo->lastDynamicUpdate = srcTexSliceInfo->lastDynamicUpdate;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++			dstTexSliceInfo->ps5MemoryAt = ~0ull;
++#endif
+ 		}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		if (ps5IsNoted)
++			LatteTC_ps5Note(dstTexture, mipIndex);
++#endif
+ 	}
+ }
+ 
+@@ -512,6 +558,18 @@ void LatteTexture_SyncSlice(LatteTexture* srcTexture, sint32 srcSliceIndex, sint
+ 
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: what one texture has of a level is newer than what the other has, and what the CPU has written there since is newer still
++static bool ps5TakeFromMemory(LatteTexture* from, sint32 fromSlice, sint32 fromLevel, LatteTexture* to, sint32 toSlice, sint32 toLevel)
++{
++	if (toSlice != 0 || to->depth != 1 || !LatteTC_ps5IsMemoryNewer(from, fromSlice, fromLevel))
++		return false;
++	to->GetSliceMipArrayEntry(0, toLevel)->lastDynamicUpdate = from->GetSliceMipArrayEntry(fromSlice, fromLevel)->lastDynamicUpdate;
++	LatteTexture_ps5LoadLevel(to, toLevel);
++	return true;
++}
++#endif
++
+ void LatteTexture_UpdateTextureFromDynamicChanges(LatteTexture* texture)
+ {
+ 	// note: Currently this function assumes that only one other texture is updated per slice/mip (if multiple overlap, we should merge the one with the latest timestamp the latest of each individually)
+@@ -537,8 +595,16 @@ void LatteTexture_UpdateTextureFromDynamicChanges(LatteTexture* texture)
+ 					// baseTexture is target texture
+ 					if (baseSliceMipInfo->lastDynamicUpdate < subSliceMipInfo->lastDynamicUpdate)
+ 					{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++						if (ps5TakeFromMemory(subTexture, cSliceIndex, cMipIndex, baseTexture, texRel->baseSliceIndex + cSliceIndex, texRel->baseMipIndex + cMipIndex))
++							continue;
++#endif
+ 						LatteTexture_SyncSlice(subTexture, cSliceIndex, cMipIndex, baseTexture, texRel->baseSliceIndex + cSliceIndex, texRel->baseMipIndex + cMipIndex);
+ 						baseSliceMipInfo->lastDynamicUpdate = subSliceMipInfo->lastDynamicUpdate;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++						if (LatteTC_ps5IsFromMemory(subTexture, cSliceIndex, cMipIndex))
++							LatteTC_ps5Note(baseTexture, texRel->baseMipIndex + cMipIndex);
++#endif
+ 						if(subTexture->isUpdatedOnGPU)
+ 							LatteTC_FlagSliceAsGPUUpdated(texture, baseSliceMipInfo->sliceIndex, baseSliceMipInfo->mipIndex);
+ 					}
+@@ -548,8 +614,16 @@ void LatteTexture_UpdateTextureFromDynamicChanges(LatteTexture* texture)
+ 					// subTexture is target texture
+ 					if (subSliceMipInfo->lastDynamicUpdate < baseSliceMipInfo->lastDynamicUpdate)
+ 					{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++						if (ps5TakeFromMemory(baseTexture, texRel->baseSliceIndex + cSliceIndex, texRel->baseMipIndex + cMipIndex, subTexture, cSliceIndex, cMipIndex))
++							continue;
++#endif
+ 						LatteTexture_SyncSlice(baseTexture, texRel->baseSliceIndex + cSliceIndex, texRel->baseMipIndex + cMipIndex, subTexture, cSliceIndex, cMipIndex);
+ 						subSliceMipInfo->lastDynamicUpdate = baseSliceMipInfo->lastDynamicUpdate;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++						if (LatteTC_ps5IsFromMemory(baseTexture, texRel->baseSliceIndex + cSliceIndex, texRel->baseMipIndex + cMipIndex))
++							LatteTC_ps5Note(subTexture, cMipIndex);
++#endif
+ 						if (baseTexture->isUpdatedOnGPU)
+ 							LatteTC_FlagSliceAsGPUUpdated(texture, subSliceMipInfo->sliceIndex, subSliceMipInfo->mipIndex);
+ 					}
+@@ -1252,6 +1326,37 @@ bool LatteTexture_ShouldEnableReadback(MPTR physAddress, Latte::E_GX2SURFFMT for
+ 	return false;
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++sint32 s_ps5NewFirstLevel = 1; // PS5: the first level of the texture without a base level that is being made
++
++MPTR LatteTexture_ps5BaselessAddress(MPTR physMipAddr)
++{
++	physMipAddr &= ~0x7FF; // a macro-tiled chain's swizzle, and what the base address of one can't have
++	if (!mmuRange_MEM2.containsAddress(physMipAddr) && !mmuRange_MEM1.containsAddress(physMipAddr) && !(mmuRange_OVERLAY_AREA.isMapped() && mmuRange_OVERLAY_AREA.containsAddress(physMipAddr)))
++		return MPTR_NULL;
++	static std::unordered_map<MPTR, MPTR> s_addresses; // the GPU thread's
++	static MPTR s_next = kPs5BaselessBegin;
++	const auto [it, isNew] = s_addresses.try_emplace(physMipAddr, s_next);
++	if (!isNew)
++		return it->second;
++	std::vector<LatteTexture*> there;
++	for (LatteTC_LookupTexturesByPhysAddr(s_next, there); !there.empty(); LatteTC_LookupTexturesByPhysAddr(s_next, there))
++	{
++		// once around: a texture that is still here keeps its address
++		there.clear();
++		s_next = s_next + kPs5BaselessStep < kPs5BaselessEnd ? s_next + kPs5BaselessStep : kPs5BaselessBegin;
++	}
++	const MPTR address = it->second = s_next;
++	s_next += kPs5BaselessStep;
++	if (s_next >= kPs5BaselessEnd)
++	{
++		s_next = kPs5BaselessBegin;
++		s_addresses.clear();
++	}
++	return address;
++}
++#endif
++
+ LatteTexture::LatteTexture(Latte::E_DIM dim, MPTR physAddress, MPTR physMipAddress, Latte::E_GX2SURFFMT format, uint32 width, uint32 height, uint32 depth, uint32 pitch, uint32 mipLevels, uint32 swizzle,
+ 	Latte::E_HWTILEMODE tileMode, bool isDepth)
+ {
+@@ -1344,6 +1449,13 @@ LatteTexture::LatteTexture(Latte::E_DIM dim, MPTR physAddress, MPTR physMipAddre
+ 		}
+ 	}
+ 	this->enableReadback = LatteTexture_ShouldEnableReadback(physAddress, format, tileMode, width, height, depth, mipLevels, isDepth);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (LatteTexture_ps5IsBaseless(physAddress))
++	{
++		this->enableReadback = false;
++		this->ps5FirstLevel = std::min<sint32>(s_ps5NewFirstLevel, mipLevels - 1);
++	}
++#endif
+ 
+ 	// calculate number of potential mip levels (from effective size)
+ 	sint32 effectiveWidth = width;
+diff --git a/src/Cafe/HW/Latte/Core/LatteTexture.h b/src/Cafe/HW/Latte/Core/LatteTexture.h
+index 9ea4b5f..276c8b3 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTexture.h
++++ b/src/Cafe/HW/Latte/Core/LatteTexture.h
+@@ -152,6 +152,29 @@ public:
+ 	// state
+ 	bool isUpdatedOnGPU{ false }; // set if any GPU-side operation modified this texture and strict one-way RAM->VRAM memory mirroring no longer applies
+ 	bool enableReadback{ false }; // if true, texture will be mirrored back to CPU RAM under specific circumstances
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: read back as soon as the game draws elsewhere (LatteTextureReadback_ps5StartLeft), the draw it was at, and
++	// whether the game went on drawing into it after that
++	uint32 ps5ReadbackStartedAt{ 0 };
++	bool ps5ReadbackTooEarly{ false };
++	// PS5: the first level that has data. 0, but for a texture without a base level (LatteTexture_ps5BaselessAddress)
++	sint32 ps5FirstLevel{ 0 };
++	uint32 ps5FirstLevelFrame{ 0 }; // the last frame that used it
++	// PS5: values of the texture's data as they were before it was loaded, from all its levels (LatteTC_ps5Watch)
++	struct Ps5Watched
++	{
++		MPTR addr;
++		uint64 value;
++	};
++	std::vector<Ps5Watched> ps5Watched;
++	uint32 ps5WatchNext{ 0 };
++	uint32 ps5WatchReloads{ 0 };
++	uint32 ps5WatchFrame{ 0 }; // not looked at before this frame
++	bool ps5WatchAll{ false };
++	bool ps5LoadAll{ false }; // the next load is of all levels, whatever they had
++	bool ps5BaseChanged{ false }; // the hash of the base level saw new data
++	MPTR ps5InfoMipAddress{ 0 }; // the mip chain that sliceMipInfo is about
++#endif
+ 	// invalidation
+ 	bool forceInvalidate{};
+ 	// cache control
+@@ -254,6 +277,11 @@ struct LatteTextureSliceMipInfo
+ 	// change tracking
+ 	uint32 dataChecksum;
+ 	uint64 lastDynamicUpdate;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: what main memory had when this level was loaded or copied, and the lastDynamicUpdate it had then (LatteTC_ps5Note)
++	uint64 ps5Memory;
++	uint64 ps5MemoryAt;
++#endif
+ 	// format info
+ 	Latte::E_HWTILEMODE tileMode;
+ 	sint32 pitch;
+@@ -350,6 +378,30 @@ void LatteTexture_UnregisterTextureMemoryOccupancy(LatteTexture* texture);
+ 
+ void LatteTexture_Invalidate(uint32 physAddr, uint32 size);
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: a texture whose base level isn't in memory. A game that streams its textures gives such a one no base address, only
++// the mip chain's, and has the sampler keep to the levels that are there. Its place in the cache is then an address of
++// its own for each mip chain, in the range of the programs' code, where no texture is: it is never read. (Not above main
++// memory: a graphic pack's [RAM] can have that go up to 0xA0000000, and the memory after it up to 0xE0000000)
++constexpr MPTR kPs5BaselessBegin = 0x02000000, kPs5BaselessEnd = 0x0E000000, kPs5BaselessStep = 0x800;
++inline bool LatteTexture_ps5IsBaseless(MPTR physAddr)
++{
++	return physAddr >= kPs5BaselessBegin && physAddr < kPs5BaselessEnd;
++}
++MPTR LatteTexture_ps5BaselessAddress(MPTR physMipAddr); // MPTR_NULL when the mip chain is in neither MEM2 nor MEM1
++void LatteTC_ps5Watch(LatteTexture* texture);
++
++// PS5: a game that streams its textures has the GPU copy the levels it keeps to new memory, and the CPU put the others there.
++// Cemu knows of a texture as a whole whether the GPU changed it. When that memory then got something else from the CPU, an
++// old copy could come back over it, and new data in one level had all others loaded from memory that never had them.
++// So each level of a texture of one layer has a sum of what memory had when it was loaded or copied
++bool LatteTC_ps5IsNoted(const LatteTexture* texture, sint32 level); // a texture that this is done for
++void LatteTC_ps5Note(LatteTexture* texture, sint32 level);
++bool LatteTC_ps5IsFromMemory(LatteTexture* texture, sint32 slice, sint32 level); // loaded, or copied from what was loaded: never drawn
++bool LatteTC_ps5IsMemoryNewer(LatteTexture* texture, sint32 slice, sint32 level); // so, and the CPU has written there since
++void LatteTexture_ps5LoadLevel(LatteTexture* texture, sint32 level);
++#endif
++
+ void LatteTexture_DeleteTextureRelations(LatteTexture* texture);
+ void LatteTexture_DeleteDataOverlapTracking(LatteTexture* texture);
+ 
+diff --git a/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp b/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp
+index d4a3631..8ce1340 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTextureCache.cpp
+@@ -217,11 +217,147 @@ uint32 LatteTexture_CalculateTextureDataHash(LatteTexture* hostTexture)
+ 
+ uint64 _botwLargeTexHax = 0;
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: the hash covers the base level only, and 37 places of a compressed one. A smaller level that was still being filled
++// when the texture was loaded therefore stayed as it was then. A few values of every level are kept from before the load, and
++// four of them are compared in each frame that uses the texture (all of them once the game says that the memory changed)
++void LatteTC_ps5Watch(LatteTexture* texture)
++{
++	texture->ps5Watched.clear();
++	texture->ps5WatchNext = 0;
++	texture->ps5WatchAll = false;
++	// its data is the CPU's alone, and the hash above has reasons of its own to look at few places
++	if (texture->isUpdatedOnGPU || texture->isDepth || (texture->mipLevels <= 1 && !texture->IsCompressedFormat()) || texture->width == 1280 ||
++		texture->format == Latte::E_GX2SURFFMT::R11_G11_B10_FLOAT || texture->overwriteInfo.hasResolutionOverwrite || texture->overwriteInfo.hasFormatOverwrite)
++		return;
++	uint32 count = 64;
++	for (sint32 level = texture->ps5FirstLevel; level < std::min(texture->mipLevels, texture->maxPossibleMipLevels); ++level, count = std::max<uint32>(count / 2, 2))
++	{
++		const sint32 slices = texture->Is3DTexture() ? std::max(1, texture->depth >> level) : texture->depth;
++		for (uint32 i = 0; i < count; ++i)
++		{
++			const LatteTextureSliceMipInfo* info = texture->GetSliceMipArrayEntry(static_cast<sint32>(i * 7) % slices, level);
++			// the range that the loader reads: what comes after a small level can be another thing's
++			const uint32 size = (info->estDataAddrEnd - info->estDataAddrStart) & ~7u;
++			if (size < 8)
++				continue;
++			const MPTR addr = (info->estDataAddrStart + static_cast<uint32>((static_cast<uint64>(size) * (2 * i + 1) / (2 * count)))) & ~7u;
++			texture->ps5Watched.push_back({addr, *reinterpret_cast<const uint64*>(memory_getPointerFromPhysicalOffset(addr))});
++		}
++	}
++	// a step through them that takes from every level early
++	const size_t n = texture->ps5Watched.size();
++	if (n > 8)
++	{
++		std::vector<LatteTexture::Ps5Watched> mixed;
++		mixed.reserve(n);
++		for (size_t start = 0; start < 8; ++start)
++			for (size_t i = start; i < n; i += 8)
++				mixed.push_back(texture->ps5Watched[i]);
++		texture->ps5Watched = std::move(mixed);
++	}
++}
++
++bool LatteTC_ps5IsNoted(const LatteTexture* texture, sint32 level)
++{
++	return texture->depth == 1 && !texture->Is3DTexture() && !texture->isDepth && !texture->enableReadback && texture->width != 1280 &&
++		texture->format != Latte::E_GX2SURFFMT::R11_G11_B10_FLOAT && !texture->overwriteInfo.hasResolutionOverwrite && !texture->overwriteInfo.hasFormatOverwrite &&
++		!LatteTexture_ps5IsBaseless(texture->physAddress) && (level == 0 || texture->physMipAddress == texture->ps5InfoMipAddress);
++}
++
++static uint64 ps5SumOfMemory(const LatteTextureSliceMipInfo* info)
++{
++	const uint32 values = (info->estDataAddrEnd - info->estDataAddrStart) / sizeof(uint64);
++	const uint8* data = memory_getPointerFromPhysicalOffset(info->estDataAddrStart);
++	const uint32 count = std::min<uint32>(values, 64);
++	uint64 sum = 0;
++	for (uint32 i = 0; i < count; ++i)
++	{
++		uint64 value;
++		memcpy(&value, data + static_cast<uint64>(values) * (2 * i + 1) / (2 * count) * sizeof(uint64), sizeof(value));
++		sum = (sum ^ value) * 0x9E3779B97F4A7C15ull;
++		sum ^= sum >> 29;
++	}
++	return sum;
++}
++
++void LatteTC_ps5Note(LatteTexture* texture, sint32 level)
++{
++	if (level >= texture->mipLevels || !LatteTC_ps5IsNoted(texture, level))
++		return;
++	LatteTextureSliceMipInfo* info = texture->GetSliceMipArrayEntry(0, level);
++	info->ps5Memory = ps5SumOfMemory(info);
++	info->ps5MemoryAt = info->lastDynamicUpdate;
++}
++
++bool LatteTC_ps5IsFromMemory(LatteTexture* texture, sint32 slice, sint32 level)
++{
++	if (slice != 0 || level >= texture->mipLevels || !LatteTC_ps5IsNoted(texture, level))
++		return false;
++	const LatteTextureSliceMipInfo* info = texture->GetSliceMipArrayEntry(0, level);
++	return info->ps5MemoryAt == info->lastDynamicUpdate;
++}
++
++bool LatteTC_ps5IsMemoryNewer(LatteTexture* texture, sint32 slice, sint32 level)
++{
++	if (!LatteTC_ps5IsFromMemory(texture, slice, level))
++		return false;
++	const LatteTextureSliceMipInfo* info = texture->GetSliceMipArrayEntry(0, level);
++	return info->ps5Memory != ps5SumOfMemory(info);
++}
++
++static bool ps5WatchedChanged(LatteTexture* texture)
++{
++	if (texture->isUpdatedOnGPU)
++	{
++		// one of its levels in each frame that uses it, all of them once the game says that the memory changed
++		if (texture->mipLevels <= 1)
++			return false;
++		const bool all = texture->ps5WatchAll;
++		texture->ps5WatchAll = false;
++		for (sint32 i = 0; i < (all ? texture->mipLevels : 1); ++i)
++		{
++			texture->ps5WatchNext = texture->ps5WatchNext + 1 < static_cast<uint32>(texture->mipLevels) ? texture->ps5WatchNext + 1 : 0;
++			if (LatteTC_ps5IsMemoryNewer(texture, 0, texture->ps5WatchNext))
++				return true;
++		}
++		return false;
++	}
++	const uint32 n = static_cast<uint32>(texture->ps5Watched.size());
++	if (n == 0)
++		return false;
++	uint32 look = 4;
++	if (texture->ps5WatchAll)
++	{
++		look = n;
++		texture->ps5WatchAll = false;
++	}
++	else if (static_cast<sint32>(LatteGPUState.frameCounter - texture->ps5WatchFrame) < 0)
++		return false;
++	uint64 differs = 0;
++	for (uint32 i = 0; i < look; ++i)
++	{
++		const auto& w = texture->ps5Watched[texture->ps5WatchNext];
++		differs |= w.value ^ *reinterpret_cast<const uint64*>(memory_getPointerFromPhysicalOffset(w.addr));
++		texture->ps5WatchNext = texture->ps5WatchNext + 1 == n ? 0 : texture->ps5WatchNext + 1;
++	}
++	if (differs == 0)
++		return false;
++	// memory that goes on changing (a level the game has given up, and uses for other things) is looked at less and less
++	texture->ps5WatchReloads = std::min<uint32>(texture->ps5WatchReloads + 1, 8);
++	texture->ps5WatchFrame = LatteGPUState.frameCounter + (1u << texture->ps5WatchReloads);
++	return true;
++}
++#endif
++
+ bool LatteTC_HasTextureChanged(LatteTexture* hostTexture, bool force)
+ {
+ 	if (hostTexture->forceInvalidate)
+ 	{
+ 		force = true;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		hostTexture->ps5LoadAll = true;
++#endif
+ 		debug_printf("Force invalidate 0x%08x\n", hostTexture->physAddress);
+ 		hostTexture->forceInvalidate = false;
+ 	}
+@@ -243,6 +379,9 @@ bool LatteTC_HasTextureChanged(LatteTexture* hostTexture, bool force)
+ 	if( texDataHash != hostTexture->texDataHash2 )
+ 	{
+ 		hostTexture->texDataHash2 = texDataHash;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		hostTexture->ps5BaseChanged = !force;
++#endif
+ 		if (hostTexture->depth == 83 && hostTexture->width == 1024 && hostTexture->height == 1024)
+ 		{
+ 			_botwLargeTexHax = LatteGPUState.frameCounter;
+@@ -254,6 +393,10 @@ bool LatteTC_HasTextureChanged(LatteTexture* hostTexture, bool force)
+ 		_botwLargeTexHax = 0;
+ 		return true;
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (!force && ps5WatchedChanged(hostTexture))
++		return true;
++#endif
+ 	return false;
+ }
+ 
+diff --git a/src/Cafe/HW/Latte/Core/LatteTextureLegacy.cpp b/src/Cafe/HW/Latte/Core/LatteTextureLegacy.cpp
+index 7b8a0b7..ef89c89 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTextureLegacy.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTextureLegacy.cpp
+@@ -36,10 +36,56 @@ void LatteTexture_setEffectiveTextureScale(LatteConst::ShaderType shaderType, si
+ 
+ void LatteTextureLoader_UpdateTextureSliceData(LatteTexture* tex, uint32 sliceIndex, uint32 mipIndex, MPTR physImagePtr, MPTR physMipPtr, Latte::E_DIM dim, uint32 width, uint32 height, uint32 depth, uint32 mipLevels, uint32 pitch, Latte::E_HWTILEMODE tileMode, uint32 swizzle, bool dumpTex);
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++bool LatteTextureLoader_ps5LoadAll(LatteTexture* tex);
++#endif
++
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++void LatteTexture_ps5LoadLevel(LatteTexture* tex, sint32 level)
++{
++	LatteTC_ps5Note(tex, level); // before the data is read
++	LatteTextureLoader_UpdateTextureSliceData(tex, 0, level, tex->physAddress, tex->physMipAddress, tex->dim, tex->width, tex->height, tex->depth, tex->mipLevels, tex->pitch, tex->tileMode, tex->swizzle, true);
++}
++
++// PS5: the levels that the CPU has written, of a texture that has others from the GPU. False: all are to be loaded
++static bool ps5LoadNewLevels(LatteTexture* tex)
++{
++	const bool baseChanged = tex->ps5BaseChanged;
++	tex->ps5BaseChanged = false;
++	if (!tex->isUpdatedOnGPU || tex->mipLevels <= 1 || !LatteTC_ps5IsNoted(tex, tex->mipLevels - 1))
++		return false;
++	for (sint32 level = 0; level < tex->mipLevels; ++level)
++	{
++		if ((level != 0 || !baseChanged) && LatteTC_ps5IsFromMemory(tex, 0, level) && !LatteTC_ps5IsMemoryNewer(tex, 0, level))
++			continue;
++		LatteTexture_ps5LoadLevel(tex, level);
++	}
++	return true;
++}
++#endif
++
+ void LatteTexture_ReloadData(LatteTexture* tex)
+ {
+ 	tex->reloadCount++;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	if (!tex->ps5LoadAll && ps5LoadNewLevels(tex))
++	{
++		tex->lastUpdateEventCounter = LatteTexture_getNextUpdateEventCounter();
++		return;
++	}
++	tex->ps5LoadAll = tex->ps5BaseChanged = false;
++	for (sint32 level = 0; level < tex->mipLevels; ++level)
++		LatteTC_ps5Note(tex, level);
++	LatteTC_ps5Watch(tex); // before the data is read: what changes while it is read is then seen
++	if (LatteTextureLoader_ps5LoadAll(tex))
++	{
++		tex->lastUpdateEventCounter = LatteTexture_getNextUpdateEventCounter();
++		return;
++	}
++	for (sint32 mip = tex->ps5FirstLevel; mip < tex->mipLevels; mip++)
++#else
+ 	for(sint32 mip=0; mip<tex->mipLevels; mip++)
++#endif
+ 	{
+ 		if(tex->dim == Latte::E_DIM::DIM_2D_ARRAY ||
+ 			tex->dim == Latte::E_DIM::DIM_2D_ARRAY_MSAA )
+@@ -108,6 +154,45 @@ Latte::E_GX2SURFFMT LatteTexture_ReconstructGX2Format(const Latte::LATTE_SQ_TEX_
+ 	return gx2Format;
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++extern sint32 s_ps5NewFirstLevel; // LatteTexture.cpp
++
++// PS5: the largest level that a texture without a base level can be read at, or 0 when it can be read at its base level
++static sint32 ps5FirstUsedLevel(LatteDecompilerShader* shader, sint32 textureIndex, const _LatteRegisterSetTextureUnit& texRegister)
++{
++	const uint32 sampler = shader->textureUnitSamplerAssignment[textureIndex];
++	const sint32 lastLevel = static_cast<sint32>(texRegister.word5.get_LAST_LEVEL());
++	if (sampler == LATTE_DECOMPILER_SAMPLER_NONE || lastLevel == 0 || Latte::IsMSAA(texRegister.word0.get_DIM()))
++		return 0;
++	const auto& words = LatteGPUState.contextNew.SQ_TEX_SAMPLER[sampler + LatteDecompiler_getTextureSamplerBaseIndex(shader->shaderType)];
++	if (words.WORD0.get_MIP_FILTER() == Latte::LATTE_SQ_TEX_SAMPLER_WORD0_0::E_Z_FILTER::NONE)
++		return 0;
++	return std::min<sint32>(words.WORD1.get_MIN_LOD() / 64, lastLevel);
++}
++
++// PS5: true when a larger level than the ones that were loaded can be used now
++static bool ps5LevelsArrived(LatteTexture* texture, sint32 firstLevel)
++{
++	const uint32 frame = LatteGPUState.frameCounter;
++	if (firstLevel >= texture->ps5FirstLevel)
++	{
++		// levels that nothing has used for a while are no longer the texture's
++		if (firstLevel == texture->ps5FirstLevel)
++			texture->ps5FirstLevelFrame = frame;
++		else if (frame - texture->ps5FirstLevelFrame > 1)
++		{
++			texture->ps5FirstLevel = firstLevel;
++			texture->ps5FirstLevelFrame = frame;
++			return true; // what is watched and hashed changes with it
++		}
++		return false;
++	}
++	texture->ps5FirstLevel = firstLevel;
++	texture->ps5FirstLevelFrame = frame;
++	return true;
++}
++#endif
++
+ void LatteTexture_updateTexturesForStage(LatteDecompilerShader* shaderContext, uint32 glBackendBaseTexUnit, _LatteRegisterSetTextureUnit* texRegBase)
+ {
+ 	for (sint32 z = 0; z < shaderContext->textureUnitListCount; z++)
+@@ -117,9 +202,19 @@ void LatteTexture_updateTexturesForStage(LatteDecompilerShader* shaderContext, u
+ 
+ 		// get physical address of texture data
+ 		MPTR physAddr = (texRegister.word2.get_BASE_ADDRESS() << 8);
++		MPTR physMipAddr = (texRegister.word3.get_MIP_ADDRESS() << 8);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		// PS5: no base address (a macro-tiled texture still has its swizzle there) doesn't mean no texture: the levels that
++		// the sampler is held to are at the mip address
++		const sint32 firstLevel = physAddr < 0x800 ? ps5FirstUsedLevel(shaderContext, textureIndex, texRegister) : 0;
++		if (firstLevel != 0)
++			physAddr |= LatteTexture_ps5BaselessAddress(physMipAddr);
++		if (physAddr < 0x800)
++			continue; // invalid data
++#else
+ 		if (physAddr == MPTR_NULL)
+ 			continue; // invalid data
+-		MPTR physMipAddr = (texRegister.word3.get_MIP_ADDRESS() << 8);
++#endif
+ 
+ 		// word0
+ 		const auto word0 = texRegister.word0;
+@@ -179,6 +274,9 @@ void LatteTexture_updateTexturesForStage(LatteDecompilerShader* shaderContext, u
+ 		}
+ 
+ 		bool isDepthSampler = shaderContext->textureUsesDepthCompare[textureIndex];
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		s_ps5NewFirstLevel = std::max(firstLevel, 1);
++#endif
+ 		// look for already existing texture
+ 		LatteTextureView* textureView;
+ 		if (!isDepthSampler)
+@@ -242,6 +340,10 @@ void LatteTexture_updateTexturesForStage(LatteDecompilerShader* shaderContext, u
+ 			swizzleChanged = true;
+ 			cemu_assert_debug(physMipAddr != MPTR_NULL);
+ 		}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		if (firstLevel != 0 && ps5LevelsArrived(textureView->baseTexture, firstLevel))
++			swizzleChanged = true;
++#endif
+ 		// check for changes
+ 		if (LatteTC_HasTextureChanged(textureView->baseTexture) || swizzleChanged)
+ 		{
+@@ -249,6 +351,9 @@ void LatteTexture_updateTexturesForStage(LatteDecompilerShader* shaderContext, u
+ 			// update swizzle / changed mip address
+ 			if (swizzleChanged)
+ 			{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++				textureView->baseTexture->ps5LoadAll = true;
++#endif
+ 				textureView->baseTexture->swizzle = swizzle;
+ 				if ((viewFirstMip + viewNumMips) > 1)
+ 				{
+diff --git a/src/Cafe/HW/Latte/Core/LatteTextureLoader.cpp b/src/Cafe/HW/Latte/Core/LatteTextureLoader.cpp
+index fd3576d..b2b3ade 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTextureLoader.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTextureLoader.cpp
+@@ -1,3 +1,6 @@
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++#include "Cafe/HW/Latte/Core/HelperThreads.h"
++#endif
+ #include "Cafe/HW/Latte/Core/LatteTextureLoader.h"
+ #include "Cafe/HW/Latte/Renderer/Renderer.h"
+ #include "Cafe/HW/Latte/LatteAddrLib/LatteAddrLib.h"
+@@ -88,7 +91,12 @@ void LatteTextureLoader_begin(LatteTextureLoaderCtx* textureLoader, uint32 slice
+ 		textureLoader->inputData = (uint8*)memory_getPointerFromPhysicalOffset(physImagePtr);
+ 	else
+ 	{
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		// PS5: a texture whose game names no place for the smaller levels goes on, as before: this is also asked for levels whose data is never read
++		cemu_assert((uint64)physMipPtr + textureLoader->levelOffset < 0x100000000ULL);
++#else
+ 		cemu_assert(physMipPtr != MPTR_NULL && (uint64)physMipPtr + textureLoader->levelOffset < 0x100000000ULL);
++#endif
+ 		textureLoader->inputData = (uint8*)memory_getPointerFromPhysicalOffset(physMipPtr) + textureLoader->levelOffset;
+ 	}
+ 
+@@ -573,6 +581,18 @@ void decodeBC5Block_SNORM(uint8* blockStorage, float* rgOutput) // todo - can me
+ 	}
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++static bool tex_ps5Baseless(const LatteTexture* tex)
++{
++	return tex->ps5FirstLevel != 0;
++}
++#else
++static bool tex_ps5Baseless(const LatteTexture* tex)
++{
++	return false;
++}
++#endif
++
+ void LatteTextureLoader_loadTextureDataIntoSlice(LatteTexture* hostTexture, sint32 width, sint32 height, sint32 depth, sint32 mipLevels, void* pixelData, sint32 sliceIndex, sint32 mipIndex, uint32 compressedImageSize)
+ {
+ 	if (mipIndex == 0)
+@@ -676,12 +696,21 @@ void LatteTextureLoader_UpdateTextureSliceData(LatteTexture* tex, uint32 sliceIn
+ 
+ 	// update texture data offsets and hashes
+ 	// this has to be done before the texture data is decoded & uploaded to prevent a race condition where updates during upload are missed
+-	if (mipIndex == 0 || (tex->texDataPtrLow == 0 && tex->texDataPtrHigh == 0))
++	if (mipIndex == 0 || (tex->texDataPtrLow == 0 && tex->texDataPtrHigh == 0 && !tex_ps5Baseless(tex)))
+ 	{
+ 		tex->texDataPtrLow = physImagePtr + textureLoader.minOffsetOutdated; // always zero
+ 		tex->texDataPtrHigh = physImagePtr + textureLoader.maxOffsetOutdated; // currently set to surface size
+ 		LatteTC_ResetTextureChangeTracker(tex, true);
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: without a base level, the first one that is there stands for it
++	if (tex->ps5FirstLevel != 0 && static_cast<sint32>(mipIndex) == tex->ps5FirstLevel)
++	{
++		tex->texDataPtrLow = tex->GetSliceMipArrayEntry(0, mipIndex)->addrStart;
++		tex->texDataPtrHigh = tex->texDataPtrLow + textureLoader.maxOffsetOutdated;
++		LatteTC_ResetTextureChangeTracker(tex, true);
++	}
++#endif
+ 	// load slice
+ 	//debug_printf("[Load Slice] Addr: %08x MIP: %02d Slice: %02d Res %04x/%04x Texel Res %04x/%04x Fmt %04x Tm %d\n", textureLoader.physAddress, mipIndex, sliceIndex, textureLoader.width, textureLoader.height, textureLoader.texelCountX, textureLoader.texelCountY, (int)format, tileMode);
+ 	LatteTextureLoader_loadTextureDataIntoSlice(tex, textureLoader.width, textureLoader.height, depth, mipLevels, pixelData, sliceIndex, mipIndex, imageSize);
+@@ -698,6 +727,100 @@ void LatteTextureLoader_UpdateTextureSliceData(LatteTexture* tex, uint32 sliceIn
+ 	catchOpenGLError();
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: LatteTextureLoader_UpdateTextureSliceData for all slices of all levels. There the GPU thread untiled each one alone,
++// copied it once more, and had the GPU wait before and after it: a texture of many layers cost tens of milliseconds, in
++// the middle of a game. Here a few threads untile them straight into the upload memory, and the GPU gets one copy.
++// False: something that only the other way does (a dump, a replaced size or format, a renderer without it)
++bool LatteTextureLoader_ps5LoadAll(LatteTexture* tex)
++{
++	if (tex->overwriteInfo.hasResolutionOverwrite || tex->overwriteInfo.hasFormatOverwrite || ActiveSettings::DumpTexturesEnabled())
++		return false;
++	TextureDecoder* decoder = g_renderer->texture_chooseDecodedFormat(tex->format, tex->isDepth, tex->dim, tex->width, tex->height);
++	if (!decoder)
++		return false;
++
++	static std::vector<LatteTextureLoaderCtx> levels; // the GPU thread's
++	static std::vector<Renderer::PS5TexturePart> parts;
++	levels.clear();
++	parts.clear();
++	uint64 bytes = 0;
++	const sint32 first = tex->ps5FirstLevel;
++	for (sint32 level = first; level < tex->mipLevels; ++level)
++	{
++		uint32 slices = 1;
++		if (tex->dim == Latte::E_DIM::DIM_2D_ARRAY || tex->dim == Latte::E_DIM::DIM_2D_ARRAY_MSAA)
++			slices = std::max(tex->depth, 1);
++		else if (tex->dim == Latte::E_DIM::DIM_CUBEMAP)
++			slices = tex->depth / 6 * 6;
++		else if (tex->dim == Latte::E_DIM::DIM_3D)
++			slices = std::max(tex->depth >> level, 1);
++		LatteTextureLoaderCtx& loader = levels.emplace_back();
++		LatteTextureLoader_begin(&loader, 0, level, tex->physAddress, tex->physMipAddress, tex->format, tex->dim, tex->width, tex->height, tex->depth, tex->mipLevels, tex->pitch, tex->tileMode, tex->swizzle);
++		loader.decodedTexelCountX = decoder->getTexelCountX(&loader);
++		loader.decodedTexelCountY = decoder->getTexelCountY(&loader);
++		const uint32 size = decoder->calculateImageSize(&loader);
++		for (uint32 slice = 0; slice < slices; ++slice)
++			parts.push_back({static_cast<uint32>(level), slice, static_cast<uint32>(loader.width), static_cast<uint32>(loader.height), size, nullptr, 0, 0});
++		bytes += static_cast<uint64>(size) * slices;
++	}
++	if (parts.empty())
++		return true;
++	if (!g_renderer->texture_ps5Reserve(parts))
++		return false;
++	if (!tex->isDataDefined)
++	{
++		tex->AllocateOnHost();
++		tex->isDataDefined = true;
++	}
++
++	// before the data is read: what changes meanwhile is then seen
++	tex->texDataPtrLow = first == 0 ? tex->physAddress : tex->GetSliceMipArrayEntry(0, first)->addrStart;
++	tex->texDataPtrHigh = tex->texDataPtrLow + levels.front().maxOffsetOutdated;
++	LatteTC_ResetTextureChangeTracker(tex, true);
++
++	// small ones together: a turn is about 16 KiB at least
++	static std::vector<uint32> turns;
++	turns.clear();
++	for (uint32 i = 0, sum = 0; i < parts.size(); ++i)
++	{
++		if (sum == 0)
++			turns.push_back(i);
++		sum += parts[i].bytes;
++		if (sum >= 0x4000)
++			sum = 0;
++	}
++	turns.push_back(static_cast<uint32>(parts.size()));
++	const auto decode = [&](size_t turn) {
++		LatteTextureLoaderCtx loader;
++		for (uint32 i = turns[turn]; i < turns[turn + 1]; ++i)
++		{
++			const Renderer::PS5TexturePart& part = parts[i];
++			if (i == turns[turn] || part.level != parts[i - 1].level)
++				loader = levels[part.level - first];
++			loader.sliceIndex = part.slice;
++			LatteAddrLib::PS5_SetCachedSlice(&loader.computeAddrInfo, part.slice);
++			decoder->decode(&loader, part.to);
++		}
++	};
++	const size_t count = turns.size() - 1;
++	if (count > 1 && bytes >= 0x40000) // for less, waking them takes longer
++	{
++		ps5::cpu::Helpers& helpers = ps5::cpu::Helpers::Get();
++		helpers.Begin(count, decode);
++		g_renderer->texture_ps5Record(tex, parts);
++		helpers.Finish();
++	}
++	else
++	{
++		for (size_t turn = 0; turn < count; ++turn)
++			decode(turn);
++		g_renderer->texture_ps5Record(tex, parts);
++	}
++	return true;
++}
++#endif
++
+ // optimized for linear tiling. Automatically handles block compressed formats
+ template<typename TTexelCopyType>
+ void optimizedLinearReadbackWriteLoop(LatteTextureLoaderCtx* textureLoader, uint8* linearPixelData, uint32 sourcePitch)
+diff --git a/src/Cafe/HW/Latte/Core/LatteTextureReadback.cpp b/src/Cafe/HW/Latte/Core/LatteTextureReadback.cpp
+index da39ef8..74242d6 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTextureReadback.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTextureReadback.cpp
+@@ -56,6 +56,30 @@ bool LatteTextureReadback_Update(bool forceStart)
+ 	return hasStartedTransfer;
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: before a draw into `targets`: starts the transfers of textures the game has left, that is, which the draw does
++// not draw into. Cemu starts them five draws later, and the game, which waits for them in GX2DrawDone, waits for those
++// draws too: whole-screen ones in 4K. A texture the game comes back to within the same few draws is left to Cemu's rule
++// from then on. Returns true if at least one transfer was started
++bool LatteTextureReadback_ps5StartLeft(const LatteTextureView* const* targets, sint32 targetCount)
++{
++	bool hasStartedTransfer = false;
++	for (size_t i = 0; i < sTextureScheduledReadbacks.size(); i++)
++	{
++		const LatteTextureReadbackQueueEntry entry = sTextureScheduledReadbacks[i];
++		LatteTexture* const texture = entry.textureView->baseTexture;
++		if (texture->ps5ReadbackTooEarly || std::any_of(targets, targets + targetCount, [&](const LatteTextureView* view) { return view->baseTexture == texture; }))
++			continue;
++		texture->ps5ReadbackStartedAt = LatteGPUState.drawCallCounter;
++		LatteTextureReadback_StartTransfer(entry.textureView);
++		vectorRemoveByIndex(sTextureScheduledReadbacks, i);
++		i--;
++		hasStartedTransfer = true;
++	}
++	return hasStartedTransfer;
++}
++#endif
++
+ /*
+  * Called when a texture is deleted
+  */
+@@ -68,11 +92,32 @@ void LatteTextureReadback_NotifyTextureDeletion(LatteTexture* texture)
+ 		if (entry.textureView->baseTexture == texture)
+ 		{
+ 			vectorRemoveByIndex(sTextureScheduledReadbacks, i);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++			i--; // PS5: every view of the texture: a second one queued was left pointing at freed memory
++#else
+ 			break;
++#endif
+ 		}
+ 	}
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++// PS5: the readbacks a game left queued or in flight, dropped as its GPU thread ends: their textures and
++// their buffer go with its renderer, and the next game in this process must not wait for them or read
++// them (as LatteQuery_ps5DropAll). Returns how many.
++size_t LatteTextureReadback_ps5DropAll()
++{
++	const size_t dropped = sTextureScheduledReadbacks.size() + sTextureActiveReadbackQueue.size();
++	sTextureScheduledReadbacks.clear();
++	while (!sTextureActiveReadbackQueue.empty())
++	{
++		delete sTextureActiveReadbackQueue.front();
++		sTextureActiveReadbackQueue.pop();
++	}
++	return dropped;
++}
++#endif
++
+ void LatteTextureReadback_Initate(LatteTextureView* textureView)
+ {
+ 	// currently we don't support readback for resized textures
+@@ -91,6 +136,14 @@ void LatteTextureReadback_Initate(LatteTextureView* textureView)
+ 			return;
+ 		}
+ 	}
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: drawn into again soon after it was read back (LatteTextureReadback_ps5StartLeft)
++	if (LatteTexture* const texture = textureView->baseTexture; !texture->ps5ReadbackTooEarly && texture->ps5ReadbackStartedAt != 0 && LatteGPUState.drawCallCounter - texture->ps5ReadbackStartedAt < 10)
++	{
++		texture->ps5ReadbackTooEarly = true;
++		cemuLog_log(LogType::Force, "Texture {:08x} {}x{} fmt {:04x} is drawn into again after it was read back: from now on it is read back five draws later", texture->physAddress, texture->width, texture->height, (uint32)texture->format);
++	}
++#endif
+ 	// queue
+ 	LatteTextureReadbackQueueEntry queueEntry;
+ 	queueEntry.initiateTime = HighResolutionTimer().now().getTick();
+@@ -145,6 +198,28 @@ void LatteTextureReadback_UpdateFinishedTransfers(bool forceFinish)
+ 		}
+ #endif
+ 		uint8* pixelData = readbackInfo->GetData();
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		// PS5: the first readbacks' data in the boot log (its first 16 bytes and how many of its bytes are
++		// not zero), to see whether what the CPU is given is what the GPU drew
++		{
++			static uint32 s_ps5ReadbacksLogged = 0;
++			if (s_ps5ReadbacksLogged < 10)
++			{
++				++s_ps5ReadbacksLogged;
++				const uint32 bytes = readbackInfo->PS5_ImageSize();
++				std::string head;
++				for (uint32 b = 0; b < std::min<uint32>(bytes, 16); ++b)
++					head += fmt::format("{}{:02x}", b ? " " : "", pixelData ? pixelData[b] : 0);
++				uint32 nonZero = 0;
++				for (uint32 b = 0; pixelData && b < bytes; ++b)
++					nonZero += pixelData[b] != 0;
++				cemuLog_log(LogType::Force, "[copy] readback {} done: {:08x} {}x{} Wii U format {:#x} tile mode {} slice {} mip {}, {} bytes ({} not zero){}: {}",
++					s_ps5ReadbacksLogged, readbackInfo->hostTextureCopy.physAddress, readbackInfo->hostTextureCopy.width, readbackInfo->hostTextureCopy.height,
++					(uint32)readbackInfo->hostTextureCopy.format, (uint32)readbackInfo->hostTextureCopy.tileMode, readbackInfo->m_firstSlice,
++					readbackInfo->m_firstMip, bytes, nonZero, readbackInfo->forceFinish ? ", waited for" : "", pixelData ? head : std::string("NO DATA"));
++			}
++		}
++#endif
+ 		LatteTextureLoader_writeReadbackTextureToMemory(&readbackInfo->hostTextureCopy, readbackInfo->m_firstSlice, readbackInfo->m_firstMip, pixelData, readbackInfo->m_rowPitch);
+ 		readbackInfo->ReleaseData();
+ 		// get the original texture if it still exists and invalidate the current data hash
+diff --git a/src/Cafe/HW/Latte/Core/LatteTextureReadbackInfo.h b/src/Cafe/HW/Latte/Core/LatteTextureReadbackInfo.h
+index 04d2915..c976758 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTextureReadbackInfo.h
++++ b/src/Cafe/HW/Latte/Core/LatteTextureReadbackInfo.h
+@@ -27,6 +27,9 @@ public:
+ 	sint32 m_firstSlice{};
+ 	sint32 m_firstMip{}; // mip level transferred by the backend
+ 	uint32 m_rowPitch = 0; // bytes between rows in GetData(). Set by the backend
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	uint32 PS5_ImageSize() const { return m_image_size; } // PS5: the bytes GetData() holds (the boot log's readback lines)
++#endif
+ 
+ protected:
+ 	static uint32 GetReadbackRowPitch(LatteTextureView* textureView, uint32 rowAlignment = 1);
+diff --git a/src/Cafe/HW/Latte/Core/LatteThread.cpp b/src/Cafe/HW/Latte/Core/LatteThread.cpp
+index c8fb329..f68ab2e 100644
+--- a/src/Cafe/HW/Latte/Core/LatteThread.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteThread.cpp
+@@ -26,6 +26,8 @@ std::atomic_bool sLatteThreadFinishedInit = false;
+ 
+ void LatteThread_Exit();
+ size_t LatteQuery_ps5DropAll(); // LatteQuery.cpp
++size_t LatteTextureReadback_ps5DropAll(); // LatteTextureReadback.cpp
++size_t LatteAsyncCommands_ps5DropAll(); // LatteAsyncCommands.cpp
+ 
+ #if defined(CEMU_PS5)
+ bool PS5Cemu_DrawLoading(sint32 stage, uint32 done, uint32 of); // LatteShaderCache.cpp says what it draws
+@@ -267,9 +269,12 @@ void LatteThread_Exit()
+ {
+ 	if (g_renderer)
+ 		g_renderer->Shutdown();
+-	// PS5: the queries the game left unfinished, before the renderer goes; the next game starts clean
+-	if (const size_t queries = LatteQuery_ps5DropAll())
+-		cemuLog_log(LogType::Force, "GPU thread: {} occlusion queries left unfinished by the game were dropped", queries);
++	// PS5: what the game left unfinished, before its textures and the renderer go; the next game starts clean
++	const size_t queries = LatteQuery_ps5DropAll();
++	const size_t readbacks = LatteTextureReadback_ps5DropAll();
++	const size_t commands = LatteAsyncCommands_ps5DropAll();
++	if (queries || readbacks || commands)
++		cemuLog_log(LogType::Force, "GPU thread: left unfinished by the game and dropped: {} occlusion queries, {} texture readbacks, {} queued commands", queries, readbacks, commands);
+     // clean up vertex/uniform cache
+     LatteBufferCache_UnloadAll();
+ 	// clean up texture cache
+diff --git a/src/Cafe/HW/Latte/LatteAddrLib/AddrLibFastDecode.h b/src/Cafe/HW/Latte/LatteAddrLib/AddrLibFastDecode.h
+index 3e78e1f..89a73e1 100644
+--- a/src/Cafe/HW/Latte/LatteAddrLib/AddrLibFastDecode.h
++++ b/src/Cafe/HW/Latte/LatteAddrLib/AddrLibFastDecode.h
+@@ -193,6 +193,45 @@ void optimizedDecodeLoop_tm04_numSamples1_8x8_optimizedRowCopy(LatteTextureLoade
+ 	}
+ }
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++#include <immintrin.h>
++// PS5: optimizedDecodeLoop_tm04_numSamples1_8x8 for a color texture, reading only. A row of a tile is in one piece or in
++// pieces of 16 bytes, 32 apart (_ComputePixelIndexWithinMicroTile), so nothing is looked up for each texel
++template<size_t texelBytes>
++void ps5DecodeTiles(LatteTextureLoaderCtx* textureLoader, uint8* outputData, sint32 texelCountX, sint32 texelCountY)
++{
++	static_assert(texelBytes == 1 || texelBytes == 2 || texelBytes == 4 || texelBytes == 8 || texelBytes == 16);
++	const uint16* table = textureLoader->computeAddrInfo.microTilePixelIndexTable + ((textureLoader->computeAddrInfo.slice & 7) << 6);
++	uint32 rows[8];
++	for (uint32 ry = 0; ry < 8; ++ry)
++	{
++		const uint32 offset = table[ry << 3] * texelBytes;
++		rows[ry] = (offset & 0xFF) | ((offset & ~0xFFu) << 3);
++	}
++	const size_t pitch = textureLoader->decodedTexelCountX * texelBytes;
++	for (sint32 yt = 0; yt < texelCountY; yt += 8)
++	{
++		uint8* output = outputData + yt * pitch;
++		for (sint32 xt = 0; xt < texelCountX; xt += 8, output += 8 * texelBytes)
++		{
++			const uint8* tile = textureLoader->inputData + LatteAddrLib::ComputeSurfaceAddrFromCoordMacroTiledCached_tm04_sample1(xt, yt, &textureLoader->computeAddrInfo);
++			for (uint32 ry = 0; ry < 8; ++ry)
++			{
++				const uint8* from = tile + rows[ry];
++				uint8* to = output + ry * pitch;
++				if constexpr (texelBytes == 1)
++					memcpy(to, from, 8);
++				else
++				{
++					for (size_t i = 0; i < texelBytes / 2; ++i)
++						_mm_storeu_si128(reinterpret_cast<__m128i*>(to) + i, _mm_loadu_si128(reinterpret_cast<const __m128i*>(from + 32 * i)));
++				}
++			}
++		}
++	}
++}
++#endif
++
+ template<typename texelBaseType, int texelBaseTypeCount, bool isEncodeDirection, bool isCompressed>
+ void optimizedDecodeLoops(LatteTextureLoaderCtx* textureLoader, uint8* outputData)
+ {
+@@ -219,6 +258,11 @@ void optimizedDecodeLoops(LatteTextureLoaderCtx* textureLoader, uint8* outputDat
+ 		// only recalculate tile related offset at the beginning of each block
+ 		// calculate offsets in loop
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++		if (!isEncodeDirection && textureLoader->computeAddrInfo.microTileType == 0)
++			ps5DecodeTiles<sizeof(texelBaseType) * texelBaseTypeCount>(textureLoader, outputData, texelCountX, texelCountY);
++		else
++#endif
+ 		// unsure if this variant is faster:
+ 		if (textureLoader->computeAddrInfo.microTileType == 0 && (sizeof(texelBaseType)*texelBaseTypeCount) == 8)
+ 		{
+diff --git a/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib.h b/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib.h
+index de209f0..fa77bfc 100644
+--- a/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib.h
++++ b/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib.h
+@@ -176,6 +176,9 @@ namespace LatteAddrLib
+ 	};
+ 
+ 	void SetupCachedSurfaceAddrInfo(CachedSurfaceAddrInfo* info, uint32 slice, uint32 sample, uint32 bpp, uint32 pitch, uint32 height, uint32 depth, uint32 numSamples, Latte::E_HWTILEMODE tileMode, int isDepth, uint32 pipeSwizzle, uint32 bankSwizzle);
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	void PS5_SetCachedSlice(CachedSurfaceAddrInfo* info, uint32 slice); // what SetupCachedSurfaceAddrInfo gives for another slice of the same surface
++#endif
+ 	uint32 ComputeSurfaceAddrFromCoordMacroTiledCached(uint32 x, uint32 y, CachedSurfaceAddrInfo* info);
+ 	uint32 ComputeSurfaceAddrFromCoordMacroTiledCached_tm04_sample1(uint32 x, uint32 y, CachedSurfaceAddrInfo* info);
+ };
+diff --git a/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib_Coord.cpp b/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib_Coord.cpp
+index 26da5ec..ab94c59 100644
+--- a/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib_Coord.cpp
++++ b/src/Cafe/HW/Latte/LatteAddrLib/LatteAddrLib_Coord.cpp
+@@ -324,6 +324,15 @@ namespace LatteAddrLib
+ 		info->c0 = (swizzle + info->sliceIn * info->rotation);
+ 	}
+ 
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	void PS5_SetCachedSlice(CachedSurfaceAddrInfo* info, uint32 slice)
++	{
++		info->slice = slice;
++		info->sliceIn = TM_IsThickAndMacroTiled(info->tileMode) ? slice >> 2 : slice;
++		info->c0 = info->pipeSwizzle + m_pipes * info->bankSwizzle + info->sliceIn * info->rotation;
++	}
++#endif
++
+ 	uint32 ComputeSurfaceAddrFromCoordMacroTiledCached(uint32 x, uint32 y, CachedSurfaceAddrInfo* info)
+ 	{
+ 		uint32 numSamples = info->numSamples;
+diff --git a/src/Cafe/HW/Latte/Renderer/Renderer.h b/src/Cafe/HW/Latte/Renderer/Renderer.h
+index c1382d8..fe603ea 100644
+--- a/src/Cafe/HW/Latte/Renderer/Renderer.h
++++ b/src/Cafe/HW/Latte/Renderer/Renderer.h
+@@ -118,6 +118,18 @@ public:
+ 
+ 	virtual void texture_clearSlice(LatteTexture* hostTexture, sint32 sliceIndex, sint32 mipIndex) = 0;
+ 	virtual void texture_loadSlice(LatteTexture* hostTexture, sint32 width, sint32 height, sint32 depth, void* pixelData, sint32 sliceIndex, sint32 mipIndex, uint32 compressedImageSize) = 0;
++#if defined(CEMU_PS5) || defined(CEMU_PLAYTENDEUX)
++	// PS5: all of a texture's data at once (LatteTextureLoader_ps5LoadAll). First a place for each part, which any thread may
++	// then fill; the commands may be recorded before that, as nothing is given to the GPU in between
++	struct PS5TexturePart
++	{
++		uint32 level, slice, width, height, bytes;
++		uint8* to;
++		uint64 buffer, offset;
++	};
++	virtual bool texture_ps5Reserve(std::span<PS5TexturePart> parts) { return false; }
++	virtual void texture_ps5Record(LatteTexture* hostTexture, std::span<const PS5TexturePart> parts) {} // level by level, the slices of each from 0 on
++#endif
+ 	virtual void texture_clearColorSlice(LatteTexture* hostTexture, sint32 sliceIndex, sint32 mipIndex, float r, float g, float b, float a) = 0;
+ 	virtual void texture_clearDepthSlice(LatteTexture* hostTexture, uint32 sliceIndex, sint32 mipIndex, bool clearDepth, bool clearStencil, float depthValue, uint32 stencilValue) = 0;
+ 
+diff --git a/src/Cafe/HW/Latte/Renderer/RendererCore.cpp b/src/Cafe/HW/Latte/Renderer/RendererCore.cpp
+index 3097a16..8e22994 100644
+--- a/src/Cafe/HW/Latte/Renderer/RendererCore.cpp
++++ b/src/Cafe/HW/Latte/Renderer/RendererCore.cpp
+@@ -81,6 +81,22 @@ void LatteDraw_handleSpecialState8_clearAsDepth()
+ 
+ /* rects emulation */
+ 
++// PS5: the pixel shader's inputs the vertex shader does not export (LatteDecompilerEmitGLSLHeader.hpp's
++// _emitVSExports says why): the geometry shader is the last stage before it, so it writes their defaults
++void rectsEmulationGS_defaults(std::string& gsSrc, LatteDecompilerShader* vertexShader, LatteShaderPSInputTable* psInputTable, const LatteContextRegister& latteRegister, bool declare)
++{
++	for (sint32 i = 0; i < psInputTable->count; i++)
++	{
++		const auto& import = psInputTable->import[i];
++		if (import.semanticId > LATTE_ANALYZER_IMPORT_INDEX_PARAM_MAX || psInputTable->isExportedByVertexShader(latteRegister.GetRawView(), vertexShader->outputParameterMask, i))
++			continue;
++		if (declare)
++			gsSrc.append(fmt::format("layout(location = {}) {}{}out vec4 passParameterSem{}Out;\r\n", i, import.isFlat ? "flat " : "", import.isNoPerspective ? "noperspective " : "", import.semanticId));
++		else
++			gsSrc.append(fmt::format("passParameterSem{}Out = {};\r\n", import.semanticId, LatteShaderPSInputTable::getDefaultValueGLSL(import.defaultValue)));
++	}
++}
++
+ void rectsEmulationGS_outputSingleVertex(std::string& gsSrc, LatteDecompilerShader* vertexShader, LatteShaderPSInputTable* psInputTable, sint32 vIdx, const LatteContextRegister& latteRegister)
+ {
+ 	auto parameterMask = vertexShader->outputParameterMask;
+@@ -96,6 +112,7 @@ void rectsEmulationGS_outputSingleVertex(std::string& gsSrc, LatteDecompilerShad
+ 			continue;
+ 		gsSrc.append(fmt::format("passParameterSem{}Out = passParameterSem{}In[{}];\r\n", vsSemanticId, vsSemanticId, vIdx));
+ 	}
++	rectsEmulationGS_defaults(gsSrc, vertexShader, psInputTable, latteRegister, false);
+ 	gsSrc.append(fmt::format("gl_Position = gl_in[{}].gl_Position;\r\n", vIdx));
+ 	gsSrc.append("EmitVertex();\r\n");
+ }
+@@ -115,6 +132,7 @@ void rectsEmulationGS_outputGeneratedVertex(std::string& gsSrc, LatteDecompilerS
+ 			continue;
+ 		gsSrc.append(fmt::format("passParameterSem{}Out = gen4thVertex{}(passParameterSem{}In[0], passParameterSem{}In[1], passParameterSem{}In[2]);\r\n", vsSemanticId, variant, vsSemanticId, vsSemanticId, vsSemanticId));
+ 	}
++	rectsEmulationGS_defaults(gsSrc, vertexShader, psInputTable, latteRegister, false);
+ 	gsSrc.append(fmt::format("gl_Position = gen4thVertex{}(gl_in[0].gl_Position, gl_in[1].gl_Position, gl_in[2].gl_Position);\r\n", variant));
+ 	gsSrc.append("EmitVertex();\r\n");
+ }
+diff --git a/src/Cafe/HW/Latte/Renderer/RendererCore.h b/src/Cafe/HW/Latte/Renderer/RendererCore.h
+index aaffec5..449a3df 100644
+--- a/src/Cafe/HW/Latte/Renderer/RendererCore.h
++++ b/src/Cafe/HW/Latte/Renderer/RendererCore.h
+@@ -8,4 +8,5 @@ void LatteDraw_handleSpecialState8_clearAsDepth();
+ class LatteShaderPSInputTable;
+ void rectsEmulationGS_outputSingleVertex(std::string& gsSrc, LatteDecompilerShader* vertexShader, LatteShaderPSInputTable* psInputTable, sint32 vIdx);
+ void rectsEmulationGS_outputGeneratedVertex(std::string& gsSrc, LatteDecompilerShader* vertexShader, LatteShaderPSInputTable* psInputTable, const char* variant);
++void rectsEmulationGS_defaults(std::string& gsSrc, LatteDecompilerShader* vertexShader, LatteShaderPSInputTable* psInputTable, const LatteContextRegister& latteRegister, bool declare);
+ void rectsEmulationGS_outputVerticesCode(std::string& gsSrc, LatteDecompilerShader* vertexShader, LatteShaderPSInputTable* psInputTable, sint32 p0, sint32 p1, sint32 p2, sint32 p3, const char* variant, const LatteContextRegister& latteRegister);
