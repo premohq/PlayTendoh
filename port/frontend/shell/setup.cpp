@@ -952,9 +952,9 @@ namespace ps5shell
 		canvas.PopAlpha();
 	}
 
-	// -- what the Setup check stands on: the sides, meeting at the seam -----------------
+	// -- what the Setup check stands on: the sides' colours together ---------------------
 
-	void Shell::DrawBrandBackdrop(Canvas& canvas, float seam)
+	void Shell::DrawBrandBackdrop(Canvas& canvas)
 	{
 		const Box screen{0, 0, 1920, 1080};
 		// the banner's dark brown over a dark theme; a theme with its own motif, or a light one, its own inks
@@ -968,23 +968,16 @@ namespace ps5shell
 		canvas.RadialGradient(screen, 0, ui::SetAlpha(kNds, 0.14f), ui::SetAlpha(kNds, 0), 0.5f * 1920, 1.05f * 1080, 700, 420);
 		if (themed)
 		{
-			// a theme's own motif across the whole screen, no seam
+			// a theme's own motif
 			if (ui::CurrentMotif() == ui::Motif::Eden)
 				DrawEden(canvas, 0.8f);
 		}
 		else
 		{
-			// bubbles on the one side of the seam, waves on the other
-			canvas.PushClip({0, 0, seam, 1080});
-			DrawBubbles(canvas, 0.6f);
-			canvas.PopClip();
-			canvas.PushClip({seam, 0, 1920 - seam, 1080});
-			DrawWaves(canvas, 0.8f);
-			canvas.PopClip();
-			// the seam itself: a line of light, or of ink on a light theme, where light would not show
-			const uint32_t line = light ? ui::SetAlpha(kText, 0.16f) : 0x38ffffff, clear = ui::SetAlpha(line, 0);
-			canvas.LinearGradient({seam - 1, 0, 2, 540}, 0, clear, line, seam, 0, seam, 540);
-			canvas.LinearGradient({seam - 1, 540, 2, 540}, 0, line, clear, seam, 540, seam, 1080);
+			// the waves and the bubbles, each across the whole screen: no line where one side ends (the
+			// owner's, 2027-01-01)
+			DrawWaves(canvas, 0.6f);
+			DrawBubbles(canvas, 0.5f);
 		}
 		if (!m_settings.ui.highContrast)
 			canvas.Grain(screen, 0x0cffffff);

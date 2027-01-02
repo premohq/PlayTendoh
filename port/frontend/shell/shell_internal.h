@@ -667,7 +667,7 @@ namespace ps5shell
 		void SetupDraw(Canvas& canvas);
 		bool SetupNeeded() const; // a check that fails at start: the Setup check comes first
 		void FinishStart();		  // the first Setup check done: the side's Library
-		void DrawBrandBackdrop(Canvas& canvas, float seam); // both sides' colours meeting at the seam
+		void DrawBrandBackdrop(Canvas& canvas); // the sides' colours together
 
 		void LibraryUpdate(const ui::Press& press);
 		void LibraryDraw(Canvas& canvas);

@@ -2542,7 +2542,7 @@ namespace ps5shell
 
 	void Shell::DrawBackdrop(Canvas& canvas)
 	{
-		// the Setup check belongs to no side: the sides' colours, and the seam
+		// the Setup check belongs to no side: the sides' colours together
 		if (m_screen == ScreenId::Timeline)
 		{
 			canvas.Rect({0, 0, 1920, 1080}, 0, 0xffebe8e7); // #e7e8eb, on every theme
@@ -2550,8 +2550,7 @@ namespace ps5shell
 		}
 		if (m_screen == ScreenId::Setup || m_screen == ScreenId::Welcome || m_screen == ScreenId::WhatsNew || m_screen == ScreenId::Start)
 		{
-			// What's new's seam between its second and third columns of cards, never through one
-			DrawBrandBackdrop(canvas, m_screen == ScreenId::WhatsNew ? 1252.0f : 1140.0f);
+			DrawBrandBackdrop(canvas);
 			return;
 		}
 		// the colours glide to the focused game's (the side's own where there are none yet)
