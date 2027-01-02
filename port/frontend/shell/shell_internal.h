@@ -503,6 +503,12 @@ namespace ps5shell
 		static constexpr int kLayoutConsole = 2, kLayoutEsde = 3;
 		bool ConsoleMenu() const; // the Console layout, on a side drawn in its console's style (every side has one)
 		void ConsoleMenuDraw(Canvas& canvas);
+		void ConsoleMenuPage(Canvas& canvas); // what is under the bar
+		// the Wii U's menu is what the screen shows: it has the whole of it, its own ground and its hints beside its dock
+		bool WiiUHome() const;
+		void DrawWiiUGround(Canvas& canvas, float alpha);
+		void DrawHintColumn(Canvas& canvas, const std::vector<Hint>& hints);
+		const ui::Picture& MenuPicture(const char* name); // one of its pictures (port/ui/wiiu)
 		bool ConsoleMenuUpdate(const ui::Press& press);		 // true: it took the press
 		void ConsolePagesDraw(Canvas& canvas, float scroll);	 // the Wii U's pages of tiles and its dock
 		void ConsoleChannelsDraw(Canvas& canvas, float scroll); // the Wii's pages of channels and its clock bar
@@ -1063,6 +1069,7 @@ namespace ps5shell
 		std::string m_wordmark; // the logo's name: Play, a white shape to tint (port/ui/wordmark.png)
 		std::string m_wordmarkColour; // and tendeux in its own colours, drawn beside it (wordmark-colour.png)
 		std::string m_consoleIcons; // the consoles' icons' folder (port/ui/consoles)
+		std::string m_menuPictures; // the Console layout's Wii U menu's (port/ui/wiiu)
 		int m_esdeState = 0; // ES-DE's download's state last frame (app/esde_get.h), to say how it ended
 		// Orbit
 		bool m_orbitHome = false;	   // on the dial's middle: the games played last, on every side
@@ -1078,6 +1085,7 @@ namespace ps5shell
 		int m_consoleDock = -1;
 		ui::Spring m_consoleScroll;
 		int m_consoleSide = -1;
+		double m_barPeekUntil = 0; // the Wii U's menu: the bar is over it till then, its console just turned to
 		uint64_t m_consoleFrame = 0; // the frame it was drawn last
 		// the Timeline: a shelf for each side shown, by the year its console came out
 		struct TimelineShelf

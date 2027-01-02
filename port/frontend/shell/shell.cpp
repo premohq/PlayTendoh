@@ -149,6 +149,7 @@ namespace ps5shell
 		m_wordmark = host.assets + "/wordmark.png";
 		m_wordmarkColour = host.assets + "/wordmark-colour.png";
 		m_consoleIcons = host.assets + "/consoles";
+		m_menuPictures = host.assets + "/wiiu";
 		ps5sound::Start(m_settings.music, m_settings.musicVolume, m_settings.menuSounds);
 		ps5boxart::SetEnabled(m_settings.boxArt);
 		// reports to the project: kept in the data folder's reports/, and only with the player's yes
@@ -704,6 +705,9 @@ namespace ps5shell
 	void Shell::DrawScreen(Canvas& canvas, bool overlay)
 	{
 		DrawBackdrop(canvas);
+		// the Console layout's Wii U menu has a ground of its own, which comes and goes over it
+		if (const float ground = FocusMix(FocusKey("wiiu-ground"), WiiUHome()); ground > 0.005f)
+			DrawWiiUGround(canvas, std::min(1.0f, ground));
 		DrawFestive(canvas);
 		// the glass on every screen shows the side's backdrop under it, blurred
 		GlassBackdrop(canvas, 0);
@@ -729,7 +733,10 @@ namespace ps5shell
 		if (overlay)
 			m_ringAsked = false; // the overlay's own focus is drawn with it
 		DrawFocusRing(canvas);
-		DrawHints(canvas, Hints());
+		if (WiiUHome())
+			DrawHintColumn(canvas, Hints());
+		else
+			DrawHints(canvas, Hints());
 	}
 
 	void Shell::Draw(Canvas& canvas)

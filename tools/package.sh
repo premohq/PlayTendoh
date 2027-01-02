@@ -166,6 +166,9 @@ cp "$PS5CEMU_ROOT/port/ui/CC-BY-3.0-Zacksly.txt" "$ui/"
 mkdir -p "$ui/consoles"
 cp "$PS5CEMU_ROOT"/port/ui/consoles/*.png "$ui/consoles/"
 cp "$PS5CEMU_ROOT/port/ui/CC-BY-4.0-RetroArch.txt" "$ui/"
+# the Console layout's Wii U menu: its dock, arrow and drifting shapes (tools/render-wiiu-menu.py)
+mkdir -p "$ui/wiiu"
+cp "$PS5CEMU_ROOT"/port/ui/wiiu/*.png "$ui/wiiu/"
 cp "$PS5CEMU_ROOT/port/ui/fonts/lexend.sdf" "$PS5CEMU_ROOT"/port/ui/fonts/Lexend-*.ttf "$PS5CEMU_ROOT/tools/fonts/OFL.txt" "$ui/fonts/"
 cp "$PS5CEMU_ROOT"/port/frontend/ui/sounds/*.wav "$ui/sounds/"
 cp "$work/icons/ui/icons/ps5cemu-72.tga" "$work/icons/ui/icons/azahar-72.tga" "$work/icons/ui/icons/melonds-72.tga" \

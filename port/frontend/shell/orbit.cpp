@@ -624,65 +624,55 @@ namespace ps5shell
 
 	void Shell::LayoutConsolePreview(Canvas& canvas, const Box& box)
 	{
-		// the same, as Console has it on the first side, the Wii U's: a page of tiles, the one in focus framed
-		// in its colour with its name over it, the dock under them
+		// the same, as Console has it on the first side, the Wii U's: on its pale ground a page of plastic tiles, the
+		// one in focus framed in turquoise with its name under it, the mark in its tile and the dock
 		const float px = box.x, py = box.y;
-		const uint32_t line = 0x38fbf7f5, strong = 0x99fbf7f5;
-		const uint32_t accent = Rgb(0x5aa9ff);
-		canvas.RadialGradient(box, 16, 0x80e87f2f, 0x00e87f2f, px + 360, py + 150, 320, 220);
-		DrawMark(canvas, px + 42, py + 26, 13);
-		canvas.Rect({px + 62, py + 22, 46, 8}, 4, line);
-		constexpr System kTiles[5] = {System::GameCube, System::Wii, System::WiiU, System::Switch, System::Switch2};
-		for (int i = 0; i < 5; i++)
-		{
-			const float away = std::abs(i - 2.0f);
-			const float size = away < 1 ? 26.0f : 18.0f;
-			const Box tile{px + 322 + (i - 2) * 46 - size / 2, py + 25 - size / 2, size, size};
-			canvas.PushAlpha(1.0f - 0.22f * away);
-			DrawBareConsole(canvas, kTiles[i], tile, i == 2);
-			canvas.PopAlpha();
-		}
-		canvas.Rect({px + 600, py + 14, 86, 22}, 11, 0x14ffffff);
-		canvas.Rect({px + 603, py + 17, 40, 16}, 8, 0xfffbf7f5);
-		// the page's dots
-		canvas.Rect({px + 344, py + 56, 16, 6}, 3, strong);
-		canvas.Rect({px + 366, py + 56, 6, 6}, 3, line);
-		// two rows of five, some with art and some with just their names
+		constexpr float k = 720.0f / 1920; // the menu's measures on the card
+		canvas.LinearGradient(box, 16, kMenuGround, kMenuGroundFar, px, py, px + 380, py + 405);
+		canvas.PushClip(box, 16);
+		const float top = py + 8;
+		auto plastic = [&](const Box& tile, float radius) {
+			canvas.Shadow(tile, radius, 2, 6, kMenuShade);
+			canvas.Rect(tile, radius, ui::SetAlpha(kMenuGlass, 0.5f));
+			canvas.Ring(tile, radius, 2.5f, kMenuLine);
+			canvas.Ring(tile, radius, 0.75f, kMenuRim);
+		};
+		plastic({px + 56 * k, top + 42 * k, 168 * k, 168 * k}, 10);
+		DrawMark(canvas, px + 140 * k, top + 126 * k, 26);
+		canvas.Rect({px + 945 * k, top + 46 * k, 15, 11}, 3, kMenuSelect);
+		canvas.Rect({px + 1000 * k, top + 52 * k, 8, 6}, 2, kMenuMark);
 		constexpr uint32_t kCovers[5][2] = {{Rgb(0x65a30d), Rgb(0xeab308)}, {Rgb(0x0ea5e9), Rgb(0x1e3a8a)}, {Rgb(0xdc2626), Rgb(0xf59e0b)},
 			{Rgb(0x7c3aed), Rgb(0xc026d3)}, {Rgb(0x0f766e), Rgb(0x5eead4)}};
-		constexpr float kSize = 82, kGap = 18, kLeft = (720 - 5 * kSize - 4 * kGap) / 2;
-		for (int i = 0; i < 10; i++)
+		for (int i = 0; i < 18; i++)
 		{
-			const Box tile{px + kLeft + (i % 5) * (kSize + kGap), py + 92 + (i / 5) * (kSize + 18), kSize, kSize};
+			const int column = i % 6, row = i / 6;
+			const float x = px + (column < 5 ? 396 + column * 282 : 1860) * k, y = top + (246 + row * 264) * k;
 			if (i == 1)
 				continue;
-			if (i % 3 == 2)
-			{
-				canvas.Rect(tile, 10, Rgb(0x0f1d3a));
-				canvas.Ring(tile, 10, 1, 0x1affffff);
-				canvas.Rect({tile.x + 10, tile.Bottom() - 26, 50, 6}, 3, strong);
-				canvas.Rect({tile.x + 10, tile.Bottom() - 15, 34, 5}, 2.5f, line);
-			}
-			else
-				canvas.LinearGradient(tile, 10, kCovers[i % 5][0], kCovers[i % 5][1], tile.x, tile.y, tile.Right(), tile.Bottom());
+			const Box tile{x - 42, y - 42, 84, 84};
+			plastic(tile, 11);
+			const uint32_t* cover = kCovers[(i * 2 + row) % 5];
+			canvas.LinearGradient(tile.Inset(7), 6, cover[0], cover[1], tile.x, tile.y, tile.Right(), tile.Bottom());
 		}
-		// the one in focus: lifted, framed, Play under its picture, its name in a bubble over it
-		const Box frame{px + kLeft + kSize + kGap - 6, py + 86, kSize + 12, kSize + 26};
-		canvas.Shadow(frame, 12, 6, 18, 0x66000000);
-		canvas.Rect(frame, 12, accent);
-		const Box picture{frame.x + 6, frame.y + 6, kSize, kSize};
-		canvas.LinearGradient(picture, 8, kCovers[1][0], kCovers[1][1], picture.x, picture.y, picture.Right(), picture.Bottom());
-		canvas.Rect({frame.CentreX() - 16, frame.Bottom() - 13, 32, 5}, 2.5f, 0xfffbf7f5);
-		canvas.Rect({frame.CentreX() - 60, py + 66, 120, 16}, 8, 0xf2fbf7f5);
-		canvas.Rect({frame.CentreX() - 48, py + 71, 96, 6}, 3, 0x991b0f0a);
-		// the arrow to the next page
-		canvas.Ring({px + 664, py + 166, 28, 28}, 14, 1.5f, line);
+		// the one in focus, Play under its picture, its name in a bubble under it
+		const float x = px + (396 + 282) * k, y = top + 246 * k;
+		const Box frame{x - 51, y - 52, 102, 104};
+		canvas.Shadow(frame, 12, 3, 10, ui::SetAlpha(kMenuFrameDeep, 0.5f));
+		canvas.LinearGradient(frame, 12, kMenuFrame, kMenuFrameLow, frame.x, frame.y, frame.x, frame.Bottom());
+		canvas.Ring(frame.Inset(-6), 15, 3, ui::SetAlpha(kMenuSelect, 0.35f));
+		canvas.LinearGradient({x - 42, y - 44, 84, 71}, 7, kCovers[1][0], kCovers[1][1], x - 42, y - 44, x + 42, y + 27);
+		canvas.Rect({x - 17, y + 36, 34, 7}, 3.5f, 0xffffffff);
+		const Box name{x - 96, y + 65, 192, 44};
+		canvas.Shadow(name, 11, 2, 8, kMenuShade);
+		canvas.Triangle(x - 8, name.y + 1, x + 8, name.y + 1, x, y + 54, kMenuBubble);
+		canvas.Rect(name, 11, kMenuBubble);
+		canvas.Rect({x - 70, name.CentreY() - 5, 140, 10}, 5, kMenuText);
 		// the dock
-		const Box dock{px + 170, py + 312, 380, 44};
-		canvas.Rect(dock, 22, 0x14ffffff);
-		canvas.Ring(dock, 22, 1, 0x1affffff);
-		for (int i = 0; i < 6; i++)
-			canvas.Rect({dock.x + 34 + i * 62 - 7, dock.CentreY() - 7, 14, 14}, 7, i == 0 ? strong : line);
+		constexpr const char* kTools[] = {"dock-search", "dock-sort", "dock-surprise", "dock-collections", "dock-updates", "dock-timeline", "dock-settings"};
+		for (int i = 0; i < 7; i++)
+			if (const ui::Picture& tool = MenuPicture(kTools[i]); tool.texture)
+				canvas.Image(tool.texture, {px + (339 + i * 207) * k - 25, top + 980 * k - 25, 50, 50}, 0);
+		canvas.PopClip();
 	}
 
 	void Shell::LayoutEsdePreview(Canvas& canvas, const Box& box)

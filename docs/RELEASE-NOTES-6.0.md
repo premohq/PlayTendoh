@@ -30,8 +30,8 @@ Everything since 5.1.0 (28 October 2026).
   every console.
   The game you are on fills the background: a picture of your last save state, else a screenshot
   (libretro's thumbnails, or the eShop's for Switch and Switch 2 games).
-- **Console:** each console drawn after its own menu: the Wii U's and the 3DS's icons, the Switch's row of
-  tiles, the Wii's channels, and a shelf of cartridges or discs for the consoles that never had a menu.
+- **Console:** each console drawn after its own menu: the Wii U's icons, dock and speech bubble, the 3DS's icons,
+  the Switch's row of tiles, the Wii's channels, and a shelf of cartridges or discs for the consoles that never had a menu.
 - **The Timeline** (touchpad click): every console's games on one shelf, oldest to newest, each as its
   cartridge, card, disc or case.
 - **EmulationStation (ES-DE)** as another launcher. It downloads when you pick it, and its games play in

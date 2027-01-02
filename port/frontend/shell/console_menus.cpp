@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Playtendeux: the Library's third layout, Console: each side drawn in its console's own style, as its menu
 // laid out its games, or (a console without a menu) as its games would stand on a shelf. The bar, the
-// backdrop and the Library underneath stay the app's: its order, its search, its game menu, Cross to play.
+// backdrop (but for the Wii U's) and the Library underneath stay the app's: its order, its search, its game menu, Cross to play.
 // Under the games, the tools the Library has besides them (Search, Sort, Surprise me, Collections, Updates
 // and DLC, the Timeline, Settings), placed as each console placed its own.
 //
-// The Wii U: its games as tiles of glass, five by three a page, the pages side by side (Left and Right at a
-// page's edge go on to the next), a dot for each page over them and an arrow at each side with a page beyond
-// it, its last page's empty places outlined. The tile in focus lifts, its frame turns the side's colour with Play under its picture, and its game's
-// name is in a bubble over it. The tools: a dock under the tiles.
+// The Wii U: on a pale ground of its own, white shapes drifting over it, its games as tiles of clear plastic,
+// five by three a page, the next page's first ones looking in at the right under a large arrow. The one in
+// focus is larger in a turquoise frame, Play in white letters under its picture, four corners breathing around
+// it and its name in a large white bubble. Playtendeux's mark in a tile at the top left, a mark for each page at
+// the top, the tools as thick coloured buttons along the foot and the hints one under another beside them. The
+// bar comes down over it when it is asked for (Up from the top row) and for a moment as a console is turned to.
+// Its measures and colours are Cemu-PS5's (NOTICE.md); its pictures, tools/render-wiiu-menu.py.
 //
 // The Switch: one row of big tiles from the left, scrolled as little as keeps the one in focus in view, the
 // focus's ring a little apart from it and its game's name over it in the side's colour; the tools as round
@@ -36,6 +39,7 @@
 
 #include "shell_internal.h"
 #include "../../app/festive.h"
+#include "../../app/prerelease.h"
 
 #include <algorithm>
 #include <cmath>
@@ -48,6 +52,8 @@ namespace ps5shell
 
 	namespace
 	{
+		constexpr float kTau = 6.2831853f;
+
 		// how the Console layout draws a side
 		enum class Menu
 		{
@@ -75,17 +81,37 @@ namespace ps5shell
 																			 Menu::None;
 		}
 
-		// the Wii U's: a page of tiles centred under the bar, the page's dots over it, the dock over the hints
+		// the Wii U's: pages of tiles, the first one's middle and from one to the next, from a page to the next
+		// (so that the next one's first column looks in), a tile and its picture, at rest and in focus
 		constexpr int kColumns = 5, kRows = 3, kPage = kColumns * kRows;
-		constexpr float kTile = 192, kGapX = 60, kGapY = 32; // spread across the screen, as its were
-		constexpr float kGridWidth = kColumns * kTile + (kColumns - 1) * kGapX, kGridHeight = kRows * kTile + (kRows - 1) * kGapY;
-		constexpr float kGridLeft = (1920 - kGridWidth) / 2, kGridTop = 200;
-		constexpr float kFrame = 14;	   // the glass around a tile's picture, thick as the Wii U's plastic
-		constexpr float kPlayStrip = 40;   // the tile in focus: its frame's foot, under the picture, with Play
-		constexpr float kLift = 0.06f;	   // and how much larger it is
-		constexpr float kDotsY = 150, kDot = 12, kDotGap = 14, kDotOn = 40;
-		constexpr float kDockTop = 904, kDockHeight = 84, kDockButton = 84, kDockGlyph = 52; // a tool's place, and its glyph in it
-		constexpr float kArrow = 84;
+		constexpr float kFirstX = 396, kFirstY = 246, kPitchX = 282, kPitchY = 264, kPageStride = 1464;
+		constexpr float kTile = 225, kTileArt = 190, kTileRadius = 30;
+		constexpr float kFrameW = 274, kFrameH = 276, kFrameArtW = 224, kFrameArtH = 188, kFrameTop = 22;
+		constexpr float kPageMarksY = 61, kPageMarkStep = 47;
+		constexpr float kDockY = 990, kDockStep = 207, kDockButton = 112, kDockPicture = 136; // a tool, and its picture with its shadow
+		constexpr float kArrowW = 220, kArrowH = 360;
+		constexpr float kBarFoot = 132;	  // how far down the bar's strip comes
+		constexpr double kBarPeek = 1.8;  // and how long it is there, a console turned to
+
+		// its plastic's colours (tokens.json's menu-...): pale on a light theme, the same at night on a dark one; with
+		// high contrast a plain ground and edges that are seen
+		struct Plastic
+		{
+			uint32_t ground, groundFar, glass, glassLow, rim, line, shade, bubble, text, text2, mark, drift;
+		};
+
+		Plastic PlasticOf(bool light, bool plain)
+		{
+			if (plain)
+			{
+				const uint32_t ground = light ? 0xffffffff : 0xff000000, ink = light ? 0xff000000 : 0xffffffff;
+				return {ground, ground, ground, ground, ink, 0, 0, ground, ink, ink, ui::SetAlpha(ink, 0.45f), 0};
+			}
+			return light ? Plastic{kMenuGround, kMenuGroundFar, kMenuGlass, kMenuGlassLow, kMenuRim, kMenuLine, kMenuShade, kMenuBubble, kMenuText, kMenuText2,
+							   kMenuMark, kMenuDrift} :
+						   Plastic{kMenuNightGround, kMenuNightGroundFar, kMenuNightGlass, kMenuNightGlassLow, kMenuNightRim, kMenuNightLine, kMenuNightShade,
+							   kMenuNightBubble, kMenuNightText, kMenuNightText2, kMenuNightMark, kMenuNightDrift};
+		}
 
 		// the Wii's: pages of channels four by three, and under them the bar with the clock and the tools
 		constexpr int kChannelColumns = 4, kChannelRows = 3, kChannelPage = kChannelColumns * kChannelRows;
@@ -251,26 +277,19 @@ namespace ps5shell
 			return dock;
 		}
 
-		// a Wii U tool's colour, its own as the Wii U's were (the browser's blue, Miiverse's green, the eShop's
-		// yellow, the friend list's orange, TVii's red, the notifications' teal), the theme's (a light one has
-		// them deeper); Settings in the theme's words' colour, as its grey was
-		uint32_t WiiUToolInk(Tool tool)
+		// a tool's picture on the Wii U's dock (tools/render-wiiu-menu.py), each of its own colour
+		const char* DockPicture(Tool tool)
 		{
 			switch (tool)
 			{
-			case Tool::Search: return kWiiu;
-			case Tool::Sort: return kNds;
-			case Tool::Surprise: return kN3ds;
-			case Tool::Collections: return kWarn;
-			case Tool::Updates: return kNx;
-			case Tool::Timeline: return kGood;
-			default: return kText;
+			case Tool::Search: return "dock-search";
+			case Tool::Sort: return "dock-sort";
+			case Tool::Surprise: return "dock-surprise";
+			case Tool::Collections: return "dock-collections";
+			case Tool::Updates: return "dock-updates";
+			case Tool::Timeline: return "dock-timeline";
+			default: return "dock-settings";
 			}
-		}
-
-		Box DockShelf()
-		{
-			return {kGridLeft - 120, kDockTop, kGridWidth + 240, kDockHeight};
 		}
 
 		// the dock's button i of count: spread along the Wii U's foot, as its were; at the ends of the Wii's
@@ -281,13 +300,7 @@ namespace ps5shell
 			const float middle = (count - 1) * 0.5f;
 			switch (menu)
 			{
-			case Menu::WiiU:
-			{
-				const Box shelf = DockShelf();
-				const float left = shelf.x + 80, right = shelf.Right() - 80;
-				const float x = count <= 1 ? shelf.CentreX() : left + (right - left) * i / (count - 1);
-				return {x - kDockButton / 2, kDockTop + (kDockHeight - kDockButton) / 2, kDockButton, kDockButton};
-			}
+			case Menu::WiiU: return {960 + (i - middle) * kDockStep - kDockButton / 2, kDockY - kDockButton / 2, kDockButton, kDockButton};
 			case Menu::Wii:
 			{
 				const int left = (count + 1) / 2;
@@ -311,12 +324,15 @@ namespace ps5shell
 			}
 		}
 
-		// a Wii U tile's place on its page, the pages side by side a screen apart
+		// a Wii U tile's place at rest, the pages side by side; a page gone by leaves the screen whole, as the
+		// logo's tile stands there
 		Box TileSlot(int i, float page)
 		{
 			const int on = i % kPage;
-			const float dx = (i / kPage - page) * 1920;
-			return {kGridLeft + (on % kColumns) * (kTile + kGapX) + dx, kGridTop + (on / kColumns) * (kTile + kGapY), kTile, kTile};
+			float dx = (i / kPage - page) * kPageStride;
+			if (dx < 0)
+				dx *= 1.25f;
+			return {kFirstX + (on % kColumns) * kPitchX + dx - kTile / 2, kFirstY + (on / kColumns) * kPitchY - kTile / 2, kTile, kTile};
 		}
 
 		// a Wii channel's
@@ -570,9 +586,44 @@ namespace ps5shell
 		return true;
 	}
 
+	bool Shell::WiiUHome() const
+	{
+		if (m_settings.ui.layout != 2 || m_side != System::WiiU || m_screen != ScreenId::Library || m_timelineStop || Orbit())
+			return false;
+		std::string kicker, title, text;
+		std::vector<std::string> buttons;
+		return !LibraryState(kicker, title, text, buttons);
+	}
+
 	void Shell::ConsoleMenuDraw(Canvas& canvas)
 	{
+		// the Wii U's menu has the whole screen: the bar comes down over it when it is asked for, and for a moment
+		// as its console is turned to
+		const bool wiiu = WiiUHome();
+		if (!wiiu)
+			DrawBar(canvas, true);
+		else if (m_consoleSide != (int)m_side)
+			m_barPeekUntil = m_now + kBarPeek;
+		ConsoleMenuPage(canvas);
+		if (!wiiu)
+			return;
+		const float shown = FocusMix(FocusKey("wiiu-bar"), m_onBar || m_now < m_barPeekUntil);
+		if (shown <= 0.01f)
+			return;
+		const Plastic plastic = PlasticOf(LightGround(), m_settings.ui.highContrast);
+		canvas.PushAlpha(shown);
+		canvas.PushOffset(0, m_settings.ui.reduceMotion ? 0.0f : -kBarFoot * (1 - shown));
+		const Box strip{0, 0, 1920, kBarFoot};
+		canvas.Shadow(strip, 0, 4, 26, plastic.shade);
+		canvas.LinearGradient(strip, 0, ui::SetAlpha(ui::Mix(plastic.ground, plastic.groundFar, 0.5f), 0.97f), ui::SetAlpha(plastic.groundFar, 0.97f), 0, 0, 0, kBarFoot);
+		canvas.Rect({0, kBarFoot - 2, 1920, 2}, 0, plastic.rim);
 		DrawBar(canvas, true);
+		canvas.PopOffset();
+		canvas.PopAlpha();
+	}
+
+	void Shell::ConsoleMenuPage(Canvas& canvas)
+	{
 		const Turning turning(*this, canvas); // the rest is the console's: it goes and comes with it, as Classic's and Orbit's
 		{
 			std::string kicker, title, text;
@@ -732,6 +783,16 @@ namespace ps5shell
 			const float from = icon.texture || shown >= 1 ? 0.5f : std::min(1.0f, 0.1f / (1 - shown));
 			canvas.ImageCover(cover.texture, cover.width, cover.height, art, radius, 0xffffffff, from);
 		}
+		else if (MenuOf(m_side) == Menu::WiiU)
+		{
+			// the Wii U's: a pale card with its name in the middle
+			const bool light = LightGround();
+			canvas.LinearGradient(art, radius, light ? kMenuCard : kMenuNightCard, light ? kMenuCardLow : kMenuNightCardLow, art.x, art.y, art.x, art.Bottom());
+			if (!m_settings.ui.highContrast)
+				canvas.RadialGradient(art, radius, light ? 0x78ffffff : ui::SetAlpha(kMenuSelect, 0.13f), 0x00ffffff, art.CentreX(), art.y + art.h * 0.3f, art.w * 0.5f, art.h * 0.5f);
+			const ui::TextBlock block = m_fonts.Layout({20, ui::Weight::SemiBold, 1.15f}, g.entry.game.ShownName(), art.w - 24, 4);
+			canvas.Text(block, art.x + 12, art.CentreY() - block.height / 2, light ? kMenuCardText : kMenuNightCardText, ui::Align::Centre, art.w - 24);
+		}
 		else
 		{
 			const uint32_t ink = ui::LightTheme() ? kInk1Default : kInk1;
@@ -816,6 +877,89 @@ namespace ps5shell
 		}
 	}
 
+	const ui::Picture& Shell::MenuPicture(const char* name)
+	{
+		return m_images->Get(m_menuPictures + "/" + name + ".png");
+	}
+
+	void Shell::DrawWiiUGround(Canvas& canvas, float alpha)
+	{
+		// pale, darker at the top left, with white shapes drifting slowly over it (still with Reduce motion, none
+		// with high contrast)
+		const Plastic plastic = PlasticOf(LightGround(), m_settings.ui.highContrast);
+		const Box screen{0, 0, 1920, 1080};
+		canvas.PushAlpha(alpha);
+		canvas.LinearGradient(screen, 0, plastic.ground, plastic.groundFar, 0, 0, 1013, 1453);
+		struct Shape
+		{
+			const char* picture;
+			float x, y, size, speed, alpha;
+		};
+		constexpr Shape kShapes[] = {
+			{"drift-pad", 1290, 150, 306, 0.11f, 1.0f}, {"drift-square", 1700, 380, 172, 0.17f, 0.95f}, {"drift-cross", 120, 520, 135, 0.13f, 1.0f},
+			{"drift-ring", 250, 860, 106, 0.19f, 1.0f}, {"drift-ring", 960, 640, 209, 0.09f, 0.63f}, {"drift-cross", 1620, 830, 149, 0.12f, 1.0f},
+			{"drift-square", 560, 90, 120, 0.15f, 0.84f}};
+		if (plastic.drift >> 24)
+		{
+			const float t = m_settings.ui.reduceMotion ? 0.0f : (float)std::fmod(m_now, 3600.0);
+			for (const Shape& shape : kShapes)
+			{
+				const ui::Picture& picture = MenuPicture(shape.picture);
+				if (!picture.texture)
+					continue;
+				const float x = shape.x + 26 * std::sin(t * shape.speed + shape.x), y = shape.y + 20 * std::cos(t * shape.speed * 0.8f + shape.y);
+				canvas.Image(picture.texture, {x - shape.size / 2, y - shape.size / 2, shape.size, shape.size}, 0, ui::WithAlpha(plastic.drift, shape.alpha));
+			}
+			canvas.Grain(screen, Wash(0.03f)); // (so the long gradient has no steps)
+		}
+		canvas.PopAlpha();
+	}
+
+	void Shell::DrawHintColumn(Canvas& canvas, const std::vector<Hint>& hints)
+	{
+		// one under another beside the dock: each button on a disc of the words' colour. L2 and R2 say Settings
+		// alone, as there is room for a word
+		const Plastic plastic = PlasticOf(LightGround(), m_settings.ui.highContrast);
+		std::vector<Hint> shown;
+		for (const Hint& hint : hints)
+			if (!hint.text.empty())
+				shown.push_back(hint);
+		constexpr float kLeft = 40, kStep = 46, kDisc = 34, kWords = 196;
+		// (a pre-release's words are in the same corner: over them)
+		float y = 1037 - ((int)shown.size() - 1) * kStep - (ps5prerelease::Words().empty() ? 0 : 44);
+		for (const Hint& hint : shown)
+		{
+			const bool tabs = hint.icon == Icon::R2;
+			const std::string words = tabs ? std::string(TrC("tab", "Settings")) : std::string(hint.text);
+			const uint32_t bit = hint.key ? 0 : hint.icon == Icon::Cross ? ps5pad::kCross : hint.icon == Icon::Circle ? ps5pad::kCircle :
+				hint.icon == Icon::Square ? ps5pad::kSquare : hint.icon == Icon::Triangle ? ps5pad::kTriangle :
+				hint.icon == Icon::Options ? ps5pad::kOptions : 0;
+			const char* label = hint.key ? hint.key : bit ? ps5pad::LabelOf(bit) : "";
+			float wide = kDisc;
+			if (*label)
+			{
+				// a computer's pad or keyboard: its own name for it
+				const ui::TextBlock name = m_fonts.Layout({18, ui::Weight::Bold, 1.0f}, label);
+				wide = std::max(kDisc, name.width + 18);
+				canvas.Rect({kLeft, y - kDisc / 2, wide, kDisc}, kDisc / 2, plastic.text);
+				canvas.Text(name, kLeft + (wide - name.width) / 2, y - name.height / 2, plastic.groundFar);
+			}
+			else if (tabs || hint.icon == Icon::Touchpad)
+				canvas.Draw(hint.icon, {kLeft, y - kDisc / 2, kDisc, kDisc}, plastic.text);
+			else
+			{
+				canvas.Rect({kLeft, y - kDisc / 2, kDisc, kDisc}, kDisc / 2, plastic.text);
+				canvas.Draw(hint.icon, Box{kLeft, y - kDisc / 2, kDisc, kDisc}.Inset(8), plastic.groundFar);
+			}
+			ui::TextStyle style = Style({22, ui::Weight::Medium, 1.0f});
+			const float room = kWords - (wide - kDisc);
+			style.size = m_fonts.Fit(style, words, room, 1, 15, 1);
+			const ui::TextBlock text = m_fonts.Layout(style, words, room, 1);
+			canvas.Text(text, kLeft + wide + 12, y - text.height / 2, plastic.text);
+			y += kStep;
+		}
+	}
+
 	void Shell::ConsolePagesDraw(Canvas& canvas, float scroll)
 	{
 		const int offset = ArticTiles();
@@ -824,95 +968,135 @@ namespace ps5shell
 		const int page = m_libraryIndex / kPage;
 		const std::vector<DockButton> dock = Dock(!LibraryCollections().empty());
 		const bool tilesFocused = m_consoleDock < 0 && !m_onBar;
+		const bool plain = m_settings.ui.highContrast, still = m_settings.ui.reduceMotion;
+		const Plastic plastic = PlasticOf(LightGround(), plain);
+		m_ringAccent = Accent(); // (this menu has no ring of its own to keep the lens's colour for the sheets over it)
 
-		// a pill of the theme's ground with a point under it, over what it names: the tile's game, the
-		// dock's button
-		const ui::TextStyle bubbleStyle = Style({26, ui::Weight::SemiBold, 1.0f});
-		// (raised from a dark theme's ground, as a sheet is, so it is seen over the dock and the backdrop too)
-		const uint32_t bubbleFill = ui::SetAlpha(LightGround() ? kInk1 : ui::Mix(kInk2, kText, 0.12f), 1.0f);
-		auto bubble = [&](const std::string& words, float cx, float bottom, float alpha) {
+		// a tile of clear plastic: what is behind shows through, bright along its edge and in two of its corners
+		auto clear = [&](const Box& box, float radius) {
+			canvas.Shadow(box, radius, 4, 15, plastic.shade);
+			canvas.LinearGradient(box, radius, ui::SetAlpha(plastic.glass, plain ? 1.0f : 0.42f), ui::SetAlpha(plastic.glassLow, plain ? 1.0f : 0.34f), box.x, box.y, box.x,
+				box.Bottom());
+			canvas.Ring(box.Inset(1.5f), radius - 1.5f, 11, ui::WithAlpha(plastic.line, 0.34f)); // the thickness of its edge
+			canvas.Ring(box.Inset(14), radius - 13, 1, ui::WithAlpha(plastic.rim, 0.6f));
+			canvas.Ring(box, radius, plain ? 3.0f : 1.0f, plastic.rim);
+			canvas.Ring(box.Inset(1), radius - 1, 2.5f, plastic.line);
+			const float far = radius * 1.05f;
+			for (int corner = 0; corner < 2; corner++)
+			{
+				canvas.PushClip(corner == 0 ? Box{box.x, box.y, far, far} : Box{box.Right() - far, box.Bottom() - far, far, far});
+				canvas.Ring(box.Inset(7.5f), radius - 7.5f, 7, ui::WithAlpha(plastic.line, corner == 0 ? 1.0f : 0.7f));
+				canvas.PopClip();
+			}
+		};
+		// white letters with a dark edge
+		auto letters = [&](const std::string& words, float cx, float cy, float room) {
+			ui::TextStyle style = Style({44, ui::Weight::Bold, 1.0f});
+			style.size = m_fonts.Fit(style, words, room, 1, 24, 2);
+			const ui::TextBlock text = m_fonts.Layout(style, words, room, 1);
+			const float x = cx - text.width / 2, y = cy - text.height / 2;
+			for (int i = 0; i < 12; i++)
+				canvas.Text(text, x + std::cos(kTau * i / 12) * 3.2f, y + std::sin(kTau * i / 12) * 3.2f + 1, kMenuLetters);
+			canvas.Text(text, x, y, 0xffffffff);
+		};
+		// four corners around what is in focus, breathing
+		auto corners = [&](const Box& box) {
+			const float breath = still ? 0.5f : 0.5f + 0.5f * (float)std::sin(m_now * 4);
+			const Box around = box.Inset(-(5 + 5 * breath));
+			constexpr float kLength = 34, kRound = 26;
+			for (int corner = 0; corner < 4; corner++)
+			{
+				const float half = 10, length = kLength + half;
+				canvas.PushClip({corner % 2 ? around.Right() - kLength : around.x - half, corner < 2 ? around.y - half : around.Bottom() - kLength, length, length});
+				for (const auto& [wide, colour] : {std::pair<float, uint32_t>{20, ui::SetAlpha(kMenuSelect, 0.27f)}, {15, ui::SetAlpha(kMenuSelect, 0.27f)},
+						 {9, ui::SetAlpha(ui::Mix(kMenuSelect, 0xffffffff, plain ? 0.0f : 0.6f), 0.92f)}})
+					canvas.Ring(around.Inset(-wide / 2), kRound + wide / 2, wide, colour);
+				canvas.PopClip();
+			}
+		};
+		// the name of what is in focus, its point on it: over it, or under it where the top row leaves no room
+		auto bubble = [&](const std::string& words, float tipX, float tipY, float alpha, bool under) {
 			if (alpha <= 0.01f || words.empty())
 				return;
-			const ui::TextBlock text = m_fonts.Layout(bubbleStyle, words, 760, 1);
-			const float w = text.width + 48, h = 54;
-			const Box box{std::clamp(cx - w / 2, kSafeX, 1920 - kSafeX - w), bottom - 12 - h + (1 - alpha) * 8, w, h};
+			constexpr float kRoom = 940, kTall = 128, kPoint = 30, kRadius = 30;
+			ui::TextStyle style = Style({60, ui::Weight::Medium, 1.0f});
+			style.size = m_fonts.Fit(style, words, kRoom, 1, 38, 2);
+			const ui::TextBlock text = m_fonts.Layout(style, words, kRoom, 1);
+			const float w = std::max(text.width + 84, 220.0f);
+			const Box box{std::clamp(tipX - w / 2, 24.0f, 1896 - w), under ? tipY + kPoint : tipY - kPoint - kTall, w, kTall};
+			const float root = under ? box.y + 1 : box.Bottom() - 1;
 			canvas.PushAlpha(alpha);
-			canvas.Shadow(box, kRadiusChip, 8, 24, 0x40000000);
-			canvas.Rect(box, kRadiusChip, bubbleFill);
-			canvas.Ring(box, kRadiusChip, 1, Wash(0.1f));
-			const float point = std::clamp(cx, box.x + 24, box.Right() - 24);
-			canvas.Triangle(point - 12, box.Bottom() - 1, point + 12, box.Bottom() - 1, point, box.Bottom() + 11, bubbleFill);
-			canvas.Text(text, box.x + 24, box.CentreY() - text.height * 0.5f, kText);
+			canvas.Shadow(box, kRadius, 5, 20, ui::WithAlpha(plastic.shade, 1.3f));
+			canvas.Triangle(tipX - 21, root, tipX + 21, root, tipX, tipY, plastic.bubble);
+			canvas.Rect(box, kRadius, ui::WithAlpha(plastic.bubble, 0.94f));
+			canvas.Ring(box, kRadius, 3, plain ? plastic.rim : plastic.line);
+			canvas.Text(text, box.CentreX() - text.width / 2, box.CentreY() - text.height / 2, plastic.text);
 			canvas.PopAlpha();
 		};
 
-		// the page's dots: the one shown long and in the side's colour, gliding there
 		canvas.PushAlpha(Enter(1));
+		// Playtendeux's mark in a tile of its own, where the console showed the user
 		{
-			const float width = (pages - 1) * (kDot + kDotGap) + kDotOn;
-			float x = 960 - width / 2;
-			for (int p = 0; p < pages; p++)
-			{
-				const float mix = FocusMix(FocusKey("console-page", (uint64_t)p + 1), p == page);
-				const float w = kDot + (kDotOn - kDot) * mix;
-				canvas.Rect({x, kDotsY - kDot / 2, w, kDot}, kDot / 2, ui::Mix(Wash(0.22f), Accent(), mix));
-				x += w + kDotGap;
-			}
+			const Box tile{56, 50, 168, 168}, inner = tile.Inset(15);
+			clear(tile, 24);
+			canvas.LinearGradient(inner, 14, 0xff2b1d16, 0xff1d130e, inner.x, inner.y, inner.x, inner.Bottom());
+			DrawMark(canvas, inner.CentreX(), inner.CentreY(), 64);
+			DrawHat(canvas, inner.x + 24, inner.y + 10, 60, -0.5f);
+			const float height = 24, width = height * 1065 / 226;
+			DrawWordmark(canvas, tile.CentreX() - width / 2, 242, height, plastic.text);
+		}
+		// a mark for each page, the one shown large and turquoise
+		for (int p = 0; pages > 1 && p < pages; p++)
+		{
+			const float mix = FocusMix(FocusKey("console-page", (uint64_t)p + 1), p == page);
+			// (many pages: closer together, so they stay between the two corners)
+			const float step = std::min(kPageMarkStep, 1300.0f / pages), small = std::min(20.0f, step - 8);
+			const float w = small + (38 - small) * mix, h = 15 + 14 * mix, x = 960 + (p - (pages - 1) * 0.5f) * step;
+			canvas.Rect({x - w / 2, kPageMarksY - h / 2, w, h}, 4 + 3 * mix, ui::Mix(plastic.mark, kMenuSelect, mix));
 		}
 
-		// an arrow at each side with a page beyond it
-		for (int way = -1; way <= 1; way += 2)
-		{
-			const bool more = way < 0 ? page > 0 : page < pages - 1;
-			const float mix = FocusMix(FocusKey("console-arrow", (uint64_t)way + 2), more);
-			if (mix <= 0.01f)
-				continue;
-			const float cx = way < 0 ? kGridLeft - 150 : kGridLeft + kGridWidth + 150;
-			const Box arrow{cx - kArrow / 2, kGridTop + kGridHeight / 2 - kArrow / 2, kArrow, kArrow};
-			canvas.PushAlpha(mix);
-			Glass(canvas, arrow, kArrow / 2, Surface2());
-			canvas.Draw(way < 0 ? Icon::ChevronLeft : Icon::ChevronRight, arrow.Inset(24), Secondary());
-			canvas.PopAlpha();
-		}
-
-		// the tiles: the pages near the one shown, the one in focus drawn last, over its neighbours
-		const uint32_t accent = Fill(Accent(), LightGround());
-		const uint32_t onAccent = On(accent);
+		// a tile, by how much it is in focus: clear plastic around its picture, or larger in the turquoise frame
 		auto drawTile = [&](int i, const Box& slot, float mix) {
-			const float lift = m_settings.ui.reduceMotion ? 0.0f : kLift * mix;
-			const Box box = slot.Scaled(1 + lift);
-			// the frame: glass, its foot growing with the focus to hold Play, in the side's colour
-			const Box frame{box.x, box.y, box.w, box.h + kPlayStrip * mix};
-			canvas.Shadow(frame, kRadiusSheet, 8 + 16 * mix, 24 + 30 * mix, ui::SetAlpha(0xff000000, 0.22f + 0.2f * mix));
-			Glass(canvas, frame, kRadiusSheet, Surface2());
-			if (mix > 0.01f)
-				canvas.Rect(frame, kRadiusSheet, ui::SetAlpha(accent, 0.92f * mix));
-			// its rim lit along the top and shaded along the foot, as the Wii U's plastic was, the picture set into it
-			canvas.RingGradient(frame, kRadiusSheet, 1.5f, ui::SetAlpha(0xffffffff, 0.9f), ui::SetAlpha(0xff000000, 0.16f), frame.x, frame.y, frame.x,
-				frame.Bottom());
-			const Box art = box.Inset(kFrame);
-			ConsoleArt(canvas, i, art, kRadiusSheet - kFrame);
-			canvas.Ring(art.Inset(-1), kRadiusSheet - kFrame + 1, 1.5f, ui::SetAlpha(0xff000000, LightGround() ? 0.14f : 0.3f));
-			if (mix > 0.01f)
+			const float focus = std::clamp(mix, 0.0f, 1.0f), grow = still ? focus : mix; // (the spring may pass 1 for a moment)
+			const float w = kTile + (kFrameW - kTile) * grow, h = kTile + (kFrameH - kTile) * grow;
+			const Box box{slot.CentreX() - w / 2, slot.CentreY() - h / 2, w, h};
+			const float artW = kTileArt + (kFrameArtW - kTileArt) * grow, artH = kTileArt + (kFrameArtH - kTileArt) * grow;
+			const float top = (kTile - kTileArt) / 2 + (kFrameTop - (kTile - kTileArt) / 2) * grow;
+			const Box art{box.CentreX() - artW / 2, box.y + top, artW, artH};
+			if (focus < 0.99f)
 			{
-				// Play, in the frame's foot under the picture
-				canvas.PushAlpha(mix);
-				const ui::TextBlock play = m_fonts.Layout(Style({24, ui::Weight::SemiBold, 1.0f}), Tr("Play"), frame.w - 24 - 8 - 32, 1);
-				const float playY = art.Bottom() + (frame.Bottom() - art.Bottom()) * 0.5f;
-				const float playX = frame.CentreX() - (24 + 8 + play.width) * 0.5f;
-				canvas.Draw(Icon::Cross, {playX, playY - 12, 24, 24}, onAccent);
-				canvas.Text(play, playX + 32, playY - play.height * 0.5f, onAccent);
+				canvas.PushAlpha(1 - focus);
+				clear(box, kTileRadius);
 				canvas.PopAlpha();
 			}
-			return frame;
+			if (focus > 0.01f)
+			{
+				canvas.PushAlpha(focus);
+				canvas.Shadow(box, kTileRadius, 6, 26, ui::SetAlpha(kMenuFrameDeep, 0.55f));
+				canvas.LinearGradient(box, kTileRadius, kMenuFrame, kMenuFrameLow, box.x, box.y, box.x, box.Bottom());
+				canvas.Ring(box.Inset(5), kTileRadius - 5, 8, 0x2effffff);
+				canvas.Ring(box, kTileRadius, 3, ui::SetAlpha(kMenuFrameDeep, 0.6f));
+				canvas.PopAlpha();
+			}
+			ConsoleArt(canvas, i, art, 14);
+			canvas.Ring(art.Inset(-1), 15, 1.5f, ui::WithAlpha(plastic.rim, 1 - focus * 0.5f));
+			if (focus > 0.01f)
+			{
+				canvas.PushAlpha(focus);
+				letters(Tr("Play"), box.CentreX(), (art.Bottom() + box.Bottom()) / 2 - 2, kFrameArtW);
+				canvas.PopAlpha();
+			}
+			return box;
 		};
-		canvas.PushClip({0, kGridTop - 60, 1920, kGridHeight + 120});
 		for (int i = total; i < pages * kPage; i++) // the last page's places with nothing in them
 			if (const Box slot = TileSlot(i, scroll); slot.Right() > -40 && slot.x < 1960)
-				EmptyPlace(canvas, slot.Inset(4), kRadiusSheet - 4);
+			{
+				canvas.Rect(slot.Inset(4), kTileRadius - 4, ui::WithAlpha(plastic.line, plain ? 0.0f : 0.22f));
+				canvas.Ring(slot.Inset(4), kTileRadius - 4, 2, ui::WithAlpha(plain ? plastic.rim : plastic.line, 0.5f));
+			}
 		int focused = -1;
 		float focusedMix = 0;
-		Box focusedFrame{};
+		Box focusedBox{};
 		// (how far lifted, the one in focus above any, which), drawn last, the most lifted on top
 		std::vector<std::tuple<float, float, int>> lifted;
 		for (int i = 0; i < total; i++)
@@ -927,51 +1111,85 @@ namespace ps5shell
 			else
 				drawTile(i, slot, 0);
 		}
+		// the large arrow over the next page's tiles, and over where the one before went
+		for (int way = -1; way <= 1; way += 2)
+		{
+			const bool more = way < 0 ? page > 0 : page < pages - 1;
+			const float mix = FocusMix(FocusKey("console-arrow", (uint64_t)way + 2), more);
+			const ui::Picture& wedge = MenuPicture("arrow");
+			const ui::Picture& shade = MenuPicture("arrow-shadow");
+			if (mix <= 0.01f || !wedge.texture || !shade.texture)
+				continue;
+			const Box box{(way < 0 ? 114.0f : 1806.0f) - kArrowW / 2, 536 - kArrowH / 2, kArrowW, kArrowH};
+			const float from = way < 0 ? 1.0f : 0.0f;
+			canvas.PushAlpha(mix);
+			canvas.Image(shade.texture, box, 0, ui::WithAlpha(plastic.shade, 1.2f), from, 0, 1 - from, 1);
+			canvas.Image(wedge.texture, box, 0, plain ? plastic.text : ui::SetAlpha(plastic.bubble, 1.0f), from, 0, 1 - from, 1);
+			canvas.PopAlpha();
+		}
 		std::sort(lifted.begin(), lifted.end());
 		for (const auto& [order, mix, i] : lifted)
 		{
-			const Box frame = drawTile(i, TileSlot(i, scroll), mix);
+			const Box box = drawTile(i, TileSlot(i, scroll), mix);
 			if (i == m_libraryIndex && tilesFocused)
 			{
 				focused = i;
-				focusedMix = mix;
-				focusedFrame = frame;
-				Focus(frame, kRadiusSheet);
+				focusedMix = std::clamp(mix, 0.0f, 1.0f);
+				focusedBox = box;
 			}
 		}
-		canvas.PopClip();
 		canvas.PopAlpha();
-		if (focused >= 0)
-			bubble(focused < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[focused - offset]].entry.game.ShownName(), focusedFrame.CentreX(),
-				focusedFrame.y, focusedMix);
 
-		// the dock: its tools standing on their own along the foot, each in a colour of its own, as the Wii U's
-		// were; the one in focus on a pane of glass and larger, named over it. With high contrast each has its
-		// pane and the theme's words' colour, so none is lost on the backdrop
+		// the dock: its tools along the foot, thick and coloured, each of a colour of its own; the one in focus with
+		// Open across its foot, its name over it
 		canvas.PushAlpha(Enter(2));
-		const bool panes = m_settings.ui.highContrast;
+		int tool = -1;
+		float toolMix = 0;
 		for (int i = 0; i < (int)dock.size(); i++)
 		{
 			const bool on = i == m_consoleDock && !m_onBar;
-			const float mix = FocusMix(FocusKey("console-dock", (uint64_t)dock[i].tool + 1), on);
+			const float mix = std::clamp(FocusMix(FocusKey("console-dock", (uint64_t)dock[i].tool + 1), on), 0.0f, 1.0f);
 			const Box button = ToolBox(Menu::WiiU, i, (int)dock.size());
-			if (panes || mix > 0.01f)
+			if (mix > 0.01f)
+				canvas.Shadow(button.Inset(18), 38, 0, 48, ui::SetAlpha(kMenuSelect, 0.8f * mix));
+			if (const ui::Picture& picture = MenuPicture(DockPicture(dock[i].tool)); picture.texture)
+				canvas.Image(picture.texture, {button.CentreX() - kDockPicture / 2, button.CentreY() + 4 - kDockPicture / 2, kDockPicture, kDockPicture}, 0);
+			if (mix > 0.01f)
 			{
-				canvas.PushAlpha(panes ? 1.0f : mix);
-				canvas.Shadow(button, kRadiusCard, 6, 18, 0x30000000);
-				Glass(canvas, button, kRadiusCard, Surface2());
+				const Box strip{button.CentreX() - 100, button.CentreY() + 11, 200, 56};
+				canvas.PushAlpha(mix);
+				canvas.LinearGradient(strip, 14, ui::SetAlpha(kMenuFrame, 0.9f), ui::SetAlpha(kMenuFrameLow, 0.9f), strip.x, strip.y, strip.x, strip.Bottom());
+				letters(Tr("Open"), strip.CentreX(), strip.CentreY() - 1, strip.w - 20);
 				canvas.PopAlpha();
 			}
-			const float grow = m_settings.ui.reduceMotion ? 0.0f : 0.12f * mix;
-			const Box glyph = button.Inset((kDockButton - kDockGlyph) / 2).Scaled(1 + grow);
-			if (!panes) // lifted off the ground a little, as the Wii U's were
-				canvas.Draw(dock[i].icon, {glyph.x, glyph.y + 3, glyph.w, glyph.h}, ui::SetAlpha(0xff000000, LightGround() ? 0.14f : 0.3f));
-			canvas.Draw(dock[i].icon, glyph, panes ? kText : WiiUToolInk(dock[i].tool));
 			if (on)
-				Focus(button, kRadiusCard);
-			bubble(dock[i].label, button.CentreX(), button.y - 4, mix);
+			{
+				tool = i;
+				toolMix = mix;
+			}
 		}
 		canvas.PopAlpha();
+
+		// the corners and the name last, over everything
+		if (focused >= 0)
+		{
+			canvas.PushAlpha(focusedMix);
+			corners(focusedBox);
+			canvas.PopAlpha();
+			if (plain)
+				Focus(focusedBox, kTileRadius); // high contrast's ring, as on every screen
+			const bool under = focused % kPage < kColumns;
+			bubble(focused < offset ? std::string(Tr("Play from your 3DS")) : m_games[m_shelf[focused - offset]].entry.game.ShownName(), focusedBox.CentreX(),
+				under ? focusedBox.Bottom() + 2 : focusedBox.y - 2, focusedMix, under);
+		}
+		else if (tool >= 0)
+		{
+			const Box button = ToolBox(Menu::WiiU, tool, (int)dock.size());
+			canvas.PushAlpha(toolMix);
+			corners({button.CentreX() - 114, button.CentreY() - 76, 228, 152});
+			canvas.PopAlpha();
+			bubble(dock[tool].label, button.CentreX(), button.CentreY() - 78, toolMix, false);
+		}
 	}
 
 	void Shell::ConsoleRowDraw(Canvas& canvas, float scroll)
@@ -1198,7 +1416,6 @@ namespace ps5shell
 			const float cx = top.x + 138, cy = top.y + 214, r = 100;
 			canvas.Rect(Box{cx, cy, 0, 0}.Inset(-r - 14), 20, Wash(0.05f));
 			canvas.Ring(Box{cx, cy, 0, 0}.Inset(-r - 14), 20, 1, Wash(0.1f));
-			constexpr float kTau = 6.2831853f;
 			for (int hour = 0; hour < 12; hour++)
 			{
 				const float a = hour * kTau / 12, size = hour % 3 ? 7.0f : 12.0f;
