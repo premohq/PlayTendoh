@@ -208,6 +208,7 @@ namespace ps5shell
 		const ui::Picture* ConsoleIcon(System side, float size); // its icon at about size wide, once on the GPU (consoles.cpp)
 		void DrawFestive(Canvas& canvas); // Christmas mode's snow and lights, behind the screen (festive.cpp)
 		void DrawSnowBank(Canvas& canvas); // and what has settled, over it
+		void DrawLogo(Canvas& canvas, float centreX, float centreY, float width); // the name on two lines, white on a dark ground
 		void DrawHat(Canvas& canvas, float x, float y, float size, float tilt); // and a hat, its brim's middle at x, y
 		void DrawHints(Canvas& canvas, const std::vector<Hint>& hints, uint32_t ink = 0); // ink: a ground of the screen's own's
 		void DrawOverlays(Canvas& canvas);

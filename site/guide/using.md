@@ -24,7 +24,7 @@ last selected.
 ## The layouts and the Timeline {#layouts}
 
 - **Classic:** one system at a time, chosen from a carousel. Recently played on top, every game below.
-- **Orbit:** the logo is a dial L1 and R1 turn; its middle is what you played last on every system, and
+- **Orbit:** a dial of systems L1 and R1 turn; the logo in its middle is what you played last on every system, and
   the game you're on fills the background.
 - **Console:** each system drawn after its own menu, such as the Wii U's icons or the Switch's row of tiles, with
   a shelf of games for a system that never had a menu.

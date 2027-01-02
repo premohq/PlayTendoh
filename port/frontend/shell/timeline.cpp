@@ -593,11 +593,6 @@ namespace ps5shell
 		const float x = orbit ? 680.0f : kSafeX, width = 1920 - kSafeX - x;
 		const float top = orbit ? 150.0f : 236.0f;
 		canvas.PushAlpha(Enter(1));
-		if (orbit)
-		{
-			DrawWordmark(canvas, x, 72, 38, kText);
-			DrawHat(canvas, x + 5, 55, 28, -0.35f);
-		}
 		const Turning turning(*this, canvas);
 		// tr: the overline of the Timeline's card in the console lists: it is the library's museum
 		canvas.Text(Style(kOverlineStyle), x, top, Tr("Museum"), Secondary(), width, 1);

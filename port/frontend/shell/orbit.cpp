@@ -3,8 +3,8 @@
 // Playtendeux: the Library's second layout, Orbit, and the layouts' pictures for the question that picks
 // one (firststart.cpp). The mark, every console's controller in a ring, is a dial as tall as the screen
 // (DrawDial, consoles.cpp) that L1 and R1 turn; the side at its pointer is open beside it, its games in a
-// row under the one in focus, whose picture fills the screen under a dark shade. R3 goes to the NES pad in
-// its middle, Home: the games played last, on every side. The same Library underneath: its order, its
+// row under the one in focus, whose picture fills the screen under a dark shade. R3 goes to Playtendeux's
+// logo in its middle, Home: the games played last, on every side. The same Library underneath: its order, its
 // search, its game menu.
 
 #include "shell_internal.h"
@@ -265,8 +265,8 @@ namespace ps5shell
 		canvas.LinearGradient(screen, 0, ui::SetAlpha(kNight, 0.55f), ui::SetAlpha(kNight, 0), 0, 0, 0, 200);
 		canvas.LinearGradient(screen, 0, ui::SetAlpha(kNight, 0), ui::SetAlpha(kNight, 0.9f), 0, 626, 0, 1080);
 		const float home = FocusMix(FocusKey("orbit's light"), m_orbitHome); // from the pointer to the middle, and back
-		const uint32_t glow = ui::Mix(Accent(), Rgb(0xff7043), home);
-		canvas.RadialGradient(screen, 0, ui::SetAlpha(glow, 0.26f), ui::SetAlpha(glow, 0), 440 - 350 * home, 540, 420, 420);
+		const uint32_t glow = ui::Mix(Accent(), 0xffffffff, home);
+		canvas.RadialGradient(screen, 0, ui::SetAlpha(glow, 0.26f - 0.14f * home), ui::SetAlpha(glow, 0), 440 - 350 * home, 540, 420, 420);
 		canvas.Grain(screen, Wash(0.05f));
 	}
 
@@ -274,12 +274,8 @@ namespace ps5shell
 	{
 		m_libraryZone = 2;
 		DrawDial(canvas);
-		DrawBar(canvas, true);
+		DrawBar(canvas, true); // (the name is in the dial's middle)
 		const float x = kColumn, width = 1920 - kSafeX - x;
-		canvas.PushAlpha(Enter(0));
-		DrawWordmark(canvas, x, 72, 38, kText);
-		DrawHat(canvas, x + 5, 55, 28, -0.35f);
-		canvas.PopAlpha();
 		const Turning turning(*this, canvas); // the rest is the console's
 		std::string kicker, stateTitle, stateText;
 		std::vector<std::string> buttons;
@@ -317,7 +313,7 @@ namespace ps5shell
 		// the console as a heading: the dial says which it is, and the screen's largest words are the game's
 		const ui::TextBlock head = canvas.Text(Style(kTitleStyle), x, 178, name, kText, width, 1);
 		const float lineY = 178 + head.height + 10;
-		canvas.Rect({x, lineY + 7, 12, 12}, 6, m_orbitHome ? Rgb(0xff7043) : Accent());
+		canvas.Rect({x, lineY + 7, 12, 12}, 6, m_orbitHome ? 0xffffffff : Accent());
 		std::string line;
 		if (m_orbitHome)
 			// tr: under Orbit's Home: what its row shows
@@ -601,6 +597,9 @@ namespace ps5shell
 		canvas.LinearGradient(box, 16, kNightPreview, ui::SetAlpha(kNightPreview, 0), px, py, px + 450, py);
 		canvas.PushClip(box, 16);
 		DrawMark(canvas, px + 33, py + 202, 187);
+		canvas.Rect({px + 33 - 89, py + 202 - 89, 178, 178}, 89, 0xff231711);
+		canvas.Ring({px + 33 - 89, py + 202 - 89, 178, 178}, 89, 1, line);
+		DrawLogo(canvas, px + 61, py + 202, 104);
 		canvas.PopClip();
 		const uint32_t accent = Rgb(0x2bc994);
 		canvas.Ring({px + 140, py + 177, 50, 50}, 25, 2, accent);

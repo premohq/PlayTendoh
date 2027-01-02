@@ -26,7 +26,8 @@ Everything since 5.1.0 (28 October 2026).
 
 - **Classic:** one console at a time, from a carousel of five controller tiles that L1 and R1 turn. The
   game in focus sits beside Recently played.
-- **Orbit:** the logo is a dial L1 and R1 turn, and its middle is what you played last on every console.
+- **Orbit:** a dial of consoles L1 and R1 turn, with Playtendeux's logo in its middle: what you played last on
+  every console.
   The game you are on fills the background: a picture of your last save state, else a screenshot
   (libretro's thumbnails, or the eShop's for Switch and Switch 2 games).
 - **Console:** each console drawn after its own menu: the Wii U's and the 3DS's icons, the Switch's row of

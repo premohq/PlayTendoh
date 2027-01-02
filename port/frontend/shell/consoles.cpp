@@ -313,7 +313,7 @@ namespace ps5shell
 	{
 		// Orbit's dial: the mark, as large as the screen is tall, its middle off the left edge. Its
 		// controllers (the sides shown, in the bar's order) stay upright as it turns, the open side's at
-		// the pointer, at three o'clock; its NES pad in the middle is Home
+		// the pointer, at three o'clock; Playtendeux's logo in its middle is Home
 		constexpr uint32_t kGround = 0xff2b1d16, kGroundLow = 0xff1d130e, kHub = 0xff231711; // #161d2b, #0e131d, #111723
 		constexpr float cx = 90, cy = 540, radius = 500, ring = 350, hub = 238, kPointer = 72;
 		// and the Timeline, a stop of its own after the last side (6.0)
@@ -340,15 +340,15 @@ namespace ps5shell
 		// A disc with an edge: it stands off the picture behind on its shadow, its rim and its middle's catch the
 		// open side's light, which falls on it from the pointer; the light glides to the next side's colour
 		const bool plain = m_settings.ui.highContrast;
-		const uint32_t nes = Vivid(System::Nes);
-		const uint32_t wanted = m_orbitHome ? nes : stop == kTimelineBar ? 0xffffffff : Vivid(BarSide(stop)); // the one turned to's, at once
+		// Home's light is white, as the Timeline's: every console's games are there
+		const uint32_t wanted = m_orbitHome || stop == kTimelineBar ? 0xffffffff : Vivid(BarSide(stop)); // the one turned to's, at once
 		m_dialLight = m_dialLight >> 24 ? ui::Mix(m_dialLight, wanted, m_settings.ui.reduceMotion ? 1.0f : std::min(1.0f, m_dt * 9.0f)) : wanted;
 		const uint32_t light = m_dialLight;
 		const Box disc{cx - radius, cy - radius, radius * 2, radius * 2};
 		canvas.Shadow(disc, radius, 0, 70, 0x99000000);
 		canvas.LinearGradient(disc, radius, kGround, kGroundLow, cx, disc.y, cx, disc.Bottom());
 		if (!plain)
-			canvas.RadialGradient(disc, radius, ui::SetAlpha(light, 0.30f), ui::SetAlpha(light, 0), m_orbitHome ? cx : cx + ring + 60, cy, 430, 430);
+			canvas.RadialGradient(disc, radius, ui::SetAlpha(light, m_orbitHome ? 0.14f : 0.30f), ui::SetAlpha(light, 0), m_orbitHome ? cx : cx + ring + 60, cy, 430, 430);
 		canvas.RingGradient(disc, radius, 3, ui::SetAlpha(ui::Mix(light, 0xffffffff, 0.35f), 0.95f), 0x1effffff, cx + radius, cy, cx + radius * 0.35f, cy);
 
 		// its places, as a dial's marks: one a side along the rim
@@ -395,18 +395,21 @@ namespace ps5shell
 			DrawConsole(canvas, side, x, y, grown, colour, kGround, Second(side, colour), ConsoleIcon(side, grown));
 		}
 
-		// the middle: raised, with the NES pad on it, Home's. Away from Home it waits in the shade
+		// the middle: raised, with Playtendeux's logo on it, Home's: Play over tendeux, as large as the part of it
+		// on the screen holds. Away from Home it stands back a little
 		const Box middle{cx - hub, cy - hub, hub * 2, hub * 2};
 		canvas.Shadow(middle, hub, 10, 50, 0x8c000000);
 		canvas.LinearGradient(middle, hub, ui::Mix(kHub, 0xffffffff, 0.06f), kHub, cx, middle.y, cx, middle.Bottom());
-		const uint32_t pad = ui::Mix(nes, kHub, m_orbitHome ? 0.0f : plain ? 0.2f : 0.5f);
-		if (m_orbitHome && !plain)
-			canvas.RadialGradient(middle, hub, ui::SetAlpha(nes, 0.26f), ui::SetAlpha(nes, 0), cx, cy, hub, hub);
-		DrawConsole(canvas, System::Nes, cx, cy, 360, pad, kGround, Second(System::Nes, pad), ConsoleIcon(System::Nes, 360));
+		const float home = FocusMix(FocusKey("the dial's middle"), m_orbitHome);
+		if (!plain)
+			canvas.RadialGradient(middle, hub, ui::SetAlpha(0xffffffff, 0.04f + 0.10f * home), 0x00ffffff, (cx + hub) / 2, cy, hub, hub);
+		canvas.PushAlpha(plain ? 1.0f : 0.82f + 0.18f * home);
+		DrawLogo(canvas, (cx + hub) / 2, cy, 276);
+		canvas.PopAlpha();
 		if (m_orbitHome)
 		{
-			canvas.Glow(middle, hub, 44, ui::SetAlpha(nes, 0.4f));
-			canvas.Ring(middle, hub, 4, nes);
+			canvas.Glow(middle, hub, 44, 0x59ffffff);
+			canvas.Ring(middle, hub, 4, 0xffffffff);
 		}
 		else
 		{
@@ -435,6 +438,26 @@ namespace ps5shell
 		if (letters.texture)
 			canvas.Image(letters.texture, box, 0, 0xffffffff);
 		return width;
+	}
+
+	void Shell::DrawLogo(Canvas& canvas, float centreX, float centreY, float width)
+	{
+		// The name on two lines, for a round place (the dial's middle): Play over tendeux, both from the
+		// wordmark's pictures (Play is their first 361 of 1065 across, tendeux from 369 on, 44 to 178 of 226 down),
+		// tendeux as wide as the place and Play larger over it, as the wordmark has it
+		constexpr float kWide = 1065, kTall = 226, kPlay = 361, kLeft = 369, kTop = 44, kBottom = 178;
+		const float low = width / (kWide - kLeft), high = low * 1.5f;
+		const float lowHeight = (kBottom - kTop) * low, highHeight = kTall * high;
+		// (the y's tail comes down beside the t, so the two lines overlap by it)
+		const float overlap = highHeight * 0.16f, top = centreY - (highHeight - overlap + lowHeight) / 2, x = centreX - width / 2;
+		const Box play{x, top, kPlay * high, highHeight}, letters{x, top + highHeight - overlap, width, lowHeight};
+		const ui::Picture& first = m_images->Get(m_wordmark);
+		if (first.texture)
+			canvas.Image(first.texture, play, 0, 0xffffffff, 0, 0, kPlay / kWide, 1);
+		const ui::Picture& second = m_images->Get(m_wordmarkColour);
+		if (second.texture)
+			canvas.Image(second.texture, letters, 0, 0xffffffff, kLeft / kWide, kTop / kTall, 1, kBottom / kTall);
+		DrawHat(canvas, play.x + play.w * 0.09f, play.y + play.h * 0.03f, play.w * 0.3f, -0.35f);
 	}
 
 	void Shell::DrawBareConsole(Canvas& canvas, System side, const Box& box, float open)

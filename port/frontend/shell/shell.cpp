@@ -2096,7 +2096,7 @@ namespace ps5shell
 		}
 		else if (m_screen == ScreenId::Settings)
 		{
-			// Orbit's Library and Timeline have it beside the dial; Settings, which has no dial, at the left, as large
+			// Orbit's Library and Timeline have it in the dial's middle; Settings, which has no dial, at the left
 			DrawWordmark(canvas, kSafeX, 72, 38, kText);
 			DrawHat(canvas, kSafeX + 5, 55, 28, -0.35f);
 		}
