@@ -381,6 +381,9 @@ namespace ps5settings
 		// for the driver's performance experiments (docs/DRIVER-PERFORMANCE.md); 0, the default,
 		// keeps Cemu's own 300
 		int cemuSubmitDraws = 0;
+		// only in ps5cemu.json: whether Cemu keeps what it draws into compressed (patches/cemu,
+		// LatteTextureVk.cpp): depth always, colours from 512x512 up; off, as Cemu on a PC
+		bool cemuCompressTargets = true;
 		// only in ps5cemu.json: how many frames the GPU may still be drawing as Cemu presents the next
 		// (Cemu patch 0038): 1, Cemu's own, waits at each swap for the previous frame; 2 for the one
 		// before it, so the GPU thread and the GPU overlap more at 4K, a frame later on screen. An

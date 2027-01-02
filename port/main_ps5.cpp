@@ -84,6 +84,8 @@ extern bool g_ps5AccurateSingleStores;
 extern bool g_ps5GpuTimestamps;
 // patches/cemu: Cemu's samplers without custom border colours (VulkanRenderer.cpp)
 extern bool g_ps5StandardBorderColors;
+// patches/cemu: what Cemu draws into stays compressed (LatteTextureVk.cpp)
+extern bool g_ps5CompressTargets;
 // ps5/heap_wrap.c: the title heap's per-thread cache of small blocks (weak: a link check has no heap)
 extern "C" __attribute__((weak)) int g_ps5HeapThreadCache;
 // patches/cemu: Cemu's millisecond clock on the TSC (Common/unix/platform.cpp)
@@ -519,6 +521,8 @@ int main(int argc, char* argv[])
 	// before Cemu's renderer starts: with the profiler, the [perf] lines say how busy the GPU is too
 	g_ps5GpuTimestamps = settings.profile;
 	g_ps5StandardBorderColors = settings.standardBorderColors;
+	g_ps5CompressTargets = settings.cemuCompressTargets;
+	ps5log::Line("[vulkan] what Cemu draws into: {} (cemuCompressTargets in ps5cemu.json)", settings.cemuCompressTargets ? "compressed" : "as on a PC");
 	if (settings.standardBorderColors)
 		ps5log::Line("[vulkan] Cemu's samplers: standard border colours only (standardBorderColors in ps5cemu.json)");
 	// before Cemu starts: its millisecond clock, taken at every draw call

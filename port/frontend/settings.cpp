@@ -417,6 +417,7 @@ namespace ps5settings
 				if (member.value.IsString())
 					settings.radvEnvironment[member.name.GetString()] = member.value.GetString();
 		ReadInt(json, "cemuSubmitDraws", settings.cemuSubmitDraws, 0, 5000);
+		ReadBool(json, "cemuCompressTargets", settings.cemuCompressTargets);
 		ReadInt(json, "framesInFlight", settings.framesInFlight, 1, 2);
 		if (json.HasMember("cemuOptions") && json["cemuOptions"].IsObject())
 			for (const auto& member : json["cemuOptions"].GetObject())
@@ -731,6 +732,8 @@ namespace ps5settings
 		writer.EndObject();
 		writer.Key("cemuSubmitDraws");
 		writer.Int(settings.cemuSubmitDraws);
+		writer.Key("cemuCompressTargets");
+		writer.Bool(settings.cemuCompressTargets);
 		writer.Key("framesInFlight");
 		writer.Int(settings.framesInFlight);
 		if (!settings.cemuOptions.empty())
