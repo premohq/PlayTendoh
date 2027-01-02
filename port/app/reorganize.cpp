@@ -241,6 +241,8 @@ namespace ps5reorganize
 		for (const System& system : systems)
 			if (ecam_layout::Activated(system.folder))
 				layout.separated.push_back(system.name);
+			else if (ecam_layout::OtherCemu(system.folder))
+				continue; // another app's folder
 			else if (!Moves(system, true).empty())
 				layout.separate.push_back(system.name);
 		// what is in the way of what the launcher would offer: separating, else putting back
@@ -303,7 +305,9 @@ namespace ps5reorganize
 			if (ecam_layout::Activated(system.folder))
 				continue;
 			// (Present first: where lstat is refused, HoldsFiles takes a folder that is not there for one that holds)
-			if (ps5paths::Present(system.folder) && ecam_layout::HoldsFiles(system.folder))
+			if (ecam_layout::OtherCemu(system.folder))
+				log.push_back(std::string(system.name) + ": " + system.folder + " is the standalone Cemu PS5's, left alone");
+			else if (ps5paths::Present(system.folder) && ecam_layout::HoldsFiles(system.folder))
 			{
 				// files in its own folder from a version that made it unasked: it stays theirs
 				if (ecam_layout::Activate(system.folder))
@@ -357,6 +361,7 @@ namespace ps5reorganize
 				if (separate)
 					for (const System& system : systems)
 						if (only.find("," + std::string(system.name) + ",") != std::string::npos && !ecam_layout::Activated(system.folder) &&
+							!ecam_layout::OtherCemu(system.folder) &&
 							std::find(names.begin(), names.end(), system.name) == names.end())
 						{
 							const std::string together = system.whole ? system.legacy : root + "/cemu";

@@ -246,6 +246,21 @@ int main(int argc, char** argv)
 	ps5reorganize::DefaultTogether(root, console, log);
 	Check(ecam_layout::Activated((base / "melonds").string()) && ecam_layout::System(root, "melonds") == (base / "melonds").string(),
 		"files in a system's own folder keep it there");
+	Clear(base);
+	// the standalone Cemu PS5's folder is no system's of ours: neither marked nor moved into
+	Put(base / "cemu/config/settings.xml", "<other/>");
+	Put(base / "cemu/games/Zelda.wua", "wua");
+	fs::create_directories(shared);
+	ps5reorganize::DefaultTogether(root, console, log);
+	Check(!ecam_layout::Activated((base / "cemu").string()) && ecam_layout::Cemu(root) == root + "/cemu", "Cemu PS5's folder stays its own, ours beside it");
+	Put(shared / "cemu/settings.xml", "<cemu/>");
+	layout = ps5reorganize::Look(root, console);
+	Check(std::find(layout.separate.begin(), layout.separate.end(), "cemu") == layout.separate.end(), "a folder of its own is not offered where Cemu PS5's is");
+	ps5reorganize::Ask(root, ps5reorganize::Request::Separate, {"cemu"});
+	outcome = ps5reorganize::Run(root, console, log);
+	Check(outcome.moved.empty() && !ecam_layout::Activated((base / "cemu").string()) && Read(shared / "cemu/settings.xml") == "<cemu/>" &&
+			  Read(base / "cemu/config/settings.xml") == "<other/>",
+		"nor made there when asked for");
 	for (const std::string& line : log)
 		std::cout << "      " << line << '\n';
 	return 0;

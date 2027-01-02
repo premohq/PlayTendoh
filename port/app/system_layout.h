@@ -146,6 +146,13 @@ namespace ecam_layout
         const bool written = std::fputs(kVersion, file) >= 0;
         return std::fclose(file) == 0 && written && Activated(directory);
     }
+    // Cemu PS5's folder: a standalone app (Press5elect's) whose data is in /data/cemu too. Its settings are in
+    // config/, ours at the top. Its files are never taken for an older version's of this app, moved or marked
+    inline bool OtherCemu(const std::string& directory)
+    {
+        return !Activated(directory) && !Present(directory + "/settings.xml") &&
+               (Present(directory + "/config/settings.xml") || Present(directory + "/data-folder.txt"));
+    }
     inline std::string Cemu(const std::string& shared)
     {
         const std::string target = Sibling(shared, "cemu");
@@ -153,7 +160,7 @@ namespace ecam_layout
         for (const char* name : {"settings.xml", "mlc01", "keys.txt", "controllerProfiles", "graphicPacks", "reshade"})
             if (Present(shared + "/" + name)) return shared;
         // Also discover a nested Cemu layout if a previous development build created one.
-        return Present(shared + "/cemu") ? shared + "/cemu" : target;
+        return Present(shared + "/cemu") || OtherCemu(target) ? shared + "/cemu" : target;
     }
 
     // 6.0's one folder (the launcher's app/folders.h): everything in the launcher's data folder, the games in

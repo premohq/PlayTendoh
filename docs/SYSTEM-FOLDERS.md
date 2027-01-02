@@ -104,6 +104,9 @@ Each emulator's folder from before: Cemu's (`/data/cemu`, the data folder's `cem
 folder before 5.0), Azahar's, melonDS's and Eden's (in `/data`, beside the data folder on the app's drive, or
 in the data folder), each classic's (`/data/PS5SNES` and the rest, `/data/PS5iQue` for the iQue's games).
 
+Another app's folder is never one of them: the standalone Cemu PS5 keeps its data in `/data/cemu` too (its
+settings in `config/`, where ours are at the top), and it is left as it is (`ecam_layout::OtherCemu`).
+
 | From (in the emulator's folder) | To |
 |---|---|
 | Cemu `games/`, `updates/`, `dlc/` | `roms/wiiu/`, `roms/wiiu/updates/`, `roms/wiiu/dlc/` |

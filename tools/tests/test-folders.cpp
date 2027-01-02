@@ -476,6 +476,23 @@ static void Scenario(const std::string& mode, const fs::path& data)
 		}
 		Check(cuts >= 30, "a power cut before any of the " + std::to_string(cuts) + " renames: the next start finishes, every file where an uncut move puts it");
 	}
+	else if (mode == "other-cemu")
+	{
+		// the standalone Cemu PS5's data in /data/cemu, and no install of this app before: never ours to take
+		Put(data / "cemu/config/settings.xml", "<content/>");
+		Put(data / "cemu/data-folder.txt", (data / "cemu").string());
+		Put(data / "cemu/games/Zelda.wua", "wua");
+		Put(data / "cemu/keys.txt", "abc");
+		Put(data / "cemu/mlc01/usr/save/00050000/101c9400/user/80000001/game.sav", "its save");
+		const auto before = Files(data);
+		Check(ecam_layout::Cemu(rootText) == rootText + "/cemu", "Cemu PS5's folder is not taken for an older version's");
+		const auto outcome = Start(data);
+		Check(outcome.decided && ecam_layout::ReadFolders(rootText).decided, "a new install beside it gets the one folder without being asked");
+		const auto after = Files(data);
+		for (const auto& [path, text] : before)
+			Check(after.count(path) && after.at(path) == text, "Cemu PS5 keeps " + path);
+		Check(!fs::exists(data / "cemu" / ecam_layout::kMarker), "and no mark of ours is in its folder");
+	}
 	else
 		throw std::runtime_error("no scenario " + mode);
 }
