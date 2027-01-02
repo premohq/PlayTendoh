@@ -1,0 +1,365 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: premohq <ps5cemu@localhost>
+Date: Fri, 1 Jan 2027 21:35:35 -0500
+Subject: [PATCH] PS5: graphics memory for new textures made ahead of time
+
+The console clears memory as it hands it out, which takes milliseconds for the 128 MiB a texture chunk is: a game that streams an area in stood still for it. A thread makes the next chunks and upload buffers before they are needed, while enough of the console's memory is left (PS5Cemu_FreeMemory, port/cemu/SystemInfoPS5.cpp).
+
+Code from Cemu-PS5 by Press5elect (GPL-3.0-or-later; its changes to Cemu's files, MPL-2.0).
+---
+ .../HW/Latte/Renderer/Vulkan/MemoryReserve.h  | 182 ++++++++++++++++++
+ .../Renderer/Vulkan/VKRMemoryManager.cpp      |  69 +++++++
+ .../Latte/Renderer/Vulkan/VKRMemoryManager.h  |  23 +++
+ 3 files changed, 274 insertions(+)
+ create mode 100644 src/Cafe/HW/Latte/Renderer/Vulkan/MemoryReserve.h
+
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/MemoryReserve.h b/src/Cafe/HW/Latte/Renderer/Vulkan/MemoryReserve.h
+new file mode 100644
+index 0000000..fc6f986
+--- /dev/null
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/MemoryReserve.h
+@@ -0,0 +1,182 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (C) 2026 Press5elect
++// Additional term (GPL-3.0 section 7(b)): keep the attribution "Cemu-PS5 by Press5elect"; see NOTICE.md.
++//
++// Cemu-PS5 - graphics memory made before it is needed (VKRMemoryManager).
++//
++// The driver clears each block of memory it gets from the console, which takes milliseconds for 128 MiB. Where a
++// game's world appears, Cemu needs five or more of them for textures and seven upload buffers within a few pictures,
++// and made them on the GPU thread. Here a thread of its own makes them ahead. Whoever finds none makes one as before.
++#pragma once
++
++#include <algorithm>
++#include <condition_variable>
++#include <cstddef>
++#include <cstdint>
++#include <functional>
++#include <mutex>
++#include <optional>
++#include <thread>
++#include <vector>
++#include "util/helpers/helpers.h"
++
++namespace ps5::vulkan
++{
++	// Chunk and Buffer are what the renderer gives and takes.
++	template<typename Chunk, typename Buffer>
++	class MemoryReserve
++	{
++	public:
++		struct Source
++		{
++			std::function<std::optional<Chunk>(uint32_t type)> makeChunk;
++			std::function<std::optional<Buffer>()> makeBuffer;
++			std::function<void(Chunk&)> freeChunk;
++			std::function<void(Buffer&)> freeBuffer;
++			std::function<uint64_t()> freeBytes; // what the console has left
++		};
++		static constexpr size_t kChunks = 4;	 // held ready, made again as they are taken
++		static constexpr size_t kBuffers = 7;	 // made once: the renderer keeps those it took
++		static constexpr uint64_t kChunkLeast = 3ull << 30;	 // no block is made ahead with less than this free
++		static constexpr uint64_t kBufferLeast = 3ull << 29;
++
++		explicit MemoryReserve(Source source) : m_source(std::move(source)) {}
++		~MemoryReserve()
++		{
++			{
++				std::lock_guard lock(m_mutex);
++				m_end = true;
++			}
++			m_wake.notify_all();
++			if (m_thread.joinable())
++				m_thread.join();
++			FreeAll();
++		}
++		MemoryReserve(const MemoryReserve&) = delete;
++		MemoryReserve& operator=(const MemoryReserve&) = delete;
++
++		// Textures are made in this memory type: from now on there are chunks of it.
++		void WantChunks(uint32_t type)
++		{
++			std::lock_guard lock(m_mutex);
++			if (m_type)
++				return; // the type of the first textures is nearly all textures' type
++			m_type = type;
++			Wake();
++		}
++		void WantBuffers()
++		{
++			std::lock_guard lock(m_mutex);
++			if (m_wantBuffers)
++				return;
++			m_wantBuffers = true;
++			Wake();
++		}
++		std::optional<Chunk> TakeChunk(uint32_t type)
++		{
++			std::lock_guard lock(m_mutex);
++			if (m_type != type)
++				return std::nullopt;
++			return Take(m_chunks);
++		}
++		std::optional<Buffer> TakeBuffer()
++		{
++			std::lock_guard lock(m_mutex);
++			return Take(m_buffers);
++		}
++		// Memory ran out: what is held goes back, and nothing more is made ahead. True: something went back.
++		bool GiveUp()
++		{
++			std::unique_lock lock(m_mutex);
++			m_off = true;
++			m_idle.wait(lock, [this] { return !m_making; });
++			const bool any = !m_chunks.empty() || !m_buffers.empty();
++			FreeAll();
++			return any;
++		}
++
++	private:
++		template<typename T>
++		std::optional<T> Take(std::vector<T>& from)
++		{
++			std::optional<T> taken;
++			if (!from.empty())
++			{
++				taken = std::move(from.back());
++				from.pop_back();
++			}
++			Wake();
++			return taken;
++		}
++		void Wake()
++		{
++			m_look = true;
++			if (!m_thread.joinable() && !m_off)
++				m_thread = std::thread([this] { Run(); });
++			m_wake.notify_all();
++		}
++		void Run()
++		{
++			SetThreadName("MemoryAhead"); // the port gives a named thread the CPUs the game leaves, not those of the GPU thread that starts it
++			std::unique_lock lock(m_mutex);
++			while (true)
++			{
++				m_wake.wait(lock, [this] { return m_end || m_look; });
++				if (m_end)
++					return;
++				m_look = false;
++				while (!m_end && !m_off && MakeOne(lock))
++					;
++			}
++		}
++		bool MakeOne(std::unique_lock<std::mutex>& lock)
++		{
++			const bool buffer = m_wantBuffers && m_buffersMade < kBuffers;
++			const bool chunk = !buffer && m_type && m_chunks.size() < kChunks;
++			if (!buffer && !chunk)
++				return false;
++			const uint32_t type = m_type.value_or(0);
++			m_making = true;
++			lock.unlock();
++			std::optional<Chunk> newChunk;
++			std::optional<Buffer> newBuffer;
++			if (m_source.freeBytes() >= (buffer ? kBufferLeast : kChunkLeast))
++			{
++				if (buffer)
++					newBuffer = m_source.makeBuffer();
++				else
++					newChunk = m_source.makeChunk(type);
++			}
++			lock.lock();
++			m_making = false;
++			if (newBuffer)
++			{
++				m_buffers.push_back(std::move(*newBuffer));
++				m_buffersMade++;
++			}
++			if (newChunk)
++				m_chunks.push_back(std::move(*newChunk));
++			m_idle.notify_all();
++			return newBuffer || newChunk; // else: not enough memory now; the next Take looks again
++		}
++		void FreeAll()
++		{
++			for (auto& chunk : m_chunks)
++				m_source.freeChunk(chunk);
++			for (auto& buffer : m_buffers)
++				m_source.freeBuffer(buffer);
++			m_chunks.clear();
++			m_buffers.clear();
++		}
++
++		Source m_source;
++		std::mutex m_mutex;
++		std::condition_variable m_wake, m_idle;
++		std::thread m_thread;
++		std::optional<uint32_t> m_type;
++		std::vector<Chunk> m_chunks;
++		std::vector<Buffer> m_buffers;
++		size_t m_buffersMade = 0;
++		bool m_wantBuffers = false, m_look = false, m_making = false, m_off = false, m_end = false;
++	};
++}
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.cpp
+index 54ca20c..15ed438 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.cpp
+@@ -1,6 +1,37 @@
+ #include "Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.h"
+ #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h"
+ #include <imgui.h>
++#if defined(CEMU_PS5)
++// The port: the direct memory the console has left, in bytes (port/cemu/SystemInfoPS5.cpp)
++uint64 PS5Cemu_FreeMemory();
++
++void VKRMemoryManager::PS5_MakeReserve()
++{
++	PS5Reserve::Source source;
++	source.makeChunk = [this](uint32 type) -> std::optional<VkDeviceMemory> {
++		VkMemoryAllocateInfo info{};
++		info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
++		info.allocationSize = PS5_CHUNK_BYTES;
++		info.memoryTypeIndex = type;
++		VkDeviceMemory memory;
++		if (vkAllocateMemory(m_vkr->GetLogicalDevice(), &info, nullptr, &memory) != VK_SUCCESS)
++			return std::nullopt;
++		return memory;
++	};
++	source.makeBuffer = [this]() -> std::optional<PS5StagingBuffer> {
++		PS5StagingBuffer made;
++		if (!CreateBuffer(PS5_STAGING_BYTES, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, made.buffer, made.memory))
++			return std::nullopt;
++		return made;
++	};
++	source.freeChunk = [this](VkDeviceMemory& memory) { vkFreeMemory(m_vkr->GetLogicalDevice(), memory, nullptr); };
++	source.freeBuffer = [this](PS5StagingBuffer& made) { DeleteBuffer(made.buffer, made.memory); };
++	source.freeBytes = []() -> uint64 {
++		return PS5Cemu_FreeMemory();
++	};
++	m_ps5Reserve = std::make_unique<PS5Reserve>(std::move(source));
++}
++#endif
+ 
+ /* VKRSynchronizedMemoryBuffer */
+ 
+@@ -31,6 +62,19 @@ void VKRSynchronizedRingAllocator::allocateAdditionalUploadBuffer(uint32 sizeReq
+ 	AllocatorBuffer_t newBuffer{};
+ 	newBuffer.writeIndex = 0;
+ 	newBuffer.basePtr = nullptr;
++#if defined(CEMU_PS5)
++	if (m_bufferType == VKR_BUFFER_TYPE::STAGING)
++		m_vkrMemMgr->PS5_Reserve().WantBuffers();
++	std::optional<VKRMemoryManager::PS5StagingBuffer> ps5Made;
++	if (m_bufferType == VKR_BUFFER_TYPE::STAGING && bufferAllocSize == VKRMemoryManager::PS5_STAGING_BYTES)
++		ps5Made = m_vkrMemMgr->PS5_Reserve().TakeBuffer();
++	if (ps5Made)
++	{
++		newBuffer.vk_buffer = ps5Made->buffer;
++		newBuffer.vk_mem = ps5Made->memory;
++	}
++	else
++#endif
+ 	if (m_bufferType == VKR_BUFFER_TYPE::STAGING)
+ 		m_vkrMemMgr->CreateBuffer(bufferAllocSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, newBuffer.vk_buffer, newBuffer.vk_mem);
+ 	else if (m_bufferType == VKR_BUFFER_TYPE::INDEX)
+@@ -134,7 +178,12 @@ void VKRSynchronizedRingAllocator::CleanupBuffer(uint64 latestFinishedCommandBuf
+ 	}
+ 
+ 	// check if last buffer is available for deletion
++#if defined(CEMU_PS5)
++	// PS5: the upload buffers a burst of new textures needed are kept for the next one (256 MiB at most)
++	if (m_buffers.size() > (m_bufferType == VKR_BUFFER_TYPE::STAGING ? VKRMemoryManager::PS5Reserve::kBuffers + 1 : 1))
++#else
+ 	if (m_buffers.size() >= 2)
++#endif
+ 	{
+ 		auto& lastBuffer = m_buffers.back();
+ 		if (lastBuffer.cleanupCounter >= 1000)
+@@ -274,6 +323,19 @@ uint32 VkTextureChunkedHeap::allocateNewChunk(uint32 chunkIndex, uint32 minimumA
+ 		return std::find(deviceLocalMemoryTypeIndices.begin(), deviceLocalMemoryTypeIndices.end(), v) != deviceLocalMemoryTypeIndices.end();
+ 	};
+ 	hostLocalMemoryTypeIndices.erase(std::remove_if(hostLocalMemoryTypeIndices.begin(), hostLocalMemoryTypeIndices.end(), pred), hostLocalMemoryTypeIndices.end());
++#if defined(CEMU_PS5)
++	if (!deviceLocalMemoryTypeIndices.empty())
++	{
++		auto& reserve = m_vkrMemoryManager->PS5_Reserve();
++		reserve.WantChunks(deviceLocalMemoryTypeIndices.front());
++		if (allocationSize == VKRMemoryManager::PS5_CHUNK_BYTES)
++			if (const auto made = reserve.TakeChunk(deviceLocalMemoryTypeIndices.front()))
++			{
++				m_list_chunkInfo[chunkIndex].mem = *made;
++				return allocationSize;
++			}
++	}
++#endif
+ 	// allocate chunk memory
+ 	for (sint32 t = 0; t < 3; t++)
+ 	{
+@@ -307,6 +369,13 @@ uint32 VkTextureChunkedHeap::allocateNewChunk(uint32 chunkIndex, uint32 minimumA
+ 			m_list_chunkInfo[chunkIndex].mem = imageMemory;
+ 			return allocationSize;
+ 		}
++#if defined(CEMU_PS5)
++		if (m_vkrMemoryManager->PS5_Reserve().GiveUp()) // what is held ahead first
++		{
++			t--;
++			continue;
++		}
++#endif
+ 		// retry with smaller size if possible
+ 		allocationSize /= 2;
+ 		if (allocationSize < minimumAllocationSize)
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.h
+index b81b65e..9fa4d6b 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VKRMemoryManager.h
+@@ -3,6 +3,9 @@
+ #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
+ #include "util/ChunkedHeap/ChunkedHeap.h"
+ #include "util/helpers/MemoryPool.h"
++#if defined(CEMU_PS5)
++#include "Cafe/HW/Latte/Renderer/Vulkan/MemoryReserve.h" // PS5: memory made before it is needed
++#endif
+ 
+ enum class VKR_BUFFER_TYPE
+ {
+@@ -255,6 +258,9 @@ public:
+ 			m_vertexStrideMetalBuffer(renderer, this, VKR_BUFFER_TYPE::STRIDE, 4u * 1024 * 1024)
+ 	{
+ 		m_vkr = renderer;
++#if defined(CEMU_PS5)
++		PS5_MakeReserve();
++#endif
+ 	}
+ 
+ 	// texture memory management
+@@ -303,6 +309,19 @@ public:
+ 
+ 	void DeleteBuffer(VkBuffer& buffer, VkDeviceMemory& deviceMem) const;
+ 
++#if defined(CEMU_PS5)
++	// Texture chunks and upload buffers a thread of its own makes ahead
++	static constexpr uint32 PS5_CHUNK_BYTES = 128u * 1024 * 1024;
++	static constexpr uint32 PS5_STAGING_BYTES = 32u * 1024 * 1024;
++	struct PS5StagingBuffer
++	{
++		VkBuffer buffer = VK_NULL_HANDLE;
++		VkDeviceMemory memory = VK_NULL_HANDLE;
++	};
++	using PS5Reserve = ps5::vulkan::MemoryReserve<VkDeviceMemory, PS5StagingBuffer>;
++	PS5Reserve& PS5_Reserve() const { return *m_ps5Reserve; }
++#endif
++
+ 	// overlay info
+ 	void appendOverlayHeapDebugInfo();
+ 
+@@ -311,4 +330,8 @@ public:
+ 		VKRSynchronizedRingAllocator m_stagingBuffer;
+ 		VKRSynchronizedHeapAllocator m_indexBuffer;
+ 		VKRSynchronizedRingAllocator m_vertexStrideMetalBuffer;
++#if defined(CEMU_PS5)
++		void PS5_MakeReserve();
++		std::unique_ptr<PS5Reserve> m_ps5Reserve; // the last member: its thread ends before anything else goes
++#endif
+ };

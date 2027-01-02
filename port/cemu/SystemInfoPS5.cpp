@@ -15,6 +15,18 @@ uint64 QueryRamUsage()
 	return total - largestFree;
 }
 
+// patches/cemu, VKRMemoryManager.cpp: the direct memory left, in bytes. The renderer asks before it makes the next
+// piece of graphics memory ahead of time, so that what it holds never takes what the game still needs. The largest
+// free piece stands for all of it: less than there is, never more.
+uint64 PS5Cemu_FreeMemory()
+{
+	off_t start = 0;
+	size_t largestFree = 0;
+	if (sceKernelAvailableDirectMemorySize(0, (off_t)sceKernelGetDirectMemorySize(), ps5::kPageSize, &start, &largestFree) != 0)
+		return 0;
+	return largestFree;
+}
+
 void QueryProcTime(uint64& out_now, uint64& out_user, uint64& out_kernel)
 {
 	// the process time in microseconds; the console does not split user and kernel time
