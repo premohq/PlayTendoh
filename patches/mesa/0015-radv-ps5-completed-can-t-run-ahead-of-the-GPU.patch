@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 20:55:40 -0500
+Subject: [PATCH] radv/ps5: "completed" can't run ahead of the GPU
+
+The last submitted sequence was read before the marker the GPU writes. With another thread submitting
+(0008 has one), the GPU could be done with a newer one by the time the marker was read: the difference
+went round, and from then on every fence was signalled at once and memory still in use was given back.
+
+Cemu-PS5 by Press5elect (https://github.com/Press5elect/Cemu-PS5, ps5/patches/PS5_Mesa 0039), for this
+older Mesa.
+---
+ src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+index 08a9b12..765a311 100644
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_winsys.c
+@@ -60,12 +60,17 @@ radv_ps5_queue_get(void)
+ uint64_t
+ radv_ps5_queue_poll(struct radv_ps5_queue *queue)
+ {
+-   const uint64_t submitted = p_atomic_read(&queue->submitted_seq);
+    /* The marker holds the low 32 bits of the newest sequence the GPU has run.
+     * Its CPU cache line may hold an older value, so it is evicted before the
+     * read, as ps5vk's marker poll does. */
+    radv_ps5_cpu_flush((const void *)queue->marker, sizeof(*queue->marker));
+    const uint32_t marker = *queue->marker;
++   /* Read after the marker: a sequence is submitted before the GPU writes it,
++    * so this one is never behind the marker. Read first, it could be: another
++    * thread submitted and the GPU was done in between, the difference below
++    * went round, and "completed" ran 2^32 ahead for good. No wait waited after
++    * that, and memory the GPU still used was given away. */
++   const uint64_t submitted = p_atomic_read(&queue->submitted_seq);
+    /* The GPU never lags the CPU by 2^32 submissions, so the newest sequence
+     * with these low bits that is not past the submitted one is the one. */
+    const uint64_t completed = submitted - (uint32_t)((uint32_t)submitted - marker);

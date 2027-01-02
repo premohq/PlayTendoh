@@ -360,6 +360,13 @@ namespace ps5settings
 		// waits so for the previous frame at every swap, and wakes up to a sleep late. 0: the driver's
 		// own 1000. 200 in 4.0.0's test builds, for the A/B that decides it
 		int gpuWaitSleepUs = 200;
+
+		// only in ps5cemu.json, the driver's (patches/mesa 0017, 0019 and 0020): a render pass that
+		// draws on over the last one's pictures doesn't wait for it, new buffers are zeroed past the cache, and a
+		// shader's read where no buffer is gives zeroes instead of closing the app
+		bool driverDrawOn = true;
+		bool driverStreamZero = true;
+		bool driverStrayReads = true;
 		// only in ps5cemu.json: the sampling profiler (ps5/profiler.h), into logs/profile.bin
 		bool profile = false;
 		// only in ps5cemu.json: a per-thread cache of small blocks in front of the title heap

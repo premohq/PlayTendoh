@@ -408,6 +408,9 @@ namespace ps5settings
 		ReadBool(json, "driverClockTsc", settings.driverClockTsc);
 		ReadBool(json, "asyncSubmit", settings.asyncSubmit);
 		ReadInt(json, "gpuWaitSleepUs", settings.gpuWaitSleepUs, 0, 10000);
+		ReadBool(json, "driverDrawOn", settings.driverDrawOn);
+		ReadBool(json, "driverStreamZero", settings.driverStreamZero);
+		ReadBool(json, "driverStrayReads", settings.driverStrayReads);
 		ReadBool(json, "profile", settings.profile);
 		ReadBool(json, "heapThreadCache", settings.heapThreadCache);
 		ReadBool(json, "alwaysAskHen", settings.alwaysAskHen);
@@ -714,6 +717,12 @@ namespace ps5settings
 		writer.Bool(settings.asyncSubmit);
 		writer.Key("gpuWaitSleepUs");
 		writer.Int(settings.gpuWaitSleepUs);
+		writer.Key("driverDrawOn");
+		writer.Bool(settings.driverDrawOn);
+		writer.Key("driverStreamZero");
+		writer.Bool(settings.driverStreamZero);
+		writer.Key("driverStrayReads");
+		writer.Bool(settings.driverStrayReads);
 		writer.Key("profile");
 		writer.Bool(settings.profile);
 		writer.Key("heapThreadCache");

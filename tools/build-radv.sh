@@ -9,7 +9,7 @@
 #     configured as the recipe configures its release, into
 #     .deps/PS5_Vulkan/.deps/native/radv-ps5cemu, where tools/link.sh finds it:
 #
-#       RADV_PATCHES=0006,0007,0008,0009,0010
+#       RADV_PATCHES=0006,0007,0008,0009,0010,0015,0016,0017,0018,0019,0020,0021
 #                               the default: 0006, VideoOut's refresh rate asked for again once the
 #                               new launcher's swapchain is gone, without which a game's 120 Hz
 #                               output stays at the launcher's 59.94 Hz; 0007, a destroyed buffer's
@@ -20,8 +20,14 @@
 #                               given up only once the display has had time to settle in it (#103),
 #                               which builds on 0006. 0008 and 0009 replace parts of 0001-0003 and
 #                               do not apply over them; 0005 builds only on 0001-0004 (it uses their
-#                               submission path)
-#       RADV_PATCHES=0006,0007,0008,0009,0010,0011,0012,0013,0014
+#                               submission path). 0015 to 0021 are Cemu-PS5's (NOTICE.md): 0015, a
+#                               fence never signalled ahead of the GPU; 0016 and 0017, render passes
+#                               that draw on don't wait (driverDrawOn); 0018, what the GPU is done with
+#                               given back before a buffer is made; 0019, new buffers zeroed past the
+#                               cache (driverStreamZero); 0020, zeroes read where no buffer is
+#                               (driverStrayReads); 0021, pipelines whose geometry shader runs as
+#                               compute cached. They start every system's shader caches over once
+#       RADV_PATCHES=0006,0007,0008,0009,0010,0011,0012,0013,0014,0015,...,0021
 #                               the default of make IN_APP=1, where Eden's games are on this driver:
 #                               ProsperoEden's own fixes too. 0011, a dropped geometry shader draw
 #                               never reads address 0 (a hang); 0012, long runs of transfers split as
@@ -66,9 +72,11 @@ work=$vulkan/.deps/work
 
 # the patches asked for, in order
 usual=0006,0007,0008,0009,0010
+taken=0015,0016,0017,0018,0019,0020,0021 # after the others
 if [[ ${PLAYTENDEUX_IN_APP:-OFF} == ON ]]; then
     usual+=,0011,0012,0013,0014
 fi
+usual+=,$taken
 wanted=${RADV_PATCHES-$usual}
 patches=()
 if [[ $wanted == all ]]; then

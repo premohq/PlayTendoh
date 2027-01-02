@@ -270,7 +270,7 @@ check that the words copied equal the words planned held throughout). The consol
 against PS5_PayloadSDK's headers. None of them has run on a console. 0001-0004 were written against
 `0b2d6d1a` and apply to `7b59ef27` unchanged (the four commits between touch only the swapchain);
 0005 and 0006 were written against `7b59ef27`. RADV builds with all six there, and with 0006 alone.
-`make radv` builds 0006-0009 by default (0005 needs 0001-0004 under it; 0008 and 0009 replace parts of 0001-0003 and do not apply over them); `RADV_PATCHES` chooses others ([below](#building-with-the-patches)).
+`make radv` builds 0006-0010 and 0015-0021 by default (0005 needs 0001-0004 under it; 0008 and 0009 replace parts of 0001-0003 and do not apply over them); `RADV_PATCHES` chooses others ([below](#building-with-the-patches)).
 0007 is not a performance change: it is the driver fix 3.0.0's archive was built with (Mesa
 `13aa9a88`), which the newer driver lacks, against GPU faults that stop the console.
 
@@ -285,12 +285,39 @@ against PS5_PayloadSDK's headers. None of them has run on a console. 0001-0004 w
 | 0007 Freed buffers wait for the GPU | A destroyed buffer's direct memory waits, with the newest submission's sequence number, until the queue has run that far; what the GPU is done with is freed at each later destroy | **No GPU fault on memory freed while submitted work still uses it** (the whole console hangs on such a fault: Breath of the Wild's runes and scope did it before 3.0.0) | Low: **in the default build**, as in 3.0.0's driver. Memory is freed a little later |
 | 0008 Submissions on a thread of their own | With `RADV_PS5_SUBMIT_THREAD=1` (the app's `asyncSubmit`), a submission is planned, numbered and copied into the ring where it is made; a thread of the driver's own flushes it and calls `sceAgcDriverSubmitDcb`, in order, spinning `RADV_PS5_SUBMIT_SPIN_US` (2000) before it sleeps. What AGC is told outside a submission (the GPU clock read, the tessellation rings) waits for it to empty | The GPU thread no longer blocks in AGC: measured 8-19% idle before, 30-55% after (BotW at 4K, 2026-10-13) | Low: stress-tested (the real code, up to 8 submitters, sleeps and wakes, a full job ring, a refused submission; clean under ThreadSanitizer); off unless asked |
 | 0009 Waits' spin and sleep at run time | `RADV_PS5_WAIT_SPIN_US` and `RADV_PS5_WAIT_SLEEP_US` (1500 and 1000, as before; the app's `gpuWaitSleepUs`) for the waits for the GPU; `vkGetFenceStatus` answers without the clock. Replaces 0003's fixed 200 us | A wait wakes within a fifth of the time after the GPU gets there | Low: unchanged unless asked |
+| 0015 Fences behind the GPU | The last submitted sequence is read after the GPU's marker, not before | With 0008's thread, a fence could be signalled early and memory in use given back | Low |
+| 0016 Passes begin without a wait | A subpass's dependency on itself is no longer run as the pass begins | Every one of Cemu's passes waited for the GPU and emptied its caches | Low: a barrier inside the pass still does |
+| 0017 Drawing on | `RADV_PS5_DRAW_ON=1` (`driverDrawOn`): a barrier that only orders colour and depth writes puts nothing in the stream | The render backends take a queue's draws in order already | Low: its flushes are kept for the next barrier |
+| 0018 Memory given back sooner | What the GPU is done with is freed before a buffer is made too | A game that remakes its render targets in bursts holds less | Low |
+| 0019 Zeroing past the cache | `RADV_PS5_STREAM_ZERO=1` (`driverStreamZero`): streaming stores, not `memset` and a flush | One pass over a new buffer, not two | Low |
+| 0020 Stray reads | `RADV_PS5_STRAY_READS=1` (`driverStrayReads`): an address no buffer has reads as zeroes, as on Linux | No GPU fault for a read past a buffer | Medium: the device region's free addresses are all mapped |
+| 0021 Geometry shaders run as compute | Such a pipeline is kept in the shader cache | It was compiled anew at every start | Low: its key says so |
+
+0015 to 0021 are Cemu-PS5's `ps5/patches/PS5_Mesa` 0015, 0018, 0033, 0034, 0036, 0039 and 0040, for this older Mesa.
 
 0005 on the PC model: 2,000,000 presents through three images, two submissions a frame (the frame
 and the flip's 72 words); a frame held behind a timeline semaphore that another thread opens 30 ms
 later presents on the GPU too; a run under the Khronos validation layer reports nothing. The boot
 log says `[driver] wsi/videoout: flips on the GPU (RADV_PS5_GPU_FLIP)` and `the first flip on the
 GPU`, and says so if a flip ever goes to the thread instead.
+
+### 2b. What Cemu does with it (`patches/cemu` 0059 to 0066)
+
+On Cemu of 27 December 2026. None has been measured on a console yet.
+
+- **0059, the recompiler:** three threads, fewer instructions for the Wii U's loads, stores and floats. Against
+  Cemu's own recompiler on a PC, 1,047 generated programs end in the same registers and memory.
+- **0060, the scheduler:** a thread that yields to nobody goes on in place, and the emulated cores share fewer
+  cache lines.
+- **0061 and 0062, the GPU thread:** an occlusion query's answer is there when the game counts on it; new vertex
+  and uniform data no longer ends the render pass.
+- **0063, memory:** the next texture chunks and upload buffers are made by a thread, before they are needed.
+- **0064, pipelines:** a stored pipeline is made with its own depth, stencil and clip state. Cemu used the GPU's of
+  that moment, so each was compiled again in play. Twelve threads compile them before the game starts.
+- **0065, textures:** a new texture is decoded on helper threads and uploaded with one copy; what the game's CPU
+  reads back is sent for at once.
+- **0066, compressed render targets:** depth, and colours from 512x512 up, stay compressed until a draw reads what it
+  writes. `cemuCompressTargets` in `ps5cemu.json` turns it off, the first thing to try if a game's picture is wrong.
 
 ### 3. Settings to test (no rebuild)
 
@@ -348,7 +375,7 @@ with the recipe's own release options, cross files and `mesa_clc`, into
 `.deps/PS5_Vulkan/.deps/native/radv-ps5cemu` (its `PROVENANCE.txt` lists the patches):
 
 ```sh
-make release                          # 0006-0009, the default: 120 Hz output after the new launcher, freed buffers safe, the submit thread and wait timing the app can ask for
+make release                          # 0006-0010 and 0015-0021, the default: 120 Hz output after the new launcher, freed buffers safe, the submit thread and wait timing the app can ask for, fewer waits between passes
 make release RADV_PATCHES=all         # the earlier experiments, 0001-0007, for the A/B runs below
 make release RADV_PATCHES=0004,0006   # some of them, by number
 make release RADV_PATCHES=            # none: the recipe's archive as it is

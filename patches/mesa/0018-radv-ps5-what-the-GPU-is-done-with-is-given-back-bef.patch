@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 20:57:19 -0500
+Subject: [PATCH] radv/ps5: what the GPU is done with is given back
+ before a buffer is made
+
+A destroyed buffer's memory was given back only when another was destroyed: a game that frees and remakes
+large render targets in bursts held gigabytes while the new ones were being made.
+
+Cemu-PS5 by Press5elect (https://github.com/Press5elect/Cemu-PS5, ps5/patches/PS5_Mesa 0018), for this
+older Mesa.
+---
+ src/amd/vulkan/winsys/ps5/radv_ps5_bo.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c b/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c
+index 90a92ae..f5322bd 100644
+--- a/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c
++++ b/src/amd/vulkan/winsys/ps5/radv_ps5_bo.c
+@@ -112,6 +112,9 @@ radv_ps5_buffer_create(struct radeon_winsys *rws, uint64_t size, unsigned alignm
+    struct radv_ps5_bo *const bo = calloc(1, sizeof(*bo));
+    if (!bo)
+       return VK_ERROR_OUT_OF_HOST_MEMORY;
++   /* What the GPU is done with is given back before more is taken; otherwise
++    * it was held until another buffer was destroyed. */
++   radv_ps5_zombies_reap(ws);
+    if (replayable ? !radv_ps5_memory_alloc_replayable(size, alignment, window32, replay_address, &bo->memory)
+                   : !radv_ps5_memory_alloc(size, alignment, window32, &bo->memory)) {
+       free(bo);

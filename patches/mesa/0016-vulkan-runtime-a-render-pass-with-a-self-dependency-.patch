@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 20:55:40 -0500
+Subject: [PATCH] vulkan/runtime: a render pass with a self-dependency
+ doesn't wait as it begins
+
+Its dependency of a subpass on itself only allows a barrier inside the pass, but was run at every
+vkCmdBeginRenderPass: a full wait for the GPU, its caches emptied. Cemu's passes all have one.
+
+Cemu-PS5 by Press5elect (https://github.com/Press5elect/Cemu-PS5, ps5/patches/PS5_Mesa 0036), for this
+older Mesa.
+---
+ src/vulkan/runtime/vk_render_pass.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/vulkan/runtime/vk_render_pass.c b/src/vulkan/runtime/vk_render_pass.c
+index 446ad82..dfd9a4d 100644
+--- a/src/vulkan/runtime/vk_render_pass.c
++++ b/src/vulkan/runtime/vk_render_pass.c
+@@ -2246,6 +2246,10 @@ begin_subpass(struct vk_command_buffer *cmd_buffer,
+    bool external_dependency = false;
+    for (uint32_t d = 0; d < pass->dependency_count; d++) {
+       const struct vk_subpass_dependency *dep = &pass->dependencies[d];
++      /* A self-dependency only allows vkCmdPipelineBarrier() inside the subpass: nothing waits at its begin. */
++      if (dep->src_subpass == dep->dst_subpass)
++         continue;
++
+       if (dep->dst_subpass != subpass_idx)
+          continue;
+ 

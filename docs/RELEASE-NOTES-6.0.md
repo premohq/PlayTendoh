@@ -118,6 +118,9 @@ New sides, each with its own settings, saves and in-game menu:
 - **Output resolution** (Settings > Graphics): send the TV 4K, 1440p or 1080p, for every game or one (#133).
 - 120 Hz output is kept while the display settles into it, on the Wii U and the 3DS (#103).
 - A game's Graphic packs page says when the community packs were never downloaded, and downloads them.
+- Cemu itself is the newest, of 27 December 2026.
+- Less for the PS5 to do in every game: a faster recompiler, render targets kept compressed, far fewer waits between
+  drawing steps, and textures and stored shaders prepared on several cores.
 - Each game builds its shaders again the first time it starts after this update.
 
 ## Switch

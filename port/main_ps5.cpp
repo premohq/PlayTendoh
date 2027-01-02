@@ -550,6 +550,16 @@ int main(int argc, char* argv[])
 	ps5log::Line("[vulkan] submissions: {} (asyncSubmit in ps5cemu.json); waits for the GPU sleep {} us between looks "
 				 "(gpuWaitSleepUs)", settings.asyncSubmit ? "on the driver's own thread" : "on the thread that records them",
 		settings.gpuWaitSleepUs > 0 ? settings.gpuWaitSleepUs : 1000);
+	// the driver's patches 0017, 0019 and 0020 (patches/mesa), each off with its key in ps5cemu.json
+	if (settings.driverDrawOn)
+		setenv("RADV_PS5_DRAW_ON", "1", 1);
+	if (settings.driverStreamZero)
+		setenv("RADV_PS5_STREAM_ZERO", "1", 1);
+	if (settings.driverStrayReads)
+		setenv("RADV_PS5_STRAY_READS", "1", 1);
+	ps5log::Line("[vulkan] passes that draw on: {} (driverDrawOn); buffers zeroed past the cache: {} (driverStreamZero); "
+				 "reads where no buffer is: {} (driverStrayReads)", settings.driverDrawOn ? "no wait" : "wait",
+		settings.driverStreamZero ? "on" : "off", settings.driverStrayReads ? "zeroes" : "a fault");
 	// before Cemu recompiles any of a game's code
 	// before the game's threads start: they keep their own lists of small blocks
 	if (&g_ps5HeapThreadCache)

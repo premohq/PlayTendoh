@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 20:55:41 -0500
+Subject: [PATCH] radv/ps5: render passes that draw on don't wait
+ (RADV_PS5_DRAW_ON)
+
+A memory barrier that only orders colour and depth buffer accesses after colour and depth buffer writes,
+outside a render pass and without an image, puts nothing in the command stream: the render backends take
+a queue's draws in order. Its flushes are kept for the next barrier, the caches' next flush or the command
+buffer's end. Off unless the app asks.
+
+Cemu-PS5 by Press5elect (https://github.com/Press5elect/Cemu-PS5, ps5/patches/PS5_Mesa 0036), for this
+older Mesa.
+---
+ src/amd/vulkan/radv_cmd_buffer.c | 69 ++++++++++++++++++++++++++++++++
+ src/amd/vulkan/radv_cmd_buffer.h |  3 ++
+ 2 files changed, 72 insertions(+)
+
+diff --git a/src/amd/vulkan/radv_cmd_buffer.c b/src/amd/vulkan/radv_cmd_buffer.c
+index 550631f..81205d5 100644
+--- a/src/amd/vulkan/radv_cmd_buffer.c
++++ b/src/amd/vulkan/radv_cmd_buffer.c
+@@ -8604,6 +8604,8 @@ radv_EndCommandBuffer(VkCommandBuffer commandBuffer)
+        */
+       cmd_buffer->state.flush_bits |= cmd_buffer->active_query_flush_bits;
+ 
++      cmd_buffer->state.flush_bits |= cmd_buffer->state.draw_on_flush_bits;
++
+       /* Flush noncoherent images when needed so we can assume they're clean on the start of a
+        * command buffer.
+        */
+@@ -17175,6 +17177,7 @@ radv_emit_cache_flush(struct radv_cmd_buffer *cmd_buffer)
+     * when there is some pending active queries.
+     */
+    cmd_buffer->active_query_flush_bits &= ~cmd_buffer->state.flush_bits;
++   cmd_buffer->state.draw_on_flush_bits &= ~cmd_buffer->state.flush_bits;
+ 
+    cmd_buffer->state.flush_bits = 0;
+ 
+@@ -17208,6 +17211,55 @@ radv_get_dst_access_flush(struct radv_cmd_buffer *cmd_buffer, VkPipelineStageFla
+    return radv_dst_access_flush(cmd_buffer, dst_stage_mask, dst_access_mask, dst3_flags, image, range);
+ }
+ 
++static bool radv_draw_on = false;
++static once_flag radv_draw_on_once = ONCE_FLAG_INIT;
++
++static void
++radv_draw_on_configure(void)
++{
++   radv_draw_on = debug_get_bool_option("RADV_PS5_DRAW_ON", false);
++}
++
++/* A barrier that only orders attachment accesses after attachment writes, with no image named. The render backends
++ * take the draws of a queue in order, across render passes too, through the same colour and depth caches, so there is
++ * nothing to wait for; a change of mip level is flushed by radv_emit_fb_mip_change_flush. */
++static bool
++radv_is_draw_on_barrier(const struct radv_cmd_buffer *cmd_buffer, uint32_t dep_count,
++                        const VkDependencyInfo *dep_infos)
++{
++   const VkPipelineStageFlags2 stages = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT |
++                                        VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT |
++                                        VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
++   const VkAccessFlags2 writes =
++      VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
++   const VkAccessFlags2 accesses =
++      writes | VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
++
++   call_once(&radv_draw_on_once, radv_draw_on_configure);
++   if (!radv_draw_on || cmd_buffer->qf != RADV_QUEUE_GENERAL || cmd_buffer->vk.runtime_rp_barrier ||
++       cmd_buffer->state.render.active || cmd_buffer->state.meta.inside_meta_op)
++      return false;
++
++   for (uint32_t d = 0; d < dep_count; d++) {
++      const VkDependencyInfo *dep_info = &dep_infos[d];
++
++      if (dep_info->pNext || dep_info->bufferMemoryBarrierCount || dep_info->imageMemoryBarrierCount ||
++          !dep_info->memoryBarrierCount)
++         return false;
++
++      for (uint32_t i = 0; i < dep_info->memoryBarrierCount; i++) {
++         const VkMemoryBarrier2 *barrier = &dep_info->pMemoryBarriers[i];
++
++         if (barrier->pNext || !barrier->srcStageMask || (barrier->srcStageMask & ~stages) ||
++             (barrier->dstStageMask & ~stages) || (barrier->srcAccessMask & ~writes) ||
++             (barrier->dstAccessMask & ~accesses))
++            return false;
++      }
++   }
++
++   return dep_count > 0;
++}
++
+ static void
+ radv_barrier(struct radv_cmd_buffer *cmd_buffer, uint32_t dep_count, const VkDependencyInfo *dep_infos,
+              enum rgp_barrier_reason reason)
+@@ -17223,6 +17275,23 @@ radv_barrier(struct radv_cmd_buffer *cmd_buffer, uint32_t dep_count, const VkDep
+    if (cmd_buffer->state.render.active)
+       radv_mark_noncoherent_rb(cmd_buffer);
+ 
++   if (radv_is_draw_on_barrier(cmd_buffer, dep_count, dep_infos)) {
++      /* The next barrier may rely on this one having made the writes available. */
++      enum radv_cmd_flush_bits left_out = RADV_CMD_FLAG_PS_PARTIAL_FLUSH;
++      for (uint32_t d = 0; d < dep_count; d++) {
++         for (uint32_t i = 0; i < dep_infos[d].memoryBarrierCount; i++) {
++            const VkMemoryBarrier2 *barrier = &dep_infos[d].pMemoryBarriers[i];
++            left_out |= radv_get_src_access_flush(cmd_buffer, barrier->srcStageMask, barrier->srcAccessMask, NULL, NULL,
++                                                  barrier->pNext);
++         }
++      }
++      cmd_buffer->state.draw_on_flush_bits |= left_out;
++      return;
++   }
++
++   cmd_buffer->state.flush_bits |= cmd_buffer->state.draw_on_flush_bits;
++   cmd_buffer->state.draw_on_flush_bits = 0;
++
+    radv_describe_barrier_start(cmd_buffer, reason);
+ 
+    for (uint32_t dep_idx = 0; dep_idx < dep_count; dep_idx++) {
+diff --git a/src/amd/vulkan/radv_cmd_buffer.h b/src/amd/vulkan/radv_cmd_buffer.h
+index 93d3af3..31a319d 100644
+--- a/src/amd/vulkan/radv_cmd_buffer.h
++++ b/src/amd/vulkan/radv_cmd_buffer.h
+@@ -360,6 +360,9 @@ struct radv_cmd_state {
+    uint64_t dirty;
+    uint64_t dirty_dynamic;
+ 
++   /* Flushes of barriers between attachment writes that were left out (RADV_PS5_DRAW_ON). */
++   enum radv_cmd_flush_bits draw_on_flush_bits;
++
+    /* Whether this recording has set up gs_compute_heap. */
+    bool gs_compute_heap_ready;
+    /* Whether the draw is a geometry shader's rasterization copy (its compute
